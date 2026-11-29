@@ -13,7 +13,8 @@
  *  - `path`    a memory virtual path: embedded ids plus the sanitised session
  *              scope segment (`/memories/sessions/omadia-channel-api-…`);
  *  - `ledger`  a plugin ledger table name (`plg_omadia_x_migrations`);
- *  - `jsonKey` a top-level JSON key renamed (value kept), nothing else.
+ *  - `jsonKey` a top-level JSON key renamed (value kept), nothing else;
+ *  - `prefix`  a literal prefix swapped (stored container names).
  *
  * A table or column missing from the database is skipped and reported, so
  * the list also works on an instance that never ran a given migration.
@@ -95,7 +96,9 @@ export const ROW_LOCATIONS = Object.freeze([
   // Session scopes embed the channel plugin id (`@omadia/channel-api::c1`).
   { table: 'graph_nodes', columns: [token('external_id'), token('scope'), json('properties')] },
   { table: 'processes', columns: [token('scope')] },
-  { table: 'sandbox_registry', columns: [token('scope_key')] },
+  // The stored container name the sandbox backend re-attaches by
+  // (dockerSandbox.ts); `--docker` renames the container the same way.
+  { table: 'sandbox_registry', columns: [token('scope_key'), { name: 'sandbox_ref', kind: 'prefix', from: 'omadia-sbx-', to: 'idaria-sbx-' }] },
   { table: 'publish_versions', columns: [token('source_scope_key')] },
   { table: 'attachment_scope_bindings', columns: [token('scope_ref')] },
   { table: 'agent_trigger_spend', columns: [token('scope')] },

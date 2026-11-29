@@ -16,7 +16,7 @@
  */
 import path from 'node:path';
 
-import { applyDockerVolumes, planDockerVolumes } from './docker.mjs';
+import { applyDocker, planDocker } from './docker.mjs';
 import {
   applyJsonFile, applyScratch, applyUploadedPackages, applyVaultFile,
   planJsonFiles, planScratch, planUploadedPackages, planVaultFile,
@@ -186,7 +186,7 @@ export async function runMigration(opts) {
     const scratch = await planScratch(dataDir, idMap, allIds);
     const uploads = await planUploadedPackages(uploadedDir, idMap);
     const drafts = await planDrafts(dataDir, idMap);
-    const docker = opts.docker ? planDockerVolumes() : undefined;
+    const docker = opts.docker ? planDocker(opts.dockerExec) : undefined;
 
     let dbPlan;
     let problems = [];
@@ -216,12 +216,16 @@ export async function runMigration(opts) {
     for (const c of vault.changes) reporter.plan('vault', c.kind === 'namespace' ? `namespace ${c.from} -> ${c.to} (${String(c.keys)} keys)` : c.kind === 'key' ? `key ${c.from} -> ${c.to} in ${c.namespace}` : `delete ${String(c.keys)} token ref(s) in ${c.namespace}`);
     for (const r of uploads.remove) reporter.plan('file', `uploaded package ${r.id}@${String(r.version)}: moved to the backup, index entry dropped`);
     for (const u of drafts.updates) reporter.plan('file', `builder/drafts.db ${u.table}.${u.column} row ${String(u.rowid)}`);
-    if (docker && !docker.reachable) reporter.warn('docker', `docker not reachable (${docker.reason}); published-app volumes omadia-pub-data-* need copying to idaria-pub-data-* on the docker host`);
+    if (docker && !docker.reachable) reporter.warn('docker', `docker not reachable (${docker.reason}); volumes omadia-pub-data-* need copying to idaria-pub-data-* and containers omadia-pub-* / omadia-sbx-* renaming to idaria-* on the docker host (runbook)`);
     for (const c of docker?.copies ?? []) reporter.plan('docker', `copy ${c.from} -> ${c.to}${c.exists ? ' (target exists, skipped)' : ''}`);
+    for (const r of docker?.renames ?? []) {
+      if (r.conflict) reporter.warn('docker', `${r.kind} container ${r.from}: ${r.to} exists already; not renamed`);
+      else reporter.plan('docker', `rename ${r.kind} container ${r.from} -> ${r.to} (${r.state})`);
+    }
     if (!opts.docker) reporter.info('docker', 'published-app volumes not checked (pass --docker on a compose host)');
 
     const blockers = [...problems, ...(dbPlan?.ledgers.map(ledgerBlocker).filter(Boolean) ?? [])];
-    const changeCount = (dbPlan ? countDbChanges(dbPlan) : 0) + jsonFiles.length + scratch.length + vault.changes.length + uploads.remove.length + drafts.updates.length + (docker?.copies.filter((c) => !c.exists).length ?? 0);
+    const changeCount = (dbPlan ? countDbChanges(dbPlan) : 0) + jsonFiles.length + scratch.length + vault.changes.length + uploads.remove.length + drafts.updates.length + (docker?.copies.filter((c) => !c.exists).length ?? 0) + (docker?.renames.filter((r) => !r.conflict).length ?? 0);
 
     // Collisions are checked in a dry run too: a dry run shows every blocker.
     if (client && dbPlan) {
@@ -291,7 +295,7 @@ export async function runMigration(opts) {
       await applyUploadedPackages(dataDir, backupDir, uploads, reporter);
       for (const s of scratch) await applyScratch(s, reporter);
       await applyDrafts(backupDir, drafts, reporter);
-      if (docker?.reachable) applyDockerVolumes(docker, reporter);
+      if (docker?.reachable) applyDocker(docker, reporter, opts.dockerExec);
     }
 
     // ── operator follow-ups ─────────────────────────────────────────────────

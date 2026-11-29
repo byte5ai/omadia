@@ -68,7 +68,7 @@ export interface RowContext {
 }
 export interface ColumnRule {
   name: string;
-  kind: 'id' | 'token' | 'idArray' | 'json' | 'path' | 'ledger' | 'exact' | 'jsonKey';
+  kind: 'id' | 'token' | 'idArray' | 'json' | 'path' | 'ledger' | 'exact' | 'jsonKey' | 'prefix';
   renameKeys?: Record<string, string>;
   from?: string;
   to?: string;
@@ -115,8 +115,19 @@ export interface MigrationOptions {
   pluginIds: string[];
   docker?: boolean;
   strictResidue?: boolean;
+  dockerExec?: DockerExec;
   env?: Record<string, string | undefined>;
   out?: (line: string) => void;
 }
 export declare const EXIT: { readonly OK: 0; readonly FAILED: 1; readonly RESIDUE: 2; readonly BLOCKED: 3 };
 export declare function runMigration(opts: MigrationOptions): Promise<{ exitCode: number; report: Report }>;
+
+export type DockerExec = (args: string[]) => string;
+export interface DockerPlan {
+  reachable: boolean;
+  reason?: string;
+  copies: { from: string; to: string; exists: boolean }[];
+  renames: { from: string; to: string; kind: string; state: string; conflict: boolean }[];
+}
+export declare function planDocker(exec?: DockerExec): DockerPlan;
+export declare function applyDocker(plan: DockerPlan, reporter: Reporter, exec?: DockerExec): void;

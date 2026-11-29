@@ -56,6 +56,8 @@ export function transformValue(col, value, ctx) {
     }
     case 'path':
       return mapMemoryPath(value, ctx);
+    case 'prefix':
+      return value.startsWith(col.from) ? col.to + value.slice(col.from.length) : value;
     case 'jsonKey': {
       // Top-level key move, as `(v - from) || jsonb_build_object(to, v -> from)`:
       // the old key's value wins, so a second run finds nothing to move.
@@ -104,7 +106,7 @@ function needlesFor(col, ctx) {
   const base = [OLD_SCOPE, ...ctx.idMap.extraOldIds()];
   if (col.kind === 'exact') return [...base, ...Object.keys(col.pairs)];
   if (col.kind === 'json' && col.renameKeys) return [...base, ...Object.keys(col.renameKeys)];
-  if (col.kind === 'jsonKey') return [col.from];
+  if (col.kind === 'jsonKey' || col.kind === 'prefix') return [col.from];
   if (col.kind === 'path') return [...base, ...ctx.sessionPrefixPairs.map((p) => SESSION_ROOT + p.from)];
   if (col.kind === 'ledger') return ctx.prefixPairs.map((p) => p.from);
   return base;

@@ -9,3 +9,4 @@ export { ROW_LOCATIONS, NEVER_WRITTEN_TABLES } from './locations.mjs';
 export { loadKernel } from './kernel.mjs';
 export { createReporter, PreconditionError } from './report.mjs';
 export { runMigration, EXIT } from './migrate.mjs';
+export { planDocker, applyDocker } from './docker.mjs';
