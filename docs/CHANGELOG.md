@@ -37,6 +37,37 @@ changelog.
 ## [Unreleased]
 
 <!-- rebrand-keep:start -->
+### Ops — one-time instance migration for the rename to idaria (ADR-0362) (2026-11-29)
+
+`scripts/rebrand/migrate-instance.mjs` carries an existing instance from the old ids to the
+new ones, run once with the kernel stopped and before the first boot of the idaria image.
+Runbook: `docs/rebrand-instance-migration.md`. Dry run by default (`--apply` writes); all
+Postgres work in one transaction (pooler-safe: `SET LOCAL`, xact advisory lock only), re-planned
+inside it before `COMMIT`; fail-closed preconditions (unique-key collisions, target names,
+privileges, ledgers without a package, vault decryption); file originals into a backup dir,
+then temp + rename; idempotent; secret values are never printed.
+
+- Rows: `@omadia/<x>` → `@idaria/<x>` (plus `--map old=new`) in grants, bindings, channel
+  types, scopes, conductor template ids, graph nodes, memory paths, `tasks.input`
+  (`__omadia_execution_context`), `registry.list` (`omadia-public`, `hub.omadia.ai`).
+  CIMD OAuth clients bound to `/.well-known/omadia-mcp-client` are deleted with their
+  tokens; the report lists the MCP servers to re-authorize.
+- Objects: archetype schemas `plg_omadia_<x>`, roles `omadia_plg_*` (for every plugin, the
+  role stem changed), every `plg_omadia_*` object, function bodies naming them, plugin
+  ledger checksums recomputed from the renamed package (`--plugin-package`), plugin id
+  columns of plugin-owned tables (e.g. the facilitator's `channel_type`).
+- Files: `installed.json`, `builtin-uninstalls.json`, `self-extensions.json`, `scratch/`,
+  `vault.enc.json` (namespaces, re-encrypted with the same key), `builder/drafts.db`.
+  Uploaded packages move into the backup and are reinstalled from the hub through
+  `POST /api/v1/install/registry/<id>` (never uninstall: it purges vault and grants).
+- Not touched: `turn_receipts`, `audit_checkpoints`, `audit_stream_heads`, the anchor file,
+  `profile_snapshot`, encrypted dataset cells; `dev_repos.trigger_label` is only reported.
+- Tests: `middleware/test/rebrand/migrateInstance.test.ts` and
+  `migrateInstance.pg.test.ts` (non-superuser, kernel `ensure()`, grant stores, migration
+  runner and receipt chain verifier against the migrated database). `PG_TEST_FLOOR` 882 → 887.
+<!-- rebrand-keep:end -->
+
+<!-- rebrand-keep:start -->
 ### Chore — the product is renamed omadia → idaria, as a hard cut (ADR-0362) (2026-11-29)
 
 Every tracked file and path is renamed by the re-runnable codemod
