@@ -618,12 +618,26 @@ jobs:
             done
           done <<< "$MIGRATION_DOMAINS"
 
+      # Files whose columns a later migration renamed cannot run a second
+      # time: their CREATE INDEX names the old column, and applied files are
+      # never edited. Runtime migrators apply each file once (filename
+      # ledger), so this only concerns this re-apply pass. ADR-0362 renamed
+      # brand-named columns in core 0126 and knowledge-graph 0041.
       - name: Re-apply migrations (idempotency check)
+        env:
+          REAPPLY_SUPERSEDED: |
+            middleware/migrations/0119_generated_objects.sql
+            middleware/packages/harness-knowledge-graph-neon/src/migrations/0018_acl_owners.sql
+            middleware/packages/harness-knowledge-graph-neon/src/migrations/0029_datasets.sql
         run: |
           set -euo pipefail
           while IFS= read -r dir; do
             [ -z "$dir" ] && continue
             for f in "$dir"/*.sql; do
+              if grep -qxF "$f" <<< "$REAPPLY_SUPERSEDED"; then
+                echo "- skipped (columns renamed later): $(basename "$f")"
+                continue
+              fi
               PGPASSWORD=idaria-ci psql -h localhost -U idaria -d idaria \
                 -v ON_ERROR_STOP=1 -f "$f" > /dev/null
               echo "✓ idempotent: $(basename "$f")"
