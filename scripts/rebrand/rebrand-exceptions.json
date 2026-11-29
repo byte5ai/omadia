@@ -1,0 +1,37 @@
+{
+  "$comment": "Allowlist for the omadia -> idaria rebrand (ADR-0362). Read by scripts/rebrand/rebrand-idaria.mjs (what the codemod leaves alone) and by middleware/scripts/check-no-old-brand.mjs (what the CI gate accepts). Every entry carries its reason. 'scope': 'frozen' = neither rewritten nor gated; 'regenerated' = not rewritten by text replacement (a tool regenerates it) but still gated.",
+  "tokens": [
+    { "pattern": "omadia-audit-checkpoint-v1(?![A-Za-z0-9_])", "reason": "Ed25519 signing domain of stored audit checkpoints (middleware/src/receipts/checkpoints.ts, scripts/verify-audit-export.mjs). Renaming makes every stored checkpoint and the external anchor file unverifiable." },
+    { "pattern": "omadia/dataset-cell-encryption/v1(?![A-Za-z0-9_])", "reason": "HKDF info of encrypted dataset cells (harness-orchestrator/src/datasetCellCrypto.ts). Renaming makes stored cells undecryptable." },
+    { "pattern": "omadia/dataset-link-key/v1(?![A-Za-z0-9_])", "reason": "HKDF info deriving the persisted dataset link-key columns (harness-orchestrator/src/datasetLinkKey.ts). Renaming breaks every stored link key." },
+    { "pattern": "omadia-teams-app:", "reason": "Hash input of stableTeamsAppExternalId (middleware/src/services/teamsAppPackageAssets.ts); the result is stored and keys the idempotent Teams catalog upload. Renaming mints new Teams apps." },
+    { "pattern": "omadia-website(?![A-Za-z0-9_])", "reason": "Side repository byte5ai/omadia-website is not renamed yet (owner decision 2026-11-29)." },
+    { "pattern": "omadia-byte5-plugins(?![A-Za-z0-9_])", "reason": "Archived plugin monorepo byte5ai/omadia-byte5-plugins is not renamed." },
+    { "pattern": "omadia-deck(?![A-Za-z0-9_])", "reason": "Side repository byte5ai/omadia-deck is not renamed yet." },
+    { "pattern": "omadia-proof(?![A-Za-z0-9_])", "reason": "Side repository byte5ai/omadia-proof is not renamed yet." },
+    { "pattern": "omadia-pre-public-history(?![A-Za-z0-9_])", "reason": "Archive repository byte5ai/omadia-pre-public-history is not renamed." },
+    { "pattern": "omadia-x(?![A-Za-z0-9_-])", "reason": "Side repository byte5ai/omadia-x is not renamed yet. Exact name only: omadia-x-studio IS renamed." },
+    { "pattern": "omadia-strategist(?![A-Za-z0-9_])", "reason": "Side repository byte5ai/omadia-strategist is not renamed yet." },
+    { "pattern": "omadia-monty-python(?![A-Za-z0-9_])", "reason": "Side repository byte5ai/omadia-monty-python is not renamed yet." }
+  ],
+  "replacements": [
+    { "from": "/SET channel_type = '@omadia\\/channel-api'/", "to": "/SET channel_type = '@[a-z]+\\/channel-api'/", "reason": "The test asserts the literal of applied migration 0117, which keeps the old plugin id (applied files are never edited); a brand-agnostic pattern keeps the assertion true." },
+    { "from": "'@Omadia/example-ui'", "to": "'@Idaria/example-ui'", "reason": "Test input whose point is the uppercase letter (plugin ids must be lowercase); the prose rule would lowercase it and invert the test." },
+    { "from": "'a/b', '', 'Omadia']", "to": "'a/b', '', 'Idaria']", "reason": "Test input whose point is the uppercase letter (not a valid user name); the prose rule would lowercase it and invert the test." }
+  ],
+  "paths": [
+    { "glob": "scripts/rebrand/**", "scope": "frozen", "reason": "The codemod and this allowlist name the old brand by definition." },
+    { "glob": "middleware/scripts/check-no-old-brand.mjs", "scope": "frozen", "reason": "The CI gate names the old brand by definition." },
+    { "glob": "docs/adr/*-product-name-is-idaria.md", "scope": "frozen", "reason": "ADR-0362 records the rename and legitimately names the old brand." },
+    { "glob": "**/migrations/**/*.sql", "scope": "frozen", "reason": "Migration files are recorded as applied by filename (core and subsystem runners) or by filename plus sha256 checksum (plugin runner); an applied file is never edited. The rename migrations that follow them must name the old objects." },
+    { "glob": "**/migrations/**/*.js", "scope": "frozen", "reason": "Plugin migrations may be .js; the plugin runner checksums them, so an applied file is never edited." },
+    { "glob": "**/migrations/**/*.mjs", "scope": "frozen", "reason": "Plugin migrations may be .mjs; the plugin runner checksums them, so an applied file is never edited." },
+    { "glob": "**/package-lock.json", "scope": "regenerated", "reason": "Lockfiles are regenerated with npm install --package-lock-only after the manifests are renamed, never text-replaced (third-party content)." },
+    { "glob": "**/npm-shrinkwrap.json", "scope": "regenerated", "reason": "Same as package-lock.json." }
+  ],
+  "keepMarkers": {
+    "start": "rebrand-keep:start",
+    "end": "rebrand-keep:end",
+    "reason": "Lines between the markers (inclusive) document the old names on purpose, e.g. the CHANGELOG entry of the rename. Neither rewritten nor gated."
+  }
+}
