@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-11-29
 - **Deciders:** Marcel Wege (owner decisions of 2026-11-29)
@@ -68,6 +68,8 @@ runs before the knowledge-graph series at boot, so a single core migration would
 knowledge-graph tables on a fresh database. Already-applied migration files are never edited.
 Rows of the receipt chain (`turn_receipts`, checkpoints, stream heads, the anchor file) are
 not rewritten: they are hash-chained and signed, so the old plugin ids stay there as data.
+The tool is `scripts/rebrand/migrate-instance.mjs`; its runbook is
+[`docs/rebrand-instance-migration.md`](../rebrand-instance-migration.md).
 
 **History.** Accepted ADRs, the changelog and old specs are renamed mechanically, brand token
 only. This is a one-time, explicitly sanctioned exception to "ADRs are immutable once

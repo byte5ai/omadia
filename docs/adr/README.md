@@ -346,7 +346,7 @@ that date.
 | 0355 | [The credential broker tools run as the turn's idaria account; the agent grant only narrows](0355-credential-broker-tools-run-as-the-turns-account.md) | Accepted | 2026-11-28 |
 | 0360 | [Keychain admin surface: the owner revokes a personal credential, operators see metadata](0360-keychain-admin-surface-owner-revokes-personal-operators-see-metadata.md) | Accepted | 2026-11-28 |
 | 0361 | [The sandbox registry is wired; the idle sweep is an operator action](0361-sandbox-registry-is-wired-and-the-idle-sweep-is-an-operator-action.md) | Accepted | 2026-11-28 |
-| 0362 | [The product name is idaria: a hard cut with a one-time instance migration](0362-product-name-is-idaria.md) | Proposed | 2026-11-29 |
+| 0362 | [The product name is idaria: a hard cut with a one-time instance migration](0362-product-name-is-idaria.md) | Accepted | 2026-11-29 |
 
 ### The agent model (0012–0022)
 
