@@ -1,4 +1,4 @@
-import type { StoredTurnAttachment } from '@omadia/channel-sdk';
+import type { StoredTurnAttachment } from '@idaria/channel-sdk';
 
 /**
  * Test helper (#1962): the structured uploads a channel adapter would state

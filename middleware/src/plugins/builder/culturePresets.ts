@@ -7,7 +7,7 @@
  * saves it with the agent's identity. Preset id itself is NOT persisted.
  *
  * Ported 1:1 from `byte5ai/kemia@main:src/lib/culture-presets.ts`.
- * The kemia axis names are camelCase (`riskTolerance`); the omadia
+ * The kemia axis names are camelCase (`riskTolerance`); the idaria
  * schema uses snake_case (`risk_tolerance`) — converted mechanically
  * in the literals below.
  *

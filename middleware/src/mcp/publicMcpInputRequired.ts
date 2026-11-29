@@ -4,7 +4,7 @@
  *
  * The client half shipped in PR #550: when a remote MCP server answers a
  * `tools/call` with `resultType: "input_required"`, `McpManager` parks the call
- * and omadia renders an input card. Nothing in omadia's OWN MCP server path ever
+ * and idaria renders an input card. Nothing in idaria's OWN MCP server path ever
  * produced that shape, so the endpoint could only ever answer with a result or
  * an error. A tool that needed one more value from the human had exactly two
  * options, both bad: fail with a message no machine can act on, or guess.
@@ -28,7 +28,7 @@
  *
  * MRTR has the CLIENT retry the original request with `inputResponses` added, so
  * the arguments come back from the caller. That is what lets this work on a
- * deliberately stateless endpoint (see `README.md`): omadia parks nothing, holds
+ * deliberately stateless endpoint (see `README.md`): idaria parks nothing, holds
  * no correlation id, and any instance behind the load balancer can serve the
  * retry. The retry is an ordinary `tools/call` whose arguments happen to carry
  * one more key — `inputResponses`, the SAME key `REPLAY_ARG_KEY` uses on the
@@ -54,7 +54,7 @@ import {
   parseMcpInputRequests,
   type McpInputField,
   type McpInputParseFailure,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * The in-band key a dispatched tool sets to ask for more input.
@@ -67,7 +67,7 @@ import {
 export const PENDING_INPUT_REQUEST_KEY = '_pendingInputRequest';
 
 /** Longest tool-authored prompt echoed to the caller. Matches the client half's
- *  `PROMPT_MAX`, so a request omadia SENDS and one it RECEIVES clamp alike. */
+ *  `PROMPT_MAX`, so a request idaria SENDS and one it RECEIVES clamp alike. */
 const MESSAGE_MAX = 500;
 
 /** A tool's request for mid-call input, after validation. */
@@ -215,7 +215,7 @@ function defaultMessage(request: ToolEmittedInputRequest): string {
  *
  * Never carries `isError`. An `input_required` answer is not a failure — the
  * client half's `isInputRequiredResult` explicitly excludes `isError` results,
- * so setting it here would make omadia's own endpoint unreadable by omadia's own
+ * so setting it here would make idaria's own endpoint unreadable by idaria's own
  * client.
  */
 export function renderInputRequiredResult(

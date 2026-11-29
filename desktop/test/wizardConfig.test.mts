@@ -63,7 +63,7 @@ function wizardWith(preset: Record<string, Partial<StubElement>>): () => unknown
   };
   const bridge = { complete: async () => ({ ok: true }), onBootProgress: () => () => {}, onBootLog: () => () => {} };
   const context = vm.createContext({
-    window: { omadia: bridge, location: { search: '', hash: '' } },
+    window: { idaria: bridge, location: { search: '', hash: '' } },
     navigator: { language: 'en-US' },
     document: {
       body: el('body'),

@@ -1,7 +1,7 @@
 # Privacy Shield v4 — Implementation Handoff & Documentation
 
 **Date:** 2026-05-21
-**Branch:** `claude/quirky-allen-f0cbea` (worktree of `byte5ai/omadia`)
+**Branch:** `claude/quirky-allen-f0cbea` (worktree of `byte5ai/idaria`)
 **Status:** US1–US8 + observability **complete, committed, fully green**.
 US9 (v2/v3 removal) **deferred** to a dedicated session — see §12.
 **Architecture input:** `docs/harness-platform/HANDOFF-2026-05-21-privacy-shield-v4-data-plane-boundary.md`
@@ -120,7 +120,7 @@ No agentic-loop surgery — the design is **stash + post-loop swap**.
 ## 6. Orchestrator integration
 
 The orchestrator never imports the privacy-guard package directly — it goes
-through `@omadia/plugin-api` (Constitution II). New surface:
+through `@idaria/plugin-api` (Constitution II). New surface:
 
 - **`PrivacyGuardService`** (`plugin-api/src/privacyReceipt.ts`) — optional v4
   methods: `internToolResultV4`, `runV4Tool`, `takeRenderedAnswerV4`,

@@ -1,5 +1,5 @@
 // Pure type definitions for the Conductor engine. No I/O, no runtime dependencies.
-// Mirrors the graph shape in specs/005-omadia-conductor/data-model.md.
+// Mirrors the graph shape in specs/005-idaria-conductor/data-model.md.
 
 /** A JSON-serializable value. */
 export type JsonValue =

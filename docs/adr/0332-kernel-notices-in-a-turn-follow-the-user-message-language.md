@@ -18,7 +18,7 @@ The answer follows the language of the user's message
 [ADR-0331](0331-an-undecided-answer-takes-the-language-of-the-user-message.md)). The notices the
 orchestrator writes into a turn instead of or next to the answer — the model-refusal notice, the
 withheld-answer text of the people egress check, the degraded-turn notice, the subscription CLI's
-refusal under `OMADIA_PRIVACY_FORCE_GUARDED` — took their language from `turnLocale(input)`,
+refusal under `IDARIA_PRIVACY_FORCE_GUARDED` — took their language from `turnLocale(input)`,
 which resolved only the operator's `ai_disclosure_locale` (default German). ADR-0220 assumed
 they follow the channel locale; the code did not read it there either. An English user got an
 English answer and a German refusal. Which language does a kernel notice in a turn use?

@@ -299,7 +299,7 @@ describe('mount-time auth', () => {
 });
 
 describe('POST /api/v1/admin/embedding-provider/switch', () => {
-  it('removes the threshold omadia recommended for another model, keeps an operator one (#1818)', async () => {
+  it('removes the threshold idaria recommended for another model, keeps an operator one (#1818)', async () => {
     // A threshold recorded as the keyless adapter's recommendation is not a
     // decision about the OpenAI vector space: a switch there removes it.
     harness = await makeHarness([
@@ -310,7 +310,7 @@ describe('POST /api/v1/admin/embedding-provider/switch', () => {
         status: 'active',
         config: {
           process_dedup_threshold: '0.45',
-          _process_dedup_threshold_recommended_by: '@omadia/embedding-adapter-local',
+          _process_dedup_threshold_recommended_by: '@idaria/embedding-adapter-local',
         },
       },
     ]);

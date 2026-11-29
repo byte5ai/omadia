@@ -16,7 +16,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PrivacyReceipt } from '@omadia/plugin-api';
+import type { PrivacyReceipt } from '@idaria/plugin-api';
 
 import {
   REENTRY_ABANDONED,

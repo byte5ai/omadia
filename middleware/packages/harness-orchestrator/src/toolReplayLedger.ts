@@ -162,7 +162,7 @@ export interface ToolReplayLedgerOptions {
 }
 
 /** What a native tool's attachment sink hands the orchestrator (a diagram, a
- *  generated file); structurally `NativeToolAttachment` (`@omadia/plugin-api`). */
+ *  generated file); structurally `NativeToolAttachment` (`@idaria/plugin-api`). */
 export interface ReplayedAttachment {
   readonly kind: string;
   readonly payload: unknown;

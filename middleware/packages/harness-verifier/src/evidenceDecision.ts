@@ -2,8 +2,8 @@ import type {
   DecisionModelService,
   DecisionOption,
   DecisionQuestion,
-} from '@omadia/plugin-api';
-import { normalizeDecisionBatch } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { normalizeDecisionBatch } from '@idaria/plugin-api';
 
 import type { SoftClaim, VerifierPrivacy } from './claimTypes.js';
 import type { EvidenceSnippet } from './evidenceJudge.js';

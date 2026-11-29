@@ -2,8 +2,8 @@
  * Issue #439 — `requireApiKey`: the mountable authentication middleware for
  * server-to-server callers.
  *
- * omadia's auth model was built around human-bound sessions (`omadia_session`
- * cookie → `createRequireAuth`). A Laravel/PHP integration calling omadia from
+ * idaria's auth model was built around human-bound sessions (`idaria_session`
+ * cookie → `createRequireAuth`). A Laravel/PHP integration calling idaria from
  * its own server has no human behind it and no cookie to present. This
  * middleware is the second authentication method: any Express route — kernel
  * or plugin — can mount it and be authenticated by a bearer API key instead.

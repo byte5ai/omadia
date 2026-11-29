@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-web-search"
+  id: "@idaria/plugin-web-search"
   name: "Web Search"
   version: "0.2.2"
   kind: "tool"
@@ -11,8 +11,8 @@ identity:
     de: "Lässt Agenten das Web in Echtzeit über Tavily oder Brave durchsuchen und liefert die Ergebnisse mit Quellenangabe."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "search"

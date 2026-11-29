@@ -43,14 +43,14 @@ There is no `piiFields` list to maintain and no NER recall to chase.
 
 Out of scope (handled elsewhere, deferred, or unchanged):
 
-- **`ensureWellFormedParams`** (outbound surrogate hardening, `omadia` PR #118)
+- **`ensureWellFormedParams`** (outbound surrogate hardening, `idaria` PR #118)
   — fully orthogonal to the data-plane boundary; it stays exactly as-is.
 - **Per-record / per-user authorization** of who may see PII — unchanged. v4
   protects the LLM wire; the authenticated internal user remains authorized to
   see real PII in the final answer.
 - **Cross-turn dataset reuse** — v1 datasets are turn-scoped; a follow-up that
   needs an earlier result re-runs the tool (see Clarifications C1).
-- **Removal of v2/v3 code** — v3 (`omadia` PR #86, `omadia-byte5-plugins` PR #1)
+- **Removal of v2/v3 code** — v3 (`idaria` PR #86, `omadia-byte5-plugins` PR #1)
   stays merged but additive-inactive until the cut-over passes, then is deleted
   in US9. No further fixes go into the v2/v3 line.
 
@@ -587,7 +587,7 @@ boot smoke test; confirm green and that the Privacy Receipt renders v4 fields.
   (C2).
 - The HR agent and its "Wer hat dieses Jahr den meisten Urlaub?" case are the
   acceptance vehicle; other agents are cut over afterwards.
-- v3 work merged in `omadia` PR #86 and `omadia-byte5-plugins` PR #1 stays
+- v3 work merged in `idaria` PR #86 and `omadia-byte5-plugins` PR #1 stays
   additive-inactive until US9; no further fixes go into the v2/v3 line.
 - The amount of genuine free-form per-person reasoning the Pseudonym Projection
   must support is scoped from real transcripts before US7 is built (C6).

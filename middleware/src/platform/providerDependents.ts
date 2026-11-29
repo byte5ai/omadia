@@ -1,7 +1,7 @@
 /**
  * #1076 (OM-102 follow-up) — provider dependents.
  *
- * `@omadia/orchestrator-extras` falls back to the orchestrator's `llm_provider`
+ * `@idaria/orchestrator-extras` falls back to the orchestrator's `llm_provider`
  * and resolves it ONCE per activate(). A change to the orchestrator's provider
  * therefore has to rebuild extras too — on the writing side, the lesson of #989
  * (a capability-relevant change is a rebuild, not an update). Doing it inside
@@ -24,7 +24,7 @@
  * several scopes at once, sorts by the same rule.
  *
  * #1891 — a provider plugin's own config (e.g. `anthropic_base_url` of
- * `@omadia/plugin-llm-anthropic`) changes the provider of every LLM plugin
+ * `@idaria/plugin-llm-anthropic`) changes the provider of every LLM plugin
  * that runs on its provider id, without any `llm_provider` write. Its
  * reactivation is therefore a provider change for those plugins
  * ({@link llmPluginsUsingProvider}): the provider plugin first (it

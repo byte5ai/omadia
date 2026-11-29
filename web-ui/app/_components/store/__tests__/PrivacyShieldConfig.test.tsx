@@ -12,7 +12,7 @@ import { PrivacyShieldBanner } from '../../PrivacyShieldBanner';
  *
  *  - #1510 — "Per-tool (whitelist)" pointed at `_privacy_bypass_scopes`, a
  *    field no page showed. The list is now edited next to the mode.
- *  - #1508 — with `OMADIA_PRIVACY_FORCE_GUARDED` on, "Bypass" stayed
+ *  - #1508 — with `IDARIA_PRIVACY_FORCE_GUARDED` on, "Bypass" stayed
  *    selectable and claimed raw results reach the LLM. The picker now shows
  *    the org lock.
  *  - #1507 — uninstalling the Privacy Guard silently turned masking off. The
@@ -51,7 +51,7 @@ vi.mock('../../../_lib/api', () => ({
   },
 }));
 
-const PLUGIN = '@omadia/agent-confluence';
+const PLUGIN = '@idaria/agent-confluence';
 const t = en.store.install;
 
 function installed(config: Record<string, unknown>): unknown {
@@ -71,7 +71,7 @@ function posture(forceGuarded: boolean): unknown {
   return {
     shield_active: true,
     force_guarded: forceGuarded,
-    provider_ids: ['@omadia/plugin-privacy-guard'],
+    provider_ids: ['@idaria/plugin-privacy-guard'],
   };
 }
 
@@ -161,7 +161,7 @@ describe('uninstall dialog — Privacy Guard (#1507)', () => {
     mockGetInstalled.mockResolvedValue(installed({}));
     renderWithIntl(
       <InstallButton
-        pluginId="@omadia/plugin-privacy-guard"
+        pluginId="@idaria/plugin-privacy-guard"
         pluginName="Privacy Guard"
         installState="installed"
         enabled
@@ -185,11 +185,11 @@ describe('uninstall dialog — Privacy Guard (#1507)', () => {
     mockGetPosture.mockResolvedValue({
       shield_active: true,
       force_guarded: true,
-      provider_ids: ['@omadia/plugin-privacy-guard'],
+      provider_ids: ['@idaria/plugin-privacy-guard'],
     });
     renderWithIntl(
       <InstallButton
-        pluginId="@omadia/plugin-privacy-guard"
+        pluginId="@idaria/plugin-privacy-guard"
         pluginName="Privacy Guard"
         installState="installed"
         enabled
@@ -233,7 +233,7 @@ describe('PrivacyShieldBanner (#1507)', () => {
         posture={{
           shield_active: false,
           force_guarded: false,
-          provider_ids: ['@omadia/plugin-privacy-guard'],
+          provider_ids: ['@idaria/plugin-privacy-guard'],
         }}
       />,
     );

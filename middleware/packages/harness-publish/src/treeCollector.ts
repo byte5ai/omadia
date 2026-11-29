@@ -1,4 +1,4 @@
-import type { Sandbox } from '@omadia/sandbox';
+import type { Sandbox } from '@idaria/sandbox';
 
 import { PublishTreeTooLargeError } from './publishManifest.js';
 
@@ -6,7 +6,7 @@ import { PublishTreeTooLargeError } from './publishManifest.js';
  * Issue #581 — reads the directory a `publish` call names entirely through
  * `Sandbox.list`/`Sandbox.read`. This is deliberate: those two methods are
  * ALREADY traversal-clamped against the sandbox's own root (`pathGuard.ts`
- * in `@omadia/sandbox`), so an agent-supplied `dir` or an agent-authored
+ * in `@idaria/sandbox`), so an agent-supplied `dir` or an agent-authored
  * filename inside it can never walk this collector outside the sandbox —
  * there is no raw filesystem path anywhere in this module, only paths the
  * `Sandbox` itself just enumerated via `list()` and re-validates on every
@@ -51,7 +51,7 @@ export async function collectTree(
       if (read.ok) files.set(childRelativePath, read.content);
       // A file that vanished or became unreadable between list() and
       // read() is skipped, not fatal — the same "best effort over a live
-      // tree" posture `syncReadOnlyLayer` takes in `@omadia/sandbox`.
+      // tree" posture `syncReadOnlyLayer` takes in `@idaria/sandbox`.
     }
   }
 

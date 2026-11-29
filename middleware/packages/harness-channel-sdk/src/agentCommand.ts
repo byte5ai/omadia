@@ -15,7 +15,7 @@
  * and carries it out (spec 2042 criterion 30).
  */
 
-import type { SystemNotice } from '@omadia/plugin-api';
+import type { SystemNotice } from '@idaria/plugin-api';
 
 export type AgentCommand =
   | { readonly kind: 'select'; readonly name: string }

@@ -22,7 +22,7 @@ import {
 
 /**
  * Disconnecting ends the authorization on both sides: the grant at the
- * authorization server (RFC 7009) where it offers that, and omadia's own copy
+ * authorization server (RFC 7009) where it offers that, and idaria's own copy
  * in the vault and the token table. These tests pin what goes over the wire,
  * what is left behind, and what the caller is told.
  */

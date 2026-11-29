@@ -10,7 +10,7 @@
  * The active provider is read from the orchestrator's `llm_provider` config via
  * the InstalledRegistry — the same source the kernel's dynamic sub-agent wiring
  * uses (`hostProviderId()` in src/index.ts). These tests drive that path by
- * stubbing `registry.get('@omadia/orchestrator').config.llm_provider`.
+ * stubbing `registry.get('@idaria/orchestrator').config.llm_provider`.
  */
 import { strict as assert } from 'node:assert';
 import { describe, it, beforeEach } from 'node:test';
@@ -18,14 +18,14 @@ import { describe, it, beforeEach } from 'node:test';
 import {
   LlmModelNotAllowedError,
   LlmServiceUnavailableError,
-} from '@omadia/plugin-api';
-import type { LlmProvider } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import type { LlmProvider } from '@idaria/plugin-api';
 import {
   clearExternalModels,
   isClassRef,
   LlmProviderCatalog,
   modelForClass,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import type {
@@ -58,7 +58,7 @@ const stubJobScheduler = {
 } as unknown as Parameters<typeof createPluginContext>[0]['jobScheduler'];
 
 /**
- * InstalledRegistry stub whose `@omadia/orchestrator` entry carries the given
+ * InstalledRegistry stub whose `@idaria/orchestrator` entry carries the given
  * `llm_provider` config — mirrors how the kernel determines the active
  * provider. `provider: undefined` returns no entry, exercising the default path
  * (resolveActiveProvider falls back to 'anthropic').
@@ -75,7 +75,7 @@ function makeRegistry(
       if (id === 'caller' && pluginPin !== undefined) {
         return { config: { llm_provider: pluginPin } };
       }
-      if (id === '@omadia/orchestrator' && provider !== undefined) {
+      if (id === '@idaria/orchestrator' && provider !== undefined) {
         return { config: { llm_provider: provider } };
       }
       return undefined;

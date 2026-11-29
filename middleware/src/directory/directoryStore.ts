@@ -5,7 +5,7 @@
 
 import type { Pool } from 'pg';
 
-import type { DirectorySourceKind } from '@omadia/channel-sdk';
+import type { DirectorySourceKind } from '@idaria/channel-sdk';
 
 export type DirectoryPersonStatus = 'active' | 'deprovisioned';
 

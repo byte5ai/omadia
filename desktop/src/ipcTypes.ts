@@ -5,16 +5,16 @@
  */
 
 export const CH = {
-  testLlmKey: 'omadia:testLlmKey',
-  chooseDataDir: 'omadia:chooseDataDir',
-  complete: 'omadia:complete',
-  exportRecoveryKey: 'omadia:exportRecoveryKey',
-  bootProgress: 'omadia:bootProgress',
-  bootLog: 'omadia:bootLog',
+  testLlmKey: 'idaria:testLlmKey',
+  chooseDataDir: 'idaria:chooseDataDir',
+  complete: 'idaria:complete',
+  exportRecoveryKey: 'idaria:exportRecoveryKey',
+  bootProgress: 'idaria:bootProgress',
+  bootLog: 'idaria:bootLog',
   /** OM-71: renderer → main, "the first real screen is standing". */
-  uiReady: 'omadia:uiReady',
+  uiReady: 'idaria:uiReady',
   /** #1074: renderer → main, "this is the language I am showing" (`'en'` | `'de'`). */
-  uiLocale: 'omadia:uiLocale',
+  uiLocale: 'idaria:uiLocale',
 } as const;
 
 /** A single line streamed to the wizard/loading UI during boot. */

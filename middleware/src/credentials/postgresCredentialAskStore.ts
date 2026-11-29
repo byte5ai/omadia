@@ -30,7 +30,7 @@ import {
   type CredentialGrantMode,
   type CredentialKind,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import {
   CredentialAskRejectedError,

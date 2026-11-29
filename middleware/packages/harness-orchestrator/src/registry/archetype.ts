@@ -181,7 +181,7 @@ const SEEDED: ReadonlyMap<ArchetypeId, ArchetypeDescriptor> = new Map([
 
 // One registry per process, also when this package is loaded twice (source
 // and build): a descriptor registered through one copy must hold for the other.
-const REGISTRY_KEY = Symbol.for('omadia.agentArchetypes');
+const REGISTRY_KEY = Symbol.for('idaria.agentArchetypes');
 type Registry = Map<ArchetypeId, ArchetypeDescriptor>;
 
 function registry(): Registry {

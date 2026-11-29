@@ -45,7 +45,7 @@ How does a channel get the bytes of an attachment the kernel produced?
 Chosen option: **A**, because it reaches exactly what an anonymous internet client could reach
 through the public URL — nothing more — and needs no knowledge of the stores behind each route.
 
-- **Contract** (`@omadia/channel-sdk` 0.3.17): optional `CoreApi.readAttachment(url):
+- **Contract** (`@idaria/channel-sdk` 0.3.17): optional `CoreApi.readAttachment(url):
   Promise<AttachmentReadResult>`; result `{ ok: true, bytes, mediaType?, fileName? }` or
   `{ ok: false, reason: 'not_kernel_attachment' | 'not_found' | 'too_large' | 'failed' }`. Never
   throws. Channels feature-detect it; `not_kernel_attachment` means "use the URL".
@@ -72,7 +72,7 @@ through the public URL — nothing more — and needs no knowledge of the stores
   `not_kernel_attachment` exactly as the URL would 404 outside.
 - 🔴 **Bad:** Each read is an HTTP round trip on loopback (cheap, but not zero) and buffers up to
   25 MiB in memory.
-- ⚪ **Neutral:** The Telegram plugin (omadia-channel-telegram) adopts it in its own release;
+- ⚪ **Neutral:** The Telegram plugin (idaria-channel-telegram) adopts it in its own release;
   other channels may follow.
 
 ## Pros and Cons of the Options
@@ -95,7 +95,7 @@ through the public URL — nothing more — and needs no knowledge of the stores
 
 ## More Information
 
-- Issue #1993; plugin side in `omadia-channel-telegram` (`telegramEmitter.ts` multipart upload and
+- Issue #1993; plugin side in `idaria-channel-telegram` (`telegramEmitter.ts` multipart upload and
   visible failure note).
 - Related: [ADR-0052](0052-plugin-routes-auth-modes-and-public-path-grants.md) (public-path
   grants), [ADR-0135](0135-channel-plugin-contract-and-channel-type-ownership.md).

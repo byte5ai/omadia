@@ -724,7 +724,7 @@ export default function MemoryDetailPage(): React.ReactElement {
                         )}
                       </div>
                       <div className="mt-1 font-mono text-[10px] text-[color:var(--fg-muted)]">
-                        {tAudit('actor', { actor: e.actorOmadiaUserId })}
+                        {tAudit('actor', { actor: e.actorIdariaUserId })}
                       </div>
                       {(e.action === 'expand' ||
                         e.action === 'shrink' ||

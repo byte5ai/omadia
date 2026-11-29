@@ -7,7 +7,7 @@ Accepted
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77
 - **Supersedes:** the `facilitation` Conductor pattern with its hourly model tick, and the
-  facilitator as a capability attached to a normal agent (`omadia-agent-facilitator` ≤ 0.7.x)
+  facilitator as a capability attached to a normal agent (`idaria-agent-facilitator` ≤ 0.7.x)
 
 ## Context and Problem Statement
 
@@ -45,8 +45,8 @@ Chosen option: **A**, following [ADR-0015](0015-agent-archetypes-and-archetype-p
 | Posting and DMs as the facilitator's own identity; `no_identity` instead of another bot; allowed targets per scope | Kernel |
 | Every model turn (`agentTurn`) and execution authorization for every action | Kernel |
 | Readiness and session-capability registries | Kernel (pass-through) |
-| Tables, lifecycle, contributions, decision methods, scheduler and outbox, transparency, process, visibility, retention, quotas, sessions, media-adaptive playbook | Plugin (`omadia-agent-facilitator`, manifest kind `archetype`) |
-| Facilitation-scoped capabilities (free/busy, invitations, protocol mail) | Plugin with `omadia-m365-connector`, under kernel-issued scoped grants |
+| Tables, lifecycle, contributions, decision methods, scheduler and outbox, transparency, process, visibility, retention, quotas, sessions, media-adaptive playbook | Plugin (`idaria-agent-facilitator`, manifest kind `archetype`) |
+| Facilitation-scoped capabilities (free/busy, invitations, protocol mail) | Plugin with `idaria-m365-connector`, under kernel-issued scoped grants |
 
 - **Deliberately omitted** (kernel-enforced at write time and in wiring): business
   capabilities, acting for a user, general memory across facilitations, assistance outside
@@ -74,11 +74,11 @@ Chosen option: **A**, following [ADR-0015](0015-agent-archetypes-and-archetype-p
 - 🟢 **Good:** Neutrality is enforced by the kernel, so groups can trust the moderator.
 - 🟢 **Good:** The engine evolves in its own repo and release cycle.
 - 🔴 **Bad:** Large contract surface between kernel and plugin (`conversationMessages`,
-  `agentTurn`, execution authorization, scoped grants), versioned in `@omadia/plugin-api`.
+  `agentTurn`, execution authorization, scoped grants), versioned in `@idaria/plugin-api`.
 - 🔴 **Bad:** No Teams test tenant: contract tests against a simulated transport plus a
   manual checklist on a real instance.
 - ⚪ **Neutral:** Epic #2043, issues #2060 to #2068, #2070, #2076 to #2078, #2088 to #2091;
-  `omadia-agent-facilitator#17`, `omadia-channel-teams#43/#44`, `omadia-m365-connector#18`.
+  `idaria-agent-facilitator#17`, `idaria-channel-teams#43/#44`, `idaria-m365-connector#18`.
 
 ## Pros and Cons of the Options
 

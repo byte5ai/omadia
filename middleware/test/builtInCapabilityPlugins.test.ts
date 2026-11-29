@@ -17,10 +17,10 @@ import { checkPluginBoundary } from '../src/plugins/pluginBoundary.js';
 import { PersonaConfigSchema, QualityConfigSchema } from '../src/plugins/builder/agentSpec.js';
 
 const BUILT_INS = [
-  { dir: 'agent-seo-analyst', id: '@omadia/agent-seo-analyst', kind: 'tool', templates: ['seo-analyst', 'seo-analyst-de'] },
+  { dir: 'agent-seo-analyst', id: '@idaria/agent-seo-analyst', kind: 'tool', templates: ['seo-analyst', 'seo-analyst-de'] },
   {
     dir: 'agent-reference-maximum',
-    id: '@omadia/agent-reference-maximum',
+    id: '@idaria/agent-reference-maximum',
     kind: 'integration',
     templates: ['knowledge-companion', 'knowledge-companion-de'],
   },

@@ -17,7 +17,7 @@ function hubEntry(
 ): RegistryPluginEntry {
   return {
     id,
-    name: id === '@omadia/integration-odoo' ? 'Odoo Connector' : id,
+    name: id === '@idaria/integration-odoo' ? 'Odoo Connector' : id,
     kind: 'integration',
     domain: 'test',
     description: '',
@@ -39,7 +39,7 @@ function hubEntry(
 }
 
 const HUB = [
-  hubEntry('@omadia/integration-odoo', [
+  hubEntry('@idaria/integration-odoo', [
     { version: '0.2.0' },
     { version: '0.2.1', provides: ['odoo.client@1', 'odoo.agentToolkit.hr@1'] },
   ]),
@@ -59,7 +59,7 @@ function registryWith(entries: Array<Partial<InstalledAgent> & { id: string }>) 
 }
 
 const installedOdoo = {
-  id: '@omadia/integration-odoo',
+  id: '@idaria/integration-odoo',
   installed_version: '0.2.0',
   installed_at: '2026-10-01T00:00:00Z',
   status: 'errored' as const,
@@ -74,7 +74,7 @@ describe('#1463 — addRegistryCapabilityProviders', () => {
     });
     assert.deepEqual(out.available_providers[0]!.providers, [
       {
-        id: '@omadia/integration-odoo',
+        id: '@idaria/integration-odoo',
         name: 'Odoo Connector',
         kind: 'integration',
         version: '0.2.1',
@@ -107,7 +107,7 @@ describe('#1463 — addRegistryCapabilityProviders', () => {
 
     const refused = await addRegistryCapabilityProviders(chain('odoo.client@^1'), {
       listRegistryPlugins: async () => [
-        hubEntry('@omadia/integration-odoo', [
+        hubEntry('@idaria/integration-odoo', [
           { version: '0.2.1', provides: ['odoo.client@1'], compat_core: '>=9.0' },
         ]),
       ],

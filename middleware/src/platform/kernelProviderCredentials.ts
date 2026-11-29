@@ -2,7 +2,7 @@
  * #2240 / ADR-0215 — provider API keys live in ONE vault scope, the kernel's.
  *
  * The kernel provider pool (`llmProviderPool@1`, `src/index.ts`) reads the
- * scope `@omadia/orchestrator`; the scope keeps that id because every reader
+ * scope `@idaria/orchestrator`; the scope keeps that id because every reader
  * (provider readiness, model discovery, the ChatGPT token store, the shared
  * Anthropic client, the mirrored keys of the canvas and fast-path plugins)
  * already reads it, and renaming it would move every credential of every
@@ -41,15 +41,15 @@ import {
   readProviderOAuthTokens,
   readProviderOAuthUpdatedAt,
   writeProviderOAuthTokens,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 /** The vault scope the kernel provider pool reads provider API keys from. */
-export const KERNEL_PROVIDER_CREDENTIAL_SCOPE = '@omadia/orchestrator';
+export const KERNEL_PROVIDER_CREDENTIAL_SCOPE = '@idaria/orchestrator';
 
 /** System modules whose own scope held provider API keys before ADR-0215. */
 export const LEGACY_PROVIDER_CREDENTIAL_SCOPES: readonly string[] = [
-  '@omadia/verifier',
-  '@omadia/orchestrator-extras',
+  '@idaria/verifier',
+  '@idaria/orchestrator-extras',
 ];
 
 /** Prefix a legacy copy is renamed to; never read as a credential. */

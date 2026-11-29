@@ -167,7 +167,7 @@ describe('buildUiRouteArtifacts — library mode', () => {
   });
 
   it('#1620 — teamsTabPublicPath strips the npm scope like the /p/ mount', () => {
-    assert.equal(teamsTabPublicPath('@omadia/agent-hr'), '/p/agent-hr/teams');
+    assert.equal(teamsTabPublicPath('@idaria/agent-hr'), '/p/agent-hr/teams');
     assert.equal(teamsTabPublicPath('agent-hr'), '/p/agent-hr/teams');
   });
 
@@ -195,10 +195,10 @@ describe('buildUiRouteArtifacts — library mode', () => {
     }
   });
 
-  it('adds @omadia/plugin-ui-helpers to peerDependencies', () => {
+  it('adds @idaria/plugin-ui-helpers to peerDependencies', () => {
     const spec = specWithRoutes([libraryRoute]);
     const artifacts = buildUiRouteArtifacts(spec, spec.slots);
-    assert.equal(artifacts.peerDependencies['@omadia/plugin-ui-helpers'], '*');
+    assert.equal(artifacts.peerDependencies['@idaria/plugin-ui-helpers'], '*');
   });
 
   it('emits multiple files for multiple routes', () => {
@@ -267,7 +267,7 @@ describe('buildUiRouteArtifacts — free-form-html mode', () => {
     });
     const artifacts = buildUiRouteArtifacts(spec, spec.slots);
     const text = artifacts.files.get('routes/customUiRouter.ts')!.toString('utf-8');
-    assert.ok(text.includes("from '@omadia/plugin-ui-helpers'"));
+    assert.ok(text.includes("from '@idaria/plugin-ui-helpers'"));
     assert.ok(text.includes('htmlDoc'));
     assert.ok(text.includes('html'));
     assert.ok(text.includes('safe'));
@@ -287,7 +287,7 @@ describe('buildUiRouteArtifacts — react-ssr + interactive (B.13)', () => {
   };
 
   const componentSlot = `export default function Page() {
-  return <div data-omadia-page="inbox" className="p-6">interactive</div>;
+  return <div data-idaria-page="inbox" className="p-6">interactive</div>;
 }`;
 
   it('emits static-mount + import for express/path/fileURLToPath in routerSrc', () => {
@@ -404,7 +404,7 @@ export default function Page(props: PageProps) {
     const artifacts = buildUiRouteArtifacts(spec, spec.slots);
     const routerText = artifacts.files.get('routes/inboxUiRouter.tsx')!.toString('utf-8');
     assert.ok(routerText.includes("import InboxPage from '../components/inboxPage.js'"));
-    assert.ok(routerText.includes("import { renderReactRoute } from '@omadia/plugin-ui-helpers'"));
+    assert.ok(routerText.includes("import { renderReactRoute } from '@idaria/plugin-ui-helpers'"));
     assert.ok(routerText.includes('renderReactRoute(InboxPage,'));
     assert.ok(routerText.includes('"list_items"'));
     assert.ok(routerText.includes('refreshSeconds: 60'));
@@ -571,11 +571,11 @@ describe('generate() integration — codegen output for ui_routes', () => {
     assert.ok(pluginText.includes('ctx.uiRoutes.register'));
   });
 
-  it('package.json includes @omadia/plugin-ui-helpers peerDep when ui_routes present', async () => {
+  it('package.json includes @idaria/plugin-ui-helpers peerDep when ui_routes present', async () => {
     const spec = specWithRoutes([libraryRoute]);
     const files = await generate({ spec, slots: minimalSlots() });
     const pkg = JSON.parse(files.get('package.json')!.toString('utf-8'));
-    assert.equal(pkg.peerDependencies['@omadia/plugin-ui-helpers'], '*');
+    assert.equal(pkg.peerDependencies['@idaria/plugin-ui-helpers'], '*');
   });
 
   it('legacy specs (ui_routes=[]) produce regions-empty plugin.ts (no codegen-injected wiring)', async () => {
@@ -593,7 +593,7 @@ describe('generate() integration — codegen output for ui_routes', () => {
     // ui_routes.length > 0); the boilerplate flow + the codegen flow both
     // converge on "always *" for this package now.
     const pkg = JSON.parse(files.get('package.json')!.toString('utf-8'));
-    assert.equal(pkg.peerDependencies['@omadia/plugin-ui-helpers'], '*');
+    assert.equal(pkg.peerDependencies['@idaria/plugin-ui-helpers'], '*');
     assert.equal(pkg.peerDependencies['express'], '^5.1.0');
   });
 });
@@ -623,7 +623,7 @@ describe('#1620 — the generated routes/teamsTabRouter.ts, executed', () => {
       .files.get('routes/teamsTabRouter.ts')!
       .toString('utf-8');
     // A throwaway package next to middleware's node_modules, so the
-    // generated imports (express, @omadia/plugin-ui-helpers) resolve.
+    // generated imports (express, @idaria/plugin-ui-helpers) resolve.
     const dir = mkdtempSync(path.join(tmpdir(), 'teams-tab-'));
     const here = path.dirname(fileURLToPath(import.meta.url));
     symlinkSync(path.resolve(here, '../../node_modules'), path.join(dir, 'node_modules'));

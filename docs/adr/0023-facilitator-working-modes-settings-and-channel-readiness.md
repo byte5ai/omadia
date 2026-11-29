@@ -120,5 +120,5 @@ item is not built.
 ## More Information
 
 - Issues: #2060, #2066, #2088; spec `specs/2043-native-facilitators/spec.md` §2.3, §5.6, §6.4, §7.
-- Plugin: `omadia-agent-facilitator` (manifest `agent_settings`, `facilitatorConfig`, field
+- Plugin: `idaria-agent-facilitator` (manifest `agent_settings`, `facilitatorConfig`, field
   scenario `tests/fieldScenarioChannels.test.ts`).

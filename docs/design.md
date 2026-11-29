@@ -1,6 +1,6 @@
 # Design: Lume
 
-The operator UI speaks Lume, omadia's own visual language. The idea is that
+The operator UI speaks Lume, idaria's own visual language. The idea is that
 light is the material: surfaces read as condensed out of light, and the
 agent's attention shows up as accent-tinted illumination, not as flat color.
 Four recipes carry it. Surfaces are gradient pairs, borders catch the light on
@@ -13,6 +13,6 @@ whole theme lives in a single token file (`web-ui/app/_lib/theme.css`), so
 restyling stays a change at the token tier rather than a sweep through
 components.
 
-Lume is specified in [byte5ai/omadia-ui](https://github.com/byte5ai/omadia-ui)
-under `docs/visual-spec.md`, the same language omadia's canvas app is built on.
+Lume is specified in [byte5ai/idaria-ui](https://github.com/byte5ai/idaria-ui)
+under `docs/visual-spec.md`, the same language idaria's canvas app is built on.
 The operator UI and the canvas app share one identity.

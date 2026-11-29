@@ -14,7 +14,7 @@ import { dirname, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { ExecutionAuthorizationService, ExecutionRefusal } from '@omadia/plugin-api';
+import type { ExecutionAuthorizationService, ExecutionRefusal } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -42,7 +42,7 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
 
 const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
 const SCHEMA = `execution_scopes_${String(process.pid)}`;
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const OTHER = '@acme/other-archetype';
 const HOUR = 3_600_000;
 
@@ -976,7 +976,7 @@ describe('#2090 execution scopes (pg, migration 0073)', { skip: !pgAvailable }, 
   });
 
   describe('#2078 kernel-issued grants', () => {
-    const CONNECTOR = '@omadia/m365-connector';
+    const CONNECTOR = '@idaria/m365-connector';
     const grants = (pluginId = ENGINE) => createExecutionGrantsService({ pool, callerPluginId: pluginId });
     const verifier = () => createGrantVerificationService({ pool, callerPluginId: CONNECTOR });
     const PEOPLE = ['Anna@example.test', 'bert@example.test'];

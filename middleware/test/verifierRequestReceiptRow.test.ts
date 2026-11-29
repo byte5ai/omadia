@@ -20,8 +20,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PrivacyGuardService, PrivacyReceipt, TurnReceiptRecordInput } from '@omadia/plugin-api';
-import type { LlmResponse } from '@omadia/llm-provider';
+import type { PrivacyGuardService, PrivacyReceipt, TurnReceiptRecordInput } from '@idaria/plugin-api';
+import type { LlmResponse } from '@idaria/llm-provider';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import type { OrchestratorOptions } from '../packages/harness-orchestrator/src/orchestrator.js';

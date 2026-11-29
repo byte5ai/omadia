@@ -12,17 +12,17 @@ import type { PluginCatalog } from '../plugins/manifestLoader.js';
  * a local-dev package claiming one of these ids gets the bounded form, as it
  * inherits no legacy grant either (#789).
  *
- * Not on the list, by decision (ADR-0044): `@omadia/verifier` (reads master
- * data through `findEntities` only), `@omadia/plugin-plan-runner` (its own
- * plans; processes like the process tools), `@omadia/diagrams` (`_brand`).
+ * Not on the list, by decision (ADR-0044): `@idaria/verifier` (reads master
+ * data through `findEntities` only), `@idaria/plugin-plan-runner` (its own
+ * plans; processes like the process tools), `@idaria/diagrams` (`_brand`).
  */
 export const GRAPH_BOUNDARY_IMPLEMENTERS: ReadonlySet<string> = new Set([
-  '@omadia/orchestrator',
-  '@omadia/orchestrator-extras',
-  '@omadia/knowledge-graph-neon',
-  '@omadia/knowledge-graph-inmemory',
-  '@omadia/memory',
-  '@omadia/memory-postgres',
+  '@idaria/orchestrator',
+  '@idaria/orchestrator-extras',
+  '@idaria/knowledge-graph-neon',
+  '@idaria/knowledge-graph-inmemory',
+  '@idaria/memory',
+  '@idaria/memory-postgres',
 ]);
 
 /** Whether this plugin resolves the raw graph services. */

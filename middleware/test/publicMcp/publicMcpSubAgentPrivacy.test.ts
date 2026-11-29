@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 // The barrel, NOT `src/`: `wirePublicMcp.ts` builds its `ToolDispatchService`
-// from `@omadia/orchestrator` (dist), and the sub-agent must read the SAME
+// from `@idaria/orchestrator` (dist), and the sub-agent must read the SAME
 // `turnContext` AsyncLocalStorage that dispatcher writes. Rebuild before running.
-import { createDomainTool, LocalSubAgent, NativeToolRegistry } from '@omadia/orchestrator';
-import type { DomainTool, OrchestratorRegistry } from '@omadia/orchestrator';
+import { createDomainTool, LocalSubAgent, NativeToolRegistry } from '@idaria/orchestrator';
+import type { DomainTool, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import {
   callResultText,
@@ -39,7 +39,7 @@ import {
  */
 
 const TOOL = 'ask_odoo_hr';
-const KEY_TOKEN = 'omadia_ak_subagent_token_ffffffffffff';
+const KEY_TOKEN = 'idaria_ak_subagent_token_ffffffffffff';
 const KEY_ID = 'key-subagent';
 
 const EMAIL = 'jane.doe@customer.example';

@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { AgentInput, AgentRow, AgentTombstone } from '@omadia/orchestrator';
+import type { AgentInput, AgentRow, AgentTombstone } from '@idaria/orchestrator';
 
 import {
   PREVIEW_DRAFT_AGENT_SLUG_PREFIX,

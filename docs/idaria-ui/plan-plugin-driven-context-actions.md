@@ -1,6 +1,6 @@
 # Plan: Plugin-driven canvas context actions
 
-Status: proposal (2026-06-10) · Owner: Omadia UI · Depends on: PR
+Status: proposal (2026-06-10) · Owner: idaria UI · Depends on: PR
 `fix/ui-orchestrator-skeleton-fallback` (canvas_publish_rows producer tool)
 
 ## Goal
@@ -119,7 +119,7 @@ container trait). `App` looks the class up in
 action. Selecting one dispatches a turn:
 
 ```ts
-window.omadiaCanvas.sendTurn({
+window.idariaCanvas.sendTurn({
   type: 'turn',
   turnId: crypto.randomUUID(),
   text: action.intent,

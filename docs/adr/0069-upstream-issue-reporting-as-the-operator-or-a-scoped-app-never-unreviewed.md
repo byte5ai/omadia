@@ -5,15 +5,15 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; in-app "Create Issue" in #363, diagnostics excerpt in #486
+- **Deciders:** idaria maintainers; in-app "Create Issue" in #363, diagnostics excerpt in #486
   (issue #433); Builder issue reporting in #101, GitHub App direct-create in #223 (issue #206).
   Recorded retroactively.
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-omadia is open source and runs on its operators' machines. Two flows send text from an
-instance into the public repository `byte5ai/omadia`: an operator writes a note in the admin UI
+idaria is open source and runs on its operators' machines. Two flows send text from an
+instance into the public repository `byte5ai/idaria`: an operator writes a note in the admin UI
 ("Create Issue"), and the Plugin Builder's model hits a failure that looks like a core bug.
 Both carry text from a private installation (logs, stack traces, host names) into a public
 place, and both need a GitHub identity that a shipped, public product can hold.
@@ -57,7 +57,7 @@ Chosen option: **A**.
 - A diagnostics excerpt is never sent to the model. It is redacted first over the full
   excerpt and only then truncated to its newest lines, then appended as a collapsed block.
 
-**Builder flow** (`middleware/src/plugins/builder/`, tool `omadia_report_core_bug`):
+**Builder flow** (`middleware/src/plugins/builder/`, tool `idaria_report_core_bug`):
 
 - **Triage before a person is asked** (`platformIssueTriage.ts`): a deterministic gate drops
   everything that is the draft's own problem; only failures that point into the platform
@@ -73,7 +73,7 @@ Chosen option: **A**.
   submits in their own browser, after which the issue number is confirmed against bot label
   and fingerprint marker. With `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` and
   `GITHUB_APP_INSTALLATION_ID` set and an allow-listed upstream (`UPSTREAM_ALLOWLIST`:
-  `byte5ai/omadia`): the App files it after the operator's confirmation
+  `byte5ai/idaria`): the App files it after the operator's confirmation
   (`githubIssueCreator.ts`, the only write path; the token is never logged, GitHub's response
   body is never echoed). There is deliberately no PAT path.
 - **A filed issue becomes a tracked workaround** (`workaroundStateStore.ts`,

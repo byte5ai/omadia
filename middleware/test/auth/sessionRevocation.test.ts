@@ -83,7 +83,7 @@ async function legacyToken(signedInAgoS = 0): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
   return new SignJWT({ sub: SUB, email: SUB, display_name: 'Admin', role: 'admin', provider: 'local' })
     .setProtectedHeader({ alg: 'HS512' })
-    .setIssuer('omadia')
+    .setIssuer('idaria')
     .setIssuedAt(now - signedInAgoS)
     .setExpirationTime(now + 3600)
     .sign(KEY);

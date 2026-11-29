@@ -53,7 +53,7 @@ jobs:
           file: ./Dockerfile
           push: false
           load: true
-          tags: omadia-middleware:ci-${{ github.sha }}
+          tags: idaria-middleware:ci-${{ github.sha }}
           cache-from: type=gha,scope=middleware
           # ignore-error: a GitHub Actions cache-export hiccup ("error writing
           # layer blob: not_found") must not fail an otherwise-successful image
@@ -62,9 +62,9 @@ jobs:
 
       - name: Image size + layer summary
         run: |
-          docker image inspect omadia-middleware:ci-${{ github.sha }} \
+          docker image inspect idaria-middleware:ci-${{ github.sha }} \
             --format '{{.RepoTags}} size={{.Size}} created={{.Created}}'
-          docker history --no-trunc omadia-middleware:ci-${{ github.sha }} | head -20
+          docker history --no-trunc idaria-middleware:ci-${{ github.sha }} | head -20
 
   web-ui-image:
     name: web-ui (build, no push)
@@ -82,7 +82,7 @@ jobs:
           file: ./web-ui/Dockerfile
           push: false
           load: true
-          tags: omadia-web-ui:ci-${{ github.sha }}
+          tags: idaria-web-ui:ci-${{ github.sha }}
           # No MIDDLEWARE_URL build-arg: it is a runtime setting since the
           # /bot-api and /p proxies became route handlers
           # (app/_lib/middlewareProxy.ts).
@@ -92,6 +92,6 @@ jobs:
 
       - name: Image size + layer summary
         run: |
-          docker image inspect omadia-web-ui:ci-${{ github.sha }} \
+          docker image inspect idaria-web-ui:ci-${{ github.sha }} \
             --format '{{.RepoTags}} size={{.Size}} created={{.Created}}'
-          docker history --no-trunc omadia-web-ui:ci-${{ github.sha }} | head -10
+          docker history --no-trunc idaria-web-ui:ci-${{ github.sha }} | head -10

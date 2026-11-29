@@ -10,7 +10,7 @@
  * own native tools are not, they belong to a turn.
  */
 
-import { nativeToolResultText, type NativeToolOutput } from '@omadia/plugin-api';
+import { nativeToolResultText, type NativeToolOutput } from '@idaria/plugin-api';
 
 /** The slice of a native tool registration the invoker reads. */
 export interface PluginToolEntry {

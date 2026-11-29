@@ -21,7 +21,7 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   AskUserChoiceTool,
   ChatParticipantsTool,

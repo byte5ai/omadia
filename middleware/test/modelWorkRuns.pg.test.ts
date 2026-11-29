@@ -11,7 +11,7 @@ import { dirname, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { admitModelCall } from '@omadia/llm-provider';
+import { admitModelCall } from '@idaria/llm-provider';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

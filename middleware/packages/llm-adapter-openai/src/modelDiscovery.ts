@@ -17,7 +17,7 @@
  */
 import type OpenAI from 'openai';
 
-import type { DiscoveredModel } from '@omadia/llm-provider-api';
+import type { DiscoveredModel } from '@idaria/llm-provider-api';
 
 type UnknownRecord = Record<string, unknown>;
 

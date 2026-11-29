@@ -2,7 +2,7 @@
  * #1085 — the one place kernel-side spawn sites ask where the `claude` binary
  * is.
  *
- * omadia used to answer that question two ways: `resolveCliBin()` (the runtime
+ * idaria used to answer that question two ways: `resolveCliBin()` (the runtime
  * install dir first, PATH second) for everything the operator drives — the
  * version badge, the login flow, the "Install now" button — and a bare
  * `'claude'` constant for every process a turn actually spawned. An operator

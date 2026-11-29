@@ -13,8 +13,8 @@ import type {
   NativeToolRegistry,
   SkillRow,
   SkillToolBindingRow,
-} from '@omadia/orchestrator';
-import type { AnthropicClient } from '@omadia/llm-adapter-anthropic';
+} from '@idaria/orchestrator';
+import type { AnthropicClient } from '@idaria/llm-adapter-anthropic';
 
 const SERVER_ID = '00000000-0000-4000-8000-0000000000aa';
 const SKILL_ID = '00000000-0000-4000-8000-0000000000bb';
@@ -81,7 +81,7 @@ function makeDeps(
     mcpManager: {
       callTool: async (_cfg: unknown, toolName: string): Promise<string> => {
         // Read the ALS inside the call, exactly where the audit observer does.
-        const { turnContext } = await import('@omadia/orchestrator');
+        const { turnContext } = await import('@idaria/orchestrator');
         const ctx = turnContext.current();
         recorded.push({
           tool: toolName,
@@ -157,7 +157,7 @@ describe('skill capability bindings at hydration (#456)', () => {
     assert.equal(n, 1);
     const tool = h.registered.get('mcp__crm__lookup_customer');
     assert.ok(tool);
-    const { turnContext } = await import('@omadia/orchestrator');
+    const { turnContext } = await import('@idaria/orchestrator');
     const result = await turnContext.run(
       { turnId: 't1', turnDate: '2026-07-06', agentSlug: 'main', activeWorkingModeSkillId: SKILL_ID },
       () => tool.handle({ q: 'acme' }),
@@ -180,7 +180,7 @@ describe('skill capability bindings at hydration (#456)', () => {
     );
     const tool = h.registered.get('mcp__crm__lookup_customer');
     assert.ok(tool);
-    const { turnContext } = await import('@omadia/orchestrator');
+    const { turnContext } = await import('@idaria/orchestrator');
     const box = {};
     await turnContext.run(
       {
@@ -210,7 +210,7 @@ describe('skill capability bindings at hydration (#456)', () => {
     );
     const tool = h.registered.get('mcp__crm__lookup_customer');
     assert.ok(tool);
-    const { turnContext } = await import('@omadia/orchestrator');
+    const { turnContext } = await import('@idaria/orchestrator');
     const noPersona = await turnContext.run(
       { turnId: 't2', turnDate: '2026-07-06', agentSlug: 'main' },
       () => tool.handle({}),

@@ -5,7 +5,7 @@
 Accepted — superseded in part by [0295](0295-process-ids-are-opaque.md) (process ids are opaque, `process:<uuid>`; the old `process:<scope>:<slug(title)>` id lives on as `legacy_id`)
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); initial graph schema (v0.1.0),
+- **Deciders:** idaria maintainers (recorded retroactively); initial graph schema (v0.1.0),
   process memory (Palaia phase 7, OB-76, "Variante A"), datasets in #430.
 - **Supersedes:** —
 
@@ -78,7 +78,7 @@ Chosen option: **A**.
   graph (token usage, verifier tables, Teams references); their schema exists only where the
   Postgres graph provider has activated.
 - ⚪ **Neutral:** Access checks for a sidecar are its own (a dataset has
-  `owner_omadia_user_id`); the node filter of
+  `owner_idaria_user_id`); the node filter of
   [ADR-0040](0040-one-graph-read-boundary-per-turn.md) covers only the linking node.
 
 ## Pros and Cons of the Options

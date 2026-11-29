@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — Bulk Inconsistency Detect capability (Slice 9.5).
+ * @idaria/plugin-api — Bulk Inconsistency Detect capability (Slice 9.5).
  *
  * Slice 9 detects contradictions live (on createMemorableKnowledge /
  * updateMemorableKnowledge / auto-promotion). Memories that predate

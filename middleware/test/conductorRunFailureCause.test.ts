@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorRunExecutor } from '../src/conductor/runExecutor.js';
 import {

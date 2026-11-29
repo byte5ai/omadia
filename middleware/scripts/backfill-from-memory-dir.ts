@@ -9,9 +9,9 @@
  * Defaults to ./fly-memory-pull/memory if no path is given.
  */
 import 'dotenv/config';
-import { FilesystemMemoryStore } from '@omadia/memory';
+import { FilesystemMemoryStore } from '@idaria/memory';
 import { createKnowledgeGraph } from '../src/services/graph/index.js';
-import { backfillGraph } from '@omadia/orchestrator-extras';
+import { backfillGraph } from '@idaria/orchestrator-extras';
 
 const memDir = process.argv[2] ?? './fly-memory-pull/memory';
 console.log(`[backfill] source memory dir: ${memDir}`);

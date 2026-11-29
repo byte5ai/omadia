@@ -153,7 +153,7 @@ describe('OM-17 — PATCH /installed/:id/secrets validates against the declared 
       { key: 'gw_sa_client_email', type: 'string', pattern: SA_EMAIL_PATTERN },
     ]);
     const { status } = await patchSecrets(h, {
-      gw_sa_client_email: 'omadia@my-project.iam.gserviceaccount.com',
+      gw_sa_client_email: 'idaria@my-project.iam.gserviceaccount.com',
     });
     assert.equal(status, 200);
   });
@@ -389,7 +389,7 @@ const REDOS_ALREADY_BLOCKED = [
 
 /**
  * Every pattern in the FIRST real manifest written against this feature
- * (byte5ai/omadia-google-workspace#1). These MUST keep working — the feature is
+ * (byte5ai/idaria-google-workspace#1). These MUST keep working — the feature is
  * worthless if the manifest it exists for cannot express what it needs.
  *
  * `^…\.[A-Za-z]{2,}$` is here because the allowlist used to refuse `{n,}` while

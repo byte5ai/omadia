@@ -36,7 +36,7 @@
 import {
   ANSWER_VERBOSITY_LEVELS,
   type AnswerVerbosityLevel,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * The closed scale — ONE definition, owned by the channel SDK (the wire

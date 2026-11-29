@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 import { resolveClaudeCliBin } from '../../platform/cliBinary.js';
 import {
   LocalSubAgent,
@@ -10,7 +10,7 @@ import {
   turnContext,
   type AskObserver,
   type LocalSubAgentTool,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { recordForeignToolCall } from '../../platform/foreignToolMetrics.js';
 import { isForceGuarded } from '../privacyPosture.js';
@@ -119,7 +119,7 @@ export interface PreviewChatServiceDeps {
   subAgentMaxTokens?: number;
   subAgentMaxIterations?: number;
   logger?: (...args: unknown[]) => void;
-  /** #1540 — read for `OMADIA_PRIVACY_FORCE_GUARDED`; a seam for tests. */
+  /** #1540 — read for `IDARIA_PRIVACY_FORCE_GUARDED`; a seam for tests. */
   policyEnv?: NodeJS.ProcessEnv;
 }
 
@@ -194,7 +194,7 @@ export class PreviewChatService {
         type: 'error',
         code: PREVIEW_PRIVACY_REFUSED_CODE,
         message:
-          'OMADIA_PRIVACY_FORCE_GUARDED=true: the preview chat runs without the Privacy Shield and is disabled.',
+          'IDARIA_PRIVACY_FORCE_GUARDED=true: the preview chat runs without the Privacy Shield and is disabled.',
       };
       return;
     }
@@ -431,7 +431,7 @@ function parseToolText(text: string): unknown {
 function defaultBuildSubAgent(opts: SubAgentBuildOptions): Askable {
   // ADR-0196 (#2241, Entscheidung nach Empfehlung, umkehrbar) — an operator
   // job outside the Privacy Shield, like the `LocalSubAgent` below; only
-  // OMADIA_PRIVACY_FORCE_GUARDED refuses it (the CLI agent before the spawn).
+  // IDARIA_PRIVACY_FORCE_GUARDED refuses it (the CLI agent before the spawn).
   if (opts.cliModel) {
     return createCliSubAgent({
       name: opts.name,

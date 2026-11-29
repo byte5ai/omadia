@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — MergeCandidate capability (KG-ACL Slice 10).
+ * @idaria/plugin-api — MergeCandidate capability (KG-ACL Slice 10).
  *
  * Two MemorableKnowledge nodes whose cosine similarity is ≥ 0.95 are
  * near-duplicates: they don't contradict each other (Slice 9 catches
@@ -43,7 +43,7 @@ export interface MergeCandidateNode {
 }
 
 export interface ListMergeCandidatesOptions {
-  viewerOmadiaUserId: string;
+  viewerIdariaUserId: string;
   status?: MergeCandidateStatus;
   /** Clamped to [1, 200]. Default 50. */
   limit?: number;

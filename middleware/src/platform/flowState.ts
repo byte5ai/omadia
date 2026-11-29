@@ -24,7 +24,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 const ALG = 'HS512';
-const ISSUER = 'omadia';
+const ISSUER = 'idaria';
 const DEFAULT_TTL = '10m';
 
 /** Audience claim for a plugin-flow state token. Kept in one place so signing

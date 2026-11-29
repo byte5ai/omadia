@@ -7,14 +7,14 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   NativeToolRegistry,
   Orchestrator,
   type TurnAnnotation,
   type TurnHookPoint,
   type TurnHookRunner,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyEvent = any;

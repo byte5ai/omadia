@@ -5,8 +5,8 @@
 Accepted
 
 - **Date:** 2026-11-20
-- **Deciders:** Owner (byte5); implemented in `omadia-agent-facilitator` (stream F3,
-  byte5ai/omadia-agent-facilitator#47 and #50)
+- **Deciders:** Owner (byte5); implemented in `idaria-agent-facilitator` (stream F3,
+  byte5ai/idaria-agent-facilitator#47 and #50)
 - **Scope:** spec B (`specs/2043-native-facilitators/spec.md`) §5.2, §5.3, §5.5, §5.7,
   §5.14; issues #2061 (without the session part) and #2062
 

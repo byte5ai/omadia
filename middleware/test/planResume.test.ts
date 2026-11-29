@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, planStepNodeId } from '@omadia/plugin-api';
-import { buildResumePlan } from '@omadia/plugin-plan-runner';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, planStepNodeId } from '@idaria/plugin-api';
+import { buildResumePlan } from '@idaria/plugin-plan-runner';
 
 // #133 (plan-as-data) slice E5 — resume descriptor.
 

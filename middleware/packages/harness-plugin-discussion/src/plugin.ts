@@ -1,4 +1,4 @@
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import {
   DISCUSSION_PARTNERS_PROMPT_DOC,
@@ -12,7 +12,7 @@ import {
 import type { DiscussionsCapability } from './discussionTool.js';
 
 /**
- * @omadia/plugin-discussion — plugin entry point.
+ * @idaria/plugin-discussion — plugin entry point.
  *
  * Grant this to every agent that should be able to OPEN a topic discussion
  * from a chat. Granting is the whole permission model: the tool exists for

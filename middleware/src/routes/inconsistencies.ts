@@ -11,7 +11,7 @@ import type {
   InconsistencyResolution,
   InconsistencyStatus,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Slice 9 — REST surface for the contradiction-detection workflow.
@@ -48,7 +48,7 @@ const BulkDetectBodySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;
@@ -171,7 +171,7 @@ export function createInconsistenciesRouter(deps: {
     }
     try {
       const items = await deps.graph.listInconsistencies({
-        viewerOmadiaUserId: sessionUserId,
+        viewerIdariaUserId: sessionUserId,
         ...(parsed.data.status
           ? { status: parsed.data.status as InconsistencyStatus }
           : {}),
@@ -217,7 +217,7 @@ export function createInconsistenciesRouter(deps: {
     }
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
       };
       const resolved = await deps.graph.resolveInconsistency(

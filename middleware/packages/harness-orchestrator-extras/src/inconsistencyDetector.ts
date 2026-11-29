@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Contradiction Detector (KG-ACL Slice 9).
+ * @idaria/orchestrator-extras — Contradiction Detector (KG-ACL Slice 9).
  *
  * Pipeline (one detect-pass per MK):
  *   1. Embed the source MK's `summary + rationale` (the embedding
@@ -20,8 +20,8 @@
  * mutation pipeline is never blocked by a degraded detector.
  */
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
 import {
   currentEmbeddingClient,
   type EmbeddingClientSource,
@@ -32,8 +32,8 @@ import type {
   InconsistencySeverity,
   KnowledgeGraph,
   MemorableKnowledgeHit,
-} from '@omadia/plugin-api';
-import { INCONSISTENCY_MAX_LOST_VERDICTS, parseLlmJson } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { INCONSISTENCY_MAX_LOST_VERDICTS, parseLlmJson } from '@idaria/plugin-api';
 
 import type { OpenJobPrivacy } from './jobPrivacy.js';
 
@@ -195,7 +195,7 @@ export function createInconsistencyDetector(
     try {
       candidates = await deps.graph.searchMemorableKnowledgeByEmbedding({
         queryEmbedding: queryVector,
-        viewerOmadiaUserId: viewer,
+        viewerIdariaUserId: viewer,
         limit: topK + 1, // overshoot: source itself is in the result, drop it
         minSimilarity: minSim,
       });

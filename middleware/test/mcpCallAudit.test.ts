@@ -6,7 +6,7 @@ import {
   turnContext,
   type McpCallLogEntry,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const UNREACHABLE: McpServerConfig = {
   id: '00000000-0000-4000-8000-0000000000ab',
@@ -54,7 +54,7 @@ describe('McpManager call audit observer (#462)', () => {
         turnId: 'turn-2',
         turnDate: '2026-07-06',
         agentSlug: 'main',
-        subAgentOwnerPluginId: '@omadia/agent-billing',
+        subAgentOwnerPluginId: '@idaria/agent-billing',
       },
       () => manager.callTool(UNREACHABLE, 'ping', {}),
     );
@@ -70,12 +70,12 @@ describe('McpManager call audit observer (#462)', () => {
         turnDate: '2026-07-06',
         agentSlug: 'main',
         mcpCallerKind: 'plugin',
-        mcpCallerId: '@omadia/integration-example',
+        mcpCallerId: '@idaria/integration-example',
       },
       () => manager.callTool(UNREACHABLE, 'ping', {}),
     );
     assert.equal(entries[0]?.callerKind, 'plugin');
-    assert.equal(entries[0]?.callerAgent, '@omadia/integration-example');
+    assert.equal(entries[0]?.callerAgent, '@idaria/integration-example');
   });
 
   it('a throwing observer never breaks the tool call', async () => {

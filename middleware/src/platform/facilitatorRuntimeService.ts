@@ -14,7 +14,7 @@
 // active, it reports itself available (its own state object: Postgres and
 // grant in place), and it is granted to this agent.
 
-import type { FacilitatorRuntimeLookup, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { FacilitatorRuntimeLookup, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import type { ConversationMessageHub } from '../channels/conversationMessages/hub.js';
 import type { OwnIdentityPostLog } from '../channels/ownIdentityPostLog.js';

@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Topic clustering (KG-ACL Slice 11).
+ * @idaria/orchestrator-extras — Topic clustering (KG-ACL Slice 11).
  *
  * Operator-triggered pass that:
  *   1. Pulls every MK with a populated embedding.
@@ -26,8 +26,8 @@
  * naming keeps the feature operable without paid LLM access.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
 import type {
   GraphNode,
   KnowledgeGraph,
@@ -37,7 +37,7 @@ import type {
   TopicDetail,
   TopicNamingSource,
   TopicNode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { JobPrivacyRun, OpenJobPrivacy } from './jobPrivacy.js';
 
@@ -222,19 +222,19 @@ export function createTopicClusteringService(
     deps.log ?? ((msg: string): void => { console.error(msg); });
   const model = deps.model ?? DEFAULT_MODEL;
 
-  async function list(viewerOmadiaUserId: string): Promise<TopicNode[]> {
+  async function list(viewerIdariaUserId: string): Promise<TopicNode[]> {
     const topics = await deps.kg.listTopics();
     const visible: TopicNode[] = [];
     for (const topic of topics) {
       const members = await deps.kg.listTopicMembers(topic.id);
-      if (readableByViewer(topic, members, viewerOmadiaUserId)) visible.push(topic);
+      if (readableByViewer(topic, members, viewerIdariaUserId)) visible.push(topic);
     }
     return visible;
   }
 
   async function getWithMembers(
     topicExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<TopicDetail | null> {
     const topic = await deps.kg.getTopic(topicExternalId);
     if (!topic) return null;
@@ -246,7 +246,7 @@ export function createTopicClusteringService(
     for (const member of rawMembers) {
       const gated = await deps.kg.getMemorableKnowledge(
         member.id,
-        viewerOmadiaUserId,
+        viewerIdariaUserId,
       );
       if (!gated) return null;
       visible.push(gated);

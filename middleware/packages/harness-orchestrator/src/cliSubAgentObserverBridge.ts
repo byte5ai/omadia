@@ -1,7 +1,7 @@
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 
 import type { CliChatHooks, CliUsage } from './cliChatAgent.js';
-import { OMADIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
+import { IDARIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
 import type { AskObserver } from './tools/domainQueryTool.js';
 
 /** Window over which `tokensPerSec` is re-measured — same as `streaming.ts`. */
@@ -15,7 +15,7 @@ export interface CliObserverBridgeOptions {
   /** Sub-agent label for log lines. */
   readonly label: string;
   readonly observer?: AskObserver;
-  /** Called with the raw name of a tool call that did not come through omadia's loopback server. */
+  /** Called with the raw name of a tool call that did not come through idaria's loopback server. */
   readonly onForeignToolUse?: (toolName: string) => void;
 }
 
@@ -33,7 +33,7 @@ export interface CliObserverBridgeOptions {
  * - tokens are `ceil(chars / 4)` of the text deltas, per iteration;
  * - usage is reported once per spawn, on the spawn's last iteration.
  *
- * Only omadia tools (`mcp__omadia__*`) reach the observer, with the prefix
+ * Only idaria tools (`mcp__idaria__*`) reach the observer, with the prefix
  * stripped: the builder UI and the obligation check compare bare ids. A
  * foreign call (one of the CLI's own tools, OM-81) is never forwarded — the
  * builder trace has no way to mark it as foreign — and goes to
@@ -59,7 +59,7 @@ export class CliObserverBridge {
 
   public constructor(private readonly options: CliObserverBridgeOptions) {}
 
-  /** Bare names of the omadia tools called so far, across every spawn. */
+  /** Bare names of the idaria tools called so far, across every spawn. */
   public get calledTools(): ReadonlySet<string> {
     return this.called;
   }
@@ -133,11 +133,11 @@ export class CliObserverBridge {
 
   private handleToolUse(event: Extract<ChatStreamEvent, { type: 'tool_use' }>): void {
     if (this.pendingBoundary) this.crossBoundary();
-    if (event.foreign === true || !event.name.startsWith(OMADIA_MCP_TOOL_PREFIX)) {
+    if (event.foreign === true || !event.name.startsWith(IDARIA_MCP_TOOL_PREFIX)) {
       this.reportForeign(event.name);
       return;
     }
-    const name = event.name.slice(OMADIA_MCP_TOOL_PREFIX.length);
+    const name = event.name.slice(IDARIA_MCP_TOOL_PREFIX.length);
     this.setPhase('tool_running');
     this.toolUseCount += 1;
     this.forwardedIds.add(event.id);
@@ -154,7 +154,7 @@ export class CliObserverBridge {
     }
     console.error(
       `[security] FOREIGN tool call "${toolName}" in CLI sub-agent "${this.options.label}" — ` +
-        "this call did NOT go through omadia's loopback MCP server, so the " +
+        "this call did NOT go through idaria's loopback MCP server, so the " +
         'subscription-CLI spawn gate (OM-81) did not hold. It was dropped from the sub-agent trace.',
     );
   }

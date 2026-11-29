@@ -1,17 +1,17 @@
 {
-  "name": "omadia-desktop",
+  "name": "idaria-desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "omadia native desktop installer — runs the full omadia stack locally with an embedded Postgres+pgvector engine, no Docker.",
+  "description": "idaria native desktop installer — runs the full idaria stack locally with an embedded Postgres+pgvector engine, no Docker.",
   "author": {
     "name": "byte5 GmbH",
     "email": "mwege@byte5.de"
   },
   "license": "MIT",
-  "homepage": "https://github.com/byte5ai/omadia",
+  "homepage": "https://github.com/byte5ai/idaria",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/byte5ai/omadia.git"
+    "url": "git+https://github.com/byte5ai/idaria.git"
   },
   "main": "dist/main.js",
   "scripts": {
@@ -22,7 +22,7 @@
     "stage": "node scripts/stage-runtime.mjs",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/helpers/stub-electron.mjs --test scripts/*.test.mjs test/*.test.mts",
     "start": "npm run build && electron .",
-    "dev": "OMADIA_DESKTOP_DEV=1 npm run start",
+    "dev": "IDARIA_DESKTOP_DEV=1 npm run start",
     "pack:mac": "npm run build && npm run stage && electron-builder --mac --publish never",
     "pack:win": "npm run build && npm run stage && electron-builder --win --publish never",
     "pack:all": "npm run build && npm run stage && electron-builder --mac --win --publish never"

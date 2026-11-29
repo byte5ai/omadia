@@ -60,7 +60,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { SqlMigrationError, type MigrationReport } from '@omadia/plugin-api';
+import { SqlMigrationError, type MigrationReport } from '@idaria/plugin-api';
 import type { Pool, PoolClient } from 'pg';
 
 import { assertLedgerName } from './pluginSqlGrants.js';

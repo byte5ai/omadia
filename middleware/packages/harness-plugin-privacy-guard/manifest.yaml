@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-privacy-guard"
+  id: "@idaria/plugin-privacy-guard"
   name: "Privacy Guard"
   version: "0.16.5"
   kind: "tool"
@@ -11,8 +11,8 @@ identity:
     de: "Hält die Rohergebnisse von Datenquellen-Tools vom Sprachmodell fern. Sie bleiben auf dem Server, das Modell arbeitet mit einer anonymisierten Zusammenfassung, und die endgültige Antwort kann aus den echten Daten entstehen. Das Maskieren der eigenen Nachrichten des Users ist eine eigene Einstellung, standardmäßig aus. Ein Zug, in dem der Schutz gegriffen hat, weist aus, was geschützt wurde."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "privacy"
@@ -180,7 +180,7 @@ playbook:
     Die Receipt landet als Message-Metadata im Channel-Output (Teams + Web)
     und kann dort als Collapsed-/Expanded-Card gerendert werden.
 
-    Versions-Paarung: Eine Agentenlaufzeit ab @omadia/plugin-api 1.20.0 erwartet
+    Versions-Paarung: Eine Agentenlaufzeit ab @idaria/plugin-api 1.20.0 erwartet
     vom Provider `redactToolErrorText`, `recordToolError`,
     `projectVerifierText` und `countUnresolvedSurrogates`. Dieses Plugin hat
     alle vier ab 0.6.0. Fehlen sie (bei einer älteren Kopie, die das
@@ -192,46 +192,46 @@ playbook:
     Antwort-Verifiers scheitert dann geschlossen (Claims bleiben ungeprüft),
     und die Prüfung auf ungelöste Platzhalter zählt 0, hält also eine zweite
     Antwort mit umgeschriebenen Platzhaltern nicht zurück.
-    Ab @omadia/plugin-api 1.23.0 maskiert die Agentenlaufzeit wiederholte
+    Ab @idaria/plugin-api 1.23.0 maskiert die Agentenlaufzeit wiederholte
     Antworten über `maskReplayedAnswer` (dieses Plugin ab 0.7.0). Fehlt es,
     maskiert sie diese über `maskUserPrompt`, also nur bei
     `mask_user_prompt: on`.
-    Ab @omadia/plugin-api 1.25.0 maskieren die Memory-Jobs außerhalb eines
+    Ab @idaria/plugin-api 1.25.0 maskieren die Memory-Jobs außerhalb eines
     Turns über `openStoredTextScope` (dieses Plugin ab 0.8.0). Fehlt es,
     überspringen sie ihren Modellaufruf.
-    Ab @omadia/plugin-api 1.33.0 liefert `runV4Tool` den Canvas-Snapshot eines
+    Ab @idaria/plugin-api 1.33.0 liefert `runV4Tool` den Canvas-Snapshot eines
     Tabellen-Renders als `canvasSentinel` (dieses Plugin ab 0.10.0), nie im
     `resultText` (#1402). Eine neuere Agentenlaufzeit mit einer älteren Kopie
     zieht einen eingebetteten Snapshot selbst aus dem `tool_result`. Eine
     ältere Agentenlaufzeit mit diesem Plugin leakt nichts, ignoriert aber
     `canvasSentinel`: die Canvas zeigt die Tabelle dann nicht (der Chat schon).
-    Ab @omadia/plugin-api 1.46.0 bucht dieses Plugin (ab 0.12.0) Text aus
+    Ab @idaria/plugin-api 1.46.0 bucht dieses Plugin (ab 0.12.0) Text aus
     früheren Unterhaltungen als `maskedContextSpans`, meldet den Zustand des
     C1-Namensdetektors (`nameDetector`, `nameDetectorStatus`) und zählt jeden
     maskierten Wert einmal. Eine ältere Agentenlaufzeit übergibt kein `origin`:
     wiederholte User-Nachrichten landen dann weiter in `maskedPromptSpans`.
     Mit einer älteren Kopie dieses Plugins liefert die Privacy-Posture
     `name_detector: null`, und die UI zeigt keinen Detektor-Zustand.
-    Ab @omadia/plugin-api 1.47.0 gibt die Agentenlaufzeit Tools die echten Werte
+    Ab @idaria/plugin-api 1.47.0 gibt die Agentenlaufzeit Tools die echten Werte
     statt der Prompt-Pseudonyme, aber nur, wenn der Provider
     `restoreToolInputValues` und `remaskPromptValues` hat (dieses Plugin ab
     0.13.0, #1544). Fehlt es,
     bekommen Tools weiter die Pseudonyme. `fileExportAvailable`,
     `renderProvenance` und die Digest-Audience `public-api` sind optional: Ein
     älterer Provider bietet weiter immer Excel an und liefert keine Herkunft.
-    Ab @omadia/plugin-api 1.48.0 meldet die Receipt `operatorClearedFields`
+    Ab @idaria/plugin-api 1.48.0 meldet die Receipt `operatorClearedFields`
     (dieses Plugin ab 0.14.0, #1556): Felder, die `non_personal_fields`
     freigegeben hat. Ein älteres Plugin kennt die Einstellung nicht und maskiert
     sie weiter.
-    Ab @omadia/plugin-api 1.49.0 liefert dieses Plugin (ab 0.15.0) die
+    Ab @idaria/plugin-api 1.49.0 liefert dieses Plugin (ab 0.15.0) die
     Grundlage für die Vorschläge auf /admin/privacy-fields:
     `takeFieldObservations`, `vetFieldSample`, `classifyModelsSchemaOnly`,
     `maskedFieldPreview`. Fehlen sie, bleibt die Seite leer; maskiert wird wie
     zuvor. Umgekehrt braucht dieses Plugin ab 0.15.0 zur Laufzeit
-    @omadia/plugin-api ab 1.49.0 (es importiert `parseLlmJson` daraus): mit
+    @idaria/plugin-api ab 1.49.0 (es importiert `parseLlmJson` daraus): mit
     einem älteren Kernel lädt es nicht. Das gebündelte Plugin kommt immer mit
     dem passenden Kernel; relevant ist das nur für eine hochgeladene Kopie.
-    Ab @omadia/plugin-api 1.50.0 sammelt dieses Plugin (ab 0.16.0) auch Werte
+    Ab @idaria/plugin-api 1.50.0 sammelt dieses Plugin (ab 0.16.0) auch Werte
     von Feldern, die `non_personal_fields` freigegeben hat
     (`FieldObservation.cleared`), damit jede Neuberechnung ein automatisch
     freigegebenes Feld erneut prüfen kann. Mit einem älteren Plugin bekommt

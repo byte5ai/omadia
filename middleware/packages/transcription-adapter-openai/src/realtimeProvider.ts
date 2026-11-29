@@ -1,4 +1,4 @@
-import type { TranscribeOpts, TranscriptDelta } from '@omadia/plugin-api';
+import type { TranscribeOpts, TranscriptDelta } from '@idaria/plugin-api';
 
 import { mapRealtimeEvent } from './deltaMapper.js';
 import type { RealtimeSocket, RealtimeSocketFactory } from './realtimeTransport.js';

@@ -22,17 +22,17 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 import {
   MemoryBinder,
   NativeToolRegistry,
   Orchestrator,
   SessionLogger,
   type ContextMemoryMode,
-} from '@omadia/orchestrator';
-import { ContextRetriever } from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
 import type { TurnOrigin } from '../../packages/harness-channel-sdk/src/turnOrigin.js';
 import { parseSessionScope } from '../../packages/harness-channel-sdk/src/scopeId.js';
 

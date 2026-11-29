@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement

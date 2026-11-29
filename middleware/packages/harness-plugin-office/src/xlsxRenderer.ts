@@ -315,7 +315,7 @@ export async function renderXlsx(descriptor: XlsxDescriptor): Promise<RenderResu
     }
   }
 
-  // omadia evaluates no formulas and stores no cached values, so ask the
+  // idaria evaluates no formulas and stores no cached values, so ask the
   // opening application for a full recalculation on load; exceljs 4.4 writes
   // `<calcPr calcId="171027" fullCalcOnLoad="1"/>`. The flag is a constant
   // (no new nondeterminism) and is set only when a formula exists: Excel marks

@@ -16,13 +16,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import Anthropic from '@anthropic-ai/sdk';
-import type { ChatAgent } from '@omadia/channel-sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import type { ChatAgent } from '@idaria/channel-sdk';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -101,7 +101,7 @@ const twoAgentSnap: ConfigSnapshot = {
     },
     {
       channelType: 'telegram',
-      channelKey: '@omadia_general_bot',
+      channelKey: '@idaria_general_bot',
       agentId: '00000000-0000-0000-0000-000000000002',
       createdAt: new Date(0),
     },
@@ -150,7 +150,7 @@ test('SC-008: bound channel keys route to their owning Agent', async () => {
   assert.equal(teams.agent?.agent.slug, 'public');
   assert.ok(teams.chatAgent, 'chatAgent shortcut present on bound result');
 
-  const telegram = resolver.resolve('telegram', '@omadia_general_bot');
+  const telegram = resolver.resolve('telegram', '@idaria_general_bot');
   assert.equal(telegram.decision, 'bound');
   assert.equal(telegram.agent?.agent.slug, 'general');
 
@@ -213,7 +213,7 @@ test('#2055/#1880: a binding to a disabled agent is rejected naming it; the defa
   });
   const resolver = new ChannelResolver({ registry });
 
-  const result = resolver.resolve('telegram', '@omadia_general_bot', { locale: 'en' });
+  const result = resolver.resolve('telegram', '@idaria_general_bot', { locale: 'en' });
   assert.equal(result.decision, 'reject');
   assert.equal(result.agent, undefined);
   assert.equal(result.match, 'binding');
@@ -235,7 +235,7 @@ test('#2055: an agent available to nobody is not served, not even through its bi
   });
   const resolver = new ChannelResolver({ registry });
 
-  const anonymous = resolver.resolve('telegram', '@omadia_general_bot');
+  const anonymous = resolver.resolve('telegram', '@idaria_general_bot');
   assert.equal(anonymous.decision, 'reject');
   assert.equal(anonymous.notice?.code, 'agent_not_available');
 
@@ -250,7 +250,7 @@ test('#2055: an agent available to nobody is not served, not even through its bi
       { agentId: '00000000-0000-0000-0000-000000000002', principal: 'user:anna@example.com' },
     ],
   });
-  const forAnna = new ChannelResolver({ registry: named }).resolve('telegram', '@omadia_general_bot', {
+  const forAnna = new ChannelResolver({ registry: named }).resolve('telegram', '@idaria_general_bot', {
     principal: 'user:anna@example.com',
   });
   assert.equal(forAnna.decision, 'bound');
@@ -278,7 +278,7 @@ test('SC-008: binding-move surfaces on next resolve (registry diff handles in-fl
       },
       {
         channelType: 'telegram',
-        channelKey: '@omadia_general_bot',
+        channelKey: '@idaria_general_bot',
         agentId: '00000000-0000-0000-0000-000000000002',
         createdAt: new Date(0),
       },

@@ -33,7 +33,7 @@ const SUCCESS_LINES = [
     type: 'assistant',
     message: {
       content: [
-        { type: 'tool_use', id: 'tu_1', name: 'mcp__omadia__fill_slot', input: { slotKey: 'x' } },
+        { type: 'tool_use', id: 'tu_1', name: 'mcp__idaria__fill_slot', input: { slotKey: 'x' } },
       ],
     },
   }),
@@ -122,7 +122,7 @@ describe('CliChatAgent.chat hooks (#1072)', () => {
     );
     const toolUse = events[1];
     assert.ok(toolUse?.type === 'tool_use');
-    assert.equal(toolUse.name, 'mcp__omadia__fill_slot');
+    assert.equal(toolUse.name, 'mcp__idaria__fill_slot');
     const toolResult = events[2];
     assert.ok(toolResult?.type === 'tool_result');
     assert.equal(toolResult.output, 'ok');

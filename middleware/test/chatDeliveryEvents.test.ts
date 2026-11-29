@@ -10,10 +10,10 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore } from '@omadia/orchestrator';
-import type { ChatSession } from '@omadia/orchestrator';
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore } from '@idaria/orchestrator';
+import type { ChatSession } from '@idaria/orchestrator';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 
 import { ChatDeliveryBus, type ChatDeliveryEvent } from '../src/routes/chatDeliveryEvents.js';
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
@@ -129,7 +129,7 @@ describe('#2354 — GET /api/chat/sessions/:id/events', () => {
       (req as unknown as { session: unknown }).session = sub
         ? { sub, provider: 'local', exp: FAR_FUTURE_EXP }
         : undefined;
-      (req as unknown as { cookies: unknown }).cookies = sub ? { omadia_session: 'tok' } : {};
+      (req as unknown as { cookies: unknown }).cookies = sub ? { idaria_session: 'tok' } : {};
       next();
     });
     app.use(

@@ -22,14 +22,14 @@
  */
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 
-const KG_NEON_ID = '@omadia/knowledge-graph-neon';
-const KG_INMEMORY_ID = '@omadia/knowledge-graph-inmemory';
-const EMBEDDINGS_ID = '@omadia/embeddings';
-const EMBEDDINGS_OPENAI_ID = '@omadia/embedding-adapter-openai';
-const EMBEDDINGS_LOCAL_ID = '@omadia/embedding-adapter-local';
+const KG_NEON_ID = '@idaria/knowledge-graph-neon';
+const KG_INMEMORY_ID = '@idaria/knowledge-graph-inmemory';
+const EMBEDDINGS_ID = '@idaria/embeddings';
+const EMBEDDINGS_OPENAI_ID = '@idaria/embedding-adapter-openai';
+const EMBEDDINGS_LOCAL_ID = '@idaria/embedding-adapter-local';
 
 /**
- * ServiceRegistry name under which `@omadia/knowledge-graph-neon` publishes
+ * ServiceRegistry name under which `@idaria/knowledge-graph-neon` publishes
  * its gate outcome. Structural contract — the plugin publishes a plain object,
  * this module only reads it, so neither side needs to import the other.
  */

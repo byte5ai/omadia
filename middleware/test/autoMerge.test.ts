@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/embeddings';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { createMergeCandidateDetector } from '@omadia/orchestrator-extras';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { createMergeCandidateDetector } from '@idaria/orchestrator-extras';
 
 // Slice 13 · automatic dedup. The merge detector, when given an
 // autoMergeThreshold, RESOLVES high-confidence duplicate MK pairs itself
@@ -29,7 +29,7 @@ async function seedMk(
     summary,
     // ADR-0190 — the "fuzzy" side is a machine-made (auto-promoted) copy.
     createdBy: durable ? 'web:bob' : 'auto:bob',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: ['bob'],
     ...(durable ? { manuallyAuthored: true } : {}),
   });

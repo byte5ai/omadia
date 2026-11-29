@@ -4,9 +4,9 @@ import {
   teamAxisKey,
   type MemoryAxes,
   type TurnOrigin,
-} from '@omadia/channel-sdk';
-import { MemoryToolHandler } from '@omadia/memory';
-import type { MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { MemoryToolHandler } from '@idaria/memory';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 import {
   DurableRulesMemoryStore,

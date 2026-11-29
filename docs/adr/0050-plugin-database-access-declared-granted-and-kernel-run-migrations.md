@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); epic #470 items C7/G4 (SQL permission, shared runner), C9 (#796, core schema), C11/C15 (migration handoff), C16 (#817, consent route), #794 (bundled ramp)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); epic #470 items C7/G4 (SQL permission, shared runner), C9 (#796, core schema), C11/C15 (migration handoff), C16 (#817, consent route), #794 (bundled ramp)
 - **Supersedes:** —
 
 ## Context and Problem Statement

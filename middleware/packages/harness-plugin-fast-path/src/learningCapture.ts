@@ -1,5 +1,5 @@
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { PrivacyStoredTextScope } from '@omadia/plugin-api';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { PrivacyStoredTextScope } from '@idaria/plugin-api';
 
 import { maskExampleQuestion, STORED_TEXT_JOB } from './exampleMasking.js';
 import { planId, type LearnedPlanStore, type PlanCandidate } from './learnedPlanStore.js';

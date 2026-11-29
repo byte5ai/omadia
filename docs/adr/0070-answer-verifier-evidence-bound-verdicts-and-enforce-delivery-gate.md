@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; implemented in #1267 (honest states, enforce buffering),
+- **Deciders:** idaria maintainers; implemented in #1267 (honest states, enforce buffering),
   #1367 (release unconfirmed answers), #1613 (Odoo confirmation), #1407/#1431 (rendered rows are
   system data, disclaimer paragraph removed), #1670 (decision model as first judge)
 - **Supersedes:** —
@@ -13,8 +13,8 @@ Accepted
 ## Context and Problem Statement
 
 An agent's answer can state amounts, dates, record references and totals that no tool result
-backs. The answer verifier (`@omadia/verifier`, wrapped by `VerifierService` in
-`@omadia/orchestrator`) checks an answer after the turn. This record is retroactive: it writes
+backs. The answer verifier (`@idaria/verifier`, wrapped by `VerifierService` in
+`@idaria/orchestrator`) checks an answer after the turn. This record is retroactive: it writes
 down what the code on main decides.
 
 Three questions had to be settled. What may a verdict claim? What does the user receive while

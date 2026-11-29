@@ -79,9 +79,9 @@ export interface ToolEvent {
     tone: 'cyan' | 'navy' | 'magenta' | 'warning';
   };
   /** OM-81 / #1008 — the subscription-CLI agent made this call OUTSIDE
-   *  omadia's loopback MCP server, i.e. it was one of the CLI's own built-in
+   *  idaria's loopback MCP server, i.e. it was one of the CLI's own built-in
    *  tools. Those are removed at spawn time, so this should never be set; the
-   *  trace marks it so a call that slips through cannot pass for an omadia
+   *  trace marks it so a call that slips through cannot pass for an idaria
    *  tool. Carried on the matching `tool_result` too. */
   foreign?: true;
 }
@@ -101,7 +101,7 @@ export interface DiagramAttachment {
 
 /**
  * Downloadable file emitted by an orchestrator tool (e.g.
- * `@omadia/plugin-office`'s `create_xlsx` / `create_docx`). Mirrors the
+ * `@idaria/plugin-office`'s `create_xlsx` / `create_docx`). Mirrors the
  * backend's `OutgoingFileAttachment` so the `done` event stores as-is. The UI
  * renders it as a download link rather than an inline image.
  */
@@ -223,7 +223,7 @@ export interface CaptureDisclosure {
 /**
  * Privacy Shield v4 receipt — the per-turn report from the `privacy.redact@1`
  * provider's Data-Plane Boundary. Mirrors the backend `PrivacyReceipt` from
- * `@omadia/plugin-api` one-to-one.
+ * `@idaria/plugin-api` one-to-one.
  *
  * Rendered as a collapsible row under the assistant answer by
  * `<PrivacyReceiptCard>`. PII-free by construction — counts and verb names
@@ -309,7 +309,7 @@ export interface PrivacyReceipt {
   toolErrors?: readonly ToolErrorEntry[];
 }
 
-/** Mirrors `VerifierEgressSummary` from `@omadia/plugin-api`. PII-free. */
+/** Mirrors `VerifierEgressSummary` from `@idaria/plugin-api`. PII-free. */
 export interface VerifierEgressSummary {
   /** Model requests the verifier sent under this turn's privacy view. */
   requests: number;
@@ -324,7 +324,7 @@ export type ToolErrorCarrier = 'thrown' | 'returned' | 'mcp_auth_prompt';
 export type ToolErrorOutcome = 'withheld' | 'redacted' | 'passed';
 
 /** One entry in `PrivacyReceipt.toolErrors`. Mirrors `ToolErrorEntry` from
- *  `@omadia/plugin-api`. PII-free. */
+ *  `@idaria/plugin-api`. PII-free. */
 export interface ToolErrorEntry {
   toolName: string;
   carrier: ToolErrorCarrier;
@@ -337,7 +337,7 @@ export interface ToolErrorEntry {
 
 /**
  * Answer-verifier summary for a turn — the `summary` of the stream's trailing
- * `verifier` event. Mirrors `VerifierResultSummary` from `@omadia/channel-sdk`.
+ * `verifier` event. Mirrors `VerifierResultSummary` from `@idaria/channel-sdk`.
  *
  * A summary is evidence only when a check settled a claim: a contradicted
  * claim for `blocked`, a confirmed one for `approved` /
@@ -392,7 +392,7 @@ export interface VerifierSummary {
 }
 
 /** #547 / #569 — one entry in `PrivacyReceipt.structuredPayloads`. Mirrors
- *  `StructuredPayloadEntry` from `@omadia/plugin-api`. PII-free. */
+ *  `StructuredPayloadEntry` from `@idaria/plugin-api`. PII-free. */
 export interface StructuredPayloadEntry {
   toolName: string;
   serverName: string;
@@ -401,7 +401,7 @@ export interface StructuredPayloadEntry {
 }
 
 /** #361 — PII-free record of one prompt span masked before the LLM wire.
- *  Mirrors `PromptMaskedSpanInfo` from `@omadia/plugin-api`. */
+ *  Mirrors `PromptMaskedSpanInfo` from `@idaria/plugin-api`. */
 export interface PromptMaskedSpanInfo {
   /** Span type — open set, e.g. `person`, `email`, `address`, `iban`. */
   type: string;
@@ -463,7 +463,7 @@ export interface NudgeEvent {
 
 /**
  * Slice 4a — Palaia-Excerpt suggestion. Mirrors `PalaiaExcerpt` in
- * `@omadia/plugin-api` 1:1; declared locally so the web-ui bundle
+ * `@idaria/plugin-api` 1:1; declared locally so the web-ui bundle
  * doesn't need to pull the backend type-graph in. Backend-side shape
  * lives in `middleware/packages/plugin-api/src/palaiaExcerpt.ts`.
  */
@@ -531,7 +531,7 @@ export interface RecalledContextSnapshot {
 /**
  * KG-walk visualization payload — the knowledge-graph neighborhood a turn
  * surfaced, streamed in as a `turn_annotation` with `channel: 'kg_graph'`.
- * Local mirror of `@omadia/plugin-api`'s `KgWalkPayload`; the web-ui doesn't
+ * Local mirror of `@idaria/plugin-api`'s `KgWalkPayload`; the web-ui doesn't
  * import middleware types, so this is intentionally a structural copy.
  */
 export interface KgWalkNode {
@@ -909,7 +909,7 @@ const SERVER_MESSAGE_ID_PREFIX = 'srv-';
  * A session the SERVER created by mirroring a non-web turn (a canvas, routine
  * or other channel conversation whose scope passed the id regex) — never a
  * chat made in this UI. Mirrors the backend's `isServerMirroredSession`
- * (`@omadia/orchestrator`) rule for rule: the id is not one of ours (a UUID
+ * (`@idaria/orchestrator`) rule for rule: the id is not one of ours (a UUID
  * or the `id-…` fallback) AND every message carries the mirror's `srv-` id —
  * every message written here has its own id, and an empty chat is one of
  * ours awaiting its first turn. Used by hydration to drop such a cached copy

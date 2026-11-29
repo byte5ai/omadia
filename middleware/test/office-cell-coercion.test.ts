@@ -10,7 +10,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import JSZip from 'jszip';
-import { renderXlsx, type XlsxDescriptor } from '@omadia/plugin-office';
+import { renderXlsx, type XlsxDescriptor } from '@idaria/plugin-office';
 
 async function sheetXml(descriptor: XlsxDescriptor): Promise<string> {
   const result = await renderXlsx(descriptor);

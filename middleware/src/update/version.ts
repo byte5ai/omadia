@@ -3,7 +3,7 @@ import { parseVersion } from './semver.js';
 /**
  * The running build's identity (#432, slice 1).
  *
- * Source of truth is the `OMADIA_VERSION` environment variable, stamped into
+ * Source of truth is the `IDARIA_VERSION` environment variable, stamped into
  * the image at build time by `publish-images.yml` and mirrored by compose onto
  * the running container. `middleware/package.json` is deliberately NOT a
  * fallback: it has read `0.2.0` since long before the current release series
@@ -36,7 +36,7 @@ export const UNKNOWN_VERSION = 'unknown';
 export function resolveAppVersion(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): AppVersion {
-  const raw = env['OMADIA_VERSION']?.trim();
+  const raw = env['IDARIA_VERSION']?.trim();
   if (raw === undefined || raw.length === 0) {
     return { version: UNKNOWN_VERSION, source: 'unknown' };
   }

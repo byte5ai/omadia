@@ -1,5 +1,5 @@
 /**
- * Public surface of `@omadia/plugin-privacy-guard` — Privacy Shield v4
+ * Public surface of `@idaria/plugin-privacy-guard` — Privacy Shield v4
  * Data-Plane Boundary.
  *
  * The plugin's primary export is `activate` — invoked by the harness

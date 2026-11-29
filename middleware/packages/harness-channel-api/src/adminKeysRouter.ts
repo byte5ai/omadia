@@ -20,7 +20,7 @@
  * worth replacing with an explicit one.
  *
  * The middleware below adds that explicit, non-implicit gate: it calls
- * `ctx.operatorAuth` (`@omadia/plugin-api`, kernel-published, wraps the
+ * `ctx.operatorAuth` (`@idaria/plugin-api`, kernel-published, wraps the
  * exact same verification logic `requireAuth` uses for `/api/v1/*`) on every
  * request, BEFORE any handler runs, and fails closed — refuses to serve at
  * all (`503`) — if the host never wired an `operatorAuth` accessor into this
@@ -37,7 +37,7 @@
  *
  * Issues #1327–#1329 (cluster C08):
  *  - scopes must be KNOWN (`isKnownScope`, the catalog in
- *    `@omadia/api-key-auth`), not merely well-formed; `GET /scopes` serves the
+ *    `@idaria/api-key-auth`), not merely well-formed; `GET /scopes` serves the
  *    catalog to the admin UI;
  *  - `expiresAt` on create, `createdBy` from the operator session, and
  *    `DELETE /:id` for revoked or expired keys;
@@ -50,10 +50,10 @@
 
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import type { OperatorAdminAuditEntry, OperatorAuthAccessor } from '@omadia/plugin-api';
+import type { OperatorAdminAuditEntry, OperatorAuthAccessor } from '@idaria/plugin-api';
 import { z } from 'zod';
-import type { ApiKeyPublicView, ApiKeyStore, AuditLog } from '@omadia/api-key-auth';
-import { isKnownScope, listApiKeyScopes } from '@omadia/api-key-auth';
+import type { ApiKeyPublicView, ApiKeyStore, AuditLog } from '@idaria/api-key-auth';
+import { isKnownScope, listApiKeyScopes } from '@idaria/api-key-auth';
 
 /** #1328 — the furthest an expiry may lie in the future (~5 years). Guards
  *  against a unit slip (seconds vs ms) minting a "temporary" key that lives
@@ -76,7 +76,7 @@ const CreateKeyRequestSchema = z.object({
   // request — and the alternatives are both worse. Granting the legacy default
   // would hand chat access to someone who asked for none, while minting a key
   // with no scopes would produce a credential that silently 403s forever,
-  // because `normalizeScopes` in `@omadia/api-key-auth` reads a persisted `[]`
+  // because `normalizeScopes` in `@idaria/api-key-auth` reads a persisted `[]`
   // back as corruption and denies everything. Omit the field to accept the
   // default.
   scopes: z

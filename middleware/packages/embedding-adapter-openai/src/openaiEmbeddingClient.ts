@@ -1,7 +1,7 @@
 import {
   EmbeddingError,
   type EmbeddingProvider,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { fetch as undiciFetch } from 'undici';
 
 /**
@@ -12,7 +12,7 @@ import { fetch as undiciFetch } from 'undici';
  * vLLM, LM Studio, llama.cpp's server, LiteLLM, and most hosted clones all
  * speak it. That is the whole reason this adapter exists — one implementation
  * covers everything except Ollama's native `/api/embeddings` shape, which
- * `@omadia/embeddings` already handles.
+ * `@idaria/embeddings` already handles.
  *
  * We hand-roll the request with undici instead of using the `openai` SDK: the
  * ESLint `no-restricted-imports` rule confines that SDK to

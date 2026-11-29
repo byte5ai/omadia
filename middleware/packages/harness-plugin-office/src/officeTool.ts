@@ -1,6 +1,6 @@
-import type { NativeToolAttachment, NativeToolSpec } from '@omadia/plugin-api';
+import type { NativeToolAttachment, NativeToolSpec } from '@idaria/plugin-api';
 import type { OfficeService } from './officeService.js';
-import { PerTurnBuffer } from '@omadia/diagrams';
+import { PerTurnBuffer } from '@idaria/diagrams';
 import {
   DocxDescriptorSchema,
   XlsxToolInputSchema,

@@ -1,6 +1,6 @@
-# Omadia Constitution
+# idaria Constitution
 
-The non-negotiable engineering principles for the Omadia agentic platform
+The non-negotiable engineering principles for the idaria agentic platform
 (`odoo-bot` middleware monorepo + `omadia-byte5-plugins`). Every spec, plan,
 task list, and pull request is checked against this document.
 
@@ -66,7 +66,7 @@ proactively on new control-flow seams, not retrofitted after an incident.
 - **Workspace**: npm workspace under `middleware/packages/*`.
 - **Versioning**: every plugin and shared package follows SemVer; manifests
   carry an explicit version.
-- **Repos**: `omadia` is the public single source of truth; private customer
+- **Repos**: `idaria` is the public single source of truth; private customer
   plugins and the marketing site live in separate repos. Privacy is enforced
   via `.gitignore` + repo separation, never via history rewriting.
 

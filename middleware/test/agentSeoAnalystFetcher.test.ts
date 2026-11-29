@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { HttpAccessor } from '@omadia/plugin-api';
+import type { HttpAccessor } from '@idaria/plugin-api';
 
 import { createFetcher } from '../packages/agent-seo-analyst/fetcher.js';
 
@@ -29,8 +29,8 @@ describe('agent-seo-analyst fetcher — #91 ctx.http migration', () => {
         });
       },
     });
-    const res = await fetcher.get('https://omadia.ai/');
-    assert.deepEqual(seen, ['https://omadia.ai/']);
+    const res = await fetcher.get('https://idaria.ai/');
+    assert.deepEqual(seen, ['https://idaria.ai/']);
     assert.equal(res.status, 200);
     assert.equal(res.blocked, undefined);
   });
@@ -56,7 +56,7 @@ describe('agent-seo-analyst fetcher — #91 ctx.http migration', () => {
         throw new Error('ECONNRESET');
       },
     });
-    const res = await fetcher.get('https://omadia.ai/');
+    const res = await fetcher.get('https://idaria.ai/');
     assert.equal(res.status, 0);
     assert.equal(res.blocked, undefined);
   });

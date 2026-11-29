@@ -30,14 +30,14 @@ function makeDirectoryRegistry(): FakeDirectoryRegistry {
 }
 
 /** Mirrors `uiChannelPlugin.test.ts`'s `makeMocks()` for the
- *  `@omadia/ui-channel` package (byte5ai/omadia-ui-support), adapted to
+ *  `@idaria/ui-channel` package (byte5ai/idaria-ui-support), adapted to
  *  `registerRouter` instead of a single `registerRoute`. When
  *  `directoryRegistry` is supplied, it is served via
  *  `ctx.services.getOptional('channelDirectoryRegistry')`; when omitted,
  *  `getOptional` returns undefined (a kernel that doesn't publish it). */
 function makeMocks(secrets: SecretsAccessor, directoryRegistry?: FakeDirectoryRegistry) {
   const ctx = {
-    agentId: '@omadia/channel-api',
+    agentId: '@idaria/channel-api',
     log: () => {},
     secrets,
     services: {
@@ -59,11 +59,11 @@ function makeMocks(secrets: SecretsAccessor, directoryRegistry?: FakeDirectoryRe
   return { ctx, core, captured };
 }
 
-describe('@omadia/channel-api activate', () => {
+describe('@idaria/channel-api activate', () => {
   it('mounts one router at /api/public/v1, scoped to its own channelId', async () => {
     const { ctx, core, captured } = makeMocks(createFakeSecrets());
     const handle = await activate(ctx, core);
-    assert.equal(captured.channelId, '@omadia/channel-api');
+    assert.equal(captured.channelId, '@idaria/channel-api');
     assert.equal(captured.prefix, API_PREFIX);
     assert.ok(captured.router, 'a router was registered');
     assert.ok(handle.close, 'returns a closeable handle');
@@ -78,15 +78,15 @@ describe('@omadia/channel-api activate', () => {
     assert.equal(registry.registered.length, 1, 'one directory registered');
     assert.equal(
       registry.registered[0]?.channelType,
-      '@omadia/channel-api',
+      '@idaria/channel-api',
       'directory channel_type matches what the dispatcher derives from the channelId',
     );
-    assert.equal(registry.registered[0]?.originPluginId, '@omadia/channel-api');
+    assert.equal(registry.registered[0]?.originPluginId, '@idaria/channel-api');
 
     await handle.close();
     assert.deepEqual(
       registry.unregistered,
-      ['@omadia/channel-api'],
+      ['@idaria/channel-api'],
       'the directory is retracted on deactivate',
     );
   });

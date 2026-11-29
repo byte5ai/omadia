@@ -3,7 +3,7 @@
  *
  * `nsis.artifactName` is load-bearing twice over: Azure Trusted Signing gets
  * the path unquoted (a space truncates it), and GitHub stores a spaced upload
- * as `omadia.Setup.X.exe` while latest.yml points at `omadia-Setup-X.exe`, so
+ * as `idaria.Setup.X.exe` while latest.yml points at `idaria-Setup-X.exe`, so
  * Windows auto-update 404s. The public onboarding skill downloads the
  * installer by matching that name, so a rename that forgets it silently hands
  * new users a stale build and, once 20 newer releases exist, nothing at all.
@@ -47,7 +47,7 @@ describe('Windows installer name (#559)', () => {
     const matcher = new RegExp(pattern, 'i');
     assert.match(installerName('0.1.0'), matcher);
     // Releases before #559 stay inside the skill's 20-release window for a while.
-    assert.match('omadia.Setup.0.164.0.exe', matcher);
+    assert.match('idaria.Setup.0.164.0.exe', matcher);
     assert.doesNotMatch(`${installerName('0.1.0')}.blockmap`, matcher);
   });
 

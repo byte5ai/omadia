@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
 - **Supersedes:** — (extends [ADR-0138](0138-mcp-input-required-ends-the-call-and-is-replayed.md) and
   [ADR-0017](0017-model-gateway-and-execution-contexts.md))
 

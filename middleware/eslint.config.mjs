@@ -24,10 +24,10 @@ export default tseslint.config(
       ],
       '@typescript-eslint/consistent-type-imports': 'error',
       // LLM-provider decoupling (issue #298, docs/plans/issue-298-provider-plugins.md):
-      // no middleware code — INCLUDING the @omadia/llm-provider runtime core — may
-      // import a vendor SDK directly. Go through the neutral @omadia/llm-provider
-      // contract. The wire-format adapters (@omadia/llm-adapter-anthropic and
-      // @omadia/llm-adapter-openai) are the ONLY sanctioned SDK consumers and are
+      // no middleware code — INCLUDING the @idaria/llm-provider runtime core — may
+      // import a vendor SDK directly. Go through the neutral @idaria/llm-provider
+      // contract. The wire-format adapters (@idaria/llm-adapter-anthropic and
+      // @idaria/llm-adapter-openai) are the ONLY sanctioned SDK consumers and are
       // exempted in the override below.
       '@typescript-eslint/no-restricted-imports': [
         'error',
@@ -36,12 +36,12 @@ export default tseslint.config(
             {
               group: ['@anthropic-ai/sdk', '@anthropic-ai/sdk/*'],
               message:
-                'Import the neutral @omadia/llm-provider contract instead (LlmProvider, …). The Anthropic SDK is confined to @omadia/llm-adapter-anthropic. See docs/plans/issue-298-provider-plugins.md.',
+                'Import the neutral @idaria/llm-provider contract instead (LlmProvider, …). The Anthropic SDK is confined to @idaria/llm-adapter-anthropic. See docs/plans/issue-298-provider-plugins.md.',
             },
             {
               group: ['openai', 'openai/*'],
               message:
-                'Import the neutral @omadia/llm-provider contract instead (LlmProvider, …). The OpenAI SDK is confined to @omadia/llm-adapter-openai. See docs/plans/issue-298-provider-plugins.md.',
+                'Import the neutral @idaria/llm-provider contract instead (LlmProvider, …). The OpenAI SDK is confined to @idaria/llm-adapter-openai. See docs/plans/issue-298-provider-plugins.md.',
             },
           ],
         },

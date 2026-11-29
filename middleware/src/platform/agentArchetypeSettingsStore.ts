@@ -5,7 +5,7 @@
 
 import type { Pool } from 'pg';
 
-import { liveAgentRow, type ArchetypeAgentSettingValue } from '@omadia/orchestrator';
+import { liveAgentRow, type ArchetypeAgentSettingValue } from '@idaria/orchestrator';
 
 export interface AgentArchetypeSettingsStore {
   /** The stored object; `{}` when nothing is set or the agent is unknown. */

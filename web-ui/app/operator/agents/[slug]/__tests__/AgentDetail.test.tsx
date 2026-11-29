@@ -156,7 +156,7 @@ vi.mock('../../_components/PluginsDnd', async () => {
             type="button"
             data-testid="plugins-dnd-save"
             onClick={() =>
-              props.onReplace([{ id: '@omadia/odoo', enabled: true, config: {} }])
+              props.onReplace([{ id: '@idaria/odoo', enabled: true, config: {} }])
             }
           />
         </div>
@@ -178,8 +178,8 @@ function agent(over: Partial<OperatorAgentDto> = {}): OperatorAgentDto {
     active: true,
     memory_scope: [],
     plugins: [
-      { id: '@omadia/confluence', config: {}, enabled: false },
-      { id: '@omadia/odoo', config: {}, enabled: true },
+      { id: '@idaria/confluence', config: {}, enabled: false },
+      { id: '@idaria/odoo', config: {}, enabled: true },
     ],
     bindings: [],
     ...over,
@@ -190,7 +190,7 @@ function catalogEntry(
   over: Partial<PluginCatalogEntryDto>,
 ): PluginCatalogEntryDto {
   return {
-    id: '@omadia/odoo',
+    id: '@idaria/odoo',
     name: 'Odoo',
     kind: 'integration',
     version: '1.0.0',
@@ -234,16 +234,16 @@ beforeEach(() => {
   mockCatalog.mockResolvedValue({
     items: [
       catalogEntry({}),
-      catalogEntry({ id: '@omadia/confluence', name: 'Confluence' }),
+      catalogEntry({ id: '@idaria/confluence', name: 'Confluence' }),
     ],
   });
   mockToggle.mockResolvedValue({
     ok: true,
-    plugin: { id: '@omadia/odoo', enabled: false },
+    plugin: { id: '@idaria/odoo', enabled: false },
   });
   mockReplace.mockResolvedValue({
     ok: true,
-    plugins: [{ id: '@omadia/odoo', config: {}, enabled: true }],
+    plugins: [{ id: '@idaria/odoo', config: {}, enabled: true }],
   });
 });
 
@@ -267,16 +267,16 @@ describe('AgentDetail plugin assignment', () => {
       <AgentDetail
         agent={agent({
           plugins: [
-            { id: '@omadia/ui-orchestrator', config: {}, enabled: true, package_missing: true },
-            { id: '@omadia/odoo', config: {}, enabled: true, package_missing: false },
+            { id: '@idaria/ui-orchestrator', config: {}, enabled: true, package_missing: true },
+            { id: '@idaria/odoo', config: {}, enabled: true, package_missing: false },
           ],
         })}
       />,
     );
-    const badge = await screen.findByTestId('plugin-package-missing-@omadia/ui-orchestrator');
+    const badge = await screen.findByTestId('plugin-package-missing-@idaria/ui-orchestrator');
     expect(badge.textContent).toBe('Package missing — not running');
-    expect(badge.getAttribute('title')).toContain('byte5ai/omadia-ui-support');
-    expect(screen.queryByTestId('plugin-package-missing-@omadia/odoo')).toBeNull();
+    expect(badge.getAttribute('title')).toContain('byte5ai/idaria-ui-support');
+    expect(screen.queryByTestId('plugin-package-missing-@idaria/odoo')).toBeNull();
   });
 
   it('renders the empty state when the agent has no plugins assigned', async () => {
@@ -297,7 +297,7 @@ describe('AgentDetail plugin assignment', () => {
     });
     await user.click(odoo);
 
-    expect(mockToggle).toHaveBeenCalledWith('hr', '@omadia/odoo', false, {
+    expect(mockToggle).toHaveBeenCalledWith('hr', '@idaria/odoo', false, {
       confirmBroadReach: false,
     });
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
@@ -326,7 +326,7 @@ describe('AgentDetail plugin assignment', () => {
     await user.click(screen.getByRole('button', { name: 'Grant access to everything' }));
 
     await waitFor(() =>
-      expect(mockToggle).toHaveBeenLastCalledWith('hr', '@omadia/odoo', false, {
+      expect(mockToggle).toHaveBeenLastCalledWith('hr', '@idaria/odoo', false, {
         confirmBroadReach: true,
       }),
     );
@@ -366,7 +366,7 @@ describe('AgentDetail plugin assignment', () => {
 
     expect(mockReplace).toHaveBeenCalledWith(
       'hr',
-      [{ id: '@omadia/odoo', enabled: true, config: {} }],
+      [{ id: '@idaria/odoo', enabled: true, config: {} }],
       { confirmBroadReach: false },
     );
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
@@ -414,7 +414,7 @@ describe('AgentDetail plugin assignment', () => {
     mockReplace.mockResolvedValue({ ok: true, plugins: [] });
     await renderOnPluginsTab(<AgentDetail agent={agent()} />);
     expect(await screen.findByTestId('plugins-dnd-seed')).toHaveTextContent(
-      '@omadia/confluence:false,@omadia/odoo:true',
+      '@idaria/confluence:false,@idaria/odoo:true',
     );
 
     await user.click(screen.getByTestId('plugins-dnd-save'));

@@ -17,7 +17,7 @@ function baseManifest(setup: Record<string, unknown>): Record<string, unknown> {
   return {
     schema_version: '1',
     identity: {
-      id: '@omadia/channel-discord',
+      id: '@idaria/channel-discord',
       name: 'Discord',
       version: '0.1.0',
       kind: 'channel',
@@ -80,7 +80,7 @@ describe('adaptManifestV1 · setup.guide', () => {
 // #1075 — the office setup guide was written, bumped to 0.1.2 and published to
 // the Hub from a working tree that was never committed, so the repository never
 // had it. This guards the restored block against being dropped again.
-describe('bundled manifest · @omadia/plugin-office setup.guide (#1075)', () => {
+describe('bundled manifest · @idaria/plugin-office setup.guide (#1075)', () => {
   it('ships an en + de guide covering the bucket and the public base URL', () => {
     const file = join(
       fileURLToPath(new URL('.', import.meta.url)),

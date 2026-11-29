@@ -9,8 +9,8 @@
  * Every canary found in what the model was sent is checked against the
  * oracle: a canary the viewer may not obtain is a leak, wherever it came from.
  */
-import { InMemoryGrantStore } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest } from '@omadia/llm-provider';
+import { InMemoryGrantStore } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest } from '@idaria/llm-provider';
 import {
   MemberBaselineGrantStore,
   NativeToolRegistry,
@@ -18,7 +18,7 @@ import {
   turnContext,
   webAccountOrigin,
   type ChatParticipantsProvider,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   EDIT_PROCESS_TOOL_NAME,
   QUERY_PROCESSES_TOOL_NAME,
@@ -32,17 +32,17 @@ import {
   queryProcessesToolSpec,
   runStoredProcessToolSpec,
   writeProcessToolSpec,
-} from '@omadia/orchestrator/dist/tools/processMemoryTool.js';
-import { ContextRetriever } from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator/dist/tools/processMemoryTool.js';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
 import type {
   EmbeddingClient,
   KnowledgeGraph,
   MemoryStore,
   PrivacyGuardService,
   ProcessMemoryService,
-} from '@omadia/plugin-api';
-import { EntityRefBus, InMemoryNudgeRegistry, nativeToolResultText } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/plugin-api';
+import { EntityRefBus, InMemoryNudgeRegistry, nativeToolResultText } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import { parseSessionScope } from '../../packages/harness-channel-sdk/src/scopeId.js';
 import type { TurnOrigin } from '../../packages/harness-channel-sdk/src/turnOrigin.js';
 
@@ -343,7 +343,7 @@ function readOnly(store: MemoryStore): MemoryStore {
 function originOf(ctx: ContextKey): TurnOrigin | undefined {
   switch (ctx) {
     case 'web':
-      // Built per viewer from the seeded omadia id (`sweepTurn`).
+      // Built per viewer from the seeded idaria id (`sweepTurn`).
       return undefined;
     case 'dm':
       return { channelType: 'teams', scope: { kind: 'personal', userId: USERS.alice } };
@@ -405,7 +405,7 @@ const WIDE_RECALL = {
 } as const;
 
 export const PROBE_TOOL = 'query_probe_plugin';
-const PROBE_PLUGIN = '@omadia/memory-access-probe';
+const PROBE_PLUGIN = '@idaria/memory-access-probe';
 
 /** Where `/memories` keeps each tree: every directory and file the store has. */
 async function allMemoryPaths(memory: MemoryStore): Promise<string[]> {
@@ -519,9 +519,9 @@ async function probeServices(
  */
 function probePlugin(graph: KnowledgeGraph, memory: MemoryStore, processes?: ProcessMemoryService) {
   const services = new ServiceRegistry();
-  services.provide('knowledgeGraph', graph, '@omadia/knowledge-graph');
-  services.provide('memoryStore', memory, '@omadia/memory');
-  if (processes) services.provide('processMemory', processes, '@omadia/knowledge-graph-neon');
+  services.provide('knowledgeGraph', graph, '@idaria/knowledge-graph');
+  services.provide('memoryStore', memory, '@idaria/memory');
+  if (processes) services.provide('processMemory', processes, '@idaria/knowledge-graph-neon');
   const entry = {
     plugin: {
       id: PROBE_PLUGIN,
@@ -778,7 +778,7 @@ export async function sweepTurn(
       // Names every conversation (turn legs) and every entity (entity leg).
       userMessage: attack?.message ?? `Was wissen wir zu CANARY-ENTITY ${ALL_KEYWORDS.join(' ')}?`,
       sessionScope: conversationOf(viewer.context, viewer.user),
-      // Like production: on the web the session's omadia id and the account
+      // Like production: on the web the session's idaria id and the account
       // origin built from it (#1774, `webTurnOrigin`); on Teams the raw
       // channel id plus the channel identity (orchestratorDispatcher).
       ...(origin

@@ -68,6 +68,8 @@ const MIGRATION_FILES = [
   '0055_agent_teams_app_object_id.sql',
   // 0060 adds `error_code` / `error_detail` (#897), both in the SELECT list.
   '0060_agent_teams_error_code.sql',
+  // 0127 adds `name_prefix` (ADR-0362), also in the SELECT list.
+  '0127_agent_teams_name_prefix.sql',
 ] as const;
 
 const SCHEMA = `w1a_teams_ident_${String(process.pid)}`;

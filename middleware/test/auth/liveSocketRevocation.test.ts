@@ -203,7 +203,7 @@ async function start(): Promise<Harness> {
 
 function sessionCookie(res: Response): string {
   for (const line of res.headers.getSetCookie()) {
-    const match = /^omadia_session=([^;]+)/.exec(line);
+    const match = /^idaria_session=([^;]+)/.exec(line);
     if (match?.[1]) return match[1];
   }
   throw new Error('response set no session cookie');

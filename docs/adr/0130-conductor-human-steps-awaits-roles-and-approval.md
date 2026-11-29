@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; spec 005 (US5, US6, clarifications of 2026-06-16) in
+- **Deciders:** idaria maintainers; spec 005 (US5, US6, clarifications of 2026-06-16) in
   #388; holder-authorized resolution #394; role sources #726 (#333 phases 2 and 3, #754);
   strict approval #759 (#765); timer steps #830 (#330 C3); rejection rule #1698 (recorded
   retroactively from the code on main)

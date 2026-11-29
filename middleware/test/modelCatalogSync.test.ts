@@ -14,7 +14,7 @@ import {
   type DiscoveredModel,
   type LlmAdapter,
   type LlmProviderDescriptor,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { createModelCatalogSync } from '../src/platform/modelCatalogSync.js';
 

@@ -1,5 +1,5 @@
-import type { SemanticAnswer } from '@omadia/channel-sdk';
-import type { ApprovalReminder } from '@omadia/plugin-api';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
+import type { ApprovalReminder } from '@idaria/plugin-api';
 
 import type { ProactiveSender } from './proactiveSender.js';
 

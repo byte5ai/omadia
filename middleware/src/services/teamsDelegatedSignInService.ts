@@ -1,6 +1,6 @@
 /**
  * The tenant's delegated Teams sign-in, driven from the operator UI
- * (byte5ai/omadia#924).
+ * (byte5ai/idaria#924).
  *
  * ONE FLOW AT A TIME, HELD IN THIS PROCESS. `startDelegatedSignIn` returns a
  * `flowHandle` that CARRIES the OAuth `device_code`. Anyone holding it for the

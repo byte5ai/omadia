@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); design in
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); design in
   `specs/575-scope-and-identity-foundation/spec.md` (issue #575, decisions D1–D3, D7),
   implemented in #713 (`ScopeId`) and #714 (`unsharedConversationScope`)
 - **Supersedes:** —
@@ -40,7 +40,7 @@ without moving a single stored partition?
 ## Decision Outcome
 
 Chosen option: **A**, in `middleware/packages/harness-channel-sdk/src/scopeId.ts`, exported
-from `@omadia/channel-sdk`. Everything in it is pure and synchronous.
+from `@idaria/channel-sdk`. Everything in it is pure and synchronous.
 
 - **Six kinds.** `personal`, `conversation` (optional `channelId`), `group`, `org`, `system`
   and `unscoped`. It is `conversation` because "channel" already means the plugin; `team`
@@ -67,7 +67,7 @@ from `@omadia/channel-sdk`. Everything in it is pure and synchronous.
   `unresolved-<suffix>`, keyed on the platform's message id or a random UUID.
 - **Injective graph key, opt-in.** `scopeGraphKey` keeps an already safe scope
   byte-identical and adds a 16-hex SHA-256 digest of the raw string to every other one.
-  `graphScopeFor` (`sessionLogger.ts`) uses it only when `OMADIA_INJECTIVE_SCOPE_KEYS=1`;
+  `graphScopeFor` (`sessionLogger.ts`) uses it only when `IDARIA_INJECTIVE_SCOPE_KEYS=1`;
   the default is still the lossy `sanitizeScope`.
 
 Not done on main, and not claimed by this record:

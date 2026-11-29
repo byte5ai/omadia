@@ -14,7 +14,7 @@ import {
   versionTokens,
   type DiscoveredModel,
   type LlmProviderDescriptor,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { BUILTIN_LLM_PROVIDERS } from '../src/platform/builtinLlmProviders.js';
 

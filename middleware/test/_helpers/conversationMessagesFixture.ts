@@ -3,13 +3,13 @@
 // agent `hr`, a builder for the events a channel adapter would emit, and the
 // process a test reads through.
 
-import type { ConversationMessageEvent } from '@omadia/channel-sdk';
-import type { ChannelReadinessReport, ProcessMessageScope } from '@omadia/plugin-api';
+import type { ConversationMessageEvent } from '@idaria/channel-sdk';
+import type { ChannelReadinessReport, ProcessMessageScope } from '@idaria/plugin-api';
 
 import { ConversationMessageHub, type ProcessAccess } from '../../src/channels/conversationMessages/hub.js';
 import type { ConversationMessageStore } from '../../src/channels/conversationMessages/store.js';
 
-export const ENGINE = '@omadia/agent-facilitator';
+export const ENGINE = '@idaria/agent-facilitator';
 export const CONVERSATION = '19:offsite@thread.v2';
 export const MARA_KEY = '28:AAAA-MARA';
 export const NORA_KEY = '28:bbbb-nora';
@@ -99,7 +99,7 @@ let clock = Date.parse('2026-11-18T09:00:00.000Z');
 export function messageEvent(overrides: Partial<ConversationMessageEvent> = {}): ConversationMessageEvent {
   clock += 1000;
   return {
-    channelId: '@omadia/channel-teams',
+    channelId: '@idaria/channel-teams',
     channelType: 'teams',
     conversationId: CONVERSATION,
     conversationType: 'group',

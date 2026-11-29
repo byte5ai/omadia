@@ -21,9 +21,9 @@ import type { SecretVault } from '../secrets/vault.js';
 /** Every vault scope a provider credential is written to (see
  *  `providerKeySettings` in settingsCatalog.ts and the OAuth token binding). */
 export const LLM_CREDENTIAL_SCOPES: readonly string[] = [
-  '@omadia/orchestrator',
-  '@omadia/verifier',
-  '@omadia/orchestrator-extras',
+  '@idaria/orchestrator',
+  '@idaria/verifier',
+  '@idaria/orchestrator-extras',
 ];
 
 /**

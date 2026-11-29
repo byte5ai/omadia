@@ -13,7 +13,7 @@ import {
 } from '../src/updateAttempts.ts';
 
 function tmpMarker(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-update-attempts-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-update-attempts-'));
   return path.join(dir, 'update-attempts.json');
 }
 

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { migrateVectorColumns } from '@omadia/knowledge-graph-neon/dist/vectorColumnMigration.js';
+import { migrateVectorColumns } from '@idaria/knowledge-graph-neon/dist/vectorColumnMigration.js';
 
 /**
  * #440 follow-up (F3) — the SESSION advisory lock must never go back to the

@@ -10,7 +10,7 @@ import { PublishTreeTooLargeError } from '../../packages/harness-publish/src/pub
  * returned — never an agent-supplied raw path. A fake in-memory
  * "filesystem" backing a minimal `list`/`read` pair stands in for a real
  * `Sandbox`; what matters here is the WALK logic, not the traversal guard
- * itself (that is `@omadia/sandbox`'s job and is tested there).
+ * itself (that is `@idaria/sandbox`'s job and is tested there).
  */
 function fakeSandbox(tree: Record<string, string>) {
   const dirs = new Set<string>(['.']);

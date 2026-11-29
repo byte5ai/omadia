@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { ChatTurnInput } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';

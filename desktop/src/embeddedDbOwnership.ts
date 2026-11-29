@@ -6,7 +6,7 @@
  * schema it created is owned by that superuser. The restricted role has to own
  * them, or the kernel's later migrations fail with "must be owner of ...".
  *
- * `REASSIGN OWNED BY omadia` would be the one-liner, but Postgres refuses it
+ * `REASSIGN OWNED BY idaria` would be the one-liner, but Postgres refuses it
  * for the bootstrap superuser (2BP01: "required by the database system"), so
  * the objects are moved one kind at a time. Extension members stay with their
  * extension; indexes, owned sequences, row types and array types follow their

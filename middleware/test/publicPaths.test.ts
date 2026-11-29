@@ -98,7 +98,7 @@ describe('publicPaths — MCP client-ID metadata document allowlist', () => {
       'a prefix match would expose neighbouring well-known routes',
     );
     assert.equal(
-      allowlist.some((p) => p.test('/.well-known/omadia-mcp-client/../../api/v1/operator/x')),
+      allowlist.some((p) => p.test('/.well-known/idaria-mcp-client/../../api/v1/operator/x')),
       false,
     );
   });

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers; Welle 5 cluster W11-12, issue #1949
+- **Deciders:** idaria maintainers; Welle 5 cluster W11-12, issue #1949
 - **Supersedes:** —
 
 ## Context and Problem Statement

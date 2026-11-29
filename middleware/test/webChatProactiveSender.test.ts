@@ -9,10 +9,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore } from '@omadia/orchestrator';
-import type { ChatSession } from '@omadia/orchestrator';
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore } from '@idaria/orchestrator';
+import type { ChatSession } from '@idaria/orchestrator';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 
 import { ProactiveTargetGoneError } from '../src/plugins/routines/proactiveSender.js';
 import {

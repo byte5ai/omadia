@@ -6,7 +6,7 @@ Proposed — the model and routes exist, but `transition` and `assignPersonalOwn
 caller in the kernel yet (see Consequences). It becomes Accepted when the lifecycle is wired.
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #577, implemented in #767 (ownership and lifecycle
+- **Deciders:** idaria maintainers; issue #577, implemented in #767 (ownership and lifecycle
   model, migration 0040), #768 (scope-ordered resolution), #771 (sharing through grants,
   promotion, automation write guard) and #792 (promotion route, signing key; issue #778).
   Recorded retroactively.

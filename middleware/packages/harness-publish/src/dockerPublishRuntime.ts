@@ -6,13 +6,13 @@ import {
   resolveSandboxResourceLimits,
   type DockerExec,
   type SandboxResourceLimits,
-} from '@omadia/sandbox';
+} from '@idaria/sandbox';
 
 import type { PublishRuntime } from './publish.js';
 
 /**
  * v1 `PublishRuntime` (issue #581 P1): local Docker, same injectable-exec
- * seam as `@omadia/sandbox`'s `DockerSandboxBackend` (`dockerExec.ts`) —
+ * seam as `@idaria/sandbox`'s `DockerSandboxBackend` (`dockerExec.ts`) —
  * deliberately reused rather than re-implemented, so publish's Docker tests
  * follow the exact stub/real-Docker split `dockerSandbox.test.ts` already
  * established.
@@ -48,7 +48,7 @@ import type { PublishRuntime } from './publish.js';
  *
  * A published app is agent-written code running for as long as its version
  * is live, so its container gets the same ceilings as a sandbox, from the
- * same `dockerResourceLimitArgs()` builder in `@omadia/sandbox`. A version's
+ * same `dockerResourceLimitArgs()` builder in `@idaria/sandbox`. A version's
  * container is never re-created (see above), so one that predates the limits
  * keeps running without them until a new version replaces it.
  */
@@ -63,7 +63,7 @@ export interface DockerPublishRuntimeOptions {
   /** In-container path for the durable data volume (`DATA_DIR`). */
   readonly dataDir?: string;
   /** Container ceilings; a field left out or invalid comes from its
-   *  `OMADIA_SANDBOX_*` env variable, then from the built-in default. */
+   *  `IDARIA_SANDBOX_*` env variable, then from the built-in default. */
   readonly resourceLimits?: Partial<SandboxResourceLimits>;
 }
 
@@ -71,8 +71,8 @@ const DEFAULT_IMAGE = 'node:20-alpine';
 const DEFAULT_APP_PORT = 8080;
 const DEFAULT_DATA_DIR = '/data';
 const APP_ROOT = '/app';
-const CONTAINER_PREFIX = 'omadia-pub-';
-const VOLUME_PREFIX = 'omadia-pub-data-';
+const CONTAINER_PREFIX = 'idaria-pub-';
+const VOLUME_PREFIX = 'idaria-pub-data-';
 
 function containerNameFor(appId: string, version: number): string {
   const digest = createHash('sha256').update(`${appId}:${String(version)}`, 'utf8').digest('hex').slice(0, 24);
@@ -117,9 +117,9 @@ export class DockerPublishRuntime implements PublishRuntime {
       '--name',
       name,
       '--label',
-      `omadia.publish.app=${args.appId}`,
+      `idaria.publish.app=${args.appId}`,
       '--label',
-      `omadia.publish.version=${String(args.version)}`,
+      `idaria.publish.version=${String(args.version)}`,
       '-p',
       `127.0.0.1::${String(this.appPort)}`,
       '-v',
@@ -161,7 +161,7 @@ export class DockerPublishRuntime implements PublishRuntime {
         name,
         'sh',
         '-c',
-        `cd '${APP_ROOT}' && node '${args.entrypoint}' > /tmp/omadia-publish-app.log 2>&1`,
+        `cd '${APP_ROOT}' && node '${args.entrypoint}' > /tmp/idaria-publish-app.log 2>&1`,
       ],
       15_000,
     );

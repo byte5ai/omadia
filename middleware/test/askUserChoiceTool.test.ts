@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { AskUserChoiceTool } from '@omadia/orchestrator';
+import { AskUserChoiceTool } from '@idaria/orchestrator';
 
 describe('AskUserChoiceTool', () => {
   it('accepts 2 options and stores a pending choice with default value = label', async () => {

@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

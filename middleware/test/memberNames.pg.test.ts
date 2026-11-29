@@ -4,8 +4,8 @@ import { describe, it, before, after } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { createMemberNameResolver } from '../src/services/memberNames.js';
@@ -63,14 +63,14 @@ describe('member names · Neon user clusters', () => {
       .resolveOrCreateChannelIdentity({ channelKind: 'teams', channelUserId: 'aad-x', displayName: 'Fremd' });
 
     const names = await createMemberNameResolver(pool!, TENANT)([
-      named.omadiaUserId,
-      bare.omadiaUserId,
-      other.omadiaUserId,
+      named.idariaUserId,
+      bare.idariaUserId,
+      other.idariaUserId,
     ]);
-    assert.equal(names.get(named.omadiaUserId)?.displayName, 'Marcel Wege');
-    assert.equal(names.get(named.omadiaUserId)?.email, 'marcel@example.com');
-    assert.equal(names.get(bare.omadiaUserId)?.displayName ?? null, null);
-    assert.equal(names.has(other.omadiaUserId), false, 'a cluster of another tenant was named');
+    assert.equal(names.get(named.idariaUserId)?.displayName, 'Marcel Wege');
+    assert.equal(names.get(named.idariaUserId)?.email, 'marcel@example.com');
+    assert.equal(names.get(bare.idariaUserId)?.displayName ?? null, null);
+    assert.equal(names.has(other.idariaUserId), false, 'a cluster of another tenant was named');
   });
 
   it('answers an empty lookup without a query', async (t) => {

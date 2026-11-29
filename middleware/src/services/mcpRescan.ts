@@ -16,7 +16,7 @@ import { redactSecrets } from './secretRedaction.js';
 import { refreshMcpGrantPolicy } from './mcpGrantPolicy.js';
 import { persistDiscoveredTools } from './mcpDiscoveryPersist.js';
 
-import type { AgentGraphStore, McpManager, McpServerRow } from '@omadia/orchestrator';
+import type { AgentGraphStore, McpManager, McpServerRow } from '@idaria/orchestrator';
 
 export interface McpRescanOptions {
   /** #1912 — the server's stored secret values, redacted out of a failure

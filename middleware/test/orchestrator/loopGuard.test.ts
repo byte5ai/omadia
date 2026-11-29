@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { LoopGuard, canonicalize } from '@omadia/orchestrator';
+import { LoopGuard, canonicalize } from '@idaria/orchestrator';
 
 /** Build a one-tool batch + its result, the common shape both loops feed. */
 function batch(name: string, input: unknown, output: string) {

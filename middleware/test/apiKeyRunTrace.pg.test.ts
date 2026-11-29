@@ -5,12 +5,12 @@ import { randomUUID } from 'node:crypto';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { NativeToolRegistry, Orchestrator, SessionLogger } from '@omadia/orchestrator';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { NativeToolRegistry, Orchestrator, SessionLogger } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
 import { createOrchestratorDispatcher } from '../src/channels/orchestratorDispatcher.js';
@@ -171,8 +171,8 @@ describe('API-key turn · run trace persists under the canonical user', () => {
     const keyId = `key:${randomUUID()}`;
     const first = await kg.resolveOrCreateChannelIdentity({ channelKind: 'api', channelUserId: keyId });
     const again = await kg.resolveOrCreateChannelIdentity({ channelKind: 'api', channelUserId: keyId });
-    assert.ok(first.omadiaUserId, 'no canonical id for the API key');
-    assert.equal(again.omadiaUserId, first.omadiaUserId, 'the same key resolved to two clusters');
+    assert.ok(first.idariaUserId, 'no canonical id for the API key');
+    assert.equal(again.idariaUserId, first.idariaUserId, 'the same key resolved to two clusters');
 
     const row = await pool!.query<{ kind: string; cluster: string }>(
       `SELECT ci.properties->>'channelKind' AS kind, u.external_id AS cluster
@@ -185,7 +185,7 @@ describe('API-key turn · run trace persists under the canonical user', () => {
     );
     assert.equal(row.rows.length, 1, 'expected exactly one ChannelIdentity linked to a User-Cluster');
     assert.equal(row.rows[0]!.kind, 'api');
-    assert.equal(row.rows[0]!.cluster, `user:${first.omadiaUserId}`);
+    assert.equal(row.rows[0]!.cluster, `user:${first.idariaUserId}`);
   });
 
   it('persists Run, Turn and ToolCall of an API-key turn under the canonical user', async (t) => {
@@ -227,16 +227,16 @@ describe('API-key turn · run trace persists under the canonical user', () => {
     assert.ok(done.answer?.startsWith(answer), `unexpected answer: ${String(done.answer)}`);
 
     // The canonical id is the cluster the dispatcher's `channelIdentity` resolves to.
-    const { omadiaUserId } = await kg.resolveOrCreateChannelIdentity({
+    const { idariaUserId } = await kg.resolveOrCreateChannelIdentity({
       channelKind: 'api',
       channelUserId: keyId,
     });
-    assert.ok(omadiaUserId);
+    assert.ok(idariaUserId);
 
     // ── Graph readback — the acceptance criterion ──────────────────────────
     const run = await waitForRun(sessionId);
     assert.ok(run, 'no Run node persisted for the API-key turn');
-    assert.equal(run.user_id, omadiaUserId, 'Run is not filed under the canonical user id');
+    assert.equal(run.user_id, idariaUserId, 'Run is not filed under the canonical user id');
     assert.notEqual(run.user_id, keyId, 'Run carries the raw key id');
     assert.equal(run.properties['status'], 'success');
 
@@ -256,7 +256,7 @@ describe('API-key turn · run trace persists under the canonical user', () => {
     );
     assert.deepEqual(
       belongs.rows.map((r) => r.cluster),
-      [`user:${omadiaUserId}`],
+      [`user:${idariaUserId}`],
       'Turn is not linked to the canonical User-Cluster',
     );
 

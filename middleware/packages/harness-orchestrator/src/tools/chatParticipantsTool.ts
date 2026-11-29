@@ -31,7 +31,7 @@ export const chatParticipantsToolSpec = {
     '\n' +
     'Response:\n' +
     '- `participants[]` mit `displayName`, `channelUserId`, `email`, `aadObjectId`, `kind` (`human` | `agent`).\n' +
-    '- Einträge mit `kind: "agent"` sind andere omadia-Agenten mit eigenem Bot in diesem Chat, die für Agent-zu-Agent-Gespräche freigeschaltet sind; ihr `agentSlug` ist der Name für `discussion_start`. Sie werden NICHT per @-Mention angesprochen.\n' +
+    '- Einträge mit `kind: "agent"` sind andere idaria-Agenten mit eigenem Bot in diesem Chat, die für Agent-zu-Agent-Gespräche freigeschaltet sind; ihr `agentSlug` ist der Name für `discussion_start`. Sie werden NICHT per @-Mention angesprochen.\n' +
     '- `usage_example` — eine Copy-Paste-Zeile mit echtem `displayName` aus diesem Chat, die zeigt wie die Mention im Antworttext aussehen muss.\n' +
     '\n' +
     'Bei leerem `participants[]`: einfach ohne Mention antworten, nicht blockieren.',

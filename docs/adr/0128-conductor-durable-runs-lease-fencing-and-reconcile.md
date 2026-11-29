@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; spec 005 (US2, plan §7-E), implemented in #388; cancel
+- **Deciders:** idaria maintainers; spec 005 (US2, plan §7-E), implemented in #388; cancel
   in #759 (#765), reserved context keys in #1702, failure causes in #1699 (recorded
   retroactively from the code on main)
 

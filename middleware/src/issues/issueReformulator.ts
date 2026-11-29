@@ -8,7 +8,7 @@
  * error so the route can fall back to the operator's raw text.
  */
 
-import { collectText, textMessage, type LlmProvider } from '@omadia/llm-provider';
+import { collectText, textMessage, type LlmProvider } from '@idaria/llm-provider';
 
 export type IssueCategory = 'bug' | 'feature' | 'improvement';
 

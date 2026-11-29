@@ -3,14 +3,14 @@ import { strict as assert } from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import { Readable } from 'node:stream';
 import express from 'express';
-import type { TigrisStore } from '@omadia/diagrams';
-import { createDiagramsRouter, signUrl } from '@omadia/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
+import { createDiagramsRouter, signUrl } from '@idaria/diagrams';
 import {
   createDocumentsRouter,
   renderXlsx,
   signDocumentUrl,
   MEDIA_TYPE,
-} from '@omadia/plugin-office';
+} from '@idaria/plugin-office';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
 const SECRET = 'z'.repeat(32);

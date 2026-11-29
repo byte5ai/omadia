@@ -10,7 +10,7 @@ import {
   structuralSchemaVerifier,
 } from '../src/services/mcpToolGuard.js';
 
-import type { McpToolDescriptor } from '@omadia/orchestrator';
+import type { McpToolDescriptor } from '@idaria/orchestrator';
 
 const SERVER = '00000000-0000-4000-8000-000000000001';
 

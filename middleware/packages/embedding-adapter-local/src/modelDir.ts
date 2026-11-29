@@ -8,7 +8,7 @@ import { REQUIRED_MODEL_FILES, missingModelFiles, modelPath } from './localEmbed
  *
  * THE BUG. The default was `var/embedding-models`, resolved relative to the
  * middleware's working directory. In the desktop app that working directory is
- * `<app bundle>/Resources/omadia/middleware`, i.e. INSIDE the signed
+ * `<app bundle>/Resources/idaria/middleware`, i.e. INSIDE the signed
  * application. Downloading ~129 MB there writes into the signed bundle, which
  * on macOS invalidates the code signature: Gatekeeper then refuses the next
  * launch, and the user's only recovery is a reinstall. A cache that can brick
@@ -19,7 +19,7 @@ import { REQUIRED_MODEL_FILES, missingModelFiles, modelPath } from './localEmbed
  * the read-only application. Resolution order, most explicit first:
  *
  *   1. the plugin's own `model_dir` setup field (handled by the caller);
- *   2. `OMADIA_EMBEDDING_MODEL_DIR` — what the desktop shell sets, pointing at
+ *   2. `IDARIA_EMBEDDING_MODEL_DIR` — what the desktop shell sets, pointing at
  *      Electron's per-user `userData`;
  *   3. `PLATFORM_DATA_DIR/embedding-models` — the kernel's single data-volume
  *      convention (`middleware/src/platform/paths.ts`), which is what a Docker
@@ -32,7 +32,7 @@ import { REQUIRED_MODEL_FILES, missingModelFiles, modelPath } from './localEmbed
  */
 
 /** Explicit override, ahead of every convention. Set by the desktop shell. */
-export const MODEL_DIR_ENV = 'OMADIA_EMBEDDING_MODEL_DIR';
+export const MODEL_DIR_ENV = 'IDARIA_EMBEDDING_MODEL_DIR';
 /** The kernel's data-volume convention — see `middleware/src/platform/paths.ts`. */
 export const PLATFORM_DATA_DIR_ENV = 'PLATFORM_DATA_DIR';
 /** Leaf under the data dir. Sibling of `builder/`, `scratch/`, `vault.enc.json`. */

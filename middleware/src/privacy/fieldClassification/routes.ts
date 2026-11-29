@@ -61,8 +61,8 @@ import {
   PRIVACY_REDACT_SERVICE_NAME,
   type PrivacyFieldSampleService,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
-import { DATASET_TOOL } from '@omadia/plugin-privacy-guard/dist/nonPersonalFields.js';
+} from '@idaria/plugin-api';
+import { DATASET_TOOL } from '@idaria/plugin-privacy-guard/dist/nonPersonalFields.js';
 
 import { auditActorFromRequest, type AdminAuditLog } from '../../auth/adminAuditLog.js';
 import type { InstalledRegistry } from '../../plugins/installedRegistry.js';

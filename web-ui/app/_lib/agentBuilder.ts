@@ -660,7 +660,7 @@ export interface SkillImportResult {
     riskCodes: string[];
   };
   /**
-   * Frontmatter lines the import had to drop: omadia's frontmatter is flat
+   * Frontmatter lines the import had to drop: idaria's frontmatter is flat
    * `key: scalar`, so lists and nested maps (common in skills authored for
    * other ecosystems) cannot be represented. Reporting them keeps a truncated
    * import visible instead of letting the skill quietly lose data. Optional so
@@ -1222,7 +1222,7 @@ export async function setMcpOAuthClient(
   });
 }
 
-/** What a disconnect did at the OAuth provider. omadia's own copy of the token
+/** What a disconnect did at the OAuth provider. idaria's own copy of the token
  *  is removed in every case: `revoked` means the provider ended the grant too,
  *  `unsupported` that it offers no revocation, `failed` that it did not
  *  confirm one, `not_connected` that nothing was stored. */

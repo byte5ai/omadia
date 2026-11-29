@@ -1,4 +1,4 @@
-import type { EntityRef } from '@omadia/plugin-api';
+import type { EntityRef } from '@idaria/plugin-api';
 
 /**
  * Reverse of `SessionLogger.renderTurn()` — turns a stored Markdown

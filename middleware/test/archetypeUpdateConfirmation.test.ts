@@ -82,7 +82,7 @@ describe('#2088 the ingest refuses an unconfirmed archetype update of an install
   let manifest: string;
 
   beforeEach(async () => {
-    packagesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-archetype-update-'));
+    packagesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-archetype-update-'));
     manifest = await fs.readFile(new URL('./fixtures/archetype-plugin.manifest.yaml', import.meta.url), 'utf-8');
   });
   afterEach(async () => {

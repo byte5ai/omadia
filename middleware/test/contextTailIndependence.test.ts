@@ -21,10 +21,10 @@ import {
   CaptureFilter,
   CaptureFilteringKnowledgeGraph,
   ContextRetriever,
-} from '@omadia/orchestrator-extras';
-import { resolveContextTailSize } from '@omadia/orchestrator-extras/dist/plugin.js';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { KnowledgeGraph, PluginContext, TurnIngest } from '@omadia/plugin-api';
+} from '@idaria/orchestrator-extras';
+import { resolveContextTailSize } from '@idaria/orchestrator-extras/dist/plugin.js';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { KnowledgeGraph, PluginContext, TurnIngest } from '@idaria/plugin-api';
 
 /** Capture filter at `level=normal` with a scorer that returns a fixed score. */
 function filterScoring(score: number): CaptureFilter {
@@ -315,7 +315,7 @@ describe('#1096 tail size is reachable from the plugin store', () => {
     };
     const provided = new Map<string, unknown>();
     const ctx = {
-      agentId: '@omadia/orchestrator-extras',
+      agentId: '@idaria/orchestrator-extras',
       domain: 'orchestrator',
       smokeMode: false,
       secrets: { get: async (): Promise<undefined> => undefined },

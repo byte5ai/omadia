@@ -4,11 +4,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import type {
   InconsistencyDetectorService,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createBulkInconsistencyService } from '../packages/harness-orchestrator-extras/src/bulkInconsistency.js';
 
@@ -54,7 +54,7 @@ async function seedOwner(
     email,
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 async function makeMK(
@@ -66,7 +66,7 @@ async function makeMK(
     kind: 'insight',
     summary,
     createdBy: `web:${owner}`,
-    involvedOmadiaUserIds: [owner],
+    involvedIdariaUserIds: [owner],
     aclOwners: [owner],
   });
   return r.memorableKnowledgeNodeId;

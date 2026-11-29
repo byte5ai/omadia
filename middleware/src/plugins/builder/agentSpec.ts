@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { PLUGIN_DOMAIN_REGEX } from '@omadia/plugin-api';
+import { PLUGIN_DOMAIN_REGEX } from '@idaria/plugin-api';
 
 import {
   MAX_DECLARED_PUBLIC_PATHS,
@@ -44,8 +44,8 @@ const ToolIdSchema = z
   .string()
   .regex(/^[a-z][a-z0-9_]*$/, 'Tool ID must be snake_case (lowercase, digits, underscore)');
 
-// Builder-generated agents are npm-scoped (`@omadia/agent-<slug>`), matching
-// the hand-coded platform agents (`@omadia/agent-seo-analyst`). The scope +
+// Builder-generated agents are npm-scoped (`@idaria/agent-<slug>`), matching
+// the hand-coded platform agents (`@idaria/agent-seo-analyst`). The scope +
 // slug flow into the manifest as the package id; `deriveAgentSlug` strips the
 // scope down to a URL-safe directory name. The legacy reverse-FQDN form
 // (`de.byte5.agent.<slug>`) stays accepted so drafts created before the
@@ -54,11 +54,11 @@ const AgentIdSchema = z
   .string()
   .regex(
     /^(?:@[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*|[a-z][a-z0-9.-]*)$/,
-    'Agent ID must be npm-scoped (`@omadia/agent-foo`) or a reverse-FQDN (`de.byte5.agent.foo`)',
+    'Agent ID must be npm-scoped (`@idaria/agent-foo`) or a reverse-FQDN (`de.byte5.agent.foo`)',
   );
 
 // `depends_on` and (transitively) downstream cross-plugin references must
-// also accept npm-scoped IDs (`@omadia/agent-seo-analyst`, `@omadia/memory`)
+// also accept npm-scoped IDs (`@idaria/agent-seo-analyst`, `@idaria/memory`)
 // because the legacy hand-coded plugins ship with scoped package names, NOT
 // reverse-FQDN. Without this Builder-emitted plugins can't reference any
 // existing platform plugin at all — Zod rejects the `@`/`/` characters at
@@ -71,7 +71,7 @@ const DependsOnIdSchema = z
   .regex(
     /^(?:@[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*|[a-z][a-z0-9.-]*)$/,
     'depends_on entry must be a reverse-FQDN (`de.byte5.agent.foo`) ' +
-      'OR an npm-scoped name (`@omadia/agent-foo`)',
+      'OR an npm-scoped name (`@idaria/agent-foo`)',
   );
 
 const SemverSchema = z
@@ -291,7 +291,7 @@ export const PermissionsSchema = z
     mcp: McpPermissionSchema.optional(),
     /** #1596 follow-up — URL prefixes a route registered in activate-body
      *  with `auth: 'custom'` / `'public'` (or `body: 'raw'`) is served under
-     *  WITHOUT an omadia session: webhooks, OAuth callbacks, signed
+     *  WITHOUT an idaria session: webhooks, OAuth callbacks, signed
      *  downloads. Codegen writes them to `manifest.permissions.public_paths`;
      *  the kernel serves a prefix only after the operator granted it, and
      *  the route must authenticate every request itself. Never for data

@@ -69,19 +69,19 @@ const appApi = {
 
 switch (bridgeSurfaceFor(window.location.href)) {
   case 'wizard':
-    contextBridge.exposeInMainWorld('omadia', wizardApi);
+    contextBridge.exposeInMainWorld('idaria', wizardApi);
     break;
   case 'boot':
-    contextBridge.exposeInMainWorld('omadia', bootApi);
+    contextBridge.exposeInMainWorld('idaria', bootApi);
     break;
   case 'app':
-    contextBridge.exposeInMainWorld('omadia', appApi);
+    contextBridge.exposeInMainWorld('idaria', appApi);
     break;
   case 'none':
     // A foreign document (an IdP page reached by a redirect, about:blank, …)
-    // gets no `window.omadia`. The web UI, wizard.js and loading.js all
+    // gets no `window.idaria`. The web UI, wizard.js and loading.js all
     // tolerate a missing bridge.
     break;
 }
 
-export type OmadiaBridge = typeof wizardApi;
+export type IdariaBridge = typeof wizardApi;

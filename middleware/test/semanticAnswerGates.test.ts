@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-// Imported from source (not the `@omadia/channel-sdk` dist barrel) — same
+// Imported from source (not the `@idaria/channel-sdk` dist barrel) — same
 // rationale as aiDisclosure.test.ts: fields added after the last dist build.
 import {
   toSemanticAnswer,

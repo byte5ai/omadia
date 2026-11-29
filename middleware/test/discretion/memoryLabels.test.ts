@@ -13,8 +13,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 
 import type { ChatTurnInput } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -43,7 +43,7 @@ const HR_DM = 'teams:dm-hr';
 const SALES = 'teams:sales';
 const hrReaders = readersOf(['hr-mgr']);
 const salesReaders = readersOf(['s1', 's2']);
-const hrSource: DiscretionLabel = { kind: 'source', system: '@omadia/odoo-hr', restricted: true };
+const hrSource: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
 const hrContext: DiscretionLabel = { kind: 'context', key: HR_DM, readers: hrReaders };
 
 function fakePort(seed: Array<[LabelSubjectKind, string, LabelSet]> = []) {
@@ -51,7 +51,7 @@ function fakePort(seed: Array<[LabelSubjectKind, string, LabelSet]> = []) {
   const audits: DiscretionAuditEntry[] = [];
   const port: DiscretionPort = {
     declarationOf: async (integration) =>
-      integration === '@omadia/crm'
+      integration === '@idaria/crm'
         ? {
             sensitivity: 'internal',
             readership: { readers: { kind: 'everyone' }, acceptsSystems: [], acceptsClassifications: [] },
@@ -88,14 +88,14 @@ describe('memory notes keep the labels of the turn that wrote them (criterion 27
     );
     const kept = stored.get('memory_file|/memories/agent/p.md');
     assert.ok(kept?.labels.some((l) => l.kind === 'context' && l.key === HR_DM));
-    assert.ok(kept?.labels.some((l) => l.kind === 'source' && l.system === '@omadia/odoo-hr'));
+    assert.ok(kept?.labels.some((l) => l.kind === 'source' && l.system === '@idaria/odoo-hr'));
 
     await inTurn(SALES, salesReaders, undefined, async () => {
       await store.readFile('/memories/agent/p.md');
       assert.ok(currentTurnLabels().labels.some((l) => l.kind === 'context' && l.key === HR_DM));
       const answer = await peopleEgressDecision(turnContext.current()?.discretion);
       assert.equal(answer?.allowed, false, 'the sales room may not read it');
-      const crm = await guardIntegrationEgress(port, 'crm_note', { system: '@omadia/crm', effect: 'write' });
+      const crm = await guardIntegrationEgress(port, 'crm_note', { system: '@idaria/crm', effect: 'write' });
       assert.ok(crm, 'the CRM write carrying it is refused');
     });
   });
@@ -201,7 +201,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },

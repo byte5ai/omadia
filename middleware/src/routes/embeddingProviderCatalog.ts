@@ -5,7 +5,7 @@
  * WHY A LOCAL TABLE RATHER THAN AN IMPORT. `src/health/kgHealth.ts` already
  * sets the precedent: the kernel names the embedding adapters by id and reads
  * what they publish structurally, but never imports them. Importing
- * `@omadia/embeddings` / `@omadia/embedding-adapter-openai` here just to reach
+ * `@idaria/embeddings` / `@idaria/embedding-adapter-openai` here just to reach
  * their dimension resolvers would invert that — the kernel would take a hard
  * build dependency on the two mutually-exclusive adapters, either of which the
  * operator may uninstall. (The knowledge-graph package IS imported by the
@@ -23,11 +23,11 @@
  */
 
 export const EMBEDDING_CLIENT_CAPABILITY = 'embeddingClient@1';
-export const KG_NEON_ID = '@omadia/knowledge-graph-neon';
-export const OLLAMA_PROVIDER_ID = '@omadia/embeddings';
-export const OPENAI_PROVIDER_ID = '@omadia/embedding-adapter-openai';
+export const KG_NEON_ID = '@idaria/knowledge-graph-neon';
+export const OLLAMA_PROVIDER_ID = '@idaria/embeddings';
+export const OPENAI_PROVIDER_ID = '@idaria/embedding-adapter-openai';
 /** OM-84 (#1003) — the keyless adapter: no server, no key, no account. */
-export const LOCAL_PROVIDER_ID = '@omadia/embedding-adapter-local';
+export const LOCAL_PROVIDER_ID = '@idaria/embedding-adapter-local';
 /** KG setup field wired to `EmbeddingModelGateOptions.autoMigrateVectorColumns`. */
 export const AUTO_MIGRATE_CONFIG_KEY = 'auto_migrate_vector_columns';
 /**
@@ -98,16 +98,16 @@ export interface EmbeddingProviderCatalog {
 
 /** Preview mirror of the two adapters' known-model tables. */
 const KNOWN_MODEL_DIMENSIONS: Readonly<Record<string, number>> = {
-  // @omadia/embeddings (Ollama)
+  // @idaria/embeddings (Ollama)
   'nomic-embed-text': 768,
   'mxbai-embed-large': 1024,
   'bge-m3': 1024,
   'all-minilm': 384,
-  // @omadia/embedding-adapter-openai
+  // @idaria/embedding-adapter-openai
   'text-embedding-3-small': 1536,
   'text-embedding-3-large': 3072,
   'text-embedding-ada-002': 1536,
-  // @omadia/embedding-adapter-local — the model is pinned in the adapter, so
+  // @idaria/embedding-adapter-local — the model is pinned in the adapter, so
   // this entry is the whole table for it rather than a menu.
   'paraphrase-multilingual-MiniLM-L12-v2': 384,
 };

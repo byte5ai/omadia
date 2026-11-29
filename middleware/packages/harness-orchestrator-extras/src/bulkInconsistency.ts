@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Bulk Inconsistency Detect (KG-ACL Slice 9.5).
+ * @idaria/orchestrator-extras — Bulk Inconsistency Detect (KG-ACL Slice 9.5).
  *
  * Operator-triggered pass over MemorableKnowledge rows that
  *   (a) have an embedding (cosine candidate-search can find neighbours)
@@ -23,7 +23,7 @@ import type {
   BulkInconsistencyService,
   InconsistencyDetectorService,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface BulkInconsistencyDeps {
   kg: KnowledgeGraph;

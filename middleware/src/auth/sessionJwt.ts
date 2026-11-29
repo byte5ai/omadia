@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
 
 const ALG = 'HS512';
-const ISSUER = 'omadia';
+const ISSUER = 'idaria';
 
 export interface SessionClaims {
   /** Stable per-user identifier within the issuing provider. For 'local'
@@ -19,7 +19,7 @@ export interface SessionClaims {
   provider: string;
   /** Whitelist label — currently always 'admin' until roles split. */
   role: 'admin';
-  /** Slice 1b-channel-web — Omadia-Identity cluster root for this user
+  /** Slice 1b-channel-web — idaria-Identity cluster root for this user
    *  in the knowledge graph. Resolved at login via
    *  `kg.resolveOrCreateChannelIdentity({channelKind: 'web', …})` and
    *  cached so chat requests skip the round-trip. Optional: (a) old
@@ -27,7 +27,7 @@ export interface SessionClaims {
    *  resolution when no `knowledgeGraph` capability is wired (tests,
    *  kg-shell-only deployments). Consumers MUST treat absence as "no
    *  cluster yet", never "cookie invalid". */
-  omadia_user_id?: string;
+  idaria_user_id?: string;
   /** #965 — time of the ORIGINAL authentication, Unix epoch **seconds**
    *  (OIDC `auth_time` semantics). Unlike `iat` it survives re-minting on
    *  `POST /api/v1/auth/renew`, which is what lets the renewal chain be
@@ -134,10 +134,10 @@ export async function verifySession(
     typeof payload['provider'] === 'string' && payload['provider'].length > 0
       ? payload['provider']
       : 'entra';
-  const omadiaUserId =
-    typeof payload['omadia_user_id'] === 'string' &&
-    payload['omadia_user_id'].length > 0
-      ? payload['omadia_user_id']
+  const idariaUserId =
+    typeof payload['idaria_user_id'] === 'string' &&
+    payload['idaria_user_id'].length > 0
+      ? payload['idaria_user_id']
       : undefined;
   // #965 — legacy tokens (minted before `auth_time` existed) treat `iat`
   // as the authentication time: they were minted by a real login, never by
@@ -169,7 +169,7 @@ export async function verifySession(
     display_name: displayName,
     role,
     provider,
-    ...(omadiaUserId ? { omadia_user_id: omadiaUserId } : {}),
+    ...(idariaUserId ? { idaria_user_id: idariaUserId } : {}),
     exp,
     iat,
     auth_time: authTime,

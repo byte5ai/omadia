@@ -26,7 +26,7 @@ describe('#1468 — purgeProviderCredentials', () => {
         anthropic_api_key: 'keep-legacy',
       });
     }
-    await vault.setMany('@omadia/plugin-llm-ollama', {
+    await vault.setMany('@idaria/plugin-llm-ollama', {
       'provider:ollama/api_key': 'not-an-llm-scope',
     });
     return vault;
@@ -44,7 +44,7 @@ describe('#1468 — purgeProviderCredentials', () => {
         'provider:ollama-cloud/api_key',
       ]);
     }
-    assert.deepEqual(await vault.listKeys('@omadia/plugin-llm-ollama'), [
+    assert.deepEqual(await vault.listKeys('@idaria/plugin-llm-ollama'), [
       'provider:ollama/api_key',
     ]);
     // Names only — a value never reaches the log line.
@@ -55,7 +55,7 @@ describe('#1468 — purgeProviderCredentials', () => {
     const vault = await seeded();
     const failing = {
       listKeys: (scope: string) =>
-        scope === '@omadia/verifier'
+        scope === '@idaria/verifier'
           ? Promise.reject(new Error('locked'))
           : vault.listKeys(scope),
       deleteKey: (scope: string, key: string) => vault.deleteKey(scope, key),
@@ -65,7 +65,7 @@ describe('#1468 — purgeProviderCredentials', () => {
       onError: (scope) => errors.push(scope),
     });
     assert.equal(removed.length, 6);
-    assert.deepEqual(errors, ['@omadia/verifier']);
+    assert.deepEqual(errors, ['@idaria/verifier']);
   });
 
   it('refuses an empty or nested id instead of widening the match', async () => {

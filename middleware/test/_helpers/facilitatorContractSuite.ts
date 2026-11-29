@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 import { Pool } from 'pg';
 
-import type { ChatTurnInput, ConversationMessageEvent } from '@omadia/channel-sdk';
-import { runMultiOrchestratorMigrations } from '@omadia/orchestrator';
+import type { ChatTurnInput, ConversationMessageEvent } from '@idaria/channel-sdk';
+import { runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 
 import {
   bootFacilitatorKernel,

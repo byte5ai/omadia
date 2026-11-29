@@ -3,7 +3,7 @@
  *
  * `bonjour-service` defaults the SRV target and the A record it answers for to
  * `os.hostname()`. On macOS that is the same `<LocalHostName>.local` the
- * system's own responder defends, so the OS saw a conflict on every omadia
+ * system's own responder defends, so the OS saw a conflict on every idaria
  * start and renamed the machine. The advertiser now always publishes a distinct
  * host, derived from the instance name and the machine name, or the one the
  * caller passes in.
@@ -48,22 +48,22 @@ function fakeResponder(): { readonly published: Published[]; readonly create: ()
 
 const baseOpts = {
   port: 8769,
-  name: 'omadia',
-  canvasPath: '/omadia-ui/canvas',
+  name: 'idaria',
+  canvasPath: '/idaria-ui/canvas',
   protocolVersion: '1.0',
   authMode: 'password' as const,
 };
 
 test('deriveAdvertisedHost: never equals the machine host name', () => {
-  const host = deriveAdvertisedHost('omadia', 'MacBook-Pro-von-Silvio-8.local');
+  const host = deriveAdvertisedHost('idaria', 'MacBook-Pro-von-Silvio-8.local');
   assert.notEqual(host.toLowerCase(), 'macbook-pro-von-silvio-8.local');
-  assert.equal(host, 'omadia-macbook-pro-von-silvio-8.local');
+  assert.equal(host, 'idaria-macbook-pro-von-silvio-8.local');
 });
 
 test('deriveAdvertisedHost: sanitises the instance name into a DNS label', () => {
   assert.equal(deriveAdvertisedHost('TE Printline / Büro', 'host'), 'te-printline-b-ro-host.local');
-  assert.equal(deriveAdvertisedHost('', 'host'), 'omadia-host.local');
-  assert.equal(deriveAdvertisedHost('!!!', ''), 'omadia.local');
+  assert.equal(deriveAdvertisedHost('', 'host'), 'idaria-host.local');
+  assert.equal(deriveAdvertisedHost('!!!', ''), 'idaria.local');
 });
 
 test('deriveAdvertisedHost: caps the label at 63 octets by shortening the machine part', () => {
@@ -105,11 +105,11 @@ test('startMdnsAdvertiser: publishes the derived host, not the machine host name
   });
   assert.equal(fake.published.length, 1);
   const cfg = fake.published[0]!.config;
-  assert.equal(cfg.host, 'omadia-macbook-pro-von-silvio-8.local');
-  assert.equal(cfg.type, 'omadia');
+  assert.equal(cfg.host, 'idaria-macbook-pro-von-silvio-8.local');
+  assert.equal(cfg.type, 'idaria');
   assert.equal(cfg.port, 8769);
   assert.ok(
-    logs.some((l) => l.includes('host=omadia-macbook-pro-von-silvio-8.local')),
+    logs.some((l) => l.includes('host=idaria-macbook-pro-von-silvio-8.local')),
     'the advertised host is logged so a self-hoster can see what was claimed',
   );
   await adv.stop();

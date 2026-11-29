@@ -24,7 +24,7 @@ export async function activate(ctx: PluginContext): Promise<Handle>;
 - **`handle.close()`** — releases everything `activate()` created. The registry
   calls it on plugin removal, Agent removal, or reload. There is no shared
   `Handle` type; a `close()` method is the convention.
-- **`PluginContext`** — defined in `@omadia/plugin-api`
+- **`PluginContext`** — defined in `@idaria/plugin-api`
   (`src/pluginContext.ts`); it is the single source of truth (Constitution II)
   and is reused unchanged. It already carries `agentId`, `domain`, a service
   registry (`services.provide`/`get`), `config`, `secrets`, `log()`, `jobs`,

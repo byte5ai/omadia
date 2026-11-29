@@ -3,7 +3,7 @@ import {
   type Capability,
   type GrantStore,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import {
   ATTACHMENT_READ_CAPABILITY,
@@ -21,7 +21,7 @@ import { fieldCapability, PERSONAL_FIELD_CLASS } from './discretion/fieldRights.
  * off. Default-on therefore needs a baseline that keeps an ordinary room
  * working while still bounding it:
  *
- *  - every **resolved** person (a `user:` principal in omadia's id space) holds
+ *  - every **resolved** person (a `user:` principal in idaria's id space) holds
  *    the member baseline below — any tool the agent itself was granted, recall,
  *    attachment reads and the right to see personal fields the privacy shield
  *    masked (`privacy:field:personal`, spec 2042 criteria 3c / 18);

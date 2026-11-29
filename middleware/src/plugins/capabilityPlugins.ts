@@ -2,7 +2,7 @@ import { CAPABILITY_PLUGIN_KINDS, type Plugin } from '../api/admin-v1.js';
 import type { PluginCatalog } from './manifestLoader.js';
 
 /** The agent runtime's own plugin id: the runtime, never a grant. */
-export const AGENT_RUNTIME_PLUGIN_ID = '@omadia/orchestrator';
+export const AGENT_RUNTIME_PLUGIN_ID = '@idaria/orchestrator';
 
 /**
  * #2054 — the one answer to "is this plugin a capability plugin?" (spec 2042
@@ -19,7 +19,7 @@ export const AGENT_RUNTIME_PLUGIN_ID = '@omadia/orchestrator';
  * grant and is not a capability.
  *
  * Never a capability, whatever the manifest says:
- *  - the agent runtime itself (`@omadia/orchestrator`), which IS the agent;
+ *  - the agent runtime itself (`@idaria/orchestrator`), which IS the agent;
  *  - reference-only plugins (`is_reference_only`, the Plugin Builder's pattern
  *    source), which never run as part of an agent.
  */

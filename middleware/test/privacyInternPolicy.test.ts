@@ -9,7 +9,7 @@ import {
   isInternExemptTool,
   isPromptMaskedUploadCall,
   runsOnModelInput,
-} from '@omadia/orchestrator/dist/privacyInternPolicy.js';
+} from '@idaria/orchestrator/dist/privacyInternPolicy.js';
 
 import { isPubliclyServableTool } from '../src/mcp/publicMcpPrivacy.js';
 
@@ -184,7 +184,7 @@ describe('privacyInternPolicy', () => {
 
 describe('#1768 / ADR 0241 — field-level interning exemption', () => {
   it('lists manage_routine and the trigger tools (#2339), withholding their free text', async () => {
-    const { INTERN_FIELD_EXEMPT_TOOLS } = await import('@omadia/orchestrator/dist/privacyInternPolicy.js');
+    const { INTERN_FIELD_EXEMPT_TOOLS } = await import('@idaria/orchestrator/dist/privacyInternPolicy.js');
     const { TRIGGER_TOOL_NAMES } = await import('../src/triggers/triggerTools.js');
     assert.deepEqual([...INTERN_FIELD_EXEMPT_TOOLS.keys()], ['manage_routine', ...TRIGGER_TOOL_NAMES]);
     assert.equal(isInternExemptTool('manage_routine'), false, 'not exempt as a whole');
@@ -195,7 +195,7 @@ describe('#1768 / ADR 0241 — field-level interning exemption', () => {
   });
 
   it('#2339 — a trigger confirmation reaches the model readable, without its purpose', async () => {
-    const { fieldExemptModelCopy } = await import('@omadia/orchestrator/dist/privacyInternPolicy.js');
+    const { fieldExemptModelCopy } = await import('@idaria/orchestrator/dist/privacyInternPolicy.js');
     const raw = JSON.stringify({
       created: {
         id: 't1', kind: 'wake_at', purpose: 'Erinnerung für Max Mustermann', state: 'active',
@@ -215,7 +215,7 @@ describe('#1768 / ADR 0241 — field-level interning exemption', () => {
   });
 
   it('hands the operational state over in clear and drops prompt/lastRunError at every depth', async () => {
-    const { fieldExemptModelCopy } = await import('@omadia/orchestrator/dist/privacyInternPolicy.js');
+    const { fieldExemptModelCopy } = await import('@idaria/orchestrator/dist/privacyInternPolicy.js');
     const raw = JSON.stringify({
       action: 'list',
       routines: [
@@ -232,7 +232,7 @@ describe('#1768 / ADR 0241 — field-level interning exemption', () => {
   });
 
   it('does not project a non-JSON result or another tool (they are interned as usual)', async () => {
-    const { fieldExemptModelCopy } = await import('@omadia/orchestrator/dist/privacyInternPolicy.js');
+    const { fieldExemptModelCopy } = await import('@idaria/orchestrator/dist/privacyInternPolicy.js');
     assert.equal(fieldExemptModelCopy('manage_routine', 'Error: routine not found'), undefined);
     assert.equal(fieldExemptModelCopy('manage_routine', '"just a string"'), undefined);
     assert.equal(fieldExemptModelCopy('odoo_search', '{"name":"x"}'), undefined);

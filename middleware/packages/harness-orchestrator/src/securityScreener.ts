@@ -2,7 +2,7 @@
  * Provenance-labelled inbound screening — the orchestrator-side half of the
  * org security posture feature (#579). The reusable primitives (posture model,
  * tighten-only floor, provenance bundler, payload renderer, unscreened marker)
- * live in `@omadia/channel-sdk`; this module adds the SCREENER — the judge that
+ * live in `@idaria/channel-sdk`; this module adds the SCREENER — the judge that
  * reads a rendered provenance payload and returns a verdict — plus the per-turn
  * outcome resolution the orchestrator gate consumes.
  *
@@ -29,7 +29,7 @@ import {
   textMessage,
   type LlmProvider,
   type LlmRequest,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   hasScreenableContent,
   isScreenableSource,
@@ -38,7 +38,7 @@ import {
   tightenPosture,
   type ProvenancePair,
   type SecurityPosture,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** The judge's decision on a screening payload. `quarantine` carries a short
  *  reason for the audit trail; `allow` needs none. */
@@ -270,7 +270,7 @@ export interface LlmScreenerOptions {
  * The default screener: an LLM judge. Runs at temperature 0 for a stable
  * verdict (dropped by the adapter on models that no longer honour it) and
  * caps output at {@link LlmScreenerOptions.maxTokens}. Uses the neutral
- * `@omadia/llm-provider` DTOs directly — no orchestrator seam, so it is
+ * `@idaria/llm-provider` DTOs directly — no orchestrator seam, so it is
  * unit-testable with a stub provider.
  */
 export class LlmScreener implements SecurityScreener {

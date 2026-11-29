@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
@@ -12,7 +12,7 @@ import {
   INCONSISTENCY_SEVERITIES,
   INCONSISTENCY_STATUSES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 /**
  * Slice 9 — contradiction detector + resolver.
@@ -121,7 +121,7 @@ async function seed(
     email,
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 async function makeMK(
@@ -133,7 +133,7 @@ async function makeMK(
     kind: 'insight',
     summary,
     createdBy: `web:${owner}`,
-    involvedOmadiaUserIds: [owner],
+    involvedIdariaUserIds: [owner],
     aclOwners: [owner],
   });
   return r.memorableKnowledgeNodeId;
@@ -202,7 +202,7 @@ describe('Slice 9 · list + get with ACL', () => {
       summary: 'conflict',
       severity: 'medium',
     });
-    const list = await kg.listInconsistencies({ viewerOmadiaUserId: alice });
+    const list = await kg.listInconsistencies({ viewerIdariaUserId: alice });
     assert.equal(list.length, 1);
   });
   it('hides inconsistencies whose MKs Bob does not own', async () => {
@@ -217,8 +217,8 @@ describe('Slice 9 · list + get with ACL', () => {
       summary: 'private to alice',
       severity: 'low',
     });
-    const aliceList = await kg.listInconsistencies({ viewerOmadiaUserId: alice });
-    const bobList = await kg.listInconsistencies({ viewerOmadiaUserId: bob });
+    const aliceList = await kg.listInconsistencies({ viewerIdariaUserId: alice });
+    const bobList = await kg.listInconsistencies({ viewerIdariaUserId: bob });
     assert.equal(aliceList.length, 1);
     assert.equal(bobList.length, 0);
   });
@@ -234,14 +234,14 @@ describe('Slice 9 · list + get with ACL', () => {
       severity: 'low',
     });
     await kg.resolveInconsistency(created!.id, 'both', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const open = await kg.listInconsistencies({
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
       status: 'open',
     });
     const resolved = await kg.listInconsistencies({
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
       status: 'resolved',
     });
     assert.equal(open.length, 0);
@@ -262,7 +262,7 @@ describe('Slice 9 · resolve flows', () => {
       severity: 'medium',
     });
     await kg.resolveInconsistency(inc!.id, 'a_wins', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const survivor = await kg.getMemorableKnowledge(mkA);
     const loser = await kg.getMemorableKnowledge(mkB);
@@ -287,7 +287,7 @@ describe('Slice 9 · resolve flows', () => {
       severity: 'low',
     });
     const resolved = await kg.resolveInconsistency(inc!.id, 'both', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     assert.equal(resolved.props.status, 'resolved');
     assert.equal(resolved.props.resolution, 'both');
@@ -306,7 +306,7 @@ describe('Slice 9 · resolve flows', () => {
       severity: 'low',
     });
     const resolved = await kg.resolveInconsistency(inc!.id, 'dismiss', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     assert.equal(resolved.props.status, 'dismissed');
     assert.equal(resolved.props.resolution, 'dismiss');
@@ -324,7 +324,7 @@ describe('Slice 9 · resolve flows', () => {
       severity: 'low',
     });
     await assert.rejects(
-      kg.resolveInconsistency(inc!.id, 'both', { actorOmadiaUserId: bob }),
+      kg.resolveInconsistency(inc!.id, 'both', { actorIdariaUserId: bob }),
       (err: { code?: string }) => err.code === 'inconsistency_not_found',
     );
   });
@@ -340,11 +340,11 @@ describe('Slice 9 · resolve flows', () => {
       severity: 'low',
     });
     await kg.resolveInconsistency(inc!.id, 'both', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     await assert.rejects(
       kg.resolveInconsistency(inc!.id, 'dismiss', {
-        actorOmadiaUserId: owner,
+        actorIdariaUserId: owner,
       }),
       (err: { code?: string }) => err.code === 'already_resolved',
     );

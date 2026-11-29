@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { evaluatePredicate } from '@omadia/conductor-core';
-import type { JsonObject, Predicate, WorkflowGraph } from '@omadia/conductor-core';
+import { evaluatePredicate } from '@idaria/conductor-core';
+import type { JsonObject, Predicate, WorkflowGraph } from '@idaria/conductor-core';
 
 import type { ConductorWorkflowStore } from './workflowStore.js';
 import { WorkflowDisabledError, WorkflowNotFoundError, type ConductorRunExecutor } from './runExecutor.js';

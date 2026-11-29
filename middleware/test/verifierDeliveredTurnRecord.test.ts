@@ -20,8 +20,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest } from '@omadia/llm-provider';
-import type { FactExtractor } from '@omadia/orchestrator-extras';
+import type { LlmProvider, LlmRequest } from '@idaria/llm-provider';
+import type { FactExtractor } from '@idaria/orchestrator-extras';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import type {

@@ -24,7 +24,7 @@ const ASSETS = [
   },
   // The following runtime SQL/prompt assets were previously only mirrored into
   // dist by the Dockerfile (so `docker build` worked but a plain `npm run build`
-  // produced an incomplete dist). The omadia desktop installer stages `dist`
+  // produced an incomplete dist). The idaria desktop installer stages `dist`
   // directly, so these must be copied by the build itself. Keep in sync with the
   // matching COPY lines in the root Dockerfile.
   { from: 'src/auth/migrations', to: 'dist/auth/migrations' },

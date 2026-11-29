@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { nextStep } from '@omadia/conductor-core';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import { nextStep } from '@idaria/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorRunExecutor } from '../src/conductor/runExecutor.js';
 import { RealStepEffects } from '../src/conductor/realStepEffects.js';

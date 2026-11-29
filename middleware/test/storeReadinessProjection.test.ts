@@ -261,7 +261,7 @@ describe('store router · readiness projection (OM-16)', () => {
 });
 
 describe('store router · LLM readiness projection (#884)', () => {
-  const LLM_PLUGIN_ID = '@omadia/orchestrator';
+  const LLM_PLUGIN_ID = '@idaria/orchestrator';
 
   async function serveWithLlmVerdict(
     state: 'no_key' | 'verified',

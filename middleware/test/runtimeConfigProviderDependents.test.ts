@@ -3,7 +3,7 @@
  * `llm_provider` too (it is not a secret field, so it lands in the registry
  * config). They go through the same `reactivateAfterProviderWrite` as the
  * providers admin route, so EVERY writer of that key rebuilds
- * `@omadia/orchestrator-extras` before the orchestrator.
+ * `@idaria/orchestrator-extras` before the orchestrator.
  */
 import { strict as assert } from 'node:assert';
 import type { Server } from 'node:http';
@@ -21,11 +21,11 @@ import type {
 } from '../src/plugins/manifestLoader.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
-const ORCH = '@omadia/orchestrator';
-const EXTRAS = '@omadia/orchestrator-extras';
-const VERIFIER = '@omadia/verifier';
+const ORCH = '@idaria/orchestrator';
+const EXTRAS = '@idaria/orchestrator-extras';
+const VERIFIER = '@idaria/verifier';
 /** #1891 — a provider plugin: its manifest carries an `llm_provider` block. */
-const ANTHROPIC_PLUGIN = '@omadia/plugin-llm-anthropic';
+const ANTHROPIC_PLUGIN = '@idaria/plugin-llm-anthropic';
 
 /** `runtime.dependent_rebuild_failed` — the write landed, a dependent is down. */
 interface DependentFailureBody {
@@ -350,12 +350,12 @@ describe('#1891 — a provider plugin config write rebuilds the LLM plugins', ()
   });
 
   it('a non-provider plugin write rebuilds no LLM plugin', async () => {
-    h = await makeHarness([{ id: '@omadia/plugin-office' }, { id: ORCH }, { id: EXTRAS }]);
-    const status = await patch(`${h.baseUrl}/installed/${encodeURIComponent('@omadia/plugin-office')}/config`, {
+    h = await makeHarness([{ id: '@idaria/plugin-office' }, { id: ORCH }, { id: EXTRAS }]);
+    const status = await patch(`${h.baseUrl}/installed/${encodeURIComponent('@idaria/plugin-office')}/config`, {
       some_key: 'x',
     });
     assert.equal(status, 200);
-    assert.deepEqual(h.reactivated, ['@omadia/plugin-office']);
+    assert.deepEqual(h.reactivated, ['@idaria/plugin-office']);
   });
 });
 

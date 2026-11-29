@@ -14,14 +14,14 @@ import { strict as assert } from 'node:assert';
 import { PassThrough } from 'node:stream';
 import { afterEach, describe, it } from 'node:test';
 
-import type { ChatAgent, ChatStreamEvent, ChatTurnInput, SemanticAnswer } from '@omadia/channel-sdk';
-import { isModelCallNotCovered, type LlmProvider } from '@omadia/llm-provider';
+import type { ChatAgent, ChatStreamEvent, ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
+import { isModelCallNotCovered, type LlmProvider } from '@idaria/llm-provider';
 import {
   currentExecutionContext,
   resetModelGatewayForTests,
   setModelCallHalts,
   setModelGatewayMode,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { CliChatAgent } from '../packages/harness-orchestrator/src/cliChatAgent.js';
 import type { CliChatAgentDeps } from '../packages/harness-orchestrator/src/cliChatAgent.js';

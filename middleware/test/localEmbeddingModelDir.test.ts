@@ -12,14 +12,14 @@ import {
   adoptLegacyModelDir,
   defaultModelDir,
   modelPath,
-} from '@omadia/embedding-adapter-local';
+} from '@idaria/embedding-adapter-local';
 
 /**
  * OM-97 — the keyless adapter's weights must never default into the signed
  * application bundle.
  *
  * The regression this locks down is not a crash: writing ~129 MB under
- * `Resources/omadia/middleware/var/` SUCCEEDS, and then macOS Gatekeeper
+ * `Resources/idaria/middleware/var/` SUCCEEDS, and then macOS Gatekeeper
  * refuses the NEXT launch because the code signature no longer matches. The
  * user's only recovery is a reinstall, and nothing in the app says why.
  */
@@ -64,9 +64,9 @@ describe('OM-97 default model directory', () => {
       'embedding-adapter-local',
     );
     const resolved = path.resolve(
-      defaultModelDir({ [PLATFORM_DATA_DIR_ENV]: '/var/omadia/data' }),
+      defaultModelDir({ [PLATFORM_DATA_DIR_ENV]: '/var/idaria/data' }),
     );
-    assert.equal(resolved, path.join('/var/omadia/data', MODEL_DIR_LEAF));
+    assert.equal(resolved, path.join('/var/idaria/data', MODEL_DIR_LEAF));
     assert.ok(
       !resolved.startsWith(packageDir + path.sep),
       `expected the default outside ${packageDir}, got ${resolved}`,
@@ -75,12 +75,12 @@ describe('OM-97 default model directory', () => {
 
   it('lets the explicit env override win over the data-dir convention', () => {
     const resolved = defaultModelDir({
-      [MODEL_DIR_ENV]: '/Users/x/Library/Application Support/omadia/embedding-models',
-      [PLATFORM_DATA_DIR_ENV]: '/var/omadia/data',
+      [MODEL_DIR_ENV]: '/Users/x/Library/Application Support/idaria/embedding-models',
+      [PLATFORM_DATA_DIR_ENV]: '/var/idaria/data',
     });
     assert.equal(
       resolved,
-      '/Users/x/Library/Application Support/omadia/embedding-models',
+      '/Users/x/Library/Application Support/idaria/embedding-models',
     );
   });
 

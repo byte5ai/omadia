@@ -4,13 +4,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   EXCERPT_SOURCES,
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 /**
  * Slice 6.5 — PalaiaExcerpt persistence + edit + cascade.
@@ -124,7 +124,7 @@ async function seedAliceCluster(kg: InMemoryKnowledgeGraph): Promise<string> {
     email: 'alice@example.com',
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 describe('Slice 6.5 · InMemory KG round-trip', () => {
@@ -135,7 +135,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'no excerpts here',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     const items = await kg.listExcerptsForMemory(created.memorableKnowledgeNodeId);
@@ -149,7 +149,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'reference',
       summary: 'with excerpts',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: {
         texts: ['first quote', 'second quote', 'third quote'],
@@ -177,7 +177,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
         kind: 'insight',
         summary: 'too many',
         createdBy: `web:${owner}`,
-        involvedOmadiaUserIds: [owner],
+        involvedIdariaUserIds: [owner],
         aclOwners: [owner],
         palaiaExcerpts: {
           texts: ['a', 'b', 'c', 'd', 'e', 'f'],
@@ -196,7 +196,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
         kind: 'insight',
         summary: 'too long',
         createdBy: `web:${owner}`,
-        involvedOmadiaUserIds: [owner],
+        involvedIdariaUserIds: [owner],
         aclOwners: [owner],
         palaiaExcerpts: {
           texts: ['x'.repeat(301)],
@@ -214,7 +214,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'patchable',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['original text'], source: 'llm' },
     });
@@ -222,7 +222,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       created.memorableKnowledgeNodeId,
       0,
       { text: 'edited text' },
-      { actorOmadiaUserId: owner, reason: 'fix typo' },
+      { actorIdariaUserId: owner, reason: 'fix typo' },
     );
     assert.equal(updated.props.text, 'edited text');
     assert.equal(updated.props.position, 0);
@@ -241,7 +241,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'patchable',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['x'], source: 'llm' },
     });
@@ -250,7 +250,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
         created.memorableKnowledgeNodeId,
         0,
         {},
-        { actorOmadiaUserId: owner },
+        { actorIdariaUserId: owner },
       ),
       (err: { code?: string }) => err.code === 'empty_patch',
     );
@@ -263,7 +263,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'gated',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['x'], source: 'llm' },
     });
@@ -272,7 +272,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
         created.memorableKnowledgeNodeId,
         0,
         { text: 'attempted' },
-        { actorOmadiaUserId: BOB },
+        { actorIdariaUserId: BOB },
       ),
       (err: { code?: string }) => err.code === 'not_an_owner',
     );
@@ -285,7 +285,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'sparse',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['x'], source: 'llm' },
     });
@@ -294,7 +294,7 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
         created.memorableKnowledgeNodeId,
         4,
         { text: 'nope' },
-        { actorOmadiaUserId: owner },
+        { actorIdariaUserId: owner },
       ),
       (err: { code?: string }) => err.code === 'excerpt_not_found',
     );
@@ -307,12 +307,12 @@ describe('Slice 6.5 · InMemory KG round-trip', () => {
       kind: 'insight',
       summary: 'will-be-gone',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['a', 'b'], source: 'llm' },
     });
     await kg.deleteMemory(created.memorableKnowledgeNodeId, {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const after = await kg.listExcerptsForMemory(
       created.memorableKnowledgeNodeId,

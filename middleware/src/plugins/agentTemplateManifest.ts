@@ -14,7 +14,7 @@
 
 import { z } from 'zod';
 
-import { ANSWER_VERBOSITY_LEVELS, isArchetypeId, STANDARD_ARCHETYPE } from '@omadia/orchestrator';
+import { ANSWER_VERBOSITY_LEVELS, isArchetypeId, STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import type { PluginKind } from '../api/admin-v1.js';
 import { effectiveKind } from '../api/admin-v1.js';

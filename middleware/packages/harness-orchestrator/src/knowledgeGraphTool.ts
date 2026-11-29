@@ -2,13 +2,13 @@ import { z } from 'zod';
 import {
   currentEmbeddingClient,
   type EmbeddingClientSource,
-} from '@omadia/embeddings';
+} from '@idaria/embeddings';
 import {
   scopeBelongsToAgent,
   type KnowledgeGraph,
   type SessionSummary,
   type SessionView,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { turnContext } from './turnContext.js';
 
 const KnowledgeGraphInputSchema = z.object({

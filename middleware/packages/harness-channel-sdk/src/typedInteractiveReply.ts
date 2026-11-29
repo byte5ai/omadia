@@ -10,7 +10,7 @@
  * click would have echoed. A message that fits no option stays what it was.
  */
 
-import type { CardOption, CardQuestion } from '@omadia/plugin-api';
+import type { CardOption, CardQuestion } from '@idaria/plugin-api';
 import type { OutgoingInteractive } from './outgoing.js';
 import { parseCardReply } from './questionCardText.js';
 

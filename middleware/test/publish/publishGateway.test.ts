@@ -11,16 +11,16 @@ import { createPublishGateway, type PublishGatewayTarget } from '../../packages/
  * scoped to the admin's own host. Both fake "admin" and "app backend" here
  * are plain `http.Server`s — no Docker, no real browser, just the actual
  * HTTP semantics the gateway is responsible for. `appsHostSuffix` models a
- * dedicated apps domain (e.g. `.apps.omadia.internal`); the admin's own
- * host (`admin.omadia.internal`) never ends with it.
+ * dedicated apps domain (e.g. `.apps.idaria.internal`); the admin's own
+ * host (`admin.idaria.internal`) never ends with it.
  *
  * Uses `http.request` directly rather than the `fetch` global: the Fetch
  * spec forbids a caller from overriding the `Host` header, which is exactly
  * what these tests need to control to simulate different virtual hosts
  * hitting one gateway port.
  */
-const APPS_HOST_SUFFIX = '.apps.omadia.internal';
-const ADMIN_HOST = 'admin.omadia.internal';
+const APPS_HOST_SUFFIX = '.apps.idaria.internal';
+const ADMIN_HOST = 'admin.idaria.internal';
 
 async function listen(server: http.Server): Promise<{ port: number; close: () => Promise<void> }> {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -106,7 +106,7 @@ describe('PublishGateway — origin isolation from the admin/portal origin', () 
   });
 
   it('strips a Set-Cookie the app tries to scope to an explicit Domain=', async () => {
-    appSetCookieToSend = 'hijack=1; Domain=admin.omadia.internal; Path=/';
+    appSetCookieToSend = 'hijack=1; Domain=admin.idaria.internal; Path=/';
     const res = await request(gatewayPort, `todo${APPS_HOST_SUFFIX}`);
     assert.equal(res.status, 200);
     assert.equal(res.headers['set-cookie'], undefined, 'a domain-scoped Set-Cookie from the app must never reach the client');

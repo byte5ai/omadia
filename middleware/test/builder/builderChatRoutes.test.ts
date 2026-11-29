@@ -21,7 +21,7 @@ import { BuilderTurnRingBuffer } from '../../src/plugins/builder/turnRingBuffer.
 import { DraftTurnLock } from '../../src/plugins/builder/draftTurnLock.js';
 import { createBuilderRouter } from '../../src/routes/builder.js';
 import type Anthropic from '@anthropic-ai/sdk';
-import type { AskObserver } from '@omadia/orchestrator';
+import type { AskObserver } from '@idaria/orchestrator';
 import { patchSpecTool, fillSlotTool, type BuilderTool } from '../../src/plugins/builder/tools/index.js';
 
 // Augment session shape for the test ergonomically — the kernel session

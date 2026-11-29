@@ -204,7 +204,7 @@ export class AgentTeamsInstallStore {
    * (`services/teamsIdentityReset.ts`).
    *
    * Why a bulk call rather than a loop over {@link listForAgent}: the rows
-   * this table holds are the record of what omadia INSTALLED, and after a
+   * this table holds are the record of what idaria INSTALLED, and after a
    * teardown has withdrawn the app from the tenant catalog none of them
    * describes anything that still exists. Deleting them one id at a time
    * would leave a half-emptied read model behind if the process died in the

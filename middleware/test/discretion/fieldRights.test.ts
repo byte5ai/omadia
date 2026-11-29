@@ -23,8 +23,8 @@ import {
   RoleSourceRegistry,
   type AudienceFloor,
   type Principal,
-} from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+} from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 import {
   ANY_FIELD_CLASS,
   checkFlow,
@@ -46,8 +46,8 @@ import {
   unionLabels,
   type DiscretionPort,
   type LabelSet,
-} from '@omadia/orchestrator';
-import { TOOL_ERROR_PREFIX, type KnowledgeGraph } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import { TOOL_ERROR_PREFIX, type KnowledgeGraph } from '@idaria/plugin-api';
 
 import { createDeliverDataHandler } from '../../src/triggers/deliverDataTool.js';
 import { RAW_EMAIL, countingService, drain, echoingProvider } from '../_helpers/privacyEgressHarness.js';
@@ -71,7 +71,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },
@@ -141,7 +141,7 @@ function hrOrchestrator(provider: LlmProvider, denied?: string, extra: Record<st
       {
         name: 'query_hr_people',
         domain: 'hr',
-        agentId: '@omadia/odoo-hr',
+        agentId: '@idaria/odoo-hr',
         spec: { name: 'query_hr_people', description: 'HR people', input_schema: { type: 'object', properties: {}, required: [] } },
         handle: async () => RECORD,
       },
@@ -152,7 +152,7 @@ function hrOrchestrator(provider: LlmProvider, denied?: string, extra: Record<st
     audienceGrants: grants(denied),
     // The operator bypassed the shield for the HR plugin.
     pluginConfigGet: (agentId: string, key: string) =>
-      agentId === '@omadia/odoo-hr' && key === '_privacy_mode' ? 'bypass' : undefined,
+      agentId === '@idaria/odoo-hr' && key === '_privacy_mode' ? 'bypass' : undefined,
     privacyGuard: () => countingService().service,
     ...extra,
   } as never);

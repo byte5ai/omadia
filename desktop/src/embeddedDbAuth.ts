@@ -9,9 +9,9 @@ import type { EmbeddedDbCredentials } from './secretsBlob';
  * there from whatever state it finds it in.
  *
  * Two roles, both with random SCRAM passwords kept in `secrets.enc`:
- *   - `omadia`, the bootstrap superuser. Only the shell uses it (provisioning,
+ *   - `idaria`, the bootstrap superuser. Only the shell uses it (provisioning,
  *     extensions); its password never leaves the shell process.
- *   - `omadia_kernel`, what the kernel connects as. It owns the `omadia`
+ *   - `idaria_kernel`, what the kernel connects as. It owns the `idaria`
  *     database and everything in it, so the kernel's own migrations work, but
  *     it is not a superuser: no `COPY ... TO PROGRAM`, no server file access,
  *     no roles, no databases.
@@ -63,9 +63,9 @@ import type { EmbeddedDbCredentials } from './secretsBlob';
  * comment is not held.
  */
 
-export const DB_SUPERUSER = 'omadia';
-export const DB_KERNEL_ROLE = 'omadia_kernel';
-export const DB_NAME = 'omadia';
+export const DB_SUPERUSER = 'idaria';
+export const DB_KERNEL_ROLE = 'idaria_kernel';
+export const DB_NAME = 'idaria';
 /** The maintenance database the superuser connects to. */
 const ADMIN_DATABASE = 'postgres';
 
@@ -83,7 +83,7 @@ const KERNEL_ROLE_ATTRIBUTES = 'LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERI
 const VERIFIER_CHARACTERS = /^[A-Za-z0-9+/=$:-]+$/;
 
 const HBA_RULES = [
-  '# Written by the omadia desktop shell (desktop/src/embeddedDbAuth.ts) while the',
+  '# Written by the idaria desktop shell (desktop/src/embeddedDbAuth.ts) while the',
   '# server is stopped; local edits are replaced. Every rule requires a SCRAM password.',
   '# TYPE  DATABASE  USER                  ADDRESS        METHOD',
   `local   all       ${DB_SUPERUSER},${DB_KERNEL_ROLE}                  scram-sha-256`,

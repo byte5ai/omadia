@@ -1,8 +1,8 @@
-// Helpers for desktop-upgrade-smoke.mjs. They install a packaged omadia desktop
+// Helpers for desktop-upgrade-smoke.mjs. They install a packaged idaria desktop
 // build the way a user would on each OS, launch it through Playwright's
 // Electron support and read the desktop log. Meant for clean CI runners only:
-// installing replaces /Applications/omadia.app, the per-user Windows install
-// and ~/Applications/omadia.AppImage.
+// installing replaces /Applications/idaria.app, the per-user Windows install
+// and ~/Applications/idaria.AppImage.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const KERNEL_URL = 'http://127.0.0.1:8769';
-export const READY_LINE = '[boot] ready: omadia is ready.';
+export const READY_LINE = '[boot] ready: idaria is ready.';
 // Lines the desktop writes right before its failure dialog, when the secret
 // store refuses a file, or when quitting leaves processes behind
 // (desktop/src/main.ts, ipc.ts, secretsBlob.ts, supervisor.ts).
@@ -110,9 +110,9 @@ function findOne(dir, re, what) {
 }
 
 const INSTALLER_RE = {
-  macos: /^omadia-.+-arm64\.dmg$/,
-  windows: /^omadia-Setup-.+\.exe$/,
-  linux: /^omadia-.+\.AppImage$/,
+  macos: /^idaria-.+-arm64\.dmg$/,
+  windows: /^idaria-Setup-.+\.exe$/,
+  linux: /^idaria-.+\.AppImage$/,
 };
 
 /** The installer for this OS in a release download or a desktop-apps.yml artifact. */
@@ -120,9 +120,9 @@ export function installerIn(dir, platform) {
   return findOne(dir, INSTALLER_RE[platform], `${platform} installer`);
 }
 
-/** `0.0.0-desktop-refresh.3` from `omadia-0.0.0-desktop-refresh.3-arm64.dmg` and its siblings. */
+/** `0.0.0-desktop-refresh.3` from `idaria-0.0.0-desktop-refresh.3-arm64.dmg` and its siblings. */
 export function versionOfInstaller(file) {
-  const m = /^omadia-(?:Setup-)?(.+?)(?:-arm64|-x64)?\.(?:dmg|exe|AppImage)$/.exec(path.basename(file));
+  const m = /^idaria-(?:Setup-)?(.+?)(?:-arm64|-x64)?\.(?:dmg|exe|AppImage)$/.exec(path.basename(file));
   if (!m) throw new Error(`cannot read a version from ${path.basename(file)}`);
   return m[1];
 }
@@ -134,11 +134,11 @@ export function install(platform, installer) {
 }
 
 function installMac(dmg) {
-  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-dmg-'));
-  const bundle = '/Applications/omadia.app';
+  const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-dmg-'));
+  const bundle = '/Applications/idaria.app';
   run('hdiutil', ['attach', '-nobrowse', '-readonly', '-noautoopen', '-mountpoint', mount, dmg]);
   try {
-    const source = findOne(mount, /^omadia\.app$/, 'app bundle in the disk image');
+    const source = findOne(mount, /^idaria\.app$/, 'app bundle in the disk image');
     fs.rmSync(bundle, { recursive: true, force: true });
     run('ditto', [source, bundle]);
   } finally {
@@ -156,17 +156,17 @@ function installMac(dmg) {
 }
 
 function installWindows(setup) {
-  // The per-user NSIS install, silent. It keeps %APPDATA%\omadia and replaces
+  // The per-user NSIS install, silent. It keeps %APPDATA%\idaria and replaces
   // an older version in place.
   run(setup, ['/S', '/currentuser'], { timeout: 15 * 60_000 });
-  const exe = path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'omadia', 'omadia.exe');
+  const exe = path.join(process.env.LOCALAPPDATA ?? '', 'Programs', 'idaria', 'idaria.exe');
   if (!fs.existsSync(exe)) throw new Error(`the installer finished but ${exe} is missing`);
   return { executable: exe };
 }
 
 function installLinux(appImage) {
   const dir = path.join(os.homedir(), 'Applications');
-  const target = path.join(dir, 'omadia.AppImage');
+  const target = path.join(dir, 'idaria.AppImage');
   fs.mkdirSync(dir, { recursive: true });
   fs.rmSync(target, { force: true });
   fs.copyFileSync(appImage, target);
@@ -174,7 +174,7 @@ function installLinux(appImage) {
   return { executable: target };
 }
 
-/** Image names still running on Windows (the kernel also runs as omadia.exe). */
+/** Image names still running on Windows (the kernel also runs as idaria.exe). */
 export function windowsProcesses(image) {
   const out = spawnSync('tasklist', ['/FI', `IMAGENAME eq ${image}`, '/FO', 'CSV', '/NH'], {
     encoding: 'utf8',
@@ -185,10 +185,10 @@ export function windowsProcesses(image) {
 // Every process of the installed app runs from inside the bundle or the
 // AppImage mount; the driver never does.
 const APP_PROCESS_PATTERN = {
-  macos: '/Applications/omadia\\.app/',
-  linux: '\\.mount_omadia|Applications/omadia\\.AppImage',
+  macos: '/Applications/idaria\\.app/',
+  linux: '\\.mount_idaria|Applications/idaria\\.AppImage',
 };
-const WINDOWS_IMAGES = ['omadia.exe', 'postgres.exe'];
+const WINDOWS_IMAGES = ['idaria.exe', 'postgres.exe'];
 
 /** Processes of the installed app that are still running: the app, its kernel, web UI and Postgres. */
 export function leftoverProcesses(platform) {
@@ -214,17 +214,17 @@ export function killTree(platform, pid) {
   spawnSync('pkill', ['-9', '-f', APP_PROCESS_PATTERN[platform]], { encoding: 'utf8' });
 }
 
-/** Where Electron puts userData for an app named `omadia`; checked against the app later. */
+/** Where Electron puts userData for an app named `idaria`; checked against the app later. */
 export function expectedUserData(platform) {
-  if (platform === 'macos') return path.join(os.homedir(), 'Library', 'Application Support', 'omadia');
-  if (platform === 'windows') return path.join(process.env.APPDATA ?? '', 'omadia');
-  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'omadia');
+  if (platform === 'macos') return path.join(os.homedir(), 'Library', 'Application Support', 'idaria');
+  if (platform === 'windows') return path.join(process.env.APPDATA ?? '', 'idaria');
+  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'idaria');
 }
 
 /** The desktop log is append-only and shared by every version; read what one launch wrote. */
 export class DesktopLog {
   constructor(userData) {
-    this.file = path.join(userData, 'logs', 'omadia-desktop.log');
+    this.file = path.join(userData, 'logs', 'idaria-desktop.log');
     this.offset = this.size();
   }
 
@@ -292,8 +292,8 @@ export async function http(url, { method = 'GET', body, cookie, timeoutMs = 20_0
 
 export function sessionCookie(setCookies) {
   for (const header of setCookies) {
-    const m = /^omadia_session=([^;]+)/.exec(header);
-    if (m) return `omadia_session=${m[1]}`;
+    const m = /^idaria_session=([^;]+)/.exec(header);
+    if (m) return `idaria_session=${m[1]}`;
   }
   return null;
 }

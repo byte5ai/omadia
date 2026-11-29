@@ -8,10 +8,10 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { isWebAccountTurn, webAccountOrigin } from '@omadia/orchestrator';
-import type { ChatAgent, ChatTurnInput, ChatTurnResult } from '@omadia/orchestrator';
-import { resolveTurnAudience } from '@omadia/orchestrator/dist/turnAudience.js';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { isWebAccountTurn, webAccountOrigin } from '@idaria/orchestrator';
+import type { ChatAgent, ChatTurnInput, ChatTurnResult } from '@idaria/orchestrator';
+import { resolveTurnAudience } from '@idaria/orchestrator/dist/turnAudience.js';
 
 import { createChatRouter } from '../src/routes/chat.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
@@ -67,7 +67,7 @@ describe('#1774 — the chat route builds the origin from the session only', () 
     app.use(express.json());
     app.use((req, _res, next) => {
       const id = req.header('x-test-session-user');
-      (req as unknown as { session: unknown }).session = id ? { sub: 'acc', omadia_user_id: id } : undefined;
+      (req as unknown as { session: unknown }).session = id ? { sub: 'acc', idaria_user_id: id } : undefined;
       next();
     });
     app.use('/api', createChatRouter({ routeTurn: routeTurnFrom(() => agent, () => 'general') }));

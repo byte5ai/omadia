@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   planNodeId,
   PROCESS_MEMORY_SERVICE_NAME,
   type LlmCompleteResult,
   type PluginContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   activate,
   buildPlanSnapshot,
@@ -17,7 +17,7 @@ import {
   pruneTurns,
   shouldPlan,
   DEFAULT_PROCESS_REUSE_THRESHOLD,
-} from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-plan-runner';
 
 // #133 (plan-as-data) slice E2 — gate + materializer. The LLM is mocked so
 // classification + decomposition are deterministic; persistence runs against

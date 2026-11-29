@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { DEFAULT_SANDBOX_RESOURCE_LIMITS, SANDBOX_RESOURCE_LIMIT_ENV_KEYS } from '@omadia/sandbox';
+import { DEFAULT_SANDBOX_RESOURCE_LIMITS, SANDBOX_RESOURCE_LIMIT_ENV_KEYS } from '@idaria/sandbox';
 import { loadManifestFromPath } from '../../src/plugins/manifestLoader.js';
 import {
   SANDBOX_LIMIT_CONFIG_KEYS,
@@ -15,7 +15,7 @@ import {
  * The orchestrator's setup fields for the sandbox container ceilings. Both
  * Docker paths (`execute` and `publish`) are built from ONE reading of these
  * keys in `plugin.ts`, so this mapping is what an operator's setting reaches.
- * Precedence per field: setup field > `OMADIA_SANDBOX_*` env > built-in
+ * Precedence per field: setup field > `IDARIA_SANDBOX_*` env > built-in
  * default, the same order `cli_turn_seconds` uses (OM-104).
  */
 
@@ -43,7 +43,7 @@ describe('readSandboxResourceLimits', () => {
   });
 
   it('a setting wins over the env variable; an unset setting leaves the env variable in charge', () => {
-    const env = { OMADIA_SANDBOX_MEMORY_MB: '768', OMADIA_SANDBOX_CPUS: '0.5' };
+    const env = { IDARIA_SANDBOX_MEMORY_MB: '768', IDARIA_SANDBOX_CPUS: '0.5' };
     const get = configGetter({ sandbox_memory_mb: '2048' });
     assert.deepEqual(readSandboxResourceLimits(get, env), { memoryMb: 2048, cpus: 0.5, pidsLimit: 256 });
   });
@@ -52,7 +52,7 @@ describe('readSandboxResourceLimits', () => {
     const get = configGetter({ sandbox_memory_mb: '1e21', sandbox_cpus: '0.000001', sandbox_pids_limit: '4194305' });
     assert.deepEqual(readSandboxResourceLimits(get, {}), { memoryMb: 512, cpus: 1, pidsLimit: 256 });
     const huge = configGetter({ sandbox_cpus: '1e64' });
-    assert.equal(readSandboxResourceLimits(huge, { OMADIA_SANDBOX_CPUS: '2' }).cpus, 2);
+    assert.equal(readSandboxResourceLimits(huge, { IDARIA_SANDBOX_CPUS: '2' }).cpus, 2);
   });
 
   it('describes the effective limits for the boot log', () => {
@@ -78,7 +78,7 @@ describe('orchestrator manifest — sandbox limit setup fields', () => {
 });
 
 describe('.env.example — sandbox limit variables', () => {
-  it('documents every OMADIA_SANDBOX_* variable with its default', () => {
+  it('documents every IDARIA_SANDBOX_* variable with its default', () => {
     const envExample = readFileSync(fileURLToPath(new URL('../../.env.example', import.meta.url)), 'utf8');
     for (const field of Object.keys(SANDBOX_RESOURCE_LIMIT_ENV_KEYS) as Array<keyof typeof SANDBOX_RESOURCE_LIMIT_ENV_KEYS>) {
       const line = `# ${SANDBOX_RESOURCE_LIMIT_ENV_KEYS[field]}=${String(DEFAULT_SANDBOX_RESOURCE_LIMITS[field])}`;

@@ -2,7 +2,7 @@ import {
   PRIVACY_BYPASS_SCOPES_CONFIG_KEY,
   PRIVACY_MODE_CONFIG_KEY,
   resolveEffectivePrivacyMode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Slice 2.5 — which plugin's operator setting decides whether a tool result
@@ -24,7 +24,7 @@ import {
  * `bypass`, or with a `per_tool` list naming such a tool, unmasked results
  * whose owner never opted out (#1507 security review).
  *
- * `OMADIA_PRIVACY_FORCE_GUARDED` is honoured inside
+ * `IDARIA_PRIVACY_FORCE_GUARDED` is honoured inside
  * `resolveEffectivePrivacyMode` for every path.
  */
 export interface PrivacyBypassResolverDeps {

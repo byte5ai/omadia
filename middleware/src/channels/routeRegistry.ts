@@ -7,7 +7,7 @@ import type {
   Router,
 } from 'express';
 
-import type { HttpMethod } from '@omadia/channel-sdk';
+import type { HttpMethod } from '@idaria/channel-sdk';
 
 /**
  * Per-channel Express route mount. Express itself has no clean way to

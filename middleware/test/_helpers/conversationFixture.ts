@@ -1,4 +1,4 @@
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * #1334 — one captured conversation turn with everything the capture
@@ -26,7 +26,7 @@ export async function seedConversationTurn(
     time: string;
     /** `Turn.userId` — for a Teams turn the AAD object id. */
     userId?: string;
-    /** `RunTrace.userId` — the cluster-root omadia user id. Needs the
+    /** `RunTrace.userId` — the cluster-root idaria user id. Needs the
      *  User cluster to exist (see {@link seedTeamsIdentity}). */
     runUserId?: string;
     tag: string;
@@ -90,16 +90,16 @@ export async function seedConversationTurn(
 /**
  * A Teams user as production records them: a ChannelIdentity carrying the AAD
  * object id, linked to a User cluster. Their Turns store the AAD id, their
- * Runs the omadia user id — the two spellings the user-axis purge has to join.
+ * Runs the idaria user id — the two spellings the user-axis purge has to join.
  */
 export async function seedTeamsIdentity(
   kg: KnowledgeGraph,
   aadObjectId: string,
 ): Promise<string> {
-  const { omadiaUserId } = await kg.resolveOrCreateChannelIdentity({
+  const { idariaUserId } = await kg.resolveOrCreateChannelIdentity({
     channelKind: 'teams',
     channelUserId: aadObjectId,
     aadObjectId,
   });
-  return omadiaUserId;
+  return idariaUserId;
 }

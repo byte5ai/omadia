@@ -2,8 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import express from 'express';
-import { createDiagramLinkRenewer, DIAGRAM_LINK_ROUTE_PREFIX, signUrl } from '@omadia/diagrams';
-import { createDocumentLinkRenewer, DOCUMENT_LINK_ROUTE_PREFIX, signDocumentUrl } from '@omadia/plugin-office';
+import { createDiagramLinkRenewer, DIAGRAM_LINK_ROUTE_PREFIX, signUrl } from '@idaria/diagrams';
+import { createDocumentLinkRenewer, DOCUMENT_LINK_ROUTE_PREFIX, signDocumentUrl } from '@idaria/plugin-office';
 
 import { createFileLinkRenewRouter, FILE_LINK_RENEW_MAX_AGE_SEC, keyLogId } from '../src/routes/fileLinkRenew.js';
 import { createFileLinkRenewalRegistry } from '../src/services/fileLinkRenewal.js';
@@ -17,11 +17,11 @@ import { invoke } from './_helpers/httpInvoke.js';
 
 const NOW = 2_000_000_000;
 const SECRET = 's'.repeat(32);
-const BASE = 'https://omadia.example';
+const BASE = 'https://idaria.example';
 const TTL = 900;
 const DIAGRAM_KEY = `byte5/${'a'.repeat(64)}.png`;
 const DOCUMENT_KEY = `documents/byte5/${'b'.repeat(64)}/Umsätze Q3.xlsx`;
-const SESSION = { sub: 'anna@example.com', email: 'anna@example.com', omadia_user_id: 'u-anna' };
+const SESSION = { sub: 'anna@example.com', email: 'anna@example.com', idaria_user_id: 'u-anna' };
 
 function harness(opts: { session?: boolean } = {}) {
   const registry = createFileLinkRenewalRegistry();
@@ -164,7 +164,7 @@ describe('#1964 · file link renewal registry', () => {
     assert.equal(registry.resolve('/diagrams/dl/'), undefined);
     assert.equal(registry.resolve('/diagrams/dlx/a.png'), undefined);
     // a public_base_url with a path prefix (review finding)
-    assert.equal(registry.resolve('/omadia/diagrams/dl/a.png')?.encodedKey, 'a.png');
+    assert.equal(registry.resolve('/idaria/diagrams/dl/a.png')?.encodedKey, 'a.png');
     dispose();
     assert.equal(registry.resolve('/diagrams/dl/a.png'), undefined);
   });

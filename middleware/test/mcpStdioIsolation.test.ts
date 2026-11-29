@@ -16,7 +16,7 @@ import {
   stdioLaunch,
   stdioRunAsPrefix,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { config } from '../src/config.js';
 import {
@@ -84,10 +84,10 @@ describe('stdioLaunch / stdioChildEnv', () => {
   });
 
   it('wraps the command in sudo with the env kept out of argv', () => {
-    const launch = stdioLaunch('srv-1', 'npx', ['-y', 'pkg'], { API_TOKEN: 'row-secret' }, { runAsUser: 'omadia-mcp' });
+    const launch = stdioLaunch('srv-1', 'npx', ['-y', 'pkg'], { API_TOKEN: 'row-secret' }, { runAsUser: 'idaria-mcp' });
     assert.equal(launch.command, 'sudo');
     assert.deepEqual(launch.args, [
-      '-n', '-E', '-H', '-u', 'omadia-mcp', '--',
+      '-n', '-E', '-H', '-u', 'idaria-mcp', '--',
       '/bin/sh', '-c', MCP_STDIO_CHILD_SHIM, stdioCacheKey('srv-1'),
       'npx', '-y', 'pkg',
     ]);
@@ -137,10 +137,10 @@ describe('stdioLaunch / stdioChildEnv', () => {
   });
 
   it('refuses a user name that is not a plain POSIX name', () => {
-    for (const bad of ['root -s', '-u', '0', 'a/b', '', 'Omadia']) {
+    for (const bad of ['root -s', '-u', '0', 'a/b', '', 'Idaria']) {
       assert.throws(() => stdioRunAsPrefix(bad), /invalid stdio run-as user/);
     }
-    assert.deepEqual(stdioRunAsPrefix('omadia-mcp').slice(-2), ['omadia-mcp', '--']);
+    assert.deepEqual(stdioRunAsPrefix('idaria-mcp').slice(-2), ['idaria-mcp', '--']);
   });
 
   it('config.ts accepts the same user grammar as the orchestrator', () => {
@@ -189,12 +189,12 @@ describe('createStdioIsolationProbe', () => {
       calls.push({ command, args });
       return Promise.resolve(null);
     };
-    const probe = createStdioIsolationProbe('omadia-mcp', { exec });
+    const probe = createStdioIsolationProbe('idaria-mcp', { exec });
     assert.equal(await probe(), null);
     assert.equal(await probe(), null);
     assert.equal(calls.length, 1);
     assert.equal(calls[0]?.command, 'sudo');
-    assert.deepEqual(calls[0]?.args, ['-n', '-E', '-H', '-u', 'omadia-mcp', '--', 'true']);
+    assert.deepEqual(calls[0]?.args, ['-n', '-E', '-H', '-u', 'idaria-mcp', '--', 'true']);
   });
 
   it('caches a failure only for its TTL and shares one probe between concurrent callers', async () => {
@@ -205,7 +205,7 @@ describe('createStdioIsolationProbe', () => {
       runs += 1;
       return Promise.resolve(answer);
     };
-    const probe = createStdioIsolationProbe('omadia-mcp', { exec, now: () => t, failureTtlMs: 1000 });
+    const probe = createStdioIsolationProbe('idaria-mcp', { exec, now: () => t, failureTtlMs: 1000 });
     const [a, b] = await Promise.all([probe(), probe()]);
     assert.equal(a, 'sudo: a password is required');
     assert.equal(b, a);
@@ -220,7 +220,7 @@ describe('createStdioIsolationProbe', () => {
   });
 
   it('turns a thrown exec into a refusal reason', async () => {
-    const probe = createStdioIsolationProbe('omadia-mcp', { exec: () => Promise.reject(new Error('ENOENT')) });
+    const probe = createStdioIsolationProbe('idaria-mcp', { exec: () => Promise.reject(new Error('ENOENT')) });
     assert.equal(await probe(), 'ENOENT');
   });
 });
@@ -235,7 +235,7 @@ describe('connect guard with a stdio isolation probe', () => {
           stdioEnabled: true,
           stdioIsolationProbe: () => Promise.resolve('sudo: command not found'),
         }),
-        stdioIsolation: { runAsUser: 'omadia-mcp' },
+        stdioIsolation: { runAsUser: 'idaria-mcp' },
       });
       await assert.rejects(mcp.listTools(cfg({ endpoint: `touch ${marker}` }), { fresh: true }), (err: unknown) => {
         assert.ok(isMcpEndpointRefusal(err));

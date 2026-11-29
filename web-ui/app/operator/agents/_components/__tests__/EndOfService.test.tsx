@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe('<EndOfServiceNotice />', () => {
-  it('says which processes and conversations ended, and that omadia itself told nobody yet', async () => {
+  it('says which processes and conversations ended, and that idaria itself told nobody yet', async () => {
     const onDismiss = vi.fn();
     renderWithIntl(<EndOfServiceNotice result={{ agentName: 'Mara', change: 'deleted', report: REPORT }} onDismiss={onDismiss} />);
     const notice = screen.getByTestId('end-of-service-notice').textContent ?? '';
@@ -66,12 +66,12 @@ describe('<EndOfServiceNotice />', () => {
     expect(notice).toContain('teams, conversation 19:offsite@thread.v2: ended by its archetype plugin, the conversation was told');
     expect(notice).toContain('vote open, 2 of 4 ballots');
     expect(notice).toContain('It no longer receives the messages of 2 conversations.');
-    expect(notice).toContain('2 conversations were not told by omadia itself: system notices are not available yet.');
+    expect(notice).toContain('2 conversations were not told by idaria itself: system notices are not available yet.');
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('a plugin that did not end the processes is said plainly, with what omadia did instead', () => {
+  it('a plugin that did not end the processes is said plainly, with what idaria did instead', () => {
     renderWithIntl(
       <EndOfServiceNotice
         result={{
@@ -85,7 +85,7 @@ describe('<EndOfServiceNotice />', () => {
     const notice = screen.getByTestId('end-of-service-notice').textContent ?? '';
     expect(notice).toContain('“Mara” is disabled.');
     expect(notice).toContain('did not end the agent\'s processes (no answer within 20000 ms)');
-    expect(notice).toContain('omadia stopped delivering messages for the agent');
+    expect(notice).toContain('idaria stopped delivering messages for the agent');
     expect(notice).not.toContain('system notices');
   });
 });

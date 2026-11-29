@@ -16,7 +16,7 @@ import type {
   McpToolDescriptor,
   McpToolVerdictAckRow,
   McpToolVerdictRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const SERVER = '00000000-0000-4000-8000-0000000000aa';
 

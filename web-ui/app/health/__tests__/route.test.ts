@@ -18,16 +18,16 @@ afterEach(() => {
 
 describe('GET /health', () => {
   it('reports the stamped build version', async () => {
-    vi.stubEnv('OMADIA_VERSION', 'v0.180.0');
+    vi.stubEnv('IDARIA_VERSION', 'v0.180.0');
     expect(await healthBody()).toEqual({
       status: 'ok',
-      service: 'omadia-web-ui',
+      service: 'idaria-web-ui',
       version: 'v0.180.0',
     });
   });
 
   it('reports unknown for an unstamped build instead of failing', async () => {
-    vi.stubEnv('OMADIA_VERSION', '');
+    vi.stubEnv('IDARIA_VERSION', '');
     expect(await healthBody()).toMatchObject({ status: 'ok', version: 'unknown' });
   });
 });

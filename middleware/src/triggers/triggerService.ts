@@ -5,8 +5,8 @@
  * through here; nothing else writes `agent_triggers`.
  */
 
-import { evaluatePredicate } from '@omadia/conductor-core';
-import type { JsonObject, Predicate } from '@omadia/conductor-core';
+import { evaluatePredicate } from '@idaria/conductor-core';
+import type { JsonObject, Predicate } from '@idaria/conductor-core';
 
 import { asChannelKeyOf, isOwnBotAuthor } from './ownBot.js';
 import { validateTriggerRequest, type TriggerEnvelope, type TriggerLimits } from './triggerPolicy.js';

@@ -18,7 +18,7 @@ import { createShellTranslate, type ShellTranslate } from './shellStrings';
  * told the main process about it. Reading that cookie from here would be async
  * and would add a failure source to dialogs that fire on error paths, which
  * OM-91 rejected. So the direction is reversed: the web-ui PUSHES the language
- * it is showing over `omadia:uiLocale`, and this store caches it.
+ * it is showing over `idaria:uiLocale`, and this store caches it.
  *
  * The value is also persisted under `userData`, because some dialogs fire
  * before the renderer is up (a boot failure, the updater at startup). With no

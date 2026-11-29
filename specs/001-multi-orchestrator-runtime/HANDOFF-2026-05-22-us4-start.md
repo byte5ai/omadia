@@ -124,7 +124,7 @@ contradicts, treat the docs as source of truth and edit the prose.
 - **No browser / no real API calls** — tests use fakes (`{} as KnowledgeGraph`,
   `InMemoryNudgeRegistry`, `new Anthropic({apiKey:'test-key'})`).
 - **Workspace packages must be built** for typecheck/test to resolve
-  `@omadia/*` imports. Run `npm run build` at `middleware/` once per fresh
+  `@idaria/*` imports. Run `npm run build` at `middleware/` once per fresh
   worktree (builds all 18 packages). After that, `tsc --noEmit` and
   `node --test` work directly.
 

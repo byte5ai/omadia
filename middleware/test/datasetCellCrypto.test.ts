@@ -20,12 +20,12 @@ import { randomBytes } from 'node:crypto';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { baselineHasIdentityPii } from '@omadia/plugin-privacy-guard';
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
-import { materialize } from '@omadia/plugin-privacy-guard/dist/v4/materializer.js';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { baselineHasIdentityPii } from '@idaria/plugin-privacy-guard';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
+import { materialize } from '@idaria/plugin-privacy-guard/dist/v4/materializer.js';
 
 import {
   ENCRYPTED_CELL_PREFIX,
@@ -46,7 +46,7 @@ import { createDatasetsRouter } from '../src/routes/datasets.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
 const SECRET = Buffer.from('0123456789abcdef0123456789abcdef', 'utf8');
-const KEY = { key: resolveDatasetCellKey({ [LINK_KEY_SECRET_ENV]: SECRET.toString('utf8') })!, ownerOmadiaUserId: 'user-1' };
+const KEY = { key: resolveDatasetCellKey({ [LINK_KEY_SECRET_ENV]: SECRET.toString('utf8') })!, ownerIdariaUserId: 'user-1' };
 
 const CSV =
   'Name,E-Mail,Telefon,Stadt\n' +
@@ -69,7 +69,7 @@ describe('cell crypto primitive', () => {
 
   it('is bound to owner and column (AAD) and detects tampering', () => {
     const t = encryptCell(KEY, 'E-Mail', 'anna@example.com');
-    assert.equal(decryptCell({ ...KEY, ownerOmadiaUserId: 'user-2' }, 'E-Mail', t), undefined);
+    assert.equal(decryptCell({ ...KEY, ownerIdariaUserId: 'user-2' }, 'E-Mail', t), undefined);
     assert.equal(decryptCell(KEY, 'Telefon', t), undefined);
     const body = t.slice(ENCRYPTED_CELL_PREFIX.length);
     const flipped = body.slice(0, -2) + (body.endsWith('A') ? 'BB' : 'AA');
@@ -87,7 +87,7 @@ describe('cell crypto primitive', () => {
     assert.deepEqual(out[0], { a: 'real', b: 'clear', n: 1 });
     assert.equal(out[1], rows[1], 'a row without encrypted cells is returned as-is');
     assert.ok(isEncryptedCell(rows[0]!.a), 'input untouched');
-    const other = decryptRows({ key: randomBytes(32), ownerOmadiaUserId: 'user-1' }, rows);
+    const other = decryptRows({ key: randomBytes(32), ownerIdariaUserId: 'user-1' }, rows);
     assert.equal(other[0]!.a, UNAVAILABLE_CELL);
     assert.equal(decryptRows(undefined, rows)[0]!.a, UNAVAILABLE_CELL);
   });
@@ -134,7 +134,7 @@ describe('buildDatasetFromCsv — encryption at rest', () => {
 
 function withSession(userId: string) {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    (req as unknown as { session?: unknown }).session = { omadia_user_id: userId };
+    (req as unknown as { session?: unknown }).session = { idaria_user_id: userId };
     next();
   };
 }
@@ -154,7 +154,7 @@ describe('read paths', () => {
       bytes: Buffer.from(CSV, 'utf8'),
       datasetName: 'Kontakte',
       sourceFileName: 'k.csv',
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       format: 'csv',
       linkKeySecret: SECRET,
     });
@@ -181,7 +181,7 @@ describe('read paths', () => {
         turnId: 't',
         turnDate: '2026-01-01',
         userId: 'user-1',
-        resolvedOmadiaUserId: 'user-1',
+        resolvedIdariaUserId: 'user-1',
         ...(privacyHandle ? { privacyHandle } : {}),
       },
       fn,

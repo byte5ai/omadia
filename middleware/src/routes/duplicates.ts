@@ -16,7 +16,7 @@ import type {
   MergeCandidateResolution,
   MergeCandidateStatus,
   PalaiaExcerptNode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Slice 10 — REST surface for near-duplicate MK workflow. Mounted at
@@ -50,7 +50,7 @@ const BulkDetectBodySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;
@@ -214,7 +214,7 @@ export function createDuplicatesRouter(deps: {
     }
     try {
       const items = await deps.graph.listMergeCandidates({
-        viewerOmadiaUserId: sessionUserId,
+        viewerIdariaUserId: sessionUserId,
         ...(parsed.data.status
           ? { status: parsed.data.status as MergeCandidateStatus }
           : {}),
@@ -244,7 +244,7 @@ export function createDuplicatesRouter(deps: {
     }
     try {
       const items = await deps.graph.listExcerptMergeCandidates({
-        viewerOmadiaUserId: sessionUserId,
+        viewerIdariaUserId: sessionUserId,
         ...(parsed.data.status
           ? { status: parsed.data.status as ExcerptMergeStatus }
           : {}),
@@ -291,7 +291,7 @@ export function createDuplicatesRouter(deps: {
     }
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
       };
       const resolved = await deps.graph.resolveMergeCandidate(
@@ -440,7 +440,7 @@ export function createDuplicatesRouter(deps: {
     }
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
       };
       const resolved = await deps.graph.resolveExcerptMergeCandidate(

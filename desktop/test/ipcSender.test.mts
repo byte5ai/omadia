@@ -3,7 +3,7 @@
  *
  * Every handler in `ipc.ts` used to answer any sender, so the recovery-key
  * export returned the vault master key to whatever document was in the window:
- * the web UI, a same-origin plugin iframe calling through `window.parent.omadia`
+ * the web UI, a same-origin plugin iframe calling through `window.parent.idaria`
  * (which arrives from the MAIN frame with the web UI's origin), or a foreign
  * page reached by a redirect. `decideSender` is the boundary now: the setup
  * channels answer only the bundled wizard page, in the main frame, while the
@@ -25,12 +25,12 @@ import {
   type SenderFacts,
 } from '../src/ipcSender.ts';
 
-const RENDERER = path.resolve('/opt/omadia/resources/app.asar/dist/renderer');
+const RENDERER = path.resolve('/opt/idaria/resources/app.asar/dist/renderer');
 const UI = 'http://127.0.0.1:4567';
 const KERNEL = 'http://127.0.0.1:8769';
 
 const WIZARD = pathToFileURL(path.join(RENDERER, 'wizard.html')).href;
-const WIZARD_AS_LOADED = `${WIZARD}?log=${encodeURIComponent('/tmp/omadia.log')}#recovered`;
+const WIZARD_AS_LOADED = `${WIZARD}?log=${encodeURIComponent('/tmp/idaria.log')}#recovered`;
 const LOADING = `${pathToFileURL(path.join(RENDERER, 'loading.html')).href}?log=x`;
 
 /** A main frame at `url`; file: and about: pages have the opaque origin "null". */
@@ -69,7 +69,7 @@ describe('decideSender — setup channels (wizard surface)', () => {
     assert.match(String(decision.reason), /not the bundled wizard page/);
   });
 
-  it('refuses a same-origin plugin iframe calling through window.parent.omadia', () => {
+  it('refuses a same-origin plugin iframe calling through window.parent.idaria', () => {
     // The call goes out through the PARENT's bridge, so Electron reports the
     // main frame with the web UI's origin: the main-frame rule cannot catch it,
     // the page rule must.
@@ -241,8 +241,8 @@ describe('isBundledPage', () => {
 
 describe('samePath', () => {
   it('ignores case on Windows only', () => {
-    const a = 'C:\\Program Files\\omadia\\resources\\app.asar\\dist\\renderer\\wizard.html';
-    const b = 'c:\\program files\\omadia\\resources\\app.asar\\dist\\renderer\\WIZARD.html';
+    const a = 'C:\\Program Files\\idaria\\resources\\app.asar\\dist\\renderer\\wizard.html';
+    const b = 'c:\\program files\\idaria\\resources\\app.asar\\dist\\renderer\\WIZARD.html';
     assert.equal(samePath(a, b, 'win32'), true);
     assert.equal(samePath(a, b, 'darwin'), false);
     assert.equal(samePath('/opt/a', '/opt/a', 'linux'), true);

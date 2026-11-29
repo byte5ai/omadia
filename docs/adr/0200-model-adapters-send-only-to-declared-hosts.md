@@ -5,13 +5,13 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W07-08; decision after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W07-08; decision after the recheck recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-The bundled OpenAI adapters (`@omadia/transcription-adapter-openai`,
-`@omadia/embedding-adapter-openai`) have a configurable Base URL but declared made-up names
+The bundled OpenAI adapters (`@idaria/transcription-adapter-openai`,
+`@idaria/embedding-adapter-openai`) have a configurable Base URL but declared made-up names
 (`openai-transcription`, `openai-compatible-embeddings`) in `permissions.network.outbound`
 (#1984). They keep their own HTTP clients (undici, `ws`) as
 [ADR-0165](0165-model-gateway-is-an-admission-check-per-adapter.md) allows, and bundled

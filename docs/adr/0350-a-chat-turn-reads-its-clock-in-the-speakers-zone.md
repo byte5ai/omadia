@@ -44,7 +44,7 @@ Chosen option: **A**.
   sends the Bot Framework client's `localTimezone` (else `Europe/Berlin`); Telegram currently
   sends a fixed `Europe/Berlin`; Discord, Slack and WhatsApp send none and stay on the instance
   zone. The web chat fills it from the browser's zone, which the web UI
-  already mirrors into the `omadia-tz` cookie (`web-ui/app/_lib/timeZone.ts`, #1091); the
+  already mirrors into the `idaria-tz` cookie (`web-ui/app/_lib/timeZone.ts`, #1091); the
   same-origin `/bot-api` proxy forwards the cookie and `routes/chat.ts` (`webTurnTimeZone`)
   passes it on when it is a valid zone. The value is the sender's own clock; it grants nothing.
 - **Resolution.** `resolveTurnTimeZone(candidate)` (`harness-orchestrator/src/turnContext.ts`)
@@ -116,7 +116,7 @@ Chosen option: **A**.
 
 ## More Information
 
-- Issue [#2379](https://github.com/byte5ai/omadia/issues/2379); follow-up of #2376.
+- Issue [#2379](https://github.com/byte5ai/idaria/issues/2379); follow-up of #2376.
 - ADR-0077 (uncached date block), ADR-0240 (routine zones), ADR-0242 (unattended turns),
   ADR-0297 (trigger zone), ADR-0340 (frozen start time).
 - Code: `resolveTurnTimeZone`, `isTurnTimeZone`, `turnClock`, `buildDateHeader`,

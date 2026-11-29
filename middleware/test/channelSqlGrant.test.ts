@@ -6,14 +6,14 @@ import { join } from 'node:path';
 
 import { DefaultChannelRegistry } from '../src/channels/channelRegistry.js';
 
-// omadia#838 / ADR-0050 — a CHANNEL plugin that declares `permissions.sql`
+// idaria#838 / ADR-0050 — a CHANNEL plugin that declares `permissions.sql`
 // gets the same grant check and kernel-run migrations as a tool plugin. Before,
 // `DefaultChannelRegistry.activate` never passed `sqlGranted`, so a channel was
 // ungranted forever and its migrations never ran: Teams could only reach the
 // pool through the dated grandfather row. Drives the real activate().
 
-const TEAMS_ID = '@omadia/channel-teams';
-const LEDGER = 'plg_omadia_channel_teams_migrations';
+const TEAMS_ID = '@idaria/channel-teams';
+const LEDGER = 'plg_idaria_channel_teams_migrations';
 
 function packageWithMigrations(): string {
   const root = mkdtempSync(join(tmpdir(), 'channel-sql-'));
@@ -102,7 +102,7 @@ function makeRegistry(opts: {
   return { registry: new DefaultChannelRegistry(deps), seen, connects };
 }
 
-describe('channel plugins and permissions.sql (omadia#838, ADR-0050)', () => {
+describe('channel plugins and permissions.sql (idaria#838, ADR-0050)', () => {
   it('a granted channel runs its migrations BEFORE activate()', async () => {
     const { registry, seen, connects } = makeRegistry({ grantLedger: LEDGER });
     await assert.rejects(registry.activate(TEAMS_ID), /sentinel: migration runner reached the pool/);
@@ -119,7 +119,7 @@ describe('channel plugins and permissions.sql (omadia#838, ADR-0050)', () => {
   });
 
   it('a grant for another ledger counts as ungranted', async () => {
-    const { registry, seen, connects } = makeRegistry({ grantLedger: 'plg_omadia_channel_teams_other' });
+    const { registry, seen, connects } = makeRegistry({ grantLedger: 'plg_idaria_channel_teams_other' });
     await registry.activate(TEAMS_ID);
     assert.equal(seen.sql, undefined);
     assert.equal(connects.count, 0);

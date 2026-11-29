@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, type TestContext } from 'node:test';
 
-import { NativeToolRegistry } from '@omadia/orchestrator';
+import { NativeToolRegistry } from '@idaria/orchestrator';
 
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 import { UiRouteCatalog } from '../src/platform/uiRouteCatalog.js';
@@ -64,7 +64,7 @@ async function makeHarness(t: TestContext, options: { closeDisposes: boolean }):
   // Tools first, then the step that can fail: the order the engine uses.
   await writeFile(
     join(packagePath, 'plugin.ts'),
-    `import type { PluginContext } from '@omadia/plugin-api';
+    `import type { PluginContext } from '@idaria/plugin-api';
      export async function activate(ctx: PluginContext): Promise<{ close(): Promise<void> }> {
        const dispose = ctx.tools.register(
          { name: '${TOOL}', description: 'probe', input_schema: { type: 'object', properties: {} } },

@@ -1,5 +1,5 @@
 /**
- * Public surface of `@omadia/plugin-quality-guard`.
+ * Public surface of `@idaria/plugin-quality-guard`.
  *
  * Plugin entry-point lives in `./plugin.js` (`activate`) — that one is
  * loaded by the kernel via `manifest.lifecycle.entry`. Re-exports here are

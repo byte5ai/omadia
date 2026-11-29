@@ -30,7 +30,7 @@ import type {
   PromptMaskedSpanInfo,
   PromptPiiDetector,
   PromptPiiSpan,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   collectDetectorSpans,

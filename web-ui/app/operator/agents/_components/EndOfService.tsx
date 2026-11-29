@@ -17,7 +17,7 @@ import { useConfirmAction } from './useConfirmAction';
  * #2088 — what ended with an agent that was just disabled or deleted.
  *
  * Disabling or deleting an agent takes it out of service: the processes of
- * its archetype are ended by the archetype plugin, and omadia stops
+ * its archetype are ended by the archetype plugin, and idaria stops
  * delivering messages for it. The operator sees which conversations that
  * concerned, instead of a silent status flip.
  */

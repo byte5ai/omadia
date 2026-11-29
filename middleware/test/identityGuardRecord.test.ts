@@ -12,9 +12,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { AgentSpeaker, TurnAmend } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { AgentSpeaker, TurnAmend } from '@idaria/plugin-api';
 
 import { withoutAnswer } from '../packages/harness-orchestrator/src/identityGuard/answerRecordGate.js';
 import type { GuardDirectoryEntry } from '../packages/harness-orchestrator/src/identityGuard/deterministic.js';

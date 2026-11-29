@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { EntityRefBus, type EntityRef } from '@omadia/plugin-api';
-import { turnContext } from '@omadia/orchestrator';
+import { EntityRefBus, type EntityRef } from '@idaria/plugin-api';
+import { turnContext } from '@idaria/orchestrator';
 
 const newBus = (): EntityRefBus =>
   new EntityRefBus({ getCurrentTurnId: () => turnContext.currentTurnId() });

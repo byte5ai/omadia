@@ -16,7 +16,7 @@ import {
   archetypeOmits,
   type AgentChannelPolicyRow,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** `(channelType, conversationId, agentSlug) → may this agent talk to peers here?` */
 export type PeerGate = (

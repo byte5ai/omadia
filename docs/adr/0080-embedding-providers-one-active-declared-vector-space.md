@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #440 pluggable embeddings and gate, #1003 / OM-84 keyless adapter, OM-98 dedup threshold)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #440 pluggable embeddings and gate, #1003 / OM-84 keyless adapter, OM-98 dedup threshold)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -36,11 +36,11 @@ This record is retroactive. It borders the knowledge-graph domain, which owns th
 
 Chosen option: **A**. For this capability it narrows ADR-0003 on purpose.
 
-- **Contract.** `EmbeddingClient` lives in `@omadia/plugin-api`
+- **Contract.** `EmbeddingClient` lives in `@idaria/plugin-api`
   (`src/embeddingClient.ts`); the capability stays `embeddingClient@1`. Three bundled
-  adapters of kind `model` implement it: `@omadia/embeddings` (Ollama),
-  `@omadia/embedding-adapter-openai` (OpenAI wire format) and
-  `@omadia/embedding-adapter-local` (in-process, no key).
+  adapters of kind `model` implement it: `@idaria/embeddings` (Ollama),
+  `@idaria/embedding-adapter-openai` (OpenAI wire format) and
+  `@idaria/embedding-adapter-local` (in-process, no key).
 - **Exactly one is active.** `ctx.services.provide` throws on a second registration. An
   adapter with a `secret` setup field is not installed automatically by the built-in
   bootstrap.

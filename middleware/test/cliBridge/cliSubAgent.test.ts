@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 import { createCliSubAgent } from '../../packages/harness-orchestrator/src/cliSubAgent.js';
 import type {
@@ -162,7 +162,7 @@ describe('createCliSubAgent', () => {
 // #1072 — observer bridge + AskOptions on the CLI path
 // ---------------------------------------------------------------------------
 
-const PREFIX = 'mcp__omadia__';
+const PREFIX = 'mcp__idaria__';
 
 interface SpawnScript {
   readonly events?: readonly ChatStreamEvent[];
@@ -251,7 +251,7 @@ function fillSlotSpawn(answer: string, id = 'tu_1'): SpawnScript {
 }
 
 describe('createCliSubAgent observer bridge (#1072)', () => {
-  it('forwards omadia tool calls with the prefix stripped, isError from flag and Error: prefix', async () => {
+  it('forwards idaria tool calls with the prefix stripped, isError from flag and Error: prefix', async () => {
     const { agent } = scriptedSubAgent([
       {
         events: [
@@ -572,7 +572,7 @@ describe('createCliSubAgent expectedTurnToolUse post-turn check (#1072)', () => 
       {
         events: [
           { type: 'tool_use', id: 'x', name: 'fill_slot', input: {}, foreign: true },
-          // The `foreign` flag wins even over the omadia prefix.
+          // The `foreign` flag wins even over the idaria prefix.
           { type: 'tool_use', id: 'y', name: `${PREFIX}fill_slot`, input: {}, foreign: true },
         ],
         answer: 'hm',

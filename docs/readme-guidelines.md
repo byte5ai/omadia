@@ -1,6 +1,6 @@
 # README guidelines
 
-The root [`README.md`](../README.md) is omadia's landing page on GitHub. It
+The root [`README.md`](../README.md) is idaria's landing page on GitHub. It
 sells the product to a developer or decision-maker who arrives cold, and hands
 them a working install. Everything else lives in `docs/`.
 `middleware/test/readmeShape.test.ts` enforces the measurable rules below.
@@ -10,18 +10,18 @@ them a working install. Everything else lives in `docs/`.
 The reasoning, the sources, the measuring method and the full benchmark
 findings are recorded in
 [ADR-0011](adr/0011-readme-as-landing-page.md). In short: ten widely starred
-open-source READMEs in omadia's space run 100 to 300 lines, keep paragraphs
-under about 80 words and put no fine print on the landing page. omadia's
+open-source READMEs in idaria's space run 100 to 300 lines, keep paragraphs
+under about 80 words and put no fine print on the landing page. idaria's
 README had 612 lines, an 822-word paragraph and 3.5 hedges per 100 words.
 
 ## Dramaturgy
 
-Every benchmark tells the same story in the same order. omadia's README follows
+Every benchmark tells the same story in the same order. idaria's README follows
 it:
 
 1. **Identity.** Wordmark, claim, a few badges, a nav line. Then one bold
    sentence that names the category and the promise ("Supabase is the Postgres
-   development platform", "omadia is a self-hostable, multiplayer agentic OS
+   development platform", "idaria is a self-hostable, multiplayer agentic OS
    that makes AI dependable enough for real work").
 2. **Outcome.** Two or three sentences on who it is for and what they get.
 3. **Visual proof.** A screenshot, GIF or video right after the pitch paragraph.
@@ -39,7 +39,7 @@ it:
   run step by step", "Connect Microsoft 365 …", "Describe an agent in plain
   words, and the Builder …". Avoid opening with a technical subject
   ("`create_xlsx` writes …", "An orchestrator routes …") or a bare noun list.
-- Encode a default as an action, not a qualifier: "Switch it on, and omadia
+- Encode a default as an action, not a qualifier: "Switch it on, and idaria
   checks …" rather than "Optional and off by default. Once switched on, it
   checks …" or a trailing "Opt-in.".
 - One fact per sentence, 40 words at most. Second person ("your data", "your

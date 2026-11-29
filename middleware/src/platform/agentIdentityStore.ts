@@ -25,9 +25,9 @@
  * serves the preview, so a dashboard read never drags three PNGs along.
  */
 
-import { ofLiveAgent } from '@omadia/orchestrator';
+import { ofLiveAgent } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
-import type { AnswerVerbosity } from '@omadia/orchestrator';
+import type { AnswerVerbosity } from '@idaria/orchestrator';
 
 import type {
   PersonaConfig,
@@ -382,7 +382,7 @@ export class AgentIdentityStore {
    */
   /**
    * Give an agent the name it already wears OUTWARD, but only if it has no
-   * name of its own yet (byte5ai/omadia#967).
+   * name of its own yet (byte5ai/idaria#967).
    *
    * Teams provisioning asks the operator for a display name, writes it onto
    * the bot registration and into the app package, and — before this method —

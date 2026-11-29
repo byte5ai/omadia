@@ -21,8 +21,8 @@
  */
 import 'dotenv/config';
 import { Pool } from 'pg';
-import { runProvenanceBackfill } from '@omadia/orchestrator-extras';
-import { baselineHasIdentityPii, createC1HttpDetector } from '@omadia/plugin-privacy-guard';
+import { runProvenanceBackfill } from '@idaria/orchestrator-extras';
+import { baselineHasIdentityPii, createC1HttpDetector } from '@idaria/plugin-privacy-guard';
 
 /**
  * C1 also tags role nouns ("User", "Kunde", "Claude") as persons, at scores

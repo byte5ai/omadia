@@ -7,8 +7,8 @@ import {
   parseHints,
   stripPrivacy,
   type SignificanceScorer,
-} from '@omadia/orchestrator-extras';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+} from '@idaria/orchestrator-extras';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 // ---------------------------------------------------------------------------
 // stripPrivacy

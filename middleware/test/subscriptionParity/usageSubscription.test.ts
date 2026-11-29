@@ -8,7 +8,7 @@ import {
   flushUsageRecorder,
   initUsageRecorder,
   recordUsage,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 import type { Pool } from 'pg';
 
 /**

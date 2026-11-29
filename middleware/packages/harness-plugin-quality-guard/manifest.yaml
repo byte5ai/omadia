@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-quality-guard"
+  id: "@idaria/plugin-quality-guard"
   name: "Quality Guard"
   version: "0.2.1"
   kind: "tool"
@@ -11,8 +11,8 @@ identity:
     de: "Hält Antworten sachlich und beim Thema. Es legt fest, wie deutlich ein Agent Gefälligkeit vermeiden soll, und ergänzt diese Grenzen in seinen Anweisungen."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "quality"

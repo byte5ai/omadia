@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { MemoryBinder, type ContextMemoryMode } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { MemoryBinder, type ContextMemoryMode } from '@idaria/orchestrator';
 import type { TurnOrigin } from '../packages/harness-channel-sdk/src/turnOrigin.js';
 import { parseSessionScope } from '../packages/harness-channel-sdk/src/scopeId.js';
 

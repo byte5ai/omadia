@@ -43,7 +43,7 @@ import type {
   SqlAccessor,
   SqlStatementResult,
   SqlTransaction,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { Pool, type PoolClient, type PoolConfig } from 'pg';
 
 import {
@@ -158,8 +158,8 @@ export function archetypeDatabaseNames(pluginId: string): ArchetypeDatabaseNames
   const folded = sanitizedPluginPrefix(pluginId);
   return {
     schema: fitIdentifier(`${PLUGIN_LEDGER_NAMESPACE}${folded}`, ''),
-    runtimeRole: fitIdentifier(`omadia_plg_${folded}`, '_rt'),
-    migrationRole: fitIdentifier(`omadia_plg_${folded}`, '_mig'),
+    runtimeRole: fitIdentifier(`idaria_plg_${folded}`, '_rt'),
+    migrationRole: fitIdentifier(`idaria_plg_${folded}`, '_mig'),
     tablePrefix: `${PLUGIN_LEDGER_NAMESPACE}${folded}_`,
   };
 }
@@ -168,7 +168,7 @@ export function archetypeDatabaseNames(pluginId: string): ArchetypeDatabaseNames
  *  is cut and a digest of the whole stem keeps two long ids apart. */
 function fitIdentifier(stem: string, suffix: string): string {
   if (stem.length + suffix.length <= MAX_IDENTIFIER_LENGTH) return `${stem}${suffix}`;
-  const digest = createHmac('sha256', 'omadia-identifier').update(stem).digest('hex').slice(0, 8);
+  const digest = createHmac('sha256', 'idaria-identifier').update(stem).digest('hex').slice(0, 8);
   const room = MAX_IDENTIFIER_LENGTH - suffix.length - digest.length - 1;
   return `${stem.slice(0, room)}_${digest}${suffix}`;
 }
@@ -216,7 +216,7 @@ export function createArchetypeDatabase(deps: ArchetypeDatabaseDeps): ArchetypeD
   const runtimePools = new Map<string, Pool>();
 
   const passwordOf = (role: string): string =>
-    `A1-${createHmac('sha256', deps.secret).update(`omadia:archetype-db:v1:${role}`).digest('base64url')}`;
+    `A1-${createHmac('sha256', deps.secret).update(`idaria:archetype-db:v1:${role}`).digest('base64url')}`;
 
   const connectionStringOf = (pluginId: string, role: string): string => {
     let url: URL;
@@ -684,7 +684,7 @@ async function assertIsolated(
         'not_isolated',
         `role ${role} may create objects outside ${names.schema}, in schema ${schemas.join(', ')}. Fix, as the database owner: ${writable.rows
           .map((r) => revokeCreateStatement(r.nspname, r.from_public ? undefined : role))
-          .join('; ')}; then restart omadia`,
+          .join('; ')}; then restart idaria`,
       );
     }
     const reach = await client.query<{ rel: string }>(

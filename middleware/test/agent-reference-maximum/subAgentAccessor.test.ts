@@ -6,8 +6,8 @@ import {
   SubAgentPermissionDeniedError,
   SubAgentRecursionError,
   UnknownSubAgentError,
-} from '@omadia/plugin-api';
-import type { DomainTool } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import type { DomainTool } from '@idaria/orchestrator';
 
 import type { Plugin } from '../../src/api/admin-v1.js';
 import type {
@@ -146,12 +146,12 @@ describe('agent-reference / SubAgentAccessor', () => {
 
   it('ctx.subAgent.ask delegates to the registered DomainTool', async () => {
     registry.provide(
-      'subAgent:@omadia/agent-seo-analyst',
+      'subAgent:@idaria/agent-seo-analyst',
       makeFakeDomainTool('query_seo_analyst', 'seo-answer'),
     );
     const catalog = makeFakeCatalog([
       makePlugin('caller', {
-        sub_agents_calls: ['@omadia/agent-seo-analyst'],
+        sub_agents_calls: ['@idaria/agent-seo-analyst'],
       }),
     ]);
     const ctx = createPluginContext({
@@ -167,7 +167,7 @@ describe('agent-reference / SubAgentAccessor', () => {
 
     assert.ok(ctx.subAgent);
     const answer = await ctx.subAgent!.ask(
-      '@omadia/agent-seo-analyst',
+      '@idaria/agent-seo-analyst',
       'How is example.com doing?',
     );
     assert.match(answer, /^seo-answer <- 25 chars$/);
@@ -176,7 +176,7 @@ describe('agent-reference / SubAgentAccessor', () => {
   it('ask throws UnknownSubAgentError when target is not registered (despite whitelist)', async () => {
     const catalog = makeFakeCatalog([
       makePlugin('caller', {
-        sub_agents_calls: ['@omadia/agent-seo-analyst'],
+        sub_agents_calls: ['@idaria/agent-seo-analyst'],
       }),
     ]);
     const ctx = createPluginContext({
@@ -190,7 +190,7 @@ describe('agent-reference / SubAgentAccessor', () => {
       jobScheduler: stubJobScheduler,
     });
     await assert.rejects(
-      ctx.subAgent!.ask('@omadia/agent-seo-analyst', 'q'),
+      ctx.subAgent!.ask('@idaria/agent-seo-analyst', 'q'),
       UnknownSubAgentError,
     );
   });
@@ -202,7 +202,7 @@ describe('agent-reference / SubAgentAccessor', () => {
     );
     const catalog = makeFakeCatalog([
       makePlugin('caller', {
-        sub_agents_calls: ['@omadia/agent-seo-analyst'],
+        sub_agents_calls: ['@idaria/agent-seo-analyst'],
       }),
     ]);
     const ctx = createPluginContext({
@@ -294,12 +294,12 @@ describe('agent-reference / SubAgentAccessor', () => {
 
   it('ask enforces calls_per_invocation budget', async () => {
     registry.provide(
-      'subAgent:@omadia/agent-seo-analyst',
+      'subAgent:@idaria/agent-seo-analyst',
       makeFakeDomainTool('q', 'ok'),
     );
     const catalog = makeFakeCatalog([
       makePlugin('caller', {
-        sub_agents_calls: ['@omadia/agent-seo-analyst'],
+        sub_agents_calls: ['@idaria/agent-seo-analyst'],
         sub_agents_calls_per_invocation: 2,
       }),
     ]);
@@ -313,17 +313,17 @@ describe('agent-reference / SubAgentAccessor', () => {
       routeRegistry: stubRouteRegistry,
       jobScheduler: stubJobScheduler,
     });
-    await ctx.subAgent!.ask('@omadia/agent-seo-analyst', 'first');
-    await ctx.subAgent!.ask('@omadia/agent-seo-analyst', 'second');
+    await ctx.subAgent!.ask('@idaria/agent-seo-analyst', 'first');
+    await ctx.subAgent!.ask('@idaria/agent-seo-analyst', 'second');
     await assert.rejects(
-      ctx.subAgent!.ask('@omadia/agent-seo-analyst', 'third'),
+      ctx.subAgent!.ask('@idaria/agent-seo-analyst', 'third'),
       SubAgentBudgetExceededError,
     );
   });
 
   it('list() returns reachable subAgent: services', () => {
     registry.provide(
-      'subAgent:@omadia/agent-seo-analyst',
+      'subAgent:@idaria/agent-seo-analyst',
       makeFakeDomainTool('q', 'a'),
     );
     registry.provide(
@@ -350,7 +350,7 @@ describe('agent-reference / SubAgentAccessor', () => {
     // Lexicographic sort: '@' (0x40) < 'd' (0x64).
     assert.deepEqual(
       [...list].sort(),
-      ['@omadia/agent-seo-analyst', 'de.byte5.agent.confluence'],
+      ['@idaria/agent-seo-analyst', 'de.byte5.agent.confluence'],
     );
   });
 });

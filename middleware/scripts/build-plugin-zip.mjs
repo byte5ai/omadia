@@ -3,15 +3,15 @@
  * build-plugin-zip.mjs — cut the Hub release ZIP of an in-tree plugin package.
  *
  *     cd middleware && npm run build          # the package's peers need dist/
- *     npm run package -w @omadia/plugin-office
- *     # → <repo>/out/omadia-plugin-office-<version>.zip
+ *     npm run package -w @idaria/plugin-office
+ *     # → <repo>/out/idaria-plugin-office-<version>.zip
  *
  *     node scripts/build-plugin-zip.mjs [<package-dir>] [--out-dir <dir>]
  *                                       [--allow-unpushed-commit]
  *
  * ## Why this exists (#1075)
  *
- * `@omadia/plugin-office` 0.1.2 on the Hub was zipped by hand from a working
+ * `@idaria/plugin-office` 0.1.2 on the Hub was zipped by hand from a working
  * tree that was never committed: its setup guide existed nowhere in the
  * repository, and the repo stayed on 0.1.1 while three months of fixes landed
  * without a bump. This script is the only supported way to cut such a ZIP, and

@@ -1,16 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
 import {
   resolveColumnMigrationPermission,
   type GovernedVectorColumn,
-} from '@omadia/knowledge-graph-neon/dist/embeddingModelGate.js';
-import { startGateRunner } from '@omadia/knowledge-graph-neon/dist/gateReevaluation.js';
-import { areGovernedColumnsEmpty } from '@omadia/knowledge-graph-neon/dist/vectorCorpusEmptiness.js';
-import { migrateVectorColumns } from '@omadia/knowledge-graph-neon/dist/vectorColumnMigration.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingModelGate.js';
+import { startGateRunner } from '@idaria/knowledge-graph-neon/dist/gateReevaluation.js';
+import { areGovernedColumnsEmpty } from '@idaria/knowledge-graph-neon/dist/vectorCorpusEmptiness.js';
+import { migrateVectorColumns } from '@idaria/knowledge-graph-neon/dist/vectorColumnMigration.js';
 
 /**
  * OM-98 — the GATE half of "reactivate a provider stuck behind a width

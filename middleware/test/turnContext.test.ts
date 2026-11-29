@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { turnContext } from '@omadia/orchestrator';
+import { turnContext } from '@idaria/orchestrator';
 
 describe('turnContext', () => {
   it('returns undefined outside any run/enter scope', () => {

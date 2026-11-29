@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main). The
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main). The
   table is OB-50; the actor rule and the read route are #1315 (PR #1415), after #775;
   consent history #1347; plugin-written rows #1327–#1329 (PR #1425).
 
@@ -17,7 +17,7 @@ This record is retroactive: it documents a decision that is implemented on main.
 wrote to it, each one named its actor differently: the session's `sub` (an e-mail for local
 accounts, which made the `uuid` column's INSERT fail and lost the row, #775), the
 knowledge-graph user id, a value from the request body, a free-form system label. "What did
-user X do?" had no single query. omadia has one role, so the trail is the only control
+user X do?" had no single query. idaria has one role, so the trail is the only control
 between administrators. What may be written to it, by whom, with which actor, and who reads
 it?
 
@@ -47,7 +47,7 @@ Chosen option: **A** (`auth/adminAuditLog.ts`, auth migration `0002_admin_audit.
 - **The actor rule.** A row written on behalf of a signed-in user takes its actor from
   `auditActorFromRequest(req)`: `actor_id` is the session's `uid` claim (`users.id`),
   `actor_email` the session's e-mail. Never the request body, never `sub`, never
-  `omadia_user_id`. A `uid` that is not a uuid is dropped, not stored.
+  `idaria_user_id`. A `uid` that is not a uuid is dropped, not stored.
 - **Other writers.** A writer that only holds a label uses `auditActorFromLabel`: a uuid goes
   to `actor_id`, anything else to `actor_email`. A kernel job uses
   `systemAuditActor('system:<name>')`. Rows with no person behind them (sign-in refusals and
@@ -56,7 +56,7 @@ Chosen option: **A** (`auth/adminAuditLog.ts`, auth migration `0002_admin_audit.
   (`user.*`, `auth.*`, `plugin.*`, `registry.*`, `agent.*`, `trigger.*`, `conductor.*`,
   `privacy.*`, `api_key.*`, `memory.purge`, …). Adding an event means extending the type.
 - **Plugins write through the kernel.** `PLUGIN_AUDIT_POLICY` admits an action only for
-  named plugins and a target shape (`api_key.*` → `@omadia/channel-api`, target
+  named plugins and a target shape (`api_key.*` → `@idaria/channel-api`, target
   `api-key:<uuid>`). The plugin id comes from the kernel's per-plugin wrapper
   (`scopeOperatorAuthToPlugin`), is stamped into `before.plugin` / `after.plugin`, and each
   payload is capped at 4 KB. The actor comes from the kernel's session evaluation.

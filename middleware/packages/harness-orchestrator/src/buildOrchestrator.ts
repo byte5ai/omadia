@@ -15,7 +15,7 @@
  */
 
 import type { TurnIdentityDirectory } from './resolveTurnOwnerIdentity.js';
-import type { DataPlanGuard } from '@omadia/plugin-api';
+import type { DataPlanGuard } from '@idaria/plugin-api';
 import { turnContext } from './turnContext.js';
 import { createDataPlanGuard, createLlmDataPlanJudge } from './dataPlanGuard.js';
 import { createLlmSummaryJudge, createSummaryBoundaryGuard } from './summaryBoundaryGuard.js';
@@ -30,14 +30,14 @@ import type {
   DisclosureMarkerStore,
   DisclosureSeenStore,
   GrantStore,
-} from '@omadia/channel-sdk';
-import type { EmbeddingClientSource } from '@omadia/embeddings';
-import type { EffortLevel, LlmProvider, LlmProviderPool } from '@omadia/llm-provider';
-import type { ModelRef, ProfileQualityConfig } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { EmbeddingClientSource } from '@idaria/embeddings';
+import type { EffortLevel, LlmProvider, LlmProviderPool } from '@idaria/llm-provider';
+import type { ModelRef, ProfileQualityConfig } from '@idaria/plugin-api';
 import type {
   ContextRetriever,
   FactExtractor,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import type {
   EntityRefBus,
   KnowledgeGraph,
@@ -51,11 +51,11 @@ import type {
   ResponseGuardService,
   SessionBriefingService,
   TurnReceiptStore,
-} from '@omadia/plugin-api';
-import type { VerifierBundle } from '@omadia/verifier';
+} from '@idaria/plugin-api';
+import type { VerifierBundle } from '@idaria/verifier';
 import type { Pool } from 'pg';
 
-import { MemoryToolHandler } from '@omadia/memory';
+import { MemoryToolHandler } from '@idaria/memory';
 
 import { withAgentTurnExecution } from './agentTurnExecution.js';
 import { ChatSessionStore, chatSessionTailTurns } from './chatSessionStore.js';
@@ -125,7 +125,7 @@ import {
   type ArchetypeOmission,
 } from './registry/archetype.js';
 import { findWorkingModeIdentityReplacement } from './workingModeIdentity.js';
-import type { AgentSpeaker } from '@omadia/plugin-api';
+import type { AgentSpeaker } from '@idaria/plugin-api';
 import type { GuardDirectoryEntry } from './identityGuard/deterministic.js';
 import { IdentityGuard } from './identityGuard/guard.js';
 import { AnswerDetailsMemory, withAnswerDetailsNote, withAnswerDetailsRecall } from './answerDetailsRecall.js';
@@ -193,7 +193,7 @@ export interface AgentRuntimeConfig {
    * OM-104 — wall-clock budget of one CLI-owned turn, in seconds. Only the
    * subscription (`claude-cli`) runtime reads it; the in-process runtime is
    * bounded by {@link maxTurnSeconds} instead. Omitted / 0 means "not set by
-   * the operator", which leaves the `OMADIA_CLI_SPAWN_TIMEOUT_MS` environment
+   * the operator", which leaves the `IDARIA_CLI_SPAWN_TIMEOUT_MS` environment
    * override and then the 600 s default in charge. Setting beats environment
    * beats default, so an operator who raises it on the LLM-access page is not
    * silently overruled by a stale deployment variable.
@@ -392,7 +392,7 @@ export interface OrchestratorDeps {
    */
   readonly isPluginToolsReady?: (agentId: string) => boolean;
   /**
-   * The deterministic fast path (`fastPath@1`, `@omadia/fast-path`), resolved
+   * The deterministic fast path (`fastPath@1`, `@idaria/fast-path`), resolved
    * LAZILY per turn. When present, every bundle agent is wrapped in
    * {@link wrapChatAgentWithFastPath} — outside the verifier — so every
    * non-canvas channel gets the one-call triage. Absent → no wrapper.
@@ -737,7 +737,7 @@ export function buildOrchestratorForAgent(
           // nothing else (a per-Agent tool set is respected)
           permittedTools: () => orchestrator.offeredToolNames(),
           // …and their definitions: read tools of every plugin get a generic
-          // planner spec (@omadia/fast-path genericToolSpecs.ts). #1876 —
+          // planner spec (@idaria/fast-path genericToolSpecs.ts). #1876 —
           // only the agent's OWN read tools: a sub-agent's inner tools
           // (`via`) reach the agent only through their domain tool.
           toolDefinitions: () => orchestrator.offeredToolDefinitions().filter((d) => d.via === undefined),
@@ -1143,7 +1143,7 @@ export function buildOrchestratorForAgent(
   // #309 Shape 3: a tool-less subscription-CLI provider (`claude-cli`) CANNOT
   // drive the in-process tool loop (its `stream()`/`complete()` reject any
   // request carrying tools). Swap the agent for the CLI agent-runtime, where the
-  // official `claude` CLI owns the loop and reaches omadia's tools via the
+  // official `claude` CLI owns the loop and reaches idaria's tools via the
   // loopback MCP server. Done HERE — the single factory the default chatAgent
   // path AND the US4 registry both call — so every chat surface (web-ui canvas,
   // channels) routes to the CLI runtime, not just the default service. The raw
@@ -1195,7 +1195,7 @@ export function buildOrchestratorForAgent(
           drainTurnAttachments: () => orchestrator.drainCliTurnAttachments(),
           // #1582 — the AI disclosure, resolved and folded like an API-key turn.
           discloseAnswer: (answer, input) => orchestrator.discloseCliAnswer(answer, input),
-          // A refusal under OMADIA_PRIVACY_FORCE_GUARDED is worded in the
+          // A refusal under IDARIA_PRIVACY_FORCE_GUARDED is worded in the
           // turn's language, by the same rule as the in-process notices.
           noticeLocale: (input) => orchestrator.noticeLocale(input),
           // ADR-0195 — a guarded turn runs through its own privacy handle

@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { MCP_AUTH_PROMPT_PREFIX } from '@omadia/plugin-api';
+import { MCP_AUTH_PROMPT_PREFIX } from '@idaria/plugin-api';
 
 import { recordMcpAuthPrompt } from '../packages/harness-orchestrator/src/mcp/mcpAuthPromptMint.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';

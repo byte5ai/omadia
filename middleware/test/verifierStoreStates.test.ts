@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
 import type { Pool } from 'pg';
-import { VerifierStore, type VerifierVerdict } from '@omadia/verifier';
+import { VerifierStore, type VerifierVerdict } from '@idaria/verifier';
 
 interface Recorded {
   sql: string;

@@ -13,8 +13,8 @@
  * and the next sync arms a fresh one only if work is due again.
  */
 
-import type { BatchJob, BatchJobRegistry } from '@omadia/plugin-api';
-import { meterModelCalls, meterUsageCost } from '@omadia/usage-telemetry';
+import type { BatchJob, BatchJobRegistry } from '@idaria/plugin-api';
+import { meterModelCalls, meterUsageCost } from '@idaria/usage-telemetry';
 
 import type { BatchOutcome } from './triggerChain.js';
 import type { TriggerLimits } from './triggerPolicy.js';

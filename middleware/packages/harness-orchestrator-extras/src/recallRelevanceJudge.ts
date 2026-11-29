@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — RecallRelevanceJudge.
+ * @idaria/orchestrator-extras — RecallRelevanceJudge.
  *
  * The cross-session recall legs (plans / processes / insights) over-fetch by
  * lexical overlap and embedding cosine. Both are coarse: a long, business-noun-
@@ -31,10 +31,10 @@
  * nothing sent, nothing cached.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import type { DecisionModelService } from '@omadia/plugin-api';
-import { normalizeDecisionBatch, parseLlmJson } from '@omadia/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import type { DecisionModelService } from '@idaria/plugin-api';
+import { normalizeDecisionBatch, parseLlmJson } from '@idaria/plugin-api';
 
 import type { OpenJobPrivacy } from './jobPrivacy.js';
 import { TURN_PATH_REASONING } from './turnPathReasoning.js';

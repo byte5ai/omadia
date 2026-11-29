@@ -7,7 +7,7 @@
  *
  * Since the provider-decoupling refactor (docs/plans/
  * llm-provider-interface-plan.md, phase 1) this file is a thin wrapper
- * over `@omadia/llm-provider`'s Anthropic adapter: it translates the
+ * over `@idaria/llm-provider`'s Anthropic adapter: it translates the
  * plain-string plugin messages into neutral content parts and maps the
  * neutral `finishReason` back onto the legacy `stopReason` union the
  * v1 plugin contract promises. The surface stays narrow (no streaming, no
@@ -17,19 +17,19 @@
 import {
   createAnthropicProvider,
   type AnthropicClient,
-} from '@omadia/llm-adapter-anthropic';
+} from '@idaria/llm-adapter-anthropic';
 import {
   collectText,
   textMessage,
   toolCalls as neutralToolCalls,
   type LlmProvider as NeutralLlmProvider,
   type RefusalDetails,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import type {
   LlmCompleteRequest,
   LlmCompleteResult,
   LlmProvider,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface AnthropicLlmProviderOptions {
   readonly client: AnthropicClient;
@@ -69,7 +69,7 @@ function toLegacyStopReason(
 }
 
 /**
- * Bridge ANY neutral `@omadia/llm-provider` provider (Anthropic, OpenAI,
+ * Bridge ANY neutral `@idaria/llm-provider` provider (Anthropic, OpenAI,
  * openai-compatible) to the narrow plugin-facing `LlmProvider` the v1 plugin
  * contract promises. The translation (plain-string messages → neutral parts,
  * neutral `finishReason` → legacy `stopReason`) is provider-agnostic; only the

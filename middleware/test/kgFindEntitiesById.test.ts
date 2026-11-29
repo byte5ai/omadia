@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory/dist/inMemoryKnowledgeGraph.js';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory/dist/inMemoryKnowledgeGraph.js';
 import {
   CaptureFilteringKnowledgeGraph,
   MergeTriggeringKnowledgeGraph,
-} from '@omadia/orchestrator-extras';
-import { InconsistencyTriggeringKnowledgeGraph } from '@omadia/orchestrator-extras/dist/inconsistencyTriggeringKnowledgeGraph.js';
+} from '@idaria/orchestrator-extras';
+import { InconsistencyTriggeringKnowledgeGraph } from '@idaria/orchestrator-extras/dist/inconsistencyTriggeringKnowledgeGraph.js';
 
 import {
   FIND_BY_ID_ENTITIES,

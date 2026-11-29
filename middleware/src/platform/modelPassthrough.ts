@@ -1,5 +1,5 @@
-import { admitModelCall } from '@omadia/llm-provider';
-import { perCallerService, type ModelPassthroughService, type OperatorJob, type OperatorJobsService, type PerCallerFactory } from '@omadia/plugin-api';
+import { admitModelCall } from '@idaria/llm-provider';
+import { perCallerService, type ModelPassthroughService, type OperatorJob, type OperatorJobsService, type PerCallerFactory } from '@idaria/plugin-api';
 
 import { effectiveKind, type PluginKind } from '../api/admin-v1.js';
 

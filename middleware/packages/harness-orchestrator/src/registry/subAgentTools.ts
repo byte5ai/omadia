@@ -1,6 +1,6 @@
-import { isClassRef, type EffortLevel, type LlmProvider } from '@omadia/llm-provider';
-import type { LocalSubAgentTool, ModelPolicy } from '@omadia/plugin-api';
-import { ToolRefusalError } from '@omadia/plugin-api';
+import { isClassRef, type EffortLevel, type LlmProvider } from '@idaria/llm-provider';
+import type { LocalSubAgentTool, ModelPolicy } from '@idaria/plugin-api';
+import { ToolRefusalError } from '@idaria/plugin-api';
 
 import { createCliSubAgent } from '../cliSubAgent.js';
 import { LocalSubAgent } from '../localSubAgent.js';

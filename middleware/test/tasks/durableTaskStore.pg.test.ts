@@ -6,7 +6,7 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { runMultiOrchestratorMigrations } from '@omadia/orchestrator';
+import { runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 
 import { probePgTest } from '../_helpers/pgTestDb.js';
 import { DurableTaskStore } from '../../src/tasks/durableTaskStore.js';

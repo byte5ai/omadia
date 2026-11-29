@@ -1,11 +1,11 @@
 /**
  * Provider-neutral embedding contract (#440).
  *
- * The interface used to live inside `@omadia/embeddings` — the Ollama
+ * The interface used to live inside `@idaria/embeddings` — the Ollama
  * adapter — so every alternative provider would have had to depend on the
  * Ollama package just for its types. It now sits next to the other capability
- * contracts (mirrors `LlmProviderDescriptor` in `@omadia/llm-provider-api`),
- * and `@omadia/embeddings` re-exports it for source compatibility with
+ * contracts (mirrors `LlmProviderDescriptor` in `@idaria/llm-provider-api`),
+ * and `@idaria/embeddings` re-exports it for source compatibility with
  * out-of-repo plugins that consume the built `dist/`.
  *
  * The capability name stays `embeddingClient@1`: this is a relocation plus a

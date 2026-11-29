@@ -1,9 +1,9 @@
 /**
  * `teamsProvisioner@1` — the kernel's SINGLE choke point for the Teams
- * provisioning capability (epic byte5ai/omadia#860, wave W1a).
+ * provisioning capability (epic byte5ai/idaria#860, wave W1a).
  *
  * The capability itself is implemented and REGISTERED by the
- * `@omadia/integration-microsoft365` connector plugin (≥ 0.3.1); every
+ * `@idaria/integration-microsoft365` connector plugin (≥ 0.3.1); every
  * Graph/ARM call happens inside that plugin. The middleware consumes it
  * through the {@link ServiceRegistry} — this module is the only place that
  *
@@ -18,7 +18,7 @@
  *
  * MIRRORED CONTRACT. The connector is not vendored in this checkout, so the
  * `TeamsProvisionerAccessor` surface and its typed error taxonomy are
- * mirrored here from the connector repo (`omadia-m365-connector`,
+ * mirrored here from the connector repo (`idaria-m365-connector`,
  * `src/teamsProvisioner/{index,types,errors,appRegistration,botService,
  * catalog,install,appPackage,secretStore}.ts`, v0.4.0). Keep in sync when
  * the connector's surface changes. Mirroring the SHIPPED accessor — NOT the
@@ -32,7 +32,7 @@
  * after the oldest supported version are therefore declared OPTIONAL here
  * and callers must FEATURE-DETECT instead of assuming.
  * {@link supportsTeamUninstall} is the guard for the first such method,
- * `uninstallFromTeam` (connector >= 0.4.0, byte5ai/omadia#900): against an
+ * `uninstallFromTeam` (connector >= 0.4.0, byte5ai/idaria#900): against an
  * older connector the operator route keeps answering its 501 rather than
  * crashing on an undefined call.
  *
@@ -128,7 +128,7 @@ export interface CreateAppRegistrationInput {
    * create (or the adoption), BEFORE the client secret and the service
    * principal. This is where a caller persists `app_id`, so an interruption
    * anywhere in the rest of the chain leaves a RESUMABLE row instead of an
-   * app registration nobody knows about (byte5ai/omadia#916).
+   * app registration nobody knows about (byte5ai/idaria#916).
    *
    * Connector >= 0.5.0. An older connector silently ignores the property and
    * the caller simply learns the app id at the end, as before — no feature
@@ -228,7 +228,7 @@ export type AppPackageParamValue = string | readonly string[];
 export type AppPackageParams = Readonly<Record<string, AppPackageParamValue>>;
 
 export interface BuildAppPackageInput {
-  /** The `manifest.json.template` text from `omadia-channel-teams`. */
+  /** The `manifest.json.template` text from `idaria-channel-teams`. */
   readonly manifestTemplate: string;
   readonly params: AppPackageParams;
   readonly icons: AppPackageIcons;
@@ -365,13 +365,13 @@ export interface UninstallFromTeamResult {
  *
  * SURFACE GAP (verified against connector v0.4.0, W2a of epic #860). Team
  * installs are no longer one-way — `uninstallFromTeam` is the counterpart of
- * `installToTeam` since connector 0.4.0 (byte5ai/omadia#900) — but there is
+ * `installToTeam` since connector 0.4.0 (byte5ai/idaria#900) — but there is
  * still no way to LIST the teams an app is installed in (`getCatalogApp`
  * answers tenant-catalog presence, never a team install). The operator's
  * team<->agent read model therefore RECORDS every install it performs
  * (`agent_teams_installs`, migration 0051) and keeps marking live
  * enumeration as unsupported (`routes/operatorAgents.ts` ->
- * `teamsAssignmentCapabilities`): the list is what omadia did, not what
+ * `teamsAssignmentCapabilities`): the list is what idaria did, not what
  * Graph currently holds. Widening this mirrored contract is a connector
  * change, not a middleware one: add the methods there first, then mirror
  * them here — which is exactly how `getTeam` (>= 0.5.0) arrived, and it
@@ -461,7 +461,7 @@ export interface TeamsProvisionerAccessor
   getTeam?(input: GetTeamInput): Promise<GetTeamResult>;
 
   /**
-   * THE DELEGATED HALF — connector >= 0.6.0 only (byte5ai/omadia#924). All six
+   * THE DELEGATED HALF — connector >= 0.6.0 only (byte5ai/idaria#924). All six
    * are optional together, for the same version-skew reason as the two methods
    * above, and the ONE guard for all of them is
    * `supportsDelegatedCatalogUpload` (`platform/teamsDelegatedSignIn.ts`).
@@ -676,7 +676,7 @@ export function isTeamsProvisionerError(err: unknown): err is Error {
 
 /**
  * The `teamsProvisioner` service is not registered — the
- * `@omadia/integration-microsoft365` connector plugin (≥ 0.3.1) is not
+ * `@idaria/integration-microsoft365` connector plugin (≥ 0.3.1) is not
  * installed or not active. Routers map this to 503 (mirroring the
  * `orchestratorRegistry@1` unavailable shape), the job runner to a retryable
  * failure. Never a crash.
@@ -686,7 +686,7 @@ export class TeamsProvisionerUnavailableError extends Error {
 
   constructor() {
     super(
-      `${TEAMS_PROVISIONER_CAPABILITY} is not published — install and activate the @omadia/integration-microsoft365 connector plugin (>= 0.3.1).`,
+      `${TEAMS_PROVISIONER_CAPABILITY} is not published — install and activate the @idaria/integration-microsoft365 connector plugin (>= 0.3.1).`,
     );
     this.name = 'TeamsProvisionerUnavailableError';
   }

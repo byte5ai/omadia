@@ -2,7 +2,7 @@ import {
   withConcurrencyLimit,
   type EmbeddingProvider,
   type PluginContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { adoptLegacyModelDir, defaultModelDir } from './modelDir.js';
 import { createLocalEmbeddingModelFetcher } from './modelFetcherService.js';
@@ -17,11 +17,11 @@ import {
 } from './localEmbeddingClient.js';
 
 /**
- * @omadia/embedding-adapter-local — the keyless `embeddingClient@1` provider
- * (OM-84 / byte5ai/omadia#1003, second half).
+ * @idaria/embedding-adapter-local — the keyless `embeddingClient@1` provider
+ * (OM-84 / byte5ai/idaria#1003, second half).
  *
- * Same capability as `@omadia/embeddings` (Ollama) and
- * `@omadia/embedding-adapter-openai`, with neither of their entry fees: no
+ * Same capability as `@idaria/embeddings` (Ollama) and
+ * `@idaria/embedding-adapter-openai`, with neither of their entry fees: no
  * server to install, no key to hold, no account. Inference runs in this
  * process on the CPU.
  *
@@ -40,13 +40,13 @@ import {
  *
  * WEIGHTS ARE NOT BUNDLED, AND THAT IS DELIBERATE
  * -----------------------------------------------
- * The quantized model plus its multilingual tokenizer is ~144 MB. omadia
+ * The quantized model plus its multilingual tokenizer is ~144 MB. idaria
  * stages the middleware's full `node_modules` into every desktop installer
  * (`desktop/scripts/stage-runtime.mjs`), so bundling the weights would add
  * that to macOS arm64, macOS x64, Windows and Linux alike — on top of an
  * installer already near 300 MB — for a provider most operators with a key or
  * an Ollama box will never activate. The weights are fetched once, on demand
- * (`npm run fetch-model --workspace @omadia/embedding-adapter-local`), and
+ * (`npm run fetch-model --workspace @idaria/embedding-adapter-local`), and
  * until they are present this plugin activates and publishes NOTHING, exactly
  * as the Ollama adapter does without a base URL and the OpenAI adapter does
  * without a key. Consumers then degrade to their no-embedding paths instead of
@@ -125,7 +125,7 @@ export async function activate(
     ctx.log(
       `[embedding-adapter-local] model weights incomplete in ${modelPath(modelDir)} ` +
         `(missing: ${missing.join(', ')}) — plugin active but capability not published. ` +
-        `Fetch them with: npm run fetch-model --workspace @omadia/embedding-adapter-local, ` +
+        `Fetch them with: npm run fetch-model --workspace @idaria/embedding-adapter-local, ` +
         'or from ADMIN → LLM-Zugang → Embeddings, which drives the same download.',
     );
     return { close: closeNoop(ctx, releaseFetcher) };
@@ -142,7 +142,7 @@ export async function activate(
   //
   // This adapter is an extension-kind built-in with no secret field, which is
   // exactly the shape `bootstrapBuiltInPackages` auto-installs — so on a normal
-  // install it lands next to `@omadia/embeddings`, which is auto-installed too.
+  // install it lands next to `@idaria/embeddings`, which is auto-installed too.
   // Only one `embeddingClient` may exist: a second `ctx.services.provide` under
   // the same name THROWS. That never fires on a default install, because the
   // weights are absent and we returned above — but an operator who fetches the

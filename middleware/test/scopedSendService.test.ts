@@ -13,12 +13,12 @@ import type {
   ExecutionRefusalCode,
   ExecutionScope,
   SendAuthorization,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createConversationSendService } from '../src/channels/conversationSendService.js';
 import { createScopedSendService } from '../src/channels/scopedSendService.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const HOME = { channelType: 'teams', conversationId: '19:offsite@thread.v2' };
 const AUTH: SendAuthorization = { scopeId: 'scope-1', processId: 'fac-7', phase: 'active', purpose: 'moderation', emission: 'template' };
 const SCOPE = { id: 'scope-1', agentSlug: 'mara', processId: 'fac-7' } as ExecutionScope;

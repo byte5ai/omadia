@@ -5,8 +5,8 @@ import { after, before, describe, it } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -44,7 +44,7 @@ describe('#1821 · Neon addOwner / removeOwner keep INVOLVED in step', () => {
           aadObjectId: `aad-${name}`,
           displayName: name,
         })
-      ).omadiaUserId;
+      ).idariaUserId;
     anna = await user('anna');
     ben = await user('ben');
     reachable = true;
@@ -65,11 +65,11 @@ describe('#1821 · Neon addOwner / removeOwner keep INVOLVED in step', () => {
       kind: 'reference',
       summary: 'Projekt Zebra startet am 10. November.',
       createdBy: `web:${anna}`,
-      actorOmadiaUserId: anna,
+      actorIdariaUserId: anna,
       aclOwners: [anna],
-      involvedOmadiaUserIds: [anna],
+      involvedIdariaUserIds: [anna],
     });
-    const actor = { actorOmadiaUserId: anna };
+    const actor = { actorIdariaUserId: anna };
 
     await assert.rejects(
       () => kg().addOwner(id, UNKNOWN, actor),
@@ -96,9 +96,9 @@ describe('#1821 · Neon addOwner / removeOwner keep INVOLVED in step', () => {
           kind: 'reference',
           summary: `Migration probe ${createdBy} ${visibility ?? 'none'}`,
           createdBy,
-          actorOmadiaUserId: anna,
+          actorIdariaUserId: anna,
           aclOwners: [anna],
-          involvedOmadiaUserIds: [anna],
+          involvedIdariaUserIds: [anna],
           ...(visibility ? { visibility } : {}),
         })
       ).memorableKnowledgeNodeId;

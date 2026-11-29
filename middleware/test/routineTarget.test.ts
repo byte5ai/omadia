@@ -8,7 +8,7 @@ import {
   isRoutineRecipient,
   normaliseRecipientEmail,
   type ColdStartTarget,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 describe('routineTarget — isColdStartTarget', () => {
   it('accepts a well-formed email cold-start target', () => {

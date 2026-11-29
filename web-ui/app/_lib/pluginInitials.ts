@@ -2,7 +2,7 @@
  * OM-31 — plugin tile initials that actually distinguish plugins.
  *
  * The old rule (first letter of word 1 + first letter of word 2) collapses the
- * omadia catalog into collisions, because almost every plugin name ends in the
+ * idaria catalog into collisions, because almost every plugin name ends in the
  * same noun:
  *
  *   "MiniMax LLM Provider"  → ML      "Mistral LLM Provider"  → ML

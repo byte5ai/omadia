@@ -43,7 +43,7 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   McpManager,
   NativeToolRegistry,
@@ -53,7 +53,7 @@ import {
   type McpCallLogEntry,
   type McpServerConfig,
   type TurnContextValue,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { UNRESOLVED_IDENTITY, auditIdentity } from '../../src/services/mcpDelegation.js';
 

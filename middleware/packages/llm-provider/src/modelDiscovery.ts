@@ -27,7 +27,7 @@ import type {
   ModelDiscoveryClassRule,
   ModelDiscoveryRules,
   ModelInfo,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 export type DiscoveryDropReason =
   | 'retired'

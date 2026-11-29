@@ -26,7 +26,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
-import { LedgerNameError, SqlMigrationError } from '@omadia/plugin-api';
+import { LedgerNameError, SqlMigrationError } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -79,8 +79,8 @@ describe('#470 C7 runPluginMigrations', { skip: !pgAvailable }, () => {
 
   beforeEach(async () => {
     const mark = randomUUID().replace(/-/g, '').slice(0, 10);
-    pluginId = `@omadia/t${mark}`;
-    ledger = `plg_omadia_t${mark}_migrations`;
+    pluginId = `@idaria/t${mark}`;
+    ledger = `plg_idaria_t${mark}_migrations`;
     dir = await mkdtemp(join(tmpdir(), 'c7-mig-'));
   });
 
@@ -515,8 +515,8 @@ describe('#470 C7 runPluginMigrations', { skip: !pgAvailable }, () => {
     // once must not block one another — otherwise every boot would serialise
     // every plugin's schema through one lock.
     const otherMark = randomUUID().replace(/-/g, '').slice(0, 10);
-    const otherId = `@omadia/t${otherMark}`;
-    const otherLedger = `plg_omadia_t${otherMark}_migrations`;
+    const otherId = `@idaria/t${otherMark}`;
+    const otherLedger = `plg_idaria_t${otherMark}_migrations`;
     const otherDir = await mkdtemp(join(tmpdir(), 'c7-mig-b-'));
     await writeFile(
       join(dir, '0001.sql'),
@@ -562,9 +562,9 @@ describe('#470 C7 PostgresPluginSqlGrantStore', { skip: !pgAvailable }, () => {
   let pool: Pool;
   let store: PostgresPluginSqlGrantStore;
   const mark = randomUUID().replace(/-/g, '').slice(0, 10);
-  const pluginA = `@omadia/g${mark}a`;
-  const pluginB = `@omadia/g${mark}b`;
-  const ledgerA = `plg_omadia_g${mark}a_migrations`;
+  const pluginA = `@idaria/g${mark}a`;
+  const pluginB = `@idaria/g${mark}b`;
+  const ledgerA = `plg_idaria_g${mark}a_migrations`;
 
   before(async () => {
     pool = new Pool({ connectionString: PG_URL, max: 4 });

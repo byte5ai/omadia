@@ -14,8 +14,8 @@ Accepted
 This record is retroactive: it documents a design that is implemented on main.
 
 The operator UI started with an editorial look and its own colour names (`--paper`, `--ink`,
-`--oxblood`). omadia's canvas app is built on Lume, a visual language specified in
-`byte5ai/omadia-ui` (`docs/visual-spec.md`). ADR-0006 and ADR-0010 each apply a single Lume
+`--oxblood`). idaria's canvas app is built on Lume, a visual language specified in
+`byte5ai/idaria-ui` (`docs/visual-spec.md`). ADR-0006 and ADR-0010 each apply a single Lume
 rule (no toasts; icons and state glyphs) and both presuppose that the operator UI follows Lume
 at all. That base decision was never written down. Which design language does the operator UI
 speak, and where does its theme live so that a restyle does not become a sweep through every
@@ -39,7 +39,7 @@ component?
 
 Chosen option: **A**.
 
-- **Lume is the language.** The spec is upstream (`byte5ai/omadia-ui`, visual spec v0.4 as
+- **Lume is the language.** The spec is upstream (`byte5ai/idaria-ui`, visual spec v0.4 as
   named in `theme.css`); this repo implements it and does not redefine it. Four recipes carry
   it: surfaces as gradient pairs, one accent slot with glow sub-tokens, directional borders,
   soft corners.

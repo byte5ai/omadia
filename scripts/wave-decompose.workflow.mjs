@@ -30,7 +30,7 @@
  *
  *   Workflow({ scriptPath: "scripts/wave-decompose.workflow.mjs", args: {
  *     wave:      "W0",
- *     specUrl:   "https://github.com/byte5ai/omadia/issues/470#issuecomment-...",
+ *     specUrl:   "https://github.com/byte5ai/idaria/issues/470#issuecomment-...",
  *     specText:  "<the full spec markdown>",   // or specPath
  *     repoPath:  "/abs/path/to/checkout",
  *     baseSha:   "<sha>",

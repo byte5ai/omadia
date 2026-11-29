@@ -5,15 +5,15 @@ import type {
   LlmProvider,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 import {
   NativeToolRegistry,
   Orchestrator,
   turnContext,
   type AskObserver,
   type DomainTool,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * W0-2 — per-tool dispatch deadline.
@@ -193,19 +193,19 @@ function fastToolRegistry(): NativeToolRegistry {
   return registry;
 }
 
-const originalTimeout = process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'];
+const originalTimeout = process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'];
 
 afterEach(() => {
   if (originalTimeout === undefined) {
-    delete process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'];
+    delete process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'];
   } else {
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = originalTimeout;
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = originalTimeout;
   }
 });
 
 describe('Orchestrator per-tool dispatch deadline (W0-2)', () => {
   it('times out the hung tool, keeps its batch siblings, and DISCARDS the late result', async () => {
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = String(DEADLINE_MS);
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = String(DEADLINE_MS);
     const probe = slowDomainTool('query_slow_agent', DEADLINE_MS * 4);
     const orchestrator = buildOrchestrator(
       // Second call is held open past the slow tool's late settle, so the turn
@@ -301,7 +301,7 @@ describe('Orchestrator per-tool dispatch deadline (W0-2)', () => {
   });
 
   it('non-streaming Promise.allSettled batch: one deadline does not stop the siblings', async () => {
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = String(DEADLINE_MS);
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = String(DEADLINE_MS);
     const probe = slowDomainTool('query_slow_agent', DEADLINE_MS * 3);
     const orchestrator = buildOrchestrator(
       fakeProvider([
@@ -329,7 +329,7 @@ describe('Orchestrator per-tool dispatch deadline (W0-2)', () => {
   });
 
   it('honours a 0 deadline as "disabled" (legacy behaviour)', async () => {
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = '0';
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = '0';
     const probe = slowDomainTool('query_slow_agent', 60);
     const orchestrator = buildOrchestrator(
       fakeProvider([
@@ -350,7 +350,7 @@ describe('Orchestrator per-tool dispatch deadline (W0-2)', () => {
   });
 
   it('falls back to the 240s default when the env value is not a number', async () => {
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = 'not-a-number';
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = 'not-a-number';
     const probe = slowDomainTool('query_slow_agent', 20);
     const orchestrator = buildOrchestrator(
       fakeProvider([

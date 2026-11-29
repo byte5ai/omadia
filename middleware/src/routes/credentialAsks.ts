@@ -7,11 +7,11 @@
  *
  * ## #778 S1 — every caller identity comes from the session
  *
- * The caller is `user:<req.session.omadia_user_id>`, and nothing else. No
+ * The caller is `user:<req.session.idaria_user_id>`, and nothing else. No
  * `sub`/`email` fallback: `auth/sessionIdentity.ts` documents that as a
  * different namespace (MCP tokens), and every other owner-style check on
  * this server (`datasets.ts`, `memory.ts`, `skillPromotion.ts`) compares
- * against `omadia_user_id`. No session id → 401 `auth.required`.
+ * against `idaria_user_id`. No session id → 401 `auth.required`.
  *
  * Client-supplied caller identity is REJECTED (400
  * `credential_ask.identity_from_session`), not silently ignored, so a
@@ -33,7 +33,7 @@
  *    404 as an unknown id.
  *
  * Consequence for credential creation (#778 follow-up): a personal
- * credential's owner must be stored as `user:<omadia_user_id>`, or nobody
+ * credential's owner must be stored as `user:<idaria_user_id>`, or nobody
  * can ever approve an ask against it.
  *
  * There is deliberately no "list all asks" / operator-wide endpoint here:
@@ -43,7 +43,7 @@
 
 import { Router, type Request, type Response } from 'express';
 
-import { makePrincipal, type Principal } from '@omadia/channel-sdk';
+import { makePrincipal, type Principal } from '@idaria/channel-sdk';
 
 import { CredentialAskRejectedError, type CredentialAsk, type CredentialAskStore } from '../credentials/asks.js';
 
@@ -99,15 +99,15 @@ function parseUserPrincipal(userId: string): Principal | undefined {
 }
 
 interface SessionCaller {
-  /** The raw `omadia_user_id` — what `resolved_by` records. */
+  /** The raw `idaria_user_id` — what `resolved_by` records. */
   readonly userId: string;
   readonly principal: Principal;
 }
 
-/** Same shape as `skillPromotion.ts`/`datasets.ts`: `omadia_user_id` only,
+/** Same shape as `skillPromotion.ts`/`datasets.ts`: `idaria_user_id` only,
  *  no `sub`/`email` fallback (see the file header). */
 function requireSessionCaller(req: Request, res: Response): SessionCaller | null {
-  const userId = req.session?.omadia_user_id;
+  const userId = req.session?.idaria_user_id;
   const principal = typeof userId === 'string' ? parseUserPrincipal(userId) : undefined;
   if (!userId || !principal) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });

@@ -26,11 +26,11 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import type {
   InconsistencyDetectorService,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createBulkInconsistencyService } from '../../packages/harness-orchestrator-extras/src/bulkInconsistency.js';
 
@@ -105,34 +105,34 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's95-alice-aad',
     });
-    console.log(`[slice-9.5] seeded alice=${alice.omadiaUserId}`);
+    console.log(`[slice-9.5] seeded alice=${alice.idariaUserId}`);
 
     // Seed three MKs: two with embeddings (unchecked), one without.
     const mk1 = (
       await kg.createMemorableKnowledge({
         kind: 'decision',
         summary: 'byte5 SEO: H1-Tags first',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const mk2 = (
       await kg.createMemorableKnowledge({
         kind: 'decision',
         summary: 'byte5 SEO: JSON-LD first',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const mk3 = (
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'no-embedding MK (Slice-7 backfill not yet caught up)',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     await setEmbeddingDirect(pool, TENANT, mk1);

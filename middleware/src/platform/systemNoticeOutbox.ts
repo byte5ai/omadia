@@ -29,8 +29,8 @@
 // one that cannot be sent is retried with backoff and then left `failed` for
 // the operator.
 
-import { buildSystemNotice, type SystemNoticeRequest } from '@omadia/orchestrator';
-import { SYSTEM_SPEAKER, type Speaker } from '@omadia/plugin-api';
+import { buildSystemNotice, type SystemNoticeRequest } from '@idaria/orchestrator';
+import { SYSTEM_SPEAKER, type Speaker } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 export type NoticeSendOutcome =

@@ -14,13 +14,13 @@
  */
 import 'dotenv/config';
 import { Pool } from 'pg';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
-import { createEmbeddingClient } from '@omadia/embeddings';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
+import { createEmbeddingClient } from '@idaria/embeddings';
 import {
   promoteRuleFileToDurable,
   isDurableRulePath,
   DURABLE_RULES_PREFIX,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 const APPLY = process.argv.includes('--apply');
 const TENANT = process.env['GRAPH_TENANT_ID'] ?? 'default';

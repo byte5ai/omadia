@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 
 import express, { type Express } from 'express';
 
-import { InMemoryCredentialStore, makePrincipal, type Principal } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore, makePrincipal, type Principal } from '@idaria/channel-sdk';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createAdminCredentialsRouter } from '../src/routes/adminCredentials.js';
@@ -46,7 +46,7 @@ function buildApp(store: InMemoryCredentialStore, audit: AuditEntryInput[]): Exp
         display_name: as,
         provider: 'local',
         role: 'admin',
-        omadia_user_id: as,
+        idaria_user_id: as,
       };
     }
     next();

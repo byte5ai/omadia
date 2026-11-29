@@ -18,8 +18,8 @@ import {
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
 const KERNEL = KERNEL_PROVIDER_CREDENTIAL_SCOPE;
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 async function snapshot(vault: InMemorySecretVault, scope: string): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
@@ -101,11 +101,11 @@ describe('consolidateProviderCredentials (#2240)', () => {
 
   it('leaves non-credential keys and other scopes alone', async () => {
     const vault = new InMemorySecretVault();
-    await vault.setMany('@omadia/plugin-office', { 'provider:openai/api_key': 'sk-office' });
+    await vault.setMany('@idaria/plugin-office', { 'provider:openai/api_key': 'sk-office' });
     await vault.setMany(VERIFIER, { 'provider:openai/verified_at': 'x' });
     await consolidateProviderCredentials(vault, quiet);
     assert.deepEqual(await snapshot(vault, KERNEL), {});
-    assert.equal(await vault.get('@omadia/plugin-office', 'provider:openai/api_key'), 'sk-office');
+    assert.equal(await vault.get('@idaria/plugin-office', 'provider:openai/api_key'), 'sk-office');
     assert.equal(await vault.get(VERIFIER, 'provider:openai/verified_at'), 'x');
   });
 });

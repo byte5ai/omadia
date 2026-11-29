@@ -36,7 +36,7 @@ after(() => {
 });
 
 function tempRoot(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-endpoint-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-endpoint-'));
   scratch.push(dir);
   return dir;
 }
@@ -77,7 +77,7 @@ describe('the private socket directory', { skip: posixOnly }, () => {
 
   it('never adopts a symlink in its place: a fresh private temp directory instead', () => {
     const appData = tempRoot();
-    const target = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-elsewhere-'));
+    const target = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-elsewhere-'));
     scratch.push(target);
     fs.chmodSync(target, 0o755);
     fs.symlinkSync(target, path.join(appData, SOCKET_DIR_NAME));

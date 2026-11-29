@@ -2,7 +2,7 @@
 /**
  * Spec 2042 — the canvas WebSocket through the web-ui front.
  *
- * `/.well-known/omadia-ui` on this front advertises `wss://<this host>/omadia-ui/canvas`:
+ * `/.well-known/idaria-ui` on this front advertises `wss://<this host>/idaria-ui/canvas`:
  * the canvas socket authenticates with the session cookie, and that cookie
  * belongs to the host the person signed in on (this one, through
  * `/bot-api/*`). A socket to the middleware's own host would carry no
@@ -13,14 +13,14 @@
  * Next's.
  *
  * Plain JavaScript on purpose: it runs next to the standalone `server.js`,
- * which has no TypeScript at runtime (`omadia-server.mjs` installs it).
+ * which has no TypeScript at runtime (`idaria-server.mjs` installs it).
  */
 
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 
 /** The canvas socket's path on both the front and the middleware. */
-export const CANVAS_WS_PATH = '/omadia-ui/canvas';
+export const CANVAS_WS_PATH = '/idaria-ui/canvas';
 
 /** How long the middleware may take to answer the upgrade. */
 export const UPSTREAM_UPGRADE_TIMEOUT_MS = 15_000;

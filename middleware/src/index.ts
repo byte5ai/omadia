@@ -7,9 +7,9 @@ import {
   createAnthropicProvider,
   registerAnthropicAdapter,
   type AnthropicClient,
-} from '@omadia/llm-adapter-anthropic';
-import { registerOpenAiAdapter } from '@omadia/llm-adapter-openai';
-import { registerOpenAiResponsesAdapter } from '@omadia/llm-adapter-openai-responses';
+} from '@idaria/llm-adapter-anthropic';
+import { registerOpenAiAdapter } from '@idaria/llm-adapter-openai';
+import { registerOpenAiResponsesAdapter } from '@idaria/llm-adapter-openai-responses';
 import {
   defaultLlmAdapters,
   listModels,
@@ -22,15 +22,15 @@ import {
   registerProviderOAuthStoreBinding,
   resolveLlmProvider,
   writeProviderOAuthTokens,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import express from 'express';
 import type { RequestHandler } from 'express';
 import cookieParser from 'cookie-parser';
 import { config, registrySeedFromEnv } from './config.js';
 import { LLM_SETUP_HINT } from './llmSetupHint.js';
 import { attachmentStoreHealth, selectAttachmentStore } from './platform/attachmentStore.js';
-import type { MemoryStore } from '@omadia/plugin-api';
-import type { AttachmentBindingStore } from '@omadia/orchestrator';
+import type { MemoryStore } from '@idaria/plugin-api';
+import type { AttachmentBindingStore } from '@idaria/orchestrator';
 import { ADMIN_TOKEN_PATH, mountAdminTokenSurface } from './routes/adminTokenMount.js';
 import { adminTokenThrottleWarnings, createAdminTokenThrottle } from './routes/adminTokenThrottle.js';
 import { parseClientAddressPolicy } from './auth/clientAddress.js';
@@ -43,7 +43,7 @@ import {
   PostgresGeneratedObjectStore,
   type GeneratedObjectStore,
 } from './services/generatedObjects.js';
-import { FILE_LINK_RENEWAL_SERVICE_NAME, GENERATED_OBJECTS_SERVICE_NAME } from '@omadia/plugin-api';
+import { FILE_LINK_RENEWAL_SERVICE_NAME, GENERATED_OBJECTS_SERVICE_NAME } from '@idaria/plugin-api';
 import { createFileLinkRenewalRegistry } from './services/fileLinkRenewal.js';
 import { createFileLinkRenewRouter } from './routes/fileLinkRenew.js';
 import { createMemoryPromoteRouter } from './routes/memoryPromote.js';
@@ -128,10 +128,10 @@ import {
   perCallerService,
   type AgentNamesProvider,
   type MaintenanceRunService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { createModelPassthrough, systemModuleOnlyService } from './platform/modelPassthrough.js';
-import { archetypeProcessesServiceName, SYSTEM_SPEAKER, type ArchetypeProcessesService } from '@omadia/plugin-api';
-import type { ProcessMemoryService, TranscriptionService } from '@omadia/plugin-api';
+import { archetypeProcessesServiceName, SYSTEM_SPEAKER, type ArchetypeProcessesService } from '@idaria/plugin-api';
+import type { ProcessMemoryService, TranscriptionService } from '@idaria/plugin-api';
 import { PgTurnReceiptStore, startTurnReceiptReaper } from './receipts/store.js';
 import { createReceiptRoutes } from './receipts/routes.js';
 import { ChainWitness } from './receipts/anchor.js';
@@ -161,7 +161,7 @@ import {
   createPluginVerdictLookup,
   type PluginVerdictLookup,
 } from './services/pluginVerdict.js';
-import { archetypeAdds, CHANNEL_KIND_BY_ORIGIN, archetypeOf, isWebChatSessionId, archetypeOmits, getArchetype, directDatabaseUrl, isPooledDatabaseUrl, labelProcessMemory, LabelledMemoryStore, withBulkPromotionGate, MemberBaselineGrantStore, resolveScopedBundle, type SystemNoticeRequest } from '@omadia/orchestrator';
+import { archetypeAdds, CHANNEL_KIND_BY_ORIGIN, archetypeOf, isWebChatSessionId, archetypeOmits, getArchetype, directDatabaseUrl, isPooledDatabaseUrl, labelProcessMemory, LabelledMemoryStore, withBulkPromotionGate, MemberBaselineGrantStore, resolveScopedBundle, type SystemNoticeRequest } from '@idaria/orchestrator';
 import {
   buildSystemNotice,
   ChannelResolver as ManagementChannelResolver,
@@ -170,19 +170,19 @@ import {
   setRoleMembership,
   speakerFor,
   speakerOf,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   ConfigStore as MultiOrchestratorConfigStore,
   OrchestratorRegistry as MultiOrchestratorRegistry,
   RunTraceOutcomeStats,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   HUMAN_NAMES_SERVICE,
   RUN_TRACE_STATS_SERVICE,
   setDatasetVaultKeyFallback,
   TURN_IDENTITY_DIRECTORY_SERVICE,
-} from '@omadia/orchestrator';
-import type { HumanNamesProvider } from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
+import type { HumanNamesProvider } from '@idaria/orchestrator';
 import { createMemoryRouter } from './routes/memory.js';
 import { createDatasetsRouter } from './routes/datasets.js';
 import { createBulkPromotionRouter } from './routes/bulkPromotion.js';
@@ -194,8 +194,8 @@ import { createAdminCredentialsRouter } from './routes/adminCredentials.js';
 import { createAdminSandboxesRouter } from './routes/adminSandboxes.js';
 import { createAdminPublishRouter } from './routes/adminPublish.js';
 import { listPublishApps } from './services/publishAppCatalog.js';
-import { PostgresPublishStore } from '@omadia/publish';
-import { PostgresSandboxRegistry } from '@omadia/sandbox';
+import { PostgresPublishStore } from '@idaria/publish';
+import { PostgresSandboxRegistry } from '@idaria/sandbox';
 import { InMemoryCredentialAskStore } from './credentials/asks.js';
 import { PostgresCredentialAskStore } from './credentials/postgresCredentialAskStore.js';
 import {
@@ -235,7 +235,7 @@ import {
   resolveDevLoopbackOnly,
   mountKnowledgeGraphAdmin,
 } from './routes/graphRouterMounts.js';
-import type { LifecycleService } from '@omadia/knowledge-graph-neon/dist/lifecycleService.js';
+import type { LifecycleService } from '@idaria/knowledge-graph-neon/dist/lifecycleService.js';
 import type {
   AgentPrioritiesStore,
   BulkExcerptMergeDetectService,
@@ -245,7 +245,7 @@ import type {
   InconsistencyDetectorService,
   MergeCandidateDetectorService,
   TopicClusteringService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { createHarnessAdminUiRouter } from './routes/harnessAdminUi.js';
 import { createPluginUiStaticRouter } from './routes/pluginUiStatic.js';
 import { createStoreRouter } from './routes/store.js';
@@ -376,7 +376,7 @@ import { publicPaths } from './auth/publicPaths.js';
 import { recordRawBodyBytes } from './http/rawBodySize.js';
 import { createAppServer, createTerminalHandler } from './http/terminalHandler.js';
 import { redactAuditError } from './services/secretRedaction.js';
-import { isApiKeyActive } from '@omadia/api-key-auth';
+import { isApiKeyActive } from '@idaria/api-key-auth';
 import { createVerifyOnlyApiKeyStore, mountPublicMcp } from './mcp/wirePublicMcp.js';
 // W5-1 — the WRITE half of `public_mcp_key_bindings`. Imported for the
 // OPERATOR router only. `mountPublicMcp` above must never be handed this: the
@@ -390,7 +390,7 @@ import {
 import {
   PRIVACY_REDACT_SERVICE_NAME,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   createOptionalSession,
   createRequireAuth,
@@ -557,8 +557,8 @@ import {
   PLUGIN_BUILDER_AUTOFIX,
   PLUGIN_BUILDER_PREVIEW,
 } from './platform/modelWorkKinds.js';
-import { onUncoveredModelCall, setModelGatewayMode } from '@omadia/usage-telemetry';
-import { decideCliProfile, setCliProfileDir } from '@omadia/orchestrator';
+import { onUncoveredModelCall, setModelGatewayMode } from '@idaria/usage-telemetry';
+import { decideCliProfile, setCliProfileDir } from '@idaria/orchestrator';
 import type { ConductorDiscussionAdmin } from './conductor/discussionAdmin.js';
 import {
   wireConversationMessages,
@@ -633,9 +633,9 @@ import {
 import { PostgresGrantStore } from './audience/postgresGrantStore.js';
 import { createAudienceGrantRouter } from './audience/routes.js';
 import { TurnHookRegistry } from './platform/turnHookRegistry.js';
-import { NativeToolRegistry } from '@omadia/orchestrator';
+import { NativeToolRegistry } from '@idaria/orchestrator';
 // W3-A / W4 — boot-time enforcement of the tool-timeout ordering invariant.
-import { assertTimeoutHierarchy } from '@omadia/orchestrator';
+import { assertTimeoutHierarchy } from '@idaria/orchestrator';
 // W2-2 (issue #543) — generic long-running task seam.
 // Issue #560 — durable backing + boot resume driver for it.
 import {
@@ -643,7 +643,7 @@ import {
   startTaskReaper,
   startTaskResumeDriver,
   type ResumableTaskSource,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { DurableTaskStore } from './tasks/durableTaskStore.js';
 import {
   McpManager,
@@ -651,13 +651,13 @@ import {
   type McpServerConfig,
   type McpSidecarPayload,
   type McpStructuredSink,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 // W2-1 (#544) — MRTR mid-call user input: the process-shared park store and the
 // replayer registration. See `mcp/pendingMcpInput.ts` for why these are shared.
 import {
   setSharedMcpInputReplayer,
   sharedPendingMcpInputStore,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   SERVICE_USER_KEY,
   auditIdentity,
@@ -678,7 +678,7 @@ import {
   McpRegistrySecretService,
   backfillMcpRegistryTokens,
 } from './services/mcpRegistrySecretService.js';
-import { AgentGraphStore } from '@omadia/orchestrator';
+import { AgentGraphStore } from '@idaria/orchestrator';
 import { registerDbSubAgentTools } from './agents/subAgentToolHydration.js';
 import {
   DATA_DIR,
@@ -704,7 +704,7 @@ import {
 import {
   ROUTINES_INTEGRATION_SERVICE_NAME,
   type RoutinesIntegration,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { createRoutinesRouter } from './routes/routines.js';
 import { createUiPrefsRouter } from './routes/uiPrefs.js';
 import { ExpressRouteRegistry } from './channels/routeRegistry.js';
@@ -737,21 +737,21 @@ import { ObservedConversationInvites } from './platform/observedConversationInvi
 import { PgObservedInvitePersistence } from './platform/observedInvitePersistence.js';
 import { startEphemeralAttachmentSweep } from './platform/ephemeralAttachmentSweep.js';
 import { DefaultChannelRegistry } from './channels/channelRegistry.js';
-import type { AggregateHolderLookup, ChannelRegistry, ChannelBindingResolver, ChatTurnInput } from '@omadia/channel-sdk';
+import type { AggregateHolderLookup, ChannelRegistry, ChannelBindingResolver, ChatTurnInput } from '@idaria/channel-sdk';
 import type {
   AgentIdentityProvider,
   ChannelReadinessProvider,
   DefaultChannelKeyProvider,
   MeetingSourceProvider,
-} from '@omadia/channel-sdk';
-import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@idaria/channel-sdk';
 import { DynamicChannelPluginResolver } from './channels/dynamicChannelResolver.js';
 import type { TurnDispatcher } from './channels/coreApi.js';
 import { createOrchestratorDispatcher } from './channels/orchestratorDispatcher.js';
 import { deriveChannelType } from './channels/channelType.js';
-import type { FactExtractor } from '@omadia/orchestrator-extras';
-import { backfillGraph } from '@omadia/orchestrator-extras';
-import { currentDispatchCaller, looksUnauthorized, turnContext } from '@omadia/orchestrator';
+import type { FactExtractor } from '@idaria/orchestrator-extras';
+import { backfillGraph } from '@idaria/orchestrator-extras';
+import { currentDispatchCaller, looksUnauthorized, turnContext } from '@idaria/orchestrator';
 import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
 import { createConsultationBroker } from './consultation/consultationBroker.js';
@@ -761,15 +761,15 @@ import type {
   EmbeddingClient,
   EntityRefBus,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool } from 'pg';
-import { scramOnlyPoolOptions } from '@omadia/knowledge-graph-neon';
+import { scramOnlyPoolOptions } from '@idaria/knowledge-graph-neon';
 import type {
   ChatAgent,
   ChatAgentBundle,
   ChatSessionStore,
   DomainTool,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** Escape a value for safe inclusion inside a double-quoted XML/HTML attribute
  *  (used for the <mcp-auth-required> chat block, #459 W9). */
@@ -817,7 +817,7 @@ async function main(): Promise<void> {
   // W3-A / W4 — refuse to boot on an incoherent tool-timeout hierarchy. The
   // ordering (dispatch deadline > MCP worst case > per-request idle budget) used
   // to be asserted only inside a test helper that nothing shipped ever called,
-  // so `OMADIA_TOOL_DISPATCH_TIMEOUT_MS=90000` inverted it with green CI and the
+  // so `IDARIA_TOOL_DISPATCH_TIMEOUT_MS=90000` inverted it with green CI and the
   // symptom surfaced much later as MCP calls dying on a generic
   // dispatch-deadline error. Config errors belong at startup.
   assertTimeoutHierarchy();
@@ -839,7 +839,7 @@ async function main(): Promise<void> {
   // before the orchestrator is built.
   //
   // S+10-4a: published into the ServiceRegistry under `nativeToolRegistry`
-  // so the @omadia/orchestrator plugin's activate() can late-resolve
+  // so the @idaria/orchestrator plugin's activate() can late-resolve
   // it. Plugin can't construct its own NativeToolRegistry — tool plugins
   // (diagrams, etc.) write into THIS instance via their PluginContext during
   // their own activate(), and a fresh registry inside the orchestrator-
@@ -854,7 +854,7 @@ async function main(): Promise<void> {
   // (HOME and CLAUDE_CONFIG_DIR = a directory holding only the login).
   try {
     const cliProfile = decideCliProfile({
-      mode: config.OMADIA_CLI_PROFILE,
+      mode: config.IDARIA_CLI_PROFILE,
       configuredDir: process.env['CLAUDE_CONFIG_DIR'],
       home: process.env['HOME'],
       dataDir: DATA_DIR,
@@ -886,14 +886,14 @@ async function main(): Promise<void> {
   // itself is constructed once `graphPool` resolves, far below.
   const deferredTaskToolHandles: ResumableTaskSource[] = [];
   // LLM provider catalog: kernel-owned registry of plugin-contributed providers
-  // (e.g. @omadia/plugin-llm-minimax). Published pre-activate and populated from
+  // (e.g. @idaria/plugin-llm-minimax). Published pre-activate and populated from
   // installed plugins' `llm_provider` manifest blocks below, so the orchestrator
   // can resolve a plugin-contributed provider at its own activation.
   const llmProviderCatalog = new LlmProviderCatalog();
   serviceRegistry.provide('llmProviderCatalog', llmProviderCatalog);
   // Bundled wire-format adapters (issue #298): the llm-provider runtime resolves
   // a provider by looking up the adapter for its wire format. The concrete
-  // adapters + their SDKs live in @omadia/llm-adapter-*; register them into the
+  // adapters + their SDKs live in @idaria/llm-adapter-*; register them into the
   // process-default registry HERE, before any provider is resolved, so the core
   // package itself imports no vendor SDK. A third-party wire format would add
   // another register*Adapter call here (or a plugin registering at activate).
@@ -1199,13 +1199,13 @@ async function main(): Promise<void> {
     }),
   );
 
-  // MemoryStore is now provided by the @omadia/memory plugin. It lands
+  // MemoryStore is now provided by the @idaria/memory plugin. It lands
   // in `serviceRegistry` during toolPluginRuntime.activateAllInstalled() below.
   // Kernel consumers (chatSessionStore, sessionLogger, graphBackfill, admin
   // router) retrieve it after that activation step.
 
   // S+9.1 sub-commit 2b: embedding client is plugin-owned. The
-  // @omadia/embeddings plugin's activate() reads its config
+  // @idaria/embeddings plugin's activate() reads its config
   // (ollama_base_url / ollama_model / ollama_timeout_ms / max_concurrent)
   // and publishes the wrapped EmbeddingClient via
   // `ctx.services.provide('embeddingClient', client)`. Kernel pulls it
@@ -1220,7 +1220,7 @@ async function main(): Promise<void> {
   serviceRegistry.provide('turnContext', turnContext);
 
   // KG + EntityRefBus + embedding-backfill construction moved into
-  // @omadia/knowledge-graph's activate() (S+8 sub-commit 2b). The
+  // @idaria/knowledge-graph's activate() (S+8 sub-commit 2b). The
   // plugin owns the Pool lifetime (created in activate, drained in close)
   // and provides the runtime instances via ctx.services.provide. Kernel
   // late-resolves them after `toolPluginRuntime.activateAllInstalled()`.
@@ -1400,7 +1400,7 @@ async function main(): Promise<void> {
   // Issue #438 follow-up — kernel-published `ctx.operatorAuth`. Wraps the
   // EXACT SAME session-verification logic `requireAuth` uses (see
   // `operatorAuthAccessor.ts`), so a plugin's admin-only HTTP surface (e.g.
-  // `@omadia/channel-api`'s `/admin/keys`) can check the real operator
+  // `@idaria/channel-api`'s `/admin/keys`) can check the real operator
   // session without re-implementing it. Threaded into every plugin runtime
   // below so any plugin — not just channel plugins — can use it.
   // #1329 — `admin_audit` for plugin-originated admin actions (API-key
@@ -1464,7 +1464,7 @@ async function main(): Promise<void> {
       return out.outcome === 'delivered' ? { delivered: true } : { delivered: false, reason: `${out.code}: ${out.message}` };
     },
     locale: () => {
-      const raw = installedRegistry.get('@omadia/orchestrator')?.config?.['ai_disclosure_locale'];
+      const raw = installedRegistry.get('@idaria/orchestrator')?.config?.['ai_disclosure_locale'];
       return typeof raw === 'string' ? raw : undefined;
     },
     log: (m) => console.log(m),
@@ -1565,13 +1565,13 @@ async function main(): Promise<void> {
   });
   const modelCatalogSync: ModelCatalogSync = createModelCatalogSync({
     catalog: llmProviderCatalog,
-    getSecret: (k) => secretVault.get('@omadia/orchestrator', k),
+    getSecret: (k) => secretVault.get('@idaria/orchestrator', k),
     onDefaultsChanged: (providerId) => {
       void classDefaultRebuilder.onDefaultsChanged(providerId);
     },
   });
   // #1033 W1 — the kernel's own provider pool: same credentials source as the
-  // orchestrator plugin (the vault scope `@omadia/orchestrator`), same
+  // orchestrator plugin (the vault scope `@idaria/orchestrator`), same
   // catalog, memoised per provider id. Consumed by the dynamic sub-agent
   // runtime today; the model-policy validation (W2) reads `usable()` from it.
   // #1080 — created here, before the provider-plugin boot loop below, so the
@@ -1735,7 +1735,7 @@ async function main(): Promise<void> {
       const turn = turnContext.current();
       if (!turn) return undefined;
       return {
-        ...(turn.resolvedOmadiaUserId ? { ownerOmadiaUserId: turn.resolvedOmadiaUserId } : {}),
+        ...(turn.resolvedIdariaUserId ? { ownerIdariaUserId: turn.resolvedIdariaUserId } : {}),
         ...(turn.sessionScope ? { scope: turn.sessionScope } : {}),
       };
     },
@@ -1746,7 +1746,7 @@ async function main(): Promise<void> {
   const fileLinkRenewal = createFileLinkRenewalRegistry();
   serviceRegistry.provide(FILE_LINK_RENEWAL_SERVICE_NAME, fileLinkRenewal);
 
-  // #2310 / ADR-0273 — `@omadia/channel-api` asks the kernel to drop the
+  // #2310 / ADR-0273 — `@idaria/channel-api` asks the kernel to drop the
   // public MCP binding of a key it deleted. The pool is resolved per call (it
   // arrives with the graph plugin); the vault check keeps live keys bound.
   serviceRegistry.provide(
@@ -1933,7 +1933,7 @@ async function main(): Promise<void> {
   );
 
   // #1085 — the ONE rule for resolving a CLI binary, published so the spawn
-  // sites in `@omadia/orchestrator` use it too. The detector, the login flow
+  // sites in `@idaria/orchestrator` use it too. The detector, the login flow
   // and the "Install now" button already resolve through `resolveCliBin`
   // (runtime install dir first, PATH second); the CLI chat agent spawned the
   // bare name, so a runtime install changed the version badge and nothing
@@ -2112,7 +2112,7 @@ async function main(): Promise<void> {
       // Debounced; never per chat turn. Covers the privacy guard itself and
       // every tool plugin whose fields it may observe.
       fieldClassificationTriggerRef?.(`activated ${entry.plugin.id}`);
-      if (entry.plugin.id === '@omadia/orchestrator') {
+      if (entry.plugin.id === '@idaria/orchestrator') {
         try {
           await refreshSharedAnthropicClientRef?.();
           rebindOrchestratorToolsRef?.();
@@ -2208,7 +2208,7 @@ async function main(): Promise<void> {
   // works on a chat-disabled (key-less) boot too. Spec 2042 §5.10 — there are
   // no per-plugin domain tools to reconcile any more: a capability plugin's
   // tools are in the kernel-wide native tool registry, gated per agent.
-  const ORCHESTRATOR_PLUGIN_ID = '@omadia/orchestrator';
+  const ORCHESTRATOR_PLUGIN_ID = '@idaria/orchestrator';
 
   // #2054 / INV-8 (spec 2042) — no install path attaches a plugin to any
   // agent. Hub install, upload, store reinstall, profile apply and the
@@ -2248,7 +2248,7 @@ async function main(): Promise<void> {
 
   // OM-95 / #1070 — one lazy getter for the `agent_plugins` binding store,
   // shared by uninstall (InstallService) and the bootstrap auto-removals. The
-  // store only exists once `@omadia/orchestrator` has activated, so bootstrap
+  // store only exists once `@idaria/orchestrator` has activated, so bootstrap
   // removals are queued here and flushed after the tool runtime is up, and
   // again whenever the orchestrator is (re)activated.
   const agentPluginBindingStore = (): MultiOrchestratorConfigStore | undefined =>
@@ -2340,7 +2340,7 @@ async function main(): Promise<void> {
     // the kernel's own descriptor (where it has one) applies again.
     onUninstalled: async (agentId) => {
       await archetypeRegistry.sync();
-      // #1818 — the dedup threshold omadia recommended FOR this embedding
+      // #1818 — the dedup threshold idaria recommended FOR this embedding
       // provider leaves with it; the next KG activation uses the default (or
       // the next provider's recommendation). An operator value stays.
       if (await releaseRecommendedDedupThreshold(installedRegistry, agentId)) {
@@ -2457,7 +2457,7 @@ async function main(): Promise<void> {
   // worked after a key entry.
   //
   // Fix: funnel every reactivation through `reactivateAgent`. When the
-  // reactivated agent is the canonical host-key holder (@omadia/orchestrator),
+  // reactivated agent is the canonical host-key holder (@idaria/orchestrator),
   // re-read its freshly-seeded vault key and hot-swap the shared providers via
   // ServiceRegistry.replace(). Covers the LLM access page, a PATCH to
   // /api/v1/admin/runtime/installed/:id/secrets, the back-compat /setup seed,
@@ -2465,7 +2465,7 @@ async function main(): Promise<void> {
   // harmless when the key was already present via env. `ctx.llm` resolves the
   // 'llm' provider at call time, so already-active plugins pick up the swap on
   // their next call without re-activation.
-  const ORCHESTRATOR_SECRET_SOURCE = '@omadia/orchestrator';
+  const ORCHESTRATOR_SECRET_SOURCE = '@idaria/orchestrator';
   // #1080 — the refresher also REVOKES: when the vault key is removed the
   // shared providers fall back to the env key, or to an unauthenticated ''
   // client (exactly what a keyless boot builds). Serialized, so the reactivate
@@ -2693,13 +2693,13 @@ async function main(): Promise<void> {
 
   // ContextRetriever + FactExtractor construction moved to AFTER
   // `toolPluginRuntime.activateAllInstalled()` below — they consume
-  // `knowledgeGraph` published by @omadia/knowledge-graph's activate()
+  // `knowledgeGraph` published by @idaria/knowledge-graph's activate()
   // (S+8 sub-commit 2b). Mirrors the post-activate consumption pattern used
   // by `memoryStore`, `microsoft365.graph`, `confluence.client`, etc.
 
   // --- Attachment store (S3 / Tigris / SeaweedFS, or a local directory) ---------
   // The render_diagram tool + /diagrams route are contributed by the
-  // @omadia/diagrams plugin (middleware/packages/harness-diagrams), which
+  // @idaria/diagrams plugin (middleware/packages/harness-diagrams), which
   // builds its own S3 client. The kernel's store is a separate consumer of the
   // same bucket: Teams-attachment persistence and the orchestrator's attachment
   // reader. Without a bucket, ATTACHMENT_STORE_DIR selects a local directory
@@ -2726,7 +2726,7 @@ async function main(): Promise<void> {
 
   // S+10-4a: the five kernel-side native tools (chatParticipants /
   // askUserChoice / suggestFollowUps / findFreeSlots / bookMeeting) are
-  // now constructed inside the @omadia/orchestrator plugin's
+  // now constructed inside the @idaria/orchestrator plugin's
   // activate() — they're orchestrator-internal concerns, no kernel-side
   // consumer left them.
   // #796 (epic #470 C9 / G3) — core's own base schema, applied by core,
@@ -2755,8 +2755,8 @@ async function main(): Promise<void> {
 
   // Activate tool / extension / integration plugins FIRST. Their
   // activate() populates nativeToolRegistry + pluginRouteRegistry +
-  // serviceRegistry (incl. the MemoryStore provided by @omadia/memory
-  // and the Microsoft365Accessor provided by @omadia/integration-microsoft365).
+  // serviceRegistry (incl. the MemoryStore provided by @idaria/memory
+  // and the Microsoft365Accessor provided by @idaria/integration-microsoft365).
   // Agents below consume these services through ctx, so the tool runtime
   // must run before the agent runtime.
   // #2042 — `humanNames@1`: the active users' names, so an agent's own name a
@@ -2816,7 +2816,7 @@ async function main(): Promise<void> {
   await sharedAnthropicClientRefresher.refresh();
 
   // S+8 sub-commit 2b: late-resolve services published by
-  // @omadia/knowledge-graph's activate(). The plugin owns Pool +
+  // @idaria/knowledge-graph's activate(). The plugin owns Pool +
   // Graph + Bus lifetime; close() drains everything.
   // - graphPool may be undefined when the in-memory backend is active
   //   (no DATABASE_URL — used by tests + zero-config dev).
@@ -2832,13 +2832,13 @@ async function main(): Promise<void> {
   const knowledgeGraph = serviceRegistry.get<KnowledgeGraph>('knowledgeGraph');
   if (!knowledgeGraph) {
     throw new Error(
-      '[middleware] knowledgeGraph service missing after tool-plugin activation — @omadia/knowledge-graph must be built-in and active',
+      '[middleware] knowledgeGraph service missing after tool-plugin activation — @idaria/knowledge-graph must be built-in and active',
     );
   }
   const entityRefBus = serviceRegistry.get<EntityRefBus>('entityRefBus');
   if (!entityRefBus) {
     throw new Error(
-      '[middleware] entityRefBus service missing after tool-plugin activation — @omadia/knowledge-graph must be built-in and active',
+      '[middleware] entityRefBus service missing after tool-plugin activation — @idaria/knowledge-graph must be built-in and active',
     );
   }
   const graphPool = serviceRegistry.get<Pool>('graphPool');
@@ -2957,7 +2957,7 @@ async function main(): Promise<void> {
   /**
    * Team display-name lookup, feature-detected per call against whatever
    * connector is installed RIGHT NOW: `getTeam` arrived in
-   * `@omadia/integration-microsoft365` 0.5.0, so an older one simply yields
+   * `@idaria/integration-microsoft365` 0.5.0, so an older one simply yields
    * `null` and every screen keeps showing the bare team id. Declared out here
    * because both consumers need it — the provisioning runner (names a binding
    * as it is created) and the operator router (backfills names on read).
@@ -3025,7 +3025,7 @@ async function main(): Promise<void> {
     );
     // #924 — custody of the TENANT's delegated Teams token set. Vault-backed
     // (AES-256-GCM at rest), one record for the whole install, following the
-    // `@omadia/mcp-registry` namespace precedent. The catalog upload is the
+    // `@idaria/mcp-registry` namespace precedent. The catalog upload is the
     // one provisioning step Microsoft refuses app-only, so without this an
     // admin would have to upload a package by hand for every single agent.
     const teamsDelegatedTokenStore = new TeamsDelegatedTokenStore(secretVault);
@@ -3330,7 +3330,7 @@ async function main(): Promise<void> {
   serviceRegistry.provide('graphTenantId', graphTenantId);
 
   // S+9.1 sub-commit 2b: the embedding client published by
-  // @omadia/embeddings's activate() is consumed by the orchestrator-
+  // @idaria/embeddings's activate() is consumed by the orchestrator-
   // plugin (ContextRetriever, FactExtractor's optional ingest,
   // TopicDetector) and by channel plugins via ctx.services. Phase 5B
   // dropped the kernel-side late-resolve since no kernel callsite
@@ -3338,7 +3338,7 @@ async function main(): Promise<void> {
 
   // S+9.2 sub-commit 2b: orchestrator-extras tool-set (ContextRetriever,
   // FactExtractor, TopicDetector) is plugin-owned. The
-  // @omadia/orchestrator-extras plugin's activate() constructs
+  // @idaria/orchestrator-extras plugin's activate() constructs
   // each class against the live capabilities (knowledgeGraph,
   // embeddingClient, memoryStore + its setup-fields anthropic_api_key /
   // topic_* / fact_extractor_model) and publishes them via
@@ -3370,11 +3370,11 @@ async function main(): Promise<void> {
   const memoryStore = serviceRegistry.get<MemoryStore>('memoryStore');
   if (!memoryStore) {
     throw new Error(
-      '[middleware] MemoryStore service missing after tool-plugin activation — @omadia/memory must be built-in and active',
+      '[middleware] MemoryStore service missing after tool-plugin activation — @idaria/memory must be built-in and active',
     );
   }
 
-  // S+9.2 sub-commit 2b: backfillGraph lives in @omadia/orchestrator-
+  // S+9.2 sub-commit 2b: backfillGraph lives in @idaria/orchestrator-
   // extras (moved in 2a). Kernel still ORCHESTRATES the call here because the
   // 88-turn replay routinely exceeds the 10s plugin-activate budget; running
   // it inside activate() would flap the plugin into errored-state on every
@@ -3407,7 +3407,7 @@ async function main(): Promise<void> {
     );
   }
 
-  // S+10-4a: capability-flip — the @omadia/orchestrator plugin's
+  // S+10-4a: capability-flip — the @idaria/orchestrator plugin's
   // activate() owns Orchestrator + 5 native-tools + ChatSessionStore +
   // SessionLogger + (optional) VerifierService construction and publishes
   // the bundle as `chatAgent@1`. Kernel late-resolves it here.
@@ -3415,7 +3415,7 @@ async function main(): Promise<void> {
   // Without `anthropic_api_key` set in the orchestrator-plugin's setup,
   // the plugin returns a no-op handle and chatAgent@1 is NOT published —
   // boot fails fast with a clear error so the operator wires up the key.
-  // Graceful degradation: chatAgent@1 is published by @omadia/orchestrator
+  // Graceful degradation: chatAgent@1 is published by @idaria/orchestrator
   // only once `anthropic_api_key` is set. That key is entered post-boot on
   // the LLM access page, so a missing key must NOT fail the boot — otherwise
   // the very admin UI that captures the key never comes up. We boot
@@ -3588,7 +3588,7 @@ async function main(): Promise<void> {
               // Redacted HERE rather than in the orchestrator because
               // `secretRedaction` lives in this package and `onToolCall` is
               // the injected seam — the alternative was a second copy of the
-              // patterns inside `@omadia/orchestrator`, and two copies of a
+              // patterns inside `@idaria/orchestrator`, and two copies of a
               // redaction rule is one that drifts loose.
               //
               // LIMIT, deliberately not papered over: this removes
@@ -3787,7 +3787,7 @@ async function main(): Promise<void> {
     // hydrate so a runtime switch to/from the CLI provider is picked up on
     // the next agent build without a process restart.
     const orchestratorProviderId = (): string => {
-      const raw = installedRegistry.get('@omadia/orchestrator')?.config?.[
+      const raw = installedRegistry.get('@idaria/orchestrator')?.config?.[
         'llm_provider'
       ];
       return typeof raw === 'string' && raw.trim().length > 0
@@ -3976,7 +3976,7 @@ async function main(): Promise<void> {
     },
     limits: () => triggersRef.current?.service.limits ?? DEFAULT_TRIGGER_LIMITS,
     language: () => {
-      const raw = installedRegistry.get('@omadia/orchestrator')?.config?.['ai_disclosure_locale'];
+      const raw = installedRegistry.get('@idaria/orchestrator')?.config?.['ai_disclosure_locale'];
       return typeof raw === 'string' ? raw : undefined;
     },
     timeZone: config.PROACTIVE_TIMEZONE,
@@ -4303,7 +4303,7 @@ async function main(): Promise<void> {
   // the `/api` requireAuth mount): a desktop client GETs this on whatever
   // origin the user knows and gets back a source-agnostic descriptor with an
   // ABSOLUTE canvas `wsUrl` and the auth providers — no scheme juggling, no
-  // `/omadia-ui/canvas` suffix to hand-type. `pairingProviders` is populated
+  // `/idaria-ui/canvas` suffix to hand-type. `pairingProviders` is populated
   // once the auth registry is ready during boot (well before `listen`); the
   // handler reads it at request time, so a `let` capture is sufficient and
   // the route still answers (`auth.mode: 'none'`) when auth is disabled.
@@ -4320,8 +4320,8 @@ async function main(): Promise<void> {
           secure: requestIsSecure(req),
         },
         {
-          instanceName: config.OMADIA_UI_INSTANCE_NAME,
-          publicWsUrl: config.OMADIA_UI_PUBLIC_WS_URL,
+          instanceName: config.IDARIA_UI_INSTANCE_NAME,
+          publicWsUrl: config.IDARIA_UI_PUBLIC_WS_URL,
           providers: pairingProviders,
         },
       ),
@@ -4409,7 +4409,7 @@ async function main(): Promise<void> {
           kind: 'agent',
           chatAgent: legacy,
           slug: 'default',
-          speaker: { kind: 'agent', agentId: 'default', slug: 'default', displayName: 'omadia' },
+          speaker: { kind: 'agent', agentId: 'default', slug: 'default', displayName: 'idaria' },
         };
       }
       return {
@@ -4531,16 +4531,16 @@ async function main(): Promise<void> {
       bindings: attachmentBindings,
       recordUpload: (key, owner) => generatedObjects.recordFor(WEB_CHAT_UPLOAD_PRODUCER, key, owner),
       uploadsOf: async (owner) =>
-        (await generatedObjects.rows({ scope: owner.scope, ownerOmadiaUserId: owner.ownerOmadiaUserId }))
+        (await generatedObjects.rows({ scope: owner.scope, ownerIdariaUserId: owner.ownerIdariaUserId }))
           .filter((row) => row.producer === WEB_CHAT_UPLOAD_PRODUCER)
           .map((row) => row.storageKey),
-      accountUploadCount: async (ownerOmadiaUserId) =>
-        (await generatedObjects.rows({ ownerOmadiaUserId })).filter((row) => row.producer === WEB_CHAT_UPLOAD_PRODUCER)
+      accountUploadCount: async (ownerIdariaUserId) =>
+        (await generatedObjects.rows({ ownerIdariaUserId })).filter((row) => row.producer === WEB_CHAT_UPLOAD_PRODUCER)
           .length,
       uploadsPerAccount: config.WEB_CHAT_UPLOADS_PER_ACCOUNT,
       releaseUpload: async (key, owner) => {
         await generatedObjects.release(
-          { scope: owner.scope, ownerOmadiaUserId: owner.ownerOmadiaUserId },
+          { scope: owner.scope, ownerIdariaUserId: owner.ownerIdariaUserId },
           (row) => row.producer === WEB_CHAT_UPLOAD_PRODUCER && row.storageKey === key,
         );
       },
@@ -4626,11 +4626,11 @@ async function main(): Promise<void> {
     createChatSessionsRouter({
       getStore: getChatSessionStore,
       legacyOwner: legacyChatOwner,
-      releaseGenerated: (scope, ownerOmadiaUserId) =>
-        generatedObjects.release({ scope, ...(ownerOmadiaUserId ? { ownerOmadiaUserId } : {}) }),
+      releaseGenerated: (scope, ownerIdariaUserId) =>
+        generatedObjects.release({ scope, ...(ownerIdariaUserId ? { ownerIdariaUserId } : {}) }),
       // #1753 — and removes its markdown transcripts and the deleting
       // person's graph history of it (ADR-0323).
-      purgeTranscripts: (scope, ownerOmadiaUserId) => purgeConversationRecords(
+      purgeTranscripts: (scope, ownerIdariaUserId) => purgeConversationRecords(
           {
             store: memoryStore,
             // Per call: orchestrator-extras may replace the graph service (ADR-0323).
@@ -4638,7 +4638,7 @@ async function main(): Promise<void> {
             tenantId: graphTenantId,
           },
           scope,
-          { userId: ownerOmadiaUserId },
+          { userId: ownerIdariaUserId },
         ),
       // #1757 — deleting a chat pauses the routines that deliver into it.
       routines: () => {
@@ -4688,8 +4688,8 @@ async function main(): Promise<void> {
 
   // In-app "Create Issue" button: operator connects their own GitHub
   // account via the device flow (only a public client id, no secret — so
-  // omadia ships the OAuth App baked in), the primary LLM reformulates the
-  // note into a clean English issue, and it is filed to byte5ai/omadia as
+  // idaria ships the OAuth App baked in), the primary LLM reformulates the
+  // note into a clean English issue, and it is filed to byte5ai/idaria as
   // the operator. No public callback — every route stays behind requireAuth.
   app.use(
     '/api/v1/issues',
@@ -4998,16 +4998,16 @@ async function main(): Promise<void> {
       currentVersion: appVersion,
       platform: appPlatform,
       releaseLookup: createReleaseLookup({
-        repo: config.OMADIA_RELEASE_REPO,
-        ...(config.OMADIA_RELEASE_TOKEN
-          ? { token: config.OMADIA_RELEASE_TOKEN }
+        repo: config.IDARIA_RELEASE_REPO,
+        ...(config.IDARIA_RELEASE_TOKEN
+          ? { token: config.IDARIA_RELEASE_TOKEN }
           : {}),
       }),
-      ...(config.OMADIA_UPDATER_URL && config.OMADIA_UPDATER_TOKEN
+      ...(config.IDARIA_UPDATER_URL && config.IDARIA_UPDATER_TOKEN
         ? {
             updater: createUpdaterClient({
-              baseUrl: config.OMADIA_UPDATER_URL,
-              token: config.OMADIA_UPDATER_TOKEN,
+              baseUrl: config.IDARIA_UPDATER_URL,
+              token: config.IDARIA_UPDATER_TOKEN,
             }),
           }
         : {}),
@@ -5015,7 +5015,7 @@ async function main(): Promise<void> {
     }),
   );
   console.log(
-    `[middleware] update endpoint ready at /api/v1/admin/update (version=${appVersion.version}, executor=${config.OMADIA_UPDATER_URL ? 'on' : 'notify-only'})`,
+    `[middleware] update endpoint ready at /api/v1/admin/update (version=${appVersion.version}, executor=${config.IDARIA_UPDATER_URL ? 'on' : 'notify-only'})`,
   );
 
   // Memory-storage backend switch (postgres ↔ inmemory). Cookie-auth admin
@@ -5046,7 +5046,7 @@ async function main(): Promise<void> {
     async (): Promise<RuntimeReadinessCause> =>
       resolveRuntimeReadinessCause({
         providerIds: [...new Set(listModels().map((m) => m.provider))],
-        orchestratorConfig: installedRegistry.get('@omadia/orchestrator')?.config,
+        orchestratorConfig: installedRegistry.get('@idaria/orchestrator')?.config,
         vault: secretVault,
         llmProviderCatalog,
       }),
@@ -5404,7 +5404,7 @@ async function main(): Promise<void> {
       },
       publicBaseUrl: () => config.PUBLIC_BASE_URL,
       language: () => {
-        const raw = installedRegistry.get('@omadia/orchestrator')?.config?.['ai_disclosure_locale'];
+        const raw = installedRegistry.get('@idaria/orchestrator')?.config?.['ai_disclosure_locale'];
         return typeof raw === 'string' ? raw : undefined;
       },
     },
@@ -5561,7 +5561,7 @@ async function main(): Promise<void> {
   // Same gate and same prefix as its operator siblings above (`requireAuth`,
   // cookie session JWT), NOT the machine-to-machine ADMIN_TOKEN surface in
   // `admin.ts`: the memory browser in web-ui authenticates as a logged-in
-  // admin user. It replaces `/bot-api/dev/memory/*` (the @omadia/memory dev
+  // admin user. It replaces `/bot-api/dev/memory/*` (the @idaria/memory dev
   // router), which exposes the WHOLE `/memories` tree to any logged-in session
   // and is dev scaffolding only — so before this mount the browser had no
   // production endpoint at all.
@@ -5584,12 +5584,12 @@ async function main(): Promise<void> {
   );
 
   // The orchestrator's single configured LLM provider id, live-read from the
-  // installed `@omadia/orchestrator` config so a runtime provider switch is
+  // installed `@idaria/orchestrator` config so a runtime provider switch is
   // picked up without a restart (mirrors `hostProviderId` / the sub-agent
   // hydrate reader). Default `anthropic`. Shared by the operator model-write
   // scoping and the builder model picker (issue #296).
   const orchestratorActiveProviderId = (): string => {
-    const raw = installedRegistry.get('@omadia/orchestrator')?.config?.[
+    const raw = installedRegistry.get('@idaria/orchestrator')?.config?.[
       'llm_provider'
     ];
     return typeof raw === 'string' && raw.trim().length > 0
@@ -5608,7 +5608,7 @@ async function main(): Promise<void> {
     const providerId = orchestratorActiveProviderId();
     const provider = await resolveLlmProvider({
       providerId,
-      getSecret: (k) => secretVault.get('@omadia/orchestrator', k),
+      getSecret: (k) => secretVault.get('@idaria/orchestrator', k),
       catalog: llmProviderCatalog,
       maxRetries: 3,
     });
@@ -5715,7 +5715,7 @@ async function main(): Promise<void> {
             // #1908 (ADR-0175) — desktop only: the OS browser that finishes the
             // flow has no session; the loopback kernel's caller is its user.
             mcpOAuthSessionlessCallback: isDesktopLoopbackKernel({
-              desktopEmbedded: config.OMADIA_DESKTOP_EMBEDDED,
+              desktopEmbedded: config.IDARIA_DESKTOP_EMBEDDED,
               host: config.HOST,
             }),
           }
@@ -6697,7 +6697,7 @@ async function main(): Promise<void> {
     const setupToken = await initSetupToken({
       configured: config.ADMIN_SETUP_TOKEN,
       setupRequired: bootstrapResult.setupRequired,
-      desktopEmbedded: config.OMADIA_DESKTOP_EMBEDDED,
+      desktopEmbedded: config.IDARIA_DESKTOP_EMBEDDED,
       host: config.HOST,
       store: new PgSetupTokenStore(graphPool),
       log: (m) => console.log(m),
@@ -6801,13 +6801,13 @@ async function main(): Promise<void> {
         vault: secretVault,
         reactivate: reactivateAgent,
         anthropicKeyConsumers: [
-          '@omadia/orchestrator',
-          '@omadia/orchestrator-extras',
-          '@omadia/verifier',
+          '@idaria/orchestrator',
+          '@idaria/orchestrator-extras',
+          '@idaria/verifier',
         ],
         // Slice 1b-channel-web — on each login (local + entra), resolve
         // (or create) the KG User-Cluster + ChannelIdentity and cache
-        // the omadiaUserId in the session JWT so chat ingest can skip
+        // the idariaUserId in the session JWT so chat ingest can skip
         // the round-trip. Returns undefined if the users-row was just
         // created in the same request (post-OIDC-upsert + pre-commit
         // window — eventually consistent, next request will pick up).
@@ -6848,7 +6848,7 @@ async function main(): Promise<void> {
             // the session JWT's `sub`, and therefore the exact key
             // `/mcp-servers/:id/authorize` stores a `per_user` OAuth token
             // under. Persisting it here is what later lets a Teams or
-            // Telegram turn — which knows only the canonical omadia user
+            // Telegram turn — which knows only the canonical idaria user
             // id — find that token instead of failing closed.
             //
             // Safe to record because THIS call site sits behind a completed
@@ -6859,7 +6859,7 @@ async function main(): Promise<void> {
               providerUserId: input.providerUserId,
             },
           });
-          return result.omadiaUserId;
+          return result.idariaUserId;
         },
       }),
     );
@@ -6917,7 +6917,7 @@ async function main(): Promise<void> {
       }
     }
 
-    const findWebIdentity = knowledgeGraph.findOmadiaUserIdByChannelIdentity?.bind(knowledgeGraph);
+    const findWebIdentity = knowledgeGraph.findIdariaUserIdByChannelIdentity?.bind(knowledgeGraph);
     app.use(
       '/api/v1/admin/users',
       requireAuth,
@@ -6926,7 +6926,7 @@ async function main(): Promise<void> {
         audit: adminAudit,
         // #1765 — a deleted account takes its routines with it.
         // The account resolves to the person's routine owner ids (their
-        // `omadia_user_id` cluster, when this is their only web login).
+        // `idaria_user_id` cluster, when this is their only web login).
         routines: () => {
           const runner = routinesHandle?.runner;
           const ownerIds = (id: string): Promise<string[]> =>
@@ -6954,7 +6954,7 @@ async function main(): Promise<void> {
         loginLimiter: loginGuard.limiter,
         loginDevices: loginGuard.devices,
         ...(findWebIdentity
-          ? { findOmadiaUserId: (usersId: string) => findWebIdentity('web', usersId) }
+          ? { findIdariaUserId: (usersId: string) => findWebIdentity('web', usersId) }
           : {}),
       }),
     );
@@ -7007,7 +7007,7 @@ async function main(): Promise<void> {
   // (Postgres) when a graphPool is present, else an in-memory KV (DB-less boot
   // re-seeds the default each start). Bearer tokens live in the encrypted
   // vault. Seeded on first boot only (#1483) from REGISTRY_URLS ('[]' = none),
-  // else the public default hub.omadia.ai. The live RegistryClient is reloaded from the store here and
+  // else the public default hub.idaria.ai. The live RegistryClient is reloaded from the store here and
   // again after every admin mutation, so changes apply without a restart.
   const registrySettings: RegistrySettingsKV = graphPool
     ? new PlatformSettingsStore(graphPool)
@@ -7190,7 +7190,7 @@ async function main(): Promise<void> {
       with: { type: 'json' },
     }).then((m) => m.default as { dependencies?: Record<string, string> });
     // Merge workspace packages into hostDependencies so the upload-side
-    // peer-dep validation knows the core @omadia/* packages (channel-sdk,
+    // peer-dep validation knows the core @idaria/* packages (channel-sdk,
     // plugin-api, orchestrator, diagrams, embeddings, memory, verifier,
     // knowledge-graph-{inmemory,neon}, orchestrator-extras, …) are baked
     // into the image and resolve via /app/node_modules at runtime.
@@ -7632,7 +7632,7 @@ async function main(): Promise<void> {
   // Subscription-CLI backends (#309) — detect installed/logged-in vendor CLIs
   // (Claude/Codex/Gemini) so the operator can run agents on a subscription.
   // Read-only host-capability probe; never triggers a login or consumes quota.
-  // A CLI signed in outside omadia never passes the login hook below, so the
+  // A CLI signed in outside idaria never passes the login hook below, so the
   // same hand-off also runs after the boot and on the operator's "re-check".
   const handOffCliLogin = (): Promise<unknown> =>
     handOffExistingCliLogin({
@@ -8129,7 +8129,7 @@ async function main(): Promise<void> {
   if (!isUpstreamAllowlisted(upstreamIssueConfig)) {
     console.warn(
       `[builder/issue-reporting] WARNING: configured upstream ${upstreamIssueConfig.owner}/${upstreamIssueConfig.repo} is NOT in the platform allowlist. ` +
-        `Issues will land outside the canonical omadia repo — verify this is intentional (Fork operator). ` +
+        `Issues will land outside the canonical idaria repo — verify this is intentional (Fork operator). ` +
         `To suppress this warning, point GITHUB_UPSTREAM_OWNER/REPO at a registered allowlist entry.`,
     );
   } else {
@@ -8172,7 +8172,7 @@ async function main(): Promise<void> {
     with: { type: 'json' },
   }).then((m) => m.default as { name?: string; version?: string });
   const builderPlatformBanner =
-    `omadia platform: ${builderPlatformPkg.name ?? 'omadia-middleware'} ` +
+    `idaria platform: ${builderPlatformPkg.name ?? 'idaria-middleware'} ` +
     `${builderPlatformPkg.version ?? '0.0.0'} (process booted ${new Date().toISOString()})`;
 
   const builderAgent = new BuilderAgent({
@@ -8386,14 +8386,14 @@ async function main(): Promise<void> {
   // gate — see `mountAdminTokenSurface` there. S+7.7: Telegram admin endpoints
   // live inside the plugin (core.registerRouter at /api/telegram/admin/*).
 
-  // `/diagrams/dl/<signed-key>` is now mounted by the @omadia/diagrams
+  // `/diagrams/dl/<signed-key>` is now mounted by the @idaria/diagrams
   // plugin via ctx.routes.register (see packages/harness-diagrams/src/plugin.ts).
 
   // `/attachments/<signed-key>` is now mounted by the de.byte5.channel.teams
   // plugin via ctx.routes.register (see packages/harness-channel-teams/src/plugin.ts,
   // phase-3.1-4).
 
-  // `/api/dev/memory` is now mounted by the @omadia/memory plugin via
+  // `/api/dev/memory` is now mounted by the @idaria/memory plugin via
   // ctx.routes.register when its `dev_memory_endpoints_enabled` config is true.
   // It is authenticated by the same OB-106 `/api` requireAuth line as everything
   // else here — issue #669 removed the `/api/dev` entry from `publicPaths` — and
@@ -8423,7 +8423,7 @@ async function main(): Promise<void> {
   // comment: one tested consumer, and an admin mount that cannot depend on it.
   // #1350 — the loopback guard covers the whole `/api/dev` prefix, including
   // the plugin routes `pluginRouteRegistry.mountAll(app)` mounts further down
-  // (the `@omadia/memory` browser). It must stay ahead of both mounts.
+  // (the `@idaria/memory` browser). It must stay ahead of both mounts.
   // #2275 (ADR-0260): under NODE_ENV=production the prefix is loopback-only
   // regardless of DEV_ENDPOINTS_LOOPBACK_ONLY.
   const devLoopbackOnly = resolveDevLoopbackOnly({
@@ -8460,7 +8460,7 @@ async function main(): Promise<void> {
   // and stream its events straight back to the channel adapter. The orchestrator
   // service is resolved lazily per turn from the service registry so it always
   // uses the currently-active orchestrator. The service KEY is the channel's
-  // configured `dispatch_service` (Omadia UI) — classic channels declare none
+  // configured `dispatch_service` (idaria UI) — classic channels declare none
   // and resolve to the shared 'chatAgent', exactly as before. This makes
   // `CoreApi.handleTurnStream` real for EVERY channel — channels no longer have
   // to reach into the service registry themselves to answer a turn.
@@ -8509,7 +8509,7 @@ async function main(): Promise<void> {
         ?.resolveAgent?.(agentId, target, context),
   });
 
-  // Omadia UI canvas transport: a kernel-owned WebSocket registry mirroring
+  // idaria UI canvas transport: a kernel-owned WebSocket registry mirroring
   // ExpressRouteRegistry. It authenticates each upgrade with the session
   // cookie BEFORE the handshake (same signing key as requireAuth) and backs
   // `CoreApi.registerWebSocket`. Inert for every non-WS channel; attached to
@@ -8570,7 +8570,7 @@ async function main(): Promise<void> {
       });
     },
     language: () => {
-      const raw = installedRegistry.get('@omadia/orchestrator')?.config?.['ai_disclosure_locale'];
+      const raw = installedRegistry.get('@idaria/orchestrator')?.config?.['ai_disclosure_locale'];
       return typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : undefined;
     },
     // #2066 — the facilitator's default methods and reminder policy.
@@ -8713,7 +8713,7 @@ async function main(): Promise<void> {
     operatorAuth,
     eventCatalogRegistry,
     resolver: channelPluginResolver,
-    // omadia#838 — channels that declare `permissions.sql` get the grant
+    // idaria#838 — channels that declare `permissions.sql` get the grant
     // check and kernel-run migrations of ADR-0050, like the tool runtime.
     sqlGrantStore,
     packagePathOf: (agentId) => channelPluginResolver.packagePathOf(agentId),
@@ -8820,12 +8820,12 @@ async function main(): Promise<void> {
   // channel registers a socket path via CoreApi.registerWebSocket.
   webSocketRegistry.attach(server);
 
-  // LAN zero-config discovery (#293): advertise `_omadia._tcp` so a desktop
+  // LAN zero-config discovery (#293): advertise `_idaria._tcp` so a desktop
   // client on the same network can pair with zero typing. Best-effort — a host
   // with no LAN reachability (Fly) simply never gets discovered this way. The
   // desktop shell disables it via env (OM-70); the advertiser itself never
   // claims the machine's own host name (see pairing/mdns.ts).
-  if (config.OMADIA_UI_MDNS_ENABLED) {
+  if (config.IDARIA_UI_MDNS_ENABLED) {
     const advertisedAuthMode: 'none' | 'password' | 'oidc' = pairingProviders
       ?.length
       ? pairingProviders.some((p) => p.kind === 'oidc')
@@ -8834,7 +8834,7 @@ async function main(): Promise<void> {
       : 'none';
     void startMdnsAdvertiser({
       port: config.PORT,
-      name: config.OMADIA_UI_INSTANCE_NAME ?? 'omadia',
+      name: config.IDARIA_UI_INSTANCE_NAME ?? 'idaria',
       canvasPath: CANVAS_WS_PATH,
       protocolVersion: PAIRING_PROTOCOL_VERSION,
       authMode: advertisedAuthMode,
@@ -8878,13 +8878,13 @@ async function main(): Promise<void> {
 
 // `buildSubAgentSystemPrompt` was removed in Phase 5B M3+M4 catch-up —
 // the runtime-note prompt-partial now lives inside each extracted agent
-// plugin (@omadia/agent-odoo-accounting, @omadia/agent-odoo-hr,
-// @omadia/agent-confluence) under skills/runtime-note.md. The dynamic-
+// plugin (@idaria/agent-odoo-accounting, @idaria/agent-odoo-hr,
+// @idaria/agent-confluence) under skills/runtime-note.md. The dynamic-
 // runtime's loadSystemPrompt() concatenates those manifest-declared
 // prompt-partials in front of the playbook body, replacing this helper.
 
 // `buildVerifierService` (kernel-side) was removed in S+10-4a — the
-// @omadia/orchestrator plugin's activate() now owns the wrap
+// @idaria/orchestrator plugin's activate() now owns the wrap
 // against the verifier@1 bundle and publishes the verifier-wrapped
 // agent as `chatAgent@1.agent`.
 

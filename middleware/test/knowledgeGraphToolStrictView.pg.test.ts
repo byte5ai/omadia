@@ -4,9 +4,9 @@ import { describe, it, before, after } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { KnowledgeGraphTool } from '@omadia/orchestrator';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { KnowledgeGraphTool } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

@@ -19,15 +19,15 @@ import type {
   PrivacyReplayedAnswerRequest,
   PromptPiiDetector,
   PromptPiiSpan,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   createAnthropicClient,
   createAnthropicProvider,
-} from '@omadia/llm-adapter-anthropic';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
-import { createPrivacyTurnHandle } from '@omadia/orchestrator/dist/privacyHandle.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/llm-adapter-anthropic';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
+import { createPrivacyTurnHandle } from '@idaria/orchestrator/dist/privacyHandle.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 import {
   agentOwnNames,
@@ -285,7 +285,7 @@ describe('PrivacyTurnHandle — the agent\'s own names', () => {
       agentOwnNames({
         speaker: { displayName: 'Dark Clippy', slug: 'clippy' },
         identityName: ' Dark Clippy ',
-        assistantName: 'Omadia',
+        assistantName: 'idaria',
       }),
       ['Dark Clippy', 'clippy'],
     );
@@ -297,8 +297,8 @@ describe('PrivacyTurnHandle — the agent\'s own names', () => {
 
   it('adds the platform assistant name when the agent signs with it', () => {
     assert.deepEqual(
-      agentOwnNames({ speaker: { displayName: 'default', slug: 'default' }, assistantName: 'Omadia' }),
-      ['default', 'Omadia'],
+      agentOwnNames({ speaker: { displayName: 'default', slug: 'default' }, assistantName: 'idaria' }),
+      ['default', 'idaria'],
     );
   });
 
@@ -326,7 +326,7 @@ describe('buildOrchestratorForAgent — own names reach the privacy handle', () 
       nudgeRegistry: new InMemoryNudgeRegistry(),
       responseGuard: () => undefined,
       privacyGuard: () => service,
-      aiDisclosure: { level: 'standard', assistantName: 'Omadia' },
+      aiDisclosure: { level: 'standard', assistantName: 'idaria' },
     };
   }
 
@@ -369,9 +369,9 @@ describe('buildOrchestratorForAgent — own names reach the privacy handle', () 
       ['Dark Clippy', 'clippy'],
     );
     // No identity name: the agent signs with the platform assistant name.
-    assert.deepEqual(await namesSeenBy({ ...base, agentId: 'solo' }), ['solo', 'Omadia']);
+    assert.deepEqual(await namesSeenBy({ ...base, agentId: 'solo' }), ['solo', 'idaria']);
     assert.deepEqual(
-      await namesSeenBy({ ...base, agentId: 'solo', humanNames: () => ['Omadia'] }),
+      await namesSeenBy({ ...base, agentId: 'solo', humanNames: () => ['idaria'] }),
       ['solo'],
     );
     // #2042 — the users-backed directory is not loaded yet: no own name is

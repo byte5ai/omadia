@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EntityRef } from '@omadia/plugin-api';
+import type { EntityRef } from '@idaria/plugin-api';
 
 import { RequestTurnRecord } from '../packages/harness-orchestrator/src/requestTurnRecord.js';
 import { turnContext } from '../packages/harness-orchestrator/src/turnContext.js';

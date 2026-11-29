@@ -28,7 +28,7 @@ type State =
  * Backend: /api/v1/admin/registries (CRUD). The bearer token is write-only —
  * the listing only flags `has_token`. Changes apply without a restart (the
  * live RegistryClient is reloaded server-side after each mutation). A fresh
- * install is seeded with the public default `hub.omadia.ai`; a list emptied
+ * install is seeded with the public default `hub.idaria.ai`; a list emptied
  * here stays empty across restarts (#1483). Each row shows the outcome of the
  * registry's last index fetch (#1482).
  */
@@ -167,7 +167,7 @@ export default function AdminRegistriesPage(): React.ReactElement {
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="omadia-public"
+              placeholder="idaria-public"
               className={inputCls}
             />
           </Field>
@@ -175,7 +175,7 @@ export default function AdminRegistriesPage(): React.ReactElement {
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://hub.omadia.ai"
+              placeholder="https://hub.idaria.ai"
               className={inputCls}
             />
           </Field>

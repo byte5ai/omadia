@@ -6,14 +6,14 @@
  *    (it used to name yesterday's UTC date), and inside a turn keeps the
  *    turn's clock and zone.
  *  - A consultation hands the asker's user zone to the colleague's turn.
- *  - The web chat reads the browser's zone from the `omadia-tz` cookie, valid
+ *  - The web chat reads the browser's zone from the `idaria-tz` cookie, valid
  *    IANA zones only.
  */
 import { afterEach, describe, it, mock } from 'node:test';
 import { strict as assert } from 'node:assert';
 
 import type { Request } from 'express';
-import type { ChatTurnInput, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
 import {
   currentConsultation,
   readersOf,
@@ -21,7 +21,7 @@ import {
   turnContext,
   unionLabels,
   type TurnContextValue,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createPluginMcpAccessor } from '../src/platform/pluginContext.js';
 import {
@@ -153,7 +153,7 @@ describe('#2379 · the web chat reads the browser zone from its cookie', () => {
   const req = (cookies: Record<string, unknown> | undefined) => ({ cookies }) as unknown as Request;
 
   it('a valid zone becomes userTimeZone', () => {
-    assert.deepEqual(webTurnTimeZone(req({ 'omadia-tz': 'America/New_York' })), {
+    assert.deepEqual(webTurnTimeZone(req({ 'idaria-tz': 'America/New_York' })), {
       userTimeZone: 'America/New_York',
     });
   });
@@ -161,8 +161,8 @@ describe('#2379 · the web chat reads the browser zone from its cookie', () => {
   it('a missing, invalid or non-string cookie yields nothing', () => {
     assert.deepEqual(webTurnTimeZone(req(undefined)), {});
     assert.deepEqual(webTurnTimeZone(req({})), {});
-    assert.deepEqual(webTurnTimeZone(req({ 'omadia-tz': 'Nowhere/Land' })), {});
-    assert.deepEqual(webTurnTimeZone(req({ 'omadia-tz': 'Europe/Berlin; x=1' })), {});
-    assert.deepEqual(webTurnTimeZone(req({ 'omadia-tz': ['Europe/Berlin'] })), {});
+    assert.deepEqual(webTurnTimeZone(req({ 'idaria-tz': 'Nowhere/Land' })), {});
+    assert.deepEqual(webTurnTimeZone(req({ 'idaria-tz': 'Europe/Berlin; x=1' })), {});
+    assert.deepEqual(webTurnTimeZone(req({ 'idaria-tz': ['Europe/Berlin'] })), {});
   });
 });

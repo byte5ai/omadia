@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { MemoryInvalidPathError } from '@omadia/memory';
-import { PostgresMemoryStore } from '@omadia/memory-postgres';
+import { MemoryInvalidPathError } from '@idaria/memory';
+import { PostgresMemoryStore } from '@idaria/memory-postgres';
 import type { Pool } from 'pg';
 
 /**

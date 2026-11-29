@@ -37,7 +37,7 @@ function sessionCookie(): string {
   const encode = (value: object) =>
     Buffer.from(JSON.stringify(value)).toString('base64url');
   const exp = Math.floor(Date.now() / 1000) + 3600;
-  return `omadia_session=${encode({ alg: 'HS256' })}.${encode({ exp })}.sig`;
+  return `idaria_session=${encode({ alg: 'HS256' })}.${encode({ exp })}.sig`;
 }
 
 function request(path: string, withSession = false): NextRequest {

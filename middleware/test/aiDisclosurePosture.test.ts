@@ -1,7 +1,7 @@
 /**
  * Issue #648 (epic #642) — the operator's AI-Act marking posture is readable.
  *
- * The operator may grade the marking down per channel or switch it off; omadia
+ * The operator may grade the marking down per channel or switch it off; idaria
  * is self-hosted and that is their decision. #648 is about the fact that the
  * decision was invisible: a reduced marking showed up nowhere, so a copied
  * config or a leftover from a test setup was never noticed by anyone.

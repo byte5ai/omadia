@@ -8,8 +8,8 @@
 // never collapse into "nobody by that name" — the operator would type an
 // address the system actually knew.
 
-import { canonicalizePrincipalRef } from '@omadia/channel-sdk';
-import type { PeopleDirectoryEntry, PeopleDirectoryLookup, PeopleDirectoryProvider } from '@omadia/channel-sdk';
+import { canonicalizePrincipalRef } from '@idaria/channel-sdk';
+import type { PeopleDirectoryEntry, PeopleDirectoryLookup, PeopleDirectoryProvider } from '@idaria/channel-sdk';
 
 /** A directory hit annotated with the channel it came from. */
 export interface PeopleSearchHit extends PeopleDirectoryEntry {

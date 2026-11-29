@@ -100,7 +100,7 @@ export function chooseSocketDir(
       reason = err instanceof Error ? err.message : String(err);
     }
   }
-  const dir = fs.mkdtempSync(path.join(tmpDir, 'omadia-pg-'));
+  const dir = fs.mkdtempSync(path.join(tmpDir, 'idaria-pg-'));
   try {
     ensurePrivateDir(dir);
     if (!socketPathFits(dir, port, platform)) {

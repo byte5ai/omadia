@@ -29,8 +29,8 @@
  * is read after each rebuild); and rebuilding the verifier or extras alone
  * changed nothing for the orchestrator holding them (`rebuildOrder`).
  */
-import { isClassRef } from '@omadia/llm-provider';
-import { DEFAULT_ORCHESTRATOR_MODEL } from '@omadia/orchestrator';
+import { isClassRef } from '@idaria/llm-provider';
+import { DEFAULT_ORCHESTRATOR_MODEL } from '@idaria/orchestrator';
 
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import {
@@ -44,7 +44,7 @@ import { rebuildOrder } from './providerDependents.js';
 /** A plugin's own model default when its model keys are unset. Only class refs
  *  matter here; the verifier and extras default to concrete vendor ids. */
 const CLASS_REF_DEFAULTS: Readonly<Record<string, string>> = {
-  '@omadia/orchestrator': DEFAULT_ORCHESTRATOR_MODEL,
+  '@idaria/orchestrator': DEFAULT_ORCHESTRATOR_MODEL,
 };
 
 export interface ClassDefaultRebuildDeps {

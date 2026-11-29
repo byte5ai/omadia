@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { isGroupConversation } from '@omadia/channel-sdk';
-import type { ConversationRoster, ConversationRosterProvider } from '@omadia/channel-sdk';
+import { isGroupConversation } from '@idaria/channel-sdk';
+import type { ConversationRoster, ConversationRosterProvider } from '@idaria/channel-sdk';
 
 import { ConversationRosterRegistry } from '../src/channels/rosterRegistry.js';
 

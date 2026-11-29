@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ConversationMembershipEvent } from '@omadia/channel-sdk';
+import type { ConversationMembershipEvent } from '@idaria/channel-sdk';
 
 import { ConversationEventHub } from '../src/channels/conversationEventHub.js';
 import { ObservedConversationInvites } from '../src/platform/observedConversationInvites.js';

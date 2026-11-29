@@ -238,7 +238,7 @@ export function registerBuilderIssueReportingRoutes(
       // Defense in depth: re-sanitize server-side even though the tool
       // already did. The client-supplied body is untrusted, and a public
       // issue is irreversible — so the secret/PII scrub runs again here.
-      const marker = `<!-- omadia-fingerprint: ${fingerprint} -->`;
+      const marker = `<!-- idaria-fingerprint: ${fingerprint} -->`;
       const withMarker = rawBody.includes(marker)
         ? rawBody
         : `${rawBody.trim()}\n\n${marker}\n`;
@@ -490,7 +490,7 @@ function confirmFailureMessage(reason: string): string {
     case 'not_found':
       return 'Issue does not exist in the upstream repo.';
     case 'fingerprint_mismatch':
-      return 'Issue body does not contain the omadia fingerprint marker — this issue was not created by the builder.';
+      return 'Issue body does not contain the idaria fingerprint marker — this issue was not created by the builder.';
     case 'missing_labels':
       return 'Issue is missing the required from-builder-bot / needs-triage labels.';
     case 'fetch_failed':

@@ -56,8 +56,8 @@ Chosen option: **A**.
   clusters each set on its own. Entries without owners are readable by no one, get no
   topic and count as unclustered. One Privacy Shield run per owner set, so a restore can
   only hand back values from that set's own summaries.
-- **Contract.** `TopicClusteringService.list(viewerOmadiaUserId)` takes the viewer
-  (`@omadia/plugin-api` 1.97.0); `GET /api/v1/admin/topics` passes the session user.
+- **Contract.** `TopicClusteringService.list(viewerIdariaUserId)` takes the viewer
+  (`@idaria/plugin-api` 1.97.0); `GET /api/v1/admin/topics` passes the session user.
 
 ### Consequences
 
@@ -79,7 +79,7 @@ Chosen option: **A**.
 - ⚪ **Neutral:** the raw dev graph overlay (`GET /api/dev/graph/topics`) takes no viewer,
   like the rest of the operator-only graph browser; `POST /api/v1/admin/topics/recluster`
   stays open to every account, since every account is an administrator today.
-- ⚪ **Neutral:** `list(viewerOmadiaUserId)` makes the parameter required, which breaks a
+- ⚪ **Neutral:** `list(viewerIdariaUserId)` makes the parameter required, which breaks a
   caller of `topicClustering@1` that passes none. Released as a minor (1.97.0): the kernel
   route is the only caller, and an optional viewer would reopen the leak.
 

@@ -7,14 +7,14 @@
  * experimental`, `originator` and per-request `session_id` headers; supports
  * custom function tools, forced `tool_choice`, parallel tool calls and
  * `input_image` parts; `instructions` is optional. `store:false` is forced —
- * omadia never persists conversations server-side.
+ * idaria never persists conversations server-side.
  *
  * No vendor SDK on purpose: the backend is not a public API surface, so an
  * SDK's param validation would fight it, and raw fetch keeps the npm-audit
  * surface at zero. The token can ROTATE mid-process, so the bearer is resolved
  * per request via `bearerProvider` — never captured at build time.
  */
-import { admitModelCall, isOpenAiReasoningModel } from '@omadia/llm-provider-api';
+import { admitModelCall, isOpenAiReasoningModel } from '@idaria/llm-provider-api';
 import { randomUUID } from 'node:crypto';
 
 import type {
@@ -27,7 +27,7 @@ import type {
   LlmStreamEvent,
   LlmUsage,
   ToolChoice,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 import { SseParser } from './sse.js';
 
@@ -184,7 +184,7 @@ function toRequestBody(req: LlmRequest): Record<string, unknown> {
     // normalized vocabulary maps 1:1. Only reasoning models take it: gpt-4o /
     // gpt-4.1 answer it with a 400, so there the hint is dropped.
     ...(req.effort !== undefined && reasoningModel ? { reasoning: { effort: req.effort } } : {}),
-    // Backend contract: stream-only, and omadia never stores server-side.
+    // Backend contract: stream-only, and idaria never stores server-side.
     stream: true,
     store: false,
   };

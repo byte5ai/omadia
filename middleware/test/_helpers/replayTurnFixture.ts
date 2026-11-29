@@ -13,7 +13,7 @@
  * All values are synthetic.
  */
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 import type {
   BypassedToolEntry,
   PrivacyBypassedToolRequest,
@@ -21,13 +21,13 @@ import type {
   PrivacyReceipt,
   PrivacyToolErrorRequest,
   ToolErrorEntry,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type {
   VerifierInput,
   VerifierPipeline,
   VerifierStore,
   VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

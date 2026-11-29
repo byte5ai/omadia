@@ -3,13 +3,13 @@
  * (Epic #470 C7 / G4 / C15, ADR-0050): read the operator's `permissions.sql`
  * grant, run the declared ledger handoff, apply the declared migrations.
  *
- * Shared by the tool runtime and the channel runtime (omadia#838): a channel
+ * Shared by the tool runtime and the channel runtime (idaria#838): a channel
  * plugin that declares `permissions.sql` (Teams) must get the same grant
  * check and the same kernel-run migrations, or ADR-0050's "one runner, run by
  * the kernel before activate()" holds for every plugin kind but channels.
  */
 
-import type { SqlAccessor } from '@omadia/plugin-api';
+import type { SqlAccessor } from '@idaria/plugin-api';
 
 import { PluginHandoffPlanError, loadHandoffPlan } from '../platform/pluginHandoffPlan.js';
 import type { PluginSqlGrantStore } from '../platform/pluginSqlGrantStore.js';

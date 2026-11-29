@@ -6,8 +6,8 @@ import path from 'node:path';
 import { z } from 'zod';
 
 import type Anthropic from '@anthropic-ai/sdk';
-import type { AskObserver } from '@omadia/orchestrator';
-import { SubAgentRefusalError, turnContext } from '@omadia/orchestrator';
+import type { AskObserver } from '@idaria/orchestrator';
+import { SubAgentRefusalError, turnContext } from '@idaria/orchestrator';
 
 import { DraftStore } from '../../src/plugins/builder/draftStore.js';
 import {
@@ -706,7 +706,7 @@ describe('PreviewChatService', () => {
       await store.update('alice@example.com', draft.id, {
         spec: {
           ...emptyAgentSpec(),
-          id: '@omadia/weather',
+          id: '@idaria/weather',
           name: 'Weather',
           playbook: { when_to_use: 'Fragen zum Wetter', not_for: [], example_prompts: [] },
           // A draft stored before the change still carries these.
@@ -717,7 +717,7 @@ describe('PreviewChatService', () => {
       });
       const handle = makeHandle({
         draftId: draft.id,
-        agentId: '@omadia/weather',
+        agentId: '@idaria/weather',
         tools: [makeFakeTool({ id: 'get_forecast' }), makeFakeTool({ id: 'get_alerts' })],
       });
       const fake = fakeSubAgentBuilder({ finalText: 'OK' });
@@ -758,7 +758,7 @@ describe('PreviewChatService', () => {
 
     it('does not run without its draft agent, and stores nothing', async () => {
       const draft = await store.create('alice@example.com', 'Weather');
-      const handle = makeHandle({ draftId: draft.id, agentId: '@omadia/weather', tools: [makeFakeTool({ id: 'get_forecast' })] });
+      const handle = makeHandle({ draftId: draft.id, agentId: '@idaria/weather', tools: [makeFakeTool({ id: 'get_forecast' })] });
       const fake = fakeSubAgentBuilder({ finalText: 'OK' });
       const svc = new PreviewChatService({
         draftAgents: {

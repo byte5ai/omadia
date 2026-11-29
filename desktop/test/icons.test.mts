@@ -153,7 +153,7 @@ describe('electron-builder names icons that actually exist (#888)', () => {
 describe('icon lookup (#888)', () => {
   /** A throwaway app directory with the given files created empty-but-present. */
   function appDir(files: readonly string[]): string {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-icons-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-icons-'));
     for (const rel of files) {
       const target = path.join(root, rel);
       fs.mkdirSync(path.dirname(target), { recursive: true });

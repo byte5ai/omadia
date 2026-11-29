@@ -9,9 +9,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
-import { countUnresolvedSurrogates } from '@omadia/plugin-privacy-guard/dist/verifierProjection.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
+import { countUnresolvedSurrogates } from '@idaria/plugin-privacy-guard/dist/verifierProjection.js';
 
 const TURN = { sessionId: 's-verifier', turnId: 't-verifier' };
 const MAIL = 'jana.beispiel@firma.example';

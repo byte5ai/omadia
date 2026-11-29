@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import multer from 'multer';
-import type { StoredTurnAttachment } from '@omadia/channel-sdk';
-import { bindingForRawScope, bindingsEqual } from '@omadia/orchestrator';
-import type { AttachmentBindingStore, ChatSessionStore } from '@omadia/orchestrator';
+import type { StoredTurnAttachment } from '@idaria/channel-sdk';
+import { bindingForRawScope, bindingsEqual } from '@idaria/orchestrator';
+import type { AttachmentBindingStore, ChatSessionStore } from '@idaria/orchestrator';
 
 import { uploadContentMatches } from './chatUploadContent.js';
 import { chatSessionRefusal, chatSessionUse, type LegacyChatOwner } from './chatSessionAccess.js';
@@ -147,7 +147,7 @@ export interface ChatUploadDeps {
   /** The keys this account uploaded into this chat (ledger rows). */
   uploadsOf: (owner: UploadOwner) => Promise<string[]>;
   /** ADR-0333 — how many uploads this account holds across all its chats (ledger rows). */
-  accountUploadCount: (ownerOmadiaUserId: string) => Promise<number>;
+  accountUploadCount: (ownerIdariaUserId: string) => Promise<number>;
   /** ADR-0333 — the per-account cap; default {@link WEB_CHAT_UPLOADS_PER_ACCOUNT}. */
   uploadsPerAccount?: number;
   /** Deletes one upload of this account and chat now (file and ledger row). */
@@ -159,7 +159,7 @@ export interface ChatUploadDeps {
 
 /** The account and chat an upload is filed under in the ledger. */
 export interface UploadOwner {
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   scope: string;
 }
 
@@ -242,7 +242,7 @@ export function createChatUploadsRouter(deps: ChatUploadDeps): Router {
 
 async function removeUpload(req: Request, deps: ChatUploadDeps): Promise<UploadRefusal | undefined> {
   const notFound: UploadRefusal = { status: 404, code: 'not_found', message: 'upload not found' };
-  const owner = req.session?.omadia_user_id;
+  const owner = req.session?.idaria_user_id;
   if (typeof owner !== 'string' || owner === '') {
     return { status: 401, code: 'chat_upload.no_account', message: 'sign in with an account' };
   }
@@ -253,14 +253,14 @@ async function removeUpload(req: Request, deps: ChatUploadDeps): Promise<UploadR
   if ((await chatSessionUse(req, deps.getChatSessionStore?.(), sessionId, deps.legacyChatOwner)) !== 'ok') {
     return notFound;
   }
-  const uploadOwner = { ownerOmadiaUserId: owner, scope: sessionId };
+  const uploadOwner = { ownerIdariaUserId: owner, scope: sessionId };
   if (!(await deps.uploadsOf(uploadOwner)).includes(storageKey)) return notFound;
   await deps.releaseUpload(storageKey, uploadOwner);
   return undefined;
 }
 
 async function storeUpload(req: Request, deps: ChatUploadDeps): Promise<WebChatUpload | UploadRefusal> {
-  const owner = req.session?.omadia_user_id;
+  const owner = req.session?.idaria_user_id;
   if (typeof owner !== 'string' || owner === '') {
     return { status: 401, code: 'chat_upload.no_account', message: 'sign in with an account to upload' };
   }
@@ -297,7 +297,7 @@ async function storeUpload(req: Request, deps: ChatUploadDeps): Promise<WebChatU
   if (!binding) {
     return { status: 400, code: 'chat_upload.bad_request', message: 'sessionId is not a chat' };
   }
-  const uploadOwner = { ownerOmadiaUserId: owner, scope: sessionId };
+  const uploadOwner = { ownerIdariaUserId: owner, scope: sessionId };
   if ((await deps.uploadsOf(uploadOwner)).length >= WEB_CHAT_UPLOADS_PER_CHAT) {
     return {
       status: 429,

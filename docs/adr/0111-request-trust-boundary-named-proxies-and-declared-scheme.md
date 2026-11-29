@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented for #1310 in PR #1356.
 
 ## Context and Problem Statement
@@ -47,7 +47,7 @@ Chosen option: **A** (`http/requestTrust.ts`).
 - **`requestIsSecure` reads `req.secure`**, never a header. All three cookie writers call it.
 - **`PUBLIC_SCHEME`** (`auto` | `https` | `http`, default `auto`) is the operator's statement
   for a TLS proxy that cannot be named or sets no header. It is stored as an Express app
-  setting (`omadia:public-scheme`) and governs the cookies and the pairing descriptor's
+  setting (`idaria:public-scheme`) and governs the cookies and the pairing descriptor's
   `wss://`/`https://` URLs alike. A stale `always`/`never` value fails the boot.
 - **The web-ui proxy states the scheme itself.** `/bot-api/*` and the canvas WebSocket relay
   drop the browser's `X-Forwarded-Proto` and set it from `WEB_UI_PUBLIC_SCHEME` (`http`
@@ -69,7 +69,7 @@ Chosen option: **A** (`http/requestTrust.ts`).
 - 🔴 **Bad:** No shipped topology names a proxy address (Fly and Render declare `https`), so
   `TRUSTED_PROXY_ADDRESSES` is exercised only by operator-run proxies.
 - 🔴 **Bad:** `X-Forwarded-Host` stays client-settable on the pairing path, bounded by
-  `OMADIA_UI_PUBLIC_WS_URL`.
+  `IDARIA_UI_PUBLIC_WS_URL`.
 - ⚪ **Neutral:** One non-security use of `req.ip` remains as the fallback key of the
   Conductor people-search limiter (`conductor/routes.ts`), behind the session gate.
 

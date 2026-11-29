@@ -11,9 +11,9 @@
  * rendering) next to its own table.
  */
 
-import type { DataPayload, TableData } from '@omadia/plugin-api';
+import type { DataPayload, TableData } from '@idaria/plugin-api';
 
-export type { DataPayload, TableData } from '@omadia/plugin-api';
+export type { DataPayload, TableData } from '@idaria/plugin-api';
 
 /** Rows a markdown rendering shows; the payload itself may hold more. */
 export const SIDE_CHANNEL_TEXT_MAX_ROWS = 50;

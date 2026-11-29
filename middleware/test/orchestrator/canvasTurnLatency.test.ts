@@ -27,21 +27,21 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatTurnInput } from '@omadia/channel-sdk';
+} from '@idaria/llm-provider';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
 import {
   NativeToolRegistry,
   Orchestrator,
   type TurnAnnotation,
   type TurnHookPoint,
   type TurnHookRunner,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   CANVAS_RECALL_TAIL_TURNS,
   CANVAS_TURN_MEMORY_HINT,
-} from '@omadia/orchestrator/dist/orchestrator.js';
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/orchestrator/dist/orchestrator.js';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 type OrchestratorOptions = ConstructorParameters<typeof Orchestrator>[0];
 

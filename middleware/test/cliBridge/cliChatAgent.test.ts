@@ -22,9 +22,9 @@ import { CliIncompatibleError } from '../../packages/harness-orchestrator/src/cl
 import { KERNEL_NATIVE_TOOL_NAMES } from '../../packages/harness-orchestrator/src/orchestrator.js';
 import { turnContext } from '../../packages/harness-orchestrator/src/turnContext.js';
 import { REPLAYED_ANSWER_MASKED_NOTE } from '../../packages/harness-orchestrator/src/replayedAnswerNote.js';
-import { resetModelGatewayForTests, setModelCallHalts } from '@omadia/usage-telemetry';
+import { resetModelGatewayForTests, setModelCallHalts } from '@idaria/usage-telemetry';
 
-// Unit tests for the M2 stream-json → omadia mapping. The `claude -p
+// Unit tests for the M2 stream-json → idaria mapping. The `claude -p
 // --output-format stream-json` terminal `result` line is the authoritative
 // source for final text + usage; these lock that mapping + malformed-line
 // tolerance without spawning the CLI (the live end-to-end path is exercised
@@ -135,11 +135,11 @@ describe('StreamJsonParser (M2 stream-json mapping)', () => {
 /**
  * OM-81 / OM-83 (#991, #992) — the CLI process boundary.
  *
- * `--allowedTools mcp__omadia__*` is a pre-approval, not a restriction: the
+ * `--allowedTools mcp__idaria__*` is a pre-approval, not a restriction: the
  * CLI's own Bash/Edit/Write/Read/WebFetch stayed reachable and the agent ran
- * `whoami && hostname` on the tester's machine without any omadia gate. These
+ * `whoami && hostname` on the tester's machine without any idaria gate. These
  * tests pin the argv that closes that hole and the system-prompt flag that
- * makes the model identify as omadia instead of Claude Code.
+ * makes the model identify as idaria instead of Claude Code.
  */
 describe('CliChatAgent CLI process boundary (OM-81, OM-83)', () => {
   /** Spawn a fake child that exits cleanly with a terminal result, capturing argv. */
@@ -349,10 +349,10 @@ describe('CliChatAgent CLI process boundary (OM-81, OM-83)', () => {
     // Anything not pre-approved is denied instead of prompting a UI nobody sees.
     assert.equal(valueAfter(a, '--permission-mode'), 'dontAsk');
     // No user/project/local settings.json: the host user's `hooks` and
-    // personal allow rules must not reach a session omadia spawns.
+    // personal allow rules must not reach a session idaria spawns.
     assert.equal(valueAfter(a, '--setting-sources'), '');
-    // The omadia loopback tools stay pre-approved.
-    assert.equal(valueAfter(a, '--allowedTools'), 'mcp__omadia__*');
+    // The idaria loopback tools stay pre-approved.
+    assert.equal(valueAfter(a, '--allowedTools'), 'mcp__idaria__*');
   });
 
   it('spawns in an empty working directory, not the middleware cwd', async () => {
@@ -366,7 +366,7 @@ describe('CliChatAgent CLI process boundary (OM-81, OM-83)', () => {
 
     const cwd = spawnOptions().cwd;
     assert.ok(cwd, 'spawn must set a cwd');
-    assert.match(cwd, /omadia-cli-/, 'cwd must be the per-turn temp dir');
+    assert.match(cwd, /idaria-cli-/, 'cwd must be the per-turn temp dir');
     assert.notEqual(cwd, process.cwd());
   });
 
@@ -520,22 +520,22 @@ describe('CliChatAgent CLI process boundary (OM-81, OM-83)', () => {
     assert.ok(prompt, 'argv must carry --system-prompt');
     assert.match(prompt, /Hedwig, the HR assistant/);
     // The prompt names the runtime and the only toolset the model has.
-    assert.match(prompt, /omadia/);
-    assert.match(prompt, /mcp__omadia__/);
+    assert.match(prompt, /idaria/);
+    assert.match(prompt, /mcp__idaria__/);
   });
 
-  it('still replaces the system prompt when no omadia prompt is configured', async () => {
+  it('still replaces the system prompt when no idaria prompt is configured', async () => {
     const { agent, argv } = makeAgent();
     await agent.chat({ userMessage: 'hi' });
     const prompt = valueAfter(argv(), '--system-prompt');
     assert.ok(prompt && prompt.length > 0);
-    assert.match(prompt, /omadia/);
+    assert.match(prompt, /idaria/);
   });
 
   it('composeCliSystemPrompt keeps the caller prompt first and appends the runtime context once', () => {
     const composed = composeCliSystemPrompt('Persona text.');
     assert.ok(composed.startsWith('Persona text.'));
-    assert.equal(composed.split('mcp__omadia__').length, 2);
+    assert.equal(composed.split('mcp__idaria__').length, 2);
     assert.equal(composeCliSystemPrompt(undefined), composeCliSystemPrompt(''));
   });
 
@@ -614,7 +614,7 @@ describe('CliChatAgent CLI process boundary (OM-81, OM-83)', () => {
 /**
  * Beta round 5. OM-85: a 2.1.246 CLI killed every turn with `unknown option
  * '--restricted'`. OM-94: that failure never reached the log file. OM-104: the
- * 120 s wall clock was shorter than two of omadia's own sub-agent calls and
+ * 120 s wall clock was shorter than two of idaria's own sub-agent calls and
  * could not be raised.
  */
 describe('CliChatAgent CLI version gate, spawn log and turn budget (OM-85, OM-94, OM-104)', () => {
@@ -680,14 +680,14 @@ describe('CliChatAgent CLI version gate, spawn log and turn budget (OM-85, OM-94
   });
 
   it('reads the turn budget from the environment, with a sane default', () => {
-    assert.equal(CLI_SPAWN_TIMEOUT_ENV_KEY, 'OMADIA_CLI_SPAWN_TIMEOUT_MS');
+    assert.equal(CLI_SPAWN_TIMEOUT_ENV_KEY, 'IDARIA_CLI_SPAWN_TIMEOUT_MS');
     assert.equal(resolveCliSpawnTimeoutMs(undefined, {}), 600_000, 'default fits several 70 s tool calls');
-    assert.equal(resolveCliSpawnTimeoutMs(undefined, { OMADIA_CLI_SPAWN_TIMEOUT_MS: '900000' }), 900_000);
-    assert.equal(resolveCliSpawnTimeoutMs(5_000, { OMADIA_CLI_SPAWN_TIMEOUT_MS: '900000' }), 5_000, 'explicit wins');
-    assert.equal(resolveCliSpawnTimeoutMs(undefined, { OMADIA_CLI_SPAWN_TIMEOUT_MS: '0' }), 600_000);
-    assert.equal(resolveCliSpawnTimeoutMs(undefined, { OMADIA_CLI_SPAWN_TIMEOUT_MS: '-5' }), 600_000);
-    assert.equal(resolveCliSpawnTimeoutMs(undefined, { OMADIA_CLI_SPAWN_TIMEOUT_MS: 'soon' }), 600_000);
-    assert.equal(resolveCliSpawnTimeoutMs(undefined, { OMADIA_CLI_SPAWN_TIMEOUT_MS: '' }), 600_000);
+    assert.equal(resolveCliSpawnTimeoutMs(undefined, { IDARIA_CLI_SPAWN_TIMEOUT_MS: '900000' }), 900_000);
+    assert.equal(resolveCliSpawnTimeoutMs(5_000, { IDARIA_CLI_SPAWN_TIMEOUT_MS: '900000' }), 5_000, 'explicit wins');
+    assert.equal(resolveCliSpawnTimeoutMs(undefined, { IDARIA_CLI_SPAWN_TIMEOUT_MS: '0' }), 600_000);
+    assert.equal(resolveCliSpawnTimeoutMs(undefined, { IDARIA_CLI_SPAWN_TIMEOUT_MS: '-5' }), 600_000);
+    assert.equal(resolveCliSpawnTimeoutMs(undefined, { IDARIA_CLI_SPAWN_TIMEOUT_MS: 'soon' }), 600_000);
+    assert.equal(resolveCliSpawnTimeoutMs(undefined, { IDARIA_CLI_SPAWN_TIMEOUT_MS: '' }), 600_000);
   });
   });
 });
@@ -740,7 +740,7 @@ describe('CliChatAgent turn context reaches the loopback server (OM-82)', () => 
 });
 
 describe('StreamJsonParser foreign tool marking (OM-81)', () => {
-  it('flags tool calls outside mcp__omadia__* as foreign', () => {
+  it('flags tool calls outside mcp__idaria__* as foreign', () => {
     const p = new StreamJsonParser(() => 0);
     const events = p.push(
       JSON.stringify({
@@ -748,18 +748,18 @@ describe('StreamJsonParser foreign tool marking (OM-81)', () => {
         message: {
           content: [
             { type: 'tool_use', id: 'a', name: 'Bash', input: { command: 'whoami' } },
-            { type: 'tool_use', id: 'b', name: 'mcp__omadia__query_processes', input: {} },
+            { type: 'tool_use', id: 'b', name: 'mcp__idaria__query_processes', input: {} },
           ],
         },
       }),
     );
     const byId = new Map(events.map((e) => [(e as { id: string }).id, e]));
     const bash = byId.get('a') as { type: string; foreign?: true };
-    const omadia = byId.get('b') as { type: string; foreign?: true };
+    const idaria = byId.get('b') as { type: string; foreign?: true };
     assert.equal(bash.type, 'tool_use');
     assert.equal(bash.foreign, true);
-    assert.equal(omadia.type, 'tool_use');
-    assert.equal('foreign' in omadia, false);
+    assert.equal(idaria.type, 'tool_use');
+    assert.equal('foreign' in idaria, false);
   });
 });
 

@@ -7,15 +7,15 @@ import {
   type NativeToolAttachment,
   type PluginContext,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
-import { createTigrisStore } from '@omadia/diagrams';
-import { turnContext } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import { createTigrisStore } from '@idaria/diagrams';
+import { turnContext } from '@idaria/orchestrator';
 
 import { createDocumentsRouter } from './documentsRouter.js';
 import { createDocumentLinkRenewer, DOCUMENT_LINK_ROUTE_PREFIX } from './linkRenewer.js';
 
 /** The producer id the kernel files this plugin's files under (ADR-0187). */
-const PRODUCER_ID = '@omadia/plugin-office';
+const PRODUCER_ID = '@idaria/plugin-office';
 import { OfficeService } from './officeService.js';
 import {
   OfficeTool,
@@ -24,12 +24,12 @@ import {
 } from './officeTool.js';
 
 /**
- * @omadia/plugin-office — Headless Office: deterministic .xlsx/.docx
+ * @idaria/plugin-office — Headless Office: deterministic .xlsx/.docx
  * generation as native tools.
  *
  * Wires the OfficeService (renderers + Tigris signed-URL store), exposes
  * `create_xlsx` + `create_docx` as native tools and mounts `/documents/dl/<signed-key>`
- * as an Express route. Mirrors `@omadia/diagrams` 1:1 — the only structural
+ * as an Express route. Mirrors `@idaria/diagrams` 1:1 — the only structural
  * difference is that produced bytes are files (kind: 'file' attachments) rather
  * than inline images.
  *

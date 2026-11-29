@@ -4,19 +4,19 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   MERGE_CANDIDATE_RESOLUTIONS,
   MERGE_CANDIDATE_STATUSES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import type {
   InconsistencyDetectorService,
   KnowledgeGraph,
   MergeCandidateDetectorService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createBulkMergeDetectService } from '../packages/harness-orchestrator-extras/src/bulkMergeDetect.js';
 import { MergeTriggeringKnowledgeGraph } from '../packages/harness-orchestrator-extras/src/mergeTriggeringKnowledgeGraph.js';
@@ -63,7 +63,7 @@ async function seed(
     email,
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 async function makeMK(
@@ -75,7 +75,7 @@ async function makeMK(
     kind: 'insight',
     summary,
     createdBy: `web:${owner}`,
-    involvedOmadiaUserIds: [owner],
+    involvedIdariaUserIds: [owner],
     aclOwners: [owner],
   });
   return r.memorableKnowledgeNodeId;
@@ -216,8 +216,8 @@ describe('Slice 10 · list + get with ACL', () => {
       mkBExternalId: mkB,
       cosineSim: 0.97,
     });
-    const aliceList = await kg.listMergeCandidates({ viewerOmadiaUserId: alice });
-    const bobList = await kg.listMergeCandidates({ viewerOmadiaUserId: bob });
+    const aliceList = await kg.listMergeCandidates({ viewerIdariaUserId: alice });
+    const bobList = await kg.listMergeCandidates({ viewerIdariaUserId: bob });
     assert.equal(aliceList.length, 1);
     assert.equal(bobList.length, 0);
   });
@@ -232,14 +232,14 @@ describe('Slice 10 · list + get with ACL', () => {
       cosineSim: 0.97,
     });
     await kg.resolveMergeCandidate(created!.id, 'not_duplicate', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const open = await kg.listMergeCandidates({
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
       status: 'open',
     });
     const dismissed = await kg.listMergeCandidates({
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
       status: 'dismissed',
     });
     assert.equal(open.length, 0);
@@ -259,7 +259,7 @@ describe('Slice 10 · resolve flows', () => {
       cosineSim: 0.97,
     });
     await kg.resolveMergeCandidate(mc!.id, 'keep_a', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const sortedPair = [mkA, mkB].sort();
     const winner = await kg.getMemorableKnowledge(sortedPair[0]!);
@@ -278,7 +278,7 @@ describe('Slice 10 · resolve flows', () => {
       cosineSim: 0.97,
     });
     const resolved = await kg.resolveMergeCandidate(mc!.id, 'not_duplicate', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     assert.equal(resolved.props.status, 'dismissed');
     assert.equal(resolved.props.resolution, 'not_duplicate');
@@ -297,7 +297,7 @@ describe('Slice 10 · resolve flows', () => {
       cosineSim: 0.97,
     });
     await assert.rejects(
-      kg.resolveMergeCandidate(mc!.id, 'not_duplicate', { actorOmadiaUserId: bob }),
+      kg.resolveMergeCandidate(mc!.id, 'not_duplicate', { actorIdariaUserId: bob }),
       (err: { code?: string }) => err.code === 'merge_candidate_not_found',
     );
   });
@@ -312,10 +312,10 @@ describe('Slice 10 · resolve flows', () => {
       cosineSim: 0.97,
     });
     await kg.resolveMergeCandidate(mc!.id, 'not_duplicate', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     await assert.rejects(
-      kg.resolveMergeCandidate(mc!.id, 'keep_a', { actorOmadiaUserId: owner }),
+      kg.resolveMergeCandidate(mc!.id, 'keep_a', { actorIdariaUserId: owner }),
       (err: { code?: string }) => err.code === 'already_resolved',
     );
   });
@@ -438,7 +438,7 @@ describe('Slice 10 · MergeTriggeringKnowledgeGraph', () => {
       kind: 'insight',
       summary: 'A',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     // Trigger is fire-and-forget — flush the microtask queue.
@@ -461,7 +461,7 @@ describe('Slice 10 · MergeTriggeringKnowledgeGraph', () => {
       detector: createMockMergeDetector(inner, state, 0),
     });
     await wrapped.resolveMergeCandidate(mc!.id, 'keep_a', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     await new Promise((resolve) => setImmediate(resolve));
     // Survivor is duplicateOf[0] (sorted-A).
@@ -486,7 +486,7 @@ describe('Slice 10 · MergeTriggeringKnowledgeGraph', () => {
       detector: createMockMergeDetector(inner, mergeState, 0),
     });
     await wrapped.resolveInconsistency(inc!.id, 'dismiss', {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     await new Promise((resolve) => setImmediate(resolve));
     // dismiss path → no fire (only a_wins/b_wins re-fire the survivor).

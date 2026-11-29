@@ -1,17 +1,17 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId } from '@idaria/plugin-api';
 import type {
   ProcessMemoryService,
   ProcessQueryHit,
   ProcessRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   materializePlanFromSteps,
   pickReusableProcess,
-} from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-plan-runner';
 
 // Process reuse: a matching learned process is materialised straight from its
 // stored steps (no LLM), and the picker only reuses on a confident hit.

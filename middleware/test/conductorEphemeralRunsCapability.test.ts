@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { perCallerService } from '@omadia/plugin-api';
-import type { ServiceCaller } from '@omadia/plugin-api';
+import { perCallerService } from '@idaria/plugin-api';
+import type { ServiceCaller } from '@idaria/plugin-api';
 
 import type { ConductorEphemeralRunService } from '../src/conductor/ephemeralRunService.js';
 import { bindEphemeralRunsToCaller } from '../src/conductor/ephemeralRunsCapability.js';
@@ -14,7 +14,7 @@ import { KERNEL_SERVICE_CALLER, ServiceRegistry } from '../src/platform/serviceR
 // mismatch gets the same answer an unknown run gets, and is logged.
 
 const RUN_ID = '0b9f6c1e-3d2a-4c5b-8e7f-1a2b3c4d5e6f';
-const FACILITATOR: ServiceCaller = { agentId: '@omadia/agent-facilitator', pluginId: '@omadia/agent-facilitator' };
+const FACILITATOR: ServiceCaller = { agentId: '@idaria/agent-facilitator', pluginId: '@idaria/agent-facilitator' };
 
 function fakeService(): { service: ConductorEphemeralRunService; calls: Array<{ method: string; input: unknown }> } {
   const calls: Array<{ method: string; input: unknown }> = [];
@@ -41,19 +41,19 @@ function bound(): { cap: EphemeralRunsCapability; calls: Array<{ method: string;
 describe('bindEphemeralRunsToCaller', () => {
   it('forwards owner-scoped calls when the claimed agentId is the kernel-known caller', async () => {
     const { cap, calls } = bound();
-    assert.deepEqual(await cap.listOwnRuns({ agentId: ' @omadia/agent-facilitator ' }), [{ runId: RUN_ID }]);
-    assert.deepEqual(await cap.saveRunState({ agentId: '@omadia/agent-facilitator', runId: RUN_ID, state: { v: 1 } }), {
+    assert.deepEqual(await cap.listOwnRuns({ agentId: ' @idaria/agent-facilitator ' }), [{ runId: RUN_ID }]);
+    assert.deepEqual(await cap.saveRunState({ agentId: '@idaria/agent-facilitator', runId: RUN_ID, state: { v: 1 } }), {
       saved: true,
     });
     assert.deepEqual(
-      await cap.cancelOwnRun({ agentId: '@omadia/agent-facilitator', runId: RUN_ID, reason: 'done' }),
+      await cap.cancelOwnRun({ agentId: '@idaria/agent-facilitator', runId: RUN_ID, reason: 'done' }),
       { cancelled: true },
     );
     // The forwarded agentId is the caller's, never the (trimmed) claim.
     assert.deepEqual(calls.map((c) => (c.input as { agentId: string }).agentId), [
-      '@omadia/agent-facilitator',
-      '@omadia/agent-facilitator',
-      '@omadia/agent-facilitator',
+      '@idaria/agent-facilitator',
+      '@idaria/agent-facilitator',
+      '@idaria/agent-facilitator',
     ]);
     assert.equal((calls[2]!.input as { reason?: string }).reason, 'done');
   });
@@ -80,7 +80,7 @@ describe('bindEphemeralRunsToCaller', () => {
 
   it('keeps createEphemeralRun and poke pass-through, logging a create under a foreign id', async () => {
     const { cap, calls, logs } = bound();
-    const input = { agentId: '@omadia/agent-facilitator', patternId: 'facilitation', slots: {} };
+    const input = { agentId: '@idaria/agent-facilitator', patternId: 'facilitation', slots: {} };
     await cap.createEphemeralRun(input);
     await cap.createEphemeralRun({ ...input, agentId: '@other/agent' });
     await cap.poke(RUN_ID);
@@ -110,10 +110,10 @@ describe('conductorEphemeralRuns registration (perCallerService)', () => {
       pluginId: '@evil/plugin',
     });
     assert.ok(evil);
-    assert.deepEqual(await evil.listOwnRuns({ agentId: '@omadia/agent-facilitator' }), []);
+    assert.deepEqual(await evil.listOwnRuns({ agentId: '@idaria/agent-facilitator' }), []);
     assert.equal(calls.length, 0);
 
     const facilitator = registry.get<EphemeralRunsCapability>('conductorEphemeralRuns', FACILITATOR);
-    assert.deepEqual(await facilitator!.listOwnRuns({ agentId: '@omadia/agent-facilitator' }), [{ runId: RUN_ID }]);
+    assert.deepEqual(await facilitator!.listOwnRuns({ agentId: '@idaria/agent-facilitator' }), [{ runId: RUN_ID }]);
   });
 });

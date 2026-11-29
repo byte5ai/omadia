@@ -14,15 +14,15 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { applyAiDisclosure, resolveAiDisclosure } from '@omadia/channel-sdk';
-import type { AiDisclosure, ChatAgent, ChatTurnInput } from '@omadia/channel-sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import { applyAiDisclosure, resolveAiDisclosure } from '@idaria/channel-sdk';
+import type { AiDisclosure, ChatAgent, ChatTurnInput } from '@idaria/channel-sdk';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
   NativeToolCallContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import { CliChatAgent } from '../packages/harness-orchestrator/src/cliChatAgent.js';
@@ -436,7 +436,7 @@ describe('agentTurn service', () => {
   it('getProfile carries the facilitator settings its archetype declares', async () => {
     const dispose = registerArchetype({
       ...getArchetype('facilitator')!,
-      source: '@omadia/agent-facilitator',
+      source: '@idaria/agent-facilitator',
       agentSettings: [
         {
           key: 'default_decision_method',

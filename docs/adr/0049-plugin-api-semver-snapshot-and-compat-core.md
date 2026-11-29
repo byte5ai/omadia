@@ -5,12 +5,12 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); snapshot gate from epic #470 (item C1, decision D1), `compat.core` enforcement and minimum startable versions from #1463
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); snapshot gate from epic #470 (item C1, decision D1), `compat.core` enforcement and minimum startable versions from #1463
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-`@omadia/plugin-api` is the type contract every plugin compiles against. Since the plugins
+`@idaria/plugin-api` is the type contract every plugin compiles against. Since the plugins
 moved into their own repositories, a breaking change in it no longer fails in the commit
 that makes it: every in-repo consumer is recompiled together, `tsc` stays green, and the
 break shows up at install time on someone else's instance. A plugin also imports the

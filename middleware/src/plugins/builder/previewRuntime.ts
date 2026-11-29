@@ -3,13 +3,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import yaml from 'yaml';
 
-import { nativeToolResultText, ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { nativeToolResultText, ServiceNotDeclaredError } from '@idaria/plugin-api';
 import type {
   HttpAccessor,
   NativeToolHandler,
   NativeToolSpec,
   RouteRegisterOptions,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { extractZipToDir, type ExtractLimits } from '../zipExtractor.js';
 import { previewServiceGateFor, type PreviewServiceGate } from './previewServices.js';

@@ -19,7 +19,7 @@ import {
   type AttachmentReader,
   ReadAttachmentTool,
   readAttachmentToolSpec,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const CSV = 'name,email\nJana Beispielfrau,jana.beispiel@firma.example\n';
 const CELLS = ['Jana Beispielfrau', 'jana.beispiel@firma.example'];

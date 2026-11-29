@@ -1,7 +1,7 @@
 // OM-15 (#602) — read-back for the REMOTE path of the store card's
 // installation-effort profile. The local catalog path is covered by
 // `setupProfileManifest.test.ts`; this proves the branch that actually matters
-// for the Google Workspace plugin, which ships via `hub.omadia.ai` and reaches
+// for the Google Workspace plugin, which ships via `hub.idaria.ai` and reaches
 // the store only through the registry teaser (`manifest_summary.setup_profile`)
 // projected by `registryEntryToPlugin`. Assertions read the plugin OUT of the
 // real GET /store response, not a projection helper in isolation.
@@ -53,7 +53,7 @@ function remotePlugin(id: string, setupProfile: unknown): unknown {
 function indexJson(plugins: unknown[]): string {
   return JSON.stringify({
     schema_version: '1',
-    registry: { name: 'omadia-public', url: HUB },
+    registry: { name: 'idaria-public', url: HUB },
     generated_at: '2026-05-29T12:00:00Z',
     plugins,
   });
@@ -95,19 +95,19 @@ describe('store router · remote setup_profile projection (OM-15 #602)', () => {
 
   before(async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch(
         indexJson([
-          remotePlugin('@omadia/google-workspace', FULL_PROFILE),
+          remotePlugin('@idaria/google-workspace', FULL_PROFILE),
           // A malformed remote teaser must degrade to "no prerequisites row",
           // never a raw/partial object on the card.
-          remotePlugin('@omadia/bad-profile', {
+          remotePlugin('@idaria/bad-profile', {
             audience: 'wizard',
             estimated_minutes: 0,
           }),
           // A plugin that declares no profile carries none.
-          remotePlugin('@omadia/no-profile', undefined),
+          remotePlugin('@idaria/no-profile', undefined),
         ]),
       ),
     });
@@ -126,14 +126,14 @@ describe('store router · remote setup_profile projection (OM-15 #602)', () => {
 
   it('a valid remote setup_profile lands on the store plugin verbatim', async () => {
     const body = (await (await fetch(base)).json()) as { items: Plugin[] };
-    const gw = body.items.find((p) => p.id === '@omadia/google-workspace');
+    const gw = body.items.find((p) => p.id === '@idaria/google-workspace');
     assert.ok(gw, 'the remote GW plugin is in the store list');
     assert.deepEqual(gw.setup_profile, FULL_PROFILE);
   });
 
   it('a malformed remote setup_profile is dropped, not shown raw', async () => {
     const body = (await (await fetch(base)).json()) as { items: Plugin[] };
-    const bad = body.items.find((p) => p.id === '@omadia/bad-profile');
+    const bad = body.items.find((p) => p.id === '@idaria/bad-profile');
     assert.ok(bad, 'the malformed-profile plugin still lists');
     // unknown audience + non-positive minutes → nothing usable → no row
     assert.equal(bad.setup_profile, undefined);
@@ -141,7 +141,7 @@ describe('store router · remote setup_profile projection (OM-15 #602)', () => {
 
   it('a remote plugin with no profile carries none', async () => {
     const body = (await (await fetch(base)).json()) as { items: Plugin[] };
-    const none = body.items.find((p) => p.id === '@omadia/no-profile');
+    const none = body.items.find((p) => p.id === '@idaria/no-profile');
     assert.ok(none, 'the no-profile plugin still lists');
     assert.equal(none.setup_profile, undefined);
   });

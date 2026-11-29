@@ -1,5 +1,5 @@
 /**
- * PR-11 — WebSocketRegistry (Omadia UI canvas transport).
+ * PR-11 — WebSocketRegistry (idaria UI canvas transport).
  *
  * Proves the load-bearing contract end-to-end against a real http.Server and a
  * real `ws` client:

@@ -9,7 +9,7 @@ import {
   type Transcript,
   type TranscriptDelta,
   type TranscriptionService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   DEFAULT_BATCH_MODEL,
@@ -24,7 +24,7 @@ import { openRealtimeSocket } from './realtimeTransport.js';
 import { parseAllowedHosts, probeOpenAiKey, undeclaredHost } from './endpointCheck.js';
 
 /**
- * @omadia/transcription-adapter-openai — first `transcription@1` provider
+ * @idaria/transcription-adapter-openai — first `transcription@1` provider
  * (#584 WS T).
  *
  * Two OpenAI models behind one neutral capability surface:

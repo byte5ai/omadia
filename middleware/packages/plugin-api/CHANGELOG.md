@@ -1,6 +1,6 @@
-# Changelog — `@omadia/plugin-api`
+# Changelog — `@idaria/plugin-api`
 
-The type contract every omadia plugin compiles against. The package is
+The type contract every idaria plugin compiles against. The package is
 `private: true` and is not published to npm; plugin repositories consume it by
 `file:` link or a vendored `.d.ts` (epic #470, decision D1).
 
@@ -107,15 +107,15 @@ Additive.
 
 ### Added
 
-- **`KnowledgeGraph.listUserChannelIdentities?(omadiaUserId)`** and the `UserChannelIdentity`
+- **`KnowledgeGraph.listUserChannelIdentities?(idariaUserId)`** and the `UserChannelIdentity`
   type plus `parseChannelIdentityNodeId` (#2293): the channel identities linked to a person's
   `User` cluster. Kernel-only in the bounded graph services; a user purge uses it to reach the
   per-channel context trees of every identity and the person's accounts.
 
 ### Deprecated
 
-- **`SYSTEM_AUDIT_ACTOR_UUID`** (#2297): now an alias of `SYSTEM_ACTOR_OMADIA_USER_ID` (same nil
-  UUID); use `SYSTEM_ACTOR_OMADIA_USER_ID` for every system actor in audit rows. Removed with the
+- **`SYSTEM_AUDIT_ACTOR_UUID`** (#2297): now an alias of `SYSTEM_ACTOR_IDARIA_USER_ID` (same nil
+  UUID); use `SYSTEM_ACTOR_IDARIA_USER_ID` for every system actor in audit rows. Removed with the
   next major.
 
 ## 1.107.0 — 2026-11-27
@@ -150,7 +150,7 @@ Additive.
 
 - **`AclMutationOptions.systemActor?`** (ADR-0190): audit-only label
   (`system:<job>`) for a mutation a kernel job decided. Authorisation still checks
-  `actorOmadiaUserId`; the audit row names the job (`SYSTEM_AUDIT_ACTOR_UUID` +
+  `actorIdariaUserId`; the audit row names the job (`SYSTEM_AUDIT_ACTOR_UUID` +
   the label) and a resolved pair carries `resolved_by: null`.
 - **`SYSTEM_AUDIT_ACTOR_UUID`**: the nil uuid a job's audit row carries.
 - **`PROMOTION_RETIRED_PROP`** (`promotionRetired`): the Turn property that keeps a
@@ -247,15 +247,15 @@ Additive.
   writes an ACL audit row and refuses an entry that has an owner
   (`has_owners`). Both bundled providers implement them; the bounded
   `knowledgeGraph@1` classifies them `kernel-only`.
-- **`ListOwnerlessMemorableKnowledgeOptions`**, **`SYSTEM_ACTOR_OMADIA_USER_ID`** (nil UUID).
-- **`KnowledgeGraph.findOmadiaUserIdByChannelIdentity?`**, **`countUserIdentity?`**,
+- **`ListOwnerlessMemorableKnowledgeOptions`**, **`SYSTEM_ACTOR_IDARIA_USER_ID`** (nil UUID).
+- **`KnowledgeGraph.findIdariaUserIdByChannelIdentity?`**, **`countUserIdentity?`**,
   **`purgeUserIdentity?`** (optional, ADR-0186): resolve a channel identity to its person,
   count/delete the `User` cluster root and its `ChannelIdentity` nodes.
 - **`ProcessMemoryService.countByCreator?` / `purgeByCreator?`** and
-  **`WriteProcessInput.createdByOmadiaUserId`** (#1843).
+  **`WriteProcessInput.createdByIdariaUserId`** (#1843).
 - **`MemorableKnowledgeCount`** / **`MemorableKnowledgePurgeResult`**: the count and purge
   results gain optional `deowned` / `excerpts` and `deownedNodes` / `deletedExcerpts`.
-  `MemorableKnowledgePurgeFilter.actorOmadiaUserId?`.
+  `MemorableKnowledgePurgeFilter.actorIdariaUserId?`.
 
 ### Changed (behaviour)
 
@@ -313,7 +313,7 @@ Security fix (#1851, ADR 0045). Caller-breaking on purpose, released as a minor.
 
 ### Changed
 
-- **`TopicClusteringService.list(viewerOmadiaUserId)`** takes the viewer and
+- **`TopicClusteringService.list(viewerIdariaUserId)`** takes the viewer and
   returns only topics whose every current member that viewer may read. A
   topic's name and description are written from its members' summaries, so
   a topic is content of every member. `getWithMembers` returns `null` for a
@@ -403,12 +403,12 @@ Teams default bot.
 
 - **`DefaultChannelKeyProvider`** and the optional
   **`ChannelCoreApi.registerDefaultChannelKeyProvider(channelId, provider)`**
-  (`@omadia/channel-sdk`): a channel plugin that registers no
+  (`@idaria/channel-sdk`): a channel plugin that registers no
   `AgentIdentityProvider` (Teams, whose agent bots the kernel provisions)
   names its own default bot, the only unknown bot key the Conductor routes
   to a binding or the fallback agent. Same lifecycle as the other channel
   providers: one owner per channel type, dropped when the channel
-  deactivates. `@omadia/channel-teams` 0.45.0 registers it.
+  deactivates. `@idaria/channel-teams` 0.45.0 registers it.
 
 ## 1.92.0 — 2026-11-24
 
@@ -573,7 +573,7 @@ bookkeeping.
 
 ## 1.84.0 — 2026-11-22
 
-Additive (spec 2043 §5.3, review of omadia-channel-telegram#13).
+Additive (spec 2043 §5.3, review of idaria-channel-telegram#13).
 
 ### Added
 
@@ -781,7 +781,7 @@ modes beneath the agent's identity. Released with the agent model, step S2.
 ## 1.75.0 — 2026-11-20
 
 Additive (epic #2042, step S6, spec 2042 §5.3/§5.14, ADR-0021): channels and
-UIs show who speaks. This version marks a kernel whose `@omadia/channel-sdk`
+UIs show who speaks. This version marks a kernel whose `@idaria/channel-sdk`
 provides the channel runtime values `runPacedTurn`, `speakerLine`,
 `admitDecorations` with the decoration registry, `buildAnswerDetails` and
 `resolveChannelRoute`, plus `CoreApi.reportConversationMessage` for typed card
@@ -1354,7 +1354,7 @@ Additive. Provider-swappable typed decision model for the fast path.
   `DECISION_MODEL_CAPABILITY`): `DecisionModelService.choose()` picks ONE of a
   closed set of `DecisionOption`s with a calibrated confidence
   (`DecisionChoiceRequest` / `DecisionChoiceResult`). First provider:
-  TypeSafe Jev (`@omadia/decision-jev`, own repo). The fast path gates every
+  TypeSafe Jev (`@idaria/decision-jev`, own repo). The fast path gates every
   turn on it before any triage model call.
 - **`normalizeDecisionChoice`** — validates a provider answer against its
   request (known option id, finite confidence clamped to 0..1).
@@ -1368,9 +1368,9 @@ Additive. Kernel-verified Teams SSO for plugin routes (#1620).
 - **`RouteAuthMode` `'teams-sso'`** — the kernel authenticates every request
   with a Microsoft Teams tab SSO token (`Authorization: Bearer`): signature
   against Entra's keys, tenant and app id of a bot of the installed
-  `@omadia/channel-teams`, issued to a Teams/M365 client, delegated user,
+  `@idaria/channel-teams`, issued to a Teams/M365 client, delegated user,
   lifetime. Same registration constraint and operator grant as `'public'`.
-  An omadia session does not open it. Every failure is the same 401.
+  An idaria session does not open it. Every failure is the same 401.
 - **`TeamsSsoUser`** (`oid`, `tenantId`, `appId`, `upn?`) — what a
   `'teams-sso'` handler finds on `req.teamsSsoUser`.
 
@@ -1412,7 +1412,7 @@ follow-up).
   Empty for an uploaded dataset (`query_dataset`).
 - **`OperatorClearedFieldEntry.scope`** (optional): the model or dataset a
   scoped `non_personal_fields` entry cleared the field for.
-- **`parseLlmJson`** moved here from `@omadia/orchestrator-extras` (which
+- **`parseLlmJson`** moved here from `@idaria/orchestrator-extras` (which
   re-exports it), so plugins can parse model JSON without the kernel package.
 
 ## 1.48.0 — 2026-10-30
@@ -1678,14 +1678,14 @@ libraries (12 and 10 ids) with only 2 ids in common.
 - **`BOUNDARY_PRESETS`**, **`getBoundaryPreset(id)`**, **`BoundaryPreset`**,
   **`BoundaryPresetCategory`** — the 12 curated presets (id, category, label
   key, rule wording). The builder compiles them into an agent's
-  `## Boundaries` section; `@omadia/plugin-quality-guard` 0.2.0 resolves its
+  `## Boundaries` section; `@idaria/plugin-quality-guard` 0.2.0 resolves its
   `default_boundary_presets` against the same entries.
 
 ## 1.29.0 — 2026-10-16
 
 Additive. A plugin's admin surface can learn who the operator is and write
 its privileged actions into the kernel's `admin_audit` ledger (#1329, first
-user: `@omadia/channel-api`'s API-key lifecycle).
+user: `@idaria/channel-api`'s API-key lifecycle).
 
 ### Added
 
@@ -1696,7 +1696,7 @@ user: `@omadia/channel-api`'s API-key lifecycle).
   one `admin_audit` row. The kernel resolves the actor from the cookie and
   stamps the calling plugin's id into the row; only actions the kernel admits
   for the calling plugin and target are written (today `api_key.*` for
-  `@omadia/channel-api`). Resolves `false` instead of throwing.
+  `@idaria/channel-api`). Resolves `false` instead of throwing.
 - **`OperatorPrincipal`**, **`OperatorAdminAuditEntry`**.
 
 ## 1.28.0 — 2026-10-16
@@ -1726,7 +1726,7 @@ operator can change.
   `Error: tool \`<name>\` refused the call: <message>`, without the
   unknown-outcome clause.
 - **`blockedToolErrorNotice(toolName, message)`** — for a kernel `ctx.http`
-  block the tool did not catch: `… was stopped by omadia: <message>`, with the
+  block the tool did not catch: `… was stopped by idaria: <message>`, with the
   unknown-outcome clause, because the tool may have acted before the block.
 - **`readableToolErrorNotice(toolName, err)`** — picks one of the two (or
   `undefined`), with `refused` telling whether the outcome is known.
@@ -1782,7 +1782,7 @@ room's audience; the kernel's `members` context-memory mode drives both.
 
 Additive. A Privacy Shield provider can mask the stored text a background
 memory job sends to its own model outside a turn. The memory jobs of
-`@omadia/orchestrator-extras` (topic-cluster naming, the inconsistency
+`@idaria/orchestrator-extras` (topic-cluster naming, the inconsistency
 detector, the Teams topic detector) sent stored memories and earlier exchanges,
 which hold real values, through that plugin's provider whether
 `mask_user_prompt` was on or off. The in-tree privacy-guard plugin implements
@@ -1814,7 +1814,7 @@ the new member from 0.8.0.
 Additive. A turn the kernel stores can carry its masked wire texts, so a
 capture decorator that scores the turn with a model of its own no longer
 sends the stored texts, whose answer holds the real values the Privacy Shield
-restored. The capture filter of `@omadia/orchestrator-extras` sends the
+restored. The capture filter of `@idaria/orchestrator-extras` sends the
 masked view to its significance scorer.
 
 ### Added
@@ -1992,7 +1992,7 @@ receipted. The in-tree privacy-guard plugin implements every new member.
   `Error: ${err.message}` should call `toolErrorFromException` instead. The
   notice also tells the model that the call's outcome is unknown and not to
   repeat a call that changes data. These are runtime exports: a plugin ZIP
-  that imports them resolves `@omadia/plugin-api` from the host, so it needs a
+  that imports them resolves `@idaria/plugin-api` from the host, so it needs a
   host at 1.20.0 or later.
 - **`isWithheldToolErrorNotice(text)`**: true for a notice
   `withheldToolErrorNotice` built. Recognised by shape, so only for
@@ -2103,7 +2103,7 @@ prevent.
   ungated — it throws duplicate-provider rather than displacing anyone.
 
   Decorators are unaffected: wrapping a capability already requires declaring
-  it (`@omadia/orchestrator-extras` declares `knowledgeGraph@^1`), and
+  it (`@idaria/orchestrator-extras` declares `knowledgeGraph@^1`), and
   re-wrapping a plugin's own registration is already `self-provided`. Scanned
   before landing: 21 bundled packages and 35 sibling plugin repos contain one
   `ctx.services.replace` call site between them, and it declares its name.
@@ -2344,7 +2344,7 @@ Deferring it would only have made it expensive (epic #470, `implementation.md`
   permission (`specs/470-dev-platform-plugin/dormant-capabilities.md` §2). The
   view types survive core-locally under `middleware/src/` and travel with the
   extraction into its own repository, where the plugin will own them as
-  `@omadia/dev-platform-plugin-api`. They are deliberately not re-published
+  `@idaria/dev-platform-plugin-api`. They are deliberately not re-published
   from here for zero consumers.
 
   *Migration:* none required — no working code can exist against a surface that

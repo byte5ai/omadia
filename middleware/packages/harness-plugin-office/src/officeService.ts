@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { TigrisStore } from '@omadia/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
 import { renderXlsx } from './xlsxRenderer.js';
 import { renderDocx } from './docxRenderer.js';
 import { signDocumentUrl } from './signing.js';
@@ -26,7 +26,7 @@ export interface OfficeServiceOptions {
  * Renders a descriptor to bytes, persists them to Tigris under a
  * content-addressed key, and returns a signed `/documents` URL.
  *
- * Mirrors `@omadia/diagrams`' DiagramService: bytes live in object storage,
+ * Mirrors `@idaria/diagrams`' DiagramService: bytes live in object storage,
  * never in the LLM context; the tool returns only the compact URL + metadata.
  * The storage key is `documents/<tenant>/<sha256>/<filename>` — the sha dir
  * gives content-addressing (idempotent re-renders hit the cache), the trailing

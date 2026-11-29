@@ -6,7 +6,7 @@
  * read by `web-ui/app/_lib/channelTypes.ts`): the types every installed
  * channel plugin acts for. A binding under any other type never matches a
  * turn (the agents page once stored `channel-api` for the API channel, whose
- * type is `@omadia/channel-api`), so the binding and routing-tester routes
+ * type is `@idaria/channel-api`), so the binding and routing-tester routes
  * refuse it instead of storing or answering for it.
  *
  * Plus the types the kernel routes itself, without a channel plugin: the web

@@ -45,7 +45,7 @@ export function listenLoopback(target: {
  * bind failure is a real defect rather than a sandbox restriction.
  *
  * Two signals, because the repo grew two independently:
- *   - `OMADIA_EXPECT_LOOPBACK=1` — set on the middleware test step in
+ *   - `IDARIA_EXPECT_LOOPBACK=1` — set on the middleware test step in
  *     `.github/workflows/ci.yml` (#1017).
  *   - `CI` — the signal the two `test/auth/**` suites already used to turn an
  *     `EPERM` into a descriptive failure (#640, #752).
@@ -54,7 +54,7 @@ export function listenLoopback(target: {
  * them, and a runner that sets only one still gets the strict behaviour.
  */
 export function loopbackRequired(): boolean {
-  return process.env.OMADIA_EXPECT_LOOPBACK === '1' || Boolean(process.env.CI);
+  return process.env.IDARIA_EXPECT_LOOPBACK === '1' || Boolean(process.env.CI);
 }
 
 /**
@@ -66,7 +66,7 @@ export function loopbackRequired(): boolean {
  * Seven places grew their own copy of this check — three named
  * `isSandboxListenDenied`, two named `isSandboxListenError`, two written inline
  * — and they did not agree. #1017 taught the `cliBridge` copy to respect
- * `OMADIA_EXPECT_LOOPBACK`; the `publicMcp`, `devEndpoints`, `mcpClient` and
+ * `IDARIA_EXPECT_LOOPBACK`; the `publicMcp`, `devEndpoints`, `mcpClient` and
  * `mcpWriteIdempotency` copies kept swallowing the failure, so on a runner
  * where `bind(127.0.0.1:0)` returns `EPERM` a privacy-masking assertion and an
  * auth e2e passed green while asserting nothing. That is the failure family
@@ -74,7 +74,7 @@ export function loopbackRequired(): boolean {
  * success.
  *
  * Same-named functions with different behaviour were the second half of the
- * trap — anyone who found `OMADIA_EXPECT_LOOPBACK` documented in
+ * trap — anyone who found `IDARIA_EXPECT_LOOPBACK` documented in
  * `middleware/.env.example` would reasonably assume it covered all of them.
  *
  * Callers that can produce a better diagnostic than a bare `EPERM` should ask

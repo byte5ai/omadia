@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/knowledge-graph-neon"
+  id: "@idaria/knowledge-graph-neon"
   name: "Knowledge Graph (Neon Postgres)"
   version: "0.1.0"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Speichert den Wissensgraphen in einer Neon-Postgres-Datenbank mit Vektorsuche, sodass er einen Neustart übersteht und mit den Daten wächst. Das ist der Anbieter für den Produktivbetrieb. Aktiv sein darf immer nur ein Wissensgraph-Anbieter."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"

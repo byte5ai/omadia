@@ -10,14 +10,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import type { TurnHookPoint, TurnHookRunner } from '@omadia/orchestrator';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import type { TurnHookPoint, TurnHookRunner } from '@idaria/orchestrator';
 import {
   PROMPT_MASK_BLOCKED_AFTER_HOOKS_ANSWER,
   PROMPT_MASK_BLOCKED_ANSWER,
-} from '@omadia/orchestrator/dist/orchestrator.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/orchestrator/dist/orchestrator.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const capabilities = {
   tools: true,

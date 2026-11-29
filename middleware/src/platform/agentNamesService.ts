@@ -1,5 +1,5 @@
-import type { AgentNamesProvider } from '@omadia/plugin-api';
-import { rosterAgentNames } from '@omadia/orchestrator';
+import type { AgentNamesProvider } from '@idaria/plugin-api';
+import { rosterAgentNames } from '@idaria/orchestrator';
 
 /**
  * #2191 / #2192 — the kernel's `agentNames@1`: the names of the roster's

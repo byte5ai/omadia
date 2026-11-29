@@ -63,9 +63,9 @@
  * OWN result crossed the boundary — while a failure there fails the whole call.
  */
 
-import type { PrivacyTurnHandle } from '@omadia/orchestrator';
-import { INTERN_EXEMPT_OPERATIONS, hasInternFieldExemption, isInternExemptTool } from '@omadia/orchestrator';
-import { describeThrownError } from '@omadia/plugin-api';
+import type { PrivacyTurnHandle } from '@idaria/orchestrator';
+import { INTERN_EXEMPT_OPERATIONS, hasInternFieldExemption, isInternExemptTool } from '@idaria/orchestrator';
+import { describeThrownError } from '@idaria/plugin-api';
 
 /**
  * Never reaches a caller: the endpoint checks `maskingFailed()` and replaces the
@@ -74,7 +74,7 @@ import { describeThrownError } from '@omadia/plugin-api';
  * with `internFailedNotice` — a withheld-result error the endpoint would serve
  * instead of refusing the call).
  */
-export const MASKING_FAILED_PLACEHOLDER = '[omadia:public-mcp:masking-failed]';
+export const MASKING_FAILED_PLACEHOLDER = '[idaria:public-mcp:masking-failed]';
 
 export interface PublicMcpPrivacyGate {
   /** Hand this to `ToolDispatchService`'s `privacy` dependency. */

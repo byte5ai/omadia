@@ -11,11 +11,11 @@ import {
   clearExternalModels,
   LlmProviderCatalog,
   type LlmProviderDescriptor,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   DEFAULT_ORCHESTRATOR_MODEL,
   resolveConfiguredModel,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const fixture: LlmProviderDescriptor[] = [
   {

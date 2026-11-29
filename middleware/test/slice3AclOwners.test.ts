@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 /**
  * Slice 3 — ACL owners + audit on MemorableKnowledge.
@@ -85,7 +85,7 @@ async function seedClusters(
     channelUserId: 'carol-row',
     aadObjectId: CAROL,
   });
-  return { alice: a.omadiaUserId, bob: b.omadiaUserId, carol: c.omadiaUserId };
+  return { alice: a.idariaUserId, bob: b.idariaUserId, carol: c.idariaUserId };
 }
 
 describe('Slice 3 · InMemory ACL filter on get/list', () => {
@@ -103,7 +103,7 @@ describe('Slice 3 · InMemory ACL filter on get/list', () => {
       summary: 'shared',
       createdBy: 'web:alice-row',
       aclOwners: [ids.alice, ids.bob],
-      involvedOmadiaUserIds: [ids.alice],
+      involvedIdariaUserIds: [ids.alice],
     });
     const node = await kg.getMemorableKnowledge(
       memorableKnowledgeNodeId,
@@ -150,7 +150,7 @@ describe('Slice 3 · InMemory ACL filter on get/list', () => {
       kind: 'decision',
       summary: 'A1',
       createdBy: 'web:alice-row',
-      involvedOmadiaUserIds: [ids.alice],
+      involvedIdariaUserIds: [ids.alice],
       aclOwners: [ids.alice],
     });
     // Alice involved but NOT in acl_owners → hidden
@@ -158,7 +158,7 @@ describe('Slice 3 · InMemory ACL filter on get/list', () => {
       kind: 'decision',
       summary: 'A2',
       createdBy: 'web:bob-row',
-      involvedOmadiaUserIds: [ids.alice],
+      involvedIdariaUserIds: [ids.alice],
       aclOwners: [ids.bob],
     });
     // Bob involved + bob in acl_owners → visible to bob, hidden from alice
@@ -166,7 +166,7 @@ describe('Slice 3 · InMemory ACL filter on get/list', () => {
       kind: 'decision',
       summary: 'B1',
       createdBy: 'web:bob-row',
-      involvedOmadiaUserIds: [ids.bob],
+      involvedIdariaUserIds: [ids.bob],
       aclOwners: [ids.bob],
     });
     const forAlice = await kg.listMemorableKnowledgeFor(ids.alice);
@@ -193,10 +193,10 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       summary: 'X',
       createdBy: 'web:alice-row',
       aclOwners: [ids.alice],
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
     });
     const next = await kg.addOwner(memorableKnowledgeNodeId, ids.bob, {
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
       actorChannelIdentityId: 'web:alice-row',
       reason: 'share with bob',
     });
@@ -221,7 +221,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
     });
     await assert.rejects(
       kg.addOwner(memorableKnowledgeNodeId, ids.carol, {
-        actorOmadiaUserId: ids.bob, // bob isn't an owner
+        actorIdariaUserId: ids.bob, // bob isn't an owner
       }),
       /not_an_owner/,
     );
@@ -235,7 +235,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       aclOwners: [ids.alice, ids.bob],
     });
     const next = await kg.removeOwner(memorableKnowledgeNodeId, ids.bob, {
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
     });
     assert.deepEqual(next, [ids.alice]);
     const audit = await kg.listMemoryAclAudit(memorableKnowledgeNodeId);
@@ -252,7 +252,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
     });
     await assert.rejects(
       kg.removeOwner(memorableKnowledgeNodeId, ids.alice, {
-        actorOmadiaUserId: ids.alice,
+        actorIdariaUserId: ids.alice,
       }),
       /cannot_remove_last_owner/,
     );
@@ -266,7 +266,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       aclOwners: [ids.alice, ids.bob],
     });
     const next = await kg.removeOwner(memorableKnowledgeNodeId, ids.carol, {
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
     });
     assert.deepEqual(next, [ids.alice, ids.bob]);
     const audit = await kg.listMemoryAclAudit(memorableKnowledgeNodeId);
@@ -283,7 +283,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       aclOwners: [ids.alice, ids.bob],
     });
     await kg.deleteMemory(memorableKnowledgeNodeId, {
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
       reason: 'no longer relevant',
     });
     const node = await kg.getMemorableKnowledge(memorableKnowledgeNodeId);
@@ -304,7 +304,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       aclOwners: [ids.alice],
     });
     await assert.rejects(
-      kg.deleteMemory(memorableKnowledgeNodeId, { actorOmadiaUserId: ids.bob }),
+      kg.deleteMemory(memorableKnowledgeNodeId, { actorIdariaUserId: ids.bob }),
       /not_an_owner/,
     );
     const stillThere = await kg.getMemorableKnowledge(memorableKnowledgeNodeId);
@@ -319,7 +319,7 @@ describe('Slice 3 · InMemory addOwner / removeOwner / deleteMemory', () => {
       aclOwners: [ids.alice, ids.bob],
     });
     const next = await kg.addOwner(memorableKnowledgeNodeId, ids.bob, {
-      actorOmadiaUserId: ids.alice,
+      actorIdariaUserId: ids.alice,
     });
     assert.deepEqual(next, [ids.alice, ids.bob]);
   });

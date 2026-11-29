@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorBuilderAgent } from '../src/conductor/builderAgent.js';
 import { collectMissingCapabilities, renderKnownIdsBlock, suggestedQuery } from '../src/conductor/builderCapabilities.js';

@@ -11,7 +11,7 @@ import {
 
 /**
  * Issue #1091 — headless. Mirrors the browser's IANA zone into the
- * `omadia-tz` cookie so `i18n/request.ts` can render timestamps in the
+ * `idaria-tz` cookie so `i18n/request.ts` can render timestamps in the
  * OPERATOR's zone instead of the container's (UTC in the shipped image).
  *
  * Same mechanism as the no-FOUC palette cookie in `ThemeControls`: the client

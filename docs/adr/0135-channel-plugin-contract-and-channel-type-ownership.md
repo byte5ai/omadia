@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); per-plugin
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); per-plugin
   `CoreApi` view from #2092, extended in #2142
 - **Supersedes:** —
 
@@ -57,7 +57,7 @@ Chosen option: **A**.
 - **First claim owns a channel type.** Every provider registry is owner-tracked: one provider
   per `channelType`, a foreign re-registration throws, deactivation drops exactly that plugin's
   contributions (`targetedSendRegistry.ts`: "delivery redirection is security-relevant"). The
-  owner is not derived from the plugin id (`@omadia/channel-teams` serves `teams`).
+  owner is not derived from the plugin id (`@idaria/channel-teams` serves `teams`).
 - **Each plugin gets its own view.** The channel registry hands a plugin a `CoreApi` bound to
   it: its id is stamped on what it emits and registers; an event for a channel type another
   plugin holds is dropped, a provider for it refused (`ChannelTypeClaims`, `scopedCoreApi.ts`).

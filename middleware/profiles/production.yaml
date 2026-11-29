@@ -3,7 +3,7 @@ id: production
 name: Recommended Production
 description: Full orchestrator stack with the verifier. Set DATABASE_URL so the boot selects the Postgres memory and knowledge-graph backend, and an LLM key before applying. Install channel plugins (Teams, Telegram, …) from the store afterwards.
 plugins:
-  - "@omadia/embeddings"
-  - "@omadia/orchestrator-extras"
-  - "@omadia/verifier"
-  - "@omadia/orchestrator"
+  - "@idaria/embeddings"
+  - "@idaria/orchestrator-extras"
+  - "@idaria/verifier"
+  - "@idaria/orchestrator"

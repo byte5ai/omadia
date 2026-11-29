@@ -10,7 +10,7 @@ Accepted
 
 ## Context and Problem Statement
 
-omadia grew up around one "orchestrator" agent that received every turn and delegated
+idaria grew up around one "orchestrator" agent that received every turn and delegated
 to hidden specialists (`query_<short>` tools of Builder-generated agent plugins, DB
 sub-agents, persona skills that swapped the identity per turn, Direct Line `#token`
 addressing patched on top). In the beta a user worked with a Builder-created
@@ -25,7 +25,7 @@ What is the unit a person talks to, and who decides which unit answers?
   personality, capabilities, permissions and memory, no more and no less.
 - Who answers must be decided deterministically, never by a model.
 - Failures must be visible; a silent substitute erodes trust faster than an error.
-- omadia is a team-first AI OS: several agents in one team, each accountable.
+- idaria is a team-first AI OS: several agents in one team, each accountable.
 - There are no customer installations yet, so the change can be made cleanly now.
 
 ## Considered Options

@@ -25,7 +25,7 @@ import { routineTurnContext } from './routineTurnContext.js';
  * `ChatTurnInput.userId` are populated by the SAME channel adapter from the
  * same source (Teams AAD object id, HTTP `x-user-id`), so they agree for a
  * turn whose context is its own, and disagree exactly when the context is
- * stale. `resolveTurnOwnerIdentity` canonicalises a channel id into an omadia
+ * stale. `resolveTurnOwnerIdentity` canonicalises a channel id into an idaria
  * uuid via the KnowledgeGraph, which is async and would compare two different
  * id spaces here.
  *

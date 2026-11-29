@@ -90,7 +90,7 @@ function pluginUiHref(pluginId: string): string {
  * operator-facing name already exists — it is the label the plugin registered
  * with `ctx.uiRoutes.registerNav` and the middleware resolved for this
  * locale — so the heading, tab and frame title take it from there instead of
- * printing `@omadia/dev-platform` next to a nav entry reading "Dev Platform".
+ * printing `@idaria/dev-platform` next to a nav entry reading "Dev Platform".
  *
  * Only the entry pointing at THIS host page counts: a plugin may contribute
  * other entries (a settings page, a core surface) whose labels name those

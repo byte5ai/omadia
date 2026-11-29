@@ -3,8 +3,8 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { VerifierStore, type VerifierVerdict } from '@omadia/verifier';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { VerifierStore, type VerifierVerdict } from '@idaria/verifier';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 

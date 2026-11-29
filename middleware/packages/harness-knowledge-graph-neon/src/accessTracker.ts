@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 
 /**
- * @omadia/knowledge-graph-neon — AccessTracker (palaia Phase 4 / OB-73,
+ * @idaria/knowledge-graph-neon — AccessTracker (palaia Phase 4 / OB-73,
  * Slice B).
  *
  * In-memory accumulator that the Neon read-paths (`searchTurns`,

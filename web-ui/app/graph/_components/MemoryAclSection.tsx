@@ -11,7 +11,7 @@ import type { GraphNode } from './graphTypes';
 interface AclAuditEntry {
   id: string;
   memoryExternalId: string;
-  actorOmadiaUserId: string;
+  actorIdariaUserId: string;
   actorChannelIdentityId?: string;
   action: MemorableAclAction;
   beforeOwners: string[];
@@ -110,7 +110,7 @@ export default function MemoryAclSection({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            omadiaUserId: id,
+            idariaUserId: id,
             ...(reason.trim() ? { reason: reason.trim() } : {}),
           }),
         },
@@ -358,7 +358,7 @@ export default function MemoryAclSection({
                     </span>
                   </div>
                   <div className="mt-1 font-mono text-[10px] text-[color:var(--fg-muted)]">
-                    {tAudit('actor', { actor: e.actorOmadiaUserId })}
+                    {tAudit('actor', { actor: e.actorIdariaUserId })}
                   </div>
                   <div className="font-mono text-[10px] text-[color:var(--fg-muted)]">
                     {tAudit('before')} [{e.beforeOwners.join(', ') || '—'}]

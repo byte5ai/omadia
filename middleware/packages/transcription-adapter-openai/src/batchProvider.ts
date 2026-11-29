@@ -3,7 +3,7 @@ import type {
   TranscribeOpts,
   Transcript,
   TranscriptSegment,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { fetch as undiciFetch, FormData } from 'undici';
 
 /**

@@ -6,7 +6,7 @@ import { renderWithIntl } from '../../../_lib/test-utils';
 import { TeamsTenantSignIn } from '../_components/TeamsTenantSignIn';
 
 /**
- * The tenant Teams sign-in panel (byte5ai/omadia#924).
+ * The tenant Teams sign-in panel (byte5ai/idaria#924).
  *
  * What these pin, beyond "it renders":
  *

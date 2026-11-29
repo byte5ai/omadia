@@ -20,7 +20,7 @@ function respond(body: unknown, status = 200): Response {
 const sandbox: SandboxDto = {
   scope_key: 'personal:alice',
   backend: 'docker',
-  sandbox_ref: 'omadia-sbx-abc',
+  sandbox_ref: 'idaria-sbx-abc',
   persistent: false,
   egress: false,
   created_at: '2026-11-20T08:00:00.000Z',

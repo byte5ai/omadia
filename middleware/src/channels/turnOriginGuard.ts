@@ -10,13 +10,13 @@
 // `channelResolver@1` answer, `CoreApi.handleTurnStream` — is wrapped per
 // calling plugin, and a foreign origin is dropped before the turn runs.
 
-import type { ChatAgent, ChatTurnInput, ChannelUserKind } from '@omadia/channel-sdk';
-import type { ServiceCaller } from '@omadia/plugin-api';
+import type { ChatAgent, ChatTurnInput, ChannelUserKind } from '@idaria/channel-sdk';
+import type { ServiceCaller } from '@idaria/plugin-api';
 
 import { KERNEL_SERVICE_CALLER } from '../platform/serviceRegistry.js';
 
 /** The Public API channel plugin, the one channel that may state an `api` origin (ADR-0182). */
-export const PUBLIC_API_CHANNEL_ID = '@omadia/channel-api';
+export const PUBLIC_API_CHANNEL_ID = '@idaria/channel-api';
 
 /** Whether `pluginId` may state `channelType` as a turn origin. */
 export type OriginTypeCheck = (pluginId: string, channelType: string) => boolean;

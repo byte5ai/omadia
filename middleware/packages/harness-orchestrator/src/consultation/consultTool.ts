@@ -14,8 +14,8 @@
  * by its id.
  */
 
-import type { Contribution } from '@omadia/plugin-api';
-import type { TurnOrigin } from '@omadia/channel-sdk';
+import type { Contribution } from '@idaria/plugin-api';
+import type { TurnOrigin } from '@idaria/channel-sdk';
 
 import { turnContext } from '../turnContext.js';
 import type { DomainTool } from '../tools/domainQueryTool.js';

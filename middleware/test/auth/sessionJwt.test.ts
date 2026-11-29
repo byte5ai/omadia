@@ -85,7 +85,7 @@ describe('sessionJwt — auth_time (#965)', () => {
     const iat = Math.floor(Date.now() / 1000) - 60 * 60;
     const legacy = await new SignJWT({ ...BASE })
       .setProtectedHeader({ alg: 'HS512' })
-      .setIssuer('omadia')
+      .setIssuer('idaria')
       .setIssuedAt(iat)
       .setExpirationTime(iat + 4 * 60 * 60)
       .sign(KEY);
@@ -134,7 +134,7 @@ describe('sessionJwt — revocation claims (sv, sid, uid)', () => {
     const iat = Math.floor(Date.now() / 1000) - 60;
     const legacy = await new SignJWT({ ...BASE })
       .setProtectedHeader({ alg: 'HS512' })
-      .setIssuer('omadia')
+      .setIssuer('idaria')
       .setIssuedAt(iat)
       .setExpirationTime(iat + 4 * 60 * 60)
       .sign(KEY);

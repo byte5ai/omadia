@@ -2,8 +2,8 @@
  * Issue #544 (server half) — MRTR `resultType: "input_required"` on the public
  * MCP endpoint.
  *
- * The client half shipped in PR #550: omadia parks a call when a REMOTE server
- * asks for mid-call input. Nothing in omadia's own MCP server path ever produced
+ * The client half shipped in PR #550: idaria parks a call when a REMOTE server
+ * asks for mid-call input. Nothing in idaria's own MCP server path ever produced
  * that shape, so a tool that needed one more value from the human could only
  * fail with prose or guess.
  *
@@ -26,9 +26,9 @@
 import { after, describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
-import { AI_PROVENANCE_META_KEY } from '@omadia/channel-sdk';
-import type { ToolDispatchResult } from '@omadia/orchestrator';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
+import { AI_PROVENANCE_META_KEY } from '@idaria/channel-sdk';
+import type { ToolDispatchResult } from '@idaria/orchestrator';
 
 import {
   PENDING_INPUT_REQUEST_KEY,
@@ -47,7 +47,7 @@ import {
 } from './harness.js';
 
 const TOOL = 'book_room';
-const KEY_TOKEN = 'omadia_ak_test_token_bbbbbbbbbbbbbbbb';
+const KEY_TOKEN = 'idaria_ak_test_token_bbbbbbbbbbbbbbbb';
 const KEY_ID = 'key-mrtr';
 
 /** The in-band sentinel a tool emits to ask for more input. */

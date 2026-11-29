@@ -13,7 +13,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { Orchestrator } from '../packages/harness-orchestrator/src/orchestrator.js';
@@ -60,7 +60,7 @@ describe('a Teams turn files its run trace under the sender’s canonical cluste
 
     const resolve = async (aad: string) =>
       (await graph.resolveOrCreateChannelIdentity({ channelKind: 'teams', channelUserId: aad, aadObjectId: aad }))
-        .omadiaUserId;
+        .idariaUserId;
     const annaId = await resolve('aad-anna');
     const benId = await resolve('aad-ben');
 
@@ -85,8 +85,8 @@ describe('a Teams turn files its run trace under the sender’s canonical cluste
   it('control: an HTTP turn (no origin) keeps its canonical userId as before', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { orchestrator } = orchestratorOver(graph, [text('Hallo.')]);
-    const result = await orchestrator.runTurn({ ...REQUEST, userId: 'omadia-user-1' });
-    assert.equal(result.runTrace?.userId, 'omadia-user-1');
+    const result = await orchestrator.runTurn({ ...REQUEST, userId: 'idaria-user-1' });
+    assert.equal(result.runTrace?.userId, 'idaria-user-1');
   });
 
   it('files the trace without a user link when the identity cannot be resolved', async () => {

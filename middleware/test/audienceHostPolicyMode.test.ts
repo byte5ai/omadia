@@ -16,7 +16,7 @@
  * ## Two traps this file walked into first, worth recording
  *
  * 1. **`turnContext` must be imported the way the module under test imports
- *    it.** `audienceHostPolicy` resolves `@omadia/orchestrator` (the built
+ *    it.** `audienceHostPolicy` resolves `@idaria/orchestrator` (the built
  *    package); a test importing `../packages/harness-orchestrator/src/…` gets a
  *    DIFFERENT AsyncLocalStorage instance, so the provider it installs is
  *    invisible to the code under test and every verdict silently becomes "no
@@ -32,7 +32,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { turnContext } from '@omadia/orchestrator';
+import { turnContext } from '@idaria/orchestrator';
 
 import {
   audienceFloor,

@@ -63,7 +63,7 @@
  * has already paid the dependency's price.
  *
  * AUDIT (2026-08-21). Every bundled package under `middleware/packages/*` and
- * every sibling plugin repo under `~/sources/omadia-*` was scanned for a
+ * every sibling plugin repo under `~/sources/idaria-*` was scanned for a
  * `services.get(name)` where `name` appears only in that manifest's
  * `provides:`. Fourteen packages declare `provides:` at all; none of them read
  * a provides-only name back, in comments or in code, so this tightening
@@ -74,7 +74,7 @@
  * WHY THERE IS AN ALLOWLIST
  * -------------------------
  * A call-site audit across this repo's built-in plugin packages and all ten
- * sibling plugin repos (`~/sources/omadia-*`) found that today's `requires:`
+ * sibling plugin repos (`~/sources/idaria-*`) found that today's `requires:`
  * lists are far from complete — 63 (plugin, capability) pairs are consumed
  * without being declared. Turning the gate fail-closed in one step would break
  * every one of them, including shipped Hub plugins this PR cannot edit.
@@ -96,7 +96,7 @@
  * names are hidden behind exported constants (`NUDGE_STATE_SERVICE_NAME`,
  * `PROCESS_MEMORY_SERVICE_NAME`, `PLUGIN_CAPABILITIES_SERVICE`, …) instead of
  * literal strings, and some channel plugins resolve capabilities through
- * shared `@omadia/channel-sdk` helpers rather than a literal
+ * shared `@idaria/channel-sdk` helpers rather than a literal
  * `ctx.services.get('...')` inside the plugin's own source file.
  *
  * RETIRING IT
@@ -116,8 +116,8 @@ import {
   ServiceNotDeclaredError,
   CapabilityParseError,
   parseCapabilityRef,
-} from '@omadia/plugin-api';
-import type { ServiceGateOperation } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import type { ServiceGateOperation } from '@idaria/plugin-api';
 
 import type { PluginCatalog } from '../plugins/manifestLoader.js';
 import { holdsRawGraphServices } from './graphBoundaryImplementers.js';
@@ -129,7 +129,7 @@ import { effectiveKind, type PluginKind } from '../api/admin-v1.js';
  * Reachable only when the catalog says `origin === 'bundled'`, which the loader
  * stamps from WHERE the package was found and never reads from a manifest.
  * That is the whole of the #789 fix for these ids, and it matters most here:
- * `@omadia/orchestrator` alone carried nineteen names at the 2026-08-20 audit
+ * `@idaria/orchestrator` alone carried nineteen names at the 2026-08-20 audit
  * (fewer since, as names move into its manifest), including `graphPool`
  * (the operator's Postgres pool) and `tigrisStore`. `PluginCatalog` documents
  * that an uploaded package wins an `identity.id` collision, so before this gate
@@ -146,21 +146,21 @@ import { effectiveKind, type PluginKind } from '../api/admin-v1.js';
 export const BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
   Record<string, readonly string[]>
 > = Object.freeze({
-  '@omadia/plugin-office': Object.freeze(['privacyRedact']),
-  '@omadia/verifier': Object.freeze(['graphPool', 'odoo.client']),
-  '@omadia/knowledge-graph-inmemory': Object.freeze(['turnContext']),
-  '@omadia/knowledge-graph-neon': Object.freeze(['turnContext']),
-  '@omadia/plugin-plan-runner': Object.freeze([
+  '@idaria/plugin-office': Object.freeze(['privacyRedact']),
+  '@idaria/verifier': Object.freeze(['graphPool', 'odoo.client']),
+  '@idaria/knowledge-graph-inmemory': Object.freeze(['turnContext']),
+  '@idaria/knowledge-graph-neon': Object.freeze(['turnContext']),
+  '@idaria/plugin-plan-runner': Object.freeze([
     'knowledgeGraph',
     'processMemory',
     'turnHookRegistry',
   ]),
-  '@omadia/orchestrator-extras': Object.freeze([
+  '@idaria/orchestrator-extras': Object.freeze([
     'agentPriorities',
     'graphPool',
     'processMemory',
   ]),
-  '@omadia/orchestrator': Object.freeze([
+  '@idaria/orchestrator': Object.freeze([
     'attachmentBindings',
     'audienceGrants',
     'graphPool',
@@ -182,7 +182,7 @@ export const BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
 });
 
 /**
- * The half of the audit that ships from `hub.omadia.ai` — one repository per
+ * The half of the audit that ships from `hub.idaria.ai` — one repository per
  * plugin, arriving as an installed package.
  *
  * WHY THESE ARE NOT ORIGIN-GATED, AND WHAT THAT COSTS
@@ -190,22 +190,22 @@ export const BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
  * They cannot be: they are never `bundled`. Gating them on origin would return
  * `[]` for every one of them, and a re-audit on 2026-08-21 confirmed all nine
  * rows were load-bearing at that time — not one of the sibling manifests
- * declared its allowlisted names. `@omadia/channel-teams` alone would have lost
+ * declared its allowlisted names. `@idaria/channel-teams` alone would have lost
  * thirteen, `graphPool` and `anthropicClient` among them, at the first turn
  * after the upgrade. That is the #794 trap at customer scale, and this repo has
  * sprung it once already.
  *
- * UPDATE (omadia#838 / #839, 2026-08-24). That retirement has now happened for
+ * UPDATE (idaria#838 / #839, 2026-08-24). That retirement has now happened for
  * eight of the nine ids: each sibling repo declared its resolved capabilities
  * (`requires:` where a plugin manifest provides the name and activate() cannot
  * proceed without it, `optional_requires:` otherwise), released, and the Hub
  * serves the declaring build. Their rows are gone from the table below. The
- * ninth, `@omadia/channel-teams`, declared all thirteen of its names too; its
+ * ninth, `@idaria/channel-teams`, declared all thirteen of its names too; its
  * last residual row, `graphPool` (the C7 SQL ramp), went with 0.46.0, which
- * declares `permissions.sql` (omadia#838, #2254). The table is now empty.
+ * declares `permissions.sql` (idaria#838, #2254). The table is now empty.
  *
  * So for these ids the key stays the id, and the id is not a credential —
- * nothing today distinguishes the real `@omadia/channel-teams` zip from a zip
+ * nothing today distinguishes the real `@idaria/channel-teams` zip from a zip
  * that merely says so. What #789 CAN close, and this file does close, is the
  * neighbouring case where the claimed id belongs to a package this repo ships:
  * see {@link legacyServiceGrantsFor}, which refuses the ramp to any installed
@@ -218,31 +218,31 @@ export const BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
  * the mitigation is retirement: each row dies the moment the sibling repo's
  * `manifest.yaml` declares the capability under `requires:` or
  * `optional_requires:`, a one-line change per repository that needs no
- * coordination with this one — as omadia#838 / #839 have now done for eight of
+ * coordination with this one — as idaria#838 / #839 have now done for eight of
  * the nine.
  */
 export const STANDALONE_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
   Record<string, readonly string[]>
 > = Object.freeze({
-  // omadia#838 / #839 — RETIRED. Eight of the nine standalone ids declared the
+  // idaria#838 / #839 — RETIRED. Eight of the nine standalone ids declared the
   // capabilities they resolve in their own manifests, released, and the Hub now
   // serves the declaring build, so their rows are gone. The service gate reads
   // the manifest declaration (`declaredServiceNames` -> 'declared') and no
   // longer needs a grandfather row:
-  //   @omadia/channel-telegram      0.2.2  requires chatAgent, memoryStore;
+  //   @idaria/channel-telegram      0.2.2  requires chatAgent, memoryStore;
   //                                        optional_requires channelResolver, turnContext
-  //   @omadia/channel-discord       0.1.5  requires chatAgent; optional_requires channelResolver
-  //   @omadia/channel-slack         0.2.3  requires chatAgent; optional_requires channelResolver
-  //   @omadia/channel-whatsapp      0.1.9  requires chatAgent; optional_requires channelResolver
-  //   @omadia/integration-odoo      0.2.1  requires entityRefBus;
+  //   @idaria/channel-discord       0.1.5  requires chatAgent; optional_requires channelResolver
+  //   @idaria/channel-slack         0.2.3  requires chatAgent; optional_requires channelResolver
+  //   @idaria/channel-whatsapp      0.1.9  requires chatAgent; optional_requires channelResolver
+  //   @idaria/integration-odoo      0.2.1  requires entityRefBus;
   //                                        provides odoo.client/cache/agentToolkit.{hr,accounting}/enrich
-  //   @omadia/agent-odoo-hr         0.2.8  requires odoo.agentToolkit.hr, odoo.client
-  //   @omadia/agent-odoo-accounting 0.1.4  requires odoo.agentToolkit.accounting
-  //   @omadia/agent-confluence      0.3.3  optional_requires confluence.client, confluence.toolkit
+  //   @idaria/agent-odoo-hr         0.2.8  requires odoo.agentToolkit.hr, odoo.client
+  //   @idaria/agent-odoo-accounting 0.1.4  requires odoo.agentToolkit.accounting
+  //   @idaria/agent-confluence      0.3.3  optional_requires confluence.client, confluence.toolkit
   //
-  // @omadia/channel-teams (0.19.1) declared all thirteen of its names too.
+  // @idaria/channel-teams (0.19.1) declared all thirteen of its names too.
   // Its last residual, `graphPool` (the C7 SQL ramp), is RETIRED as well
-  // (omadia#838): 0.46.0 declares `permissions.sql` with its own migrations,
+  // (idaria#838): 0.46.0 declares `permissions.sql` with its own migrations,
   // the channel runtime reads the operator grant like the tool runtime (#2254),
   // and the grant is given on the instance. Without a grant the channel runs
   // without a database rather than failing (`graphPoolAccess.ts` in the plugin).
@@ -267,7 +267,7 @@ export const STANDALONE_LEGACY_SERVICE_GRANTS_2026_08_20: Readonly<
  * means a shipped plugin regressed and needs a manifest fix, not a wider gate.
  *
  * Sources: `middleware/packages/*` (built-ins) and the ten standalone plugin
- * repos under `~/sources/omadia-*`, read at their `main`.
+ * repos under `~/sources/idaria-*`, read at their `main`.
  *
  * SPLIT BY ORIGIN (issue #789). This constant is the UNION of the two tables
  * below and exists so the audit record can still be read in one piece. Nothing

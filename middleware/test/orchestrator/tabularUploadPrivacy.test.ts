@@ -15,10 +15,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import { type AttachmentReader, NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import { type AttachmentReader, NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import { statedUploads } from '../_helpers/statedUploads.js';
 
 const STORAGE_KEY = 'teams-attachments/t1/c1/2026-10-02T10-00-00-abc123.csv';

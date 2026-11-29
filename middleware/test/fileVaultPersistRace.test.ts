@@ -41,7 +41,7 @@ describe('F11 — concurrent vault writes must not lose an update on disk', () =
   let dir = '';
 
   beforeEach(async () => {
-    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'omadia-vault-f11-'));
+    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'idaria-vault-f11-'));
     writeCalls = 0;
     slowFirstWrite = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

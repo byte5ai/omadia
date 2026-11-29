@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); robustness rules from #1458, #1482, #1483
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); robustness rules from #1458, #1482, #1483
 - **Supersedes:** — (refines [ADR-0001](0001-plugin-distribution-via-signed-zip.md), whose packaging and trust model are unchanged)
 
 ## Context and Problem Statement
@@ -45,8 +45,8 @@ Chosen option: **A**.
   settings under `registry.list`; bearer tokens live in the vault under the synthetic
   owner `__registries__` and are never returned in a listing (only `has_token`).
 - **Seeded once.** On first boot the list comes from `REGISTRY_URLS` if set (`[]` means
-  no registry), otherwise it is the public default `omadia-public` →
-  `https://hub.omadia.ai`. After that the environment variable is no longer read, and a
+  no registry), otherwise it is the public default `idaria-public` →
+  `https://hub.idaria.ai`. After that the environment variable is no longer read, and a
   list the admin emptied stays empty.
 - **First registry wins.** `RegistryClient.listAll` fetches all registries in parallel
   and merges them; on a plugin-id collision the entry of the earlier registry in the
@@ -109,4 +109,4 @@ Chosen option: **A**.
   (`REGISTRY_URLS`); `docs/security-architecture.md` §4.
 - Tests: `middleware/test/registryClient.test.ts`, `registryConfig.test.ts`,
   `registryInstallMerge.test.ts`.
-- Border: the Hub itself (`byte5ai/omadia-hub`) is a separate repository.
+- Border: the Hub itself (`byte5ai/idaria-hub`) is a separate repository.

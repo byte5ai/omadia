@@ -1,5 +1,5 @@
-import type { JsonObject } from '@omadia/conductor-core';
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { JsonObject } from '@idaria/conductor-core';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 
 /**
  * WHICH AGENT IS A BOT, AND WHICH BOT IS AN AGENT — for the Conductor.

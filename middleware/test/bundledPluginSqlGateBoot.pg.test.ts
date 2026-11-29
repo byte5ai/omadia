@@ -7,7 +7,7 @@
  * `permissions.sql` declaration AND an operator grant row, with C2b's dated
  * `LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20` as the only ramp. But that
  * list answers a DIFFERENT question — "this plugin did not declare the
- * SERVICE" — and `@omadia/memory-postgres` had already done C2b's work
+ * SERVICE" — and `@idaria/memory-postgres` had already done C2b's work
  * correctly (`requires: ["graphPool@^1"]`). Doing the C2b migration properly
  * is exactly what removed it from C2b's list, and therefore from C7's ramp.
  *
@@ -44,7 +44,7 @@
  *      boot-failure, one frame later.
  *
  * MUTATION CHECK (run it before trusting this file): drop
- * `@omadia/memory-postgres` from `LEGACY_SQL_GRANTS_2026_08_20` in
+ * `@idaria/memory-postgres` from `LEGACY_SQL_GRANTS_2026_08_20` in
  * `src/platform/pluginSqlGrants.ts`. Both suites must go red. If they stay
  * green the test is decorative.
  */
@@ -74,10 +74,10 @@ import {
   sqlPermissionOf,
   bundledSqlRampCapabilities,
 } from '../src/platform/pluginSqlGrants.js';
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 import { LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20 } from '../src/platform/pluginServiceGrants.js';
 
-const MEMORY_PG = '@omadia/memory-postgres';
+const MEMORY_PG = '@idaria/memory-postgres';
 
 /** `graphPool@^1` -> `graphPool`. Malformed refs are dropped rather than
  *  thrown on: the loader has already accepted the manifest by this point, and
@@ -138,7 +138,7 @@ describe('#794 — cold-boot SQL classification of the real bundled manifests', 
 
   it('never classifies an UPLOADED plugin as bundled, whatever its id', async () => {
     // The ramp must be unreachable by upload. An uploaded package that names
-    // itself `@omadia/memory-postgres` must not inherit the built-in's ramp —
+    // itself `@idaria/memory-postgres` must not inherit the built-in's ramp —
     // that is the whole reason the key is (id AND origin) and not id alone.
     const builtInStore = new BuiltInPackageStore(PACKAGES_DIR);
     await builtInStore.load();
@@ -224,7 +224,7 @@ describe('#794 — cold-boot SQL classification of the real bundled manifests', 
       declared,
       `${MEMORY_PG} must declare permissions.sql — a malformed block is DROPPED by the loader with a warning, so undefined here also means "declared it wrong"`,
     );
-    assert.equal(declared.ledger, 'plg_omadia_memory_postgres_migrations');
+    assert.equal(declared.ledger, 'plg_idaria_memory_postgres_migrations');
     // It self-migrates via its own `_memory_migrations` table, so it must NOT
     // claim core-run migrations — that would make `ctx.sql.runMigrations()`
     // scan a directory this package does not ship.
@@ -249,7 +249,7 @@ describe('#794 — real boot: memory-postgres activates against a real pool', ()
     const serviceRegistry = new ServiceRegistry();
 
     // The pool the kernel holds. Registered under the same capability name
-    // `@omadia/knowledge-graph-neon` publishes at boot, because that is the
+    // `@idaria/knowledge-graph-neon` publishes at boot, because that is the
     // object the gate decides about.
     const pool = new Pool({ connectionString: PG_URL, max: 2 });
     serviceRegistry.provide('graphPool', pool);
@@ -306,7 +306,7 @@ describe('#794 — real boot: memory-postgres activates against a real pool', ()
 
     try {
       // On `main` this throws:
-      //   plugin '@omadia/memory-postgres' reached for the database
+      //   plugin '@idaria/memory-postgres' reached for the database
       //   capability 'graphPool' but its manifest does not declare
       //   `permissions.sql`
       await runtime.activate(MEMORY_PG);

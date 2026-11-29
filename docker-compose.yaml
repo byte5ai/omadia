@@ -1,8 +1,8 @@
-# Omadia local development + self-hosting stack — MINIMAL CORE.
+# idaria local development + self-hosting stack — MINIMAL CORE.
 #
 # `docker compose up -d` brings up only the three services every install
 # needs, pulling prebuilt images from GHCR (no source build):
-#   - middleware  (Omadia kernel API on http://localhost:8080)
+#   - middleware  (idaria kernel API on http://localhost:8080)
 #   - web-ui      (Admin UI on http://localhost:3333)
 #   - postgres    (Postgres + pgvector — KG / routines / verifier store)
 #
@@ -21,11 +21,11 @@
 #     -f docker-compose.embeddings.yaml up -d
 #
 # Image tag: defaults to `latest` (newest release). Pin a specific version
-# with `OMADIA_VERSION=vX.Y.Z` as a shell env var, or in a project-root `.env`
+# with `IDARIA_VERSION=vX.Y.Z` as a shell env var, or in a project-root `.env`
 # file next to this compose file. Compose reads image-tag variables only from
 # the shell or the root `.env`, never from middleware/.env.
 #
-# NOTE (#432): `OMADIA_VERSION` is deliberately NOT listed under the services'
+# NOTE (#432): `IDARIA_VERSION` is deliberately NOT listed under the services'
 # `environment:` below. It is baked into each image at build time and reported
 # by `/health` and Admin → Update; passing it through compose would override
 # that baked stamp with an empty string whenever the variable is unset.
@@ -44,9 +44,9 @@
 # public interface without an external reverse-proxy + auth layer.
 
 services:
-  # --- Omadia middleware (TypeScript kernel + plugin runtime) ---------------
+  # --- idaria middleware (TypeScript kernel + plugin runtime) ---------------
   middleware:
-    image: ghcr.io/byte5ai/omadia-middleware:${OMADIA_VERSION:-latest}
+    image: ghcr.io/byte5ai/idaria-middleware:${IDARIA_VERSION:-latest}
     restart: unless-stopped
     env_file:
       # Stack defaults (#1317): PUBLIC_BASE_URL and the redirect URIs, set to
@@ -70,7 +70,7 @@ services:
       # the in-memory KG (loses state on restart, no routines, no verifier
       # persistence) — fine for tests but not what an operator who just ran
       # `docker compose up` wants.
-      DATABASE_URL: postgresql://omadia:omadia@postgres:5432/omadia
+      DATABASE_URL: postgresql://idaria:idaria@postgres:5432/idaria
       # Request trust boundary (#1310, docs/security-architecture.md §10o).
       # Both services are published on 127.0.0.1 over plain HTTP, so the
       # defaults are right as they stand: TRUSTED_PROXY_ADDRESSES is empty (no
@@ -133,7 +133,7 @@ services:
       # Vault (encrypted secrets), memory store, builder drafts.db, uploaded
       # plugin packages — everything the kernel needs to keep across restarts.
       - middleware-data:/data
-    networks: [omadia]
+    networks: [idaria]
     healthcheck:
       # node-based probe — debian-slim has neither wget nor curl pre-installed,
       # and node is the one binary we're guaranteed to have.
@@ -152,7 +152,7 @@ services:
 
   # --- Admin UI (Next.js, talks to middleware over /bot-api) ----------------
   web-ui:
-    image: ghcr.io/byte5ai/omadia-web-ui:${OMADIA_VERSION:-latest}
+    image: ghcr.io/byte5ai/idaria-web-ui:${IDARIA_VERSION:-latest}
     restart: unless-stopped
     environment:
       MIDDLEWARE_URL: http://middleware:8080
@@ -161,7 +161,7 @@ services:
         condition: service_healthy
     ports:
       - '127.0.0.1:3333:3000'
-    networks: [omadia]
+    networks: [idaria]
     healthcheck:
       # Same node-based probe as the middleware (#1382): the runtime image has
       # neither curl nor wget. /health is static liveness, so this goes red
@@ -185,13 +185,13 @@ services:
     # Network alias + hostname so the middleware always resolves the
     # `postgres` DNS name regardless of the compose project prefix. No explicit
     # container_name: it's redundant for in-network DNS (the service name +
-    # `networks.omadia.aliases` below already resolve `postgres`) and a fixed
+    # `networks.idaria.aliases` below already resolve `postgres`) and a fixed
     # name collides when a second compose project runs side by side.
     hostname: postgres
     environment:
-      POSTGRES_USER: omadia
-      POSTGRES_PASSWORD: omadia
-      POSTGRES_DB: omadia
+      POSTGRES_USER: idaria
+      POSTGRES_PASSWORD: idaria
+      POSTGRES_DB: idaria
     ports:
       # Loopback-only. Operator can connect via psql from the host for
       # inspection; never expose Postgres publicly.
@@ -199,10 +199,10 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:
-      omadia:
+      idaria:
         aliases: [postgres]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U omadia -d omadia']
+      test: ['CMD-SHELL', 'pg_isready -U idaria -d idaria']
       interval: 5s
       timeout: 3s
       retries: 10
@@ -216,8 +216,8 @@ volumes:
   postgres-data:
 
 networks:
-  # `omadia` is the application network: every service here and in the feature
+  # `idaria` is the application network: every service here and in the feature
   # overlays. The update overlay adds a second, `internal` network,
-  # `omadia-control`, that only `updater` and `docker-socket-proxy` may join.
-  omadia:
+  # `idaria-control`, that only `updater` and `docker-socket-proxy` may join.
+  idaria:
     driver: bridge

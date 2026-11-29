@@ -24,14 +24,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   PRIVACY_FIELD_SAMPLES_SERVICE_NAME,
   ServiceNotDeclaredError,
   perCallerService,
   type KnowledgeGraph,
   type ServiceCaller,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import { adaptManifestV1 } from '../src/plugins/manifestLoader.js';
@@ -444,7 +444,7 @@ describe('services.provide — per-caller factories are kernel-attributed', () =
 });
 
 describe('plugin-facing accessors keep per-caller attribution', () => {
-  it('builds ctx.memory from the consuming plugin caller, never @omadia/core', () => {
+  it('builds ctx.memory from the consuming plugin caller, never @idaria/core', () => {
     const catalog = catalogOf(
       pluginOf('@test/memory-user', [], [], {
         memory: { reads: ['notes'] },
@@ -502,7 +502,7 @@ describe('plugin-facing accessors keep per-caller attribution', () => {
 // --- 4. the dated legacy allowlist ----------------------------------------
 
 describe('services.get — dated legacy allowlist (2026-08-20)', () => {
-  const LEGACY_ID = '@omadia/orchestrator';
+  const LEGACY_ID = '@idaria/orchestrator';
 
   /**
    * #789 — the allowlist is reachable only for a BUNDLED package now, so every
@@ -586,7 +586,7 @@ describe('services.get — dated legacy allowlist (2026-08-20)', () => {
   });
 
   it('classifies a declared name as declared even when it is also allowlisted', () => {
-    // `@omadia/orchestrator` is allowlisted for `graphPool`; once the manifest
+    // `@idaria/orchestrator` is allowlisted for `graphPool`; once the manifest
     // declares it, the row is dead weight and the classification says so.
     const catalog = bundledCatalogOf(pluginOf(LEGACY_ID, ['graphPool@^1']));
     assert.equal(
@@ -623,7 +623,7 @@ describe('services.get — dated legacy allowlist (2026-08-20)', () => {
     assert.throws(() => {
       (
         LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20[
-          '@omadia/orchestrator'
+          '@idaria/orchestrator'
         ] as string[]
       ).push('anthropicClient');
     });
@@ -704,10 +704,10 @@ describe('services.get — kernel-only names (privacyFieldSamples)', () => {
   });
 
   it('refuses a bundled plugin granted privacyRedact by the legacy ramp', () => {
-    const catalog = catalogWithOrigin('bundled', [pluginOf('@omadia/plugin-office', [])]);
+    const catalog = catalogWithOrigin('bundled', [pluginOf('@idaria/plugin-office', [])]);
     const registry = new ServiceRegistry();
     registry.provide(PRIVACY_FIELD_SAMPLES_SERVICE_NAME, samples, '@test/guard');
-    const { ctx } = makeCtx('@omadia/plugin-office', catalog, registry);
+    const { ctx } = makeCtx('@idaria/plugin-office', catalog, registry);
     assert.throws(
       () => ctx.services.get(PRIVACY_FIELD_SAMPLES_SERVICE_NAME),
       (err: unknown) => err instanceof ServiceNotDeclaredError,
@@ -766,8 +766,8 @@ describe('services.get — ADR-0044 bounded graph services', () => {
     await assert.rejects(() => topics.recluster(), { name: 'GraphServiceRefusedError' });
     assert.throws(() => ctx.services.replace('topicClustering', topicsImpl), { name: 'GraphServiceRefusedError' });
 
-    const extras = catalogWithOrigin('bundled', [pluginOf('@omadia/orchestrator-extras', ['topicClustering@^1'])]);
-    const own = makeCtx('@omadia/orchestrator-extras', extras);
+    const extras = catalogWithOrigin('bundled', [pluginOf('@idaria/orchestrator-extras', ['topicClustering@^1'])]);
+    const own = makeCtx('@idaria/orchestrator-extras', extras);
     own.registry.provide('topicClustering', topicsImpl);
     assert.equal(own.ctx.services.get('topicClustering'), topicsImpl);
   });
@@ -792,15 +792,15 @@ describe('services.get — ADR-0044 bounded graph services', () => {
       assert.throws(() => upload.ctx.services.get(name), { name: 'ServiceNotDeclaredError' }, name);
 
       const shadow = makeCtx(
-        '@omadia/orchestrator',
-        catalogWithOrigin('installed', [pluginOf('@omadia/orchestrator', [`${name}@^1`])], ['@omadia/orchestrator']),
+        '@idaria/orchestrator',
+        catalogWithOrigin('installed', [pluginOf('@idaria/orchestrator', [`${name}@^1`])], ['@idaria/orchestrator']),
       );
       shadow.registry.provide(name, impl);
       assert.throws(() => shadow.ctx.services.get(name), { name: 'ServiceNotDeclaredError' }, `${name} (#789)`);
 
       const own = makeCtx(
-        '@omadia/orchestrator',
-        catalogWithOrigin('bundled', [pluginOf('@omadia/orchestrator', [`${name}@^1`])]),
+        '@idaria/orchestrator',
+        catalogWithOrigin('bundled', [pluginOf('@idaria/orchestrator', [`${name}@^1`])]),
       );
       own.registry.provide(name, impl);
       assert.equal(own.ctx.services.get(name), impl, name);
@@ -818,8 +818,8 @@ describe('services.get — ADR-0044 bounded graph services', () => {
     assert.throws(() => bounded.beginCollection(), { name: 'GraphServiceRefusedError' });
 
     const orchestrator = makeCtx(
-      '@omadia/orchestrator',
-      catalogWithOrigin('bundled', [pluginOf('@omadia/orchestrator', ['entityRefBus@^1'])]),
+      '@idaria/orchestrator',
+      catalogWithOrigin('bundled', [pluginOf('@idaria/orchestrator', ['entityRefBus@^1'])]),
     );
     orchestrator.registry.provide('entityRefBus', bus);
     assert.equal(orchestrator.ctx.services.get('entityRefBus'), bus);
@@ -846,8 +846,8 @@ describe('services.get — ADR-0044 bounded graph services', () => {
   });
 
   it('a bundled boundary implementer gets the raw service', () => {
-    const catalog = catalogWithOrigin('bundled', [pluginOf('@omadia/orchestrator-extras', ['knowledgeGraph@^1'])]);
-    const { ctx, registry } = makeCtx('@omadia/orchestrator-extras', catalog);
+    const catalog = catalogWithOrigin('bundled', [pluginOf('@idaria/orchestrator-extras', ['knowledgeGraph@^1'])]);
+    const { ctx, registry } = makeCtx('@idaria/orchestrator-extras', catalog);
     registry.provide('knowledgeGraph', kgImpl);
     assert.equal(ctx.services.get('knowledgeGraph'), kgImpl);
   });
@@ -855,17 +855,17 @@ describe('services.get — ADR-0044 bounded graph services', () => {
   it('an installed package claiming an implementer id gets the bounded form (#789)', () => {
     const catalog = catalogWithOrigin(
       'installed',
-      [pluginOf('@omadia/orchestrator-extras', ['knowledgeGraph@^1'])],
-      ['@omadia/orchestrator-extras'],
+      [pluginOf('@idaria/orchestrator-extras', ['knowledgeGraph@^1'])],
+      ['@idaria/orchestrator-extras'],
     );
-    const { ctx, registry } = makeCtx('@omadia/orchestrator-extras', catalog);
+    const { ctx, registry } = makeCtx('@idaria/orchestrator-extras', catalog);
     registry.provide('knowledgeGraph', kgImpl);
     assert.notEqual(ctx.services.get('knowledgeGraph'), kgImpl);
   });
 
   it('a bundled module off the list (the plan runner) gets the bounded form', () => {
-    const catalog = catalogWithOrigin('bundled', [pluginOf('@omadia/plugin-plan-runner', ['knowledgeGraph@^1'])]);
-    const { ctx, registry } = makeCtx('@omadia/plugin-plan-runner', catalog);
+    const catalog = catalogWithOrigin('bundled', [pluginOf('@idaria/plugin-plan-runner', ['knowledgeGraph@^1'])]);
+    const { ctx, registry } = makeCtx('@idaria/plugin-plan-runner', catalog);
     registry.provide('knowledgeGraph', kgImpl);
     assert.notEqual(ctx.services.get('knowledgeGraph'), kgImpl);
   });
@@ -880,8 +880,8 @@ describe('services.get — ADR-0044 bounded graph services', () => {
     }
     assert.equal(registry.get('knowledgeGraph'), kgImpl);
 
-    const bundled = catalogWithOrigin('bundled', [pluginOf('@omadia/orchestrator-extras', ['knowledgeGraph@^1'])]);
-    const extras = makeCtx('@omadia/orchestrator-extras', bundled);
+    const bundled = catalogWithOrigin('bundled', [pluginOf('@idaria/orchestrator-extras', ['knowledgeGraph@^1'])]);
+    const extras = makeCtx('@idaria/orchestrator-extras', bundled);
     extras.registry.provide('knowledgeGraph', kgImpl);
     const wrapped = { ...kgImpl };
     extras.ctx.services.replace('knowledgeGraph', wrapped);

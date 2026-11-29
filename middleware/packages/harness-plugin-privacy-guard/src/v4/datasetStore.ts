@@ -20,7 +20,7 @@ import { randomUUID } from 'node:crypto';
 
 import { declaredPiiColumns, withDeclaredPii } from './declaredPii.js';
 
-import { normalizeDatasetUuid } from '@omadia/plugin-api';
+import { normalizeDatasetUuid } from '@idaria/plugin-api';
 
 import {
   CONFLICTING_SCOPE,

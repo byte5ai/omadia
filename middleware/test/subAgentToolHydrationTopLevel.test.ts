@@ -12,8 +12,8 @@ import type {
   McpServerRow,
   NativeToolRegistry,
   ToolGrantRow,
-} from '@omadia/orchestrator';
-import type { AnthropicClient } from '@omadia/llm-adapter-anthropic';
+} from '@idaria/orchestrator';
+import type { AnthropicClient } from '@idaria/llm-adapter-anthropic';
 
 const SERVER_ID = '00000000-0000-4000-8000-0000000000aa';
 

@@ -17,7 +17,7 @@
 // WHICH PLUGIN HOLDS A CHANNEL TYPE is decided the way every provider
 // registry here already decides it: the first plugin that acts for a type
 // owns it until it deactivates (`ChannelTypeClaims`). It cannot be read from
-// the plugin id: `@omadia/channel-teams` serves `teams`, and the id-derived
+// the plugin id: `@idaria/channel-teams` serves `teams`, and the id-derived
 // type of that plugin is the id itself. A channel plugin registers its
 // providers while it activates, so the real owner holds its type before any
 // event flows.
@@ -39,9 +39,9 @@ import type {
   IncomingTurn,
   MeetingSourceProvider,
   SessionEvent,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import { CHANNEL_TYPE_BY_USER_KIND } from './turnOriginGuard.js';
-import type { SessionCapabilitySnapshot } from '@omadia/plugin-api';
+import type { SessionCapabilitySnapshot } from '@idaria/plugin-api';
 
 /** Which channel plugin acts for which channel type. First claim wins; a
  *  deactivated plugin's claims are released. */

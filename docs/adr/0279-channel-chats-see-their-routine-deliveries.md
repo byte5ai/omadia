@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W34; #2316; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 6, W34; #2316; decision after recommendation, reversible)
 - **Supersedes:** [ADR-0244](0244-routine-deliveries-are-context-of-their-chat.md) in part: the
   consequence "only the web chat; Teams, Telegram, Slack and Discord deliveries are not yet part
   of their conversation's context"

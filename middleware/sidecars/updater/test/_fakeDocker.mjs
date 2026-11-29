@@ -9,8 +9,8 @@
 
 export function createFakeDocker(options = {}) {
   const {
-    services = { middleware: 'ghcr.io/byte5ai/omadia-middleware:v0.74.0' },
-    project = 'omadia',
+    services = { middleware: 'ghcr.io/byte5ai/idaria-middleware:v0.74.0' },
+    project = 'idaria',
     failPullFor = null,
     failCreateFor = null,
   } = options;
@@ -26,14 +26,14 @@ export function createFakeDocker(options = {}) {
       Name: `/${project}-${service}-1`,
       Config: {
         Image: image,
-        Env: ['NODE_ENV=production', 'OMADIA_VERSION=v0.74.0', 'FOO=bar'],
+        Env: ['NODE_ENV=production', 'IDARIA_VERSION=v0.74.0', 'FOO=bar'],
         Labels: {
           'com.docker.compose.project': project,
           'com.docker.compose.service': service,
         },
       },
       HostConfig: { RestartPolicy: { Name: 'unless-stopped' } },
-      NetworkSettings: { Networks: { [`${project}_omadia`]: { Aliases: [service] } } },
+      NetworkSettings: { Networks: { [`${project}_idaria`]: { Aliases: [service] } } },
     });
   }
 

@@ -15,7 +15,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PalaiaExcerpt, PalaiaExcerptExtractor } from '@omadia/plugin-api';
+import type { PalaiaExcerpt, PalaiaExcerptExtractor } from '@idaria/plugin-api';
 
 import type {
   SessionLogEntry,

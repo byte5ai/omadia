@@ -1,7 +1,7 @@
 /**
  * S2-N16 (#1540) — Privacy Shield leak paths that predate the shield's guards.
  *
- * 1. The canvas skeleton under a guard — tested in the @omadia/ui-orchestrator
+ * 1. The canvas skeleton under a guard — tested in the @idaria/ui-orchestrator
  *    plugin repo.
  * 2. The significance scorer (live capture, bulk promotion, scratch reaper)
  *    masks the stored text it scores.
@@ -11,14 +11,14 @@
  *    turns.
  * 6. Stored processes carry their provenance; the process tools and the
  *    plan-runner's reuse skip unprotected ones under a shield.
- * 7. The builder preview chat is refused under OMADIA_PRIVACY_FORCE_GUARDED.
+ * 7. The builder preview chat is refused under IDARIA_PRIVACY_FORCE_GUARDED.
  */
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 import type {
   EditProcessInput,
   KnowledgeGraph,
@@ -30,7 +30,7 @@ import type {
   QueryProcessesInput,
   WriteProcessInput,
   WriteProcessResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createJobPrivacy } from '../packages/harness-orchestrator-extras/src/jobPrivacy.js';
 import { createHaikuSignificanceScorer } from '../packages/harness-orchestrator-extras/src/significanceScorer.js';
@@ -154,11 +154,11 @@ describe('#1540 · significance scorer masks stored text', () => {
     assert.equal(llm.requests.length, 0);
   });
 
-  it('refuses under OMADIA_PRIVACY_FORCE_GUARDED with no guard running', async () => {
+  it('refuses under IDARIA_PRIVACY_FORCE_GUARDED with no guard running', async () => {
     const llm = recordingLlm();
     const scorer = createHaikuSignificanceScorer({
       llm,
-      privacy: createJobPrivacy(() => undefined, { OMADIA_PRIVACY_FORCE_GUARDED: 'true' }),
+      privacy: createJobPrivacy(() => undefined, { IDARIA_PRIVACY_FORCE_GUARDED: 'true' }),
       log: () => {},
     });
     await assert.rejects(() => scorer.score(`Kunde ${REAL}`));
@@ -481,8 +481,8 @@ describe('#1540 · plan-runner reuses no unprotected process under a shield', ()
   it('passes excludeUnprotected inside a shielded turn', async () => {
     // The plan-runner imports turnContext from the orchestrator's dist, so the
     // turn is opened through that layer here.
-    const { turnContext: distTurnContext } = await import('@omadia/orchestrator');
-    const { pickReusableProcess } = await import('@omadia/plugin-plan-runner/dist/plugin.js');
+    const { turnContext: distTurnContext } = await import('@idaria/orchestrator');
+    const { pickReusableProcess } = await import('@idaria/plugin-plan-runner/dist/plugin.js');
     const { service, calls } = processService(OPEN_PROCESS);
     const reuse = await distTurnContext.run(
       { turnId: 't', turnDate: '2026-10-28', privacyHandle: PROTECTED } as never,
@@ -497,7 +497,7 @@ describe('#1540 · plan-runner reuses no unprotected process under a shield', ()
 
 // --- 7. builder preview chat --------------------------------------------------
 
-describe('#1540 · builder preview chat under OMADIA_PRIVACY_FORCE_GUARDED', () => {
+describe('#1540 · builder preview chat under IDARIA_PRIVACY_FORCE_GUARDED', () => {
   it('refuses before the draft is touched or a model resolved', async () => {
     let touched = 0;
     const service = new PreviewChatService({
@@ -515,7 +515,7 @@ describe('#1540 · builder preview chat under OMADIA_PRIVACY_FORCE_GUARDED', () 
           touched += 1;
         },
       } as never,
-      policyEnv: { OMADIA_PRIVACY_FORCE_GUARDED: 'true' },
+      policyEnv: { IDARIA_PRIVACY_FORCE_GUARDED: 'true' },
     });
     const events = [];
     for await (const ev of service.runTurn({

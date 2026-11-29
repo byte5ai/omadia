@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { MembersIndex } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { MembersIndex } from '@idaria/orchestrator';
 
 import { createOperatorMemoryContextsRouter } from '../src/routes/operatorMemoryContexts.js';
 import type { ResolveMemberNames } from '../src/services/memberNames.js';
@@ -28,7 +28,7 @@ async function harness(opts: {
   const app = express();
   if (opts.session !== false) {
     app.use((req: Request, _res: Response, next: NextFunction) => {
-      (req as unknown as { session: Record<string, string> }).session = { omadia_user_id: 'op-1' };
+      (req as unknown as { session: Record<string, string> }).session = { idaria_user_id: 'op-1' };
       next();
     });
   }

@@ -1,4 +1,4 @@
-import { providerRecordsOwnUsage, recordUsage } from '@omadia/usage-telemetry';
+import { providerRecordsOwnUsage, recordUsage } from '@idaria/usage-telemetry';
 
 /** The part of a plugin `ctx.llm` result the cost ledger needs. */
 export interface PluginLlmUsage {

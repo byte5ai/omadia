@@ -7,7 +7,7 @@
  * and the data-action runner parses it as before.
  */
 
-import { captureMcpStructured } from '@omadia/orchestrator';
+import { captureMcpStructured } from '@idaria/orchestrator';
 
 export function mcpReadToolInvoker(
   invoke: (input: unknown) => Promise<string>,

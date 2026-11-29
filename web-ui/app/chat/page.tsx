@@ -141,7 +141,7 @@ function useKgMockEnabled(): boolean {
 // snapshot mirrors the default) and updates in place without a setState-in-
 // effect; we also listen to the cross-tab `storage` event plus a same-tab
 // custom event so a pill flip in one place re-renders every reader.
-const TOGGLE_PREF_EVENT = 'omadia:viz-pref';
+const TOGGLE_PREF_EVENT = 'idaria:viz-pref';
 
 function subscribeTogglePref(onChange: () => void): () => void {
   window.addEventListener('storage', onChange);
@@ -186,11 +186,11 @@ function usePersistedToggle(
 }
 
 function useKgWalkEnabled(): readonly [boolean, (next: boolean) => void] {
-  return usePersistedToggle('omadia.kgWalkEnabled', false);
+  return usePersistedToggle('idaria.kgWalkEnabled', false);
 }
 
 function usePlanDagEnabled(): readonly [boolean, (next: boolean) => void] {
-  return usePersistedToggle('omadia.planDagEnabled', false);
+  return usePersistedToggle('idaria.planDagEnabled', false);
 }
 
 export default function ChatPage(): React.ReactElement {
@@ -914,7 +914,7 @@ export default function ChatPage(): React.ReactElement {
 // onboarding dismiss ([[DashboardOnboarding]]), so a toggle sticks across
 // reloads without a setState-in-effect. Server + initial-client snapshot are
 // both `false` (expanded) — an operator only ever collapses it explicitly.
-const CHAT_INTRO_COLLAPSED_KEY = 'omadia.chat.intro.collapsed';
+const CHAT_INTRO_COLLAPSED_KEY = 'idaria.chat.intro.collapsed';
 let chatIntroCollapsedCache: boolean | null = null;
 const chatIntroCollapsedListeners = new Set<() => void>();
 
@@ -1440,8 +1440,8 @@ export function ToolRow({ tool }: { tool: ToolEvent }): React.ReactElement {
 
   const subEvents = tool.subEvents ?? [];
 
-  // OM-81 / #1008 — a foreign call bypassed omadia's loopback MCP server, so
-  // it must never look like an omadia tool. Outranks every other style here,
+  // OM-81 / #1008 — a foreign call bypassed idaria's loopback MCP server, so
+  // it must never look like an idaria tool. Outranks every other style here,
   // including the in-flight and knowledge-graph looks: this is the one thing
   // about the row a reader has to notice.
   const isForeign = tool.foreign === true;

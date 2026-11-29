@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; the seam from #543 (W2-2; first commit on these paths is #550), the durable store and
+- **Deciders:** idaria maintainers; the seam from #543 (W2-2; first commit on these paths is #550), the durable store and
   resume driver from #560 (#663), reap-metric fencing from #561 (#670), the carried
   execution context from spec 2042 §5.10 (recorded retroactively from the code on main)
 
@@ -48,7 +48,7 @@ Chosen option: **A**.
   says it does not answer the question. `_status` returns status, phase, result or error and
   recent events; `_list` returns tasks with kind, status and phase.
 - **The dispatch deadline has nothing to cancel.** `_start` returns in milliseconds, far
-  inside `OMADIA_TOOL_DISPATCH_TIMEOUT_MS` (default 240 s), and the work never runs inside the
+  inside `IDARIA_TOOL_DISPATCH_TIMEOUT_MS` (default 240 s), and the work never runs inside the
   dispatch call. Because the runner outlives the starting request, it decides its tool calls
   on a replay ledger of its own (`runDetachedFromRequestLedger`), never on the request's.
 - **A lost lease does not lose the outcome.** A runner whose terminal write finds its lease

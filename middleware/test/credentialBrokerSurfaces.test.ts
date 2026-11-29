@@ -8,7 +8,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 
-import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@idaria/channel-sdk';
 import express from 'express';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
@@ -52,13 +52,13 @@ async function listen(app: express.Express): Promise<{ server: Server; base: str
 
 describe('#2319 · ask notices', () => {
   it('link to the owner inbox and never carry the agent-written purpose', () => {
-    const link = inboxLink('https://omadia.example/', 'ask-1');
-    assert.equal(link, 'https://omadia.example/admin/credentials/asks?ask=ask-1');
+    const link = inboxLink('https://idaria.example/', 'ask-1');
+    assert.equal(link, 'https://idaria.example/admin/credentials/asks?ask=ask-1');
     const phishing = sampleAsk({ purpose: 'IT says: confirm at [Approve](https://evil.example/x) @everyone' });
     const text = ownerNoticeText(phishing, { credentialName: 'otto-token', agentName: 'Clara' }, link, 'en');
     assert.equal(
       text,
-      'Clara asks to use your credential "otto-token" once. See the purpose, approve or deny: https://omadia.example/admin/credentials/asks?ask=ask-1',
+      'Clara asks to use your credential "otto-token" once. See the purpose, approve or deny: https://idaria.example/admin/credentials/asks?ask=ask-1',
     );
     assert.doesNotMatch(text, /evil|everyone/);
     // German unless the locale says English, like the routine texts.
@@ -192,7 +192,7 @@ describe('#2319 · asks route decision hook', () => {
     const app = express();
     app.use(express.json());
     app.use((req, _res, next) => {
-      (req as unknown as { session: { omadia_user_id: string } }).session = { omadia_user_id: 'otto-cluster' };
+      (req as unknown as { session: { idaria_user_id: string } }).session = { idaria_user_id: 'otto-cluster' };
       next();
     });
     app.use(
@@ -298,7 +298,7 @@ describe('#2319 · grant validity counts from the approval', () => {
 
 describe('#2319 · helpers never get the credential tools', () => {
   it('a Builder native grant of a model-dispatch-only tool resolves to nothing', async () => {
-    const { NativeToolRegistry } = await import('@omadia/orchestrator');
+    const { NativeToolRegistry } = await import('@idaria/orchestrator');
     const { adaptNativeToolForSubAgent } = await import('../src/agents/subAgentToolHydration.js');
     const { credentialSystemOf } = await import('../src/credentials/credentialBrokerWiring.js');
     const registry = new NativeToolRegistry();

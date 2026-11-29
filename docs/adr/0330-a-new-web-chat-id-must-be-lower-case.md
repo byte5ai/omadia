@@ -13,7 +13,7 @@ Accepted
 A web chat id is chosen by the client and checked only against `[A-Za-z0-9_-]{1,80}`. Without
 a debug `scope`, the id is the turn's session scope. The transcript directory
 (`sessionTranscriptDir` → `sanitizeScope`) and the default graph key (`graphScopeFor`, with
-`OMADIA_INJECTIVE_SCOPE_KEYS` off, [ADR-0162](0162-scope-id-typed-session-scope.md)) both
+`IDARIA_INJECTIVE_SCOPE_KEYS` off, [ADR-0162](0162-scope-id-typed-session-scope.md)) both
 fold that scope to `[a-z0-9_-]`. A chat `ABC` therefore shares the transcripts and the graph
 partition of a chat `abc`, including another account's chat
 ([ADR-0180](0180-web-chats-belong-to-the-creating-account.md)): recall sees its turns, and its
@@ -43,7 +43,7 @@ chat's partition?
 Chosen option: **A**, because it closes the collision for every new chat without moving any
 stored data, and the web UI already sends lower-case ids.
 
-- `isCanonicalChatSessionId` (`@omadia/orchestrator`): the id grammar plus `id === id.toLowerCase()`.
+- `isCanonicalChatSessionId` (`@idaria/orchestrator`): the id grammar plus `id === id.toLowerCase()`.
 - `ChatSessionStore.saveFromClient` throws `NonCanonicalSessionIdError` when no chat with the id
   is stored (an unreadable stored file counts as stored). `PUT /api/chat/sessions/:id` answers
   400 `non_canonical_id`.

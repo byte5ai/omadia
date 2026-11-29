@@ -32,13 +32,13 @@ import { redactedErrorText } from './secretRedaction.js';
 import { assertPublicHttpsUrl } from './ssrfGuard.js';
 import { substituteMcpConfig } from '../agents/subAgentToolHydration.js';
 import type { AuditActor } from '../auth/adminAuditLog.js';
-import type { McpOAuthFlowCompletion } from '@omadia/orchestrator';
+import type { McpOAuthFlowCompletion } from '@idaria/orchestrator';
 
 import type {
   AgentGraphStore,
   McpOAuthTokenInvalidReason,
   McpServerRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** Minimal vault surface (matches SecretVault). */
 interface Vault {
@@ -48,7 +48,7 @@ interface Vault {
   deleteKey(namespace: string, key: string): Promise<void>;
 }
 
-const VAULT_NS = '@omadia/mcp-oauth';
+const VAULT_NS = '@idaria/mcp-oauth';
 /** Refresh a token this many seconds before it actually expires. */
 const REFRESH_MARGIN_SEC = 120;
 
@@ -113,7 +113,7 @@ export interface McpTokenState {
   readonly storedBy?: { readonly email: string | null; readonly at: Date } | null;
 }
 
-/** What a disconnect achieved at the authorization server (#1925). omadia's
+/** What a disconnect achieved at the authorization server (#1925). idaria's
  *  own copy of the token is gone in every case; this says whether the grant is
  *  gone at the provider too.
  *   - `revoked`        the AS confirmed the revocation (RFC 7009)
@@ -212,7 +212,7 @@ export function mcpOAuthConfigBrokenMessage(serverName: string, reason: string):
 /** #1929 / ADR-0108 — OAuth is offered only for MCP servers on public https. */
 export function mcpOAuthPublicHttpsOnlyMessage(serverName: string): string {
   return (
-    `🔒 The MCP server "${serverName}" asked for authorization, but omadia supports OAuth only for ` +
+    `🔒 The MCP server "${serverName}" asked for authorization, but idaria supports OAuth only for ` +
     `MCP servers reachable over public https. Configure an API key or another static header for ` +
     `this server instead, or publish it under a public https address.`
   );
@@ -448,7 +448,7 @@ export class McpOAuthService {
     return { connected: true, invalid: null, ...storedBy };
   }
 
-  /** Remove omadia's copy of one user's token: the vault values, then the row.
+  /** Remove idaria's copy of one user's token: the vault values, then the row.
    *  In that order, so a failure in between leaves a row that still names what
    *  is left to remove. Both vault keys go by name, whether or not the row
    *  references them. */
@@ -462,7 +462,7 @@ export class McpOAuthService {
    * Disconnect one user from a server (#1925): revoke the grant at the
    * authorization server where it offers that, then remove the stored token.
    * The token is removed whatever the revocation did, because the caller asked
-   * for omadia to stop holding it. The outcome says what happened at the AS.
+   * for idaria to stop holding it. The outcome says what happened at the AS.
    *
    * `revoke: false` skips the provider entirely, for a server whose host the
    * operator outbound rule refuses.
@@ -500,7 +500,7 @@ export class McpOAuthService {
   }
 
   /** RFC 7009 revocation of a stored token. Never throws: a provider that is
-   *  down or refuses must not keep the token in omadia. */
+   *  down or refuses must not keep the token in idaria. */
   private async revokeAtProvider(
     server: McpServerRow,
     row: NonNullable<Awaited<ReturnType<AgentGraphStore['getMcpOAuthToken']>>>,

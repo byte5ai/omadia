@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
 
 import { RealStepEffects } from '../src/conductor/realStepEffects.js';
 

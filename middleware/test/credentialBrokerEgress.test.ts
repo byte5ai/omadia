@@ -24,7 +24,7 @@ import {
   type Credential,
   type CredentialInjectionScheme,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import {
   BrokerDenialError,

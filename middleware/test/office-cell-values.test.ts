@@ -6,7 +6,7 @@ import {
   OfficeRenderError,
   XlsxToolInputSchema,
   type XlsxDescriptor,
-} from '@omadia/plugin-office';
+} from '@idaria/plugin-office';
 
 // renderXlsx is exported, so a caller can hand it a descriptor that never went
 // through the input schema. exceljs decides what a cell is from the shape of

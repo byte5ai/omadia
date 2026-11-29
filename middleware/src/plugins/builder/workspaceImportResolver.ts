@@ -88,7 +88,7 @@ function isNodeBuiltinSpecifier(specifier: string): boolean {
  * otherwise span newlines and JSDoc asterisks, and JSDoc bodies
  * frequently embed example imports as a hint for the reader — e.g. the
  * boilerplate `types.ts` documents an `import type` sample from
- * `@omadia/plugin-api` inside a JSDoc block. Without the strip step
+ * `@idaria/plugin-api` inside a JSDoc block. Without the strip step
  * that example would trip IMPORT_FORBIDDEN against the standalone-compile
  * contract on every fill_slot turn that processes the boilerplate.
  */

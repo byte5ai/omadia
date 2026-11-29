@@ -14,8 +14,8 @@ import { dirname, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { SemanticAnswer } from '@omadia/channel-sdk';
-import { createDiscretionTurnState, readersOf, turnContext, UNKNOWN_READERS, type Readers } from '@omadia/orchestrator';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
+import { createDiscretionTurnState, readersOf, turnContext, UNKNOWN_READERS, type Readers } from '@idaria/orchestrator';
 import express from 'express';
 import { Pool } from 'pg';
 

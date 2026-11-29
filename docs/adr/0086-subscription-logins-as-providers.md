@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #309 Claude CLI, #294 ChatGPT login, #1007 and #1014 spawn gate, OM-103 ledger rows, OM-104 turn budget)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #309 Claude CLI, #294 ChatGPT login, #1007 and #1014 spawn gate, OM-103 ledger rows, OM-104 turn budget)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -40,7 +40,7 @@ Chosen option: **A**.
   tools, no streaming, no prompt caching; used for summaries, extraction, classifiers and
   the verifier. A forced single tool is emulated through a JSON schema in the prompt.
   *Loop* (`harness-orchestrator/src/cliChatAgent.ts`): the CLI owns the agent loop and
-  reaches omadia's tools only through the loopback MCP server.
+  reaches idaria's tools only through the loopback MCP server.
 - **Login is host capability.** `cliBackendDetector.ts` probes with `--version` and a
   read-only auth command, never triggers a login and reports `loggedIn` as `yes`, `no` or
   `unknown`. `cliAuthService.ts` drives `claude auth login --claudeai` from the web UI,
@@ -53,7 +53,7 @@ Chosen option: **A**.
   allowlist (`CLI_ENV_ALLOWLIST_KEYS`), not from a deny list. API-key variables never
   reach the child, so the call cannot fall onto metered billing.
 - **The gate is proven by behaviour, not by argv.** `cliGateLiveProbe.test.ts` runs the
-  real binary with the production arguments (opt-in, `OMADIA_CLI_LIVE_PROBE=1`); a drift
+  real binary with the production arguments (opt-in, `IDARIA_CLI_LIVE_PROBE=1`); a drift
   guard reads the CLI's own tool inventory.
 - **One place answers "which binary".** `resolveClaudeCliBin()` (`cliBinary.ts`): the
   runtime install directory first, then `PATH`, asked per spawn.
@@ -67,7 +67,7 @@ Chosen option: **A**.
   `SELF_RECORDING_PROVIDER_IDS` so no layer above records it twice.
 - **Turn budget.** A CLI-owned turn has a wall-clock budget of 600 s and an idle timeout
   of 60 s. Precedence: operator setting `cli_turn_seconds`, then
-  `OMADIA_CLI_SPAWN_TIMEOUT_MS`, then the default.
+  `IDARIA_CLI_SPAWN_TIMEOUT_MS`, then the default.
 - **Tool parity.** A kernel tool exists for the CLI only if it has a spec and a handler in
   the tool dispatch service; `memory` and `get_chat_participants` stay marker-only on
   purpose (#1102).

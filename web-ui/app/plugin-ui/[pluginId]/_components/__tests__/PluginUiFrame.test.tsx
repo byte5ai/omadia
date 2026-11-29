@@ -33,7 +33,7 @@ import { PluginUiFrame } from '../PluginUiFrame';
 const SANDBOX = 'allow-same-origin allow-scripts allow-forms';
 
 function frame(): HTMLIFrameElement {
-  const { container } = renderWithIntl(<PluginUiFrame pluginId="@omadia/example-ui" name="Example UI" />);
+  const { container } = renderWithIntl(<PluginUiFrame pluginId="@idaria/example-ui" name="Example UI" />);
   const el = container.querySelector('iframe');
   if (!el) throw new Error('no iframe rendered');
   return el;
@@ -81,7 +81,7 @@ describe('<PluginUiFrame /> — sandbox', () => {
     // the other side, and the sandbox attribute alone would not show it.
     const src = frame().getAttribute('src') ?? '';
     expect(src.startsWith('/p/')).toBe(true);
-    expect(src).toContain(`/p/${encodeURIComponent('@omadia/example-ui')}/ui/index.html`);
+    expect(src).toContain(`/p/${encodeURIComponent('@idaria/example-ui')}/ui/index.html`);
   });
 
   it('states the trust model where the attribute is written', () => {

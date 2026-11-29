@@ -28,7 +28,7 @@ import type {
   ChatTurnInput,
   ChatTurnResult,
   SessionConfigSnapshot,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { createChatRouter } from '../src/routes/chat.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 import { routeTurnFrom } from './_helpers/webRouteTurn.js';

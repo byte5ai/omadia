@@ -11,7 +11,7 @@ import {
   channelIdentityNodeId,
   parseChannelIdentityNodeId,
   type UserChannelIdentity,
-  SYSTEM_ACTOR_OMADIA_USER_ID,
+  SYSTEM_ACTOR_IDARIA_USER_ID,
   type ChannelKind,
   entityNodeId,
   excerptMergeCandidateNodeId,
@@ -132,7 +132,7 @@ import {
   isMemorableContentCorrection,
   INCONSISTENCY_MAX_LOST_VERDICTS,
   MEMORY_CORRECTED_AT_PROP,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
@@ -318,7 +318,7 @@ interface DatasetRow {
   id: string;
   name: string;
   source_file_name: string;
-  owner_omadia_user_id: string;
+  owner_idaria_user_id: string;
   row_count: number;
   columns: DatasetColumnSchema[];
   created_at: Date | string;
@@ -459,7 +459,7 @@ function mkProtectedSql(alias: string, tenantParam: string): string {
 
 /**
  * #1843 / #2279 — SQL: every id a person's rows may carry, one `id` column.
- * The omadia user id, plus for each of their channel identities the AAD
+ * The idaria user id, plus for each of their channel identities the AAD
  * object id (a Teams turn stores it as `user_id`, Teams auto-promotion as
  * memory owner) and the identity's `<kind>:<id>` (a Telegram, Slack, … turn
  * stores it as `user_id`). `tenant` and `user` are placeholders; no rows when
@@ -764,12 +764,12 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       await client.query('BEGIN');
       const insertResult = await client.query<{ id: string }>(
         `INSERT INTO datasets
-           (tenant_id, owner_omadia_user_id, name, source_file_name, source_storage_key, row_count, columns)
+           (tenant_id, owner_idaria_user_id, name, source_file_name, source_storage_key, row_count, columns)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
          RETURNING id`,
         [
           this.tenantId,
-          input.ownerOmadiaUserId,
+          input.ownerIdariaUserId,
           input.name,
           input.sourceFileName,
           input.sourceStorageKey ?? null,
@@ -875,7 +875,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     const id = normalizeDatasetUuid(datasetId);
     if (id === undefined) return null;
     const result = await this.pool.query<DatasetRow>(
-      `SELECT id, name, source_file_name, owner_omadia_user_id, row_count, columns, created_at
+      `SELECT id, name, source_file_name, owner_idaria_user_id, row_count, columns, created_at
        FROM datasets WHERE tenant_id = $1 AND id = $2`,
       [this.tenantId, id],
     );
@@ -887,7 +887,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       id: row.id,
       name: row.name,
       sourceFileName: row.source_file_name,
-      ownerOmadiaUserId: row.owner_omadia_user_id,
+      ownerIdariaUserId: row.owner_idaria_user_id,
       rowCount: row.row_count,
       columns: row.columns,
       createdAt:
@@ -898,49 +898,49 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
   }
 
   async listDatasets(opts: {
-    ownerOmadiaUserId: string;
+    ownerIdariaUserId: string;
     limit?: number;
     offset?: number;
   }): Promise<DatasetSummary[]> {
     const limit = Math.max(1, Math.min(opts.limit ?? 50, 200));
     const offset = Math.max(0, opts.offset ?? 0);
     const result = await this.pool.query<DatasetRow>(
-      `SELECT id, name, source_file_name, owner_omadia_user_id, row_count, columns, created_at
+      `SELECT id, name, source_file_name, owner_idaria_user_id, row_count, columns, created_at
        FROM datasets
-       WHERE tenant_id = $1 AND owner_omadia_user_id = $2
+       WHERE tenant_id = $1 AND owner_idaria_user_id = $2
        ORDER BY created_at DESC
        LIMIT $3 OFFSET $4`,
-      [this.tenantId, opts.ownerOmadiaUserId, limit, offset],
+      [this.tenantId, opts.ownerIdariaUserId, limit, offset],
     );
     return result.rows.map((r) => this.datasetRowToSummary(r));
   }
 
-  async countDatasets(opts: { ownerOmadiaUserId: string }): Promise<number> {
+  async countDatasets(opts: { ownerIdariaUserId: string }): Promise<number> {
     const result = await this.pool.query<{ count: string }>(
       `SELECT COUNT(*) AS count
        FROM datasets
-       WHERE tenant_id = $1 AND owner_omadia_user_id = $2`,
-      [this.tenantId, opts.ownerOmadiaUserId],
+       WHERE tenant_id = $1 AND owner_idaria_user_id = $2`,
+      [this.tenantId, opts.ownerIdariaUserId],
     );
     return Number(result.rows[0]?.count ?? 0);
   }
 
   async getDataset(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<DatasetSummary | null> {
     const row = await this.loadDatasetRow(datasetId);
-    if (!row || row.owner_omadia_user_id !== viewerOmadiaUserId) return null;
+    if (!row || row.owner_idaria_user_id !== viewerIdariaUserId) return null;
     return this.datasetRowToSummary(row);
   }
 
   async queryDatasetRows(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
     opts?: DatasetQueryOptions,
   ): Promise<DatasetQueryResult | null> {
     const dataset = await this.loadDatasetRow(datasetId);
-    if (!dataset || dataset.owner_omadia_user_id !== viewerOmadiaUserId) {
+    if (!dataset || dataset.owner_idaria_user_id !== viewerIdariaUserId) {
       return null;
     }
     const columns = dataset.columns;
@@ -1046,15 +1046,15 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       await client.query('BEGIN');
       const result = await client.query<{
         id: string;
-        owner_omadia_user_id: string;
+        owner_idaria_user_id: string;
         graph_node_external_id: string | null;
       }>(
-        `SELECT id, owner_omadia_user_id, graph_node_external_id
+        `SELECT id, owner_idaria_user_id, graph_node_external_id
          FROM datasets WHERE tenant_id = $1 AND id = $2 FOR UPDATE`,
         [this.tenantId, id],
       );
       const row = result.rows[0];
-      if (!row || row.owner_omadia_user_id !== actor.actorOmadiaUserId) {
+      if (!row || row.owner_idaria_user_id !== actor.actorIdariaUserId) {
         await client.query('ROLLBACK');
         return false;
       }
@@ -1495,7 +1495,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         );
       }
 
-      // Slice 1b — `trace.userId` is the cluster-root `omadiaUserId`.
+      // Slice 1b — `trace.userId` is the cluster-root `idariaUserId`.
       // The User-Cluster node must already exist (created upstream via
       // `resolveOrCreateChannelIdentity`). We verify, refresh `lastSeenAt`,
       // and link via BELONGS_TO. We do NOT auto-create the cluster here —
@@ -2459,14 +2459,14 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       const existingIdentity = await client.query<{
         identity_uuid: string;
         cluster_uuid: string;
-        omadia_user_id: string;
+        idaria_user_id: string;
         linked_user_id: string | null;
         linked_person_id: string | null;
       }>(
         `SELECT
            ci.id AS identity_uuid,
            u.id  AS cluster_uuid,
-           (u.properties->>'omadiaUserId') AS omadia_user_id,
+           (u.properties->>'idariaUserId') AS idaria_user_id,
            (ci.properties->>'linkedUserId') AS linked_user_id,
            (ci.properties->>'linkedDirectoryPersonId') AS linked_person_id
          FROM graph_nodes ci
@@ -2507,8 +2507,8 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         await client.query('COMMIT');
         return {
           channelIdentityNodeId: identityExtId,
-          userNodeId: userNodeId(existing.omadia_user_id),
-          omadiaUserId: existing.omadia_user_id,
+          userNodeId: userNodeId(existing.idaria_user_id),
+          idariaUserId: existing.idaria_user_id,
           isNewIdentity: false,
           isNewCluster: false,
           ...clusterAuthSubject,
@@ -2529,17 +2529,17 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       //      both sides emailVerified=true. Fallback for non-AAD
       //      cross-channel cases (entra-web + verified email channel).
       let clusterUuid: string | undefined;
-      let clusterOmadiaUserId: string | undefined;
+      let clusterIdariaUserId: string | undefined;
       let isNewCluster = false;
 
       if (ingest.aadObjectId) {
         const matched = await client.query<{
           cluster_uuid: string;
-          omadia_user_id: string;
+          idaria_user_id: string;
         }>(
           `SELECT
              u.id AS cluster_uuid,
-             (u.properties->>'omadiaUserId') AS omadia_user_id
+             (u.properties->>'idariaUserId') AS idaria_user_id
            FROM graph_nodes ci
            JOIN graph_edges e ON e.from_node = ci.id AND e.type = 'IS_IDENTITY_OF'
            JOIN graph_nodes u ON u.id = e.to_node AND u.type = 'User'
@@ -2553,18 +2553,18 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         const hit = matched.rows[0];
         if (hit) {
           clusterUuid = hit.cluster_uuid;
-          clusterOmadiaUserId = hit.omadia_user_id;
+          clusterIdariaUserId = hit.idaria_user_id;
         }
       }
 
       if (!clusterUuid && verifiedEmail) {
         const matched = await client.query<{
           cluster_uuid: string;
-          omadia_user_id: string;
+          idaria_user_id: string;
         }>(
           `SELECT
              u.id AS cluster_uuid,
-             (u.properties->>'omadiaUserId') AS omadia_user_id
+             (u.properties->>'idariaUserId') AS idaria_user_id
            FROM graph_nodes ci
            JOIN graph_edges e ON e.from_node = ci.id AND e.type = 'IS_IDENTITY_OF'
            JOIN graph_nodes u ON u.id = e.to_node AND u.type = 'User'
@@ -2579,24 +2579,24 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         const hit = matched.rows[0];
         if (hit) {
           clusterUuid = hit.cluster_uuid;
-          clusterOmadiaUserId = hit.omadia_user_id;
+          clusterIdariaUserId = hit.idaria_user_id;
         }
       }
 
       // No match — spin up a fresh 1:1 cluster.
-      if (!clusterUuid || !clusterOmadiaUserId) {
-        clusterOmadiaUserId = randomUUID();
+      if (!clusterUuid || !clusterIdariaUserId) {
+        clusterIdariaUserId = randomUUID();
         const userProps = validateNodeProps('User', {
-          omadiaUserId: clusterOmadiaUserId,
+          idariaUserId: clusterIdariaUserId,
           firstSeenAt: now,
           lastSeenAt: now,
           ...(ingest.displayName ? { displayName: ingest.displayName } : {}),
         });
         clusterUuid = await this.upsertNode(client, {
-          externalId: userNodeId(clusterOmadiaUserId),
+          externalId: userNodeId(clusterIdariaUserId),
           type: 'User',
           scope: null,
-          userId: clusterOmadiaUserId,
+          userId: clusterIdariaUserId,
           props: userProps,
         });
         isNewCluster = true;
@@ -2647,8 +2647,8 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       await client.query('COMMIT');
       return {
         channelIdentityNodeId: identityExtId,
-        userNodeId: userNodeId(clusterOmadiaUserId),
-        omadiaUserId: clusterOmadiaUserId,
+        userNodeId: userNodeId(clusterIdariaUserId),
+        idariaUserId: clusterIdariaUserId,
         isNewIdentity: true,
         isNewCluster,
         ...clusterAuthSubject,
@@ -2676,22 +2676,22 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       const found = await client.query<{
         identity_uuid: string;
         properties: Record<string, unknown>;
-        previous_omadia_user_id: string | null;
+        previous_idaria_user_id: string | null;
       }>(
         `SELECT ci.id AS identity_uuid, ci.properties,
-                (SELECT u.properties->>'omadiaUserId'
+                (SELECT u.properties->>'idariaUserId'
                    FROM graph_edges e
                    JOIN graph_nodes u ON u.id = e.to_node AND u.type = 'User'
                   WHERE e.from_node = ci.id AND e.type = 'IS_IDENTITY_OF'
-                  LIMIT 1) AS previous_omadia_user_id
+                  LIMIT 1) AS previous_idaria_user_id
            FROM graph_nodes ci
           WHERE ci.tenant_id = $1 AND ci.external_id = $2 AND ci.type = 'ChannelIdentity'
           FOR UPDATE`,
         [this.tenantId, identityExtId],
       );
       const identity = found.rows[0];
-      const previous = identity?.previous_omadia_user_id
-        ? { previousOmadiaUserId: identity.previous_omadia_user_id }
+      const previous = identity?.previous_idaria_user_id
+        ? { previousIdariaUserId: identity.previous_idaria_user_id }
         : {};
       const dropLink = new Set<string>(CHANNEL_IDENTITY_LINK_PROPS);
       const keptProps = identity
@@ -2699,7 +2699,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         : undefined;
 
       let clusterUuid: string;
-      let omadiaUserId: string;
+      let idariaUserId: string;
       let identityProps: Record<string, unknown>;
       if (input.target === null) {
         if (
@@ -2709,15 +2709,15 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         ) {
           throw Object.assign(new Error('not_linked'), { code: 'not_linked' });
         }
-        omadiaUserId = randomUUID();
+        idariaUserId = randomUUID();
         const displayName = identity.properties['displayName'];
         clusterUuid = await this.upsertNode(client, {
-          externalId: userNodeId(omadiaUserId),
+          externalId: userNodeId(idariaUserId),
           type: 'User',
           scope: null,
-          userId: omadiaUserId,
+          userId: idariaUserId,
           props: validateNodeProps('User', {
-            omadiaUserId,
+            idariaUserId,
             firstSeenAt: now,
             lastSeenAt: now,
             ...(typeof displayName === 'string' && displayName ? { displayName } : {}),
@@ -2727,14 +2727,14 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       } else {
         const cluster = await client.query<{ id: string }>(
           `SELECT id FROM graph_nodes WHERE tenant_id = $1 AND type = 'User' AND external_id = $2`,
-          [this.tenantId, userNodeId(input.target.omadiaUserId)],
+          [this.tenantId, userNodeId(input.target.idariaUserId)],
         );
         const targetUuid = cluster.rows[0]?.id;
         if (!targetUuid) {
           throw Object.assign(new Error('user_not_found'), { code: 'user_not_found' });
         }
         clusterUuid = targetUuid;
-        omadiaUserId = input.target.omadiaUserId;
+        idariaUserId = input.target.idariaUserId;
         identityProps = validateNodeProps('ChannelIdentity', {
           ...(keptProps ?? {
             channelKind: input.channelKind,
@@ -2776,7 +2776,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         toUuid: clusterUuid,
       });
       await client.query('COMMIT');
-      return { channelIdentityNodeId: identityExtId, omadiaUserId, ...previous };
+      return { channelIdentityNodeId: identityExtId, idariaUserId, ...previous };
     } catch (err) {
       await client.query('ROLLBACK');
       throw err;
@@ -2901,12 +2901,12 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           : {}),
       });
 
-      // INVOLVED edges — resolve omadiaUserId → user-cluster external_id
+      // INVOLVED edges — resolve idariaUserId → user-cluster external_id
       // → uuid. Missing clusters are skipped + counted.
-      for (const omadiaUserId of input.involvedOmadiaUserIds ?? []) {
+      for (const idariaUserId of input.involvedIdariaUserIds ?? []) {
         const userUuid = await this.findUuidByExternalId(
           client,
-          userNodeId(omadiaUserId),
+          userNodeId(idariaUserId),
         );
         if (!userUuid) {
           skippedInvolved++;
@@ -2970,12 +2970,12 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       // We log unconditionally (even empty owners) so every MK has a
       // create-row; downstream tooling can rely on `audit.length >= 1`.
       const auditActor =
-        input.actorOmadiaUserId ??
+        input.actorIdariaUserId ??
         initialOwners[0] ??
         '00000000-0000-0000-0000-000000000000';
       await this.writeAclAudit(client, {
         memoryExternalId: mkExtId,
-        actorOmadiaUserId: auditActor,
+        actorIdariaUserId: auditActor,
         actorChannelIdentityId: input.createdBy,
         action: 'create',
         beforeOwners: [],
@@ -3023,7 +3023,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   async getMemorableKnowledge(
     memorableKnowledgeNodeId: string,
-    viewerOmadiaUserId?: string,
+    viewerIdariaUserId?: string,
   ): Promise<GraphNode | null> {
     const result = await this.pool.query<NodeRow>(
       `SELECT ${NODE_COLUMNS}
@@ -3036,21 +3036,21 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
            OR properties->'acl_owners' @> jsonb_build_array($3::text)
          )
        LIMIT 1`,
-      [this.tenantId, memorableKnowledgeNodeId, viewerOmadiaUserId ?? null],
+      [this.tenantId, memorableKnowledgeNodeId, viewerIdariaUserId ?? null],
     );
     const row = result.rows[0];
     return row ? rowToNode(row) : null;
   }
 
   async listMemorableKnowledgeFor(
-    omadiaUserId: string,
+    idariaUserId: string,
     opts: ListMemorableKnowledgeOptions = {},
   ): Promise<GraphNode[]> {
     const limit = Math.max(1, Math.min(opts.limit ?? 50, 500));
     const offset = Math.max(0, Math.floor(opts.offset ?? 0));
-    const userExtId = userNodeId(omadiaUserId);
+    const userExtId = userNodeId(idariaUserId);
     // INVOLVED edges go MK → User; "memory I'm involved in" = inbound.
-    // Slice 3 — additionally gate by `acl_owners @> [omadiaUserId]`
+    // Slice 3 — additionally gate by `acl_owners @> [idariaUserId]`
     // so the caller only sees MKs they are authorised to read. Empty
     // `acl_owners` always fails the @> check → admin-only invisible.
     const rows = await this.pool.query<NodeRow>(
@@ -3065,7 +3065,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
          AND ($4::text IS NULL OR mk.properties->>'kind' = $4)
        ORDER BY mk.created_at DESC, mk.id DESC
        LIMIT $5 OFFSET $6`,
-      [this.tenantId, userExtId, omadiaUserId, opts.kind ?? null, limit, offset],
+      [this.tenantId, userExtId, idariaUserId, opts.kind ?? null, limit, offset],
     );
     return rows.rows.map(rowToNode);
   }
@@ -3076,7 +3076,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     client: PoolClient,
     entry: {
       memoryExternalId: string;
-      actorOmadiaUserId: string;
+      actorIdariaUserId: string;
       actorChannelIdentityId?: string;
       action: AclAction;
       beforeOwners: string[];
@@ -3086,14 +3086,14 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
   ): Promise<void> {
     await client.query(
       `INSERT INTO memory_acl_audit
-         (tenant_id, memory_external_id, actor_omadia_user_id,
+         (tenant_id, memory_external_id, actor_idaria_user_id,
           actor_channel_identity_id, action, before_owners, after_owners,
           reason)
        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb, $8)`,
       [
         this.tenantId,
         entry.memoryExternalId,
-        entry.actorOmadiaUserId,
+        entry.actorIdariaUserId,
         entry.actorChannelIdentityId ?? null,
         entry.action,
         JSON.stringify(entry.beforeOwners),
@@ -3142,16 +3142,16 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   private assertActorIsOwner(
     owners: string[],
-    actorOmadiaUserId: string,
+    actorIdariaUserId: string,
   ): void {
-    if (!owners.includes(actorOmadiaUserId)) {
+    if (!owners.includes(actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
   }
 
   async addOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToAdd: string,
+    idariaUserIdToAdd: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     const client = await this.pool.connect();
@@ -3161,17 +3161,17 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
       // #1821 — an owner is a real user, and lands in their `/memories`
       // list, which needs the INVOLVED edge as well as `acl_owners`.
-      const userUuid = await this.findUuidByExternalId(client, userNodeId(omadiaUserIdToAdd));
+      const userUuid = await this.findUuidByExternalId(client, userNodeId(idariaUserIdToAdd));
       if (!userUuid) {
         throw Object.assign(new Error('user_not_found'), { code: 'user_not_found' });
       }
       await this.upsertEdge(client, { type: 'INVOLVED', fromUuid: uuid, toUuid: userUuid });
-      const next = owners.includes(omadiaUserIdToAdd)
+      const next = owners.includes(idariaUserIdToAdd)
         ? owners
-        : [...owners, omadiaUserIdToAdd];
+        : [...owners, idariaUserIdToAdd];
       await client.query(
         `UPDATE graph_nodes
            SET properties = jsonb_set(properties, '{acl_owners}', $2::jsonb, true)
@@ -3180,7 +3180,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       );
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -3201,7 +3201,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   async removeOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToRemove: string,
+    idariaUserIdToRemove: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     const client = await this.pool.connect();
@@ -3211,9 +3211,9 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
-      const next = owners.filter((id) => id !== omadiaUserIdToRemove);
-      if (owners.includes(omadiaUserIdToRemove) && next.length === 0) {
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
+      const next = owners.filter((id) => id !== idariaUserIdToRemove);
+      if (owners.includes(idariaUserIdToRemove) && next.length === 0) {
         throw Object.assign(new Error('cannot_remove_last_owner'), {
           code: 'cannot_remove_last_owner',
         });
@@ -3224,7 +3224,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           WHERE tenant_id = $1 AND type = 'INVOLVED' AND from_node = $2
             AND to_node = (SELECT id FROM graph_nodes
                             WHERE tenant_id = $1 AND external_id = $3 AND type = 'User')`,
-        [this.tenantId, uuid, userNodeId(omadiaUserIdToRemove)],
+        [this.tenantId, uuid, userNodeId(idariaUserIdToRemove)],
       );
       await client.query(
         `UPDATE graph_nodes
@@ -3234,7 +3234,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       );
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -3264,7 +3264,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
       // Audit BEFORE delete so the row references a still-existing
       // memory (even though there's no FK).
       await this.writeAclAudit(client, {
@@ -3406,7 +3406,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       }
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -3455,7 +3455,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     }
     if (filter.aclOwner !== undefined) {
       // #2279 — any id of the person: Teams auto-promotion owns a memory by
-      // the AAD object id, not the omadia user id.
+      // the AAD object id, not the idaria user id.
       params.push(filter.aclOwner);
       where += ` AND properties->'acl_owners' ?| ARRAY(${personIdsSql('$1', `$${params.length}`)})`;
     }
@@ -3609,7 +3609,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       );
       await this.writeAclAudit(client, {
         memoryExternalId: row.external_id,
-        actorOmadiaUserId: filter.actorOmadiaUserId ?? SYSTEM_ACTOR_OMADIA_USER_ID,
+        actorIdariaUserId: filter.actorIdariaUserId ?? SYSTEM_ACTOR_IDARIA_USER_ID,
         action: 'shrink',
         beforeOwners: before,
         afterOwners: after,
@@ -3619,12 +3619,12 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     return rows.rows.length;
   }
 
-  async findOmadiaUserIdByChannelIdentity(
+  async findIdariaUserIdByChannelIdentity(
     channelKind: ChannelKind,
     channelUserId: string,
   ): Promise<string | null> {
-    const res = await this.pool.query<{ omadia_user_id: string | null }>(
-      `SELECT u.properties->>'omadiaUserId' AS omadia_user_id
+    const res = await this.pool.query<{ idaria_user_id: string | null }>(
+      `SELECT u.properties->>'idariaUserId' AS idaria_user_id
          FROM graph_nodes ci
          JOIN graph_edges e ON e.from_node = ci.id AND e.type = 'IS_IDENTITY_OF'
          JOIN graph_nodes u ON u.id = e.to_node AND u.type = 'User'
@@ -3634,7 +3634,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         LIMIT 1`,
       [this.tenantId, channelIdentityNodeId(channelKind, channelUserId)],
     );
-    return res.rows[0]?.omadia_user_id ?? null;
+    return res.rows[0]?.idaria_user_id ?? null;
   }
 
   /** The `User` cluster root and its `ChannelIdentity` nodes (#1843). */
@@ -3652,15 +3652,15 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
          AND e.to_node IN (SELECT id FROM cluster)
     )`;
 
-  async countUserIdentity(omadiaUserId: string): Promise<{ count: number }> {
+  async countUserIdentity(idariaUserId: string): Promise<{ count: number }> {
     const res = await this.pool.query<{ count: string }>(
       `${this.userIdentitySelection} SELECT COUNT(*)::text AS count FROM selection`,
-      [this.tenantId, userNodeId(omadiaUserId)],
+      [this.tenantId, userNodeId(idariaUserId)],
     );
     return { count: Number(res.rows[0]?.count ?? '0') };
   }
 
-  async listUserChannelIdentities(omadiaUserId: string): Promise<readonly UserChannelIdentity[]> {
+  async listUserChannelIdentities(idariaUserId: string): Promise<readonly UserChannelIdentity[]> {
     const res = await this.pool.query<{ external_id: string }>(
       `SELECT ci.external_id
          FROM graph_nodes u
@@ -3669,19 +3669,19 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         WHERE u.tenant_id = $1 AND u.type = 'User' AND u.external_id = $2
           AND ci.tenant_id = $1
         ORDER BY ci.external_id`,
-      [this.tenantId, userNodeId(omadiaUserId)],
+      [this.tenantId, userNodeId(idariaUserId)],
     );
     return res.rows
       .map((r) => parseChannelIdentityNodeId(r.external_id))
       .filter((v): v is UserChannelIdentity => v !== null);
   }
 
-  async purgeUserIdentity(omadiaUserId: string): Promise<{ deletedNodes: number }> {
+  async purgeUserIdentity(idariaUserId: string): Promise<{ deletedNodes: number }> {
     // graph_edges FK-cascades on node delete.
     const res = await this.pool.query(
       `${this.userIdentitySelection}
        DELETE FROM graph_nodes WHERE id IN (SELECT id FROM selection)`,
-      [this.tenantId, userNodeId(omadiaUserId)],
+      [this.tenantId, userNodeId(idariaUserId)],
     );
     return { deletedNodes: res.rowCount ?? 0 };
   }
@@ -3693,9 +3693,9 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
    * deletes. Params: `$1` tenant, `$2` agent scope prefix (nullable), `$3`
    * user id (nullable), `$4` the directly-selected node types.
    *
-   *   - `user_ids` — the omadia user id plus the AAD object ids of its channel
+   *   - `user_ids` — the idaria user id plus the AAD object ids of its channel
    *                  identities: a Teams Turn / Session stores the AAD id in
-   *                  user_id, its Run the omadia id
+   *                  user_id, its Run the idaria id
    *   - `roots`    — conversation nodes of the matching scope / user; a Turn
    *                  also matches by its BELONGS_TO edge to the user cluster
    *   - `steps`    — PlanSteps of a selected Plan (a step may carry no user)
@@ -3901,7 +3901,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
 
       const propsRow = await client.query<{
         properties: Record<string, unknown>;
@@ -3940,7 +3940,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       );
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -3959,7 +3959,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
     const updated = await this.getMemorableKnowledge(
       memorableKnowledgeNodeId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!updated) {
       throw Object.assign(new Error('memory_not_found'), {
@@ -4084,7 +4084,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
 
       const excerptRow = await client.query<{
         id: string;
@@ -4130,7 +4130,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -4248,7 +4248,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     const rows = await this.pool.query<NodeRow & { cosine_sim: number }>(sql, [
       queryLit,
       this.tenantId,
-      opts.viewerOmadiaUserId,
+      opts.viewerIdariaUserId,
       limit,
       // sharedOnly implies the team branch: without it the query would return
       // only the viewer's OWN shared rows, which is never what a caller means.
@@ -4341,7 +4341,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     }>(sql, [
       queryLit,
       this.tenantId,
-      opts.viewerOmadiaUserId,
+      opts.viewerIdariaUserId,
       limit,
       opts.teamVisibility === true || opts.sharedOnly === true,
       opts.viewerAgentSlug ?? null,
@@ -4566,7 +4566,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND ($3::text IS NULL OR ix.properties->>'status' = $3)
         ORDER BY ix.external_id DESC
         LIMIT $4`,
-      [this.tenantId, opts.viewerOmadiaUserId, opts.status ?? null, limit],
+      [this.tenantId, opts.viewerIdariaUserId, opts.status ?? null, limit],
     );
     const out: InconsistencyNode[] = [];
     for (const row of rows.rows) {
@@ -4581,7 +4581,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   async getInconsistency(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<InconsistencyNode | null> {
     const rows = await this.pool.query<{
       properties: InconsistencyNode['props'];
@@ -4602,7 +4602,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND ix.external_id = $2
           AND ix.type = 'Inconsistency'
         LIMIT 1`,
-      [this.tenantId, externalId, viewerOmadiaUserId],
+      [this.tenantId, externalId, viewerIdariaUserId],
     );
     const hit = rows.rows[0];
     if (!hit || !hit.owns_one) return null;
@@ -4619,7 +4619,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
   ): Promise<InconsistencyNode> {
     const existing = await this.getInconsistency(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('inconsistency_not_found'), {
@@ -4912,7 +4912,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND ($3::text IS NULL OR mc.properties->>'status' = $3)
         ORDER BY mc.external_id DESC
         LIMIT $4`,
-      [this.tenantId, opts.viewerOmadiaUserId, opts.status ?? null, limit],
+      [this.tenantId, opts.viewerIdariaUserId, opts.status ?? null, limit],
     );
     const out: MergeCandidateNode[] = [];
     for (const row of rows.rows) {
@@ -4929,7 +4929,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   async getMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<MergeCandidateNode | null> {
     const rows = await this.pool.query<{
       properties: MergeCandidateNode['props'];
@@ -4950,7 +4950,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND mc.external_id = $2
           AND mc.type = 'MergeCandidate'
         LIMIT 1`,
-      [this.tenantId, externalId, viewerOmadiaUserId],
+      [this.tenantId, externalId, viewerIdariaUserId],
     );
     const hit = rows.rows[0];
     if (!hit || !hit.owns_one) return null;
@@ -4969,7 +4969,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
   ): Promise<MergeCandidateNode> {
     const existing = await this.getMergeCandidate(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('merge_candidate_not_found'), {
@@ -5226,7 +5226,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND ($3::text IS NULL OR mc.properties->>'status' = $3)
         ORDER BY mc.external_id DESC
         LIMIT $4`,
-      [this.tenantId, opts.viewerOmadiaUserId, opts.status ?? null, limit],
+      [this.tenantId, opts.viewerIdariaUserId, opts.status ?? null, limit],
     );
     const out: ExcerptMergeCandidateNode[] = [];
     for (const row of rows.rows) {
@@ -5243,7 +5243,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
   async getExcerptMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<ExcerptMergeCandidateNode | null> {
     const rows = await this.pool.query<{
       properties: ExcerptMergeCandidateNode['props'];
@@ -5267,7 +5267,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
           AND mc.external_id = $2
           AND mc.type = 'ExcerptMergeCandidate'
         LIMIT 1`,
-      [this.tenantId, externalId, viewerOmadiaUserId],
+      [this.tenantId, externalId, viewerIdariaUserId],
     );
     const hit = rows.rows[0];
     if (!hit || !hit.owns_one) return null;
@@ -5286,7 +5286,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
   ): Promise<ExcerptMergeCandidateNode> {
     const existing = await this.getExcerptMergeCandidate(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('excerpt_merge_candidate_not_found'), {
@@ -5375,7 +5375,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         client,
         memorableKnowledgeNodeId,
       );
-      this.assertActorIsOwner(owners, actor.actorOmadiaUserId);
+      this.assertActorIsOwner(owners, actor.actorIdariaUserId);
 
       const excerptRow = await client.query<{ id: string; external_id: string }>(
         `SELECT ex.id, ex.external_id
@@ -5421,7 +5421,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
 
       await this.writeAclAudit(client, {
         memoryExternalId: memorableKnowledgeNodeId,
-        actorOmadiaUserId: actor.actorOmadiaUserId,
+        actorIdariaUserId: actor.actorIdariaUserId,
         ...(actor.actorChannelIdentityId
           ? { actorChannelIdentityId: actor.actorChannelIdentityId }
           : {}),
@@ -5827,7 +5827,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     const rows = await this.pool.query<{
       id: string;
       memory_external_id: string;
-      actor_omadia_user_id: string;
+      actor_idaria_user_id: string;
       actor_channel_identity_id: string | null;
       action: AclAction;
       before_owners: unknown;
@@ -5835,7 +5835,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
       reason: string | null;
       created_at: Date;
     }>(
-      `SELECT id, memory_external_id, actor_omadia_user_id,
+      `SELECT id, memory_external_id, actor_idaria_user_id,
               actor_channel_identity_id, action,
               before_owners, after_owners, reason, created_at
        FROM memory_acl_audit
@@ -5847,7 +5847,7 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
     return rows.rows.map((r) => ({
       id: r.id,
       memoryExternalId: r.memory_external_id,
-      actorOmadiaUserId: r.actor_omadia_user_id,
+      actorIdariaUserId: r.actor_idaria_user_id,
       ...(r.actor_channel_identity_id
         ? { actorChannelIdentityId: r.actor_channel_identity_id }
         : {}),
@@ -6641,17 +6641,17 @@ const UUID_RE =
  * `system:<job>` label) when `systemActor` is set, else the person.
  */
 function auditActorOf(actor: AclMutationOptions): {
-  actorOmadiaUserId: string;
+  actorIdariaUserId: string;
   actorChannelIdentityId?: string;
 } {
   if (actor.systemActor) {
     return {
-      actorOmadiaUserId: SYSTEM_ACTOR_OMADIA_USER_ID,
+      actorIdariaUserId: SYSTEM_ACTOR_IDARIA_USER_ID,
       actorChannelIdentityId: actor.systemActor,
     };
   }
   return {
-    actorOmadiaUserId: actor.actorOmadiaUserId,
+    actorIdariaUserId: actor.actorIdariaUserId,
     ...(actor.actorChannelIdentityId
       ? { actorChannelIdentityId: actor.actorChannelIdentityId }
       : {}),
@@ -6661,7 +6661,7 @@ function auditActorOf(actor: AclMutationOptions): {
 /** ADR-0190 — `resolved_by` of a pair: the person's uuid, null for a job. */
 function resolvedByOf(actor: AclMutationOptions): string | null {
   if (actor.systemActor) return null;
-  return UUID_RE.test(actor.actorOmadiaUserId) ? actor.actorOmadiaUserId : null;
+  return UUID_RE.test(actor.actorIdariaUserId) ? actor.actorIdariaUserId : null;
 }
 
 function vectorLiteral(v: readonly number[]): string {

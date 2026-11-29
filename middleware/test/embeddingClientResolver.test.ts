@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { NeonProcessMemoryStore } from '@omadia/knowledge-graph-neon/dist/processMemoryStore.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { NeonProcessMemoryStore } from '@idaria/knowledge-graph-neon/dist/processMemoryStore.js';
 
 /**
  * #440 — the stores resolve their embedding client LIVE.

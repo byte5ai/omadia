@@ -43,7 +43,7 @@ decides about a tool that only produces a file for the answer?
 Chosen option: **A**, because the file goes exactly where the answer goes, and no other system
 gets the data.
 
-- `@omadia/plugin-office` declares `create_xlsx` and `create_docx` as
+- `@idaria/plugin-office` declares `create_xlsx` and `create_docx` as
   `capabilities[].side_effects: "none"` in its manifest.
 - The rule for any tool: `none` only when neither the tool's input nor its output leaves the
   instance except as part of the answer (a file, an image, a card). A tool that sends data to

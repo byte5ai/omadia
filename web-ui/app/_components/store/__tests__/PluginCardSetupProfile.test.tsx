@@ -16,7 +16,7 @@ import type { Plugin } from '../../../_lib/storeTypes';
 
 function plugin(over: Partial<Plugin> = {}): Plugin {
   return {
-    id: '@omadia/google-workspace',
+    id: '@idaria/google-workspace',
     kind: 'integration',
     name: 'Google Workspace',
     version: '1.0.0',

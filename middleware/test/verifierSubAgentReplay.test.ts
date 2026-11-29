@@ -22,7 +22,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 import { LocalSubAgent } from '../packages/harness-orchestrator/src/localSubAgent.js';
 import type { OrchestratorOptions } from '../packages/harness-orchestrator/src/orchestrator.js';

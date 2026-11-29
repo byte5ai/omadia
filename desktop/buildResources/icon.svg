@@ -1,10 +1,10 @@
 <svg width="236" height="236" viewBox="0 0 236 236" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-  <title id="title">omadia app icon</title>
-  <desc id="desc">The omadia mark: a ring crossed by two agent paths, with byte5 blue, dark blue and magenta nodes.</desc>
+  <title id="title">idaria app icon</title>
+  <desc id="desc">The idaria mark: a ring crossed by two agent paths, with byte5 blue, dark blue and magenta nodes.</desc>
 
   <!--
     DERIVED, NOT DESIGNED. Every path, radius and colour below is copied verbatim
-    from the mark group of `logo-concepts/omadia-logo-concept.svg` (the `<g
+    from the mark group of `logo-concepts/idaria-logo-concept.svg` (the `<g
     transform="translate(114 92)">` block). Nothing was restyled and no colour
     was invented, so a designer can replace this one file with a real icon and
     re-run `npm run icons` without touching any code.

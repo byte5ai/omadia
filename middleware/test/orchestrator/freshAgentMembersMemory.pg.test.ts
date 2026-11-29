@@ -17,8 +17,8 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from '../_helpers/pgTestDb.js';

@@ -1,4 +1,4 @@
-import type { PluginConnectionVerdict, PluginContext } from '@omadia/plugin-api';
+import type { PluginConnectionVerdict, PluginContext } from '@idaria/plugin-api';
 
 import { TtlLruCache } from './cache.js';
 import { probeWebSearch } from './connectionProbe.js';
@@ -13,7 +13,7 @@ import {
 import type { ProviderId, SearchResponse } from './types.js';
 
 /**
- * @omadia/plugin-web-search — plugin entry point.
+ * @idaria/plugin-web-search — plugin entry point.
  *
  * Activation wiring:
  *   1. Read provider id + cache TTL + default topK from `ctx.config`.

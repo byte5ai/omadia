@@ -1,7 +1,7 @@
 /**
  * Minimal, deterministic PNG iTXt-chunk writer.
  *
- * Diagrams are the only images omadia produces (Kroki renders PNG from
+ * Diagrams are the only images idaria produces (Kroki renders PNG from
  * LLM-authored source). PNG's iTXt chunk is the standardised slot for
  * machine-readable text; we use it to mark rendered diagrams as
  * AI-generated (AI Act Art. 50, epic #642 / #646).
@@ -23,9 +23,9 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  * deliberately static — no per-render fields (model/provider provenance is a
  * separate follow-up, epic #650), so byte-determinism holds.
  *
- * Vocabulary is kept identical to the Office sibling (`@omadia/plugin-office`
+ * Vocabulary is kept identical to the Office sibling (`@idaria/plugin-office`
  * `provenance.ts`, #645): field names `AIGenerated` / `Generator` /
- * `ProvenanceStandard` and the values `"Omadia"` / `"EU AI Act Art. 50"` match
+ * `ProvenanceStandard` and the values `"idaria"` / `"EU AI Act Art. 50"` match
  * its custom properties, so one consumer parses provenance uniformly across
  * every artifact the epic marks. `AIGenerated` is a real JSON boolean here
  * (the Office copy uses the string `"true"` only because OOXML custom
@@ -33,7 +33,7 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  */
 export const PROVENANCE_KEYWORD = 'Provenance';
 export const PROVENANCE_TEXT =
-  '{"AIGenerated":true,"Generator":"Omadia","ProvenanceStandard":"EU AI Act Art. 50"}';
+  '{"AIGenerated":true,"Generator":"idaria","ProvenanceStandard":"EU AI Act Art. 50"}';
 
 // --- CRC32 (ISO 3309 / PNG) ------------------------------------------------
 

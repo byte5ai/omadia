@@ -10,7 +10,7 @@ import {
   type TaskReapOptions,
   type TaskReapResult,
   type TaskStore,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * #561 — the scheduled orphan sweep (`taskReaper.ts`), isolated from any store.

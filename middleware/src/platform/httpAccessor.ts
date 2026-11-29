@@ -6,7 +6,7 @@ import {
   HttpForbiddenError,
   HttpRateLimitError,
   type HttpAccessor,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   PluginEgressRefusedError,

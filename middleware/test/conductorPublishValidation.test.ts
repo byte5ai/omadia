@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { JsonObject, Step, WorkflowGraph } from '@omadia/conductor-core';
+import type { JsonObject, Step, WorkflowGraph } from '@idaria/conductor-core';
 
 import { validatePublishGraph } from '../src/conductor/publishValidation.js';
 

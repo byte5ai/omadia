@@ -6,7 +6,7 @@ import { sanitizeIssueBody, sanitizeIssueTitle } from '../issueBodySanitizer.js'
 import type { BuilderTool } from './types.js';
 
 /**
- * `omadia_report_core_bug` — operator-confirmed reporting of core bugs
+ * `idaria_report_core_bug` — operator-confirmed reporting of core bugs
  * into the upstream repo. (Renamed off `report_platform_issue`; see the
  * id comment on the tool below.)
  *
@@ -125,11 +125,11 @@ export const reportPlatformIssueTool: BuilderTool<Input, ReportPlatformIssueResu
   // Renamed off `report_platform_issue` (Issue #206): that id collided
   // with the Anthropic platform-injected tool of the same name, which
   // shadowed this native tool so the agent's call went to Anthropic
-  // instead of the omadia repo. `omadia_`-prefixed ids cannot be
+  // instead of the idaria repo. `idaria_`-prefixed ids cannot be
   // shadowed by provider-side tools.
-  id: 'omadia_report_core_bug',
+  id: 'idaria_report_core_bug',
   description:
-    'File an omadia CORE bug into the upstream repo. ' +
+    'File an idaria CORE bug into the upstream repo. ' +
     'Use only after `ask_user_choice` returned `report_workaround` or ' +
     '`report_pause` for a platform-classified triage. The tool first ' +
     'checks for a duplicate via fingerprint, then enforces the per-' +
@@ -188,7 +188,7 @@ export const reportPlatformIssueTool: BuilderTool<Input, ReportPlatformIssueResu
     }
 
     // 3. Sanitize body.
-    const fingerprintMarker = `<!-- omadia-fingerprint: ${input.fingerprint} -->`;
+    const fingerprintMarker = `<!-- idaria-fingerprint: ${input.fingerprint} -->`;
     const enrichedBody = `${input.body.trim()}\n\n${fingerprintMarker}\n`;
     const sanitized = sanitizeIssueBody(enrichedBody);
     // #1783 — the title reaches the public repo too.

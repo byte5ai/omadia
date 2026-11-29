@@ -80,7 +80,7 @@ describe('memory-purge router (HTTP, end-to-end)', () => {
   });
 
   describe('user axis', () => {
-    it("an omadia user id removes that user's turns, keeps the other speaker's in the same chat", async () => {
+    it("an idaria user id removes that user's turns, keeps the other speaker's in the same chat", async () => {
       const h = await makeHarness();
       try {
         const r = await previewAndPurge(h, { axis: 'user', selector: BOB });
@@ -97,7 +97,7 @@ describe('memory-purge router (HTTP, end-to-end)', () => {
       }
     });
 
-    it("a Teams user's turns go although they store the AAD id, not the omadia id", async () => {
+    it("a Teams user's turns go although they store the AAD id, not the idaria id", async () => {
       const h = await makeHarness();
       try {
         const aad = '3c9d6a10-aaaa-4bbb-8ccc-0000000ca401';

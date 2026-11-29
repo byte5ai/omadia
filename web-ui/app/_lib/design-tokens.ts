@@ -1,7 +1,7 @@
 /**
- * omadia operator UI — Design Tokens (TypeScript mirror of the Lume tokens)
+ * idaria operator UI — Design Tokens (TypeScript mirror of the Lume tokens)
  * ---------------------------------------------------------------------------
- * The authoritative source is `theme.css` (Lume, omadia visual spec v0.4).
+ * The authoritative source is `theme.css` (Lume, idaria visual spec v0.4).
  * This mirror exists for the few cases where CSS `var()` isn't reachable —
  * Cytoscape canvas styles, chart libs, canvas-drawn components. KEEP IN SYNC
  * with theme.css.

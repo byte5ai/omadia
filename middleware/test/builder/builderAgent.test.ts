@@ -4,8 +4,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { AskObserver } from '@omadia/orchestrator';
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { AskObserver } from '@idaria/orchestrator';
+import type { LlmProvider } from '@idaria/llm-provider';
 
 import { DraftStore } from '../../src/plugins/builder/draftStore.js';
 import type { SlotTypecheckService } from '../../src/plugins/builder/slotTypecheckPipeline.js';

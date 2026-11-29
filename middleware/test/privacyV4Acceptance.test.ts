@@ -19,8 +19,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { assertNoIdentityOnWire } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { assertNoIdentityOnWire } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 // --- the HR-Urlaubsranking fixture -----------------------------------------
 

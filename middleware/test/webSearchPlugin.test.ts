@@ -7,14 +7,14 @@ import {
   WebSearchAuthError,
   WebSearchProviderError,
   WebSearchQuotaError,
-} from '@omadia/plugin-web-search';
-import { TtlLruCache } from '@omadia/plugin-web-search/dist/cache.js';
-import { createBraveProvider } from '@omadia/plugin-web-search/dist/providers/brave.js';
-import { createProvider } from '@omadia/plugin-web-search/dist/providers/registry.js';
-import { createTavilyProvider } from '@omadia/plugin-web-search/dist/providers/tavily.js';
-import { createWebSearchService } from '@omadia/plugin-web-search/dist/searchService.js';
-import { createWebSearchToolHandler } from '@omadia/plugin-web-search/dist/searchTool.js';
-import type { SearchResponse } from '@omadia/plugin-web-search';
+} from '@idaria/plugin-web-search';
+import { TtlLruCache } from '@idaria/plugin-web-search/dist/cache.js';
+import { createBraveProvider } from '@idaria/plugin-web-search/dist/providers/brave.js';
+import { createProvider } from '@idaria/plugin-web-search/dist/providers/registry.js';
+import { createTavilyProvider } from '@idaria/plugin-web-search/dist/providers/tavily.js';
+import { createWebSearchService } from '@idaria/plugin-web-search/dist/searchService.js';
+import { createWebSearchToolHandler } from '@idaria/plugin-web-search/dist/searchTool.js';
+import type { SearchResponse } from '@idaria/plugin-web-search';
 
 /**
  * Unit tests for the web-search plugin. Providers are tested with a mock
@@ -166,9 +166,9 @@ describe('createTavilyProvider', () => {
       body: { results: [] },
     }));
     const provider = createTavilyProvider({ apiKey: 'k', fetch });
-    await provider.search('odoo invoice', { site: 'omadia.ai' });
+    await provider.search('odoo invoice', { site: 'idaria.ai' });
     const body = JSON.parse(calls[0]!.body ?? '{}') as Record<string, unknown>;
-    assert.equal(body['query'], 'site:omadia.ai odoo invoice');
+    assert.equal(body['query'], 'site:idaria.ai odoo invoice');
   });
 
   it('clamps topK to [1, 20]', async () => {

@@ -7,7 +7,7 @@ import {
   CONVERSATION_SEND_V2_SERVICE_NAME,
   perCallerService,
   type ExecutionAuthorizationService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { KERNEL_SERVICE_CALLER, type ServiceRegistry } from '../platform/serviceRegistry.js';
 import type { ConversationSendService } from './conversationSendService.js';

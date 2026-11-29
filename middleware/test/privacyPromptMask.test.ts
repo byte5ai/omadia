@@ -15,21 +15,21 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { PrivacyGuardService, PromptPiiDetector } from '@omadia/plugin-api';
-import { createPrivacyTurnHandle } from '@omadia/orchestrator/dist/privacyHandle.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { PrivacyGuardService, PromptPiiDetector } from '@idaria/plugin-api';
+import { createPrivacyTurnHandle } from '@idaria/orchestrator/dist/privacyHandle.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   baselineHasIdentityPii,
   createBaselineDetector,
   createC1StubDetector,
   dedupSpans,
   maskPrompt,
-} from '@omadia/plugin-privacy-guard/dist/promptMask.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+} from '@idaria/plugin-privacy-guard/dist/promptMask.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 import {
   createPromptPseudonymMap,
   resolvePseudonyms,
-} from '@omadia/plugin-privacy-guard/dist/v4/pseudonym.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/pseudonym.js';
 
 const RFC_PROMPT =
   'What should we pay Anna Schmidt (32, lives at Bahnhofstr. 5, 60311 Frankfurt) ' +

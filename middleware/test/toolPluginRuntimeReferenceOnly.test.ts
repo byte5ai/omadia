@@ -1,6 +1,6 @@
 /**
  * Spec 2042 §5.10 / OB-29-5 — the Plugin Builder's pattern source
- * (`@omadia/agent-reference-maximum`) is now a capability plugin of kind
+ * (`@idaria/agent-reference-maximum`) is now a capability plugin of kind
  * `integration`, so the tool runtime is the one that would start it. A
  * reference-only plugin is a read_reference source and never runs: the boot
  * skips it and a direct activation is refused, as the agent runtime did.
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, type TestContext } from 'node:test';
 
-import { NativeToolRegistry } from '@omadia/orchestrator';
+import { NativeToolRegistry } from '@idaria/orchestrator';
 
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 import { UiRouteCatalog } from '../src/platform/uiRouteCatalog.js';
@@ -28,7 +28,7 @@ import {
 } from '../src/plugins/toolPluginRuntime.js';
 import { newTestRouteRegistry } from './_helpers/routeRegistry.js';
 
-const PLUGIN = '@omadia/agent-reference-test';
+const PLUGIN = '@idaria/agent-reference-test';
 const RAN_FLAG = '__referenceOnlyActivateRan';
 
 async function harness(t: TestContext) {

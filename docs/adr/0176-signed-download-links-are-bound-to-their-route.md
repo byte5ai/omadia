@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W00 security fast track; issue #1979)
+- **Deciders:** idaria maintainers (wave 5, W00 security fast track; issue #1979)
 - **Supersedes:** the signed-payload rule of [ADR-0137](0137-generated-files-are-content-addressed-behind-signed-urls.md) ("the HMAC-SHA256 covers `<key>.<exp>`"); the rest of ADR-0137 stands
 
 ## Context and Problem Statement

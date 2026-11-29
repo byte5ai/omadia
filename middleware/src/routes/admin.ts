@@ -3,12 +3,12 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 import {
   getSecurityScreenMetrics,
   UNSCREENABLE_STREAK_ALERT,
   type RunTraceOutcomeStats,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const PutBodySchema = z.object({
   path: z.string().min(1).startsWith('/memories'),

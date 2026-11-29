@@ -13,7 +13,7 @@ import type {
   McpCallResult,
   McpServerConfig,
   McpServerRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { mcpActionId, parseMcpActionId } from './mcpActionId.js';
 

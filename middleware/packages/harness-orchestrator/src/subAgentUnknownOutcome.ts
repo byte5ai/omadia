@@ -18,11 +18,11 @@
  * A call ended in an exception when its handler threw, or when its wrapper
  * caught the exception and returned the withheld notice instead (the platform
  * tool bridges, `toolErrorFromException`), which `isUnknownOutcomeToolErrorNotice`
- * (`@omadia/plugin-api`) recognises by shape. A tool that imitates the shape
+ * (`@idaria/plugin-api`) recognises by shape. A tool that imitates the shape
  * only blocks its own repeat.
  */
 
-import { TOOL_ERROR_PREFIX } from '@omadia/plugin-api';
+import { TOOL_ERROR_PREFIX } from '@idaria/plugin-api';
 
 /** Characters a tool name may keep inside the refusal's backticks. */
 const UNSAFE_TOKEN_CHARS = /[^A-Za-z0-9_.:-]/g;

@@ -21,7 +21,7 @@ import type {
   QuestionCard,
   TargetedDeliveryOutcome,
   TargetedMessage,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { ConversationSendRegistry } from '../src/channels/conversationSendRegistry.js';
 import {
@@ -169,7 +169,7 @@ describe('question cards through conversationSend, as an authorized send', () =>
           : undefined;
       },
     };
-    providers.register('@omadia/channel-teams', provider);
+    providers.register('@idaria/channel-teams', provider);
     conversation = createConversationSendService({
       providers,
       ownIdentity: {

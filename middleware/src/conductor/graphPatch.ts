@@ -4,15 +4,15 @@
 // closed set of structured patches over a draft `WorkflowGraph`. These seven ops are the
 // complete basis for mutating a graph: anything else is a composition of them. Application
 // is a pure function — no I/O, no validation — so it is trivially unit-testable. The caller
-// (the builder agent / route) runs `@omadia/conductor-core` `validate()` on the *result*;
+// (the builder agent / route) runs `@idaria/conductor-core` `validate()` on the *result*;
 // this module only applies the edit and reports per-patch structural problems (e.g. an
 // update to a step that does not exist), never silently dropping a malformed op.
 //
-// Deliberately kept kernel-side rather than in the pure `@omadia/conductor-core` engine:
+// Deliberately kept kernel-side rather than in the pure `@idaria/conductor-core` engine:
 // patches are an LLM-authoring concern, not an execution concern, so the engine's surface
 // stays minimal (validate + nextStep).
 
-import type { Step, Transition, Trigger, WorkflowGraph } from '@omadia/conductor-core';
+import type { Step, Transition, Trigger, WorkflowGraph } from '@idaria/conductor-core';
 
 export type GraphPatch =
   | { op: 'add_step'; step: Step }

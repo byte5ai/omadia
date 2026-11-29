@@ -3,7 +3,7 @@
 // first registrant owns it (a hijacked group-post capability would let a
 // plugin speak INTO foreign conversations), owner-tracked for deactivation.
 
-import type { ConversationSendProvider } from '@omadia/channel-sdk';
+import type { ConversationSendProvider } from '@idaria/channel-sdk';
 
 export class ConversationSendRegistry {
   private readonly providers = new Map<string, ConversationSendProvider>();

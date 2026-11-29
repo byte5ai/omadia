@@ -1,12 +1,13 @@
 import { strict as assert } from 'node:assert';
+import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 
 import { Pool, type PoolClient } from 'pg';
 
-import { AgentGraphStore, runMultiOrchestratorMigrations } from '@omadia/orchestrator';
+import { AgentGraphStore, runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
@@ -56,6 +57,19 @@ const probePool = new Pool({
   max: 2,
   idleTimeoutMillis: 1000,
 });
+
+/**
+ * Files a later migration renamed a column of (`-- renames-column:`), which
+ * cannot run a second time. The same script decides the CI re-apply step.
+ */
+const SUPERSEDED_BY_RENAME = new Set(
+  execFileSync(process.execPath, [resolve(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'migration-reapply-skips.mjs'), migrationsDir], {
+    encoding: 'utf8',
+  })
+    .split('\n')
+    .filter(Boolean)
+    .map((p) => basename(p)),
+);
 
 async function migrationFiles(): Promise<readonly string[]> {
   return (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
@@ -455,7 +469,10 @@ describe('middleware/migrations idempotency under data (pg)', { skip: !pgAvailab
     );
 
     // Pass 2 — the CI idempotency gate, but with the rows above in place.
+    // Same rule as the CI re-apply step: a file naming a column a later
+    // migration renamed cannot run again (scripts/migration-reapply-skips.mjs).
     for (const file of files) {
+      if (SUPERSEDED_BY_RENAME.has(file)) continue;
       await pool.query(await readFile(join(migrationsDir, file), 'utf8'));
     }
 

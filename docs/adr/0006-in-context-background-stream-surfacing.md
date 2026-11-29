@@ -14,7 +14,7 @@ The operator web UI runs chat turns per session and lets the user switch tabs
 or menu routes while a turn is still streaming (the runner is headless). The
 first Lume integration (#284) shipped `StreamToasts` — bottom-right floating
 cards — to tell the user a background turn had progressed or finished. But the
-Lume visual spec (`byte5ai/omadia-ui` `docs/visual-spec.md`) forbids toasts:
+Lume visual spec (`byte5ai/idaria-ui` `docs/visual-spec.md`) forbids toasts:
 §7.4 makes the canvas the *surface of record* ("errors live in the tree, in
 context") and §7.6 lists "toasts / floating notifications" as a ship-blocking
 anti-pattern. #284 restyled the toasts in Lume material but deliberately left
@@ -103,7 +103,7 @@ needs, so the change is a relocation of existing state, not new machinery.
 
 - Issue #286; base Lume integration #284; adoption tracking #282.
 - Lume visual spec §7.4 (Errors / surface of record), §7.6 (anti-pattern list),
-  §8 (accessibility floor) — `byte5ai/omadia-ui` `docs/visual-spec.md`.
+  §8 (accessibility floor) — `byte5ai/idaria-ui` `docs/visual-spec.md`.
 - Implementation: `web-ui/app/_components/ChatTabs.tsx` (tab marker +
   `StreamAnnouncer` live region), `web-ui/app/_lib/streamStore.tsx`
   (`dismissSeenTurns`), `web-ui/app/chat/page.tsx` (`handleSelect`

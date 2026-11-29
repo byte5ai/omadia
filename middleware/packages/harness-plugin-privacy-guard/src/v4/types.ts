@@ -12,7 +12,7 @@
  *   specs/001-privacy-shield-v4/data-model.md
  */
 
-import type { ToolPIIField } from '@omadia/plugin-api';
+import type { ToolPIIField } from '@idaria/plugin-api';
 
 import type { FieldSource } from '../nonPersonalFields.js';
 

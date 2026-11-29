@@ -1,7 +1,7 @@
 /**
  * Live self-test findings on the fast path (v411). Finding 1 (the canvas
  * composer's output-format instruction) is tested in the
- * @omadia/ui-orchestrator plugin repo.
+ * @idaria/ui-orchestrator plugin repo.
  *   2. an odoo_query plan with `limit: 1` (single-record "Details anzeigen")
  *      is executed with limit 100 — `truncated` (1 of 1) no longer misses;
  *   3. a triage plan without labels gets human column headers (catalog field

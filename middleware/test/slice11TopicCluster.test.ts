@@ -4,13 +4,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   TOPIC_NAMING_SOURCES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 import { createTopicClusteringService } from '../packages/harness-orchestrator-extras/src/topicClustering.js';
 
@@ -51,7 +51,7 @@ async function seed(
     email,
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 async function makeMK(
@@ -65,7 +65,7 @@ async function makeMK(
     kind: 'insight',
     summary,
     createdBy: `web:${owners[0]!}`,
-    involvedOmadiaUserIds: owners,
+    involvedIdariaUserIds: owners,
     aclOwners: owners,
   });
   kg.setEmbedding(r.memorableKnowledgeNodeId, embedding);
@@ -340,7 +340,7 @@ describe('Slice 11 · topics never cross owners (#1851, ADR 0045)', () => {
         kind: 'insight',
         summary: s,
         createdBy: 'system',
-        involvedOmadiaUserIds: [],
+        involvedIdariaUserIds: [],
         aclOwners: [],
       });
       kg.setEmbedding(r.memorableKnowledgeNodeId, [1, 0]);
@@ -362,7 +362,7 @@ describe('Slice 11 · topics never cross owners (#1851, ADR 0045)', () => {
     const [topic] = await service.list(bob);
     assert.ok(topic);
 
-    await kg.removeOwner(ids[1]!, bob, { actorOmadiaUserId: alice });
+    await kg.removeOwner(ids[1]!, bob, { actorIdariaUserId: alice });
 
     assert.deepEqual(await service.list(bob), []);
     assert.equal(await service.getWithMembers(topic.id, bob), null);
@@ -380,7 +380,7 @@ describe('Slice 11 · topics never cross owners (#1851, ADR 0045)', () => {
     const [topic] = await service.list(alice);
     assert.ok(topic);
 
-    await kg.deleteMemory(ids[0]!, { actorOmadiaUserId: alice });
+    await kg.deleteMemory(ids[0]!, { actorIdariaUserId: alice });
 
     assert.deepEqual(await service.list(alice), []);
     assert.equal(await service.getWithMembers(topic.id, alice), null);

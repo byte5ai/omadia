@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { DirectoryDeltaResult, DirectorySource } from '@omadia/channel-sdk';
+import type { DirectoryDeltaResult, DirectorySource } from '@idaria/channel-sdk';
 
 import type { DirectoryPerson, DirectoryPersonUpsert, DirectorySyncState } from '../src/directory/directoryStore.js';
 import { runDirectorySync, type DeprovisionReason } from '../src/directory/directorySync.js';

@@ -30,10 +30,10 @@ import { pluginUiEntryPath } from '@/app/_lib/pluginId';
  * later navigates the frame, and so did the `key` this element used to carry:
  * every theme, palette or language switch threw away the plugin's hash route,
  * its form input and its scroll position. A bundle that can apply a change in
- * place says so by posting `{ type: 'omadia:plugin-ui:ready' }` to its parent.
+ * place says so by posting `{ type: 'idaria:plugin-ui:ready' }` to its parent.
  * From then on the `src` stays put and every change — plus the current value,
  * in reply to each `ready` — arrives as
- * `{ type: 'omadia:plugin-ui:appearance', theme, palette, locale }`.
+ * `{ type: 'idaria:plugin-ui:appearance', theme, palette, locale }`.
  * Both directions are pinned to this origin (`event.origin`, `targetOrigin`)
  * and the listener only accepts messages from this frame's window.
  *
@@ -99,9 +99,9 @@ function readPalette(): string {
 }
 
 /** Plugin → host: "I apply appearance messages in place". */
-export const PLUGIN_UI_READY_MESSAGE = 'omadia:plugin-ui:ready';
+export const PLUGIN_UI_READY_MESSAGE = 'idaria:plugin-ui:ready';
 /** Host → plugin: the current appearance. */
-export const PLUGIN_UI_APPEARANCE_MESSAGE = 'omadia:plugin-ui:appearance';
+export const PLUGIN_UI_APPEARANCE_MESSAGE = 'idaria:plugin-ui:appearance';
 
 interface Appearance {
   readonly theme: Theme;

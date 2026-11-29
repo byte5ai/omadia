@@ -487,7 +487,7 @@ describe('receiptExplainerKeys() — only what happened (#1557)', () => {
     pseudonymProjectionUsed: false,
   };
   const BYPASS = [
-    { toolName: 'odoo_query', pluginId: '@omadia/agent-odoo', reason: 'operator_setting' as const, bytes: 10 },
+    { toolName: 'odoo_query', pluginId: '@idaria/agent-odoo', reason: 'operator_setting' as const, bytes: 10 },
   ];
 
   it('claims the identity-free digest only for an interned, unbypassed turn', () => {

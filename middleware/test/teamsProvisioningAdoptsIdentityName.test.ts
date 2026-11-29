@@ -28,7 +28,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import {
   createOperatorAgentsRouter,

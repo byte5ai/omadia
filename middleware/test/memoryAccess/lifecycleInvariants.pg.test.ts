@@ -14,7 +14,7 @@ import {
   createBulkPromotionService,
   createScratchPromotionReaper,
   promoteTurnIfSignificant,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 import { assertOracleBounds, guarded, mkShape, pool, reaperPath, run, world } from './lifecycle.js';
 import { AGENTS, USERS, USER_KEYS, presentIn } from './world.js';
@@ -39,11 +39,11 @@ describe('memory lifecycle invariants on Neon: jobs that write memory (memory-AC
         channelKind: 'slack', channelUserId: `s-${run}`, email, emailVerified: true,
       });
       // Positive control: a verified e-mail does join the cluster.
-      assert.equal(verified.omadiaUserId, first.omadiaUserId, 'a verified e-mail joins the cluster');
-      assert.notEqual(unverified.omadiaUserId, first.omadiaUserId, 'an unverified e-mail never merges');
-      assert.notEqual(otherTenant.omadiaUserId, first.omadiaUserId, 'clusters never cross tenants');
+      assert.equal(verified.idariaUserId, first.idariaUserId, 'a verified e-mail joins the cluster');
+      assert.notEqual(unverified.idariaUserId, first.idariaUserId, 'an unverified e-mail never merges');
+      assert.notEqual(otherTenant.idariaUserId, first.idariaUserId, 'clusters never cross tenants');
       for (const u of USER_KEYS) {
-        assert.notEqual(n.seeded.users.main[u], first.omadiaUserId, `${u} was merged into a stranger`);
+        assert.notEqual(n.seeded.users.main[u], first.idariaUserId, `${u} was merged into a stranger`);
       }
     });
   });
@@ -165,7 +165,7 @@ describe('memory lifecycle invariants on Neon: jobs that write memory (memory-AC
     )!;
     const id = n.seeded.location.get(mk.canary)!;
     const graph = n.seeded.stores.main.graph;
-    const actor = { actorOmadiaUserId: n.seeded.users.main.alice };
+    const actor = { actorIdariaUserId: n.seeded.users.main.alice };
     assert.ok(await graph.getMemorableKnowledge(id, n.seeded.users.main.bob), 'bob reads it before');
     await guarded(n, 'owner removal', async () => {
       // Owners are stored in both id forms (seed.ts); remove both.

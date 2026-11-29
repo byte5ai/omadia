@@ -1,7 +1,7 @@
 # Provenance verification (#758 / #761)
 
-How omadia's receipt record is made tamper-evident, how to verify it —
-including **without trusting the omadia server** — and exactly what a green
+How idaria's receipt record is made tamper-evident, how to verify it —
+including **without trusting the idaria server** — and exactly what a green
 verdict does and does not prove.
 
 > Plain-language mechanism, one paragraph: every persisted per-turn receipt
@@ -19,7 +19,7 @@ verdict does and does not prove.
 |---|---|---|
 | UI | the running server | `/operator/receipts` → "Verify now" (chain-status card) |
 | API | the running server | `GET /api/v1/operator/provenance/verify` |
-| **Offline** | **none** — only the public key you received out-of-band, plus the anchor file from storage the DB admin cannot rewrite | `node middleware/scripts/verify-audit-export.mjs export.jsonl --pubkey omadia-audit.pub.pem --anchor audit-anchors.jsonl` |
+| **Offline** | **none** — only the public key you received out-of-band, plus the anchor file from storage the DB admin cannot rewrite | `node middleware/scripts/verify-audit-export.mjs export.jsonl --pubkey idaria-audit.pub.pem --anchor audit-anchors.jsonl` |
 
 Server and offline verification apply the same rules (#1565–#1568) and
 report one of three verdicts:
@@ -96,7 +96,7 @@ The demo that answers "prove the proof works" for a prospect or DPO:
 # 1. Produce a few turns (any chat), then export + verify — green:
 curl -s -o export.jsonl --cookie "$SESSION" \
   "$BASE/api/v1/operator/provenance/export"
-node middleware/scripts/verify-audit-export.mjs export.jsonl --pubkey omadia-audit.pub.pem
+node middleware/scripts/verify-audit-export.mjs export.jsonl --pubkey idaria-audit.pub.pem
 # ✓ chain verified …
 
 # 2. Play the malicious admin — edit one receipt directly in the database:
@@ -111,7 +111,7 @@ psql "$DATABASE_URL" -c "DROP TRIGGER turn_receipts_no_update ON turn_receipts" 
 # 3. Export + verify again:
 curl -s -o export2.jsonl --cookie "$SESSION" \
   "$BASE/api/v1/operator/provenance/export"
-node middleware/scripts/verify-audit-export.mjs export2.jsonl --pubkey omadia-audit.pub.pem
+node middleware/scripts/verify-audit-export.mjs export2.jsonl --pubkey idaria-audit.pub.pem
 # ✗ VERIFICATION FAILED:
 #   - hash_mismatch at seq 2 — the payload does not match its recorded hash
 ```

@@ -8,8 +8,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { turnContext, type GraphReadScope } from '@omadia/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { turnContext, type GraphReadScope } from '@idaria/orchestrator';
 import {
   PROCESS_MEMORY_SERVICE_NAME,
   planNodeId,
@@ -18,12 +18,12 @@ import {
   type PluginContext,
   type ProcessMemoryService,
   type ProcessRecord,
-} from '@omadia/plugin-api';
-import { activate } from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-api';
+import { activate } from '@idaria/plugin-plan-runner';
 
 import { boundKnowledgeGraph, boundProcessMemory } from '../src/platform/boundedGraphServices.js';
 
-const PLUGIN = '@omadia/plugin-plan-runner';
+const PLUGIN = '@idaria/plugin-plan-runner';
 const STEPS = '[{"goal":"gather","dependsOn":[]},{"goal":"compute","dependsOn":[0]}]';
 
 type Hook = (hookCtx: unknown, payload: unknown) => Promise<unknown>;

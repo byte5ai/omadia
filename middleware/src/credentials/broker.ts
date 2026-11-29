@@ -54,7 +54,7 @@ import {
   type CredentialStore,
   type EncryptedSecretMaterial,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { recordBrokerOutcome, type BrokerDenialReason } from './brokerMetrics.js';
 import { buildOutboundRequest, needsInjectionKey } from './brokerOutbound.js';

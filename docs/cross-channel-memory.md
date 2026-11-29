@@ -5,20 +5,20 @@
 | **Status** | Proposed |
 | **Capabilities (manifest refs)** | `platformIdentity@1`, `crossChannelConversationMemory@1` |
 | **Service-registry keys (runtime)** | `platformIdentity`, `crossChannelConversationMemory` |
-| **Plugins (provider candidates)** | `@omadia/platform-identity-neon`, `@omadia/platform-identity-inmemory`, `@omadia/cross-channel-conversation-memory-neon`, `@omadia/cross-channel-conversation-memory-inmemory` |
-| **Owners** | omadia-middleware (providers); omadia-ui Tier-2 orchestrator (first consumer); channel-plugin maintainers (write path) |
+| **Plugins (provider candidates)** | `@idaria/platform-identity-neon`, `@idaria/platform-identity-inmemory`, `@idaria/cross-channel-conversation-memory-neon`, `@idaria/cross-channel-conversation-memory-inmemory` |
+| **Owners** | idaria-middleware (providers); idaria-ui Tier-2 orchestrator (first consumer); channel-plugin maintainers (write path) |
 | **Depends on** | `plugin-api` PluginContext / capability resolver, `harness-channel-sdk` `ConversationHistoryStore` contract, `harness-plugin-privacy-guard` (soft), `harness-orchestrator` `TurnContextValue` extension (specified in §10) |
 
 ## 1. Context & Motivation
 
 **Scenario.** A user researches on Telegram during the morning commute,
-then opens the omadia-ui desktop app at the office. The Tier-2
-orchestrator in omadia-ui materializes the prior context across channels
-for seamless continuity. omadia-ui CONCEPT.md v0.7 declares a hard
+then opens the idaria-ui desktop app at the office. The Tier-2
+orchestrator in idaria-ui materializes the prior context across channels
+for seamless continuity. idaria-ui CONCEPT.md v0.7 declares a hard
 `requires: ['chatAgent@1', 'memoryStore@1', 'crossChannelConversationMemory@1']`
-and treats cross-channel memory as an omadia-core responsibility.
+and treats cross-channel memory as an idaria-core responsibility.
 
-**Today's state in omadia main.**
+**Today's state in idaria main.**
 
 - `ConversationHistoryStore` (`middleware/packages/harness-channel-sdk/src/stores.ts:29`):
   `get(scope)`, `append(scope, turn)`, optional `clear(scope)`. The
@@ -53,9 +53,9 @@ and treats cross-channel memory as an omadia-core responsibility.
 **Why a capability, not per-channel ad hoc.** Five channel plugins would
 each have to re-implement identity binding, durable storage, retention,
 tenant isolation, GDPR delete. A single shared capability concentrates
-that one place. omadia-ui has already taken the dependency.
+that one place. idaria-ui has already taken the dependency.
 
-**Why now.** omadia-ui-orchestrator cannot ship without it. The
+**Why now.** idaria-ui-orchestrator cannot ship without it. The
 "S-Bahn → office" continuity is the headline UX promise of the desktop
 app.
 
@@ -85,12 +85,12 @@ The RFC introduces **two capabilities**, deliberately separated:
   `platformIdentity@1`.
 
 Each capability ships with a **Neon backend plus in-memory sibling** pair,
-mirroring `@omadia/knowledge-graph-neon` /
-`@omadia/knowledge-graph-inmemory`:
+mirroring `@idaria/knowledge-graph-neon` /
+`@idaria/knowledge-graph-inmemory`:
 
-- `@omadia/platform-identity-neon` + `@omadia/platform-identity-inmemory`
-- `@omadia/cross-channel-conversation-memory-neon` +
-  `@omadia/cross-channel-conversation-memory-inmemory`
+- `@idaria/platform-identity-neon` + `@idaria/platform-identity-inmemory`
+- `@idaria/cross-channel-conversation-memory-neon` +
+  `@idaria/cross-channel-conversation-memory-inmemory`
 
 The kernel allows only **one** provider per capability
 (`ServicesAccessor.provide` throws on duplicate; `pluginContext.ts:323-325`).
@@ -131,9 +131,9 @@ quotas), while being honest about which guarantees only Neon provides.
 
 Four packages is the default. If v1 boilerplate is prohibitive, the
 capabilities **MAY** be collapsed to one plugin per backend
-(`@omadia/platform-memory-neon` + `@omadia/platform-memory-inmemory`)
+(`@idaria/platform-memory-neon` + `@idaria/platform-memory-inmemory`)
 each publishing both capabilities. Precedent:
-`@omadia/knowledge-graph-neon` publishes six capabilities from a single
+`@idaria/knowledge-graph-neon` publishes six capabilities from a single
 plugin (`manifest.yaml:44-50`). The capabilities stay separate as
 contracts; only the packaging collapses. Slice 2.5 reverses the collapse
 with zero consumer churn.
@@ -177,7 +177,7 @@ whether `email`-equality auto-merges:
 ### 4.4 Capability surface
 
 ```ts
-// Constants (also exported from @omadia/platform-identity-types)
+// Constants (also exported from @idaria/platform-identity-types)
 export const PLATFORM_IDENTITY_SERVICE = 'platformIdentity';
 export const PLATFORM_IDENTITY_CAPABILITY = 'platformIdentity@1';
 
@@ -253,7 +253,7 @@ invoking the orchestrator. The channel adapter then makes the resolved
 ## 5. Storage backend (Neon variant) — `crossChannelConversationMemory@1`
 
 Postgres only, no pgvector for v1. Connection pool, migrations, tenant
-binding mirror `@omadia/knowledge-graph-neon` precisely.
+binding mirror `@idaria/knowledge-graph-neon` precisely.
 
 ### 5.1 Wiring
 
@@ -292,7 +292,7 @@ user_id             TEXT        NOT NULL   -- from platformIdentity@1
 client_message_id   TEXT        NOT NULL   -- adapter-assigned ULID, idempotency key
 channel_kind        TEXT        NOT NULL   -- 'teams-aad' | 'slack-user' | ...
 channel_scope       TEXT        NOT NULL   -- native channel scope id
-canvas_session_id   TEXT        NULL       -- omadia-ui canvas correlation
+canvas_session_id   TEXT        NULL       -- idaria-ui canvas correlation
 user_message        TEXT        NOT NULL   -- raw, never redacted at write
 assistant_answer    TEXT        NOT NULL   -- raw, never redacted at write
 user_message_bytes  INTEGER     NOT NULL CHECK (user_message_bytes >= 0)
@@ -729,7 +729,7 @@ limitation; tenants requiring strict erasure must enable
 
 ### 9.1 Primary
 
-**omadia-ui Tier-2 orchestrator** — reads `getRecentByUser` at
+**idaria-ui Tier-2 orchestrator** — reads `getRecentByUser` at
 turn-start, writes through `DurableConversationHistoryStore` after each
 turn. Mechanics in §10.
 
@@ -751,7 +751,7 @@ Consumers discover the capability via
 `ctx.services.get<CrossChannelConversationMemoryCapability>(CROSS_CHANNEL_CONVERSATION_MEMORY_SERVICE)`.
 Absence degrades gracefully — empty arrays, no error.
 
-## 10. Primary consumer mechanics — omadia-ui Tier-2 orchestrator
+## 10. Primary consumer mechanics — idaria-ui Tier-2 orchestrator
 
 ### 10.1 Pre-requisite: `TurnContextValue` extension
 
@@ -773,7 +773,7 @@ export interface TurnContextValue {
   tenantId?: string;                  // channel adapter populates at ingress
   originatorUserRef?: ChannelUserRef; // raw ref, kept opaque to the orchestrator
   originatorUserId?: string;          // resolved via platformIdentity@1
-  canvasSessionId?: string;           // omadia-ui orchestrator populates at ingress
+  canvasSessionId?: string;           // idaria-ui orchestrator populates at ingress
 }
 ```
 
@@ -1016,12 +1016,12 @@ migrates.
 
 ## 14. Plugin manifests
 
-### 14.1 `@omadia/cross-channel-conversation-memory-neon` (sketch)
+### 14.1 `@idaria/cross-channel-conversation-memory-neon` (sketch)
 
 ```yaml
 schema_version: "1"
 identity:
-  id: "@omadia/cross-channel-conversation-memory-neon"
+  id: "@idaria/cross-channel-conversation-memory-neon"
   name: "Cross-Channel Conversation Memory (Neon Postgres)"
   version: "0.1.0"
   kind: "extension"
@@ -1029,7 +1029,7 @@ identity:
   description: "Durable per-user conversation log across channels. Neon
     Postgres backend. Provides crossChannelConversationMemory@1.
     Requires platformIdentity@1. Mutual exclusion with
-    @omadia/cross-channel-conversation-memory-inmemory."
+    @idaria/cross-channel-conversation-memory-inmemory."
 compat:
   core: ">=1.0 <2.0"
   node: ">=20"
@@ -1058,7 +1058,7 @@ integrations:
     auth_from: "database_url"
 ```
 
-### 14.2 `@omadia/platform-identity-neon` (sketch)
+### 14.2 `@idaria/platform-identity-neon` (sketch)
 
 Same shape with `provides: ["platformIdentity@1"]`, no `requires`, its
 own setup fields for `database_url`, `pi_tenant_id`,
@@ -1087,11 +1087,11 @@ operator must therefore install upstream providers first.
 | 6 | `feat(harness-channel-slack): opt into DurableConversationHistoryStore` | " | PR 4 deployed |
 | 7 | `feat(harness-channel-telegram): opt into DurableConversationHistoryStore` | " | PR 4 deployed |
 | 8 | `feat(harness-channel-web-chat): opt into DurableConversationHistoryStore` | " | PR 4 deployed |
-| 9 | `feat(orchestrator): consume crossChannelConversationMemory@1` *(in omadia-ui repo)* | Read-at-turn-start, summary block, write via adapter | PRs 3+4 deployed |
+| 9 | `feat(orchestrator): consume crossChannelConversationMemory@1` *(in idaria-ui repo)* | Read-at-turn-start, summary block, write via adapter | PRs 3+4 deployed |
 
 PR 1 is **docs-only** and lands first to lock the contract for Codex
 review. End-to-end verification of the capability happens at PR 3
-(provider tests) and PR 9 (omadia-ui smoke).
+(provider tests) and PR 9 (idaria-ui smoke).
 
 ### 15.1 Required doc updates per implementation PR
 

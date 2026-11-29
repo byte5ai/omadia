@@ -6,7 +6,7 @@
  * The answer is a deleted-but-not-purged Entra application, which keeps
  * reserving its `uniqueName` for 30 days and makes the operator's next attempt
  * with the same bot slug collide with the corpse of the previous one
- * (byte5ai/omadia#916). So the suite is built around three claims:
+ * (byte5ai/idaria#916). So the suite is built around three claims:
  *
  *   1. the ORDER never lets an abort leave a worse state than it found —
  *      the irreversible step is last, and the step whose failure would
@@ -35,6 +35,8 @@ import {
   type TeamsResetProvisionerPort,
   type TeamsResetStepReport,
 } from '../src/services/teamsIdentityReset.js';
+import { buildBotHandle } from '../src/services/teamsProvisioningJob.js';
+import { LEGACY_TEAMS_NAME_PREFIX } from './_helpers/legacyTeamsNamePrefix.js';
 
 // ---------------------------------------------------------------------------
 // Doubles
@@ -231,7 +233,7 @@ function options(
   return {
     store,
     getProvisioner: () => provisioner,
-    buildBotHandle: (slug, appId) => `omadia-${slug}-${appId.slice(0, 8)}`,
+    buildBotHandle: (slug, appId) => `idaria-${slug}-${appId.slice(0, 8)}`,
     delegatedTokens: { read: async () => TOKENS },
     ...extra,
   };
@@ -261,7 +263,7 @@ describe('teams identity reset — the partial states', () => {
       provisioner.calls.filter((c) => !c.startsWith('getAppRegistration')),
       [
         'removeFromCatalog:catalog-1',
-        'deleteBot:omadia-acme-app-1111',
+        'deleteBot:idaria-acme-app-1111',
         'deleteAppRegistration:app-1111',
         `purge:${OBJECT_ID}`,
       ],
@@ -639,7 +641,7 @@ describe('teams identity reset — the #916 trap, closed from both sides', () =>
     // the purge is confirmed.
     //
     // If this test goes red, a deleted-but-not-purged application keeps
-    // reserving `omadia-teams-bot-<botSlug>` for 30 days, and the operator
+    // reserving `idaria-teams-bot-<botSlug>` for 30 days, and the operator
     // finds out only when their retry collides with it.
     const store = memoryStore({});
     const first = stubProvisioner({ failOn: 'purge' });
@@ -724,7 +726,7 @@ describe('teams identity reset — the full reset', () => {
       provisioner.calls.filter((c) => !c.startsWith('getAppRegistration')),
       [
         'removeFromCatalog:catalog-1',
-        'deleteBot:omadia-acme-app-1111',
+        'deleteBot:idaria-acme-app-1111',
         'deleteAppRegistration:app-1111',
         `purge:${OBJECT_ID}`,
       ],
@@ -1375,5 +1377,38 @@ describe('teams identity reset — what could not be confirmed is said (#2043 D1
       const result = await resetTeamsIdentity(options(store, stubProvisioner({ canFind }), fast), 'agent-1');
       assert.equal(outcomeOf(result.steps, 'app_deleted')?.detail, undefined, String(canFind));
     }
+  });
+});
+
+describe('teams identity reset — the name prefix an identity was created with (migration 0127)', () => {
+  it('deletes a pre-rename bot under its legacy handle, not a 404 under the new one', async () => {
+    const store = memoryStore({ namePrefix: LEGACY_TEAMS_NAME_PREFIX });
+    const provisioner = stubProvisioner();
+
+    const result = await resetTeamsIdentity(
+      options(store, provisioner, { buildBotHandle }),
+      'agent-1',
+    );
+
+    assert.equal(result.status, 'reset');
+    assert.ok(
+      provisioner.calls.includes(`deleteBot:${buildBotHandle('acme', APP_ID, LEGACY_TEAMS_NAME_PREFIX)}`),
+      provisioner.calls.join('\n'),
+    );
+    assert.equal(outcomeOf(result.steps, 'bot_deleted')?.outcome, 'removed');
+  });
+
+  it('deletes the bot of a new agent under the current prefix', async () => {
+    const store = memoryStore({ namePrefix: 'idaria' });
+    const provisioner = stubProvisioner();
+
+    const result = await resetTeamsIdentity(
+      options(store, provisioner, { buildBotHandle }),
+      'agent-1',
+    );
+
+    assert.equal(result.status, 'reset');
+    assert.ok(provisioner.calls.includes(`deleteBot:${buildBotHandle('acme', APP_ID)}`));
+    assert.ok(buildBotHandle('acme', APP_ID).startsWith('idaria-'));
   });
 });

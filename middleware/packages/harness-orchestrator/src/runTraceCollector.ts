@@ -4,19 +4,19 @@ import type {
   EntityRefCollection,
   RunStatus,
   RunToolCall,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 // The channel-sdk copy of the invocation shape: it carries the kernel-only
 // `internalHelper` flag (#2050) the plugin contract does not need.
-import type { RunAgentInvocation, RunTracePayload } from '@omadia/channel-sdk';
+import type { RunAgentInvocation, RunTracePayload } from '@idaria/channel-sdk';
 import { KNOWLEDGE_GRAPH_TOOL_NAME } from './knowledgeGraphTool.js';
 import { knowledgeGraphRefsIn } from './knowledgeGraphRefs.js';
 
 /**
- * `RunTracePayload` was lifted to `@omadia/channel-sdk` in S+10-2 so
+ * `RunTracePayload` was lifted to `@idaria/channel-sdk` in S+10-2 so
  * the orchestrator-plugin (S+10-3/4) and channel-plugins-final (S+11) can
  * consume it without a peer-dep on the knowledge-graph package. The shape
  * is a structural copy of `Omit<RunTrace, 'turnId'>` from
- * `@omadia/knowledge-graph`; the session logger still hands the
+ * `@idaria/knowledge-graph`; the session logger still hands the
  * payload to `KnowledgeGraph.ingestTurn` after stamping the canonical
  * `turnId`, and TypeScript structurally accepts the cross-package
  * compatibility (RunStatus + RunToolCall + RunAgentInvocation shapes

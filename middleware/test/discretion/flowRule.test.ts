@@ -30,7 +30,7 @@ const hrChat: DiscretionLabel = {
   key: 'teams:hr-group',
   readers: readersOf(['hr-1', 'hr-2']),
 };
-const hrSystem: DiscretionLabel = { kind: 'source', system: '@omadia/odoo-hr', restricted: true };
+const hrSystem: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
 
 test('the label set merges per id and keeps the strictest readers', () => {
   const set = unionLabels(
@@ -81,9 +81,9 @@ test('people: the answer flows only when every reader may know every context', (
 test('agent: the receiving agent needs its own grant for every source', () => {
   const labels = unionLabels([hrSystem]);
   const egress = { kind: 'agent', agentId: 'a', contextKey: 'x', readers: readersOf(['u']) } as const;
-  assert.equal(checkFlow(labels, { ...egress, grantedSystems: new Set(['@omadia/odoo-hr']) }).allowed, true);
-  const refused = checkFlow(labels, { ...egress, grantedSystems: new Set(['@omadia/crm']) });
-  assert.deepEqual(violationSummary(refused), ['source:@omadia/odoo-hr:agent_lacks_grant']);
+  assert.equal(checkFlow(labels, { ...egress, grantedSystems: new Set(['@idaria/odoo-hr']) }).allowed, true);
+  const refused = checkFlow(labels, { ...egress, grantedSystems: new Set(['@idaria/crm']) });
+  assert.deepEqual(violationSummary(refused), ['source:@idaria/odoo-hr:agent_lacks_grant']);
 });
 
 test('criterion 17: an HR record never reaches a CRM whose readership does not accept HR', () => {
@@ -92,29 +92,29 @@ test('criterion 17: an HR record never reaches a CRM whose readership does not a
   const labels = unionLabels([oneToOne, hrSystem]);
   const crm = {
     kind: 'integration',
-    system: '@omadia/crm',
+    system: '@idaria/crm',
     currentContextKey: oneToOne.key,
-    readership: { readers: EVERYONE, acceptsSystems: ['@omadia/crm'], acceptsClassifications: [] },
+    readership: { readers: EVERYONE, acceptsSystems: ['@idaria/crm'], acceptsClassifications: [] },
   } as const;
   const decision = checkFlow(labels, crm);
   assert.equal(decision.allowed, false);
-  assert.deepEqual(violationSummary(decision), ['source:@omadia/odoo-hr:integration_readership']);
+  assert.deepEqual(violationSummary(decision), ['source:@idaria/odoo-hr:integration_readership']);
   // Without any declaration the CRM gets nothing restricted either.
   const { readership: _r, ...undeclared } = crm;
   assert.deepEqual(violationSummary(checkFlow(labels, undeclared)), [
-    'source:@omadia/odoo-hr:integration_undeclared',
+    'source:@idaria/odoo-hr:integration_undeclared',
   ]);
   // The manager's own words in this 1:1 may be written (no restricted source read).
   assert.equal(checkFlow(unionLabels([oneToOne]), crm).allowed, true);
   // Writing back to the HR system itself is not a cross-system flow.
-  assert.equal(checkFlow(labels, { ...crm, system: '@omadia/odoo-hr' }).allowed, true);
+  assert.equal(checkFlow(labels, { ...crm, system: '@idaria/odoo-hr' }).allowed, true);
   // A readership that accepts HR data, read by HR only, takes it.
   assert.equal(
     checkFlow(labels, {
       ...crm,
       readership: {
         readers: readersOf(['hr-1']),
-        acceptsSystems: ['@omadia/odoo-hr'],
+        acceptsSystems: ['@idaria/odoo-hr'],
         acceptsClassifications: [],
       },
     }).allowed,
@@ -134,13 +134,13 @@ test('criterion 27: a summary that kept the HR label is refused weeks later', ()
   );
   const crmWrite = checkFlow(later, {
     kind: 'integration',
-    system: '@omadia/crm',
+    system: '@idaria/crm',
     currentContextKey: 'teams:dm-hr-2',
     readership: { readers: EVERYONE, acceptsSystems: [], acceptsClassifications: [] },
   });
   assert.equal(crmWrite.allowed, false);
   assert.ok(violationSummary(crmWrite).includes('context:teams:dm-hr:integration_readership'));
-  assert.ok(violationSummary(crmWrite).includes('source:@omadia/odoo-hr:integration_readership'));
+  assert.ok(violationSummary(crmWrite).includes('source:@idaria/odoo-hr:integration_readership'));
   const consultation = checkFlow(later, {
     kind: 'agent',
     agentId: 'sales',
@@ -189,7 +189,7 @@ test('disclosure policies validate and fall through from specific to default to 
   assert.deepEqual(parseDisclosurePolicy(undefined), {});
   assert.equal(parseDisclosurePolicy({ context: 'everything' }), undefined);
   assert.equal(parseDisclosurePolicy(['full']), undefined);
-  const policy = parseDisclosurePolicy({ 'source:@omadia/odoo-hr': 'existence', source: 'full' });
+  const policy = parseDisclosurePolicy({ 'source:@idaria/odoo-hr': 'existence', source: 'full' });
   assert.ok(policy);
   assert.equal(levelFor(policy, hrSystem), 'existence');
   assert.equal(levelFor(policy, { kind: 'source', system: 'other', restricted: false }), 'full');
@@ -224,10 +224,10 @@ test('a contribution adds nothing new: delivered in full; novel knowledge is cap
   const ownOnly = { contribution: requester, requester, requesterSystems: new Set<string>(), flow: { allowed: true } as const };
   assert.deepEqual(decideDisclosure({ ...ownOnly, policy: {} }), { kind: 'deliver', view: 'full' });
   // B used a system A holds a grant for itself: no access gained, delivered.
-  const crm: DiscretionLabel = { kind: 'source', system: '@omadia/crm', restricted: false };
+  const crm: DiscretionLabel = { kind: 'source', system: '@idaria/crm', restricted: false };
   const viaCrm = { ...ownOnly, contribution: unionLabels(requester, [crm]) };
   assert.deepEqual(
-    decideDisclosure({ ...viaCrm, requesterSystems: new Set(['@omadia/crm']), policy: {} }),
+    decideDisclosure({ ...viaCrm, requesterSystems: new Set(['@idaria/crm']), policy: {} }),
     { kind: 'deliver', view: 'full' },
   );
   // Knowledge new to A, flow allowed: the grant's level decides.

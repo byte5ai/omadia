@@ -434,7 +434,7 @@ export function createStoreRouter(deps: StoreDeps): Router {
   });
 
   // Issue #453 — operator acknowledgement of a code-scan verdict. Advisory
-  // model as in #452: any authenticated operator may ack (omadia has no role
+  // model as in #452: any authenticated operator may ack (idaria has no role
   // differentiation yet — see the acknowledged gap in agentBuilder.ts), but
   // ack_by/ack_at are persisted for audit.
   router.post('/:id/verdict/ack', async (req: Request, res: Response) => {

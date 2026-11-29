@@ -10,10 +10,10 @@ Accepted
 
 ## Context and Problem Statement
 
-ADR-0186 lets one purge erase a person resolved from an omadia user id, an account id or a
+ADR-0186 lets one purge erase a person resolved from an idaria user id, an account id or a
 channel identity. It left two gaps: the per-channel context trees
 `/memories/contexts/<agent>/user/<kind>~<id>` of the person's *other* identities needed one
-purge per identity (#2293), and an open web session kept the deleted omadia user id through
+purge per identity (#2293), and an open web session kept the deleted idaria user id through
 every renewal until a real sign-in, so new turns, datasets and processes carried a dead id
 (#2292). Should the purge reach both itself, or should operators follow a documented order
 (purge each identity, then delete the account)?

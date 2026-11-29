@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 
 import { setMcpKgIngestServers } from '../../packages/harness-orchestrator/src/mcpKgIngest.js';
 import { setMcpPrivacyBypassServers } from '../../packages/harness-orchestrator/src/mcpPrivacyBypass.js';
@@ -18,7 +18,7 @@ import type { DomainTool } from '../../packages/harness-orchestrator/src/tools/d
  *
  * A server flagged for KG ingestion stores a value-free digest of each result,
  * and the raw result only while its operator `privacy_bypass` is in force.
- * `OMADIA_PRIVACY_FORCE_GUARDED=true` clamps every bypass back to guarded, so
+ * `IDARIA_PRIVACY_FORCE_GUARDED=true` clamps every bypass back to guarded, so
  * the ingest branch must store the digest too: a stored raw result would reach
  * recall, the relevance judge and the embedder unmasked later on.
  *
@@ -29,7 +29,7 @@ import type { DomainTool } from '../../packages/harness-orchestrator/src/tools/d
 const SERVER_ID = 'srv-crm';
 const EMAIL = 'erika.mustermann@example.com';
 const RAW_RESULT = JSON.stringify({ customer: 'K-1001', email: EMAIL });
-const CLAMP = 'OMADIA_PRIVACY_FORCE_GUARDED';
+const CLAMP = 'IDARIA_PRIVACY_FORCE_GUARDED';
 
 const usage = { inputTokens: 10, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } as const;
 

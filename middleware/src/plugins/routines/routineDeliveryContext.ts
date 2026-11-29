@@ -9,7 +9,7 @@
  * routine, when, and what it wrote. Never as an answer to the user's words.
  */
 
-import type { ChatMessage } from '@omadia/orchestrator';
+import type { ChatMessage } from '@idaria/orchestrator';
 
 import { formatInTimeZone, UTC_ZONE } from '../../scheduler/zonedCron.js';
 import type { RoutineStore } from './routineStore.js';

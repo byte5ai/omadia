@@ -27,7 +27,7 @@
  * the undecorated store for them.
  */
 
-import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@omadia/plugin-api';
+import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@idaria/plugin-api';
 
 import { UNKNOWN_READERS, type LabelSet } from './labels.js';
 import type { DiscretionPort } from './port.js';

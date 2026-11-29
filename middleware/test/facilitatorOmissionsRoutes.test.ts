@@ -18,7 +18,7 @@ describe('facilitator omissions: operator routes', () => {
 
   it('plugin grant: a business plugin is refused (toggle and replace)', async () => {
     const toggle = await h.call('PATCH', '/agents/mara/plugins', { id: ODOO, enabled: true });
-    h.assertRefused(toggle, 'plugin_grant', /only '@omadia\/agent-facilitator' \(the facilitation engine\) can be granted/);
+    h.assertRefused(toggle, 'plugin_grant', /only '@idaria\/agent-facilitator' \(the facilitation engine\) can be granted/);
     assert.deepEqual(toggle.json['refused_plugins'], [ODOO]);
     const replace = await h.call('PUT', '/agents/mara/plugins', {
       plugins: [{ id: ENGINE }, { id: ODOO, enabled: true }],

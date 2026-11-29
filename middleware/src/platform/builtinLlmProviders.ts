@@ -1,24 +1,24 @@
 /**
  * Bundled built-in LLM providers (the "everything is a plugin" migration).
  *
- * The `@omadia/llm-provider` package is now provider-AGNOSTIC: its static model
+ * The `@idaria/llm-provider` package is now provider-AGNOSTIC: its static model
  * registry (`RAW_MODELS`) is empty. Providers are contributed at runtime via the
- * `LlmProviderCatalog` (overlay). To keep a fresh omadia install functional out
+ * `LlmProviderCatalog` (overlay). To keep a fresh idaria install functional out
  * of the box, the APP (middleware) ships these three providers as bundled
  * built-ins and registers them into the catalog at boot — BEFORE any plugin
  * activates and before the builder/orchestrator resolve a model. This is the
  * "auto-installed built-ins" the design calls for; the standalone, installable
- * versions live in their own repos (byte5ai/omadia-llm-{anthropic,openai,mistral}).
+ * versions live in their own repos (byte5ai/idaria-llm-{anthropic,openai,mistral}).
  *
  * Keep these descriptors in sync with those repos' `manifest.yaml` `llm_provider`
  * blocks. MiniMax is deliberately NOT bundled — it ships only as an installable
- * plugin (byte5ai/omadia-llm-minimax).
+ * plugin (byte5ai/idaria-llm-minimax).
  */
 import type {
   LlmProviderCatalog,
   LlmProviderDescriptor,
   ModelClass,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 export const BUILTIN_LLM_PROVIDERS: ReadonlyArray<LlmProviderDescriptor> = [
   {

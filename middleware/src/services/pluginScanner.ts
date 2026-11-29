@@ -45,7 +45,7 @@ const SKIPPED_DIRS = new Set(['node_modules', '.git']);
  * unscannable (a `SKIPPED_DIRS` member or any hidden `.`-prefixed
  * segment), or `null` when every segment is scannable. Upload validation
  * uses this to REJECT packages whose entry point the scanner would never
- * see; no legitimate omadia plugin places its entry there (the boilerplate
+ * see; no legitimate idaria plugin places its entry there (the boilerplate
  * uses `dist/plugin.js`). Deliberately broader than `collectFiles`' own
  * walk (which only skips `SKIPPED_DIRS`): hidden segments are rejected
  * up-front too, so the accepted surface stays conservative.

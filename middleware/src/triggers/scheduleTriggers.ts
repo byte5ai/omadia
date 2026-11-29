@@ -17,7 +17,7 @@
  * (at boot, after a Builder change, and on the hourly sweep).
  */
 
-import type { ScheduleRow } from '@omadia/orchestrator';
+import type { ScheduleRow } from '@idaria/orchestrator';
 
 import { cronRunsUntil } from './routineTriggers.js';
 import { cronMinGapSeconds, type TriggerLimits } from './triggerPolicy.js';

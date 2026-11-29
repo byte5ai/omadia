@@ -188,9 +188,9 @@ export default function AdminUserEditPage(): React.ReactElement {
         </p>
         {/* #1840 — the id the memory purge (axis User) and the owner lists use. */}
         <p className="mt-1 text-xs text-[color:var(--fg-muted)]">
-          {state.user.omadiaUserId
-            ? t('edit.omadiaUserId', { id: state.user.omadiaUserId })
-            : t('edit.omadiaUserIdNone')}
+          {state.user.idariaUserId
+            ? t('edit.idariaUserId', { id: state.user.idariaUserId })
+            : t('edit.idariaUserIdNone')}
         </p>
       </header>
 

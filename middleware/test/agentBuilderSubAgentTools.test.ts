@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 import {
   mcpNativeToolName,

@@ -17,7 +17,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/embeddings';
+import type { EmbeddingClient } from '@idaria/embeddings';
 import type {
   ConversationTurn,
   GraphNode,
@@ -26,20 +26,20 @@ import type {
   PrivacyStoredTextScope,
   PromptPiiDetector,
   PromptPiiSpan,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   createHaikuSessionSummaryGenerator,
   createInconsistencyDetector,
   createRecallRelevanceJudge,
   createTopicClusteringService,
   TopicDetector,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import {
   createInTurnJobPrivacy,
   createJobPrivacy,
-} from '@omadia/orchestrator-extras/dist/jobPrivacy.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { createStoredTextScope } from '@omadia/plugin-privacy-guard/dist/storedTextScope.js';
+} from '@idaria/orchestrator-extras/dist/jobPrivacy.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { createStoredTextScope } from '@idaria/plugin-privacy-guard/dist/storedTextScope.js';
 
 const MAIL = 'jana.beispiel@firma.example';
 const NAME = 'Jana Beispielfrau';

@@ -1,5 +1,5 @@
 /**
- * Phase 5B: structural shims for the `@omadia/integration-microsoft365`
+ * Phase 5B: structural shims for the `@idaria/integration-microsoft365`
  * surface the orchestrator's calendar tools (FindFreeSlotsTool +
  * BookMeetingTool) consume. The actual integration plugin lives outside
  * this repo (`byte5ai/omadia-byte5-plugins`); the orchestrator stays

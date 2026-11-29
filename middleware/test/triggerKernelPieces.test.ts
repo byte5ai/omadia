@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { renderTableText, type ChatTurnInput, type SemanticAnswer } from '@omadia/channel-sdk';
+import { renderTableText, type ChatTurnInput, type SemanticAnswer } from '@idaria/channel-sdk';
 
 import {
   answerWithheldText,
@@ -17,7 +17,7 @@ import {
   seededDiscretionFor,
   unionLabels,
   type SeededTurnDiscretion,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { recordUsage } from '../packages/harness-usage-telemetry/src/index.js';
 import { ConductorEventRouter } from '../src/conductor/eventRouter.js';

@@ -43,7 +43,7 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import type { ModelInfo } from '@omadia/llm-provider';
+import type { ModelInfo } from '@idaria/llm-provider';
 
 import {
   ConfigValidationError,
@@ -51,7 +51,7 @@ import {
   type ChatSessionStore,
   type ConfigStore,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   CONTEXT_MEMORY_MODES,
   chatLabelFromMembers,
@@ -70,7 +70,7 @@ import type { TeamsProvisionerAccessor } from '../src/platform/teamsProvisionerS
 import type { BotPresenceStore } from '../src/conductor/botPresenceStore.js';
 import type { ChannelDirectoryRegistry } from '../src/channels/channelDirectoryRegistry.js';
 import type { ConversationRosterRegistry } from '../src/channels/rosterRegistry.js';
-import type { ConversationParticipant, ConversationRoster } from '@omadia/channel-sdk';
+import type { ConversationParticipant, ConversationRoster } from '@idaria/channel-sdk';
 import type { TeamsTargetKind } from '../src/platform/teamsInstallTarget.js';
 import { sealTeamsErrorDetail } from '../src/platform/teamsProvisioningErrorSeal.js';
 import {
@@ -1574,21 +1574,21 @@ describe('createOperatorAgentsRouter', () => {
 
   it('PUT /:slug/plugins replaces the plugin set', async () => {
     const agent = await store.createAgent({ slug: 'public', name: 'Public' });
-    await store.upsertAgentPlugin(agent.id, { pluginId: '@omadia/old' });
+    await store.upsertAgentPlugin(agent.id, { pluginId: '@idaria/old' });
     const res = await fetch(`${baseUrl}/public/plugins`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
         plugins: [
-          { id: '@omadia/a', enabled: true },
-          { id: '@omadia/b', enabled: false },
+          { id: '@idaria/a', enabled: true },
+          { id: '@idaria/b', enabled: false },
         ],
       }),
     });
     assert.equal(res.status, 200);
     const remaining = await store.listAgentPlugins(agent.id);
     const ids = remaining.map((p) => p.pluginId).sort();
-    assert.deepEqual(ids, ['@omadia/a', '@omadia/b']);
+    assert.deepEqual(ids, ['@idaria/a', '@idaria/b']);
     // #1873 — the answer carries the stored set, so the editor reseeds from
     // it instead of from page props a refresh has not replaced yet.
     const body = (await res.json()) as {
@@ -1597,8 +1597,8 @@ describe('createOperatorAgentsRouter', () => {
     assert.deepEqual(
       body.plugins.map((p) => [p.id, p.enabled]).sort(),
       [
-        ['@omadia/a', true],
-        ['@omadia/b', false],
+        ['@idaria/a', true],
+        ['@idaria/b', false],
       ],
     );
   });
@@ -1606,12 +1606,12 @@ describe('createOperatorAgentsRouter', () => {
   it('GET /:slug/plugins reads the assignment (W0c #861)', async () => {
     const agent = await store.createAgent({ slug: 'public', name: 'Public' });
     await store.upsertAgentPlugin(agent.id, {
-      pluginId: '@omadia/odoo',
+      pluginId: '@idaria/odoo',
       config: { url: 'https://odoo.example' },
       enabled: true,
     });
     await store.upsertAgentPlugin(agent.id, {
-      pluginId: '@omadia/confluence',
+      pluginId: '@idaria/confluence',
       enabled: false,
     });
     const res = await fetch(`${baseUrl}/public/plugins`);
@@ -1624,9 +1624,9 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal('fallback' in body, false, '#2055: no fallback flag any more');
     const byId = new Map(body.plugins.map((p) => [p.id, p]));
     assert.equal(byId.size, 2);
-    assert.deepEqual(byId.get('@omadia/odoo')?.config, { url: 'https://odoo.example' });
-    assert.equal(byId.get('@omadia/odoo')?.enabled, true);
-    assert.equal(byId.get('@omadia/confluence')?.enabled, false);
+    assert.deepEqual(byId.get('@idaria/odoo')?.config, { url: 'https://odoo.example' });
+    assert.equal(byId.get('@idaria/odoo')?.enabled, true);
+    assert.equal(byId.get('@idaria/confluence')?.enabled, false);
   });
 
   it('GET /:slug/plugins 404s for an unknown agent', async () => {
@@ -1638,14 +1638,14 @@ describe('createOperatorAgentsRouter', () => {
   it('PATCH /:slug/plugins disables ONE plugin, preserves its config, reloads', async () => {
     const agent = await store.createAgent({ slug: 'public', name: 'Public' });
     await store.upsertAgentPlugin(agent.id, {
-      pluginId: '@omadia/odoo',
+      pluginId: '@idaria/odoo',
       config: { url: 'https://odoo.example' },
       enabled: true,
     });
     const res = await fetch(`${baseUrl}/public/plugins`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: '@omadia/odoo', enabled: false }),
+      body: JSON.stringify({ id: '@idaria/odoo', enabled: false }),
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as {
@@ -1653,7 +1653,7 @@ describe('createOperatorAgentsRouter', () => {
       plugin: { id: string; enabled: boolean };
     };
     assert.equal(body.ok, true);
-    assert.deepEqual(body.plugin, { id: '@omadia/odoo', enabled: false });
+    assert.deepEqual(body.plugin, { id: '@idaria/odoo', enabled: false });
     const rows = await store.listAgentPlugins(agent.id);
     assert.equal(rows.length, 1);
     assert.equal(rows[0]!.enabled, false);
@@ -1670,13 +1670,13 @@ describe('createOperatorAgentsRouter', () => {
     const res = await fetch(`${baseUrl}/public/plugins`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: '@omadia/fresh', enabled: true }),
+      body: JSON.stringify({ id: '@idaria/fresh', enabled: true }),
     });
     assert.equal(res.status, 200);
     const rows = await store.listAgentPlugins(agent.id);
     assert.deepEqual(
       rows.map((p) => ({ id: p.pluginId, enabled: p.enabled })),
-      [{ id: '@omadia/fresh', enabled: true }],
+      [{ id: '@idaria/fresh', enabled: true }],
     );
   });
 
@@ -1685,7 +1685,7 @@ describe('createOperatorAgentsRouter', () => {
     const res = await fetch(`${baseUrl}/public/plugins`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: '@omadia/ghost', enabled: false }),
+      body: JSON.stringify({ id: '@idaria/ghost', enabled: false }),
     });
     assert.equal(res.status, 404);
     assert.equal(
@@ -1699,14 +1699,14 @@ describe('createOperatorAgentsRouter', () => {
     const agent = await store.createAgent({ slug: 'special', name: 'Special' });
     registry.instanceDefault = 'special';
     await store.upsertAgentPlugin(agent.id, {
-      pluginId: '@omadia/odoo',
+      pluginId: '@idaria/odoo',
       config: { url: 'https://odoo.example' },
       enabled: true,
     });
     const res = await fetch(`${baseUrl}/special/plugins`, {
       method: 'PATCH',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ id: '@omadia/odoo', enabled: false }),
+      body: JSON.stringify({ id: '@idaria/odoo', enabled: false }),
     });
     assert.equal(res.status, 200);
     assert.equal('fallback' in ((await res.json()) as object), false);
@@ -1717,7 +1717,7 @@ describe('createOperatorAgentsRouter', () => {
   it('GET /:slug/grants returns tool grants + plugin MCP grants + grant epoch (W0c #861)', async () => {
     const agent = await store.createAgent({ slug: 'public', name: 'Public' });
     const other = await store.createAgent({ slug: 'other', name: 'Other' });
-    await store.upsertAgentPlugin(agent.id, { pluginId: '@omadia/odoo' });
+    await store.upsertAgentPlugin(agent.id, { pluginId: '@idaria/odoo' });
     graph.servers = [{ id: 'srv-1', name: 'odoo-mcp' }];
     graph.toolGrants = [
       {
@@ -1756,13 +1756,13 @@ describe('createOperatorAgentsRouter', () => {
     ];
     graph.pluginGrants = [
       {
-        pluginId: '@omadia/odoo',
+        pluginId: '@idaria/odoo',
         mcpServerId: 'srv-1',
         grantedBy: 'operator',
         grantedAt: new Date('2026-08-10T00:00:00Z'),
       },
       {
-        pluginId: '@omadia/unassigned',
+        pluginId: '@idaria/unassigned',
         mcpServerId: 'srv-1',
         grantedBy: 'operator',
         grantedAt: new Date('2026-08-11T00:00:00Z'),
@@ -1791,7 +1791,7 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal(body.tool_grants[0]!.grant_epoch, '2026-08-20 10:00:00+00');
     assert.deepEqual(
       body.plugin_mcp_grants.map((g) => g.plugin_id),
-      ['@omadia/odoo'],
+      ['@idaria/odoo'],
       'plugin grants scoped to the plugins assigned to THIS agent',
     );
     assert.equal(body.plugin_mcp_grants[0]!.server_name, 'odoo-mcp');
@@ -3388,7 +3388,7 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal(body.capabilities.multi_team, true);
     assert.equal(body.capabilities.unsupported_reason['multi_team'], undefined);
     // Still not enumerable — the connector publishes no listing method, and
-    // saying otherwise would claim knowledge of installs made outside omadia.
+    // saying otherwise would claim knowledge of installs made outside idaria.
     assert.equal(body.capabilities.enumerate, false);
   });
 
@@ -3620,7 +3620,7 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal(body.team_id, 'aaaaaaaa-0000-4000-8000-000000000001');
     assert.equal(body.min_connector_version, TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION);
     // The reason names the fix, not just the refusal.
-    assert.match(body.message, /upgrade @omadia\/integration-microsoft365/);
+    assert.match(body.message, /upgrade @idaria\/integration-microsoft365/);
     // Above all: the row is untouched. "Forgetting" the install would leave
     // the app live in Teams with nothing recording it.
     assert.equal(teamsStore.rows.get(agent.id)?.teamId, 'aaaaaaaa-0000-4000-8000-000000000001');
@@ -3762,7 +3762,7 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal(body.capabilities.uninstall, false);
     assert.match(
       body.capabilities.unsupported_reason['uninstall'] ?? '',
-      /upgrade @omadia\/integration-microsoft365/,
+      /upgrade @idaria\/integration-microsoft365/,
     );
     // The structural gaps are unaffected by the connector version.
     assert.equal(body.capabilities.enumerate, false);

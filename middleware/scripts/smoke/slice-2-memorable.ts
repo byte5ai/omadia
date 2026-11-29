@@ -16,7 +16,7 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-2-smoke';
 
@@ -39,7 +39,7 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 'smoke-aad-oid',
     });
-    console.log(`[slice-2] seeded user cluster=${cluster.omadiaUserId}`);
+    console.log(`[slice-2] seeded user cluster=${cluster.idariaUserId}`);
 
     const created = await kg.createMemorableKnowledge({
       kind: 'decision',
@@ -47,8 +47,8 @@ async function main(): Promise<void> {
       rationale: 'Slice 3 gates listMemorableKnowledgeFor on acl_owners.',
       significance: 0.87,
       createdBy: cluster.channelIdentityNodeId,
-      involvedOmadiaUserIds: [cluster.omadiaUserId],
-      aclOwners: [cluster.omadiaUserId],
+      involvedIdariaUserIds: [cluster.idariaUserId],
+      aclOwners: [cluster.idariaUserId],
     });
     console.log(`[slice-2] created mk=${created.memorableKnowledgeNodeId}`);
     if (created.skippedInvolved !== 0) {
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     }
     console.log(`[slice-2] getMemorableKnowledge ✓`);
 
-    const list = await kg.listMemorableKnowledgeFor(cluster.omadiaUserId);
+    const list = await kg.listMemorableKnowledgeFor(cluster.idariaUserId);
     if (list.length !== 1) {
       failures.push(`expected 1 MK for user, got ${list.length}`);
     }
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
     }
     console.log(`[slice-2] listMemorableKnowledgeFor ✓`);
 
-    const insights = await kg.listMemorableKnowledgeFor(cluster.omadiaUserId, {
+    const insights = await kg.listMemorableKnowledgeFor(cluster.idariaUserId, {
       kind: 'insight',
     });
     if (insights.length !== 0) {

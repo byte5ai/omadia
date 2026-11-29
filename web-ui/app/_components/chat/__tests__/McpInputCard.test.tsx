@@ -29,7 +29,7 @@ describe('#544 W2-1 McpInputCard', () => {
       <McpInputCard request={REQUEST} disabled={false} onSubmit={() => {}} />,
     );
     // The security control: a hostile MCP server must not be able to render a
-    // credential prompt that reads as omadia's own UI. Removing `serverName`
+    // credential prompt that reads as idaria's own UI. Removing `serverName`
     // from the heading turns this red.
     expect(
       screen.getByText(/“Kunden-CRM” needs additional details for “create_ticket”/),

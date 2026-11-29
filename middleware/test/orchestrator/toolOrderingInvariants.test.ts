@@ -12,7 +12,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 import type { DomainTool } from '../../packages/harness-orchestrator/src/tools/domainQueryTool.js';
 import type { ToolGrantRow } from '../../packages/harness-orchestrator/src/registry/agentGraphStore.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';

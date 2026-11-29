@@ -5,13 +5,13 @@ import type {
   NativeToolSpec,
   ProcessMemoryService,
   ProcessRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   AGENT_SCOPE_SEP,
   PROCESS_TITLE_REGEX,
   agentScopePrefix,
   scopeBelongsToAgent,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { currentTurnIsShielded, isCurrentTurnUnprotected } from '../turnProtection.js';
 import { turnContext } from '../turnContext.js';
@@ -290,10 +290,10 @@ function recordToBrief(record: ProcessRecord): {
   };
 }
 
-/** #1843 — the canonical omadia user id of the turn's caller, when known. */
-export function creatorOfCurrentTurn(): { createdByOmadiaUserId?: string } {
-  const id = turnContext.current()?.resolvedOmadiaUserId;
-  return id ? { createdByOmadiaUserId: id } : {};
+/** #1843 — the canonical idaria user id of the turn's caller, when known. */
+export function creatorOfCurrentTurn(): { createdByIdariaUserId?: string } {
+  const id = turnContext.current()?.resolvedIdariaUserId;
+  return id ? { createdByIdariaUserId: id } : {};
 }
 
 export function createWriteProcessHandler(

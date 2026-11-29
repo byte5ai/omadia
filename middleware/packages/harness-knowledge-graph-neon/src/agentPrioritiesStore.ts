@@ -4,10 +4,10 @@ import type {
   AgentPrioritiesStore,
   AgentPriorityRecord,
   AgentPriorityUpsert,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
- * @omadia/knowledge-graph-neon — NeonAgentPrioritiesStore (Palaia
+ * @idaria/knowledge-graph-neon — NeonAgentPrioritiesStore (Palaia
  * Phase 5 / OB-74 Slice 1).
  *
  * Tenant-scoped Pool-backed Implementation der `agentPriorities@1`-Capability.

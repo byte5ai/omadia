@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders, IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 
-export declare const CANVAS_WS_PATH: '/omadia-ui/canvas';
+export declare const CANVAS_WS_PATH: '/idaria-ui/canvas';
 export declare const UPSTREAM_UPGRADE_TIMEOUT_MS: number;
 
 export interface CanvasWsProxyOptions {

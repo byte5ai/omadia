@@ -6,7 +6,7 @@
 import type {
   ChannelReadinessService,
   SessionCapabilitiesService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { SessionCapabilityHub } from './hub.js';
 

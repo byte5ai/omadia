@@ -23,7 +23,7 @@ import {
   nativeToolResultText,
   normalizeNativeToolResult,
   type NativeToolResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { invokePluginTool } from '../src/platform/pluginToolInvoker.js';

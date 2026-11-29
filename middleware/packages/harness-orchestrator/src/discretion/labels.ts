@@ -15,7 +15,7 @@
 export type Readers =
   /** Everyone in the tenant: no restriction from the context. */
   | { readonly kind: 'everyone' }
-  /** Exactly these canonical omadia user ids. */
+  /** Exactly these canonical idaria user ids. */
   | { readonly kind: 'set'; readonly ids: readonly string[] }
   /** Not known (incomplete roster, unresolved member): fails closed. */
   | { readonly kind: 'unknown' };

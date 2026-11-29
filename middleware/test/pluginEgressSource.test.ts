@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProviderCatalog } from '@omadia/llm-provider';
+import type { LlmProviderCatalog } from '@idaria/llm-provider';
 
 import type { InstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { adaptManifestV1, type PluginCatalog } from '../src/plugins/manifestLoader.js';
@@ -27,14 +27,14 @@ function entry(id: string, kind: string, outbound: string[], extra: Record<strin
 }
 
 const entries = [
-  entry('@omadia/llm-ollama', 'model', ['localhost', '127.0.0.1', 'host.docker.internal', '$config.ollama_base_url']),
-  entry('@omadia/llm-anthropic', 'extension', ['api.anthropic.com'], { llm_provider: { id: 'anthropic' } }),
-  entry('@omadia/decision-jev', 'model', ['api.typesafe.ai', '$config.jev_base_url']),
+  entry('@idaria/llm-ollama', 'model', ['localhost', '127.0.0.1', 'host.docker.internal', '$config.ollama_base_url']),
+  entry('@idaria/llm-anthropic', 'extension', ['api.anthropic.com'], { llm_provider: { id: 'anthropic' } }),
+  entry('@idaria/decision-jev', 'model', ['api.typesafe.ai', '$config.jev_base_url']),
   entry('@acme/crm', 'integration', ['$config.crm_url', 'static.example.com']),
 ];
 const config: Record<string, Record<string, unknown>> = {
-  '@omadia/llm-ollama': { ollama_base_url: 'http://10.0.0.7:11434' },
-  '@omadia/decision-jev': { jev_base_url: 'https://gateway.example.net/v1' },
+  '@idaria/llm-ollama': { ollama_base_url: 'http://10.0.0.7:11434' },
+  '@idaria/decision-jev': { jev_base_url: 'https://gateway.example.net/v1' },
   '@acme/crm': { crm_url: 'https://crm.example.org/api, other.example.org' },
 };
 
@@ -60,9 +60,9 @@ describe('plugin egress source', () => {
   });
 
   it('knows model plugins by kind and by an llm_provider block', () => {
-    assert.equal(source.permissionOf('@omadia/llm-ollama')?.isModelPlugin, true);
-    assert.equal(source.permissionOf('@omadia/llm-anthropic')?.isModelPlugin, true);
-    assert.equal(source.permissionOf('@omadia/decision-jev')?.isModelPlugin, true);
+    assert.equal(source.permissionOf('@idaria/llm-ollama')?.isModelPlugin, true);
+    assert.equal(source.permissionOf('@idaria/llm-anthropic')?.isModelPlugin, true);
+    assert.equal(source.permissionOf('@idaria/decision-jev')?.isModelPlugin, true);
   });
 
   it('lists public model endpoints, never local or private ones', () => {

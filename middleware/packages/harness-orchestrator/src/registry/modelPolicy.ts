@@ -28,9 +28,9 @@
  *     the primary is deferred (no pool) or currently unavailable (#1877).
  */
 
-import type { EffortLevel, ModelInfo } from '@omadia/llm-provider';
-import { EFFORT_LEVELS } from '@omadia/llm-provider';
-import type { ModelPolicy, ModelRef } from '@omadia/plugin-api';
+import type { EffortLevel, ModelInfo } from '@idaria/llm-provider';
+import { EFFORT_LEVELS } from '@idaria/llm-provider';
+import type { ModelPolicy, ModelRef } from '@idaria/plugin-api';
 
 import { ConfigValidationError } from './configStore.js';
 

@@ -3,7 +3,7 @@
 // owned by exactly one plugin), owner-tracked so deactivation drops exactly
 // that channel's contribution.
 
-import type { TargetedSendProvider } from '@omadia/channel-sdk';
+import type { TargetedSendProvider } from '@idaria/channel-sdk';
 
 export class TargetedSendRegistry {
   private readonly providers = new Map<string, TargetedSendProvider>();

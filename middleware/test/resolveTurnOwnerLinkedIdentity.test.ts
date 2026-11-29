@@ -6,8 +6,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { makePrincipal } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { makePrincipal } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import {
   channelTurnMcpUserKey,
@@ -31,22 +31,22 @@ async function linkedGraph(): Promise<{ kg: InMemoryKnowledgeGraph; account: str
     emailVerified: true,
     authSubject: { provider: 'local', providerUserId: 'anna@example.com' },
   });
-  return { kg, account: web.omadiaUserId };
+  return { kg, account: web.idariaUserId };
 }
 
 describe('ADR-0225 · turn identity of a linked channel account', () => {
   it('an unlinked Telegram turn keeps running as its raw channel id', async () => {
     const { kg } = await linkedGraph();
     const owner = await resolveTurnOwnerIdentity(kg, telegramTurn);
-    assert.equal(owner.omadiaUserId, 'telegram:4711');
+    assert.equal(owner.idariaUserId, 'telegram:4711');
     assert.deepEqual(owner.principal, makePrincipal('user', 'telegram:4711'));
     assert.equal(owner.linkedUserId, undefined);
     assert.equal(owner.authSubjectKey, undefined);
     assert.equal(channelTurnMcpUserKey(telegramTurn, owner), undefined);
     // The run trace still files under the identity's own cluster, resolved once.
-    const cluster = await kg.findOmadiaUserIdByChannelIdentity('telegram', 'telegram:4711');
+    const cluster = await kg.findIdariaUserIdByChannelIdentity('telegram', 'telegram:4711');
     assert.equal(owner.originClusterUserId, cluster);
-    assert.equal(await resolveRunTraceOwner(kg, telegramTurn, owner.omadiaUserId, owner.originClusterUserId), cluster);
+    assert.equal(await resolveRunTraceOwner(kg, telegramTurn, owner.idariaUserId, owner.originClusterUserId), cluster);
   });
 
   it('a linked Telegram turn runs as the account cluster, with its IdP subject as MCP key', async () => {
@@ -55,15 +55,15 @@ describe('ADR-0225 · turn identity of a linked channel account', () => {
       channelKind: 'telegram',
       // The id the turns carry (`ChatTurnInput.userId`), which keys the identity.
       channelUserId: 'telegram:4711',
-      target: { omadiaUserId: account, userId: ACCOUNT },
+      target: { idariaUserId: account, userId: ACCOUNT },
     });
     const owner = await resolveTurnOwnerIdentity(kg, telegramTurn);
-    assert.equal(owner.omadiaUserId, account);
+    assert.equal(owner.idariaUserId, account);
     assert.deepEqual(owner.principal, makePrincipal('user', account));
     assert.equal(owner.linkedUserId, ACCOUNT);
     assert.equal(owner.authSubjectKey, 'anna@example.com');
     assert.equal(channelTurnMcpUserKey(telegramTurn, owner), 'anna@example.com');
-    assert.equal(await resolveRunTraceOwner(kg, telegramTurn, owner.omadiaUserId, owner.originClusterUserId), account);
+    assert.equal(await resolveRunTraceOwner(kg, telegramTurn, owner.idariaUserId, owner.originClusterUserId), account);
   });
 
   it('a cluster joined by e-mail or AAD alone is not a link: the turn stays on its raw id', async () => {
@@ -74,7 +74,7 @@ describe('ADR-0225 · turn identity of a linked channel account', () => {
       origin: { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-1' } },
     } as Parameters<typeof resolveTurnOwnerIdentity>[1];
     const owner = await resolveTurnOwnerIdentity(kg, teamsTurn);
-    assert.equal(owner.omadiaUserId, 'aad-1');
+    assert.equal(owner.idariaUserId, 'aad-1');
     assert.equal(owner.linkedUserId, undefined);
   });
 
@@ -85,14 +85,14 @@ describe('ADR-0225 · turn identity of a linked channel account', () => {
       },
     } as unknown as Parameters<typeof resolveTurnOwnerIdentity>[0];
     const owner = await resolveTurnOwnerIdentity(failing, telegramTurn);
-    assert.equal(owner.omadiaUserId, 'telegram:4711');
+    assert.equal(owner.idariaUserId, 'telegram:4711');
     assert.equal(owner.originClusterUserId, undefined);
   });
 
   it('without an origin the turn keeps its userId (HTTP path unchanged)', async () => {
     const { kg } = await linkedGraph();
     const owner = await resolveTurnOwnerIdentity(kg, { userId: ACCOUNT });
-    assert.equal(owner.omadiaUserId, ACCOUNT);
+    assert.equal(owner.idariaUserId, ACCOUNT);
     assert.equal(channelTurnMcpUserKey({}, owner), undefined);
   });
 });

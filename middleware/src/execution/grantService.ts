@@ -18,7 +18,7 @@ import {
   type GrantRefusalCode,
   type GrantVerificationOutcome,
   type GrantVerificationService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 const DAY_MS = 24 * 3_600_000;

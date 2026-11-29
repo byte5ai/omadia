@@ -104,7 +104,7 @@ export function createFileLinkRenewRouter(deps: FileLinkRenewDeps): Router {
         `reason=${reason}`,
         ...(context.route ? [`route=${context.route}`] : []),
         ...(context.key ? [`key=${keyLogId(context.key)}`] : []),
-        ...(req.session?.omadia_user_id ? [`user=${req.session.omadia_user_id}`] : []),
+        ...(req.session?.idaria_user_id ? [`user=${req.session.idaria_user_id}`] : []),
       ];
       log(`[file-links] renew refused: ${parts.join(' ')}`);
       res.status(REFUSAL_STATUS[reason]).json({

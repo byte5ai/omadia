@@ -5,8 +5,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { PrivacyTurnHandle } from '@omadia/orchestrator';
-import type { LlmCompleteResult } from '@omadia/plugin-api';
+import type { PrivacyTurnHandle } from '@idaria/orchestrator';
+import type { LlmCompleteResult } from '@idaria/plugin-api';
 
 import { LlmPrivacyBlockedError, shieldPluginLlmCall } from '../src/platform/pluginLlmPrivacy.js';
 

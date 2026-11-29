@@ -20,7 +20,7 @@ import type {
   LlmResponse,
   LlmStreamEvent,
   LlmUsage,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import { usageTokensFromLlm } from './pricing.js';
 import { providerRecordsOwnUsage, recordUsage } from './recorder.js';
 

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #1098 attribution, OM-103 subscription rows, #1389 price unknown, #1396 time zones, #679 EUR display)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #1098 attribution, OM-103 subscription rows, #1389 price unknown, #1396 time zones, #679 EUR display)
 - **Supersedes:** —
 
 ## Context and Problem Statement

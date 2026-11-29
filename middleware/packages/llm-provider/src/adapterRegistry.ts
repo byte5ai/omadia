@@ -2,9 +2,9 @@
  * Concrete wire-format adapter registry (runtime).
  *
  * The contract (`LlmAdapter`, `LlmAdapterRegistry`) lives in
- * `@omadia/llm-provider-api`; this is the runtime that holds the registered
+ * `@idaria/llm-provider-api`; this is the runtime that holds the registered
  * adapters and the resolution seam (`providerFactory`) reads from. The concrete
- * adapters themselves live in `@omadia/llm-adapter-*` packages so this core
+ * adapters themselves live in `@idaria/llm-adapter-*` packages so this core
  * package never imports a vendor SDK.
  *
  * A process-wide default instance (`defaultLlmAdapters`) is exported so the app
@@ -17,7 +17,7 @@ import type {
   LlmAdapter,
   LlmAdapterRegistry,
   WireFormat,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 export class LlmAdapterRegistryImpl implements LlmAdapterRegistry {
   private readonly adapters = new Map<WireFormat, LlmAdapter>();

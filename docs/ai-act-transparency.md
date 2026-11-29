@@ -5,8 +5,8 @@
 > benannte Lücke. Jede Aussage unten trägt die Codestelle, aus der sie stammt. Wo etwas
 > fehlt oder schwächer ist als man erwarten würde, steht das ausdrücklich da.
 
-Dieses Dokument beschreibt, **was omadia tatsächlich markiert und was nicht**. Es ist die
-Quelle für den Produktabschnitt der Transparenzseite (`omadia.ai/ai-transparency`) und die
+Dieses Dokument beschreibt, **was idaria tatsächlich markiert und was nicht**. Es ist die
+Quelle für den Produktabschnitt der Transparenzseite (`idaria.ai/ai-transparency`) und die
 Grundlage, auf der ein Betreiber seine eigene Lage einschätzen kann.
 
 Umgesetzt in Epic #642: #643 (Carrier), #644 (Per-Turn-Auflösung), #645 (Office), #646
@@ -17,7 +17,7 @@ Umgesetzt in Epic #642: #643 (Carrier), #644 (Per-Turn-Auflösung), #645 (Office
 
 ## 1. Wo die Kennzeichnung ansetzt
 
-omadia beantwortet Turns über Kanäle, die als Plugins angebunden sind. Der Typ eines
+idaria beantwortet Turns über Kanäle, die als Plugins angebunden sind. Der Typ eines
 Kanals ist in `ChannelKind` festgelegt (`middleware/packages/plugin-api/src/knowledgeGraph.ts:1173`):
 
 ```ts
@@ -63,16 +63,16 @@ Code sagt das ausdrücklich: `resolveTurnDisclosure`
 
 ## 3. Was maschinenlesbar markiert wird
 
-Überall dort, wo das Ausgabeformat einen echten Metadaten-Slot hat, setzt omadia
+Überall dort, wo das Ausgabeformat einen echten Metadaten-Slot hat, setzt idaria
 zusätzlich zur Textzeile eine maschinenlesbare Markierung.
 
 | Artefakt | Markierung | Codestelle |
 |---|---|---|
 | `.docx` | Custom Properties `AIGenerated` / `Generator` / `ProvenanceStandard`, dazu `description`, `keywords` (kein `category`) | `packages/harness-plugin-office/src/provenance.ts` (#645) |
 | `.xlsx` | nur Core Properties `description`, `keywords`, `category` | dito |
-| PNG-Diagramme | `iTXt`-Chunk mit Schlüssel `Provenance`, Wert `{"AIGenerated":true,"Generator":"Omadia","ProvenanceStandard":"EU AI Act Art. 50"}` | `packages/harness-diagrams/src/pngTextChunk.ts` (#646) |
+| PNG-Diagramme | `iTXt`-Chunk mit Schlüssel `Provenance`, Wert `{"AIGenerated":true,"Generator":"idaria","ProvenanceStandard":"EU AI Act Art. 50"}` | `packages/harness-diagrams/src/pngTextChunk.ts` (#646) |
 | Public Chat API | Response-Header `X-AI-Generated: true` und `provenance: { aiGenerated: true }` am NDJSON-`done`-Event | `packages/harness-channel-sdk/src/provenance.ts` (#647) |
-| Public MCP Server | `_meta`-Schlüssel `omadia.ai/provenance` am `tools/call`-Ergebnis | dito, `src/mcp/publicMcpServer.ts:516` |
+| Public MCP Server | `_meta`-Schlüssel `idaria.ai/provenance` am `tools/call`-Ergebnis | dito, `src/mcp/publicMcpServer.ts:516` |
 
 Zwei Eigenschaften dieser Markierungen sind absichtlich so gebaut und sollten nicht als
 Nachlässigkeit gelesen werden:
@@ -96,13 +96,13 @@ Markierung. Diese Wire-Formate bieten keinen Provenienz-Slot, und für reinen Te
 keinen robusten, interoperablen Standard, den ein Empfänger auch auswerten würde. Diese
 Kanäle bekommen die Textzeile — sichtbar für Menschen, nicht auswertbar für Maschinen.
 
-Das ist eine Grenze des Ökosystems, keine Entscheidung von omadia, aber die Folge ist
+Das ist eine Grenze des Ökosystems, keine Entscheidung von idaria, aber die Folge ist
 dieselbe: wer eine maschinenlesbare Provenienz braucht, bekommt sie auf diesen Kanälen
 nicht.
 
 ## 5. Was der Betreiber konfigurieren kann
 
-omadia wird selbst gehostet. Die Abstufung der Kennzeichnung ist die Entscheidung des
+idaria wird selbst gehostet. Die Abstufung der Kennzeichnung ist die Entscheidung des
 Betreibers, und der Code lässt sie zu. Setup-Felder des Orchestrator-Plugins
 (`packages/harness-orchestrator/src/plugin.ts`, `resolveAiDisclosureSetup`):
 
@@ -198,16 +198,16 @@ naheliegende nächste Schritt; heute ist es keine Zusage, sondern ein offener Pu
 
 ## 7. Textbausteine für die Transparenzseite
 
-> Diese beiden Blöcke sind der Produktabschnitt für `omadia.ai/ai-transparency`. Sie sagen
+> Diese beiden Blöcke sind der Produktabschnitt für `idaria.ai/ai-transparency`. Sie sagen
 > dasselbe in DE und EN. **Vor der Veröffentlichung ist eine interne Freigabe nötig** —
 > der Text ist hier fertig, aber damit nicht live.
 
 ### Deutsch
 
 ```text
-KI-Kennzeichnung in omadia
+KI-Kennzeichnung in idaria
 
-Jede Antwort, die omadia erzeugt, ist als KI-generiert gekennzeichnet. Die
+Jede Antwort, die idaria erzeugt, ist als KI-generiert gekennzeichnet. Die
 Kennzeichnung schreibt nicht das Sprachmodell. Die Plattform setzt sie, nachdem
 das Modell fertig ist. Ein Modell kann eine Anweisung im Prompt ignorieren, eine
 Persona kann sie überschreiben. Beides greift hier nicht, weil die Kennzeichnung
@@ -225,22 +225,22 @@ Formate bieten keinen Slot für Provenienz, und für reinen Text gibt es keinen
 Standard, den ein Empfänger auch auswerten würde. Bei Excel-Dateien ist die
 Markierung gröber als bei Word. C2PA für Bilder haben wir nicht umgesetzt.
 
-omadia wird selbst gehostet. Der Betreiber kann die Kennzeichnung pro Kanal
+idaria wird selbst gehostet. Der Betreiber kann die Kennzeichnung pro Kanal
 abstufen und abschalten. Das ist seine Entscheidung, nicht unsere, und wir machen
 sie sichtbar statt sie zu verstecken: die aufgelöste Einstellung steht im
 Health-Endpunkt, weicht sie vom Auslieferungszustand ab, weist das
 Betreiber-Dashboard darauf hin. Im Auslieferungszustand ist die Kennzeichnung
 aktiv und vollständig.
 
-Mehr zu omadia: omadia.ai
+Mehr zu idaria: idaria.ai
 ```
 
 ### English
 
 ```text
-AI marking in omadia
+AI marking in idaria
 
-Every answer omadia produces is marked as AI-generated. The marking is not written
+Every answer idaria produces is marked as AI-generated. The marking is not written
 by the language model. The platform adds it after the model has finished. A model
 can ignore an instruction in a prompt and a persona can override one. Neither
 applies here, because the marking is produced behind the model.
@@ -256,13 +256,13 @@ no slot for provenance, and for plain text there is no standard a recipient woul
 actually read. Excel files are marked more coarsely than Word files. We have not
 implemented C2PA for images.
 
-omadia is self-hosted. The operator can reduce the marking per channel or switch
+idaria is self-hosted. The operator can reduce the marking per channel or switch
 it off. That is their decision rather than ours, and we make it visible instead of
 hiding it: the resolved setting is reported by the health endpoint, and the
 operator dashboard flags any deviation from the delivered state. As delivered, the
 marking is active and complete.
 
-More about omadia: omadia.ai
+More about idaria: idaria.ai
 ```
 
 ---

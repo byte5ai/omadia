@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import YAML from 'yaml';
-import type { LlmProvider, LlmProviderPool, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { DecisionBatchRequest, DecisionModelService } from '@omadia/plugin-api';
+import type { LlmProvider, LlmProviderPool, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { DecisionBatchRequest, DecisionModelService } from '@idaria/plugin-api';
 
 import { activate } from '../packages/harness-orchestrator-extras/src/plugin.js';
 import { createHaikuSignificanceScorer } from '../packages/harness-orchestrator-extras/src/significanceScorer.js';

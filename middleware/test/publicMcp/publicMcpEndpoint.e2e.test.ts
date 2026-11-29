@@ -1,14 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope, WILDCARD_SCOPE } from '@omadia/api-key-auth';
-import { admitModelCall } from '@omadia/llm-provider';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope, WILDCARD_SCOPE } from '@idaria/api-key-auth';
+import { admitModelCall } from '@idaria/llm-provider';
 import {
   currentExecutionContext,
   resetModelGatewayForTests,
   setModelGatewayMode,
-} from '@omadia/usage-telemetry';
-// From source (not the `@omadia/channel-sdk` dist barrel): added in #647, after
+} from '@idaria/usage-telemetry';
+// From source (not the `@idaria/channel-sdk` dist barrel): added in #647, after
 // the last dist build.
 import {
   AI_PROVENANCE_HEADER,
@@ -51,7 +51,7 @@ const READ_TOOL = 'query_crm';
 const WRITE_TOOL = 'create_lead';
 const OTHER_TOOL = 'query_hr';
 
-const KEY_TOKEN = 'omadia_ak_test_token_aaaaaaaaaaaaaaaa';
+const KEY_TOKEN = 'idaria_ak_test_token_aaaaaaaaaaaaaaaa';
 const KEY_ID = 'key-sales';
 
 /**
@@ -124,7 +124,7 @@ describe('public MCP endpoint', () => {
   it('401s with an unknown bearer token', async (t) => {
     const h = await start(baseOptions(), t);
     if (!h) return;
-    const res = await h.post(listToolsRequest(), { token: 'omadia_ak_wrong_token_bbbbbbbbbbbb' });
+    const res = await h.post(listToolsRequest(), { token: 'idaria_ak_wrong_token_bbbbbbbbbbbb' });
     assert.equal(res.status, 401);
   });
 
@@ -609,7 +609,7 @@ describe('public MCP endpoint', () => {
   // ── key → agent isolation ─────────────────────────────────────────────────
 
   /**
-   * omadia's native tool registry is process-wide with unique names, so "agent
+   * idaria's native tool registry is process-wide with unique names, so "agent
    * isolation" cannot come from the registry. It comes from the binding row
    * naming ONE agent plus the allowlist. Two keys, two agents, two tool sets:
    * neither key may reach the other's tool, and the refusal must happen before
@@ -618,7 +618,7 @@ describe('public MCP endpoint', () => {
   it('key A cannot reach agent B\'s tools', async (t) => {
     const seenA: { name: string; input: unknown }[] = [];
     const seenB: { name: string; input: unknown }[] = [];
-    const tokenB = 'omadia_ak_test_token_cccccccccccccccc';
+    const tokenB = 'idaria_ak_test_token_cccccccccccccccc';
     const h = await start(
       baseOptions({
         keys: [
@@ -791,7 +791,7 @@ describe('public MCP endpoint', () => {
   });
 
   it('does not leak a store failure message through tools/list either', async (t) => {
-    const leaky = 'password authentication failed for user "omadia" on db-prod-7.internal';
+    const leaky = 'password authentication failed for user "idaria" on db-prod-7.internal';
     const h = await start(
       baseOptions({
         bindingStore: {

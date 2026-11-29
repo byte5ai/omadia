@@ -10,12 +10,12 @@ import type {
   ChannelReadinessProvider,
   MeetingSourceProvider,
   SessionEvent,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type {
   ChannelReadinessReport,
   SessionCapabilitySnapshot,
   SessionEventRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createCoreApi } from '../src/channels/coreApi.js';
 import { InMemoryConversationMessageStore } from '../src/channels/conversationMessages/store.js';
@@ -66,13 +66,13 @@ describe('provider registries', () => {
     const registry = new ChannelProviderRegistry<ChannelReadinessProvider>('readiness');
     const first: ChannelReadinessProvider = { channelType: 'teams', check: () => Promise.resolve(READY) };
     const second: ChannelReadinessProvider = { channelType: 'teams', check: () => Promise.resolve(READY) };
-    registry.register('@omadia/channel-teams', first);
-    registry.register('@omadia/channel-teams', second); // own replace is fine
+    registry.register('@idaria/channel-teams', first);
+    registry.register('@idaria/channel-teams', second); // own replace is fine
     assert.equal(registry.get('teams'), second);
-    assert.throws(() => registry.register('@acme/fake-teams', first), /already owned by channel '@omadia\/channel-teams'/);
+    assert.throws(() => registry.register('@acme/fake-teams', first), /already owned by channel '@idaria\/channel-teams'/);
     registry.unregisterChannel('@acme/fake-teams');
     assert.deepEqual(registry.types(), ['teams']);
-    registry.unregisterChannel('@omadia/channel-teams');
+    registry.unregisterChannel('@idaria/channel-teams');
     assert.equal(registry.get('teams'), undefined);
   });
 
@@ -90,8 +90,8 @@ describe('provider registries', () => {
       meetingSources: s.meetingSources,
       sessionCapabilities: s.hub,
     });
-    api.registerReadinessProvider!('@omadia/channel-teams', { channelType: 'teams', check: () => Promise.resolve(READY) });
-    api.registerMeetingSourceProvider!('@omadia/channel-teams', { channelType: 'teams', snapshot: () => Promise.resolve(undefined) });
+    api.registerReadinessProvider!('@idaria/channel-teams', { channelType: 'teams', check: () => Promise.resolve(READY) });
+    api.registerMeetingSourceProvider!('@idaria/channel-teams', { channelType: 'teams', snapshot: () => Promise.resolve(undefined) });
     assert.deepEqual(s.readiness.types(), ['teams']);
     assert.deepEqual(s.meetingSources.types(), ['teams']);
     assert.doesNotThrow(() => api.emitSessionCapabilities!(null as never));
@@ -270,7 +270,7 @@ describe('session capabilities', () => {
 
 describe('session events (meeting lifecycle)', () => {
   const event = (over: Partial<SessionEvent> = {}): SessionEvent => ({
-    channelId: '@omadia/channel-teams',
+    channelId: '@idaria/channel-teams',
     channelType: 'teams',
     conversationId: CONVERSATION,
     sessionRef: 'meeting-1',

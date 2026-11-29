@@ -6,7 +6,7 @@ import type {
   ConversationRosterProvider,
   DefaultChannelKeyProvider,
   TargetedSendProvider,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { createCoreApi } from '../src/channels/coreApi.js';
 import type { CreateCoreApiOptions } from '../src/channels/coreApi.js';
@@ -92,11 +92,11 @@ describe('createCoreApi — the default bot of a channel without identity provid
     const defaultChannelKeys = new ChannelProviderRegistry<DefaultChannelKeyProvider>('defaultChannelKey');
     const api = createCoreApi({ ...baseOptions(), defaultChannelKeys });
     const provider: DefaultChannelKeyProvider = { channelType: 'teams', defaultChannelKey: () => '28:app' };
-    api.registerDefaultChannelKeyProvider?.('@omadia/channel-teams', provider);
+    api.registerDefaultChannelKeyProvider?.('@idaria/channel-teams', provider);
     assert.equal(defaultChannelKeys.get('teams')?.defaultChannelKey(), '28:app');
     // One owner per channel type: another plugin cannot take it over.
     assert.throws(() => api.registerDefaultChannelKeyProvider?.('other-plugin', provider), /already owned/);
-    defaultChannelKeys.unregisterChannel('@omadia/channel-teams');
+    defaultChannelKeys.unregisterChannel('@idaria/channel-teams');
     assert.equal(defaultChannelKeys.get('teams'), undefined);
   });
 });

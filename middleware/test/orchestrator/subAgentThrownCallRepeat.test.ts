@@ -21,8 +21,8 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
 import { z } from 'zod';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 import { LocalSubAgent } from '../../packages/harness-orchestrator/src/localSubAgent.js';
 import type { PrivacyTurnHandle } from '../../packages/harness-orchestrator/src/privacyHandle.js';
 import { turnContext } from '../../packages/harness-orchestrator/src/turnContext.js';

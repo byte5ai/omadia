@@ -101,7 +101,7 @@ the key-free suites run there:
 - `test/goldenRunner.test.ts` covers the **pure** harness (`goldenRunner.ts`:
   parsing, majority voting, flake-tolerant `runEntry`, the `via` path assertion,
   summary) and the pure `FixtureOdooReader` (`read`/`search`/`search_read` over
-  declared rows). Both import `@omadia/verifier` as `import type` only, so this
+  declared rows). Both import `@idaria/verifier` as `import type` only, so this
   suite needs no build.
 - `test/goldenModel.test.ts` covers the **model** layer (`goldenModel.ts`: the
   real `VerifierPipeline` wiring) with a **stub** `LlmProvider`. Two stub flavours:
@@ -117,7 +117,7 @@ the key-free suites run there:
 The middleware `lint`/`typecheck` scripts only cover `src/`, so `test/` is
 normally unchecked. `npm run typecheck:golden` (chained into `npm run typecheck`,
 i.e. run on every PR) type-checks `test/golden/**` + the two suites via
-`test/golden/tsconfig.json`, so a drift in `@omadia/verifier`'s types fails a PR
+`test/golden/tsconfig.json`, so a drift in `@idaria/verifier`'s types fails a PR
 instead of surfacing only at the key-gated eval on `main`.
 
 ## Flake policy

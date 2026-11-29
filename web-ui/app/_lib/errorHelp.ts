@@ -67,7 +67,7 @@ export const ERROR_HELP_CODES = [
   'install.missing_dependencies',
   'install.no_schema',
   'install.not_installed',
-  // #1507 — the last Privacy Shield provider under OMADIA_PRIVACY_FORCE_GUARDED.
+  // #1507 — the last Privacy Shield provider under IDARIA_PRIVACY_FORCE_GUARDED.
   'install.privacy_guard_required',
   // Spec 2042 §5.10 — a stored package with a persona or speaker of its own
   // (uploaded before the boundary existed) is not installed.

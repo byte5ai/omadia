@@ -12,8 +12,8 @@ import type { AddressInfo } from 'node:net';
 
 import express from 'express';
 
-import { validate } from '@omadia/conductor-core';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import { validate } from '@idaria/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 import {
   ConductorRunExecutor,
   RunAlreadyEndedError,
@@ -497,7 +497,7 @@ describe('#759 routes: cancel endpoint + role-holder audit', () => {
       (req as express.Request & { session?: unknown }).session = {
         sub: 'op-1',
         email: 'operator@example.test',
-        omadia_user_id: 'kg-cluster-op-1',
+        idaria_user_id: 'kg-cluster-op-1',
         uid: '9b1c2d3e-4f50-4a61-8b72-0c9d1e2f3a4b',
       } as never;
       next();

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { McpServerConfig, McpServerRow, PendingMcpInput } from '@omadia/orchestrator';
+import type { McpServerConfig, McpServerRow, PendingMcpInput } from '@idaria/orchestrator';
 
 import { createMcpInputReplayer } from '../src/services/mcpInputReplayer.js';
 

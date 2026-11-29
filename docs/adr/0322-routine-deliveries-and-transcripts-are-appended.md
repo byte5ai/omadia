@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W43; #1753 rest; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 7, W43; #1753 rest; decision after recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement

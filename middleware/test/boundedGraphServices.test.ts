@@ -7,8 +7,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { turnContext, type GraphReadScope } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { turnContext, type GraphReadScope } from '@idaria/orchestrator';
 import {
   GraphServiceRefusedError,
   KgEntityNamespaceError,
@@ -18,7 +18,7 @@ import {
   type KnowledgeGraph,
   type ProcessMemoryService,
   type ProcessRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   KG_METHOD_ACCESS,
@@ -247,8 +247,8 @@ describe('ADR-0167 · kernel node namespaces are never an entity system', () => 
 
   it('ADR-0169: the Odoo and Confluence syncs write their own master data once declared', async () => {
     const { kg, calls } = fakeGraph();
-    const odoo = boundKnowledgeGraph(kg, '@omadia/integration-odoo', ['odoo']);
-    const confluence = boundKnowledgeGraph(kg, '@omadia/integration-confluence', ['confluence']);
+    const odoo = boundKnowledgeGraph(kg, '@idaria/integration-odoo', ['odoo']);
+    const confluence = boundKnowledgeGraph(kg, '@idaria/integration-confluence', ['confluence']);
     await odoo.ingestEntities([{ system: 'odoo', model: 'res.partner', id: 1 }]);
     await confluence.ingestEntities([{ system: 'confluence', model: 'page', id: '123' }]);
     await odoo.ingestFacts([fact('fact:t:s:p:o', ['odoo:res.partner:1'])]);
@@ -442,7 +442,7 @@ describe('ADR-0044 · bounded memoryStore@1', () => {
       ['/memories/contexts/atlas/user/u-a/n.md', 'context'],
       ['/memories/loose-alice.md', 'legacy note'],
       ['/memories/pairings/dm/u-a.json', '{}'],
-      ['/memories/agents/@omadia/channel-teams/refs-alice.json', 'plugin-wide'],
+      ['/memories/agents/@idaria/channel-teams/refs-alice.json', 'plugin-wide'],
       ['/memories/ui-prefs/default/u-a/operator.json', 'prefs'],
     ] as const) {
       await store.createFile(path, content);
@@ -468,7 +468,7 @@ describe('ADR-0044 · bounded memoryStore@1', () => {
 
   it('ADR-0256: channel-telegram keeps pairings without declaring it, and nobody else can claim it', async () => {
     const store = await seededStore();
-    const telegram = boundMemoryStore(store, '@omadia/channel-telegram');
+    const telegram = boundMemoryStore(store, '@idaria/channel-telegram');
     await telegram.writeFile('/memories/pairings/dm/u-a.json', '{"a":1}');
     assert.equal(await telegram.readFile('/memories/pairings/dm/u-a.json'), '{"a":1}');
     const rival = boundMemoryStore(store, '@test/rival', ['pairings']);
@@ -513,8 +513,8 @@ describe('ADR-0044 · bounded memoryStore@1', () => {
       '/memories/sessions/atlas/2026-11-25.md',
       '/memories/chat-sessions/chat-1.json',
       '/memories/contexts/atlas/user/u-a/n.md',
-      '/memories/agents/@omadia/channel-teams/refs-alice.json',
-      '/memories/Agents/@omadia/channel-teams/refs-alice.json',
+      '/memories/agents/@idaria/channel-teams/refs-alice.json',
+      '/memories/Agents/@idaria/channel-teams/refs-alice.json',
       '/memories/ui-prefs/default/u-a/operator.json',
       '/memories/loose-alice.md',
       '/memories/core/../orchestrators/atlas/secret-alice.md',

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; adapter registry from #298, model call gate from #2090)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; adapter registry from #298, model call gate from #2090)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -37,11 +37,11 @@ is retroactive: it describes what is implemented on main.
 
 Chosen option: **A**.
 
-- **Three layers.** `@omadia/llm-provider-api` is the contract (neutral DTOs in
+- **Three layers.** `@idaria/llm-provider-api` is the contract (neutral DTOs in
   `types.ts`, `LlmAdapter` / `LlmAdapterRegistry` in `adapter.ts`, `LlmProviderDescriptor`
-  in `descriptor.ts`, model types in `models.ts`). `@omadia/llm-provider` is the runtime
+  in `descriptor.ts`, model types in `models.ts`). `@idaria/llm-provider` is the runtime
   (adapter registry, provider catalog, factory, pool, model registry) and imports no
-  vendor SDK. `@omadia/llm-adapter-*` packages hold the SDKs and the wire mapping.
+  vendor SDK. `@idaria/llm-adapter-*` packages hold the SDKs and the wire mapping.
 - **Vendor SDK imports are a lint error everywhere else.** `middleware/eslint.config.mjs`
   restricts `@anthropic-ai/sdk` and `openai` and exempts only
   `packages/llm-adapter-anthropic` and `packages/llm-adapter-openai`. Adapters that need
@@ -70,7 +70,7 @@ Chosen option: **A**.
   (`isModelCallNotCovered`).
 - **The contract is versioned** (`LLM_PROVIDER_API_VERSION`, `1.6.0` on main): major on a
   breaking change to an exported type, minor on an addition.
-- `LlmProvider` in `@omadia/plugin-api` (the narrow `ctx.llm` surface) is a consumer of
+- `LlmProvider` in `@idaria/plugin-api` (the narrow `ctx.llm` surface) is a consumer of
   this contract, not a second contract.
 
 ### Consequences

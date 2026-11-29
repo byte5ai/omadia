@@ -23,11 +23,11 @@ services:
   middleware:
     environment:
       # In-network wiring — the middleware container reaches the S3 server
-      # over the shared `omadia` network's DNS name, never the host's
+      # over the shared `idaria` network's DNS name, never the host's
       # localhost.
       AWS_ENDPOINT_URL_S3: http://s3:9000
-      AWS_ACCESS_KEY_ID: omadia
-      AWS_SECRET_ACCESS_KEY: omadia-local-secret
+      AWS_ACCESS_KEY_ID: idaria
+      AWS_SECRET_ACCESS_KEY: idaria-local-secret
       BUCKET_NAME: diagrams
     depends_on:
       # Wait for the bucket to exist before the kernel boots, so the object
@@ -46,13 +46,13 @@ services:
     environment:
       # SeaweedFS turns these into its admin S3 identity at every start.
       # Local-only credentials: the port is bound to 127.0.0.1 below.
-      AWS_ACCESS_KEY_ID: omadia
-      AWS_SECRET_ACCESS_KEY: omadia-local-secret
+      AWS_ACCESS_KEY_ID: idaria
+      AWS_SECRET_ACCESS_KEY: idaria-local-secret
     ports:
       - '127.0.0.1:9000:9000'   # S3 API
     volumes:
       - s3-data:/data
-    networks: [omadia]
+    networks: [idaria]
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:9000/healthz']
       interval: 5s
@@ -67,10 +67,10 @@ services:
     depends_on:
       s3:
         condition: service_healthy
-    networks: [omadia]
+    networks: [idaria]
     environment:
-      AWS_ACCESS_KEY_ID: omadia
-      AWS_SECRET_ACCESS_KEY: omadia-local-secret
+      AWS_ACCESS_KEY_ID: idaria
+      AWS_SECRET_ACCESS_KEY: idaria-local-secret
       AWS_DEFAULT_REGION: us-east-1
       AWS_ENDPOINT_URL: http://s3:9000
     entrypoint:

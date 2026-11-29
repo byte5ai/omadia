@@ -1,6 +1,6 @@
-# Omadia Middleware
+# idaria Middleware
 
-Express server that runs the Omadia kernel: Anthropic-Messages-API
+Express server that runs the idaria kernel: Anthropic-Messages-API
 orchestrator + plugin runtime + vault + builder + admin endpoints.
 
 ## Layout
@@ -17,7 +17,7 @@ src/                  Kernel code
   services/           Knowledge graph, skill loader, graph migrations
   auth/               Multi-provider login (local + OIDC)
 
-packages/             In-tree plugin packages (@omadia/*)
+packages/             In-tree plugin packages (@idaria/*)
 sidecars/             Optional Docker sidecar images
 seed/memory/          Domain-agnostic rules seeded into memory at boot
 test/                 Vitest test suites (unit + integration)

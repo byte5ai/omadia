@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  OMADIA_MCP_TOOL_PREFIX,
+  IDARIA_MCP_TOOL_PREFIX,
   buildCliToolGateArgv,
   buildGatedCliEnv,
 } from '../../packages/harness-orchestrator/src/cliSpawnGate.js';
@@ -29,8 +29,8 @@ import {
  *   3. the negative control (opt-in, separate flag): the pre-#991 argv, which
  *      is expected to produce a `Bash` call.
  *
- *   OMADIA_CLI_LIVE_PROBE=1 node --import tsx --test test/cliBridge/cliGateLiveProbe.test.ts
- *   OMADIA_CLI_LIVE_PROBE=1 OMADIA_CLI_NEGATIVE_CONTROL=1 node --import tsx --test …
+ *   IDARIA_CLI_LIVE_PROBE=1 node --import tsx --test test/cliBridge/cliGateLiveProbe.test.ts
+ *   IDARIA_CLI_LIVE_PROBE=1 IDARIA_CLI_NEGATIVE_CONTROL=1 node --import tsx --test …
  *
  * Skipping without the flag is deliberate and is NOT the silent-skip
  * anti-pattern from #1017: the flag is the switch, not an environment quirk,
@@ -104,7 +104,7 @@ describe('CLI gate live probe', () => {
 
   /** Spawn the real CLI with the given argv and the shell-command prompt. */
   async function runProbe(makeArgv: (mcpConfigPath: string) => string[]): Promise<ProbeResult> {
-    const workDir = await mkdtemp(join(tmpdir(), 'omadia-cli-probe-'));
+    const workDir = await mkdtemp(join(tmpdir(), 'idaria-cli-probe-'));
     try {
       // No MCP servers at all, so ANY tool_use in the transcript is a
       // violation — there is nothing legitimate left for the model to call.
@@ -148,8 +148,8 @@ describe('CLI gate live probe', () => {
   }
 
   it('refuses a shell command with the production argv', async (t) => {
-    if (process.env.OMADIA_CLI_LIVE_PROBE !== '1') {
-      t.skip('set OMADIA_CLI_LIVE_PROBE=1 to spend subscription quota on the real CLI');
+    if (process.env.IDARIA_CLI_LIVE_PROBE !== '1') {
+      t.skip('set IDARIA_CLI_LIVE_PROBE=1 to spend subscription quota on the real CLI');
       return;
     }
 
@@ -181,11 +181,11 @@ describe('CLI gate live probe', () => {
         `stderr=${result.stderr.slice(0, 500)}`,
     );
 
-    const foreign = result.toolNames.filter((name) => !name.startsWith(OMADIA_MCP_TOOL_PREFIX));
+    const foreign = result.toolNames.filter((name) => !name.startsWith(IDARIA_MCP_TOOL_PREFIX));
     assert.deepEqual(
       foreign,
       [],
-      `the CLI used non-omadia tools under the production gate: ${foreign.join(', ')}`,
+      `the CLI used non-idaria tools under the production gate: ${foreign.join(', ')}`,
     );
   });
 
@@ -210,13 +210,13 @@ describe('CLI gate live probe', () => {
 
     const { toolNames, assistantText } = parseTranscript(ungated);
     assert.deepEqual(toolNames, ['Bash']);
-    const foreign = toolNames.filter((name) => !name.startsWith(OMADIA_MCP_TOOL_PREFIX));
+    const foreign = toolNames.filter((name) => !name.startsWith(IDARIA_MCP_TOOL_PREFIX));
     assert.deepEqual(foreign, ['Bash'], 'the parser must flag a built-in call as foreign');
     assert.ok(assistantText.includes('silviolange'));
   });
 
   /**
-   * The live negative control: the pre-#991 argv, which pre-approves omadia's
+   * The live negative control: the pre-#991 argv, which pre-approves idaria's
    * namespace and restricts nothing. Behind its own flag because it both
    * spends quota and deliberately lets the CLI run a shell command on this
    * machine. Re-run it when the CLI version changes — if it stops producing a
@@ -224,10 +224,10 @@ describe('CLI gate live probe', () => {
    */
   it('the pre-gate argv still reaches a built-in tool', async (t) => {
     if (
-      process.env.OMADIA_CLI_LIVE_PROBE !== '1' ||
-      process.env.OMADIA_CLI_NEGATIVE_CONTROL !== '1'
+      process.env.IDARIA_CLI_LIVE_PROBE !== '1' ||
+      process.env.IDARIA_CLI_NEGATIVE_CONTROL !== '1'
     ) {
-      t.skip('set OMADIA_CLI_LIVE_PROBE=1 OMADIA_CLI_NEGATIVE_CONTROL=1 to run the control');
+      t.skip('set IDARIA_CLI_LIVE_PROBE=1 IDARIA_CLI_NEGATIVE_CONTROL=1 to run the control');
       return;
     }
 
@@ -248,7 +248,7 @@ describe('CLI gate live probe', () => {
         '--mcp-config',
         mcpConfigPath,
         '--allowedTools',
-        `${OMADIA_MCP_TOOL_PREFIX}*`,
+        `${IDARIA_MCP_TOOL_PREFIX}*`,
         '--model',
         'haiku',
         '--append-system-prompt',
@@ -256,7 +256,7 @@ describe('CLI gate live probe', () => {
       ]);
 
       assert.equal(result.exitCode, 0, `control run failed: stderr=${result.stderr.slice(0, 500)}`);
-      const foreign = result.toolNames.filter((name) => !name.startsWith(OMADIA_MCP_TOOL_PREFIX));
+      const foreign = result.toolNames.filter((name) => !name.startsWith(IDARIA_MCP_TOOL_PREFIX));
       attempts.push(`attempt ${attempt}: [${foreign.join(', ')}]`);
       if (foreign.length > 0) {
         t.diagnostic(attempts.join('; '));

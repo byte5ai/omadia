@@ -1,7 +1,7 @@
 /**
  * ADR-0017 — the subscription-CLI path cannot mask, so while a privacy guard
  * runs every CLI turn is refused before anything is spawned, not only under
- * the org policy `OMADIA_PRIVACY_FORCE_GUARDED`.
+ * the org policy `IDARIA_PRIVACY_FORCE_GUARDED`.
  */
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';

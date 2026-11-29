@@ -24,7 +24,7 @@ import {
   archetypeOmits,
   parseDisclosurePolicy,
   type ConfigStore,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { ConsultationGrant, ConsultationStore } from '../consultation/consultationStore.js';

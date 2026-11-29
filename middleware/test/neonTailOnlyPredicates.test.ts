@@ -16,11 +16,11 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
-import { startEmbeddingBackfill } from '@omadia/knowledge-graph-neon/dist/embeddingBackfill.js';
-import { createBulkPromotionService } from '@omadia/orchestrator-extras/dist/bulkPromotion.js';
-import { promoteTurnIfSignificant } from '@omadia/orchestrator-extras/dist/promotion.js';
-import type { KnowledgeGraph, TurnIngest } from '@omadia/plugin-api';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
+import { startEmbeddingBackfill } from '@idaria/knowledge-graph-neon/dist/embeddingBackfill.js';
+import { createBulkPromotionService } from '@idaria/orchestrator-extras/dist/bulkPromotion.js';
+import { promoteTurnIfSignificant } from '@idaria/orchestrator-extras/dist/promotion.js';
+import type { KnowledgeGraph, TurnIngest } from '@idaria/plugin-api';
 
 interface CapturedQuery {
   sql: string;

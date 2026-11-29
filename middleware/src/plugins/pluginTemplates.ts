@@ -24,8 +24,8 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { checkTemplateManifest } from '@omadia/conductor-core';
-import type { TemplateManifest } from '@omadia/conductor-core';
+import { checkTemplateManifest } from '@idaria/conductor-core';
+import type { TemplateManifest } from '@idaria/conductor-core';
 
 import { isValidCron } from '../scheduler/cron.js';
 import { extractTemplateDeclarations } from './manifestLoader.js';

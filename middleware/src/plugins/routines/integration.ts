@@ -2,7 +2,7 @@ import {
   type RoutineListAttachmentInput,
   type RoutineTurnInput,
   type RoutinesIntegration,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { RoutinesHandle } from './initRoutines.js';
 import { createProactiveSender } from './genericProactiveSender.js';

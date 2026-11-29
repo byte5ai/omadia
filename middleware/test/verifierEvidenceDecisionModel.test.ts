@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 
 import YAML from 'yaml';
-import type { DecisionBatchRequest, DecisionModelService, PluginContext } from '@omadia/plugin-api';
+import type { DecisionBatchRequest, DecisionModelService, PluginContext } from '@idaria/plugin-api';
 
 import type { SoftClaim, VerifierPrivacy } from '../packages/harness-verifier/src/claimTypes.js';
 import {
@@ -247,7 +247,7 @@ describe('verifier_decision_model kill switch', () => {
   async function judgeDecide(config: Record<string, unknown>): Promise<unknown> {
     let bundle: VerifierBundle | undefined;
     const ctx = {
-      agentId: '@omadia/verifier',
+      agentId: '@idaria/verifier',
       config: { get: (key: string) => config[key] },
       secrets: { get: async () => 'sk-test' },
       services: {

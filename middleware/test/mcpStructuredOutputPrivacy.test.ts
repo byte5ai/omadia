@@ -63,7 +63,7 @@
  * masking is not owed here at all: the boundary is server <-> LLM provider, and
  * the payload never crosses it. What WAS owed, and was missing, is accounting —
  * an operator auditing the turn could not see the structured payload. That is
- * the NEW method on the published `@omadia/plugin-api` surface this file's
+ * the NEW method on the published `@idaria/plugin-api` surface this file's
  * header now points at (`recordStructuredPayload`), with a privacy-guard
  * implementation and boot wiring — shipped, PII-free, and pinned below. The
  * renderer that consumes the accounted payload is the remaining, separate half.
@@ -92,7 +92,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-// Imported from SOURCE, not from the `@omadia/orchestrator` barrel. The barrel
+// Imported from SOURCE, not from the `@idaria/orchestrator` barrel. The barrel
 // resolves to `dist/`, so a mutation applied to `src/` would not be visible
 // without a rebuild — and a mutation check that silently exercises a stale
 // artifact reports GREEN over broken production code. Same convention as

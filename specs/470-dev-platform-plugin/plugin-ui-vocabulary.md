@@ -256,14 +256,14 @@ window.addEventListener('message', (event) => {
   if (event.origin !== window.location.origin) return;
   if (event.source !== window.parent) return;
   const data = event.data as { type?: unknown } | null;
-  if (data?.type !== 'omadia:plugin-ui:appearance') return;
+  if (data?.type !== 'idaria:plugin-ui:appearance') return;
   // `theme`, `palette`, `locale` — validate them exactly like the query params.
 });
-window.parent.postMessage({ type: 'omadia:plugin-ui:ready' }, window.location.origin);
+window.parent.postMessage({ type: 'idaria:plugin-ui:ready' }, window.location.origin);
 ```
 
 From the first `ready` on, the host keeps the frame's `src` and posts
-`{ type: 'omadia:plugin-ui:appearance', theme, palette, locale }` on every
+`{ type: 'idaria:plugin-ui:appearance', theme, palette, locale }` on every
 change. It also answers every `ready` with the current value, so a bundle
 that reloaded itself (and read an outdated query string) catches up. Register
 the listener before you post `ready`.

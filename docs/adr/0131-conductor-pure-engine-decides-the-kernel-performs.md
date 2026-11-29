@@ -5,13 +5,13 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; from `specs/005-omadia-conductor/spec.md` (clarification
+- **Deciders:** idaria maintainers; from `specs/005-idaria-conductor/spec.md` (clarification
   session 2026-06-16), implemented in #388; later rules from #330, #1698, #1703, #1699
   (recorded retroactively from the code on main)
 
 ## Context and Problem Statement
 
-Before the Conductor, multi-agent coordination in omadia was decided by a model: an agent
+Before the Conductor, multi-agent coordination in idaria was decided by a model: an agent
 might call a sub-agent as a tool, or forget to. Nothing in the runtime owned the order of
 steps or enforced a hand-off, so a process could stall silently. Operators need auditable
 processes that mix agent steps, deterministic actions and human decisions. Who decides
@@ -39,7 +39,7 @@ retroactive: it documents the engine as it runs on main.
 
 Chosen option: **A**.
 
-- **`@omadia/conductor-core` is pure and I/O-free** (`middleware/packages/conductor-core`).
+- **`@idaria/conductor-core` is pure and I/O-free** (`middleware/packages/conductor-core`).
   It owns the types, the JSON schema, `validate()`, `evaluatePredicate()` and `nextStep()`.
   The kernel side (`middleware/src/conductor/`) owns persistence and effects; the seam is
   `StepEffects` (`stepEffects.ts`), which preview and tests replace with fakes.
@@ -103,7 +103,7 @@ Chosen option: **A**.
 ### D — External engine or separate repository
 
 - 🟢 Mature durability features.
-- 🔴 The spec rejected a separate repo: internal `@omadia/*` packages would have to be
+- 🔴 The spec rejected a separate repo: internal `@idaria/*` packages would have to be
   published and versioned across repos for something that ships as one image.
 
 ## More Information
@@ -112,7 +112,7 @@ Chosen option: **A**.
   `schema/conductor-graph.schema.json`; `middleware/src/conductor/{runExecutor,stepEffects,runError}.ts`.
 - Tests: `packages/conductor-core/test/{engine,predicate,validate,fixtures}.test.ts`,
   `middleware/test/conductorRunFailureCause.test.ts`.
-- Spec: `specs/005-omadia-conductor/spec.md` FR-001 to FR-009, FR-032.
+- Spec: `specs/005-idaria-conductor/spec.md` FR-001 to FR-009, FR-032.
 - Related: [ADR-0012](0012-agents-are-virtual-employees.md) (the Conductor is part of the
   management layer), [ADR-0042](0042-conductor-event-ids-belong-to-the-sender.md),
   [ADR-0128](0128-conductor-durable-runs-lease-fencing-and-reconcile.md),

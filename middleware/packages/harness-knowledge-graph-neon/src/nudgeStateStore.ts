@@ -4,15 +4,15 @@ import type {
   NudgeEmissionRecord,
   NudgeStateRecord,
   NudgeStateStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   NUDGE_REGRESSION_AFTER_MISSES,
   NUDGE_RETIRE_AFTER_STREAK,
   NUDGE_SUPPRESS_DEFAULT_DAYS,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
- * @omadia/knowledge-graph-neon — NeonNudgeStateStore (Palaia Phase 8 /
+ * @idaria/knowledge-graph-neon — NeonNudgeStateStore (Palaia Phase 8 /
  * OB-77 Slice 2).
  *
  * Tenant-scoped Pool-backed Implementation der `nudgeStateStore@1`-Capability.

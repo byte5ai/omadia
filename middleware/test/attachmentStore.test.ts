@@ -20,7 +20,7 @@ import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { TigrisStore } from '@omadia/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
 
 import {
   attachmentStoreHealth,
@@ -81,7 +81,7 @@ describe('selectAttachmentStore', () => {
   });
 
   it('uses the local directory when ATTACHMENT_STORE_DIR is set and S3 is not', async () => {
-    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-attachment-select-'));
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-attachment-select-'));
     tmpDirs.push(parent);
     const dir = path.join(parent, 'attachments');
 
@@ -129,7 +129,7 @@ describe('attachmentStoreHealth', () => {
   it('reports which store is live, and nothing that locates it', () => {
     const { factories } = recordingFactories();
     const s3 = selectAttachmentStore({ ...S3 }, factories);
-    const local = selectAttachmentStore({ ATTACHMENT_STORE_DIR: '/Users/someone/omadia/attachments' }, factories);
+    const local = selectAttachmentStore({ ATTACHMENT_STORE_DIR: '/Users/someone/idaria/attachments' }, factories);
     const none = selectAttachmentStore({}, factories);
 
     assert.deepEqual(attachmentStoreHealth(s3), { store: 's3' });

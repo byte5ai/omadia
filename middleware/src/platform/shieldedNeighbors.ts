@@ -1,4 +1,4 @@
-import type { GraphNode, GraphNodeType, KnowledgeGraph } from '@omadia/plugin-api';
+import type { GraphNode, GraphNodeType, KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * #1540 — a plugin's `ctx.knowledgeGraph.getNeighbors` under a Privacy Shield.

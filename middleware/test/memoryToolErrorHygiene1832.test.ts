@@ -5,8 +5,8 @@ import {
   InMemoryMemoryStore,
   MemoryAlreadyExistsError,
   MemoryToolHandler,
-} from '@omadia/memory';
-import type { MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/memory';
+import type { MemoryStore } from '@idaria/plugin-api';
 import { OrchestratorMemoryNamespacer } from '../packages/harness-orchestrator/src/orchestratorMemoryNamespacer.js';
 import {
   MemoryScopeViolation,

@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { LlmCompleteResult, PluginContext } from '@omadia/plugin-api';
-import type { TurnHook, TurnHookPayload, TurnHookPoint } from '@omadia/orchestrator';
-import { activate } from '@omadia/plugin-plan-runner';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { LlmCompleteResult, PluginContext } from '@idaria/plugin-api';
+import type { TurnHook, TurnHookPayload, TurnHookPoint } from '@idaria/orchestrator';
+import { activate } from '@idaria/plugin-plan-runner';
 
 // The fast-path triage classifies every chat turn before the orchestrator
 // runs; on a `simple` verdict (one direct answer / one tool call) the

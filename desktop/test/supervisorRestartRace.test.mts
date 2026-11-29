@@ -16,7 +16,7 @@ import { __setEmbeddedDbHooks, type EmbeddedDb } from '../src/embeddedDb.ts';
 before(() => {
   // A boot in these tests is expected to fail after the database phase. Without
   // this it would poll a kernel that was never really started for 90 seconds.
-  process.env['OMADIA_BOOT_TIMEOUT_MS'] = '30';
+  process.env['IDARIA_BOOT_TIMEOUT_MS'] = '30';
 });
 
 interface Deferred<T> {

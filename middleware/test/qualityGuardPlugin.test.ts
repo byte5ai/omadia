@@ -17,7 +17,7 @@ import {
   partitionPresetIds,
   parseProfileQualityConfig,
   rulesForSycophancy,
-} from '@omadia/plugin-quality-guard';
+} from '@idaria/plugin-quality-guard';
 import {
   BOUNDARY_PRESETS,
   RESPONSE_GUARD_CAPABILITY,
@@ -25,7 +25,7 @@ import {
   RESPONSE_GUARD_SERVICE_NAME,
   type ResponseGuardRequest,
   type ResponseGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Unit tests for the Quality-Guard plugin. The plugin is pure

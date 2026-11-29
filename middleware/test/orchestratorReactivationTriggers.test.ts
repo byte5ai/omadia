@@ -1,7 +1,7 @@
 /**
  * Cluster C02 — runtime config changes must not drop agent tools.
  *
- * Every trigger below ends in a re-activation of `@omadia/orchestrator`, which
+ * Every trigger below ends in a re-activation of `@idaria/orchestrator`, which
  * publishes a FRESH per-Agent registry whose orchestrators start without their
  * DB-defined sub-agent tools. The kernel answers that activation with
  * `createOrchestratorToolRebinder().rebind()` (fired from
@@ -25,7 +25,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   LlmProviderCatalog,
   clearExternalModels,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import express from 'express';
 
 import {
@@ -39,9 +39,9 @@ import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { createAdminSettingsRouter } from '../src/routes/adminSettings.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 const HELPER = 'ask_research_helper'; // a DB-defined sub-agent of the fallback Agent
 
 class FakeOrchestrator {
@@ -75,7 +75,7 @@ interface World {
   services: Map<string, unknown>;
   rebinder: OrchestratorToolRebinder<FakeRegistry>;
   logs: string[];
-  /** `toolPluginRuntime.activate('@omadia/orchestrator')` + its `onActivated`. */
+  /** `toolPluginRuntime.activate('@idaria/orchestrator')` + its `onActivated`. */
   activateOrchestrator(): void;
   fallback(): FakeOrchestrator | undefined;
 }

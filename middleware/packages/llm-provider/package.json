@@ -1,18 +1,18 @@
 {
-  "name": "@omadia/llm-provider",
+  "name": "@idaria/llm-provider",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "SDK-free runtime for the omadia LLM provider seam. Re-exports the @omadia/llm-provider-api contract and adds the runtime: model registry, provider catalog, credential resolution, the wire-format adapter registry, and resolveLlmProvider (a pure registry lookup). Contains no concrete adapter and imports no vendor SDK - the Anthropic/OpenAI adapters live in @omadia/llm-adapter-*. See docs/plans/issue-298-provider-plugins.md.",
+  "description": "SDK-free runtime for the idaria LLM provider seam. Re-exports the @idaria/llm-provider-api contract and adds the runtime: model registry, provider catalog, credential resolution, the wire-format adapter registry, and resolveLlmProvider (a pure registry lookup). Contains no concrete adapter and imports no vendor SDK - the Anthropic/OpenAI adapters live in @idaria/llm-adapter-*. See docs/plans/issue-298-provider-plugins.md.",
   "license": "MIT",
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@omadia/llm-provider-api": "*"
+    "@idaria/llm-provider-api": "*"
   },
   "engines": {
     "node": ">=20"

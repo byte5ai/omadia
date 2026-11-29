@@ -18,8 +18,8 @@ import {
   type ChatTurnInput,
   type SemanticAnswer,
   type VerifierResultSummary,
-} from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER, type AgentSpeaker } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER, type AgentSpeaker } from '@idaria/plugin-api';
 
 import {
   AnswerDetailsMemory,

@@ -89,7 +89,7 @@ describe('<PreviewChatPane /> — missing LLM access', () => {
     streamOf({
       type: 'error',
       code: 'builder.privacy_shield_required',
-      message: 'OMADIA_PRIVACY_FORCE_GUARDED=true: the preview chat runs without the Privacy Shield and is disabled.',
+      message: 'IDARIA_PRIVACY_FORCE_GUARDED=true: the preview chat runs without the Privacy Shield and is disabled.',
     });
     renderPane();
     sendMessage('Preview message', 'test the agent');
@@ -99,7 +99,7 @@ describe('<PreviewChatPane /> — missing LLM access', () => {
         'Your organization requires the Privacy Shield. The preview chat runs without it, so it is turned off.',
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/OMADIA_PRIVACY_FORCE_GUARDED/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/IDARIA_PRIVACY_FORCE_GUARDED/)).not.toBeInTheDocument();
   });
 
   it('renders the German sentence from de.json', async () => {

@@ -18,7 +18,7 @@ ADR-0080 lets an operator reactivate, switch or uninstall the `embeddingClient@1
 without a restart, and ADR-0082 lets live model discovery replace the built-in model
 catalog after boot. Both promise a live change, but the consumers did not follow:
 
-- `@omadia/orchestrator-extras` read `embeddingClient` once in `activate()` and handed it
+- `@idaria/orchestrator-extras` read `embeddingClient` once in `activate()` and handed it
   to recall, merge and contradiction detection and topic detection. After a successful
   **Reactivate provider** these features ran without vectors, and after a switch they ran
   with the previous model, until the next restart (#1815).
@@ -60,7 +60,7 @@ enforce the refusal without trusting each adapter.
    `decisionModel@1` already was. In orchestrator-extras the context retriever, the
    inconsistency and merge-candidate detectors (and with them the bulk merge services) and
    the topic detector take an `EmbeddingClientSource` (a client or a resolver, exported by
-   `@omadia/embeddings`). In the orchestrator the `query_knowledge_graph` tool's
+   `@idaria/embeddings`). In the orchestrator the `query_knowledge_graph` tool's
    `search_turns_semantic` and the durable-rules promotion hook take the same resolver, so
    after an uninstall they answer "embeddings not configured" / promote without a vector
    instead of calling a withdrawn client. The topic detector is published whenever an LLM is available

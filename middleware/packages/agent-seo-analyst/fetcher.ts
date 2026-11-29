@@ -1,4 +1,4 @@
-import type { HttpAccessor } from '@omadia/plugin-api';
+import type { HttpAccessor } from '@idaria/plugin-api';
 
 export interface FetchResult {
   url: string;

@@ -1,7 +1,7 @@
 /**
  * #1983 — the marker line `transcribe_recording` puts in front of every
  * stored transcript chunk. A copy of `RECORDING_TRANSCRIPT_MARKER` in
- * `@omadia/orchestrator` (`recordingTranscript.ts`); the packages share no
+ * `@idaria/orchestrator` (`recordingTranscript.ts`); the packages share no
  * code, and `recordingTranscriptRender.test.ts` holds the two together.
  *
  * Every renderer that replays stored turns to a model (context tail, recall

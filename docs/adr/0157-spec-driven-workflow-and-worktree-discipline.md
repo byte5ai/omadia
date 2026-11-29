@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from
+- **Deciders:** idaria maintainers (recorded retroactively from
   `.specify/memory/constitution.md` v1.0.0, ratified 2026-05-21, `AGENTS.md`, `CONTRIBUTING.md`,
   `.hooks/` and `.github/engineering-standards.yml`, decided 2026-05-17)
 

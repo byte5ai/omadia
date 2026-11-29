@@ -3,9 +3,9 @@
  *
  * There are three nested bounds around one MCP-backed tool dispatch:
  *
- *   inner   `OMADIA_MCP_CALL_TIMEOUT_MS`            60 s  idle budget / request
- *   middle  `OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` 180 s  absolute MCP ceiling
- *   outer   `OMADIA_TOOL_DISPATCH_TIMEOUT_MS`      240 s  per-tool dispatch
+ *   inner   `IDARIA_MCP_CALL_TIMEOUT_MS`            60 s  idle budget / request
+ *   middle  `IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` 180 s  absolute MCP ceiling
+ *   outer   `IDARIA_TOOL_DISPATCH_TIMEOUT_MS`      240 s  per-tool dispatch
  *
  * The dispatch deadline defaulted to 120 s, i.e. INSIDE the 180 s MCP ceiling.
  * A server streaming progress notifications (`resetTimeoutOnProgress`) for its
@@ -34,11 +34,11 @@ import {
   assertTimeoutHierarchy,
   resolveMcpCallTimeouts,
   resolveToolDispatchTimeoutMs,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
-const DISPATCH_ENV = 'OMADIA_TOOL_DISPATCH_TIMEOUT_MS';
-const MCP_TOTAL_ENV = 'OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS';
-const MCP_REQUEST_ENV = 'OMADIA_MCP_CALL_TIMEOUT_MS';
+const DISPATCH_ENV = 'IDARIA_TOOL_DISPATCH_TIMEOUT_MS';
+const MCP_TOTAL_ENV = 'IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS';
+const MCP_REQUEST_ENV = 'IDARIA_MCP_CALL_TIMEOUT_MS';
 
 const originals = {
   [DISPATCH_ENV]: process.env[DISPATCH_ENV],
@@ -126,7 +126,7 @@ describe('tool-timeout hierarchy (W3-A / W4)', () => {
     );
     assert.throws(
       () => assertTimeoutHierarchy(),
-      /OMADIA_TOOL_DISPATCH_TIMEOUT_MS=90000ms/,
+      /IDARIA_TOOL_DISPATCH_TIMEOUT_MS=90000ms/,
       'a dispatch deadline INSIDE the MCP ceiling was not rejected',
     );
     // Coherent again once the inner ceiling is lowered to match — which is the

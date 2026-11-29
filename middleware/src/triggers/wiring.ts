@@ -12,8 +12,8 @@ import {
   turnContext,
   UNKNOWN_READERS,
   type FieldRightSources,
-} from '@omadia/orchestrator';
-import type { AgentSpeaker, AnswerEmitter, DataPlanGuard, NativeToolSpec } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { AgentSpeaker, AnswerEmitter, DataPlanGuard, NativeToolSpec } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 import type { AuditEntryInput } from '../auth/adminAuditLog.js';

@@ -38,7 +38,7 @@ import {
   type GrantStore,
   type Principal,
   type RoleSourceRegistry,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import type { AudienceFloorProvider } from '../audienceFloorGuard.js';
 import { turnContext } from '../turnContext.js';

@@ -3,12 +3,12 @@ import { describe, it } from 'node:test';
 
 import type { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 /**
  * #1093 defense in depth — `datasets.id` is a `uuid` column, so binding a
  * non-uuid id raises Postgres `22P02` (`invalid input syntax for type uuid`)
- * BEFORE the `owner_omadia_user_id` check in the same statement ever runs.
+ * BEFORE the `owner_idaria_user_id` check in the same statement ever runs.
  * The `query_dataset` tool now rejects such ids up front, but this layer must
  * not be able to throw for ANY caller (the HTTP routes in
  * `src/routes/datasets.ts` take the id straight from the URL path, where a
@@ -72,7 +72,7 @@ describe('NeonKnowledgeGraph — dataset id guard (#1093)', () => {
       const fake = explodingPool();
       const graph = new NeonKnowledgeGraph({ pool: fake.pool, tenantId: 't' });
       assert.equal(
-        await graph.deleteDataset(id, { actorOmadiaUserId: 'user-1' }),
+        await graph.deleteDataset(id, { actorIdariaUserId: 'user-1' }),
         false,
       );
       assert.equal(fake.connects, 0);

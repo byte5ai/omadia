@@ -18,9 +18,9 @@
  * the vault from generic kernel code.
  */
 
-import type { ChannelKeyDirectory, ChannelKeyEntry } from '@omadia/channel-sdk';
-import type { ApiKeyStore } from '@omadia/api-key-auth';
-import { isApiKeyActive } from '@omadia/api-key-auth';
+import type { ChannelKeyDirectory, ChannelKeyEntry } from '@idaria/channel-sdk';
+import type { ApiKeyStore } from '@idaria/api-key-auth';
+import { isApiKeyActive } from '@idaria/api-key-auth';
 
 import { channelKeyOf } from './channelKey.js';
 

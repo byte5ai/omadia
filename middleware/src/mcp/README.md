@@ -1,6 +1,6 @@
 # Public MCP Endpoint (`POST /api/v1/mcp`)
 
-Exposes omadia's own tools over a **stateless Streamable-HTTP MCP server** so an
+Exposes idaria's own tools over a **stateless Streamable-HTTP MCP server** so an
 external MCP client (Claude Desktop, an agent framework, your own service) can
 call them with an API key instead of driving the operator UI. This document is
 for **external API consumers** — if you are looking for how the endpoint is
@@ -20,7 +20,7 @@ the sibling public chat ingress.
 | `GET`/anything else on that path | `405 Method Not Allowed` with `Allow: POST`. There is no standalone SSE stream. The key is checked first, so a request without a valid key gets `401` before the method is looked at. |
 
 `initialize` is accepted but not needed; its `serverInfo` is
-`omadia-public-mcp` with the omadia release (`unknown` on a build without a
+`idaria-public-mcp` with the idaria release (`unknown` on a build without a
 stamped version).
 
 Key lifecycle (create/list/revoke) is **not** part of this API — see "Getting an
@@ -30,7 +30,7 @@ API key" below.
 
 There is **no session**. You do not need to call `initialize`, you will never be
 issued an `Mcp-Session-Id`, and you must not send one. Every POST is independently
-answered, which is what lets an operator run several omadia instances behind a
+answered, which is what lets an operator run several idaria instances behind a
 load balancer and have any of them serve any of your requests.
 
 Practically: send the JSON-RPC request you want, on its own, every time.
@@ -40,7 +40,7 @@ Practically: send the JSON-RPC request you want, on its own, every time.
 A bearer API key, exactly like the public chat ingress:
 
 ```
-Authorization: Bearer <your-omadia-api-key>
+Authorization: Bearer <your-idaria-api-key>
 ```
 
 - `401` — missing, unknown, or revoked key. Not retryable.
@@ -97,7 +97,7 @@ write-capable tools (Odoo, Microsoft 365, Confluence) stay out of reach by
 default.
 
 Some tools can **never** be exposed here regardless of what an operator
-configures — the ones omadia's Privacy Shield deliberately exempts from masking
+configures — the ones idaria's Privacy Shield deliberately exempts from masking
 because the agent needs to read its own state in clear (`memory`,
 `read_attachment`, and a small fixed set of others). Those are filtered out
 unconditionally.
@@ -109,15 +109,15 @@ binding. You cannot change it yourself.
 
 ```bash
 # List what this key can call
-curl -sS -X POST https://<your-omadia-host>/api/v1/mcp \
-  -H "Authorization: Bearer $OMADIA_API_KEY" \
+curl -sS -X POST https://<your-idaria-host>/api/v1/mcp \
+  -H "Authorization: Bearer $IDARIA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
 
 # Call one
-curl -sS -X POST https://<your-omadia-host>/api/v1/mcp \
-  -H "Authorization: Bearer $OMADIA_API_KEY" \
+curl -sS -X POST https://<your-idaria-host>/api/v1/mcp \
+  -H "Authorization: Bearer $IDARIA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
@@ -125,14 +125,14 @@ curl -sS -X POST https://<your-omadia-host>/api/v1/mcp \
 ```
 
 The `Accept` header must include both `application/json` and
-`text/event-stream` — that is an MCP transport requirement, not an omadia one.
+`text/event-stream` — that is an MCP transport requirement, not an idaria one.
 
 Any MCP client library works too; point it at the URL, set the bearer token, and
 do not configure a session.
 
 ## What tool results look like
 
-**Tool results are masked.** omadia's Privacy Shield interns raw tool output
+**Tool results are masked.** idaria's Privacy Shield interns raw tool output
 server-side and returns an identity-free digest, so personal data in an
 underlying record does not reach you. Expect placeholder-style values where
 identities would be, and write your integration against the digest — not against
@@ -233,7 +233,7 @@ Two things worth knowing on the modern dialect:
   masked-input concept, so a field the tool marked secret is named in the
   prose instead of flagged in the schema. Your form widget will not mask it.
 
-omadia's own MCP client speaks both since #562 phase 3.
+idaria's own MCP client speaks both since #562 phase 3.
 - A tool that emits an unusable request errors with the reason named, rather than
   handing you a half-rendered form.
 
@@ -268,7 +268,7 @@ That makes it advisory, and the guarantee is narrower than the name suggests:
   and tools the operator listed under the binding's write tools. Reads ignore it
   (deduping a read would serve you stale data).
 - It is **process-local**, with a ~15 minute window. If the operator runs more
-  than one omadia instance behind a load balancer, **two requests carrying the
+  than one idaria instance behind a load balancer, **two requests carrying the
   same key can both execute** — they may land on different instances that share
   no dedupe state.
 - It is therefore a **retry-safety mitigation, not distributed exactly-once**.
@@ -294,7 +294,7 @@ whether it succeeded; they cannot read the payload out of the audit trail.
 
 ## Getting an API key
 
-Keys are issued and managed by the omadia operator, not by external callers, and
+Keys are issued and managed by the idaria operator, not by external callers, and
 are the **same keys** the public chat ingress uses — scopes decide which surface
 a given key can reach. Ask the operator to create one with the scopes and tool
 allowlist you need; the plaintext token is shown to them exactly once, at

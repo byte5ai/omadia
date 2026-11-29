@@ -20,7 +20,7 @@ same "the owner decides" driver ADR-0102 states. Who may see and who may revoke?
 ## Decision Drivers
 
 - ADR-0102: the person who owns a credential decides about it; nobody else, an admin included.
-- ADR-0113: omadia has one admin role; there is no role below operator.
+- ADR-0113: idaria has one admin role; there is no role below operator.
 - The secret never leaves the keychain, in any path.
 - A leaked or unwanted grant must be stoppable without waiting on another person.
 
@@ -36,7 +36,7 @@ same "the owner decides" driver ADR-0102 states. Who may see and who may revoke?
 Chosen option: **A** (`middleware/src/routes/adminCredentials.ts`).
 
 - **Revocation.** A `personal` credential and every grant against it are revoked by its owner
-  only: the caller is `user:<omadia_user_id>` from the session, the same identity rule as the
+  only: the caller is `user:<idaria_user_id>` from the session, the same identity rule as the
   asks router; anyone else gets `403 credential.forbidden`. A `service` credential has no
   single owner; any operator session revokes it and its grants.
 - **Reading.** Every operator session lists every credential's metadata (name, kind, owner,

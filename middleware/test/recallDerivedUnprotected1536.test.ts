@@ -13,15 +13,15 @@ import { describe, it } from 'node:test';
 
 import type { Pool } from 'pg';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   createPrivacyTurnHandle,
   SessionLogger,
   TranscribeRecordingTool,
   turnContext,
-} from '@omadia/orchestrator';
-import { ContextRetriever } from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
 import { DurableRulesMemoryStore } from '../packages/harness-orchestrator/src/durableRulesMemoryStore.js';
 // The decorator above is imported from source, so its turn context is too.
 import { turnContext as srcTurnContext } from '../packages/harness-orchestrator/src/turnContext.js';
@@ -29,7 +29,7 @@ import type {
   KnowledgeGraph,
   MemorableKnowledgeIngest,
   PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { runContract, seed, VECTOR, VIEWER } from './recallDerivedUnprotected1536Contract.js';
 

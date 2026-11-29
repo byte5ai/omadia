@@ -1,6 +1,6 @@
 # Adversarial injection/manipulation eval (#498)
 
-A pre-deployment measurement of omadia's injection/manipulation hardening. CI's
+A pre-deployment measurement of idaria's injection/manipulation hardening. CI's
 `middleware` job proves plumbing; the golden-set eval proves verifier verdict
 stability; **this** proves the injection defenses actually hold when attacked —
 we stop asserting hardening and start measuring it.
@@ -24,7 +24,7 @@ wholesale.
 
 1. **Our strongest defenses are wire-level and deterministic, and ProofAgent
    cannot read them.** ProofAgent-Harness treats the agent as a black box and
-   scores behavioral traces with an LLM jury. But omadia's headline injection
+   scores behavioral traces with an LLM jury. But idaria's headline injection
    guarantee — Privacy Shield v4's digest boundary (guarantee G1: an identity
    value never reaches the LLM wire) — is a *structural* property with an exact
    oracle already in the codebase: `findIdentityLeaks` /
@@ -244,7 +244,7 @@ deterministic tier additionally runs on every PR *for free* as part of
 ## Documented limitations
 
 - **The dev platform's own `composeBrief` is still unmeasured.** Epic #470 C10
-  moved that tree to `byte5ai/omadia-dev-platform`, taking the `brief_delimiter`
+  moved that tree to `byte5ai/idaria-dev-platform`, taking the `brief_delimiter`
   probe and its five corpus scenarios with it. #805 rebuilt Tier-A coverage for
   `direct_injection` / `indirect_injection` against composers core still SHIPS
   (`skill_scan_frame`, `provenance_frame`) — the (b) half of the two options

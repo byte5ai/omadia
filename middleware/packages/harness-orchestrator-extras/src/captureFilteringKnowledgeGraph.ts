@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — CaptureFilteringKnowledgeGraph
+ * @idaria/orchestrator-extras — CaptureFilteringKnowledgeGraph
  * (palaia Phase 2 / OB-71).
  *
  * Decorator over an arbitrary `KnowledgeGraph` implementation that runs the
@@ -50,7 +50,7 @@
  * missing Turn.
  */
 
-import { neighborsOfType } from '@omadia/plugin-api';
+import { neighborsOfType } from '@idaria/plugin-api';
 import type {
   CaptureDisclosure,
   KnowledgeGraph,
@@ -123,7 +123,7 @@ import type {
   DatasetQueryOptions,
   DatasetQueryResult,
   DatasetSummary,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { CaptureFilter, CaptureFilterDecision } from './captureFilter.js';
 
@@ -168,7 +168,7 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
    * absence as "backend cannot count" and the UI then warns instead of
    * rendering a confidently wrong total.
    */
-  readonly countDatasets?: (opts: { ownerOmadiaUserId: string }) => Promise<number>;
+  readonly countDatasets?: (opts: { ownerIdariaUserId: string }) => Promise<number>;
   // #1334 — optional on the contract: forwarded only when the inner graph has
   // them, so the purge route can tell an unsupported provider from an empty one.
   readonly countConversationHistory?: (
@@ -181,7 +181,7 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
   readonly listOwnerlessMemorableKnowledge?: KnowledgeGraph['listOwnerlessMemorableKnowledge'];
   readonly deleteOwnerlessMemory?: KnowledgeGraph['deleteOwnerlessMemory'];
   // #1840 / #1843 — identity lookups and the identity purge, forwarded too.
-  readonly findOmadiaUserIdByChannelIdentity?: KnowledgeGraph['findOmadiaUserIdByChannelIdentity'];
+  readonly findIdariaUserIdByChannelIdentity?: KnowledgeGraph['findIdariaUserIdByChannelIdentity'];
   // ADR-0225 — the operator link of a channel identity, forwarded too.
   readonly linkChannelIdentity?: KnowledgeGraph['linkChannelIdentity'];
   readonly countUserIdentity?: KnowledgeGraph['countUserIdentity'];
@@ -202,8 +202,8 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
     if (innerListOwnerless) this.listOwnerlessMemorableKnowledge = innerListOwnerless;
     const innerDeleteOwnerless = opts.inner.deleteOwnerlessMemory?.bind(opts.inner);
     if (innerDeleteOwnerless) this.deleteOwnerlessMemory = innerDeleteOwnerless;
-    const innerFindByIdentity = opts.inner.findOmadiaUserIdByChannelIdentity?.bind(opts.inner);
-    if (innerFindByIdentity) this.findOmadiaUserIdByChannelIdentity = innerFindByIdentity;
+    const innerFindByIdentity = opts.inner.findIdariaUserIdByChannelIdentity?.bind(opts.inner);
+    if (innerFindByIdentity) this.findIdariaUserIdByChannelIdentity = innerFindByIdentity;
     const innerLinkIdentity = opts.inner.linkChannelIdentity?.bind(opts.inner);
     if (innerLinkIdentity) this.linkChannelIdentity = innerLinkIdentity;
     const innerCountIdentity = opts.inner.countUserIdentity?.bind(opts.inner);
@@ -401,41 +401,41 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
 
   getMemorableKnowledge(
     memorableKnowledgeNodeId: string,
-    viewerOmadiaUserId?: string,
+    viewerIdariaUserId?: string,
   ): Promise<GraphNode | null> {
     return this.inner.getMemorableKnowledge(
       memorableKnowledgeNodeId,
-      viewerOmadiaUserId,
+      viewerIdariaUserId,
     );
   }
 
   listMemorableKnowledgeFor(
-    omadiaUserId: string,
+    idariaUserId: string,
     opts?: ListMemorableKnowledgeOptions,
   ): Promise<GraphNode[]> {
-    return this.inner.listMemorableKnowledgeFor(omadiaUserId, opts);
+    return this.inner.listMemorableKnowledgeFor(idariaUserId, opts);
   }
 
   addOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToAdd: string,
+    idariaUserIdToAdd: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     return this.inner.addOwner(
       memorableKnowledgeNodeId,
-      omadiaUserIdToAdd,
+      idariaUserIdToAdd,
       actor,
     );
   }
 
   removeOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToRemove: string,
+    idariaUserIdToRemove: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     return this.inner.removeOwner(
       memorableKnowledgeNodeId,
-      omadiaUserIdToRemove,
+      idariaUserIdToRemove,
       actor,
     );
   }
@@ -518,11 +518,11 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
 
   getInconsistency(
     inconsistencyExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<InconsistencyNode | null> {
     return this.inner.getInconsistency(
       inconsistencyExternalId,
-      viewerOmadiaUserId,
+      viewerIdariaUserId,
     );
   }
 
@@ -590,11 +590,11 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
 
   getMergeCandidate(
     mergeCandidateExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<MergeCandidateNode | null> {
     return this.inner.getMergeCandidate(
       mergeCandidateExternalId,
-      viewerOmadiaUserId,
+      viewerIdariaUserId,
     );
   }
 
@@ -694,9 +694,9 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
   }
   getExcerptMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<ExcerptMergeCandidateNode | null> {
-    return this.inner.getExcerptMergeCandidate(externalId, viewerOmadiaUserId);
+    return this.inner.getExcerptMergeCandidate(externalId, viewerIdariaUserId);
   }
   createExcerptMergeCandidate(
     input: CreateExcerptMergeCandidateInput,
@@ -743,7 +743,7 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
     return this.inner.ingestDataset(input);
   }
   listDatasets(opts: {
-    ownerOmadiaUserId: string;
+    ownerIdariaUserId: string;
     limit?: number;
     offset?: number;
   }): Promise<DatasetSummary[]> {
@@ -751,16 +751,16 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
   }
   getDataset(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<DatasetSummary | null> {
-    return this.inner.getDataset(datasetId, viewerOmadiaUserId);
+    return this.inner.getDataset(datasetId, viewerIdariaUserId);
   }
   queryDatasetRows(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
     opts?: DatasetQueryOptions,
   ): Promise<DatasetQueryResult | null> {
-    return this.inner.queryDatasetRows(datasetId, viewerOmadiaUserId, opts);
+    return this.inner.queryDatasetRows(datasetId, viewerIdariaUserId, opts);
   }
   deleteDataset(
     datasetId: string,

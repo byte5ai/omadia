@@ -17,7 +17,7 @@ import {
   registerExternalModels,
   type LlmProvider,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   resolveSubAgentModel,

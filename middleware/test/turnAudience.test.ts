@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { ChatParticipant, ChatParticipantsProvider } from '@omadia/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { ChatParticipant, ChatParticipantsProvider } from '@idaria/orchestrator';
 
 import { resolveTurnAudience } from '../packages/harness-orchestrator/src/turnAudience.js';
 import { parseSessionScope } from '../packages/harness-channel-sdk/src/scopeId.js';
@@ -61,8 +61,8 @@ describe('resolveTurnAudience', () => {
     assert.equal(members.length, 3);
     // The sender (keyed on the AAD id) and its roster entry (29: id beside the
     // AAD id) are one person, not two.
-    const { omadiaUserId } = await kg.resolveOrCreateChannelIdentity({ channelKind: 'teams', channelUserId: 'aad-a' });
-    assert.ok(members.includes(omadiaUserId));
+    const { idariaUserId } = await kg.resolveOrCreateChannelIdentity({ channelKind: 'teams', channelUserId: 'aad-a' });
+    assert.ok(members.includes(idariaUserId));
   });
 
   for (const channelType of ['slack', 'discord', 'whatsapp', 'imessage']) {

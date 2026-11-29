@@ -1,5 +1,5 @@
 /**
- * `agent_teams_identities` store (epic byte5ai/omadia#860, wave W1a) —
+ * `agent_teams_identities` store (epic byte5ai/idaria#860, wave W1a) —
  * backing migration 0049. Sibling of `pluginSqlGrantStore.ts` (0047) and
  * `publicPathGrantStore.ts` (0046) in shape, with one deliberate posture
  * difference: those stores are fail-closed on read because an unread row
@@ -17,7 +17,7 @@
  * values mirror the CHECK constraint of migration 0049 exactly, and both the
  * runner and the operator router import it from here.
  *
- * `error_code` / `error_detail` (migration 0060, byte5ai/omadia#897) travel
+ * `error_code` / `error_detail` (migration 0060, byte5ai/idaria#897) travel
  * WITH `last_error`: the runner writes the typed failure it holds next to
  * the human-facing sentence, so nothing downstream has to parse English.
  * {@link AgentTeamsIdentityStore.update} writes all three columns together
@@ -43,7 +43,7 @@
  * share one bot identity and credential namespace.
  */
 
-import { ofLiveAgent } from '@omadia/orchestrator';
+import { ofLiveAgent } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
 import type { TeamsTargetKind } from './teamsInstallTarget.js';
@@ -78,6 +78,12 @@ export function isTeamsProvisioningState(
 // Records + errors
 // ---------------------------------------------------------------------------
 
+/**
+ * Prefix of the Entra `uniqueName` and Azure bot handle of agents provisioned
+ * from now on. Existing rows keep theirs (`namePrefix`, migration 0127).
+ */
+export const TEAMS_NAME_PREFIX = 'idaria';
+
 /** One `agent_teams_identities` row, camelCase. */
 export interface AgentTeamsIdentityRecord {
   readonly agentId: string;
@@ -107,6 +113,14 @@ export interface AgentTeamsIdentityRecord {
    * in the recycle bin holding this agent's `uniqueName` for 30 days.
    */
   readonly appObjectId: string | null;
+  /**
+   * Prefix the agent's Entra `uniqueName` and Azure bot handle carry
+   * (migration 0127). Both names are immutable and the runner finds the
+   * objects by them, so a row keeps the prefix it was provisioned with: rows
+   * from before the rename to idaria hold the legacy prefix, new rows
+   * {@link TEAMS_NAME_PREFIX}.
+   */
+  readonly namePrefix: string;
   readonly tenantId: string | null;
   readonly teamsAppId: string | null;
   readonly teamsAppExternalId: string | null;
@@ -145,7 +159,7 @@ export interface EnsureAgentTeamsIdentityInput {
 export interface AgentTeamsIdentityUpdate {
   readonly state?: TeamsProvisioningState;
   /** `null` clears the recorded install target — what an uninstall leaves
-   *  behind (byte5ai/omadia#900). The column is nullable (migration 0049). */
+   *  behind (byte5ai/idaria#900). The column is nullable (migration 0049). */
   readonly teamId?: string | null;
   /** Set together with {@link teamId} when a request re-targets the row. */
   readonly targetKind?: TeamsTargetKind;
@@ -158,6 +172,8 @@ export interface AgentTeamsIdentityUpdate {
    */
   readonly appId?: string | null;
   readonly appObjectId?: string | null;
+  /** Set by a reset only, together with the cleared Azure identifiers. */
+  readonly namePrefix?: string;
   readonly tenantId?: string | null;
   readonly teamsAppId?: string | null;
   readonly teamsAppExternalId?: string | null;
@@ -219,7 +235,7 @@ export class AgentTeamsIdentityStateError extends Error {
 // ---------------------------------------------------------------------------
 
 const COLUMNS =
-  'agent_id, bot_slug, display_name, state, team_id, target_kind, app_id, app_object_id, tenant_id, teams_app_id, teams_app_external_id, last_error, error_code, error_detail, created_at, updated_at';
+  'agent_id, bot_slug, display_name, state, team_id, target_kind, app_id, app_object_id, name_prefix, tenant_id, teams_app_id, teams_app_external_id, last_error, error_code, error_detail, created_at, updated_at';
 
 interface AgentTeamsIdentityRow {
   agent_id: string;
@@ -230,6 +246,7 @@ interface AgentTeamsIdentityRow {
   target_kind: TeamsTargetKind;
   app_id: string | null;
   app_object_id: string | null;
+  name_prefix: string;
   tenant_id: string | null;
   teams_app_id: string | null;
   teams_app_external_id: string | null;
@@ -254,6 +271,7 @@ function mapRow(row: AgentTeamsIdentityRow): AgentTeamsIdentityRecord {
     targetKind: row.target_kind,
     appId: row.app_id,
     appObjectId: row.app_object_id,
+    namePrefix: row.name_prefix,
     tenantId: row.tenant_id,
     teamsAppId: row.teams_app_id,
     teamsAppExternalId: row.teams_app_external_id,
@@ -361,6 +379,7 @@ export class AgentTeamsIdentityStore {
     if (patch.targetKind !== undefined) add('target_kind', patch.targetKind);
     if (patch.appId !== undefined) add('app_id', patch.appId);
     if (patch.appObjectId !== undefined) add('app_object_id', patch.appObjectId);
+    if (patch.namePrefix !== undefined) add('name_prefix', patch.namePrefix);
     if (patch.tenantId !== undefined) add('tenant_id', patch.tenantId);
     if (patch.teamsAppId !== undefined) add('teams_app_id', patch.teamsAppId);
     if (patch.teamsAppExternalId !== undefined) {
@@ -400,7 +419,7 @@ export class AgentTeamsIdentityStore {
 
   /**
    * Forget the recorded team install after the connector removed the app
-   * from the team (byte5ai/omadia#900).
+   * from the team (byte5ai/idaria#900).
    *
    * The row drops back to `catalog_uploaded`, NOT to `pending`: the Entra
    * app, the Azure bot and the tenant catalog entry all still exist and are
@@ -455,6 +474,9 @@ export class AgentTeamsIdentityStore {
       targetKind: 'team',
       appId: null,
       appObjectId: null,
+      // The Azure objects named with the old prefix are gone, so the next run
+      // names its new ones with the current prefix (migration 0127).
+      namePrefix: TEAMS_NAME_PREFIX,
       tenantId: null,
       teamsAppId: null,
       teamsAppExternalId: null,

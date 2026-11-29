@@ -15,7 +15,7 @@ step() {
 # Keep toolchains separate: the kernel enforces Node 22, desktop CI uses 24.
 node_version="$(tr -d '[:space:]' < .nvmrc)"
 desktop_node_version=24.22.2
-toolchains="$HOME/.local/share/omadia/toolchains"
+toolchains="$HOME/.local/share/idaria/toolchains"
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
 install_node() {
@@ -53,27 +53,27 @@ fi
 # A systemd-owned Docker daemon survives setup/snapshot activation. Only the
 # disposable database starts automatically, not the complete application stack.
 step 'Docker daemon' sudo systemctl enable --now docker
-if ! sudo docker container inspect omadia-orb-postgres >/dev/null 2>&1; then
+if ! sudo docker container inspect idaria-orb-postgres >/dev/null 2>&1; then
   step 'Fetch pgvector' sudo docker pull pgvector/pgvector:pg16
-  sudo docker create --name omadia-orb-postgres --restart unless-stopped \
+  sudo docker create --name idaria-orb-postgres --restart unless-stopped \
     -p 127.0.0.1:5432:5432 \
-    -e POSTGRES_USER=omadia -e POSTGRES_PASSWORD=omadia -e POSTGRES_DB=omadia \
+    -e POSTGRES_USER=idaria -e POSTGRES_PASSWORD=idaria -e POSTGRES_DB=idaria \
     pgvector/pgvector:pg16 \
     -c fsync=off -c synchronous_commit=off -c full_page_writes=off >/dev/null
 fi
-sudo docker start omadia-orb-postgres >/dev/null
+sudo docker start idaria-orb-postgres >/dev/null
 for ((attempt = 0; attempt < 30; attempt++)); do
-  if sudo docker exec omadia-orb-postgres pg_isready -U omadia -d omadia >/dev/null; then
+  if sudo docker exec idaria-orb-postgres pg_isready -U idaria -d idaria >/dev/null; then
     break
   fi
   sleep 1
 done
-sudo docker exec omadia-orb-postgres psql -U omadia -d omadia -v ON_ERROR_STOP=1 \
+sudo docker exec idaria-orb-postgres psql -U idaria -d idaria -v ON_ERROR_STOP=1 \
   -c 'CREATE EXTENSION IF NOT EXISTS vector;'
-if [[ "$(sudo docker exec omadia-orb-postgres psql -U omadia -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'omadia_test'")" != 1 ]]; then
-  sudo docker exec omadia-orb-postgres createdb -U omadia omadia_test
+if [[ "$(sudo docker exec idaria-orb-postgres psql -U idaria -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'idaria_test'")" != 1 ]]; then
+  sudo docker exec idaria-orb-postgres createdb -U idaria idaria_test
 fi
-sudo docker exec omadia-orb-postgres psql -U omadia -d omadia_test -v ON_ERROR_STOP=1 \
+sudo docker exec idaria-orb-postgres psql -U idaria -d idaria_test -v ON_ERROR_STOP=1 \
   -c 'CREATE EXTENSION IF NOT EXISTS vector;'
 
 for workspace in middleware web-ui desktop; do
@@ -96,28 +96,28 @@ step 'Workspace and kernel build' npm --prefix middleware run build
 git config core.hooksPath .hooks
 
 # Non-interactive login shells used by Amp and supervised services need the
-# same runtime. Scope this to Omadia checkouts, including linked worktrees.
-mkdir -p "$HOME/.config/omadia"
-cat > "$HOME/.config/omadia/orb-env.sh" <<EOF
-if [[ -z "\${OMADIA_ORB_ENV_LOADED:-}" ]]; then
-  omadia_root=\$(git rev-parse --show-toplevel 2>/dev/null || true)
-  if [[ -f "\$omadia_root/middleware/scripts/check-node-version.mjs" && -f "\$omadia_root/.nvmrc" ]]; then
-    OMADIA_ORB_ENV_LOADED=1
-    omadia_node=\$(tr -d '[:space:]' < "\$omadia_root/.nvmrc")
-    case "\$PWD/" in "\$omadia_root/desktop/"*) omadia_node=$desktop_node_version ;; esac
+# same runtime. Scope this to idaria checkouts, including linked worktrees.
+mkdir -p "$HOME/.config/idaria"
+cat > "$HOME/.config/idaria/orb-env.sh" <<EOF
+if [[ -z "\${IDARIA_ORB_ENV_LOADED:-}" ]]; then
+  idaria_root=\$(git rev-parse --show-toplevel 2>/dev/null || true)
+  if [[ -f "\$idaria_root/middleware/scripts/check-node-version.mjs" && -f "\$idaria_root/.nvmrc" ]]; then
+    IDARIA_ORB_ENV_LOADED=1
+    idaria_node=\$(tr -d '[:space:]' < "\$idaria_root/.nvmrc")
+    case "\$PWD/" in "\$idaria_root/desktop/"*) idaria_node=$desktop_node_version ;; esac
     case "\$PATH" in
-      "$toolchains/node-v\$omadia_node/bin"|"$toolchains/node-v\$omadia_node/bin:"*) ;;
-      *) export PATH="$toolchains/node-v\$omadia_node/bin:\$PATH" ;;
+      "$toolchains/node-v\$idaria_node/bin"|"$toolchains/node-v\$idaria_node/bin:"*) ;;
+      *) export PATH="$toolchains/node-v\$idaria_node/bin:\$PATH" ;;
     esac
-    unset omadia_node
+    unset idaria_node
   fi
-  unset omadia_root
+  unset idaria_root
 fi
 EOF
 # Amp snapshots retain PATH additions, but discard other setup-time profile
 # edits. Declare the default runtime directly; resume restores the selector.
-profile_marker='# Omadia orb default Node runtime'
+profile_marker='# idaria orb default Node runtime'
 if ! grep -Fqx "$profile_marker" "$HOME/.bash_profile" 2>/dev/null; then
-  printf '\n%s\nif [[ -z "${OMADIA_ORB_ENV_LOADED:-}" ]]; then\n  export PATH="%s:$PATH"\nfi\n' "$profile_marker" "$toolchains/node-v$node_version/bin" >> "$HOME/.bash_profile"
+  printf '\n%s\nif [[ -z "${IDARIA_ORB_ENV_LOADED:-}" ]]; then\n  export PATH="%s:$PATH"\nfi\n' "$profile_marker" "$toolchains/node-v$node_version/bin" >> "$HOME/.bash_profile"
 fi
 printf '\nOrb setup completed in %ss\n' "$((SECONDS - started))"

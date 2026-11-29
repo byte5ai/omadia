@@ -1,4 +1,4 @@
-import type { SycophancyLevel } from '@omadia/plugin-api';
+import type { SycophancyLevel } from '@idaria/plugin-api';
 
 /**
  * Sycophancy-rule library. Each level adds the rules of all weaker levels

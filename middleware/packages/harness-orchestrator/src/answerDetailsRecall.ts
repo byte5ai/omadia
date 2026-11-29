@@ -29,8 +29,8 @@ import {
   type ChatTurnInput,
   type ChatTurnResult,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER } from '@idaria/plugin-api';
 
 import { isAnswerWithheldText } from './discretion/disclosure.js';
 

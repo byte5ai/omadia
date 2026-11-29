@@ -1,9 +1,9 @@
 import { isNewerVersion } from './semver.js';
 
 /**
- * "Is there a newer omadia release?" — GitHub Releases lookup (#432, slice 2).
+ * "Is there a newer idaria release?" — GitHub Releases lookup (#432, slice 2).
  *
- * Cached and offline-tolerant by construction. A self-hosted omadia may sit on
+ * Cached and offline-tolerant by construction. A self-hosted idaria may sit on
  * an air-gapped or proxied network where api.github.com is simply unreachable;
  * that must degrade to "we don't know" on the admin page, never to a failing
  * status endpoint. Equally, the unauthenticated GitHub REST budget is 60
@@ -40,7 +40,7 @@ export interface ReleaseLookupResult {
 }
 
 export interface ReleaseLookupOptions {
-  /** `owner/repo`. Defaults to the public omadia repository. */
+  /** `owner/repo`. Defaults to the public idaria repository. */
   readonly repo?: string;
   /** Cache lifetime for a successful lookup. Default 30 minutes. */
   readonly ttlMs?: number;
@@ -63,7 +63,7 @@ export interface ReleaseLookup {
   get(force?: boolean): Promise<ReleaseLookupResult>;
 }
 
-const DEFAULT_REPO = 'byte5ai/omadia';
+const DEFAULT_REPO = 'byte5ai/idaria';
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 8_000;
 const DEFAULT_FAILURE_BACKOFF_MS = 60 * 1000;
@@ -169,7 +169,7 @@ export function createReleaseLookup(
         {
           headers: {
             accept: 'application/vnd.github+json',
-            'user-agent': 'omadia-self-update',
+            'user-agent': 'idaria-self-update',
             ...(options.token !== undefined && options.token.length > 0
               ? { authorization: `Bearer ${options.token}` }
               : {}),

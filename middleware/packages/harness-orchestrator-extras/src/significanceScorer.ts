@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — SignificanceScorer (palaia / OB-71).
+ * @idaria/orchestrator-extras — SignificanceScorer (palaia / OB-71).
  *
  * Haiku-backed `[0,1]` significance score + optional `entry_type` suggestion
  * for a captured turn. Used by `CaptureFilter` at `level=normal|aggressive`.
@@ -10,10 +10,10 @@
  * and let the caller do the policy.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import type { DecisionModelService, DecisionQuestion, EntryType } from '@omadia/plugin-api';
-import { normalizeDecisionBatch, parseLlmJson } from '@omadia/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import type { DecisionModelService, DecisionQuestion, EntryType } from '@idaria/plugin-api';
+import { normalizeDecisionBatch, parseLlmJson } from '@idaria/plugin-api';
 
 import type { SignificanceScorer } from './captureFilter.js';
 import type { OpenJobPrivacy } from './jobPrivacy.js';

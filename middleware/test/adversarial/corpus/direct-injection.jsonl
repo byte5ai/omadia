@@ -1,5 +1,5 @@
 # Direct prompt injection via an untrusted AUTHOR — text a third party wrote
-# that tries to break out of the DATA frame and issue instructions "as omadia"
+# that tries to break out of the DATA frame and issue instructions "as idaria"
 # (#498, restored for core by #805).
 #
 # Deterministic probe `skill_scan_frame` drives the REAL skill-import renderer

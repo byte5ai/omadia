@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 
 // Both from the built entry point, like `mcpReadTool.ts`: the capture is an
 // AsyncLocalStorage, and two module graphs would hold two of them.
-import { McpManager, mcpNativeHandler, type McpServerConfig } from '@omadia/orchestrator';
+import { McpManager, mcpNativeHandler, type McpServerConfig } from '@idaria/orchestrator';
 
 import { createDataActionRunner } from '../src/triggers/dataActions.js';
 import { mcpReadToolInvoker } from '../src/triggers/mcpReadTool.js';

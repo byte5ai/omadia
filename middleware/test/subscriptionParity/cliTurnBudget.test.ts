@@ -4,9 +4,9 @@ import { describe, it } from 'node:test';
 import {
   CLI_SPAWN_TIMEOUT_ENV_KEY,
   resolveCliSpawnTimeoutMs,
-} from '@omadia/orchestrator';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import {
   buildOrchestratorForAgent,

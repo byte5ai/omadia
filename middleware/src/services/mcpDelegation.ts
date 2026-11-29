@@ -22,7 +22,7 @@
  * through `resolveMcpUserKey`, so the fallback cannot reappear by accident.
  */
 
-import type { McpDelegation, McpServerRow } from '@omadia/orchestrator';
+import type { McpDelegation, McpServerRow } from '@idaria/orchestrator';
 
 /** The shared key used when a server opts into `service` delegation. Matches
  *  the historical literal so pre-0031 stored tokens keep resolving. */

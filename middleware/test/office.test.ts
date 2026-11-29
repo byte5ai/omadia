@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { Readable } from 'node:stream';
 import ExcelJS from 'exceljs';
-import type { TigrisStore } from '@omadia/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
 import {
   renderXlsx,
   renderDocx,
@@ -20,7 +20,7 @@ import {
   PROVENANCE_PROP_STANDARD,
   type XlsxDescriptor,
   type DocxDescriptor,
-} from '@omadia/plugin-office';
+} from '@idaria/plugin-office';
 import { unzipToText, zipEntryDosStamps } from './_helpers/unzipToText.js';
 
 const SECRET = 'z'.repeat(32);

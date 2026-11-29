@@ -9,12 +9,12 @@
  * space.
  *
  * Usage:
- *   npm run build --workspace @omadia/embedding-adapter-local
+ *   npm run build --workspace @idaria/embedding-adapter-local
  *   node scripts/fetch-model.mjs [targetDir]      # default: see modelDir.ts
- *   OMADIA_EMBEDDING_MODEL_DIR=/data/models node scripts/fetch-model.mjs
+ *   IDARIA_EMBEDDING_MODEL_DIR=/data/models node scripts/fetch-model.mjs
  *
  * Without an argument the target is `defaultModelDir()` — the SAME resolution
- * order the plugin uses (OM-97): `OMADIA_EMBEDDING_MODEL_DIR`, then
+ * order the plugin uses (OM-97): `IDARIA_EMBEDDING_MODEL_DIR`, then
  * `PLATFORM_DATA_DIR/embedding-models`, then the legacy `var/embedding-models`.
  */
 
@@ -28,14 +28,14 @@ const built = path.join(here, '..', 'dist', 'fetchModel.js');
 if (!existsSync(built)) {
   console.error(
     `[fetch-model] ${built} is missing — run:\n` +
-      '  npm run build --workspace @omadia/embedding-adapter-local',
+      '  npm run build --workspace @idaria/embedding-adapter-local',
   );
   process.exit(1);
 }
 
 const { PINNED_MODEL_TOTAL_BYTES, fetchLocalEmbeddingModel } = await import(built);
 // OM-97 — imported rather than re-spelled. This script used to hard-code
-// `OMADIA_EMBEDDING_MODEL_DIR ?? 'var/embedding-models'`, which silently
+// `IDARIA_EMBEDDING_MODEL_DIR ?? 'var/embedding-models'`, which silently
 // skipped the `PLATFORM_DATA_DIR` branch: on a Docker or Fly deployment the
 // download landed in `var/` while the plugin looked in the mounted data
 // volume, and the adapter reported missing weights that had just been fetched.

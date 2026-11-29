@@ -8,8 +8,8 @@ import type { AddressInfo } from 'node:net';
 import type {
   ChannelKeyDirectory,
   ChannelKeyEntry,
-} from '@omadia/channel-sdk';
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+} from '@idaria/channel-sdk';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { ChannelDirectoryRegistry } from '../src/channels/channelDirectoryRegistry.js';
 import { createOperatorChannelsRouter } from '../src/routes/operatorChannels.js';
@@ -34,7 +34,7 @@ const BOT_KEY = '28:11111111-2222-3333-4444-555555555555';
 function fakeDirectory(entries: readonly ChannelKeyEntry[]): ChannelKeyDirectory {
   return {
     channelType: 'teams',
-    originPluginId: '@omadia/channel-teams',
+    originPluginId: '@idaria/channel-teams',
     listKeys: async () => entries,
   };
 }

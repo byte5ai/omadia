@@ -1,4 +1,4 @@
-import type { AgentRow, ConfigStore } from '@omadia/orchestrator';
+import type { AgentRow, ConfigStore } from '@idaria/orchestrator';
 
 /**
  * Spec 2042 §5.10 — a Plugin Builder preview is a turn of a DRAFT AGENT: an

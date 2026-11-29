@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ConversationSendProvider } from '@omadia/channel-sdk';
+import type { ConversationSendProvider } from '@idaria/channel-sdk';
 
 import { ConversationSendRegistry } from '../src/channels/conversationSendRegistry.js';
 import { createConversationSendService } from '../src/channels/conversationSendService.js';

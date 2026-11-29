@@ -13,9 +13,9 @@
  * classifier's own token usage is recorded as source 'model-router' so its
  * cost is visible in the dashboard and can be weighed against the savings.
  */
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import { recordUsage, usageTokensFromLlm } from '@omadia/usage-telemetry';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import { recordUsage, usageTokensFromLlm } from '@idaria/usage-telemetry';
 
 export interface ModelRoutingConfig {
   /** Haiku-tier model used for the classification call itself. */

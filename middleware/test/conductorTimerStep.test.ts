@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { validate } from '@omadia/conductor-core';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import { validate } from '@idaria/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorRunExecutor, MAX_PREVIEW_AGENT_STEPS } from '../src/conductor/runExecutor.js';
 import { extractFencedJson } from '../src/conductor/realStepEffects.js';

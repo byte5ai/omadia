@@ -32,7 +32,7 @@ describe('#1329 — operatorAuth principal + plugin admin audit', () => {
       },
       signingKey,
     );
-    return `omadia_session=${token}`;
+    return `idaria_session=${token}`;
   }
 
   function setup(): { rows: AuditEntryInput[]; audit: LateBoundAdminAudit; logs: string[] } {
@@ -53,11 +53,11 @@ describe('#1329 — operatorAuth principal + plugin admin audit', () => {
       email: 'op@example.com',
     });
     assert.equal(await auth.sessionPrincipal?.(undefined), null);
-    assert.equal(await auth.sessionPrincipal?.('omadia_session=garbage'), null);
+    assert.equal(await auth.sessionPrincipal?.('idaria_session=garbage'), null);
   });
 
   const KEY = 'api-key:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
-  const CHANNEL_API = '@omadia/channel-api';
+  const CHANNEL_API = '@idaria/channel-api';
 
   it('writes the row with the session actor and the plugin id stamped by the scope wrapper', async () => {
     const { rows, audit } = setup();

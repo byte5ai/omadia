@@ -66,7 +66,7 @@ describe('updater config — fly engine (#696)', () => {
         loadConfig({
           ...base,
           UPDATER_SERVICES: 'middleware',
-          UPDATER_FLY_APP_MIDDLEWARE: 'omadia-middleware-x',
+          UPDATER_FLY_APP_MIDDLEWARE: 'idaria-middleware-x',
         }),
       /UPDATER_FLY_TOKEN_MIDDLEWARE is required/,
     );
@@ -77,7 +77,7 @@ describe('updater config — fly engine (#696)', () => {
       loadConfig({
         ...base,
         UPDATER_SERVICES: 'middleware',
-        UPDATER_FLY_APP_MIDDLEWARE: 'omadia-middleware-x',
+        UPDATER_FLY_APP_MIDDLEWARE: 'idaria-middleware-x',
       });
       assert.fail('should have thrown');
     } catch (err) {
@@ -89,20 +89,20 @@ describe('updater config — fly engine (#696)', () => {
   it('maps each service to its app and each app to its own token', () => {
     const config = loadConfig({
       ...base,
-      UPDATER_FLY_APP_MIDDLEWARE: 'omadia-middleware-x',
+      UPDATER_FLY_APP_MIDDLEWARE: 'idaria-middleware-x',
       UPDATER_FLY_TOKEN_MIDDLEWARE: 'fm2_mw',
       // `web-ui` → WEB_UI, so every app is a plain `fly secrets set` away.
-      UPDATER_FLY_APP_WEB_UI: 'omadia-web-ui-x',
+      UPDATER_FLY_APP_WEB_UI: 'idaria-web-ui-x',
       UPDATER_FLY_TOKEN_WEB_UI: 'fm2_ui',
     });
 
     assert.equal(config.engine, 'fly');
     assert.deepEqual(config.flyApps, {
-      middleware: 'omadia-middleware-x',
-      'web-ui': 'omadia-web-ui-x',
+      middleware: 'idaria-middleware-x',
+      'web-ui': 'idaria-web-ui-x',
     });
-    assert.equal(config.flyTokens['omadia-middleware-x'], 'fm2_mw');
-    assert.equal(config.flyTokens['omadia-web-ui-x'], 'fm2_ui');
+    assert.equal(config.flyTokens['idaria-middleware-x'], 'fm2_mw');
+    assert.equal(config.flyTokens['idaria-web-ui-x'], 'fm2_ui');
   });
 
   it('leaves the docker engine as the default with no fly config at all', () => {

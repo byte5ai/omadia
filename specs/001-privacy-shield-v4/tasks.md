@@ -9,7 +9,7 @@ description: "Task list for the Privacy Shield v4 — Data-Plane Boundary featur
 contracts/dataset-store-and-digest.md, contracts/shape-classifier.md,
 contracts/verb-api.md
 
-**Tests**: Test tasks ARE included — the spec and the Omadia Constitution make
+**Tests**: Test tasks ARE included — the spec and the idaria Constitution make
 test-green a non-negotiable gate (the on-the-wire confidentiality harness, the
 SC verification, boot smoke tests).
 

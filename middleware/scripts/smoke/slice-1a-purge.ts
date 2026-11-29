@@ -16,7 +16,7 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { GraphNodeTypeSchema, validateNodeProps } from '@omadia/knowledge-graph-neon';
+import { GraphNodeTypeSchema, validateNodeProps } from '@idaria/knowledge-graph-neon';
 
 const REMOVED_NODE_TYPES = ['Company', 'Person', 'FinancialSnapshot'] as const;
 const REMOVED_EDGE_TYPES = [

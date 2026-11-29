@@ -1,5 +1,5 @@
-import type { DecisionBatchResult, DecisionModelService, DecisionQuestion } from '@omadia/plugin-api';
-import { normalizeDecisionBatch } from '@omadia/plugin-api';
+import type { DecisionBatchResult, DecisionModelService, DecisionQuestion } from '@idaria/plugin-api';
+import { normalizeDecisionBatch } from '@idaria/plugin-api';
 
 import {
   DECISION_TIMEOUT_MS,

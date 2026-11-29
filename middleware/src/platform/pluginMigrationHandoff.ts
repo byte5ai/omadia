@@ -65,7 +65,7 @@ import type { Pool, PoolClient } from 'pg';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { SqlMigrationError } from '@omadia/plugin-api';
+import { SqlMigrationError } from '@idaria/plugin-api';
 
 import {
   PLUGIN_MIGRATION_LOCK_WAIT_MS,
@@ -120,7 +120,7 @@ const DONOR_IDENTIFIER_RE = /^[a-z_][a-z0-9_]{0,62}$/;
  */
 export type MigrationWitness = string;
 
-const WITNESS_SAVEPOINT = 'omadia_witness';
+const WITNESS_SAVEPOINT = 'idaria_witness';
 
 /**
  * A query forced onto PostgreSQL's EXTENDED query protocol.

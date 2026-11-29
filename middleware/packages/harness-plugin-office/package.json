@@ -1,11 +1,11 @@
 {
-  "name": "@omadia/plugin-office",
+  "name": "@idaria/plugin-office",
   "version": "0.1.8",
   "private": true,
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "Headless Office: deterministic .xlsx/.docx generation from JSON descriptors, persisted to Tigris and delivered to channels via signed /documents URLs. Mirrors the @omadia/diagrams artifact pipeline.",
+  "description": "Headless Office: deterministic .xlsx/.docx generation from JSON descriptors, persisted to Tigris and delivered to channels via signed /documents URLs. Mirrors the @idaria/diagrams artifact pipeline.",
   "license": "MIT",
   "scripts": {
     "build": "tsc",
@@ -18,9 +18,9 @@
     "jszip": "^3.10.2"
   },
   "peerDependencies": {
-    "@omadia/diagrams": "*",
-    "@omadia/orchestrator": "*",
-    "@omadia/plugin-api": "*",
+    "@idaria/diagrams": "*",
+    "@idaria/orchestrator": "*",
+    "@idaria/plugin-api": "*",
     "express": "^5.1.0",
     "zod": "^4.0.0"
   },

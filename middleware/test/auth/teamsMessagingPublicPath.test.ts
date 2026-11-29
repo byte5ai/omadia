@@ -262,12 +262,12 @@ describe('every endpoint the provisioner hands Azure is exempt from the session 
 
   it('admits the endpoint served behind a path-prefixed base URL', () => {
     const endpoint = buildTeamsBotMessagingEndpoint(
-      'https://example.com/omadia/',
+      'https://example.com/idaria/',
       'hr-bot',
     );
     assert.equal(
       new URL(endpoint).pathname,
-      '/omadia/api/teams/hr-bot/messages',
+      '/idaria/api/teams/hr-bot/messages',
     );
     // The exemption matches `req.originalUrl`, which is the path the reverse
     // proxy forwards after stripping its own prefix.

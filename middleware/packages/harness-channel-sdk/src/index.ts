@@ -16,7 +16,7 @@ export type {
   ChannelSessionClaims,
 } from './coreApi.js';
 
-// ADR-0225 — kernel-owned link from a channel account to an omadia account.
+// ADR-0225 — kernel-owned link from a channel account to an idaria account.
 export {
   DIRECTORY_PERSON_LINK_PREFIX,
   MAX_LINK_OFFER_TTL_MS,
@@ -75,7 +75,7 @@ export type {
   TargetedSendReport,
 } from './targetedSend.js';
 // #2089 - question cards; defined once in plugin-api.
-export { CARD_ID_PATTERN, CARD_QUESTION_KINDS } from '@omadia/plugin-api';
+export { CARD_ID_PATTERN, CARD_QUESTION_KINDS } from '@idaria/plugin-api';
 export type {
   CardAnswerValue,
   CardOption,
@@ -86,7 +86,7 @@ export type {
   CardUpdateOutcome,
   MessageCardAnswer,
   QuestionCard,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 // #330 C3b - conversation-addressed proactive send (group nudges).
 export type { ConversationReactionOutcome, ConversationSendOptions, ConversationSendProvider } from './conversationSend.js';
 export type {
@@ -159,7 +159,7 @@ export {
   type EnvelopeProvenance,
 } from './provenance.js';
 
-// Omadia UI canvas surface contracts (omadia-canvas-protocol/1.0). Additive —
+// idaria UI canvas surface contracts (idaria-canvas-protocol/1.0). Additive —
 // the `surface_*` family is folded into `ChatStreamEvent`; classic channels
 // default-ignore it.
 export type {
@@ -406,8 +406,8 @@ export {
 
 // W5 memory-ACL — where a turn came from, and the memory axes that follow.
 // Re-exported from the package root because the PRODUCERS live outside this
-// repository: `omadia-channel-teams` and `omadia-channel-telegram` resolve
-// `@omadia/channel-sdk` to this package's built `dist/index.d.ts`, so a type
+// repository: `idaria-channel-teams` and `idaria-channel-telegram` resolve
+// `@idaria/channel-sdk` to this package's built `dist/index.d.ts`, so a type
 // that is not named here cannot be named by a channel plugin at all.
 export {
   CONTEXT_FREE_MEMORY_AXES,

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 interface DevMemoryDeps {
   store: MemoryStore;

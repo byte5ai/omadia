@@ -15,7 +15,7 @@ import type {
   ConversationMessageKind,
   ConversationMessageRecord,
   MessageTranscriptSegment,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** Kinds that are a revision of the message itself. Reactions and card
  *  answers refer to a message; they do not change it. */

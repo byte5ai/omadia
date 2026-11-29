@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W43; #1753 rest; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 7, W43; #1753 rest; decision after recommendation, reversible)
 - **Supersedes:** [ADR-0244](0244-routine-deliveries-are-context-of-their-chat.md) in part: "Graph
   nodes of the conversation stay (not this decision's purge)"
 
@@ -43,7 +43,7 @@ Chosen option: **A**.
   through the same selection as the Danger-Zone purge (one CTE in Neon, the mirrored rules in
   memory): Turns, Runs, invocations, tool calls, plans and steps, Facts derived only from those
   turns, and the Session once it has no turn left.
-- `graphScopeKeysFor(rawScope)` (`@omadia/orchestrator`) yields both key forms a conversation may
+- `graphScopeKeysFor(rawScope)` (`@idaria/orchestrator`) yields both key forms a conversation may
   carry (sanitized and injective, since the flag that picks one can change).
 - The kernel's `purgeConversationRecords` deletes the transcripts first (the backfill would replay
   them), then the graph history. It runs where the transcripts were already removed: `DELETE
@@ -53,9 +53,9 @@ Chosen option: **A**.
 - `MemorableKnowledge` is not touched: promoted knowledge has its own owners and lifecycle.
 - **Owner bound for chats.** A web chat id is chosen by the client. The route admits only the
   web chat shapes (`isWebChatSessionId`: UUID or `id-<base36>-<base36>`), and the graph purge of a
-  chat also carries the deleting person's omadia user id as `userId`: only their turns of that key
+  chat also carries the deleting person's idaria user id as `userId`: only their turns of that key
   go (web turns store that id), so a key that collides with another conversation never removes
-  someone else's history. Without an omadia user id on the session the graph is left alone. A
+  someone else's history. Without an idaria user id on the session the graph is left alone. A
   routine's scope (`routine:<id>`) is minted by the server and is purged without an owner.
 - **Case-folding guard.** Transcript directories and the sanitized key fold case, chat ids are
   stored case-sensitively. A scope with upper-case letters is purged only by its injective key and
@@ -71,7 +71,7 @@ Chosen option: **A**.
 - 🔴 **Bad:** irreversible, without a preview: the chat or routine deletion is the confirmation.
   The `chat.delete` audit row (ADR-0100) records the deletion, not a node count.
 - 🔴 **Bad:** memorable knowledge promoted from the conversation stays.
-- 🔴 **Bad:** in a web chat, turns stored without the owner's omadia user id (older turns, a
+- 🔴 **Bad:** in a web chat, turns stored without the owner's idaria user id (older turns, a
   session without that claim) stay in the graph.
 - 🔴 **Bad:** the match cannot use an index on `scope`; the selection scans the tenant's
   conversation nodes inside the delete request.

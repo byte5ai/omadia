@@ -199,7 +199,7 @@ describe('the supervisor marker is actually bridged to the classifier', () => {
    * A cardinality check ("at least one literal is fatal") is near-vacuous: it
    * passes while `SUPERSEDED_MARKER` is loose enough to swallow a real failure.
    * Loosening it to `/superseded|did not become healthy/` left the suite green
-   * while making a hard boot timeout render as "omadia is applying an update,
+   * while making a hard boot timeout render as "idaria is applying an update,
    * please wait" — forever. Only a marker matching literally everything failed.
    *
    * So each genuinely-fatal signal is named and checked on its own.

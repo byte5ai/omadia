@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { html, htmlDoc, renderRoute, safe } from '@omadia/plugin-ui-helpers';
+import { html, htmlDoc, renderRoute, safe } from '@idaria/plugin-ui-helpers';
 
 import type { NotesStore } from '../notesStore.js';
 

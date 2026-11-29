@@ -1,5 +1,5 @@
 /**
- * `GET /:slug/teams-identity/package` — the download fallback (byte5ai/omadia#924).
+ * `GET /:slug/teams-identity/package` — the download fallback (byte5ai/idaria#924).
  *
  * WHAT THIS PINS:
  *
@@ -25,7 +25,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import {
   createOperatorAgentsRouter,
@@ -124,7 +124,7 @@ describe('#924 Teams app package download', () => {
     assert.equal(res.headers.get('content-type'), 'application/zip');
     assert.match(
       res.headers.get('content-disposition') ?? '',
-      /^attachment; filename="omadia-teams-hr\.zip"$/,
+      /^attachment; filename="idaria-teams-hr\.zip"$/,
     );
     // Never cached: a cached copy is the stored-blob drift this route avoids.
     assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -180,7 +180,7 @@ describe('#924 Teams app package download', () => {
 
 describe('#924 teamsPackageFilenameFor', () => {
   it('names the file after the BOT slug — what appears in the Teams catalogue', () => {
-    assert.equal(teamsPackageFilenameFor({ botSlug: 'sales' }), 'omadia-teams-sales');
+    assert.equal(teamsPackageFilenameFor({ botSlug: 'sales' }), 'idaria-teams-sales');
   });
 
   it('cannot smuggle a header break or a quote into Content-Disposition', () => {
@@ -197,6 +197,6 @@ describe('#924 teamsPackageFilenameFor', () => {
   });
 
   it('falls back to a usable name rather than an empty one', () => {
-    assert.equal(teamsPackageFilenameFor({ botSlug: '---' }), 'omadia-teams-app');
+    assert.equal(teamsPackageFilenameFor({ botSlug: '---' }), 'idaria-teams-app');
   });
 });

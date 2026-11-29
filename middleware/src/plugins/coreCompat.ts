@@ -1,10 +1,10 @@
 /**
  * `compat.core` — the host range a plugin states in its manifest.
  *
- * A plugin imports `@omadia/plugin-api` from the HOST at runtime (an uploaded
+ * A plugin imports `@idaria/plugin-api` from the HOST at runtime (an uploaded
  * package reaches the host's node_modules through the link
  * `ensureHostNodeModulesLink` lays down), so the version that matters is the
- * host's `@omadia/plugin-api`: a plugin built against a newer one can name an
+ * host's `@idaria/plugin-api`: a plugin built against a newer one can name an
  * export this host lacks, and an ESM named import of a missing export fails
  * the whole module at link time. Until now `compat.core` was only read
  * (manifestLoader's `compat_core`, default ">=1.0 <2.0"), never enforced.
@@ -27,7 +27,7 @@ import path from 'node:path';
 
 import semver from 'semver';
 
-export const PLUGIN_API_PACKAGE = '@omadia/plugin-api';
+export const PLUGIN_API_PACKAGE = '@idaria/plugin-api';
 
 /** The range of a manifest without `compat.core`, as manifestLoader and
  *  registryClient default it. */
@@ -54,8 +54,8 @@ export interface CoreCompatRefusal {
 }
 
 /**
- * The `@omadia/plugin-api` version a plugin on this host links against: the
- * package.json above the module `@omadia/plugin-api` resolves to from here.
+ * The `@idaria/plugin-api` version a plugin on this host links against: the
+ * package.json above the module `@idaria/plugin-api` resolves to from here.
  * (The package's `exports` map does not expose `./package.json`, so the entry
  * is resolved and its package root found by walking up.)
  */
@@ -100,12 +100,12 @@ export function hostPluginApiVersion(): string {
  */
 export const MINIMUM_STARTABLE_VERSIONS: Readonly<Record<string, string>> =
   Object.freeze({
-    '@omadia/integration-odoo': '0.2.1',
-    '@omadia/agent-odoo-hr': '0.2.8',
-    '@omadia/agent-odoo-accounting': '0.1.4',
-    '@omadia/agent-confluence': '0.3.3',
+    '@idaria/integration-odoo': '0.2.1',
+    '@idaria/agent-odoo-hr': '0.2.8',
+    '@idaria/agent-odoo-accounting': '0.1.4',
+    '@idaria/agent-confluence': '0.3.3',
     // #2043 — see MINIMUM_STARTABLE_REASONS.
-    '@omadia/agent-facilitator': '1.0.0',
+    '@idaria/agent-facilitator': '1.0.0',
   });
 
 const LEGACY_GRANTS_REASON =
@@ -116,7 +116,7 @@ const LEGACY_GRANTS_REASON =
  * Why a version below its minimum cannot start, per plugin (default: the
  * retired legacy service grants of #1463).
  *
- * `@omadia/agent-facilitator` before 1.0.0 ran a facilitation as a Conductor
+ * `@idaria/agent-facilitator` before 1.0.0 ran a facilitation as a Conductor
  * pattern and through kernel services that were removed when facilitators
  * became native (#2043). On this core it still loaded: `query_facilitator`
  * stayed on every agent it was attached to, its start failed inside
@@ -126,7 +126,7 @@ const LEGACY_GRANTS_REASON =
  * the native facilitator exists to prevent, so the core does not start it.
  */
 export const MINIMUM_STARTABLE_REASONS: Readonly<Record<string, string>> = Object.freeze({
-  '@omadia/agent-facilitator':
+  '@idaria/agent-facilitator':
     'it runs facilitations through the Conductor pattern and kernel services that were removed ' +
     'when facilitators became native; it would offer moderations that cannot start',
 });
@@ -195,7 +195,7 @@ export function checkCoreCompat(
     message:
       `${subject} cannot run on this host: its manifest requires ${PLUGIN_API_PACKAGE} ` +
       `${range} (compat.core), and this host provides ${PLUGIN_API_PACKAGE} ${host}. ` +
-      `Install a version of the plugin whose compat.core includes ${host}, or update omadia.`,
+      `Install a version of the plugin whose compat.core includes ${host}, or update idaria.`,
     compat_core: range,
     host_plugin_api: host,
   };

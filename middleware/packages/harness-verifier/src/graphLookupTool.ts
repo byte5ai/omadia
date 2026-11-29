@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 // `OdooScope` literal — graphLookupTool is generic over scope so an Odoo
 // integration shipped from a separate repo can pass either literal.

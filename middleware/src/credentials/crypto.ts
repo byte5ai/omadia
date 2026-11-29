@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 
-import type { EncryptedSecretMaterial } from '@omadia/channel-sdk';
+import type { EncryptedSecretMaterial } from '@idaria/channel-sdk';
 
 import { resolveMasterKey, type MasterKeyResult } from '../secrets/fileVault.js';
 

@@ -65,7 +65,7 @@ function runWizard(bridge: Bridge) {
   el('recoveryKey').textContent = MASK;
   const copied: string[] = [];
   const context = vm.createContext({
-    window: { omadia: bridge, location: { search: '', hash: '' } },
+    window: { idaria: bridge, location: { search: '', hash: '' } },
     navigator: {
       language: 'en-US',
       clipboard: {
@@ -179,11 +179,11 @@ describe('wizard recovery key: shown and copied for the folder setup uses', () =
     const page = runWizard({
       chooseDataDir: async () => null,
       exportRecoveryKey: async () => {
-        throw new Error('omadia could not open its secrets file');
+        throw new Error('idaria could not open its secrets file');
       },
     });
     await page.click('revealKey');
-    assert.match(page.el('recoveryKey').textContent, /^unavailable — omadia could not open its secrets file/);
+    assert.match(page.el('recoveryKey').textContent, /^unavailable — idaria could not open its secrets file/);
     assert.deepEqual(page.copied, []);
   });
 });

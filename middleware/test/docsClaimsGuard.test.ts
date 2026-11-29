@@ -24,22 +24,22 @@ import { fileURLToPath } from 'node:url';
 import {
   INTERN_EXEMPT_TOOLS,
   internFailedNotice,
-} from '@omadia/orchestrator/dist/privacyInternPolicy.js';
+} from '@idaria/orchestrator/dist/privacyInternPolicy.js';
 import {
   DEFAULT_IDEMPOTENCY_MAX_ENTRIES,
   DEFAULT_IDEMPOTENCY_TTL_MS,
   ToolIdempotencyStore,
-} from '@omadia/orchestrator/dist/toolIdempotency.js';
-import { ReadAttachmentTool } from '@omadia/orchestrator/dist/tools/readAttachmentTool.js';
-import { verdictReleasesAnswer } from '@omadia/orchestrator/dist/verifierDelivery.js';
-import { bundleProvenance, DEFAULT_SECURITY_POSTURE_POLICY } from '@omadia/channel-sdk';
-import { isWriteCapableTool, PRIVACY_MODE_DEFAULT } from '@omadia/plugin-api';
+} from '@idaria/orchestrator/dist/toolIdempotency.js';
+import { ReadAttachmentTool } from '@idaria/orchestrator/dist/tools/readAttachmentTool.js';
+import { verdictReleasesAnswer } from '@idaria/orchestrator/dist/verifierDelivery.js';
+import { bundleProvenance, DEFAULT_SECURITY_POSTURE_POLICY } from '@idaria/channel-sdk';
+import { isWriteCapableTool, PRIVACY_MODE_DEFAULT } from '@idaria/plugin-api';
 import {
   createPrivacyGuardService,
   MASK_USER_PROMPT_CONFIG_KEY,
-} from '@omadia/plugin-privacy-guard/dist/service.js';
-import { shouldTriggerVerifier, VerifierPipeline } from '@omadia/verifier';
-import type { VerifierPipelineOptions } from '@omadia/verifier';
+} from '@idaria/plugin-privacy-guard/dist/service.js';
+import { shouldTriggerVerifier, VerifierPipeline } from '@idaria/verifier';
+import type { VerifierPipelineOptions } from '@idaria/verifier';
 import { parse as parseYaml } from 'yaml';
 
 import { ConfigSchema } from '../src/config.js';
@@ -134,7 +134,7 @@ const RETIRED_CLAIMS = [
   'write actions are proposed and confirmed',
   // The idempotency key deduplicates within one process and a cache window.
   'at most once per key',
-  // omadia evaluates no spreadsheet formula.
+  // idaria evaluates no spreadsheet formula.
   'calculated by that engine rather than produced by the model',
   // The verifier checks only answers its trigger patterns match, and `enforce`
   // delivers the others unchecked: figures in other formats are not checked.

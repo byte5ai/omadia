@@ -6,7 +6,7 @@ import type {
   NudgeProvider,
   ProcessMemoryService,
   ReadonlyToolTraceEntry,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Palaia Phase 8 (OB-77 Slice 3e) — `palaia.process-promote`.

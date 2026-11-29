@@ -7,7 +7,7 @@ schema_version: "1"
 # below. The id keeps its historical `agent-` prefix because installed
 # instances reference it.
 identity:
-  id: "@omadia/agent-reference-maximum"
+  id: "@idaria/agent-reference-maximum"
   kind: "integration"
   domain: "reference"
   name: "Reference (Builder Pattern Source)"
@@ -17,8 +17,8 @@ identity:
     de: "Ein lauffähiges Beispiel-Plugin, das alle verfügbaren Plugin-Muster an einer Stelle zeigt. Der Plugin Builder nutzt es als Vorlage; seine Notiz-Tools taugen auch als persönlicher Wissensspeicher."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "reference"
@@ -32,7 +32,7 @@ compat:
   core: ">=1.0 <2.0"
   node: ">=20"
 
-# No `depends_on: @omadia/memory` (#1973): the notes go through `ctx.memory`,
+# No `depends_on: @idaria/memory` (#1973): the notes go through `ctx.memory`,
 # which the kernel scopes per plugin (`permissions.memory`) over whichever
 # memoryStore@1 provider is active. Naming one provider plugin would make the
 # plugin uninstallable on a stack that runs the other one (ADR-0053).
@@ -123,8 +123,8 @@ playbook:
 
 permissions:
   memory:
-    reads: ["agent:@omadia/agent-reference-maximum:*"]
-    writes: ["agent:@omadia/agent-reference-maximum:*"]
+    reads: ["agent:@idaria/agent-reference-maximum:*"]
+    writes: ["agent:@idaria/agent-reference-maximum:*"]
   graph:
     reads: ["Turn", "Person", "Company", "Fact"]
     writes: []
@@ -189,7 +189,7 @@ agent_templates:
           - "Quote stored notes faithfully; never paraphrase them into something they do not say."
           - "Keep tool plumbing (memory reads, graph lookups) out of the answer text."
     capabilities:
-      - "@omadia/agent-reference-maximum"
+      - "@idaria/agent-reference-maximum"
 
   - id: "knowledge-companion-de"
     name: "Wissensbegleiter"
@@ -225,7 +225,7 @@ agent_templates:
           - "Gib gespeicherte Notizen getreu wieder; formuliere sie nie zu etwas um, was sie nicht sagen."
           - "Halte die Tool-Mechanik (Memory-Zugriffe, Graph-Abfragen) aus dem Antworttext heraus."
     capabilities:
-      - "@omadia/agent-reference-maximum"
+      - "@idaria/agent-reference-maximum"
 
 jobs:
   - name: "weekly-digest"

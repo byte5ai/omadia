@@ -2,7 +2,7 @@
 
 /**
  * Spec 2042 §5.10 — the explicit confirmation before a system module is
- * installed. A system module is infrastructure of omadia itself (agent
+ * installed. A system module is infrastructure of idaria itself (agent
  * runtime, memory system, Conductor …): it serves every agent and operator,
  * so the operator confirms it before the install starts.
  */

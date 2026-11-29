@@ -2,7 +2,7 @@ import { Client, type ClientConfig, type Connection, type PoolConfig } from 'pg'
 
 /**
  * Kernel connections to Postgres that authenticate with SCRAM-SHA-256 or not
- * at all, when the process is told to (`OMADIA_DB_REQUIRE_SCRAM=1`). The
+ * at all, when the process is told to (`IDARIA_DB_REQUIRE_SCRAM=1`). The
  * desktop shell sets it for the kernel it spawns; server deployments leave it
  * unset and keep pg's own client.
  *
@@ -27,8 +27,8 @@ import { Client, type ClientConfig, type Connection, type PoolConfig } from 'pg'
  * only when the server's final SCRAM signature was checked and matched.
  */
 
-export const DB_REQUIRE_SCRAM_ENV = 'OMADIA_DB_REQUIRE_SCRAM';
-export const SCRAM_REQUIRED = 'OMADIA_SCRAM_REQUIRED';
+export const DB_REQUIRE_SCRAM_ENV = 'IDARIA_DB_REQUIRE_SCRAM';
+export const SCRAM_REQUIRED = 'IDARIA_SCRAM_REQUIRED';
 const SCRAM_MECHANISM = 'SCRAM-SHA-256';
 
 export class ScramRequiredError extends Error {

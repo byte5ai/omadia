@@ -6,8 +6,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createLlmProviderPool } from '@omadia/llm-provider';
-import type { LlmProvider } from '@omadia/llm-provider-api';
+import { createLlmProviderPool } from '@idaria/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider-api';
 
 function fakeProvider(id: string): LlmProvider {
   return { id } as unknown as LlmProvider;

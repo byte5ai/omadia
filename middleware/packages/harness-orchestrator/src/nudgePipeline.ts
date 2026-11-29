@@ -8,7 +8,7 @@ import type {
   NudgeStateStore,
   ReadonlyTurnContext,
   ProcessMemoryService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   NUDGE_MAX_PER_TOOL_CALL,
   NUDGE_MAX_PER_TURN,
@@ -16,7 +16,7 @@ import {
   NUDGE_REGRESSION_AFTER_MISSES,
   NUDGE_RETIRE_AFTER_STREAK,
   NUDGE_SUPPRESS_DEFAULT_DAYS,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Palaia Phase 8 (OB-77) — pure-logic Nudge-Pipeline.

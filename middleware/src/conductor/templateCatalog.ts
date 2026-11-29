@@ -13,7 +13,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkTemplateManifest, templateManifestVersion, type TemplateManifest } from '@omadia/conductor-core';
+import { checkTemplateManifest, templateManifestVersion, type TemplateManifest } from '@idaria/conductor-core';
 
 import type { ConductorTemplateStore, TemplateRecord, TemplateStatus } from './templateStore.js';
 

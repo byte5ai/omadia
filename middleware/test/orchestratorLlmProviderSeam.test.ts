@@ -5,7 +5,7 @@ import {
   registerExternalModels,
   type LlmResponse,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   fromLlmResponse,

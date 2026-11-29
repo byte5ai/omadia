@@ -24,7 +24,7 @@ import { recordOperatorAudit, type AdminAuditLog } from '../auth/adminAuditLog.j
  *                               the admin audit trail as `skill.promote`.
  *
  * Auth follows the EXACT `routes/bulkPromotion.ts` precedent
- * (`req.session.omadia_user_id`, single-tenant byte5 — every authenticated
+ * (`req.session.idaria_user_id`, single-tenant byte5 — every authenticated
  * session is an operator). `promoteSkillOwnerScope` itself has no notion of
  * roles; this route's session check IS the "admin-gated" half #577 P3's PR
  * description explicitly left to the route layer. A subtly wrong auth check
@@ -42,7 +42,7 @@ const PromoteBodySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;

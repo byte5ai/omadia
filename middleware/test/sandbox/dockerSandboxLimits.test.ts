@@ -57,7 +57,7 @@ function fail(stderr: string, exitCode = 1): DockerExecResult {
 
 // Resource ceilings are WIRED the same way egress is: asserted on the argv the
 // backend hands Docker, and (real tier below) on what the daemon applied.
-const LIMIT_ENV_KEYS = ['OMADIA_SANDBOX_MEMORY_MB', 'OMADIA_SANDBOX_CPUS', 'OMADIA_SANDBOX_PIDS_LIMIT'] as const;
+const LIMIT_ENV_KEYS = ['IDARIA_SANDBOX_MEMORY_MB', 'IDARIA_SANDBOX_CPUS', 'IDARIA_SANDBOX_PIDS_LIMIT'] as const;
 const TEST_IMAGE = 'sandbox-test-image:1';
 
 /** Save and clear the limit env variables so a developer's shell cannot leak into a default. */
@@ -122,8 +122,8 @@ describe('DockerSandboxBackend.provision — resource limits (stub)', () => {
     assert.equal(flagBeforeImage(args, '--pids-limit'), '256');
   });
 
-  it('takes a limit the options leave out from its OMADIA_SANDBOX_* env variable', async () => {
-    process.env['OMADIA_SANDBOX_MEMORY_MB'] = '768';
+  it('takes a limit the options leave out from its IDARIA_SANDBOX_* env variable', async () => {
+    process.env['IDARIA_SANDBOX_MEMORY_MB'] = '768';
     const args = await provisionFresh({ resourceLimits: { pidsLimit: 64 } });
     assert.equal(flagBeforeImage(args, '--memory'), '768m');
     assert.equal(flagBeforeImage(args, '--pids-limit'), '64');

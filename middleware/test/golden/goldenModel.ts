@@ -24,8 +24,8 @@ import {
   type EvidenceSnippet,
   type SoftClaim,
   type VerifierInput,
-} from '@omadia/verifier';
-import type { LlmProvider } from '@omadia/llm-provider-api';
+} from '@idaria/verifier';
+import type { LlmProvider } from '@idaria/llm-provider-api';
 
 import { FixtureOdooReader } from './fixtureOdooReader.js';
 import type {

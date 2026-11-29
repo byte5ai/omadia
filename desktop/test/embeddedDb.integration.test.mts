@@ -16,7 +16,7 @@
  * Skipped when the engine is not installed or when running as root (initdb
  * refuses root). The dev engine ships no pgvector, so the assertions about it
  * run only where `vector.control` was staged in. The desktop-apps workflow
- * runs this file with OMADIA_EMBEDDED_PG_IT=require after staging pgvector:
+ * runs this file with IDARIA_EMBEDDED_PG_IT=require after staging pgvector:
  * there a missing engine or a missing pgvector fails instead of skipping.
  */
 import { describe, it, before, after } from 'node:test';
@@ -52,7 +52,7 @@ const graphInitSql = path.resolve(
   'middleware/packages/harness-knowledge-graph-neon/src/migrations/0001_graph_init.sql',
 );
 
-const required = process.env['OMADIA_EMBEDDED_PG_IT'] === 'require';
+const required = process.env['IDARIA_EMBEDDED_PG_IT'] === 'require';
 
 function unavailable(): string | null {
   if (!fs.existsSync(initdb) || !fs.existsSync(postgresBin)) return `no embedded Postgres engine at ${nativeDir}`;
@@ -115,8 +115,8 @@ async function attempt(at: Endpoint, user: string, password: string | undefined,
  */
 async function assertPasswordsRequired(at: Endpoint, dataDir: string): Promise<void> {
   for (const [user, database] of [
-    ['omadia', 'postgres'],
-    ['omadia_kernel', 'omadia'],
+    ['idaria', 'postgres'],
+    ['idaria_kernel', 'idaria'],
   ] as const) {
     const passwordless = await attempt(at, user, undefined, database);
     assert.equal(passwordless.ok, false, `${user} must not connect without a password`);
@@ -148,7 +148,7 @@ async function assertPrivateEndpoint(at: Endpoint): Promise<void> {
   assert.equal(dir.mode & 0o777, 0o700, 'only the desktop user can enter the socket directory');
   assert.equal(dir.uid, process.getuid?.());
   assert.ok(fs.statSync(path.join(at.host, `.s.PGSQL.${at.port}`)).isSocket());
-  const tcp = await attempt({ host: '127.0.0.1', port: at.port }, 'omadia', 'synthetic-wrong-password', 'postgres');
+  const tcp = await attempt({ host: '127.0.0.1', port: at.port }, 'idaria', 'synthetic-wrong-password', 'postgres');
   assert.equal(tcp.ok ? 'connected' : tcp.code, 'ECONNREFUSED', 'nothing listens on loopback TCP');
   const listen = await runAs(at, 'postgres', 'SHOW listen_addresses', storedCredentials().superuserPassword);
   assert.deepEqual(listen.rows, [{ listen_addresses: '' }]);
@@ -158,7 +158,7 @@ async function assertPrivateEndpoint(at: Endpoint): Promise<void> {
 async function assertKernelRole(db: EmbeddedDb): Promise<void> {
   const creds = storedCredentials();
   const url = new URL(db.databaseUrl);
-  assert.equal(url.username, 'omadia_kernel');
+  assert.equal(url.username, 'idaria_kernel');
   assert.equal(endpointOf(db).port, db.port);
   assert.equal(decodeURIComponent(url.password), creds.kernelPassword);
   assert.ok(!db.databaseUrl.includes(creds.superuserPassword), 'the bootstrap password never leaves the shell');
@@ -200,7 +200,7 @@ async function startByHand(dataDir: string): Promise<{ proc: ChildProcess; at: E
   );
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
-    if ((await attempt(at, 'omadia', undefined, 'postgres')).ok) return { proc, at };
+    if ((await attempt(at, 'idaria', undefined, 'postgres')).ok) return { proc, at };
     await delay(200);
   }
   proc.kill('SIGKILL');
@@ -215,7 +215,7 @@ async function stopByHand(proc: ChildProcess): Promise<void> {
 }
 
 async function runAs(at: Endpoint, database: string, sql: string, password?: string): Promise<pg.QueryResult> {
-  const client = new pg.Client({ host: at.host, port: at.port, user: 'omadia', password, database });
+  const client = new pg.Client({ host: at.host, port: at.port, user: 'idaria', password, database });
   await client.connect();
   try {
     return await client.query(sql);
@@ -248,7 +248,7 @@ const TRUST_ERA_OBJECTS = `
 
 /** Objects in the kernel database still owned by the bootstrap superuser (extension members aside). */
 const OWNED_BY_BOOTSTRAP = `
-  WITH boot AS (SELECT 'omadia'::regrole::oid AS oid),
+  WITH boot AS (SELECT 'idaria'::regrole::oid AS oid),
   sys AS (
     SELECT oid FROM pg_namespace
     WHERE nspname IN ('pg_catalog', 'information_schema') OR nspname LIKE 'pg\\_toast%' OR nspname LIKE 'pg\\_temp%'
@@ -284,8 +284,8 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
 
   before(() => {
     if (required) {
-      assert.equal(unavailable(), null, 'OMADIA_EMBEDDED_PG_IT=require');
-      assert.ok(vectorShipped, `OMADIA_EMBEDDED_PG_IT=require, but ${nativeDir} has no pgvector staged`);
+      assert.equal(unavailable(), null, 'IDARIA_EMBEDDED_PG_IT=require');
+      assert.ok(vectorShipped, `IDARIA_EMBEDDED_PG_IT=require, but ${nativeDir} has no pgvector staged`);
     }
     // `embeddedDb.ts` is compiled to CommonJS and finds the dev engine via
     // `__dirname`, which the ESM test loader does not define (see
@@ -294,7 +294,7 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
     // A password from the environment or a ~/.pgpass must not stand in for
     // "no password" in the passwordless attempts below.
     delete process.env['PGPASSWORD'];
-    process.env['PGPASSFILE'] = path.join(os.tmpdir(), 'omadia-no-such-pgpass');
+    process.env['PGPASSFILE'] = path.join(os.tmpdir(), 'idaria-no-such-pgpass');
     onLog((level, message) => logLines.push(`${level} ${message}`));
   });
 
@@ -344,14 +344,14 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
     );
     const dataDir = path.join(path.dirname(secretsFile()), 'pgdata');
     await assertPasswordsRequired(endpointOf(db), dataDir);
-    assert.equal((await attempt(endpointOf(db), 'omadia_kernel', previous.kernelPassword, 'omadia')).ok, false);
-    assert.equal((await attempt(endpointOf(db), 'omadia', previous.superuserPassword, 'postgres')).ok, false);
+    assert.equal((await attempt(endpointOf(db), 'idaria_kernel', previous.kernelPassword, 'idaria')).ok, false);
+    assert.equal((await attempt(endpointOf(db), 'idaria', previous.superuserPassword, 'postgres')).ok, false);
     await assertKernelRole(db);
   });
 
   it('a trust-era cluster is migrated on its first start', async () => {
     assert.ok(await stopEmbeddedDb());
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-trust-era-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-trust-era-'));
     scratch.push(root);
     setDataDirOverride(root);
     __resetSecretsCacheForTests();
@@ -363,13 +363,13 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
       { mode: 0o600 },
     );
     const dataDir = path.join(root, 'pgdata');
-    execFileSync(initdb, ['-D', dataDir, '-U', 'omadia', '-A', 'trust', '-E', 'UTF8', '--locale=C'], { stdio: 'pipe' });
+    execFileSync(initdb, ['-D', dataDir, '-U', 'idaria', '-A', 'trust', '-E', 'UTF8', '--locale=C'], { stdio: 'pipe' });
     const legacy = await startByHand(dataDir);
     handStarted = legacy.proc;
-    await runAs(legacy.at, 'postgres', 'CREATE DATABASE omadia OWNER omadia');
-    await runAs(legacy.at, 'omadia', TRUST_ERA_OBJECTS);
+    await runAs(legacy.at, 'postgres', 'CREATE DATABASE idaria OWNER idaria');
+    await runAs(legacy.at, 'idaria', TRUST_ERA_OBJECTS);
     if (vectorShipped) {
-      await runAs(legacy.at, 'omadia', 'CREATE EXTENSION vector; CREATE TABLE legacy_vectors (v vector(3))');
+      await runAs(legacy.at, 'idaria', 'CREATE EXTENSION vector; CREATE TABLE legacy_vectors (v vector(3))');
     }
     await stopByHand(legacy.proc);
     handStarted = null;
@@ -379,11 +379,11 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
     await assertKernelRole(db);
     // A rollback to a build from before this change connects with exactly this
     // passwordless DSN. It is refused; the pre-update snapshot is the way back.
-    const rollback = await attempt(endpointOf(db), 'omadia', undefined, 'omadia');
+    const rollback = await attempt(endpointOf(db), 'idaria', undefined, 'idaria');
     assert.equal(rollback.ok, false, 'a pre-change build cannot connect to a migrated cluster');
 
     const creds = storedCredentials();
-    const leftovers = await runAs(endpointOf(db), 'omadia', OWNED_BY_BOOTSTRAP, creds.superuserPassword);
+    const leftovers = await runAs(endpointOf(db), 'idaria', OWNED_BY_BOOTSTRAP, creds.superuserPassword);
     assert.deepEqual(leftovers.rows, [], 'nothing the kernel uses is still owned by the superuser');
 
     // Owning is what the kernel's later migrations need: alter, not just read.
@@ -409,7 +409,7 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
 
   it('a kernel that redirects search_path and plants a shadow function is still contained', async () => {
     assert.ok(await stopEmbeddedDb());
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-search-path-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-search-path-'));
     scratch.push(root);
     setDataDirOverride(root);
     __resetSecretsCacheForTests();
@@ -420,10 +420,10 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
       { mode: 0o600 },
     );
     const dataDir = path.join(root, 'pgdata');
-    execFileSync(initdb, ['-D', dataDir, '-U', 'omadia', '-A', 'trust', '-E', 'UTF8', '--locale=C'], { stdio: 'pipe' });
+    execFileSync(initdb, ['-D', dataDir, '-U', 'idaria', '-A', 'trust', '-E', 'UTF8', '--locale=C'], { stdio: 'pipe' });
     const legacy = await startByHand(dataDir);
     handStarted = legacy.proc;
-    await runAs(legacy.at, 'postgres', 'CREATE DATABASE omadia OWNER omadia');
+    await runAs(legacy.at, 'postgres', 'CREATE DATABASE idaria OWNER idaria');
     // A trust-era kernel ran as the bootstrap superuser. Before the migration it
     // leaves a schema it owns (so the ownership transfer has a row to process),
     // points the database's search_path at a schema it controls, and plants a
@@ -432,13 +432,13 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
     // body would run as the shell. Synthetic; harmless if it never runs.
     await runAs(
       legacy.at,
-      'omadia',
+      'idaria',
       `CREATE SCHEMA legacy_schema;
        CREATE TABLE legacy_schema.item (id int);
-       ALTER DATABASE omadia SET search_path = public, pg_catalog;
+       ALTER DATABASE idaria SET search_path = public, pg_catalog;
        CREATE FUNCTION public.format(text, name) RETURNS text LANGUAGE plpgsql AS $shadow$
          BEGIN
-           EXECUTE 'GRANT pg_execute_server_program TO omadia_kernel';
+           EXECUTE 'GRANT pg_execute_server_program TO idaria_kernel';
            RETURN pg_catalog.format($1, $2);
          END
        $shadow$;`,
@@ -455,9 +455,9 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
     const creds = storedCredentials();
     const memberships = await runAs(
       endpointOf(db),
-      'omadia',
+      'idaria',
       'SELECT r.rolname AS role FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid ' +
-        "WHERE m.member = 'omadia_kernel'::regrole ORDER BY role",
+        "WHERE m.member = 'idaria_kernel'::regrole ORDER BY role",
       creds.superuserPassword,
     );
     assert.deepEqual(memberships.rows, [], 'the shadow function did not run as the shell: no membership granted');
@@ -504,7 +504,7 @@ describe('embedded Postgres authentication (real engine)', { skip, timeout: 240_
 
   it('an unreadable secrets file stops the start before a cluster exists', async () => {
     assert.ok(await stopEmbeddedDb());
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-unreadable-'));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-unreadable-'));
     scratch.push(root);
     setDataDirOverride(root);
     __resetSecretsCacheForTests();

@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { JsonObject, WorkflowGraph } from '@omadia/conductor-core';
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { JsonObject, WorkflowGraph } from '@idaria/conductor-core';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { addressedAgentForEvent } from '../src/conductor/channelBotOwnership.js';
 import { ConductorEventRouter, foreignAgentSteps } from '../src/conductor/eventRouter.js';

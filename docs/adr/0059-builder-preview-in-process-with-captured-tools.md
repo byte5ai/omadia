@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); draft agent
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); draft agent
   and service gate from #2143 / #2172 (spec 2042 §5.10, criterion 37)
 - **Supersedes:** —
 

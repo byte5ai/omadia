@@ -8,9 +8,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { clearExternalModels } from '@omadia/llm-provider';
-import type { PluginContext } from '@omadia/plugin-api';
-import { activate } from '@omadia/verifier';
+import { clearExternalModels } from '@idaria/llm-provider';
+import type { PluginContext } from '@idaria/plugin-api';
+import { activate } from '@idaria/verifier';
 
 import { useBuiltinProviders } from './_helpers/builtinProviders.js';
 
@@ -26,7 +26,7 @@ function harness(config: Record<string, string>): Harness {
   const logs: string[] = [];
   const provided: string[] = [];
   const ctx = {
-    agentId: '@omadia/verifier',
+    agentId: '@idaria/verifier',
     config: { get: (key: string) => config[key] },
     secrets: { get: async () => 'sk-test' },
     services: {

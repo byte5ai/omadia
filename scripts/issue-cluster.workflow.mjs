@@ -66,7 +66,7 @@
  *                   .claude/issue-loop/run-<baseSha>.json
  *                   {
  *                     "baseSha": "1307df1",
- *                     "repo": "byte5ai/omadia",
+ *                     "repo": "byte5ai/idaria",
  *                     "clusters": [ ... verbatim from step 2 ... ],
  *                     "decisions": {
  *                       "412": { "decision": "implement", "cluster": "A" },

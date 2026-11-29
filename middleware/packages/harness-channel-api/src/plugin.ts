@@ -1,5 +1,5 @@
 /**
- * @omadia/channel-api — issue #438, public API channel.
+ * @idaria/channel-api — issue #438, public API channel.
  *
  * `kind: channel`. Registers ONE router under `/api/public/v1`:
  *   - `POST /chat`         — public, self-authenticating (API key). The only
@@ -15,18 +15,18 @@
  *                            own — see that file's doc comment.
  *
  * Follows the same "built-in package, activate(ctx, core)" shape as
- * `@omadia/ui-channel` (byte5ai/omadia-ui-support) — see that package for the
+ * `@idaria/ui-channel` (byte5ai/idaria-ui-support) — see that package for the
  * template this mirrors.
  *
  * Issue #439: the key store, rate limiter, audit log and the bearer-auth
- * middleware now live in `@omadia/api-key-auth` so the kernel can reuse them
+ * middleware now live in `@idaria/api-key-auth` so the kernel can reuse them
  * too. This plugin only wires them to `ctx.secrets` and mounts the routes.
  */
 
 import { Router } from 'express';
-import type { ChannelHandle, ChannelKeyDirectory, CoreApi } from '@omadia/channel-sdk';
-import type { PluginContext } from '@omadia/plugin-api';
-import { createApiKeyStore, createAuditLog, createRateLimiter } from '@omadia/api-key-auth';
+import type { ChannelHandle, ChannelKeyDirectory, CoreApi } from '@idaria/channel-sdk';
+import type { PluginContext } from '@idaria/plugin-api';
+import { createApiKeyStore, createAuditLog, createRateLimiter } from '@idaria/api-key-auth';
 
 import { createAdminKeysRouter } from './adminKeysRouter.js';
 import { createApiChatRouter } from './chatRouter.js';
@@ -65,13 +65,13 @@ export async function activate(
   ctx: PluginContext,
   core: CoreApi,
 ): Promise<ChannelHandle> {
-  ctx.log('activating @omadia/channel-api');
+  ctx.log('activating @idaria/channel-api');
 
   if (!ctx.secrets.set || !ctx.secrets.delete) {
     // Defensive: the manifest declares permissions.secrets.runtime_write, so
     // this should never happen on a correctly-wired core. Degrade to inert
     // rather than crash the whole plugin-load pass (mirrors how
-    // omadia-ui-channel degrades to discovery-only when its WS registry is
+    // idaria-ui-channel degrades to discovery-only when its WS registry is
     // absent).
     ctx.log(
       '[channel-api] ctx.secrets has no write access — routes NOT mounted (check permissions.secrets.runtime_write in manifest.yaml)',
@@ -117,7 +117,7 @@ export async function activate(
   // #1106 — contribute a ChannelKeyDirectory so each active API key shows up
   // as a bindable row in /operator/channels. The channel_type an operator
   // binds under is what the dispatcher resolves via `deriveChannelType(
-  // channelId)`; for this plugin's id (`@omadia/channel-api`: no dotted
+  // channelId)`; for this plugin's id (`@idaria/channel-api`: no dotted
   // segment, already lowercase) that is the id verbatim, and the router now
   // sets the matching `IncomingTurn.channelKey` of `key:<uuid>`. Binding a row
   // therefore routes real turns instead of the fallback orchestrator.
@@ -146,7 +146,7 @@ export async function activate(
 
   return {
     async close(): Promise<void> {
-      ctx.log('deactivating @omadia/channel-api');
+      ctx.log('deactivating @idaria/channel-api');
       // Symmetric teardown of the directory contribution so a
       // deactivate/uninstall stops listing this channel's keys. Routes are
       // torn down by the kernel per channelId (CoreApi contract); no other

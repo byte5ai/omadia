@@ -5,7 +5,7 @@
 Accepted — superseded in part by [ADR-0211](0211-stdio-mcp-servers-share-the-middleware-trust-domain.md) (stdio trust model; the Compose stack ships stdio off)
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issues #1341 and #1342, implemented in #1423
+- **Deciders:** idaria maintainers; issues #1341 and #1342, implemented in #1423
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -65,8 +65,8 @@ Chosen option: **A** (`middleware/src/services/mcpOutboundHostGuard.ts`).
   transport entirely.
 - 🔴 **Bad:** DNS rebinding is not covered: the address is resolved for the check and again by
   the transport; neither the registry fetch nor the MCP SDK transports allow pinning.
-- 🔴 **Bad:** Redirects are not re-checked by omadia; that the SDK transports follow only
-  same-origin redirects is the SDK's default, not an omadia control.
+- 🔴 **Bad:** Redirects are not re-checked by idaria; that the SDK transports follow only
+  same-origin redirects is the SDK's default, not an idaria control.
 - 🔴 **Bad:** A pooled connection (ADR-0008) is reused without a new check; changing the rule
   or the switch needs a restart.
 - 🔴 **Bad:** With stdio on, an admin can run any command in the middleware container, so the

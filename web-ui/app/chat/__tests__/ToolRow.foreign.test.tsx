@@ -7,10 +7,10 @@ import { ToolRow } from '../page';
 
 /**
  * #1008 — a FOREIGN tool call is one the subscription-CLI agent made outside
- * omadia's loopback MCP server, i.e. one of the CLI's own built-ins that got
+ * idaria's loopback MCP server, i.e. one of the CLI's own built-ins that got
  * past the OM-81 spawn gate. In the trace it used to look exactly like an
- * omadia tool call. These tests pin that it no longer can, and that a normal
- * omadia call is not decorated with a warning it does not deserve.
+ * idaria tool call. These tests pin that it no longer can, and that a normal
+ * idaria call is not decorated with a warning it does not deserve.
  *
  * The warning must not be colour-only: both assertions below match on TEXT,
  * which is what a screen reader and a monochrome screenshot get.
@@ -19,7 +19,7 @@ import { ToolRow } from '../page';
 function tool(over: Partial<ToolEvent> = {}): ToolEvent {
   return {
     id: 'call-1',
-    name: 'mcp__omadia__manage_routine',
+    name: 'mcp__idaria__manage_routine',
     input: {},
     output: 'done',
     durationMs: 12,
@@ -32,9 +32,9 @@ describe('ToolRow — foreign tool calls (#1008)', () => {
     renderWithIntl(<ToolRow tool={tool({ name: 'Bash', foreign: true })} />);
 
     expect(screen.getByText('foreign tool')).toBeTruthy();
-    // The explanation carries the actionable part: omadia's rules did not apply.
+    // The explanation carries the actionable part: idaria's rules did not apply.
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('did not run through omadia');
+    expect(alert.textContent).toContain('did not run through idaria');
   });
 
   it('shows the German label and explanation under the de locale', () => {
@@ -43,10 +43,10 @@ describe('ToolRow — foreign tool calls (#1008)', () => {
     });
 
     expect(screen.getByText('Fremdes Werkzeug')).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toContain('nicht über omadia');
+    expect(screen.getByRole('alert').textContent).toContain('nicht über idaria');
   });
 
-  it('leaves an omadia tool call free of any foreign warning', () => {
+  it('leaves an idaria tool call free of any foreign warning', () => {
     renderWithIntl(<ToolRow tool={tool()} />);
 
     expect(screen.queryByText('foreign tool')).toBeNull();

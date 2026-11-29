@@ -40,12 +40,12 @@ interface OptOutFile {
  * operator so in the uninstall dialog; every other built-in stays uninstalled.
  */
 export const BOOT_MANAGED_BUILT_IN_IDS: ReadonlySet<string> = new Set([
-  '@omadia/orchestrator',
-  '@omadia/memory',
-  '@omadia/memory-postgres',
-  '@omadia/embeddings',
-  '@omadia/knowledge-graph-inmemory',
-  '@omadia/knowledge-graph-neon',
+  '@idaria/orchestrator',
+  '@idaria/memory',
+  '@idaria/memory-postgres',
+  '@idaria/embeddings',
+  '@idaria/knowledge-graph-inmemory',
+  '@idaria/knowledge-graph-neon',
 ]);
 
 export const BUILT_IN_OPT_OUTS_FILENAME = 'builtin-uninstalls.json';

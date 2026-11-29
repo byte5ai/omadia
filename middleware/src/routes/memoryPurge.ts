@@ -11,7 +11,7 @@ import type {
   MemoryStore,
   ProcessMemoryService,
   UserChannelIdentity,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   bundledSeedEntries,
@@ -161,7 +161,7 @@ interface PurgePlan {
  * The KG filters for an axis. `null` for team/channel: no KG column models
  * that scoping yet, and a fabricated filter would delete the wrong rows.
  *
- * For `user` the selector is the omadia user id, as an MK `aclOwner` and as
+ * For `user` the selector is the idaria user id, as an MK `aclOwner` and as
  * the conversation nodes' `user_id`; the graph widens both to the person's
  * channel ids (AAD object id, `<kind>:<id>`, #2279). The scratch half
  * reads the same selector as a context key unless it is a user id, which is
@@ -171,7 +171,7 @@ function kgFilters(
   axis: MemoryPurgeAxis,
   selector: string,
   tenantId: string,
-  actorOmadiaUserId?: string,
+  actorIdariaUserId?: string,
 ): Pick<PurgePlan, 'mkFilter' | 'conversationFilter'> {
   switch (axis) {
     case 'all':
@@ -187,7 +187,7 @@ function kgFilters(
         mkFilter: {
           tenantId,
           aclOwner: selector,
-          ...(actorOmadiaUserId ? { actorOmadiaUserId } : {}),
+          ...(actorIdariaUserId ? { actorIdariaUserId } : {}),
         },
         conversationFilter: { tenantId, userId: selector },
       };
@@ -302,7 +302,7 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
     axis: MemoryPurgeAxis,
     selector: string,
     reseed: boolean,
-    actorOmadiaUserId?: string,
+    actorIdariaUserId?: string,
   ): Promise<PurgePlan> {
     const reseedEntries =
       axis === 'all' && reseed && deps.seedDir ? await bundledSeedEntries(deps.seedDir) : [];
@@ -311,13 +311,13 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
     });
     const user = axis === 'user' ? await resolveUserSelector(deps.knowledgeGraph, selector) : null;
     // #1840 — an account id or channel identity reaches the person's member
-    // notes too, the same trees their omadia user id selects.
-    const extraSelectors = user && user.omadiaUserId !== selector ? [user.omadiaUserId] : [];
+    // notes too, the same trees their idaria user id selects.
+    const extraSelectors = user && user.idariaUserId !== selector ? [user.idariaUserId] : [];
     // #2293 — and the per-channel context trees of every identity linked to
     // the person (`/memories/contexts/<agent>/user/<kind>~<id>`), in one run.
     const identities =
       user && user.via !== 'unresolved'
-        ? ((await deps.knowledgeGraph?.listUserChannelIdentities?.(user.omadiaUserId)) ?? [])
+        ? ((await deps.knowledgeGraph?.listUserChannelIdentities?.(user.idariaUserId)) ?? [])
         : [];
     for (const identity of identities) {
       extraSelectors.push(`${identity.channelKind}~${identity.channelUserId}`);
@@ -333,7 +333,7 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
       user,
       accountIds: accountIdsOf(user, selector, identities),
       generated: null,
-      ...kgFilters(axis, user?.omadiaUserId ?? selector, tenantId, actorOmadiaUserId),
+      ...kgFilters(axis, user?.idariaUserId ?? selector, tenantId, actorIdariaUserId),
     };
     return { ...base, generated: generatedFilter(axis, base) };
   }
@@ -341,7 +341,7 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
   /** #1986 — which generated-file records a purge releases. */
   function generatedFilter(axis: MemoryPurgeAxis, plan: PurgePlan): GeneratedObjectFilter | null {
     if (axis === 'all') return { all: true };
-    if (axis === 'user' && plan.user) return { ownerOmadiaUserId: plan.user.omadiaUserId };
+    if (axis === 'user' && plan.user) return { ownerIdariaUserId: plan.user.idariaUserId };
     return null;
   }
 
@@ -387,7 +387,7 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
           ? (await history.countConversationHistory(plan.conversationFilter)).count
           : 0,
       ...(erasesUserData(plan)
-        ? await countUserData(userDataDeps(), plan.user.omadiaUserId)
+        ? await countUserData(userDataDeps(), plan.user.idariaUserId)
         : { datasets: 0, processes: 0, identity: 0 }),
       generatedFiles:
         deps.generatedObjects && plan.generated
@@ -423,13 +423,13 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
     if (erasesUserData(plan)) {
       const userData = { datasets: 0, processes: 0, identity: 0 };
       try {
-        await purgeUserData(userDataDeps(), plan.user.omadiaUserId, userData);
+        await purgeUserData(userDataDeps(), plan.user.idariaUserId, userData);
       } finally {
         Object.assign(deleted, userData);
       }
     }
     // #2292 — last: an open web session would otherwise keep the deleted
-    // omadia user id through every renewal until a real sign-in.
+    // idaria user id through every renewal until a real sign-in.
     if (plan.accountIds.length > 0) {
       deleted.sessionsRevoked = deps.revokeAccountSessions
         ? await deps.revokeAccountSessions(plan.accountIds)
@@ -444,10 +444,10 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
   ): PurgeWarning[] {
     const warnings: PurgeWarning[] = [];
     const user = plan?.user;
-    if (user && user.via !== 'omadia_user_id' && user.via !== 'unresolved') {
+    if (user && user.via !== 'idaria_user_id' && user.via !== 'unresolved') {
       warnings.push({
         code: 'user_selector_resolved',
-        params: { via: user.via, omadiaUserId: user.omadiaUserId },
+        params: { via: user.via, idariaUserId: user.idariaUserId },
       });
     }
     if (user?.via === 'unresolved') warnings.push({ code: 'user_unknown' });
@@ -567,7 +567,7 @@ export function createMemoryPurgeRouter(deps: MemoryPurgeDeps): Router {
     let plan: PurgePlan;
     let planned: MemoryPurgeCounts;
     try {
-      plan = await planPurge(axis, selector, reseed, req.session?.omadia_user_id);
+      plan = await planPurge(axis, selector, reseed, req.session?.idaria_user_id);
       planned = await countPlan(plan);
     } catch (err) {
       res.status(400).json({ error: errorCode(err) ?? 'memory_purge_failed', message: errorMessage(err) });

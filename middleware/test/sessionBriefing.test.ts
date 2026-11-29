@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import {
   createSessionBriefingService,
   type SessionSummaryGenerator,
-} from '@omadia/orchestrator-extras/dist/index.js';
-import { SESSION_SUMMARY_MARKER } from '@omadia/orchestrator-extras/dist/sessionSummaryGenerator.js';
+} from '@idaria/orchestrator-extras/dist/index.js';
+import { SESSION_SUMMARY_MARKER } from '@idaria/orchestrator-extras/dist/sessionSummaryGenerator.js';
 
 // ---------------------------------------------------------------------------
 // MockKG — minimal KnowledgeGraph stub with a scripted getSession + a capture

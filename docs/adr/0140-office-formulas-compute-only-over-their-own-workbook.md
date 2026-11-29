@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; implemented in #1265 ("safe office formulas")
+- **Deciders:** idaria maintainers; implemented in #1265 ("safe office formulas")
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -14,12 +14,12 @@ Accepted
 can carry text someone else wrote: a mail, a ticket, a web page. A workbook that contains a
 formula is written with `fullCalcOnLoad`, so Excel, LibreOffice Calc and Google Sheets
 recalculate everything when it is opened. A formula that can reach outside the file would do
-so under omadia's name on the reader's machine: fetch a URL built from cell values, read a
+so under idaria's name on the reader's machine: fetch a URL built from cell values, read a
 local file, call a DLL. This record is retroactive. Which formulas may an export contain?
 
 ## Decision Drivers
 
-- The export is opened by people who trust it because omadia produced it.
+- The export is opened by people who trust it because idaria produced it.
 - Three spreadsheet applications read `.xlsx`; the ways out of each of them count.
 - A way out nobody has listed yet must still fail closed.
 - Exports need arithmetic, lookups and aggregation; they need nothing that leaves the file.

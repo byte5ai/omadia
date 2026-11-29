@@ -23,7 +23,7 @@ import { Button } from '@/app/_components/ui/Button';
 // synthetic (not a manifest setup field), so neither "Edit setup fields" nor
 // the agent page shows it; the editor for it lives here, next to the mode.
 //
-// #1508 — with `OMADIA_PRIVACY_FORCE_GUARDED=true` every plugin runs guarded
+// #1508 — with `IDARIA_PRIVACY_FORCE_GUARDED=true` every plugin runs guarded
 // whatever is stored here. The picker then shows the org lock instead of
 // offering a bypass that would have no effect.
 //

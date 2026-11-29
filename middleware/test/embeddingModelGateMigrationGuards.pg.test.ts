@@ -8,10 +8,10 @@ import { probePgTest } from './_helpers/pgTestDb.js';
 import {
   allowsVectorWrites,
   evaluateEmbeddingModelGate,
-} from '@omadia/knowledge-graph-neon/dist/embeddingModelGate.js';
-import { clearStaleVectors } from '@omadia/knowledge-graph-neon/dist/staleVectorClear.js';
-import { captureIndexDefs } from '@omadia/knowledge-graph-neon/dist/vectorColumnCatalog.js';
-import { migrateVectorColumns } from '@omadia/knowledge-graph-neon/dist/vectorColumnMigration.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingModelGate.js';
+import { clearStaleVectors } from '@idaria/knowledge-graph-neon/dist/staleVectorClear.js';
+import { captureIndexDefs } from '@idaria/knowledge-graph-neon/dist/vectorColumnCatalog.js';
+import { migrateVectorColumns } from '@idaria/knowledge-graph-neon/dist/vectorColumnMigration.js';
 
 /**
  * #440 follow-up — the GUARDS around the runtime vector-column width

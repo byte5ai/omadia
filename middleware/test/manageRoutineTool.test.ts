@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it, mock } from 'node:test';
 
-import { JobValidationError } from '@omadia/plugin-api';
+import { JobValidationError } from '@idaria/plugin-api';
 
 import {
   ManageRoutineTool,
@@ -482,7 +482,7 @@ describe('ManageRoutineTool — wave 5 contract (#1743 #1750 #1751 #1767)', () =
   });
 
   it('passes a refusal written for the model through (schedule refused, no saved chat)', async () => {
-    const { ToolRefusalError } = await import('@omadia/plugin-api');
+    const { ToolRefusalError } = await import('@idaria/plugin-api');
     const { runner } = stubRunner({
       createImpl: () => Promise.reject(new ToolRefusalError("cron pattern '0 9 31 2 *' fires never from now on; a routine must recur")),
     });

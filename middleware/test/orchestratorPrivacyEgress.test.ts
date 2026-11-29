@@ -22,10 +22,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { ToolReplayLedger, type ChatTurnInput } from '@omadia/orchestrator';
-import type { PrivacyGuardService, TurnReceiptRecordInput } from '@omadia/plugin-api';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { ToolReplayLedger, type ChatTurnInput } from '@idaria/orchestrator';
+import type { PrivacyGuardService, TurnReceiptRecordInput } from '@idaria/plugin-api';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 import {
   RAW_EMAIL,

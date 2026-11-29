@@ -3,7 +3,7 @@
  *
  * Public, self-authenticating chat ingress. Authentication, per-key rate
  * limiting and the usage-audit entry for rejected calls are all delegated to
- * `requireApiKey` from `@omadia/api-key-auth` (issue #439) — this route no
+ * `requireApiKey` from `@idaria/api-key-auth` (issue #439) — this route no
  * longer parses bearer headers or verifies hashes itself, so there is exactly
  * one API-key auth implementation in the codebase. The route requires the
  * `chat:write` scope, which every key (including every key minted before
@@ -12,12 +12,12 @@
  * Past the guard, the turn is driven via `CoreApi.handleTurnStream` — the
  * SAME orchestrator dispatch every other channel uses, so PII masking
  * (privacy-guard), memory, and the knowledge graph all apply exactly as they
- * do for Teams/Telegram/Omadia UI. No second response-masking path here.
+ * do for Teams/Telegram/idaria UI. No second response-masking path here.
  *
  * NDJSON framing (one JSON event per line) mirrors `src/routes/chat.ts`'s
  * `/chat/stream` — this plugin cannot import that kernel route module
- * directly (plugins only depend on `@omadia/channel-sdk` / `@omadia/plugin-api`
- * / `@omadia/api-key-auth` / express), so the tiny `writeEvent` helper is
+ * directly (plugins only depend on `@idaria/channel-sdk` / `@idaria/plugin-api`
+ * / `@idaria/api-key-auth` / express), so the tiny `writeEvent` helper is
  * duplicated rather than imported.
  */
 
@@ -26,15 +26,15 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { ChatStreamEvent, CoreApi, IncomingTurn } from '@omadia/channel-sdk';
+import type { ChatStreamEvent, CoreApi, IncomingTurn } from '@idaria/channel-sdk';
 import {
   AI_PROVENANCE_HEADER,
   AI_PROVENANCE_HEADER_VALUE,
   ENVELOPE_PROVENANCE,
   suppressNoReplyStream,
-} from '@omadia/channel-sdk';
-import type { ApiKeyStore, AuditLog, RateLimiter } from '@omadia/api-key-auth';
-import { CHAT_WRITE_SCOPE, requireApiKey } from '@omadia/api-key-auth';
+} from '@idaria/channel-sdk';
+import type { ApiKeyStore, AuditLog, RateLimiter } from '@idaria/api-key-auth';
+import { CHAT_WRITE_SCOPE, requireApiKey } from '@idaria/api-key-auth';
 
 import { apiKeyOrigin, channelKeyOf } from './channelKey.js';
 
@@ -268,7 +268,7 @@ export function createApiChatRouter(deps: ApiChatRouterDeps): Router {
           // delegate for a human end-user. No impersonation surface.
           //
           // Investigated (post-review): raw `key:<uuid>` is never resolved to
-          // a knowledge-graph `omadiaUserId` before dispatch. Confirmed this
+          // a knowledge-graph `idariaUserId` before dispatch. Confirmed this
           // is NOT a plugin-specific regression — it matches the documented,
           // universal contract:
           //   - `ChannelUserRef.id` is typed "channel-native user id (opaque
@@ -278,10 +278,10 @@ export function createApiChatRouter(deps: ApiChatRouterDeps): Router {
           //     through as `userId` with no resolution step, for every channel.
           //   - `resolveOrCreateChannelIdentity` is only ever called from the
           //     browser-login flow (src/index.ts, `/api/v1/auth`) to cache an
-          //     `omadiaUserId` in the session JWT — it is not a per-turn,
+          //     `idariaUserId` in the session JWT — it is not a per-turn,
           //     per-channel pattern. Even the one channel with that cached id
-          //     available (@omadia/ui-channel's canvasConnection.ts) uses the raw
-          //     `session.subject`, not `session.omadiaUserId`, for `userRef.id`.
+          //     available (@idaria/ui-channel's canvasConnection.ts) uses the raw
+          //     `session.subject`, not `session.idariaUserId`, for `userRef.id`.
           //   - `src/routes/chat.ts`'s `resolveUserId()` already documents the
           //     same behaviour for Teams and generic HTTP callers: unresolved
           //     ids are "advisory metadata only" because

@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Privacy Shield for the memory jobs (WP-10).
+ * @idaria/orchestrator-extras — Privacy Shield for the memory jobs (WP-10).
  *
  * The extras call the model through their own provider and send STORED text:
  * recalled memories, a session's stored turns, pairs of memories, memory
@@ -30,12 +30,12 @@
  * model call (`send: false`, with the reason for the job's log line).
  */
 
-import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@omadia/plugin-api';
+import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@idaria/plugin-api';
 import type {
   PrivacyGuardService,
   PrivacyPromptMaskResult,
   PrivacyStoredTextScope,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** Service key the kernel publishes its `turnContext` accessor under. */
 export const TURN_CONTEXT_SERVICE_NAME = 'turnContext';
@@ -118,7 +118,7 @@ function turnRun(handle: TurnPrivacyHandleLike): JobPrivacyRun {
  */
 export function createJobPrivacy(
   resolveGuard: () => PrivacyGuardService | undefined,
-  /** #1535 — read for `OMADIA_PRIVACY_FORCE_GUARDED`; a seam for tests. */
+  /** #1535 — read for `IDARIA_PRIVACY_FORCE_GUARDED`; a seam for tests. */
   env: NodeJS.ProcessEnv = process.env,
 ): OpenJobPrivacy {
   return (job) => {
@@ -132,7 +132,7 @@ export function createJobPrivacy(
       // #1535 — the org policy requires masking: no guard, no run, rather
       // than sending stored real values to the model unmasked.
       return env[PRIVACY_FORCE_GUARDED_ENV_VAR] === 'true'
-        ? refusedRun('OMADIA_PRIVACY_FORCE_GUARDED=true and no privacy guard is running')
+        ? refusedRun('IDARIA_PRIVACY_FORCE_GUARDED=true and no privacy guard is running')
         : UNGUARDED_RUN;
     }
     if (guard.openStoredTextScope === undefined) {

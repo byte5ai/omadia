@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers, Wave 5 Conductor (#1714)
+- **Deciders:** idaria maintainers, Wave 5 Conductor (#1714)
 - **Extends:** [ADR-0240](0240-schedules-run-in-a-named-time-zone.md)
 
 ## Context and Problem Statement

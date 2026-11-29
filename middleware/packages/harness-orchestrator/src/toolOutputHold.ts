@@ -1,4 +1,4 @@
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 
 type ToolResultEvent = Extract<ChatStreamEvent, { type: 'tool_result' }>;
 type SubToolResultEvent = Extract<ChatStreamEvent, { type: 'sub_tool_result' }>;

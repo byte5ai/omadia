@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, QueryResult } from 'pg';
 
-import { NeonAgentPrioritiesStore } from '@omadia/knowledge-graph-neon/dist/agentPrioritiesStore.js';
+import { NeonAgentPrioritiesStore } from '@idaria/knowledge-graph-neon/dist/agentPrioritiesStore.js';
 
 // ---------------------------------------------------------------------------
 // FakePool — captures pool.query(sql, params) calls and returns scripted rows.

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in PR #1263, one failure code in #1311, failure audit in #1315.
 
 ## Context and Problem Statement
@@ -56,7 +56,7 @@ Chosen option: **A** (`auth/loginRateLimiter.ts`, wired in `routes/authLogin.ts`
 - **Global layer**: at most `AUTH_LOGIN_MAX_INFLIGHT` (default 4) verifications at once and
   300 admitted attempts per minute; over it → `503 auth.busy`. One slot and 60 of the 300
   are headroom only `device` attempts can take.
-- **Device cookie** (`omadia_login_device`, the OWASP device-cookie pattern). Minted only by
+- **Device cookie** (`idaria_login_device`, the OWASP device-cookie pattern). Minted only by
   a successful password sign-in (and the first-user wizard), bound by HMAC to the verified
   account and to the credential epoch that sign-in checked, valid one year, surviving
   logout. All device cookies of one account count as one client.

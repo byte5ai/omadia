@@ -4,7 +4,7 @@
  * Anthropic/OpenAI/... specifics live exclusively inside the adapters.
  *
  * Naming note: the middleware also has `LlmProvider` in
- * `@omadia/plugin-api` (the narrow ctx.llm plugin surface). That one is
+ * `@idaria/plugin-api` (the narrow ctx.llm plugin surface). That one is
  * a CONSUMER of this contract (see `src/platform/anthropicLlmProvider.ts`),
  * not a duplicate — import-alias it when both appear in one file.
  */

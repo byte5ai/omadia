@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import {
   describePredicate,
   describeVerbStep,
-} from '@omadia/plugin-privacy-guard/dist/v4/renderProvenance.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/renderProvenance.js';
 
 describe('render provenance — structure only', () => {
   it('hides every predicate literal, keeps fields and ops', () => {

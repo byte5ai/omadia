@@ -7,7 +7,7 @@ import {
   runTaskResumeOnce,
   startTaskResumeDriver,
   type ResumableTaskSource,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * Issue #560, criterion 3 — the resume driver. It loops each source's

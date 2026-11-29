@@ -28,7 +28,7 @@ const MESSAGES = { en: enMessages, de: deMessages } as const;
 function ui(locale: 'en' | 'de'): ReactElement {
   return (
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="UTC">
-      <PluginUiFrame pluginId="@omadia/example-ui" name="Example UI" />
+      <PluginUiFrame pluginId="@idaria/example-ui" name="Example UI" />
     </NextIntlClientProvider>
   );
 }

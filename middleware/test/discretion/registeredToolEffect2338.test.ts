@@ -79,14 +79,14 @@ describe('Kroki endpoint inside the instance (#2338, ADR-0299)', () => {
 describe('effect declared at registration (#2338, ADR-0299)', () => {
   it('reaches the registry through the plugin-facing shim', () => {
     const nativeTools = new NativeToolRegistry();
-    const ctx = pluginContext('@omadia/diagrams', nativeTools);
+    const ctx = pluginContext('@idaria/diagrams', nativeTools);
     ctx.tools.register(spec('render_diagram'), async () => 'ok', { sideEffects: 'none' });
     assert.equal(nativeTools.get('render_diagram')?.sideEffects, 'none');
   });
 
   it('the egress sees it; a write capability still wins; nothing declared leaves it to the manifest', () => {
     const nativeTools = new NativeToolRegistry();
-    const ctx = pluginContext('@omadia/diagrams', nativeTools);
+    const ctx = pluginContext('@idaria/diagrams', nativeTools);
     ctx.tools.register(spec('render_diagram'), async () => 'ok', { sideEffects: 'none' });
     ctx.tools.register(spec('legacy_tool'), async () => 'ok');
     ctx.tools.register(spec('posting_tool'), async () => 'ok', {
@@ -96,8 +96,8 @@ describe('effect declared at registration (#2338, ADR-0299)', () => {
     const { orchestrator } = verifiedTurn({ responses: [text('ok')], verdicts: [approved()], registry: nativeTools });
     const systemOf = (name: string): ToolSystem | undefined =>
       (orchestrator as unknown as { toolSystemOf(n: string): ToolSystem | undefined }).toolSystemOf(name);
-    assert.deepEqual(systemOf('render_diagram'), { system: '@omadia/diagrams', effect: 'none' });
-    assert.deepEqual(systemOf('legacy_tool'), { system: '@omadia/diagrams', effect: 'unknown' });
+    assert.deepEqual(systemOf('render_diagram'), { system: '@idaria/diagrams', effect: 'none' });
+    assert.deepEqual(systemOf('legacy_tool'), { system: '@idaria/diagrams', effect: 'unknown' });
     assert.equal(systemOf('posting_tool')?.effect, 'write');
   });
 });

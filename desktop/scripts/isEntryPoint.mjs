@@ -6,10 +6,10 @@
 // belongs and is wrong in three separate ways, each of which turns a CLI script
 // into a SILENT NO-OP that exits 0:
 //
-//   1. Windows. `process.argv[1]` is `D:\a\omadia\…`; `import.meta.url` is
-//      `file:///D:/a/omadia/…`. Never equal. This is why every Windows
+//   1. Windows. `process.argv[1]` is `D:\a\idaria\…`; `import.meta.url` is
+//      `file:///D:/a/idaria/…`. Never equal. This is why every Windows
 //      installer up to and including v0.149.2 shipped as
-//      `omadia.Setup.0.1.0.exe` while the macOS and Linux artifacts of the very
+//      `idaria.Setup.0.1.0.exe` while the macOS and Linux artifacts of the very
 //      same release carried the real version: `set-desktop-version.mjs` ran,
 //      matched nothing, wrote nothing, and CI called the step a success.
 //   2. Percent-encoding. A path containing a space, `#` or `?` is encoded in

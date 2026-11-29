@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); PRs
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); PRs
   #1119 (link keys), #1124 (cell encryption); issues #430, #727, #1546, #1560.
 - **Supersedes:** —
 
@@ -50,7 +50,7 @@ Chosen option: **A**.
 - **Pinned precondition.** `query_dataset` is not intern-exempt; the reveal condition is
   the presence of the turn's privacy handle. If interning throws, the rows are withheld.
 - **Link keys.** Every string column gets `__k_<column>` =
-  `HMAC-SHA256(secret, ownerOmadiaUserId ‖ "\n" ‖ normalize(raw))`, 16 hex characters
+  `HMAC-SHA256(secret, ownerIdariaUserId ‖ "\n" ‖ normalize(raw))`, 16 hex characters
   (`datasetLinkKey.ts`). The model sees this handle in clear. Filters on `__k_*` are
   refused on both `query_dataset` and `v4_filter` (#1560); a key is a join or distinct key
   only, and it cannot be listed as a non-personal field.

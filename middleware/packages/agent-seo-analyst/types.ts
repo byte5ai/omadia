@@ -1,9 +1,9 @@
 /**
- * PluginContext kommt aus dem shared Kontrakt @omadia/plugin-api.
+ * PluginContext kommt aus dem shared Kontrakt @idaria/plugin-api.
  * Re-Export hier, damit lokale Files weiter `./types.js`-Imports nutzen
  * können — kein Strukturtyp-Duplikat mehr, keine Cross-Package-Drift.
  */
-export type { NativeToolSpec, PluginContext } from '@omadia/plugin-api';
+export type { NativeToolSpec, PluginContext } from '@idaria/plugin-api';
 
 export interface PageMeta {
   title: string | null;

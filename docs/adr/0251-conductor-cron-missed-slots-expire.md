@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers, Wave 5 Conductor (#1715)
+- **Deciders:** idaria maintainers, Wave 5 Conductor (#1715)
 
 ## Context and Problem Statement
 

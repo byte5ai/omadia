@@ -4,7 +4,7 @@ import type {
   ChatStreamObserver,
   ChatTurnInput,
   SemanticAnswer,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * #2316 (ADR-0279) — the conversation's data block for a session scope (today:

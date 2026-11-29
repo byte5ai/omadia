@@ -123,8 +123,8 @@ export class LoopbackMcpServer {
    * set than what is advertised: `toolDispatchService` keeps handler-only
    * registrations dispatchable but unadvertised, and filters out tools whose
    * plugin failed the readiness gate. `dispatch` fails closed on a genuinely
-   * unknown name, so the exposure was bounded to real omadia tools
-   * deliberately kept off the wire — but `--allowedTools mcp__omadia__*`
+   * unknown name, so the exposure was bounded to real idaria tools
+   * deliberately kept off the wire — but `--allowedTools mcp__idaria__*`
    * pre-approves the entire namespace, which makes this handler the only
    * enforcement point there is.
    */
@@ -161,7 +161,7 @@ export class LoopbackMcpServer {
       // The listen callback bounds readiness and gives us the ephemeral port.
       // Security note (P2-4): this binds 127.0.0.1 on an ephemeral port and is
       // bearer-gated, so any local process that can read the 0600 mcp-config
-      // bearer can call omadia's tools — a local-process trust boundary.
+      // bearer can call idaria's tools — a local-process trust boundary.
       http.listen(0, '127.0.0.1', () => {
         http.removeListener('error', reject);
         resolve();
@@ -229,7 +229,7 @@ export class LoopbackMcpServer {
   private createRequestScopedServer(): McpServer {
     const mcp = new McpServer(
       {
-        name: this.deps.serverName ?? 'omadia-loopback',
+        name: this.deps.serverName ?? 'idaria-loopback',
         version: this.deps.serverVersion ?? '0.0.0',
       },
       { capabilities: { tools: {} } },
@@ -266,7 +266,7 @@ export class LoopbackMcpServer {
 
       // #1015 — only what this server advertised. Anything else is refused
       // here, because the pre-approval the CLI runs with covers the whole
-      // `mcp__omadia__*` namespace and cannot tell an advertised tool from an
+      // `mcp__idaria__*` namespace and cannot tell an advertised tool from an
       // unadvertised one.
       if (!this.advertisedToolNames.has(name)) {
         throw new McpError(

@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ClaimExtractor, type ClaimExtractorOptions } from '@omadia/verifier';
+import { ClaimExtractor, type ClaimExtractorOptions } from '@idaria/verifier';
 
 describe('verifier model calls ask for low effort, no thinking', () => {
   it('claim extraction', async () => {

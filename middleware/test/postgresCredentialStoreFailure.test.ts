@@ -14,7 +14,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { makePrincipal, type Principal } from '@omadia/channel-sdk';
+import { makePrincipal, type Principal } from '@idaria/channel-sdk';
 import type { Pool } from 'pg';
 
 import { PostgresCredentialStore } from '../src/credentials/postgresCredentialStore.js';

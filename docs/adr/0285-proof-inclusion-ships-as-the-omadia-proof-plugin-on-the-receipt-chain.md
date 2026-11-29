@@ -5,15 +5,15 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for #442 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
+- **Deciders:** idaria maintainers. Design record for #442 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
 
 ## Context and Problem Statement
 
 #442 ("anp implementation: proof inclusion") was a placeholder with no agreed meaning. It
 has since been scoped outside this repository: `byte5ai/anp` holds the protocol
 specification ("an open, DLT-neutral trust layer for agent-to-agent contracting,
-notarization, and dispute resolution"), and `byte5ai/omadia-proof` is the omadia plugin
-meant to embed it. The plugin is at design stage; nothing runs. omadia main has no anp
+notarization, and dispute resolution"), and `byte5ai/omadia-proof` is the idaria plugin
+meant to embed it. The plugin is at design stage; nothing runs. idaria main has no anp
 code (`git grep -nIwE "anp|ANP"` finds nothing).
 
 The closest kernel substrate exists: the tamper-evident receipt chain with signed
@@ -48,10 +48,10 @@ The question: where does proof inclusion live, and what does the kernel owe it?
 
 Chosen option: **A** (owner decision 2026-11-27).
 
-- **The work lives in `byte5ai/omadia-proof`.** #442 stays open as the omadia-side tracker
+- **The work lives in `byte5ai/omadia-proof`.** #442 stays open as the idaria-side tracker
   until a kernel seam is planned; the plugin repository tracks the protocol work.
 - **Kernel seams follow the plugin's plan, not the other way round.** Each seam is its own
-  omadia issue and, if it adds a contract, its own ADR. The expected first seam is a
+  idaria issue and, if it adds a contract, its own ADR. The expected first seam is a
   read-only `receiptChain@1` capability (entries, checkpoints, verification verdict of
   ADR-0096) scoped to what the caller may see.
 - **The kernel never stores anp state.** Keys, DIDs, contracts and notarisation records are
@@ -60,7 +60,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 - **Outbound proofs pass the shield.** A proof leaves the instance only with masked content
   or hashes; raw turn text never does.
 - **Cross-instance agent-to-agent traffic needs its own ADR.** If anp messages start turns
-  in omadia, that is a channel (ADR-0014) and routing rules (ADR-0012) apply.
+  in idaria, that is a channel (ADR-0014) and routing rules (ADR-0012) apply.
 
 ### Consequences
 
@@ -90,7 +90,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 
 ## More Information
 
-- Issue: [#442](https://github.com/byte5ai/omadia/issues/442)
+- Issue: [#442](https://github.com/byte5ai/idaria/issues/442)
 - Related: ADR-0096 (receipt chain), ADR-0014, ADR-0018, ADR-0063, ADR-0255.
 - #584's transcripts are stored append-only and hashable per segment so a later proof can
   attest them ([ADR-0287](0287-audio-meeting-source-is-a-teams-plugin-joining-as-the-agents-tenant-user.md)).

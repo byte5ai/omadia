@@ -35,7 +35,7 @@ function agent(): OperatorAgentDto {
     name: 'marketing',
     privacyProfile: 'default',
     enabled: true,
-    plugins: [{ id: '@omadia/confluence', config: {}, enabled: true }],
+    plugins: [{ id: '@idaria/confluence', config: {}, enabled: true }],
     bindings: [],
   } as unknown as OperatorAgentDto;
 }
@@ -45,7 +45,7 @@ function catalog(
 ): PluginCatalogEntryDto[] {
   return [
     {
-      id: '@omadia/confluence',
+      id: '@idaria/confluence',
       name: 'Confluence Connector',
       kind: 'integration',
       version: '0.3.3',

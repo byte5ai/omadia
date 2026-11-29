@@ -1,4 +1,4 @@
-# Fly config — omadia admin UI (Next.js).
+# Fly config — idaria admin UI (Next.js).
 # Deployed by fly/deploy.sh (app name is passed via --app).
 #
 # MIDDLEWARE_URL comes in as a Fly secret (set by deploy.sh) and points at
@@ -8,7 +8,7 @@
 primary_region = "fra"
 
 [build]
-  image = "ghcr.io/byte5ai/omadia-web-ui:latest"
+  image = "ghcr.io/byte5ai/idaria-web-ui:latest"
 
 [env]
   # The /bot-api proxy states X-Forwarded-Proto itself and drops the browser's

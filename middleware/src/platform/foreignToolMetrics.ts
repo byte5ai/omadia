@@ -4,7 +4,7 @@
  * occurrence, don't just log it, because a log line nobody is tailing and a
  * broken spawn gate produce the identical amount of visible signal — none.
  *
- * A foreign tool call is one the subscription-CLI agent made OUTSIDE omadia's
+ * A foreign tool call is one the subscription-CLI agent made OUTSIDE idaria's
  * loopback MCP server, i.e. one of the CLI's own built-in tools (`Bash`,
  * `Read`, …). OM-81 (#991) removes those at spawn time via `--tools ""`, a
  * deny list and `--permission-mode dontAsk`, so the expected value of every
@@ -56,7 +56,7 @@ let state: MutableState = emptyState();
 function defaultAlert(toolName: string, agentSlug: string, calls: number): void {
   console.error(
     `[security] FOREIGN tool call "${toolName}" from agent "${agentSlug}" — ` +
-      'this call did NOT go through omadia\'s loopback MCP server, so the ' +
+      'this call did NOT go through idaria\'s loopback MCP server, so the ' +
       'subscription-CLI spawn gate (OM-81, #991) did not hold. ' +
       `foreignCallsThisProcess=${String(calls)}`,
   );

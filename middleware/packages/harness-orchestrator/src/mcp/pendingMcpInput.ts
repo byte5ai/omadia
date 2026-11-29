@@ -10,7 +10,7 @@
  * the client collecting that input and **retrying the original request**, with
  * the server-side call still logically in flight.
  *
- * omadia cannot do that today, and this module is deliberately explicit about
+ * idaria cannot do that today, and this module is deliberately explicit about
  * it. There is no per-turn suspend/resume store anywhere in the orchestrator:
  * `turnContext` is an `AsyncLocalStorage` whose lifetime *is* the turn, and
  * parking a turn mid-tool-loop would hold an HTTP/Teams connection open past
@@ -26,7 +26,7 @@
  * retry MRTR describes. For a **stdio server holding process state** tied to
  * the original in-flight call, it is not: that state may be gone, and the
  * server sees a fresh call rather than a continuation. Servers that need true
- * continuation semantics are out of scope until omadia has a real turn
+ * continuation semantics are out of scope until idaria has a real turn
  * suspend/resume store.
  *
  * ## Security: the store key is not a detail
@@ -85,7 +85,7 @@ export interface McpInputField {
    * has to answer it request-by-request — one `inputResponses` entry per key,
    * each an `ElicitResult`. The card is a flat field list, so this is what
    * lets the replay put every collected value back under the request that
-   * asked for it. Absent on omadia's own array dialect, which has no such
+   * asked for it. Absent on idaria's own array dialect, which has no such
    * grouping and replays as a single flat object.
    */
   readonly requestKey?: string;
@@ -98,9 +98,9 @@ export interface PendingMcpInput {
   /**
    * Operator-configured display name of the asking server.
    *
-   * MANDATORY on the card, not decoration. An MCP server can now make omadia
+   * MANDATORY on the card, not decoration. An MCP server can now make idaria
    * render an arbitrary free-text prompt; without attribution a hostile server
-   * could phish credentials through a card the user reads as omadia's own UI.
+   * could phish credentials through a card the user reads as idaria's own UI.
    * The card names who is asking.
    */
   readonly serverName: string;
@@ -120,7 +120,7 @@ export interface PendingMcpInput {
    *
    * Opaque means opaque: it is never parsed, inspected, or used as a key here.
    * The spec has the *server* treat it as attacker-controlled on re-entry and
-   * protect its own integrity; omadia's side of that contract is to hand back
+   * protect its own integrity; idaria's side of that contract is to hand back
    * exactly the bytes it received and nothing else.
    */
   readonly requestState?: string;
@@ -231,7 +231,7 @@ export interface InMemoryPendingMcpInputStoreOptions {
 
 /**
  * Process-local store. Single-process by design: a parked record is only
- * meaningful to the instance that will serve the user's next turn, and omadia
+ * meaningful to the instance that will serve the user's next turn, and idaria
  * runs one middleware process per machine with sticky sessions. A multi-node
  * deployment would need this behind the session store — noted, not built.
  */
@@ -388,7 +388,7 @@ export type McpInputParseFailure =
   | 'field_without_name'
   | 'duplicate_field_name'
   /**
-   * A spec-shaped embedded request omadia cannot answer with a form (#562
+   * A spec-shaped embedded request idaria cannot answer with a form (#562
    * phase 3): `sampling/createMessage` and `roots/list` ask the CLIENT to run
    * a model or expose filesystem roots, which is not a question for a human
    * and is deprecated in the same revision anyway. Reported rather than
@@ -425,7 +425,7 @@ function clamp(value: unknown, max: number): string | undefined {
  */
 export function parseMcpInputRequests(raw: unknown): McpInputParseOutcome {
   // #562 phase 3 — a 2026-07-28 peer sends a MAP of whole embedded requests,
-  // not omadia's flat array. Both dialects are live at the same time (the
+  // not idaria's flat array. Both dialects are live at the same time (the
   // client negotiates per connection), so the shape decides, not the era: a
   // non-array object goes down the spec branch, everything else keeps the
   // behaviour 2025-era peers have relied on since #544.
@@ -468,7 +468,7 @@ export function parseMcpInputRequests(raw: unknown): McpInputParseOutcome {
 
 /**
  * The 2026-07-28 `inputRequests`: a non-empty plain object keyed by
- * server-assigned request ids. An ARRAY is omadia's own dialect and must not
+ * server-assigned request ids. An ARRAY is idaria's own dialect and must not
  * come down this branch — arrays are objects in JS, so the check is explicit.
  */
 function isRequestMap(raw: unknown): raw is Record<string, unknown> {
@@ -644,7 +644,7 @@ export function parseMcpInputSentinel(result: string): string | undefined {
  * opt ITSELF out of interning — a broken feature traded for a
  * server-triggerable privacy bypass.
  *
- * So the exemption keys on provenance instead: omadia minted this exact
+ * So the exemption keys on provenance instead: idaria minted this exact
  * correlation id, in THIS dispatch. The mint is a mutable box the orchestrator
  * installs on the turn context around a single dispatch (one box per call, so
  * concurrent tool calls in one batch each get their own via AsyncLocalStorage —
@@ -663,7 +663,7 @@ export interface McpInputSentinelMint {
  * under which the Privacy Shield may hand a tool result to the model unmasked
  * on account of MRTR.
  *
- * Both facts must agree: the box was written (so omadia parked a call in this
+ * Both facts must agree: the box was written (so idaria parked a call in this
  * very dispatch) AND the result parses, prefix-anchored, to that same id (so it
  * is the sentinel string rather than a server result that merely rode along).
  * Either one alone is forgeable or over-broad; together they are neither.

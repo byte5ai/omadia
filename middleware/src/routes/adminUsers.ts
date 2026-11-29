@@ -51,12 +51,12 @@ interface AdminUsersDeps {
    */
   loginDevices?: Pick<LoginDevices, 'forget'>;
   /**
-   * #1840 — resolves the account's omadia user id (the knowledge-graph
+   * #1840 — resolves the account's idaria user id (the knowledge-graph
    * cluster id the memory purge and the owner lists use) from its web
    * channel identity, for the detail page. Optional: without a graph the
    * page shows none.
    */
-  findOmadiaUserId?: (usersId: string) => Promise<string | null>;
+  findIdariaUserId?: (usersId: string) => Promise<string | null>;
 }
 
 /**
@@ -107,8 +107,8 @@ export function createAdminUsersRouter(deps: AdminUsersDeps): Router {
       res.status(404).json({ code: 'admin_users.not_found' });
       return;
     }
-    const omadiaUserId = await deps.findOmadiaUserId?.(user.id).catch((err: unknown) => {
-      console.warn('[admin-users] omadia user id lookup failed:', err instanceof Error ? err.message : err);
+    const idariaUserId = await deps.findIdariaUserId?.(user.id).catch((err: unknown) => {
+      console.warn('[admin-users] idaria user id lookup failed:', err instanceof Error ? err.message : err);
       return null;
     });
     // #1765 — the delete confirmation names what goes with the account.
@@ -120,7 +120,7 @@ export function createAdminUsersRouter(deps: AdminUsersDeps): Router {
       routineCount = null;
       console.error(`[admin-users] counting the routines of user ${user.id} failed: ${err instanceof Error ? err.message : String(err)}`);
     }
-    res.json({ user: { ...toPublicUser(user), omadiaUserId: omadiaUserId ?? null }, routine_count: routineCount });
+    res.json({ user: { ...toPublicUser(user), idariaUserId: idariaUserId ?? null }, routine_count: routineCount });
   });
 
   // ── POST /admin/users ─────────────────────────────────────────────────────
@@ -370,7 +370,7 @@ function toPublicUser(u: UserRecord): PublicUser {
 /** The fields PATCH accepts; anything else is refused, never dropped (#1314). */
 const PATCHABLE_FIELDS: ReadonlySet<string> = new Set(['display_name', 'status', 'role']);
 const USER_STATUSES: readonly UserStatus[] = ['active', 'disabled'];
-/** omadia has exactly one role today: every user is an administrator. */
+/** idaria has exactly one role today: every user is an administrator. */
 const USER_ROLES: readonly UserRole[] = ['admin'];
 
 type UserPatch = Parameters<UserStore['update']>[1];

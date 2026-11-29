@@ -24,7 +24,7 @@ export const ODOO_CLIENT_SERVICE_NAME = 'odoo.client';
 
 /** The plugin that must own `odoo.client` / `odoo.schema` for the kernel to
  *  use them: service names are first-come, so any plugin could register one. */
-export const ODOO_PLUGIN_ID = '@omadia/integration-odoo';
+export const ODOO_PLUGIN_ID = '@idaria/integration-odoo';
 
 /** Bounds on what the schema service may make the kernel seed or send on. */
 export const MAX_SCHEMA_MODELS = 200;

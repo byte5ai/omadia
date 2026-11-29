@@ -8,7 +8,7 @@ import { probePgTest } from './_helpers/pgTestDb.js';
 import {
   allowsVectorWrites,
   evaluateEmbeddingModelGate,
-} from '@omadia/knowledge-graph-neon/dist/embeddingModelGate.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingModelGate.js';
 
 /**
  * #440 — the runtime vector-column width migration, against a REAL Postgres.

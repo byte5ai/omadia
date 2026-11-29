@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-// Imported from source (not the `@omadia/channel-sdk` dist barrel): #579 was
+// Imported from source (not the `@idaria/channel-sdk` dist barrel): #579 was
 // added after the last dist build — same rationale as the #643/#647 imports.
 import {
   POSTURE_ORDER,

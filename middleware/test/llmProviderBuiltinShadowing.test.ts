@@ -1,6 +1,6 @@
 /**
  * #1451 — a provider plugin that reuses a BUILT-IN provider id (the Hub's
- * `@omadia/plugin-llm-anthropic` registers under `anthropic`, the same id the
+ * `@idaria/plugin-llm-anthropic` registers under `anthropic`, the same id the
  * bundled descriptor uses) replaces the bundled entry. Uninstalling it used to
  * leave the catalog with NO `anthropic` entry at all until the next restart:
  * the model registry then knew no Anthropic model, `resolveConfiguredModel`
@@ -19,7 +19,7 @@ import {
   listModelsByProvider,
   resolveConfiguredModel,
   LlmProviderCatalog,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { registerBuiltinLlmProviders } from '../src/platform/builtinLlmProviders.js';
 import {
@@ -27,7 +27,7 @@ import {
   unregisterPluginLlmProvider,
 } from '../src/platform/llmProviderManifest.js';
 
-/** A plugin manifest shaped like `@omadia/plugin-llm-anthropic`: it declares
+/** A plugin manifest shaped like `@idaria/plugin-llm-anthropic`: it declares
  *  the provider under the id the bundled descriptor already owns. */
 const SHADOWING_MANIFEST = {
   kind: 'extension',

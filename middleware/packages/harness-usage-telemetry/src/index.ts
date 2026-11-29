@@ -1,5 +1,5 @@
 /**
- * @omadia/usage-telemetry — LLM token-usage + cost capture and aggregation.
+ * @idaria/usage-telemetry — LLM token-usage + cost capture and aggregation.
  *
  * Write path:  initUsageRecorder(pool) once → recordUsage(...) per call, or
  *              wrap an LlmProvider with withProviderUsageTracking(provider, {source}).
@@ -67,7 +67,7 @@ export const CLI_COMPLETION_USAGE_SOURCE: (typeof SUBSCRIPTION_SOURCES)[1] =
   'claude-cli-completion';
 
 // #2090 — count and bound the model calls of an async scope: the host half of
-// the provider contract's `admitModelCall` (`@omadia/llm-provider-api`).
+// the provider contract's `admitModelCall` (`@idaria/llm-provider-api`).
 // Spec 2042 §5.10 — the model gateway's execution contexts, mode and halts.
 export {
   callSiteOf,

@@ -122,14 +122,14 @@ The accessor implementation MOVES to the plugin repo; core keeps only the generi
 
 ### 5 — `packages/plugin-api/**` (11) ⚠️ PUBLIC CONTRACT
 
-`@omadia/plugin-api` is published and re-exports everything (`src/index.ts:1`). Removing
+`@idaria/plugin-api` is published and re-exports everything (`src/index.ts:1`). Removing
 these is a **SemVer-major break** for every Hub plugin that imports them:
 
 `:182` `PluginContext.devJobs` · `:1370` `DevJobKind` · `:1373-1387` `DevJobStatus` ·
 `:1388-1397` `DevJobDescriptor` · `:1399-1405` `DevJobCreateRequest` ·
 `:1407-1413` `DevJobEventRecord` · `:1424-1448` `DevJobsAccessor`.
 
-Recommendation: MOVE the six type declarations into a `@omadia/dev-platform-plugin-api`
+Recommendation: MOVE the six type declarations into a `@idaria/dev-platform-plugin-api`
 package owned by the new repo. Also `:765` — a JSDoc nav example uses `/admin/dev-platform`;
 scrub.
 

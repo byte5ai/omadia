@@ -3,17 +3,17 @@
  *
  * Spec §6: "#333 produces Principals. #575 consumes Principals and produces
  * decisions." `resolveTurnOwnerIdentity` is where a turn's caller becomes a
- * canonical omadia identity, so it is where the projection belongs — #575 must
+ * canonical idaria identity, so it is where the projection belongs — #575 must
  * never have to re-derive one.
  *
  * The two properties worth pinning:
  *
- *  1. The principal mirrors `omadiaUserId` and NOTHING ELSE. In particular an
+ *  1. The principal mirrors `idariaUserId` and NOTHING ELSE. In particular an
  *     `authSubjectKey` present without a canonical id yields no principal — an
- *     IdP subject names an account at a provider, not a subject in omadia's id
+ *     IdP subject names an account at a provider, not a subject in idaria's id
  *     space, and substituting one for the other is a cross-space identity mixup.
  *  2. Absence stays absence. A turn with no resolvable identity gets no
- *     principal rather than a blank one, matching how `omadiaUserId` already
+ *     principal rather than a blank one, matching how `idariaUserId` already
  *     fails closed.
  */
 
@@ -25,7 +25,7 @@ import { resolveTurnOwnerIdentity } from '../packages/harness-orchestrator/src/r
 type KgStub = Parameters<typeof resolveTurnOwnerIdentity>[0];
 
 function knowledgeGraphReturning(result: {
-  omadiaUserId?: string;
+  idariaUserId?: string;
   clusterAuthSubject?: { providerUserId: string };
 }): KgStub {
   return {
@@ -41,7 +41,7 @@ const channelInput = {
 describe('#333 — resolveTurnOwnerIdentity projects a Principal', () => {
   it('an HTTP turn: the canonical id becomes a user principal', async () => {
     const identity = await resolveTurnOwnerIdentity(undefined, { userId: 'USER-Uuid-1' });
-    assert.equal(identity.omadiaUserId, 'USER-Uuid-1');
+    assert.equal(identity.idariaUserId, 'USER-Uuid-1');
     // Canonicalized by `makePrincipal`, so it matches a stored binding row.
     assert.deepEqual(identity.principal, { kind: 'user', userId: 'user-uuid-1' });
   });
@@ -50,7 +50,7 @@ describe('#333 — resolveTurnOwnerIdentity projects a Principal', () => {
     // The whole point of the join — `raw-channel-id` must never become the
     // principal, or a dataset imported in Teams is unfindable by the same user.
     const identity = await resolveTurnOwnerIdentity(
-      knowledgeGraphReturning({ omadiaUserId: 'canonical-uuid' }),
+      knowledgeGraphReturning({ idariaUserId: 'canonical-uuid' }),
       channelInput,
     );
     assert.deepEqual(identity.principal, { kind: 'user', userId: 'canonical-uuid' });

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { GraphNode, KnowledgeGraph } from '@omadia/plugin-api';
+import type { GraphNode, KnowledgeGraph } from '@idaria/plugin-api';
 
 import { auditActorFromRequest, type AdminAuditLog } from '../auth/adminAuditLog.js';
 
@@ -88,8 +88,8 @@ export function createMemoryOwnerlessRouter(deps: MemoryOwnerlessDeps): Router {
       return;
     }
     // memory_acl_audit records the knowledge-graph user id of the actor.
-    const omadiaUserId = req.session?.omadia_user_id;
-    if (!omadiaUserId) {
+    const idariaUserId = req.session?.idaria_user_id;
+    if (!idariaUserId) {
       res.status(401).json({ code: 'auth.required', message: 'login required' });
       return;
     }
@@ -113,7 +113,7 @@ export function createMemoryOwnerlessRouter(deps: MemoryOwnerlessDeps): Router {
     }
     try {
       await kg.deleteOwnerlessMemory(id, {
-        actorOmadiaUserId: omadiaUserId,
+        actorIdariaUserId: idariaUserId,
         ...(reason ? { reason } : {}),
       });
       res.status(204).end();

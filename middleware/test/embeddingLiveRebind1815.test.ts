@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { perCallerService, type EmbeddingClient, type EmbeddingProvider } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { perCallerService, type EmbeddingClient, type EmbeddingProvider } from '@idaria/plugin-api';
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { startGateRunner } from '@omadia/knowledge-graph-neon/dist/gateReevaluation.js';
-import { KnowledgeGraphTool } from '@omadia/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { startGateRunner } from '@idaria/knowledge-graph-neon/dist/gateReevaluation.js';
+import { KnowledgeGraphTool } from '@idaria/orchestrator';
 
 import { activate } from '../packages/harness-orchestrator-extras/src/plugin.js';
 import type { MemoryFeatureStatus } from '../packages/harness-orchestrator-extras/src/memoryFeatureStatus.js';
@@ -236,7 +236,7 @@ describe('#1817 — a disposed model service refuses calls through a held refere
   it('rejects embed() once the provider disposed its registration', async () => {
     const registry = new ServiceRegistry();
     const calls: string[] = [];
-    const dispose = registry.provide('embeddingClient', vectorClient([1], calls), '@omadia/embedding-adapter-openai');
+    const dispose = registry.provide('embeddingClient', vectorClient([1], calls), '@idaria/embedding-adapter-openai');
     const held = registry.get<EmbeddingClient>('embeddingClient');
     assert.ok(held);
     await held.embed('before');
@@ -264,7 +264,7 @@ describe('#2298 — a per-caller factory registration is retractable', () => {
     const dispose = registry.provide(
       'embeddingClient',
       perCallerService(() => vectorClient([1], calls)),
-      '@omadia/embedding-adapter-openai',
+      '@idaria/embedding-adapter-openai',
     );
     const forA = registry.get<EmbeddingClient>('embeddingClient', { agentId: 'a', pluginId: 'a' });
     const forB = registry.get<EmbeddingClient>('embeddingClient', { agentId: 'b', pluginId: 'b' });

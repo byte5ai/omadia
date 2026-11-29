@@ -5,7 +5,7 @@ import { auditActorFromRequest } from '../auth/adminAuditLog.js';
 import type { AuditEntryInput, WebhookAuditEntryInput } from '../auth/adminAuditLog.js';
 import type { ConductorWebhookPosture } from './webhookRoutes.js';
 
-import type { JsonObject, WorkflowGraph } from '@omadia/conductor-core';
+import type { JsonObject, WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorBuilderUnavailableError } from './builderAgent.js';
 import type { BuilderChatMessage, ConductorBuilderAgent } from './builderAgent.js';
@@ -134,7 +134,7 @@ export interface ConductorRouterDeps {
    */
   auditRoleChange?: (entry: {
     actor: string;
-    /** #775 — the session's omadia user uuid, when the session carries one.
+    /** #775 — the session's idaria user uuid, when the session carries one.
      *  `actor` above is the SUB (an email under local auth), which must never
      *  be written to the uuid `admin_audit.actor_id` column. */
     actorUserId?: string;
@@ -165,7 +165,7 @@ export interface ConductorRouterDeps {
 /**
  * Operator-facing Conductor API, mounted behind requireAuth at
  * /api/v1/operator/conductors. Lets an operator publish a workflow (graph
- * validated by @omadia/conductor-core before persist), start manual runs, and
+ * validated by @idaria/conductor-core before persist), start manual runs, and
  * read the durable run trace.
  */
 // Caps on conversational-builder input — the message + history + graph are all inlined verbatim into

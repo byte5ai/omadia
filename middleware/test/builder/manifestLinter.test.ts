@@ -17,30 +17,30 @@ function seedServiceTypeRegistry(): void {
   _resetServiceTypeRegistryForTests();
   registerServiceType('odoo.client', {
     providedBy: 'de.byte5.integration.odoo',
-    typeImport: { from: '@omadia/integration-odoo', name: 'OdooClient' },
+    typeImport: { from: '@idaria/integration-odoo', name: 'OdooClient' },
   });
   registerServiceType('odoo.cache', {
     providedBy: 'de.byte5.integration.odoo',
-    typeImport: { from: '@omadia/integration-odoo', name: 'OdooResponseCache' },
+    typeImport: { from: '@idaria/integration-odoo', name: 'OdooResponseCache' },
   });
   registerServiceType('confluence.client', {
     providedBy: 'de.byte5.integration.confluence',
     typeImport: {
-      from: '@omadia/integration-confluence',
+      from: '@idaria/integration-confluence',
       name: 'ConfluenceClient',
     },
   });
   registerServiceType('confluence.toolkit', {
     providedBy: 'de.byte5.integration.confluence',
     typeImport: {
-      from: '@omadia/integration-confluence',
+      from: '@idaria/integration-confluence',
       name: 'LocalSubAgentTool[]',
     },
   });
   registerServiceType('microsoft365.graph', {
     providedBy: 'de.byte5.integration.microsoft365',
     typeImport: {
-      from: '@omadia/integration-microsoft365',
+      from: '@idaria/integration-microsoft365',
       name: 'Microsoft365Accessor',
     },
   });

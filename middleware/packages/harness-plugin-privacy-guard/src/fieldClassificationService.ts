@@ -20,7 +20,7 @@ import type {
   ModelClassificationResult,
   PrivacyFieldSampleService,
   PromptPiiDetector,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { withC1Priority } from './c1Detector.js';
 import { createFieldObservationRecorder } from './fieldObservations.js';

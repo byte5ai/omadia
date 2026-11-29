@@ -14,7 +14,7 @@
 
 import { Router, type Request, type Response } from 'express';
 
-import type { PublishStore } from '@omadia/publish';
+import type { PublishStore } from '@idaria/publish';
 
 import type { PublishAppSummary } from '../services/publishAppCatalog.js';
 

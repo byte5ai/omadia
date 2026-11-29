@@ -183,7 +183,7 @@ export function createRuntimeRouter(deps: RuntimeDeps): Router {
   });
 
   // GET /privacy-posture — #1507/#1508. Is a Privacy Shield provider live, and
-  // does the org-wide `OMADIA_PRIVACY_FORCE_GUARDED` clamp apply? Read by the
+  // does the org-wide `IDARIA_PRIVACY_FORCE_GUARDED` clamp apply? Read by the
   // dashboard/admin banner and the per-plugin privacy picker. Behind
   // requireAuth with the rest of this router, never on /health.
   router.get('/privacy-posture', async (req: Request, res: Response) => {
@@ -248,7 +248,7 @@ export function createRuntimeRouter(deps: RuntimeDeps): Router {
   // The same probe runs automatically on every activation (fresh install, boot,
   // and the reactivation that follows a setup-field edit). This endpoint exists
   // for the case none of those cover: a key revoked or repaired UPSTREAM, with
-  // nothing on the omadia side having changed. Without it the only way to
+  // nothing on the idaria side having changed. Without it the only way to
   // re-check was to save a field you did not want to change.
   //
   // Deliberately a POST: it talks to a third-party system and writes the
@@ -518,7 +518,7 @@ export function createRuntimeRouter(deps: RuntimeDeps): Router {
   // only the second one is safe to build a UI on.
   //
   // SUPERSEDED BY `/grants`, KEPT VERBATIM. Every shipped operator guide
-  // documents this exact URL and body — `@omadia/dev-platform`'s ships a `curl`
+  // documents this exact URL and body — `@idaria/dev-platform`'s ships a `curl`
   // for it — so it stays, answering the shape it always has, over the same core
   // the new route uses. Deleting it would break the one documented way an
   // operator grants a public path today, in the very release that finally gives

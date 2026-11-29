@@ -1,7 +1,7 @@
 # Root Cause Analyses
 
 This directory records root cause analyses (RCAs) for operational incidents in
-**omadia**: production outages, release quirks, and data issues worth learning
+**idaria**: production outages, release quirks, and data issues worth learning
 from.
 
 An RCA captures what broke, why, and what stops it from happening again. It is

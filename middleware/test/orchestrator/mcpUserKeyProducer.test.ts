@@ -39,18 +39,18 @@ import type {
   LlmProvider,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import type {
   ChatAgent,
   ChatTurnInput,
   ChatTurnResult,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   NativeToolRegistry,
   Orchestrator,
   turnContext,
-} from '@omadia/orchestrator';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import { createChatRouter } from '../../src/routes/chat.js';
 import { routeTurnFrom } from '../_helpers/webRouteTurn.js';
@@ -399,7 +399,7 @@ function fakeKnowledgeGraph(opts?: {
   return {
     resolveOrCreateChannelIdentity: async (ingest: { channelUserId: string }) =>
       Promise.resolve({
-        omadiaUserId: CLUSTER_BY_CHANNEL_USER[ingest.channelUserId] ?? CANONICAL_UUID,
+        idariaUserId: CLUSTER_BY_CHANNEL_USER[ingest.channelUserId] ?? CANONICAL_UUID,
         // Absent unless some identity in the cluster has been through an
         // authenticating login — a channel-only user genuinely has none.
         ...(opts?.withAuthSubject
@@ -478,7 +478,7 @@ describe('W4-1 producer — channel turns (orchestrator, option (b))', () => {
   // `perUser.userKey === CANONICAL_UUID` as the desired outcome. That pinned
   // the BUG rather than the contract: `/mcp-servers/:id/authorize` stores a
   // `per_user` OAuth token under the session's `sub` (the IdP subject), never
-  // under the canonical omadia uuid, so a turn keyed on the uuid looks up a
+  // under the canonical idaria uuid, so a turn keyed on the uuid looks up a
   // token that was never stored and fails closed 100% of the time. The old
   // assertions were green because they only ever checked that SOME key was
   // produced — never that it was a key a token could exist under.

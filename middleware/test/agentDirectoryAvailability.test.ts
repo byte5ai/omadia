@@ -13,7 +13,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { SnapshotRoutingView } from '../packages/harness-orchestrator/src/registry/routingView.js';
 import type { AgentRow, ConfigSnapshot } from '../packages/harness-orchestrator/src/registry/configStore.js';

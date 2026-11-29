@@ -12,7 +12,7 @@ import { getKnownServicePackages } from './serviceTypeRegistry.js';
  *
  * Today the boilerplate ships with `peerDependencies: { zod }` only —
  * `npmDeps = { zod: ... }`, `workspaceDeps = {}`. As the boilerplate gains
- * more deps (e.g. `@omadia/plugin-api`), the helper picks them up
+ * more deps (e.g. `@idaria/plugin-api`), the helper picks them up
  * automatically: `@byte5/X` is treated as a workspace package living at
  * `middleware/packages/X/` (the platform's package-naming convention).
  */
@@ -74,10 +74,10 @@ export const BUILD_TIME_ONLY_DEPS: Readonly<Record<string, string>> = {
  * Long-term: clear these by moving the folder to match the package name.
  */
 const PACKAGE_FOLDER_ALIASES: Readonly<Record<string, string>> = {
-  // Package was renamed `@byte5/harness-ui-helpers` → `@omadia/plugin-ui-helpers`
+  // Package was renamed `@byte5/harness-ui-helpers` → `@idaria/plugin-ui-helpers`
   // but the workspace folder kept its harness-prefixed name. Folder-rename
   // tracked as separate cleanup ticket.
-  '@omadia/plugin-ui-helpers': 'harness-ui-helpers',
+  '@idaria/plugin-ui-helpers': 'harness-ui-helpers',
 };
 
 export interface BuildTemplateConfig {
@@ -146,11 +146,11 @@ export async function loadBuildTemplateConfig(
   const workspaceDeps: Record<string, string> = {};
 
   for (const [name, range] of Object.entries(declaredDeps)) {
-    // Phase 5B: accept any scoped name (`@omadia/x`, `@byte5/x`, …) as
+    // Phase 5B: accept any scoped name (`@idaria/x`, `@byte5/x`, …) as
     // a workspace dep. Pre-rename only `@byte5/*` was treated this way;
-    // post-rename the workspace ships `@omadia/*` packages and the
+    // post-rename the workspace ships `@idaria/*` packages and the
     // build template's boilerplate references them under that scope.
-    if (name.startsWith('@omadia/') || name.startsWith('@byte5/')) {
+    if (name.startsWith('@idaria/') || name.startsWith('@byte5/')) {
       // B.12 production-fix — some packages were renamed (package.json
       // `name` field changed) without renaming the on-disk folder. The
       // PACKAGE_FOLDER_ALIASES below maps published-name → folder for
@@ -194,7 +194,7 @@ export async function loadBuildTemplateConfig(
   // live at plugin-activation time, so it can name packages that do NOT live
   // under `middleware/packages/<folder>` — uploaded/hot-installed
   // integrations, or first-party ones whose on-disk folder drifts from the
-  // package name (e.g. `harness-integration-odoo` vs `@omadia/integration-
+  // package name (e.g. `harness-integration-odoo` vs `@idaria/integration-
   // odoo`). Those resolve by their REAL path via the activation hook's
   // `linkWorkspacePackageIntoTemplate` + the boot reconciliation in
   // index.ts. So a name we can't resolve to a workspace folder here is no
@@ -203,7 +203,7 @@ export async function loadBuildTemplateConfig(
   // in the template hash and survive a `node_modules` rebuild.
   if (includeRegistryDeps) {
     for (const pkgName of getKnownServicePackages()) {
-      // Phase 5B: accept any scoped package (@omadia/x, @byte5/x,
+      // Phase 5B: accept any scoped package (@idaria/x, @byte5/x,
       // @third-party/x) as well as bare names. The workspace folder
       // convention drops the scope prefix; bare names map 1:1.
       if (pkgName in workspaceDeps) continue;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fly-deploy.sh — THE way to deploy byte5's own Fly instance of omadia
+# fly-deploy.sh — THE way to deploy byte5's own Fly instance of idaria
 # (apps odoo-bot-middleware + odoo-bot-harness). Not the public installer:
 # that is fly/deploy.sh, which provisions a NEW set of apps.
 #
@@ -7,7 +7,7 @@
 #
 # What it does, in order:
 #   1. refuses a dirty checkout and the main checkout (see --help for why)
-#   2. takes the shared lock /tmp/omadia-fly-deploy.lock (mkdir, waits)
+#   2. takes the shared lock /tmp/idaria-fly-deploy.lock (mkdir, waits)
 #   3. git fetch origin, resolves the target (default origin/main)
 #   4. reads the live sha from the middleware /health; skips if the target
 #      is already shipped (unless --force)
@@ -15,23 +15,23 @@
 #      changed between live and target (unless --allow-config-diff)
 #   6. builds a fresh detached worktree at the target in a temp dir, copies
 #      the gitignored fly.toml files into it, deploys middleware then web-ui
-#      with --build-arg OMADIA_VERSION=sha-<8>
-#   7. verifies /health version, /.well-known/omadia-ui (wss://) and the
+#      with --build-arg IDARIA_VERSION=sha-<8>
+#   7. verifies /health version, /.well-known/idaria-ui (wss://) and the
 #      Secure flag on the Entra login-start cookie on both apps
 #   8. removes the temp worktree and releases the lock (trap, always)
 
 set -euo pipefail
 
 # --- configuration (env-overridable) -----------------------------------------
-MW_TOML="${OMADIA_FLY_MIDDLEWARE_TOML:-$HOME/sources/odoo-bot/fly.toml}"
-UI_TOML="${OMADIA_FLY_WEBUI_TOML:-$HOME/sources/odoo-bot/web-ui/fly.toml}"
-MW_APP="${OMADIA_FLY_MIDDLEWARE_APP:-odoo-bot-middleware}"
-UI_APP="${OMADIA_FLY_WEBUI_APP:-odoo-bot-harness}"
-MW_URL="${OMADIA_FLY_MIDDLEWARE_URL:-https://${MW_APP}.fly.dev}"
-UI_URL="${OMADIA_FLY_WEBUI_URL:-https://${UI_APP}.fly.dev}"
-LOCK_DIR="${OMADIA_FLY_LOCK_DIR:-/tmp/omadia-fly-deploy.lock}"
-VERIFY_TIMEOUT="${OMADIA_FLY_VERIFY_TIMEOUT:-300}"
-REMOTE="${OMADIA_FLY_REMOTE:-origin}"
+MW_TOML="${IDARIA_FLY_MIDDLEWARE_TOML:-$HOME/sources/odoo-bot/fly.toml}"
+UI_TOML="${IDARIA_FLY_WEBUI_TOML:-$HOME/sources/odoo-bot/web-ui/fly.toml}"
+MW_APP="${IDARIA_FLY_MIDDLEWARE_APP:-odoo-bot-middleware}"
+UI_APP="${IDARIA_FLY_WEBUI_APP:-odoo-bot-harness}"
+MW_URL="${IDARIA_FLY_MIDDLEWARE_URL:-https://${MW_APP}.fly.dev}"
+UI_URL="${IDARIA_FLY_WEBUI_URL:-https://${UI_APP}.fly.dev}"
+LOCK_DIR="${IDARIA_FLY_LOCK_DIR:-/tmp/idaria-fly-deploy.lock}"
+VERIFY_TIMEOUT="${IDARIA_FLY_VERIFY_TIMEOUT:-300}"
+REMOTE="${IDARIA_FLY_REMOTE:-origin}"
 
 readonly LOCK_POLL_SECONDS=30
 readonly VERIFY_POLL_SECONDS=10
@@ -62,7 +62,7 @@ Usage: scripts/fly-deploy.sh [options]
 
 Deploy byte5's own Fly instance (odoo-bot-middleware + odoo-bot-harness)
 from a fresh detached worktree at the target commit, stamped with
-OMADIA_VERSION=sha-<8>, under the shared deploy lock, then verify it live.
+IDARIA_VERSION=sha-<8>, under the shared deploy lock, then verify it live.
 
 Run it from a CLEAN LINKED WORKTREE of the repo (not ~/sources/odoo-bot):
   - the main checkout holds gitignored private packages
@@ -77,7 +77,7 @@ Options:
   --sha <rev>           target commit (default: origin/main after git fetch)
   --no-cache            pass --no-cache to both fly deploy calls (use it when
                         unsure; the Depot builder once reused a layer with an
-                        empty OMADIA_VERSION)
+                        empty IDARIA_VERSION)
   --skip-webui          deploy only the middleware (web-ui verify skips the
                         version check)
   --skip-middleware     deploy only the web-ui (middleware verify skips the
@@ -96,15 +96,15 @@ Options:
   -h, --help            this text
 
 Environment (defaults in brackets):
-  OMADIA_FLY_MIDDLEWARE_TOML  [$HOME/sources/odoo-bot/fly.toml]
-  OMADIA_FLY_WEBUI_TOML       [$HOME/sources/odoo-bot/web-ui/fly.toml]
-  OMADIA_FLY_MIDDLEWARE_APP   [odoo-bot-middleware]
-  OMADIA_FLY_WEBUI_APP        [odoo-bot-harness]
-  OMADIA_FLY_MIDDLEWARE_URL   [https://<middleware-app>.fly.dev]
-  OMADIA_FLY_WEBUI_URL        [https://<webui-app>.fly.dev]
-  OMADIA_FLY_LOCK_DIR         [/tmp/omadia-fly-deploy.lock]
-  OMADIA_FLY_VERIFY_TIMEOUT   [300] seconds to wait for /health to flip
-  OMADIA_FLY_REMOTE           [origin]
+  IDARIA_FLY_MIDDLEWARE_TOML  [$HOME/sources/odoo-bot/fly.toml]
+  IDARIA_FLY_WEBUI_TOML       [$HOME/sources/odoo-bot/web-ui/fly.toml]
+  IDARIA_FLY_MIDDLEWARE_APP   [odoo-bot-middleware]
+  IDARIA_FLY_WEBUI_APP        [odoo-bot-harness]
+  IDARIA_FLY_MIDDLEWARE_URL   [https://<middleware-app>.fly.dev]
+  IDARIA_FLY_WEBUI_URL        [https://<webui-app>.fly.dev]
+  IDARIA_FLY_LOCK_DIR         [/tmp/idaria-fly-deploy.lock]
+  IDARIA_FLY_VERIFY_TIMEOUT   [300] seconds to wait for /health to flip
+  IDARIA_FLY_REMOTE           [origin]
 
 Exit codes: 0 ok / skipped (already live), 1 error or verify mismatch,
 2 usage, 3 refused (dirty/main checkout, config diff, unknown live version).
@@ -140,7 +140,7 @@ parse_args() {
     exit 2
   fi
   case "$VERIFY_TIMEOUT" in
-    ''|*[!0-9]*) die "OMADIA_FLY_VERIFY_TIMEOUT must be a number of seconds" ;;
+    ''|*[!0-9]*) die "IDARIA_FLY_VERIFY_TIMEOUT must be a number of seconds" ;;
   esac
 }
 
@@ -170,7 +170,7 @@ cleanup() {
 # --- preconditions -----------------------------------------------------------
 check_checkout() {
   REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" \
-    || die "not inside a git checkout of the omadia repo (cd into a worktree first)"
+    || die "not inside a git checkout of the idaria repo (cd into a worktree first)"
   local git_dir common_dir
   git_dir="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-dir)" && pwd -P)"
   common_dir="$(cd "$REPO_ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
@@ -179,7 +179,7 @@ check_checkout() {
   The main checkout holds gitignored private packages
   (middleware/packages/harness-channel-teams|telegram) and is shared by all
   sessions. Run this script from a clean linked worktree, e.g.
-    git worktree add --detach ../omadia-deploy origin/main"
+    git worktree add --detach ../idaria-deploy origin/main"
   fi
   local dirty
   dirty="$(git -C "$REPO_ROOT" status --porcelain)"
@@ -204,10 +204,10 @@ check_tools() {
 
 check_tomls() {
   if [ "$SKIP_MW" = 0 ] && [ ! -f "$MW_TOML" ]; then
-    die "middleware fly.toml not found: $MW_TOML (set OMADIA_FLY_MIDDLEWARE_TOML)"
+    die "middleware fly.toml not found: $MW_TOML (set IDARIA_FLY_MIDDLEWARE_TOML)"
   fi
   if [ "$SKIP_UI" = 0 ] && [ ! -f "$UI_TOML" ]; then
-    die "web-ui fly.toml not found: $UI_TOML (set OMADIA_FLY_WEBUI_TOML)"
+    die "web-ui fly.toml not found: $UI_TOML (set IDARIA_FLY_WEBUI_TOML)"
   fi
 }
 
@@ -333,8 +333,8 @@ check_config_diff() {
 
 # --- deploy ------------------------------------------------------------------
 prepare_worktree() {
-  TMP_DIR="$(mktemp -d "${TMPDIR%/}/omadia-fly-deploy.XXXXXX")"
-  DEPLOY_WT="$TMP_DIR/omadia"
+  TMP_DIR="$(mktemp -d "${TMPDIR%/}/idaria-fly-deploy.XXXXXX")"
+  DEPLOY_WT="$TMP_DIR/idaria"
   log "creating detached worktree at $TARGET_VERSION in $DEPLOY_WT"
   git -C "$REPO_ROOT" worktree add --quiet --detach "$DEPLOY_WT" "$TARGET_SHA"
   if [ "$SKIP_MW" = 0 ]; then cp "$MW_TOML" "$DEPLOY_WT/fly.toml"; fi
@@ -354,7 +354,7 @@ run_fly() {
 }
 
 deploy_apps() {
-  local -a extra=(--build-arg "OMADIA_VERSION=$TARGET_VERSION")
+  local -a extra=(--build-arg "IDARIA_VERSION=$TARGET_VERSION")
   if [ "$NO_CACHE" = 1 ]; then extra+=(--no-cache); fi
   if [ "$SKIP_MW" = 0 ]; then
     log "deploying middleware ($MW_APP) at $TARGET_VERSION"
@@ -380,7 +380,7 @@ record() {
 }
 
 # verify_version <label> <base-url> <expected|""> — expected empty means
-# "any well-formed sha-<8>"; polls until match or OMADIA_FLY_VERIFY_TIMEOUT.
+# "any well-formed sha-<8>"; polls until match or IDARIA_FLY_VERIFY_TIMEOUT.
 verify_version() {
   local label="$1" base="$2" expected="$3" got="" deadline
   deadline=$(( $(date +%s) + VERIFY_TIMEOUT ))
@@ -405,11 +405,11 @@ verify_version() {
 
 verify_well_known() {
   local label="$1" base="$2" body
-  body="$(curl -fsS --max-time "$CURL_TIMEOUT_SECONDS" "$base/.well-known/omadia-ui" 2>/dev/null || true)"
+  body="$(curl -fsS --max-time "$CURL_TIMEOUT_SECONDS" "$base/.well-known/idaria-ui" 2>/dev/null || true)"
   case "$body" in
-    *'"wsUrl":"wss://'*) record OK "$label /.well-known/omadia-ui wsUrl is wss://" ;;
+    *'"wsUrl":"wss://'*) record OK "$label /.well-known/idaria-ui wsUrl is wss://" ;;
     *)
-      record FAIL "$label /.well-known/omadia-ui has no wss:// wsUrl: $(printf '%s' "$body" | head -c 200)"
+      record FAIL "$label /.well-known/idaria-ui has no wss:// wsUrl: $(printf '%s' "$body" | head -c 200)"
       return
       ;;
   esac
@@ -422,7 +422,7 @@ verify_well_known() {
 verify_ws_upgrade() {
   local label="$1" ws_url="$2" code
   if [ -z "$ws_url" ]; then
-    record FAIL "$label could not read wsUrl from /.well-known/omadia-ui"
+    record FAIL "$label could not read wsUrl from /.well-known/idaria-ui"
     return
   fi
   code="$(curl --http1.1 -sS -o /dev/null -w '%{http_code}' --max-time "$CURL_TIMEOUT_SECONDS" \
@@ -520,7 +520,7 @@ main() {
 
   if [ "$DRY_RUN" = 1 ]; then
     log "dry-run: skipping verify; it would check /health version = $TARGET_VERSION,"
-    log "         /.well-known/omadia-ui wss:// and Secure login cookies on $MW_URL and $UI_URL"
+    log "         /.well-known/idaria-ui wss:// and Secure login cookies on $MW_URL and $UI_URL"
     return 0
   fi
   verify_all

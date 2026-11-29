@@ -28,8 +28,8 @@ import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 
 // Mirror of the provider ids in bootstrap.ts. Kept local so this router has
 // no import-cycle into the bootstrap module.
-const MEMORY_TOOL_ID = '@omadia/memory';
-const MEMORY_POSTGRES_ID = '@omadia/memory-postgres';
+const MEMORY_TOOL_ID = '@idaria/memory';
+const MEMORY_POSTGRES_ID = '@idaria/memory-postgres';
 
 type Backend = 'postgres' | 'inmemory';
 

@@ -98,7 +98,7 @@
     return template.replace('{count}', String(count));
   }
 
-  globalScope.omadiaBootView = {
+  globalScope.idariaBootView = {
     PHASE_PERCENT: PHASE_PERCENT,
     UNKNOWN_PHASE_PERCENT: UNKNOWN_PHASE_PERCENT,
     MAX_LOG_ROWS: MAX_LOG_ROWS,

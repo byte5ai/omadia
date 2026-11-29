@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { applyTemplateSlots, isTemplateExpression, validate } from '@omadia/conductor-core';
-import type { JsonObject, WorkflowGraph } from '@omadia/conductor-core';
+import { applyTemplateSlots, isTemplateExpression, validate } from '@idaria/conductor-core';
+import type { JsonObject, WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorAwaitStore } from '../src/conductor/awaitStore.js';
 import { loadPatternCatalog } from '../src/conductor/patternCatalog.js';

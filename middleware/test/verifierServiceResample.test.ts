@@ -22,7 +22,7 @@ import {
   type ClaimVerdict,
   type VerifierPipeline,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type { ChatStreamEvent } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import type { Orchestrator } from '../packages/harness-orchestrator/src/orchestrator.js';

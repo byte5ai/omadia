@@ -48,7 +48,7 @@ function assistant(over: Partial<Message> = {}): Message {
 
 /** The in-flight tool call that never got its result — the stuck signal. */
 const PENDING_TOOL = [
-  { id: 'call-1', name: 'mcp__omadia__manage_routine', input: {} },
+  { id: 'call-1', name: 'mcp__idaria__manage_routine', input: {} },
 ];
 
 /** A liveness snapshot old enough to trip the "probably hung" hint. */

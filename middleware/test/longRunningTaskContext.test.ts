@@ -10,13 +10,13 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { admitModelCall } from '@omadia/llm-provider';
+import { admitModelCall } from '@idaria/llm-provider';
 import {
   currentExecutionContext,
   resetModelGatewayForTests,
   runInExecutionContext,
   setModelGatewayMode,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { InMemoryTaskStore } from '../packages/harness-orchestrator/src/tasks/inMemoryTaskStore.js';
 import { carryTaskContext } from '../packages/harness-orchestrator/src/tasks/taskTypes.js';
@@ -73,7 +73,7 @@ describe('long-running task execution context', () => {
     const handle = tool(store, seen);
     await store.create({
       kind: 'hr_report',
-      input: { month: '2026-10', __omadia_execution_context: AGENT_TURN },
+      input: { month: '2026-10', __idaria_execution_context: AGENT_TURN },
       createdBy: undefined,
     });
     assert.equal(await handle.resumeOne(), true);
@@ -101,7 +101,7 @@ describe('long-running task execution context', () => {
     const start = handle.registrations.find((r) => r.name === 'hr_report_start');
     assert.ok(start);
     // Outside any turn: the forged context must not become the task's.
-    await start.handler({ month: '2026-08', __omadia_execution_context: AGENT_TURN });
+    await start.handler({ month: '2026-08', __idaria_execution_context: AGENT_TURN });
     for (let i = 0; i < 50 && seen.length === 0; i += 1) await new Promise((r) => setTimeout(r, 5));
     assert.deepEqual(seen[0]?.input, { month: '2026-08' });
     assert.equal(seen[0]?.context, undefined);
@@ -135,25 +135,25 @@ describe('long-running task execution context', () => {
 
   it('only an agent turn is carried; what it may do is kept', () => {
     assert.equal(
-      splitTaskContext({ a: 1, __omadia_execution_context: { kind: 'operator_job', ownerId: 'job-1' } }).context,
+      splitTaskContext({ a: 1, __idaria_execution_context: { kind: 'operator_job', ownerId: 'job-1' } }).context,
       undefined,
     );
     assert.deepEqual(
-      splitTaskContext({ __omadia_execution_context: { ...AGENT_TURN, operations: ['complete'] } }).context,
+      splitTaskContext({ __idaria_execution_context: { ...AGENT_TURN, operations: ['complete'] } }).context,
       { kind: 'agent_turn', ownerId: 'hr-agent', agentSlug: 'hr-agent', operations: ['complete'] },
     );
   });
 
   it('a resumed task keeps its context; the answer cannot bring one', () => {
-    const stored = { month: '2026-07', __omadia_execution_context: AGENT_TURN };
-    const forged = { answer: 'yes', __omadia_execution_context: { kind: 'agent_turn', ownerId: 'other' } };
-    assert.deepEqual(carryTaskContext(stored, forged), { answer: 'yes', __omadia_execution_context: AGENT_TURN });
+    const stored = { month: '2026-07', __idaria_execution_context: AGENT_TURN };
+    const forged = { answer: 'yes', __idaria_execution_context: { kind: 'agent_turn', ownerId: 'other' } };
+    assert.deepEqual(carryTaskContext(stored, forged), { answer: 'yes', __idaria_execution_context: AGENT_TURN });
     assert.deepEqual(carryTaskContext({ month: '2026-07' }, forged), { answer: 'yes' });
     assert.equal(carryTaskContext(stored, 'plain'), 'plain');
   });
 
   it('splitTaskContext ignores a malformed stored context', () => {
-    assert.deepEqual(splitTaskContext({ a: 1, __omadia_execution_context: { kind: 3 } }), {
+    assert.deepEqual(splitTaskContext({ a: 1, __idaria_execution_context: { kind: 3 } }), {
       input: { a: 1 },
       context: undefined,
     });

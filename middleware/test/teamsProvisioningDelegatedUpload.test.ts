@@ -1,5 +1,5 @@
 /**
- * The delegated catalog upload in the provisioning chain (byte5ai/omadia#924).
+ * The delegated catalog upload in the provisioning chain (byte5ai/idaria#924).
  *
  * WHAT THESE PIN, and why each is a regression no render assertion would catch:
  *
@@ -171,7 +171,7 @@ function provisioner(overrides: ProvisionerOverrides = {}): TeamsProvisionerPort
     createBot: () =>
       Promise.resolve({
         kind: 'provisioned',
-        bot: { outcome: 'created', value: { botName: 'omadia-hr-app1' } },
+        bot: { outcome: 'created', value: { botName: 'idaria-hr-app1' } },
       }),
     buildAppPackage: () => new Uint8Array([9, 9, 9]),
     uploadToCatalog: ({ externalId }) => {
@@ -218,7 +218,7 @@ function makeRunner(input: {
     events,
     delegatedTokens: custody,
     getProvisioner: () => input.provisioner,
-    buildMessagingEndpoint: (slug) => `https://omadia.test/api/teams/${slug}/messages`,
+    buildMessagingEndpoint: (slug) => `https://idaria.test/api/teams/${slug}/messages`,
     loadPackageAssets: () => Promise.resolve(ASSETS),
     timers: immediateTimers(),
     maxAttempts: 2,

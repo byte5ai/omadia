@@ -3,7 +3,7 @@
  *
  * The SessionLogger mirrors completed turns into the chat-session store. It
  * used to CREATE a document when none existed, for any scope that passed the
- * id regex once sanitized — so canvas (`@omadia/ui-channel::<user>::<id>`),
+ * id regex once sanitized — so canvas (`@idaria/ui-channel::<user>::<id>`),
  * routine (`routine:<id>`) and other channel conversations showed up in the
  * WebUI chat list. Pins the three parts of the fix: the mirror appends only
  * to an existing session, the raw scope is what is checked, and documents
@@ -16,21 +16,21 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   ChatSessionStore,
   ServerMirroredSessionError,
   SessionLogger,
   isChatSessionScope,
   isServerMirroredSession,
-} from '@omadia/orchestrator';
-import type { ChatMessage, ChatSession } from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
+import type { ChatMessage, ChatSession } from '@idaria/orchestrator';
 
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
 const WEB_ID = '04cd6537-9b80-4403-a213-d97260d7c9a3';
-const CANVAS_ID = 'omadia-ui-channel-marcel-7ab3b86e';
+const CANVAS_ID = 'idaria-ui-channel-marcel-7ab3b86e';
 const ROUTINE_ID = 'routine-5e8ef12f-bc8f-417d-98ac-18e83f841185';
 const T0 = 1_700_000_000_000;
 
@@ -66,7 +66,7 @@ describe('isChatSessionScope — the raw scope decides', () => {
   });
 
   it('canvas, routine and other channel scopes are not — even though they sanitize to valid ids', () => {
-    assert.equal(isChatSessionScope('@omadia/ui-channel::marcel::7ab3b86e'), false);
+    assert.equal(isChatSessionScope('@idaria/ui-channel::marcel::7ab3b86e'), false);
     assert.equal(isChatSessionScope('routine:5e8ef12f'), false);
     assert.equal(isChatSessionScope('discord::1511626209535197256'), false);
   });
@@ -130,7 +130,7 @@ describe('SessionLogger.log — the mirror is gated on the RAW scope', () => {
   });
 
   it('a canvas scope is not mirrored either', async () => {
-    const after = await logged('@omadia/ui-channel::marcel::7ab3b86e', session('omadia-ui-channel-marcel-7ab3b86e', []));
+    const after = await logged('@idaria/ui-channel::marcel::7ab3b86e', session('idaria-ui-channel-marcel-7ab3b86e', []));
     assert.deepEqual(after?.messages, []);
   });
 

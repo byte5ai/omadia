@@ -1,5 +1,5 @@
 /**
- * Fast path on a typed decision model (`decisionModel@1`, @omadia/fast-path
+ * Fast path on a typed decision model (`decisionModel@1`, @idaria/fast-path
  * decisionRouter.ts + triageTurn.ts): the model yes/no gate BEFORE any
  * triage model call, the source choice over every offered tool, learned
  * plans run without the planner, and the LLM fallback on any failure. Plus
@@ -14,9 +14,9 @@ import {
   type DecisionChoiceRequest,
   type DecisionChoiceResult,
   type DecisionModelService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
-import type { ChatAgent, ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatStreamEvent } from '@idaria/channel-sdk';
 
 import { wrapChatAgentWithFastPath } from '../packages/harness-orchestrator/src/fastPathAgent.js';
 import {

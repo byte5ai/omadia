@@ -168,9 +168,9 @@ describe('applyStreamEvent — writes are addressed by session id (#617)', () =>
 
 /**
  * #1008 — the `foreign` flag marks a tool call the subscription-CLI agent made
- * OUTSIDE omadia's loopback MCP server, i.e. a CLI built-in that slipped past
+ * OUTSIDE idaria's loopback MCP server, i.e. a CLI built-in that slipped past
  * the OM-81 spawn gate. It has to survive the fold, or the trace cannot tell
- * such a call apart from an omadia tool.
+ * such a call apart from an idaria tool.
  */
 describe('applyStreamEvent — foreign tool calls (#1008)', () => {
   it('carries foreign from a tool_use onto the tool entry', () => {
@@ -188,13 +188,13 @@ describe('applyStreamEvent — foreign tool calls (#1008)', () => {
     expect(next.messages[1]?.tools?.[0]?.foreign).toBe(true);
   });
 
-  it('leaves an omadia tool call unmarked', () => {
+  it('leaves an idaria tool call unmarked', () => {
     const { sessions, mutateById } = stubSessions();
 
     applyStreamEvent(sessions, 'bg', 'pending-1', {
       type: 'tool_use',
       id: 'call-1',
-      name: 'mcp__omadia__manage_routine',
+      name: 'mcp__idaria__manage_routine',
       input: {},
     });
 

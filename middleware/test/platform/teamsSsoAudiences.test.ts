@@ -14,8 +14,8 @@ import type {
  * integration it depends on).
  */
 
-const CHANNEL = '@omadia/channel-teams';
-const M365 = '@omadia/integration-microsoft365';
+const CHANNEL = '@idaria/channel-teams';
+const M365 = '@idaria/integration-microsoft365';
 
 function registry(entries: Record<string, Partial<InstalledAgent>>): InstalledRegistry {
   const all = Object.entries(entries).map(

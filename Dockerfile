@@ -15,7 +15,7 @@ WORKDIR /app
 
 # Install ALL deps (incl. dev) so tsc can run. Workspace packages must be
 # present BEFORE `npm ci` so the `workspaces: ["packages/*"]` entries in
-# package.json resolve — otherwise the @omadia/* symlinks in node_modules
+# package.json resolve — otherwise the @idaria/* symlinks in node_modules
 # would be missing and imports break at build/runtime.
 COPY middleware/package.json middleware/package-lock.json ./
 COPY middleware/packages ./packages
@@ -67,19 +67,19 @@ ENV PORT=8080
 # confirm the new image is actually serving before it stops rolling back.
 # Left empty for a local build, which then honestly reports `unknown` rather
 # than repeating package.json's long-stale 0.2.0.
-ARG OMADIA_VERSION=
-ENV OMADIA_VERSION=${OMADIA_VERSION}
+ARG IDARIA_VERSION=
+ENV IDARIA_VERSION=${IDARIA_VERSION}
 # Loud but non-fatal: a local `docker compose build` legitimately has no stamp,
 # but a Fly deploy without it ships `/health` version "unknown" (happened
 # 2026-10, see docs/fly-deploy.md). Placed right after the ARG so it adds no
 # cache invalidation beyond what the ENV line already causes.
-RUN if [ -z "$OMADIA_VERSION" ]; then \
+RUN if [ -z "$IDARIA_VERSION" ]; then \
       printf '%s\n' \
         '==============================================================' \
-        'WARNING: OMADIA_VERSION build arg is EMPTY (middleware image).' \
+        'WARNING: IDARIA_VERSION build arg is EMPTY (middleware image).' \
         '/health will report version "unknown".' \
         'Fine for a local build. For byte5 Fly use scripts/fly-deploy.sh,' \
-        'otherwise pass --build-arg OMADIA_VERSION=sha-<8>.' \
+        'otherwise pass --build-arg IDARIA_VERSION=sha-<8>.' \
         '==============================================================' >&2; \
     fi
 # Optional skills directory. Per-domain SKILL.md bundles ship here when a
@@ -101,22 +101,22 @@ RUN apt-get update \
 # stdio MCP servers (#2306 / ADR-0270) run as their own system user, never as
 # `node`: a different UID cannot read the middleware's /proc/<pid>/environ
 # (VAULT_KEY, DATABASE_URL, provider keys) nor the 0700 /data. The sudoers rule
-# lets `node` start any command as `omadia-mcp` only (no root, no password);
+# lets `node` start any command as `idaria-mcp` only (no root, no password);
 # SETENV is what lets `sudo -E` hand the row's config env over through execve
 # instead of argv. `runcwd=~` starts the child in its own writable home (npx
 # cache). `!use_pty`: the MCP stdio pipes must stay pipes.
 # `/home/node` is closed too (defense in depth: npm cache, CLI state of the
 # middleware user).
-RUN useradd --system --user-group --create-home --home-dir /home/omadia-mcp \
-      --shell /usr/sbin/nologin omadia-mcp \
- && chmod 0700 /home/omadia-mcp /home/node \
+RUN useradd --system --user-group --create-home --home-dir /home/idaria-mcp \
+      --shell /usr/sbin/nologin idaria-mcp \
+ && chmod 0700 /home/idaria-mcp /home/node \
  && printf '%s\n' \
       'Defaults:node !use_pty, !lecture, runcwd=~' \
-      'node ALL=(omadia-mcp) NOPASSWD:SETENV: ALL' \
-      > /etc/sudoers.d/omadia-mcp \
- && chmod 0440 /etc/sudoers.d/omadia-mcp \
+      'node ALL=(idaria-mcp) NOPASSWD:SETENV: ALL' \
+      > /etc/sudoers.d/idaria-mcp \
+ && chmod 0440 /etc/sudoers.d/idaria-mcp \
  && visudo -c -q
-ENV MCP_STDIO_RUN_AS=omadia-mcp
+ENV MCP_STDIO_RUN_AS=idaria-mcp
 
 # Subscription-CLI backends (#309): optionally bundle the official Claude CLI so
 # a single-operator self-host can run agents on a subscription (Claude Pro/Max)
@@ -142,8 +142,8 @@ ENV CLAUDE_CONFIG_DIR=/data/claude-cli
 COPY middleware/package.json middleware/package-lock.json ./
 # S+11+ workspace packages: pull from the builder stage (with compiled dist/ per
 # package). Must be in place BEFORE `npm ci --omit=dev` so npm can
-# create the @omadia/* plugin symlinks in node_modules (at runtime,
-# the compiled imports `@omadia/orchestrator` etc. resolve directly
+# create the @idaria/* plugin symlinks in node_modules (at runtime,
+# the compiled imports `@idaria/orchestrator` etc. resolve directly
 # through those symlinks). Per-package source/.ts files are harmlessly
 # copied along (image size ~MB-range, no security concern since internal).
 COPY --from=builder /app/packages ./packages
@@ -181,13 +181,13 @@ COPY middleware/src/profileSnapshots/migrations ./dist/profileSnapshots/migratio
 # compiled migrator (runConductorMigrations scans dist/conductor/migrations).
 COPY middleware/src/conductor/migrations ./dist/conductor/migrations
 # Multi-orchestrator runtime migrations — runMultiOrchestratorMigrations
-# (in @omadia/orchestrator) scans this dir. Top-level location matches the
+# (in @idaria/orchestrator) scans this dir. Top-level location matches the
 # spec convention (specs/001-multi-orchestrator-runtime/data-model.md); the
 # runner's defaultMigrationsDir resolves ../../../../migrations relative to
 # the compiled migrator.js, which lands here in the Docker layout.
 COPY middleware/migrations ./migrations
 # Graph services migrations — same pattern (KG schema bootstrap helpers).
-# Graph migrations now live inside the @omadia/knowledge-graph-neon plugin
+# Graph migrations now live inside the @idaria/knowledge-graph-neon plugin
 # package (consolidated into a single ordered series). The plugin's
 # copy-sql-assets.mjs build step puts them under dist/migrations/, which is
 # bundled via the `COPY --from=builder /app/packages` step above.

@@ -6,7 +6,7 @@ import type {
   LoadSessionBriefingInput,
   SessionBriefingResult,
   SessionBriefingService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   SESSION_SUMMARY_MARKER,
@@ -14,7 +14,7 @@ import {
 } from './sessionSummaryGenerator.js';
 
 /**
- * @omadia/orchestrator-extras — SessionBriefingService (palaia / OB-75).
+ * @idaria/orchestrator-extras — SessionBriefingService (palaia / OB-75).
  *
  * `sessionBriefing@1` provider. Lazy-on-demand briefings for
  * session continuity:

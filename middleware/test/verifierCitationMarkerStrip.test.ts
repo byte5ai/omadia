@@ -29,7 +29,7 @@ import {
   type HardClaim,
   type SoftClaim,
   type VerifierPrivacy,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 import {
   citationAnchors,
   citedRefs,

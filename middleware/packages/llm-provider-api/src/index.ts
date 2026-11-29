@@ -1,12 +1,12 @@
 /**
- * `@omadia/llm-provider-api` — the versioned, SDK-free LLM provider contract.
+ * `@idaria/llm-provider-api` — the versioned, SDK-free LLM provider contract.
  *
  * This is the entire public surface a provider/adapter plugin compiles against:
  * the neutral request/response DTOs, the `LlmProvider` interface, the model
  * descriptor + registry types, and the wire-format adapter contract. It has zero
  * runtime dependencies and never imports a vendor SDK. The runtime that consumes
  * this contract (catalog, model registry, resolution, adapter registry) lives in
- * `@omadia/llm-provider`; the concrete adapters live in `@omadia/llm-adapter-*`.
+ * `@idaria/llm-provider`; the concrete adapters live in `@idaria/llm-adapter-*`.
  */
 
 // Neutral LLM DTOs + content helpers.
@@ -37,7 +37,7 @@ export type {
 } from './types.js';
 export { EFFORT_LEVELS, collectText, textMessage, toolCalls } from './types.js';
 
-// Model-registry contract types (runtime registry lives in @omadia/llm-provider).
+// Model-registry contract types (runtime registry lives in @idaria/llm-provider).
 export type {
   DiscoveredModel,
   ModelClass,
@@ -46,7 +46,7 @@ export type {
   ProviderId,
 } from './models.js';
 
-// Provider descriptor contract (runtime catalog lives in @omadia/llm-provider).
+// Provider descriptor contract (runtime catalog lives in @idaria/llm-provider).
 export type {
   LlmProviderDescriptor,
   ModelDiscoveryClassRule,
@@ -56,7 +56,7 @@ export type {
   WireFormat,
 } from './descriptor.js';
 
-// Wire-format adapter contract (implemented by @omadia/llm-adapter-* packages).
+// Wire-format adapter contract (implemented by @idaria/llm-adapter-* packages).
 export type {
   LlmAdapter,
   LlmAdapterBuildOptions,

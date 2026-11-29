@@ -6,8 +6,8 @@ import {
   type GrantStore,
   type Principal,
   type RoleSourceRegistry,
-} from '@omadia/channel-sdk';
-import type { PublishStore } from '@omadia/publish';
+} from '@idaria/channel-sdk';
+import type { PublishStore } from '@idaria/publish';
 
 /**
  * Issue #581 P3 — publish sharing = a grant over `GrantStore` (#575), same
@@ -49,7 +49,7 @@ import type { PublishStore } from '@omadia/publish';
  * `audienceFloorProvider.ts` resolves a `Principal` per chat participant via
  * a knowledge-graph join (`resolveOrCreateChannelIdentity`). Publish tools
  * have no roster — they run against a single calling turn's session scope.
- * A `personal:<userId>` scope's `userId` IS the same omadia-user-id space
+ * A `personal:<userId>` scope's `userId` IS the same idaria-user-id space
  * `resolveOrCreateChannelIdentity` returns (#575/#333), so it is safe to
  * build a `Principal` directly from it (`makePrincipal('user', userId)`)
  * without a roster join. Every OTHER scope kind (`conversation`, `group`,

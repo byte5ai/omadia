@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #1033 model policy W1–W3, #1405 sub-agent fallback)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #1033 model policy W1–W3, #1405 sub-agent fallback)
 - **Supersedes:** —
 
 ## Context and Problem Statement

@@ -129,7 +129,7 @@ export async function build(opts: BuildSandboxOptions): Promise<BuildResult> {
   }
 
   // Match the sanitization performed by scripts/build-zip.mjs: strip the
-  // leading `@` and replace `/` with `-` so scoped names (`@omadia/agent-x`)
+  // leading `@` and replace `/` with `-` so scoped names (`@idaria/agent-x`)
   // resolve to the same flat filename the builder produces.
   const safeName = pkg.name.replace(/^@/, '').replace(/\//g, '-');
   const zipPath = path.join(stagingDir, 'out', `${safeName}-${pkg.version}.zip`);

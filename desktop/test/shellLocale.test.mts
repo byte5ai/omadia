@@ -25,11 +25,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(here, '..', 'src');
 const WEB_UI = path.join(here, '..', '..', 'web-ui');
 
-const EN_TITLE = 'omadia could not start';
-const DE_TITLE = 'omadia konnte nicht starten';
+const EN_TITLE = 'idaria could not start';
+const DE_TITLE = 'idaria konnte nicht starten';
 
 function tmpFile(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ui-locale-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ui-locale-'));
   return path.join(dir, 'ui-locale.json');
 }
 

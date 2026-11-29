@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); issue
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); issue
   #333 phase 1 (PR #724), on the boundary set by
   `specs/575-scope-and-identity-foundation/spec.md` §6.
 
@@ -68,7 +68,7 @@ Chosen option: **A** (`middleware/packages/harness-channel-sdk/src/principal.ts`
 - 🟢 **Good:** Grants, credentials, asks and approvals join on one spelling.
 - 🟢 **Good:** The asymmetric rule is visible in the type instead of hidden in a string.
 - 🔴 **Bad:** `Principal` does not unify the identifiers a person has elsewhere. The session
-  `sub`/e-mail (MCP token key, `auth/sessionIdentity.ts`), `omadia_user_id` (knowledge-graph
+  `sub`/e-mail (MCP token key, `auth/sessionIdentity.ts`), `idaria_user_id` (knowledge-graph
   cluster id, the caller of a credential ask), `users.id` (audit actor) and the two
   channel forms of ADR-0032 remain separate namespaces, and each call site must know which
   one it holds.

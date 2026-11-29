@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@idaria/channel-sdk';
 
 import {
   CredentialAskRejectedError,

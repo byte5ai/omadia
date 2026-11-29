@@ -24,13 +24,13 @@ describe('useFacilitatorRefusalMessage: archetype plugin not running', () => {
         error={refusal({
           error: 'archetype_plugin_not_running',
           archetype: 'facilitator',
-          plugin_id: '@omadia/agent-facilitator',
-          message: "the plugin '@omadia/agent-facilitator' that delivers the archetype 'facilitator' did not start",
+          plugin_id: '@idaria/agent-facilitator',
+          message: "the plugin '@idaria/agent-facilitator' that delivers the archetype 'facilitator' did not start",
         })}
       />,
     );
     const text = screen.getByTestId('message').textContent ?? '';
-    expect(text).toContain('The plugin @omadia/agent-facilitator');
+    expect(text).toContain('The plugin @idaria/agent-facilitator');
     expect(text).toContain('is installed but did not start');
     expect(text).not.toContain('delivers the archetype');
   });

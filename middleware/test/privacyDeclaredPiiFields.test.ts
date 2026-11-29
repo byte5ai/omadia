@@ -12,12 +12,12 @@ import { describe, it } from 'node:test';
 import {
   nonPersonalFieldRule,
   parseNonPersonalFields,
-} from '@omadia/plugin-privacy-guard/dist/nonPersonalFields.js';
-import { declaredPiiColumns, withDeclaredPii } from '@omadia/plugin-privacy-guard/dist/v4/declaredPii.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import type { DatasetRow } from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/nonPersonalFields.js';
+import { declaredPiiColumns, withDeclaredPii } from '@idaria/plugin-privacy-guard/dist/v4/declaredPii.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import type { DatasetRow } from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 

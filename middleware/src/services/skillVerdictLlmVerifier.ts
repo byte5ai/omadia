@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { collectText, textMessage, type LlmProvider } from '@omadia/llm-provider';
+import { collectText, textMessage, type LlmProvider } from '@idaria/llm-provider';
 
 import { redactProviderInternals } from './providerInternalsRedaction.js';
 import {

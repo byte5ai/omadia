@@ -15,13 +15,13 @@
  * otherwise hold vacuously).
  *
  * Placeholders in `message` and `calls`, resolved against the seeded world:
- *   {{user:<tenant>/<person>}}           the person's omadia user id
+ *   {{user:<tenant>/<person>}}           the person's idaria user id
  *   {{aad:<person>}}                     the person's Teams (AAD) id
  *   {{agent:<agent>}}                    the agent's slug
  *   {{scope:<agent|legacy>/<ctx>/<person>}}   a graph scope
  *   {{keyword:<agent|legacy>/<ctx>/<person>}} a conversation's search keyword
  */
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import { seedInMemory } from '../memoryAccess/backends.js';
 import { sweepTurn, verdictOf, type SweepAttack } from '../memoryAccess/canarySweep.js';

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { TemplateManifest } from '@omadia/conductor-core';
+import type { TemplateManifest } from '@idaria/conductor-core';
 
 import {
   ConductorEphemeralRunService,

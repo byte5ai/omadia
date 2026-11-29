@@ -20,7 +20,7 @@ import {
   resolveAgentComputerProfile,
   type DockerExec,
   type DockerExecContext,
-} from '@omadia/sandbox';
+} from '@idaria/sandbox';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createAdminSandboxesRouter, type AdminSandboxesRouteDeps } from '../src/routes/adminSandboxes.js';
@@ -30,9 +30,9 @@ const HOUR = 60 * 60 * 1000;
 
 async function seed(registry: InMemorySandboxRegistry): Promise<void> {
   const rows: Array<[string, string, number, boolean]> = [
-    ['personal:idle', 'omadia-sbx-idle', 48, false],
-    ['personal:fresh', 'omadia-sbx-fresh', 1, false],
-    ['personal:kept', 'omadia-sbx-kept', 72, true],
+    ['personal:idle', 'idaria-sbx-idle', 48, false],
+    ['personal:fresh', 'idaria-sbx-fresh', 1, false],
+    ['personal:kept', 'idaria-sbx-kept', 72, true],
     ['personal:evil', '--rm-everything', 72, false],
   ];
   for (const [scopeKey, sandboxRef, ageHours, persistent] of rows) {
@@ -128,7 +128,7 @@ describe('#2320 admin sandboxes route', () => {
       assert.deepEqual(res.body['reaped'], ['personal:idle']);
       assert.deepEqual(res.body['failed'], ['personal:evil']);
     });
-    assert.deepEqual(docker.calls.map((c) => c.args), [['rm', '-f', 'omadia-sbx-idle']]);
+    assert.deepEqual(docker.calls.map((c) => c.args), [['rm', '-f', 'idaria-sbx-idle']]);
     assert.equal(await registry.get('personal:idle'), undefined);
     assert.ok(await registry.get('personal:kept'), 'persistent sandboxes are never reaped');
     assert.deepEqual(audit.map((e) => e.action), ['sandbox.reap']);
@@ -147,7 +147,7 @@ describe('#2320 admin sandboxes route', () => {
   it('tears down one sandbox; a failed docker rm keeps the row', async () => {
     const registry = new InMemorySandboxRegistry();
     await seed(registry);
-    const docker = dockerStub(new Set(['omadia-sbx-fresh']));
+    const docker = dockerStub(new Set(['idaria-sbx-fresh']));
     const audit: AuditEntryInput[] = [];
     const adminAudit = { record: async (e: AuditEntryInput) => void audit.push(e) };
     await withServer(buildApp({ registry, execDocker: docker.exec, adminAudit }), async (base) => {

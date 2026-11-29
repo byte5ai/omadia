@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 
 /**
- * @omadia/knowledge-graph-neon — Decay-Score + Tier-Rotation sweep
+ * @idaria/knowledge-graph-neon — Decay-Score + Tier-Rotation sweep
  * (palaia Phase 4 / OB-73, Slice A+B).
  *
  * Single sweep that the kernel `JobScheduler` triggers on a cron schedule.

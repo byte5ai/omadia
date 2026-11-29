@@ -24,7 +24,7 @@
 
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
-import { createAnthropicClient, createAnthropicProvider } from '@omadia/llm-adapter-anthropic';
+import { createAnthropicClient, createAnthropicProvider } from '@idaria/llm-adapter-anthropic';
 
 import {
   diffBaseline,

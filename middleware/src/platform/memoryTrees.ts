@@ -50,7 +50,7 @@ export function isDeclarableMemoryTree(tree: string): boolean {
  * the plugin's released manifest declares the tree.
  */
 export const LEGACY_MEMORY_TREE_OWNERS_2026_11_26: Readonly<Record<string, string>> = Object.freeze({
-  pairings: '@omadia/channel-telegram',
+  pairings: '@idaria/channel-telegram',
 });
 
 /** The trees `pluginId` may use: its declaration plus its legacy rows. */

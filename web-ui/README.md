@@ -1,4 +1,4 @@
-# `web-ui/` — Local Next.js dev UI for the omadia middleware
+# `web-ui/` — Local Next.js dev UI for the idaria middleware
 
 Lightweight Next.js 15 + React 19 app that renders the chat surface, the plugin store, the builder, and the admin panels on top of the middleware's `/api/v1/*` HTTP API. **Not for production exposure** — auth is cookie-based and assumes a trusted single-tenant deployment.
 
@@ -38,7 +38,7 @@ To add a translation, edit `messages/en.json` (source of truth) and `messages/de
 Timestamps render in the **operator's** timezone, not the server's (#1091).
 `getRequestConfig` runs in the container — where `Intl` resolves to UTC in the
 shipped image — so the browser reports its own IANA zone instead: the headless
-`TimeZoneSync` component mirrors it into the non-secret **`omadia-tz` cookie**
+`TimeZoneSync` component mirrors it into the non-secret **`idaria-tz` cookie**
 on mount and refreshes once, and `i18n/request.ts` reads it back through
 `parseTimeZoneCookie` (`app/_lib/timeZone.ts`), validating against `Intl`.
 Requests with no cookie yet — a first visit, an e2e run, a client that cannot
@@ -70,7 +70,7 @@ app/                   Next.js App Router pages + components
   system/              Health + diagnostics
   memory/              Operator memory browser
   graph/               Knowledge-graph viewer
-  pairing-discovery/   Pairing descriptor served at /.well-known/omadia-ui (no session needed)
+  pairing-discovery/   Pairing descriptor served at /.well-known/idaria-ui (no session needed)
 i18n/                  Locale config + per-request resolution
 messages/              Translation JSON (en, de) + convention doc
 scripts/i18n-validate.mjs  CI-runnable parity gate
@@ -78,7 +78,7 @@ proxy.ts               Auth-cookie gate (Next 16 proxy convention)
 next.config.ts         Build config + next-intl plugin wiring
 ```
 
-`proxy.ts` sends every request without a live `omadia_session` cookie to
+`proxy.ts` sends every request without a live `idaria_session` cookie to
 `/login`, except the paths in `isPublicPath`. Each exemption is justified in
 [`docs/security-architecture.md` §10g](../docs/security-architecture.md) and
 pinned by `app/__tests__/proxy.test.ts`; a new one needs both.

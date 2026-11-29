@@ -37,8 +37,8 @@
  * wildcard.
  */
 
-import type { FieldValueShape } from '@omadia/plugin-api';
-import { NO_SCOPE } from '@omadia/plugin-privacy-guard/dist/nonPersonalFields.js';
+import type { FieldValueShape } from '@idaria/plugin-api';
+import { NO_SCOPE } from '@idaria/plugin-privacy-guard/dist/nonPersonalFields.js';
 
 import {
   HAIKU_SUGGEST_MIN_CONFIDENCE,

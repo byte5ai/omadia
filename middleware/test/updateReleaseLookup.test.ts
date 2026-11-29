@@ -24,7 +24,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 const RELEASE = {
   tag_name: 'v0.75.0',
-  html_url: 'https://github.com/byte5ai/omadia/releases/tag/v0.75.0',
+  html_url: 'https://github.com/byte5ai/idaria/releases/tag/v0.75.0',
   published_at: '2026-08-13T13:00:41Z',
   prerelease: false,
 };

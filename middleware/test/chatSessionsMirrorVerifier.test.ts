@@ -14,7 +14,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ChatSession, ChatSessionStore } from '@omadia/orchestrator';
+import type { ChatSession, ChatSessionStore } from '@idaria/orchestrator';
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 

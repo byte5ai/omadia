@@ -23,7 +23,7 @@
  * stores it.
  */
 
-import { canonicalizePrincipalRef, parsePrincipal, type AggregateHolderLookup } from '@omadia/channel-sdk';
+import { canonicalizePrincipalRef, parsePrincipal, type AggregateHolderLookup } from '@idaria/channel-sdk';
 
 export const ROLE_MEMBERSHIP_REFRESH_MS = 30_000;
 

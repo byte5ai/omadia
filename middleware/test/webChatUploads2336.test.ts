@@ -14,9 +14,9 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, turnContext, turnMayCarryUploads, today } from '@omadia/orchestrator';
-import type { ChatAgent, ChatTurnInput, ChatTurnResult } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, turnContext, turnMayCarryUploads, today } from '@idaria/orchestrator';
+import type { ChatAgent, ChatTurnInput, ChatTurnResult } from '@idaria/orchestrator';
 
 import { InMemoryAttachmentBindingStore } from '../src/audience/postgresAttachmentBindingStore.js';
 import { createChatRouter } from '../src/routes/chat.js';
@@ -40,8 +40,8 @@ import {
 import { listenLoopback } from './_helpers/listenLoopback.js';
 import { routeTurnFrom } from './_helpers/webRouteTurn.js';
 
-const ANNA = { sub: 'anna@example.test', omadia_user_id: 'u-anna' };
-const BEN = { sub: 'ben@example.test', omadia_user_id: 'u-ben' };
+const ANNA = { sub: 'anna@example.test', idaria_user_id: 'u-anna' };
+const BEN = { sub: 'ben@example.test', idaria_user_id: 'u-ben' };
 const CHAT = 'chat2336anna';
 const UPLOAD_ID = '00000000-0000-4000-8000-000000002336';
 
@@ -103,11 +103,11 @@ describe('#2336 — web-chat uploads', () => {
         bindings: { get: (k) => bindings.get(k), bindIfAbsent: (k, b) => bindings.bindIfAbsent(k, b) },
         recordUpload: (key, owner) => registry.recordFor(WEB_CHAT_UPLOAD_PRODUCER, key, owner),
         uploadsOf: async (owner) =>
-          (await registry.rows({ scope: owner.scope, ownerOmadiaUserId: owner.ownerOmadiaUserId })).map((r) => r.storageKey),
-        accountUploadCount: async (ownerOmadiaUserId) => (await registry.rows({ ownerOmadiaUserId })).length,
+          (await registry.rows({ scope: owner.scope, ownerIdariaUserId: owner.ownerIdariaUserId })).map((r) => r.storageKey),
+        accountUploadCount: async (ownerIdariaUserId) => (await registry.rows({ ownerIdariaUserId })).length,
         releaseUpload: async (key, owner) => {
           await registry.release(
-            { scope: owner.scope, ownerOmadiaUserId: owner.ownerOmadiaUserId },
+            { scope: owner.scope, ownerIdariaUserId: owner.ownerIdariaUserId },
             (row) => row.storageKey === key,
           );
         },
@@ -180,7 +180,7 @@ describe('#2336 — web-chat uploads', () => {
     assert.equal(objects.objects.get(up.storageKey)?.contentType, 'application/pdf');
     assert.deepEqual(await bindings.get(up.storageKey), { scopeKind: 'conversation', scopeRef: CHAT });
     assert.deepEqual(await ledger.select({ scope: CHAT }), [
-      { storageKey: up.storageKey, producer: WEB_CHAT_UPLOAD_PRODUCER, ownerOmadiaUserId: 'u-anna', scope: CHAT },
+      { storageKey: up.storageKey, producer: WEB_CHAT_UPLOAD_PRODUCER, ownerIdariaUserId: 'u-anna', scope: CHAT },
     ]);
   });
 
@@ -278,7 +278,7 @@ describe('#2336 — web-chat uploads', () => {
   it('a chat holds at most WEB_CHAT_UPLOADS_PER_CHAT uploads', async () => {
     for (let i = 0; i < WEB_CHAT_UPLOADS_PER_CHAT; i += 1) {
       await registry.recordFor(WEB_CHAT_UPLOAD_PRODUCER, `web-chat/${CHAT}/x${String(i)}/a.pdf`, {
-        ownerOmadiaUserId: 'u-anna',
+        ownerIdariaUserId: 'u-anna',
         scope: CHAT,
       });
     }
@@ -298,7 +298,7 @@ describe('#2336 — web-chat uploads', () => {
   it('ADR-0333 · an account holds at most WEB_CHAT_UPLOADS_PER_ACCOUNT uploads across its chats', async () => {
     for (let i = 0; i < WEB_CHAT_UPLOADS_PER_ACCOUNT; i += 1) {
       await registry.recordFor(WEB_CHAT_UPLOAD_PRODUCER, `web-chat/other${String(i)}/x/a.pdf`, {
-        ownerOmadiaUserId: 'u-anna',
+        ownerIdariaUserId: 'u-anna',
         scope: `other${String(i)}`,
       });
     }
@@ -317,7 +317,7 @@ describe('#2336 — web-chat uploads', () => {
 
   it('deleting the chat (ledger release) deletes the uploaded file', async () => {
     const { upload: up } = (await (await upload('anna', 'a.csv', 'a,b\n1,2')).json()) as { upload: { storageKey: string } };
-    const released = await registry.release({ scope: CHAT, ownerOmadiaUserId: 'u-anna' });
+    const released = await registry.release({ scope: CHAT, ownerIdariaUserId: 'u-anna' });
     assert.equal(released.deleted, 1);
     assert.equal(objects.objects.has(up.storageKey), false);
   });

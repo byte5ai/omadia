@@ -5,18 +5,18 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers; implemented in #2243 (issues #1923, #1925)
+- **Deciders:** idaria maintainers; implemented in #2243 (issues #1923, #1925)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-omadia stores one OAuth token row per (MCP server, user) in `mcp_oauth_tokens`, with the
+idaria stores one OAuth token row per (MCP server, user) in `mcp_oauth_tokens`, with the
 access and refresh token values in the vault (ADR-0112). Until now the row was the
 authorization: while it existed, `auth-status` said "connected", even after the
 authorization server refused the refresh or the MCP server answered 401 to the token
 (#1923). "Disconnect" deleted the row and left the grant live at the provider and the
 values in the vault (#1925). Deleting a server cascaded the rows away the same way. What
-does a stored row mean, and what does omadia owe the provider when it stops holding a
+does a stored row mean, and what does idaria owe the provider when it stops holding a
 token?
 
 ## Decision Drivers
@@ -24,7 +24,7 @@ token?
 - The status display must not call an authorization valid that is known to be dead.
 - A false "dead" is cheaper than a false "connected", but a working token must not be marked
   by a failure that was about something else.
-- Disconnect is a user's request that omadia stop holding the credential. Nothing on the
+- Disconnect is a user's request that idaria stop holding the credential. Nothing on the
   provider side may block that.
 - Revocation sends a credential to a URL from discovered metadata, so it is outbound traffic
   under ADR-0108 and ADR-0139.
@@ -92,14 +92,14 @@ Chosen option: **A**.
 - 🟢 **Good:** The Control Center stops calling a refused or expired authorization
   connected, and says why.
 - 🟢 **Good:** A disconnect ends the grant at every provider that supports RFC 7009, and
-  omadia keeps no credential after it, whatever the provider did.
+  idaria keeps no credential after it, whatever the provider did.
 - 🔴 **Bad (accepted risk):** `rejected` rests on reading transport errors. A server or proxy
   that answers HTTP 401 for a reason other than the token, or a plain transport error whose
   own message looks like an authorization failure, marks a working token. The cost is a
   "reconnect" prompt; the next login clears it.
 - 🔴 **Bad (accepted risk):** At an authorization server without a revocation endpoint, or
   when revocation fails, the grant stays live there until it expires or the user revokes it
-  at the provider. The outcome `unsupported` / `failed` tells the user; omadia no longer holds
+  at the provider. The outcome `unsupported` / `failed` tells the user; idaria no longer holds
   the token either way.
 - 🔴 **Bad (accepted risk):** The vault and the row are separate stores. A login that lands
   between the credential check and the mark UPDATE can still be marked; the window is one
@@ -118,7 +118,7 @@ Chosen option: **A**.
 
 - 🟢 No new columns.
 - 🔴 A false positive throws away a working refresh token, and the grant can no longer be
-  revoked because omadia forgot it.
+  revoked because idaria forgot it.
 
 ### C — Probe on every status read
 

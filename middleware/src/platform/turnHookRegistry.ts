@@ -3,12 +3,12 @@
  *
  * Extension points that fire during an Orchestrator chat turn:
  *   - `onBeforeTurn`      — before the first LLM inference (consumer e.g.
- *                           future @omadia/knowledge-graph ContextRetriever)
+ *                           future @idaria/knowledge-graph ContextRetriever)
  *   - `onAfterToolCall`   — after each tool invocation in the tool loop
  *                           (currently no planned consumer; reserved for
  *                           observability plugins)
  *   - `onAfterTurn`       — after the turn has produced its final answer
- *                           (consumer e.g. future @omadia/knowledge-graph
+ *                           (consumer e.g. future @idaria/knowledge-graph
  *                           FactExtractor, Verifier-equivalent side-channels)
  *
  * v1 (this file): registry exists, hook-points are wired into the Orchestrator,
@@ -39,14 +39,14 @@ export interface TurnHookContext {
 
 export interface TurnHookPayload {
   readonly userMessage?: string;
-  /** `onBeforeTurn`: the fast-path triage's verdict (see `@omadia/orchestrator`). */
+  /** `onBeforeTurn`: the fast-path triage's verdict (see `@idaria/orchestrator`). */
   readonly routeHint?: 'simple' | 'complex';
-  /** `onBeforeTurn`: the decision model's plan verdict (see `@omadia/orchestrator`). */
+  /** `onBeforeTurn`: the decision model's plan verdict (see `@idaria/orchestrator`). */
   readonly planHint?: 'plan' | 'direct';
   readonly assistantAnswer?: string;
   readonly toolName?: string;
   readonly toolResult?: string;
-  /** #1502 — `onAfterToolCall`: the call failed (see `@omadia/orchestrator`). */
+  /** #1502 — `onAfterToolCall`: the call failed (see `@idaria/orchestrator`). */
   readonly toolFailed?: boolean;
   /** #1502 — `onAfterToolCall`: the tool serves the turn, not the task. */
   readonly toolIsBookkeeping?: boolean;
@@ -57,7 +57,7 @@ export interface TurnHookPayload {
 }
 
 /** #133 (E9) — opaque annotation a hook returns for the orchestrator to emit
- *  into the turn's event stream. Mirrors `@omadia/orchestrator`'s contract. */
+ *  into the turn's event stream. Mirrors `@idaria/orchestrator`'s contract. */
 export interface TurnAnnotation {
   readonly channel: string;
   readonly payload: unknown;

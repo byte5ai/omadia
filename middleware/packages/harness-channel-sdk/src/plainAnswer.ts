@@ -16,7 +16,7 @@
  * operator's frequency setting (#2087, `applyAiDisclosure`).
  */
 
-import type { Contribution } from '@omadia/plugin-api';
+import type { Contribution } from '@idaria/plugin-api';
 import type { OutgoingChoiceCard, OutgoingInteractive, SemanticAnswer } from './outgoing.js';
 import { speakerLineFor, type SpeakerHistoryStore } from './speakerLine.js';
 import { rememberInteractive, type PendingInteractiveStore } from './typedInteractiveReply.js';

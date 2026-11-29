@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { CHAT_AGENT_SERVICE } from '@omadia/channel-sdk';
+import { CHAT_AGENT_SERVICE } from '@idaria/channel-sdk';
 
 import type { ChannelManifestBlock } from '../src/api/admin-v1.js';
 import { resolveDispatchService } from '../src/channels/dispatchService.js';
@@ -9,7 +9,7 @@ import { resolveDispatchService } from '../src/channels/dispatchService.js';
 /**
  * PR-6 — per-channel dispatch resolution. A channel manifest may declare
  * `channel.dispatch_service` to route its turns to an alternate orchestrator
- * (Omadia UI's `canvasChatAgent`); classic channels declare none and must keep
+ * (idaria UI's `canvasChatAgent`); classic channels declare none and must keep
  * resolving to the shared `chatAgent`, with zero behaviour change.
  */
 describe('resolveDispatchService', () => {

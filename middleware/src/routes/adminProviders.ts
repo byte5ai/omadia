@@ -49,7 +49,7 @@ import {
   type OAuthTokens,
   type ProviderId,
   type UserCodeGrant,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import { randomUUID } from 'node:crypto';
 
 import { Router } from 'express';
@@ -352,7 +352,7 @@ export function createAdminProvidersRouter(deps: AdminProvidersDeps): Router {
           rejectsSubscriptionCli: p.rejectsSubscriptionCli === true,
           // surface the orchestrator's per-turn routing flag so the page can show
           // /edit it directly (it gets force-disabled on a non-Anthropic switch).
-          ...(p.id === '@omadia/orchestrator'
+          ...(p.id === '@idaria/orchestrator'
             ? { modelRouting: readStringConfig(cfg, 'orchestrator_model_routing') ?? 'false' }
             : {}),
         };

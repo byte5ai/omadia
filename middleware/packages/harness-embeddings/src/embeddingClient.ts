@@ -1,7 +1,7 @@
 import {
   EmbeddingError,
   type EmbeddingClient,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { fetch as undiciFetch } from 'undici';
 
 /**
@@ -12,7 +12,7 @@ import { fetch as undiciFetch } from 'undici';
  * Ollama response shape: `{ "embedding": number[] }` on success, or a JSON
  * error object. We normalise to either a vector or a thrown error.
  *
- * #440: the `EmbeddingClient` contract itself moved to `@omadia/plugin-api`
+ * #440: the `EmbeddingClient` contract itself moved to `@idaria/plugin-api`
  * so a second adapter does not have to depend on this package for its types.
  * This file is now one adapter among several, and re-exports the contract for
  * source compatibility.

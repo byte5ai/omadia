@@ -24,7 +24,7 @@ import {
   listArchetypes,
   registerArchetype,
   type ArchetypeDescriptor,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { PluginArchetype } from '../api/admin-v1.js';
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';

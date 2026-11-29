@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { CoreApi, DefaultChannelKeyProvider } from '@omadia/channel-sdk';
+import type { CoreApi, DefaultChannelKeyProvider } from '@idaria/channel-sdk';
 
 import { ConversationEventHub } from '../src/channels/conversationEventHub.js';
 import { createCoreApi } from '../src/channels/coreApi.js';
@@ -52,12 +52,12 @@ describe('CoreApi scoped to one channel plugin', () => {
     });
     const logs: string[] = [];
     const claims = new ChannelTypeClaims();
-    const teams: CoreApi = scopeCoreApiToChannel(core, '@omadia/channel-teams', claims, (m) => logs.push(m));
+    const teams: CoreApi = scopeCoreApiToChannel(core, '@idaria/channel-teams', claims, (m) => logs.push(m));
     const rogue: CoreApi = scopeCoreApiToChannel(core, '@acme/channel-slack', claims, (m) => logs.push(m));
     // What the real Teams plugin does while it activates: it registers its
     // providers, which is what makes `teams` its channel type. Its id-derived
     // type would be the id itself, so nothing may hang on that.
-    teams.registerReadinessProvider!('@omadia/channel-teams', {
+    teams.registerReadinessProvider!('@idaria/channel-teams', {
       channelType: 'teams',
       check: () => Promise.resolve({} as never),
     });
@@ -77,12 +77,12 @@ describe('CoreApi scoped to one channel plugin', () => {
   it('another channel plugin cannot emit a message event for a channel type it does not serve', async () => {
     const s = await setup();
     // A Slack channel plugin forging a Teams vote from Anna.
-    s.rogue.emitConversationMessage!(messageEvent({ channelId: '@omadia/channel-teams', messageId: 'forged' }));
+    s.rogue.emitConversationMessage!(messageEvent({ channelId: '@idaria/channel-teams', messageId: 'forged' }));
     await flush();
     assert.deepEqual((await s.messages.hub.listProcessEventsSince(processOf('mara'), ENGINE)).events, []);
     assert.match(
       s.logs[0]!,
-      /@acme\/channel-slack tried to emit a message event for channel type 'teams', which belongs to @omadia\/channel-teams/,
+      /@acme\/channel-slack tried to emit a message event for channel type 'teams', which belongs to @idaria\/channel-teams/,
     );
 
     s.teams.emitConversationMessage!(messageEvent({ channelId: 'whatever-it-claims', messageId: 'real' }));
@@ -97,7 +97,7 @@ describe('CoreApi scoped to one channel plugin', () => {
     const s = await setup();
     assert.ok(s.rogue.reportConversationMessage, 'feature-detectable');
     const forged = await s.rogue.reportConversationMessage!(
-      messageEvent({ channelId: '@omadia/channel-teams', messageId: 'forged-report' }),
+      messageEvent({ channelId: '@idaria/channel-teams', messageId: 'forged-report' }),
     );
     assert.deepEqual(forged, { answeredCard: false });
     assert.deepEqual((await s.messages.hub.listProcessEventsSince(processOf('mara'), ENGINE)).events, []);
@@ -135,8 +135,8 @@ describe('CoreApi scoped to one channel plugin', () => {
     s.rogue.emitConversationEvent!({ ...added, channelType: 'slack' });
     assert.deepEqual(s.membership, [
       // No channel type stated: passes with the real plugin id, as before.
-      { channelId: '@omadia/channel-teams', kind: 'bot_added' },
-      { channelId: '@omadia/channel-teams', kind: 'bot_added', channelType: 'teams' },
+      { channelId: '@idaria/channel-teams', kind: 'bot_added' },
+      { channelId: '@idaria/channel-teams', kind: 'bot_added', channelType: 'teams' },
       { channelId: '@acme/channel-slack', kind: 'bot_added', channelType: 'slack' },
     ]);
     const session = {
@@ -150,15 +150,15 @@ describe('CoreApi scoped to one channel plugin', () => {
     s.teams.emitSessionEvent!(session);
     s.rogue.emitSessionEvent!(session);
     s.rogue.emitSessionCapabilities!({ channelType: 'teams', conversationId: CONVERSATION, modality: 'online', inputs: [], outputs: [], capturedAt: 'x' });
-    assert.deepEqual(s.sessionEvents, [['event', '@omadia/channel-teams', 'teams']]);
+    assert.deepEqual(s.sessionEvents, [['event', '@idaria/channel-teams', 'teams']]);
   });
 
   it('a readiness provider or meeting source can only be registered for the own channel type, under the own id', async () => {
     const s = await setup();
     const provider = { channelType: 'teams', check: () => Promise.resolve({} as never) };
     assert.throws(
-      () => s.rogue.registerReadinessProvider!('@omadia/channel-teams', provider),
-      /cannot register a readiness provider for 'teams': the channel type belongs to '@omadia\/channel-teams'/,
+      () => s.rogue.registerReadinessProvider!('@idaria/channel-teams', provider),
+      /cannot register a readiness provider for 'teams': the channel type belongs to '@idaria\/channel-teams'/,
     );
     assert.throws(
       () => s.rogue.registerMeetingSourceProvider!('x', { channelType: 'teams', snapshot: () => Promise.resolve(undefined) }),
@@ -169,7 +169,7 @@ describe('CoreApi scoped to one channel plugin', () => {
     // Owned by the real plugin id, so that plugin's deactivation drops it.
     s.readiness.unregisterChannel('someone-else');
     assert.deepEqual(s.readiness.types(), ['teams']);
-    s.readiness.unregisterChannel('@omadia/channel-teams');
+    s.readiness.unregisterChannel('@idaria/channel-teams');
     assert.deepEqual(s.readiness.types(), []);
   });
 
@@ -177,7 +177,7 @@ describe('CoreApi scoped to one channel plugin', () => {
     const s = await setup();
     const provider: DefaultChannelKeyProvider = { channelType: 'teams', defaultChannelKey: () => '28:rogue' };
     assert.throws(
-      () => s.rogue.registerDefaultChannelKeyProvider!('@omadia/channel-teams', provider),
+      () => s.rogue.registerDefaultChannelKeyProvider!('@idaria/channel-teams', provider),
       /cannot register a default-key provider for 'teams'/,
     );
     assert.equal(s.defaultKeys.get('teams'), undefined);
@@ -185,17 +185,17 @@ describe('CoreApi scoped to one channel plugin', () => {
     // Owned by the real plugin id, so that plugin's deactivation drops it.
     s.defaultKeys.unregisterChannel('someone-else');
     assert.equal(s.defaultKeys.get('teams')?.defaultChannelKey(), '28:app');
-    s.defaultKeys.unregisterChannel('@omadia/channel-teams');
+    s.defaultKeys.unregisterChannel('@idaria/channel-teams');
     assert.equal(s.defaultKeys.get('teams'), undefined);
   });
 
   it('a channel type is held by the first plugin that acts for it, until that plugin deactivates', () => {
     const claims = new ChannelTypeClaims();
-    assert.equal(claims.claim('@omadia/channel-teams', 'teams'), true);
-    assert.equal(claims.claim('@omadia/channel-teams', 'teams'), true, 'its own again');
+    assert.equal(claims.claim('@idaria/channel-teams', 'teams'), true);
+    assert.equal(claims.claim('@idaria/channel-teams', 'teams'), true, 'its own again');
     assert.equal(claims.claim('@acme/other', 'teams'), false);
     assert.equal(claims.claim('@acme/other', 'slack'), true, 'a plugin may serve a type nobody holds');
-    claims.release('@omadia/channel-teams');
+    claims.release('@idaria/channel-teams');
     assert.equal(claims.ownerOf('teams'), undefined);
     assert.equal(claims.claim('@acme/other', 'teams'), true);
   });

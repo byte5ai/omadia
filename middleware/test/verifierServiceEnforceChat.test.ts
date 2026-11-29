@@ -18,7 +18,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 
 import type { ChatTurnResult } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import { createVerifierHarness } from './_helpers/verifierServiceHarness.js';

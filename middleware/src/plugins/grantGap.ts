@@ -1,4 +1,4 @@
-import type { SqlPermission } from '@omadia/plugin-api';
+import type { SqlPermission } from '@idaria/plugin-api';
 
 import type { MissingGrant } from '../api/admin-v1.js';
 import type { PluginSqlGrantStore } from '../platform/pluginSqlGrantStore.js';

@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/orchestrator"
+  id: "@idaria/orchestrator"
   name: "Agent Runtime"
   version: "0.1.0"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Führt den Chat aus. Es entscheidet in jedem Zug, welche Werkzeuge ein Agent nutzt, zieht Gedächtnis und Wissensgraph hinzu und lässt das Ergebnis prüfen, bevor es herausgeht. Jeder Kanal, von Teams bis zur Weboberfläche, spricht mit diesem Plugin."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"
@@ -115,7 +115,7 @@ optional_requires:
   - "llmProviderCatalog@1"
   - "installedPluginConfigReader@1"
   - "cliBinaryResolver@1"
-  # The deterministic fast path (@omadia/fast-path): every bundle agent asks
+  # The deterministic fast path (@idaria/fast-path): every bundle agent asks
   # it for a one-call triage per non-canvas human turn. Optional — resolved
   # per turn; without it every turn runs the agent unchanged.
   - "fastPath@1"
@@ -156,8 +156,8 @@ setup:
       type: "secret"
       required: false
       help:
-        en: "Anthropic API key for the agent runtime's main Claude loop. Without a key the plugin does NOT publish `chatAgent@1` — kernel + channels degrade to no-chat. Shared with @omadia/orchestrator-extras + @omadia/verifier (same Anthropic account). Bootstrap migrates ANTHROPIC_API_KEY from the legacy .env into the vault. (S+12.6: type: secret — the key is stored in the vault, not in installed.json config.)"
-        de: "Anthropic-API-Key für die Haupt-Claude-Loop der Agentenlaufzeit. Ohne Key publiziert das Plugin KEIN `chatAgent@1` — Kernel + Channels degradieren auf no-chat. Geteilt mit @omadia/orchestrator-extras + @omadia/verifier (gleicher Anthropic-Account). Bootstrap migriert ANTHROPIC_API_KEY aus dem legacy .env in den Vault. (S+12.6: type: secret — Key wird im Vault gespeichert, nicht in installed.json config.)"
+        en: "Anthropic API key for the agent runtime's main Claude loop. Without a key the plugin does NOT publish `chatAgent@1` — kernel + channels degrade to no-chat. Shared with @idaria/orchestrator-extras + @idaria/verifier (same Anthropic account). Bootstrap migrates ANTHROPIC_API_KEY from the legacy .env into the vault. (S+12.6: type: secret — the key is stored in the vault, not in installed.json config.)"
+        de: "Anthropic-API-Key für die Haupt-Claude-Loop der Agentenlaufzeit. Ohne Key publiziert das Plugin KEIN `chatAgent@1` — Kernel + Channels degradieren auf no-chat. Geteilt mit @idaria/orchestrator-extras + @idaria/verifier (gleicher Anthropic-Account). Bootstrap migriert ANTHROPIC_API_KEY aus dem legacy .env in den Vault. (S+12.6: type: secret — Key wird im Vault gespeichert, nicht in installed.json config.)"
     - key: "orchestrator_model"
       label:
         en: "Agent model"
@@ -193,8 +193,8 @@ setup:
       type: "string"
       required: false
       help:
-        en: "OM-104 — wall-clock budget for ONE turn on the subscription path (provider `claude-cli`). Empty or 0 = not set: the environment variable OMADIA_CLI_SPAWN_TIMEOUT_MS applies, then the default of 600 seconds. A set value wins over both. Only affects the subscription path; the in-process loop is limited by `max_turn_seconds`."
-        de: "OM-104 — Wall-Clock-Budget für EINEN Turn auf dem Abo-Weg (Provider `claude-cli`). Leer oder 0 = nicht gesetzt: dann greifen die Umgebungsvariable OMADIA_CLI_SPAWN_TIMEOUT_MS und danach der Default von 600 Sekunden. Ein gesetzter Wert gewinnt gegen beide. Betrifft nur den Abo-Weg; die In-Process-Loop begrenzt `max_turn_seconds`."
+        en: "OM-104 — wall-clock budget for ONE turn on the subscription path (provider `claude-cli`). Empty or 0 = not set: the environment variable IDARIA_CLI_SPAWN_TIMEOUT_MS applies, then the default of 600 seconds. A set value wins over both. Only affects the subscription path; the in-process loop is limited by `max_turn_seconds`."
+        de: "OM-104 — Wall-Clock-Budget für EINEN Turn auf dem Abo-Weg (Provider `claude-cli`). Leer oder 0 = nicht gesetzt: dann greifen die Umgebungsvariable IDARIA_CLI_SPAWN_TIMEOUT_MS und danach der Default von 600 Sekunden. Ein gesetzter Wert gewinnt gegen beide. Betrifft nur den Abo-Weg; die In-Process-Loop begrenzt `max_turn_seconds`."
     - key: "orchestrator_model_routing"
       label:
         en: "Per-turn model routing (Haiku triage)"
@@ -261,7 +261,7 @@ setup:
     # Obergrenzen für jeden Container, in dem Agent-Code läuft (Sandbox des
     # `execute`-Tools und per `publish` veröffentlichte Apps). Wirken nur, wenn
     # `sandbox_execute_enabled` bzw. `sandbox_publish_enabled` an ist.
-    # Reihenfolge je Feld: Setup-Feld > OMADIA_SANDBOX_*-Umgebungsvariable >
+    # Reihenfolge je Feld: Setup-Feld > IDARIA_SANDBOX_*-Umgebungsvariable >
     # Default (siehe sandboxLimitsConfig.ts).
     - key: "sandbox_memory_mb"
       label:
@@ -270,8 +270,8 @@ setup:
       type: "string"
       required: false
       help:
-        en: "RAM cap in MB for every sandbox and app container (`docker run --memory`), an integer from 6 to 1048576 (= 1 TiB). Swap counts toward it, so the container cannot swap beyond this limit. Empty, 0, invalid or out of range = not set: the environment variable OMADIA_SANDBOX_MEMORY_MB applies, then the default of 512. There is deliberately no \"unlimited\"; if you need more, enter a larger number within the range. Applies to newly created containers and the next time an existing sandbox is reattached."
-        de: "RAM-Obergrenze in MB für jeden Sandbox- und App-Container (`docker run --memory`), ganze Zahl von 6 bis 1048576 (= 1 TiB). Swap zählt mit, der Container kann also nicht über diese Grenze hinaus auslagern. Leer, 0, ungültig oder außerhalb des Bereichs = nicht gesetzt: dann greifen die Umgebungsvariable OMADIA_SANDBOX_MEMORY_MB und danach der Default von 512. Ein „unbegrenzt“ gibt es bewusst nicht; wer mehr braucht, trägt eine größere Zahl im Bereich ein. Gilt für neu erstellte Container und beim nächsten Wiederanhängen einer bestehenden Sandbox."
+        en: "RAM cap in MB for every sandbox and app container (`docker run --memory`), an integer from 6 to 1048576 (= 1 TiB). Swap counts toward it, so the container cannot swap beyond this limit. Empty, 0, invalid or out of range = not set: the environment variable IDARIA_SANDBOX_MEMORY_MB applies, then the default of 512. There is deliberately no \"unlimited\"; if you need more, enter a larger number within the range. Applies to newly created containers and the next time an existing sandbox is reattached."
+        de: "RAM-Obergrenze in MB für jeden Sandbox- und App-Container (`docker run --memory`), ganze Zahl von 6 bis 1048576 (= 1 TiB). Swap zählt mit, der Container kann also nicht über diese Grenze hinaus auslagern. Leer, 0, ungültig oder außerhalb des Bereichs = nicht gesetzt: dann greifen die Umgebungsvariable IDARIA_SANDBOX_MEMORY_MB und danach der Default von 512. Ein „unbegrenzt“ gibt es bewusst nicht; wer mehr braucht, trägt eine größere Zahl im Bereich ein. Gilt für neu erstellte Container und beim nächsten Wiederanhängen einer bestehenden Sandbox."
     - key: "sandbox_cpus"
       label:
         en: "Sandbox: CPU share"
@@ -279,8 +279,8 @@ setup:
       type: "string"
       required: false
       help:
-        en: "CPU share per sandbox and app container (`docker run --cpus`) from 0.01 to 1024; fractions with a dot are allowed (e.g. 0.5). Docker refuses to start a container with more CPUs than the host has. Empty, 0, invalid or out of range = OMADIA_SANDBOX_CPUS, then default 1. No \"unlimited\": values that Docker would silently start without a CPU limit (e.g. 0.000001 or 1e64) also count as not set."
-        de: "CPU-Anteil je Sandbox- und App-Container (`docker run --cpus`) von 0.01 bis 1024, Bruchteile mit Punkt erlaubt (z. B. 0.5). Mehr CPUs, als der Docker-Host hat, lehnt Docker beim Start ab. Leer, 0, ungültig oder außerhalb des Bereichs = OMADIA_SANDBOX_CPUS, danach Default 1. Kein „unbegrenzt“: auch Werte, die Docker stillschweigend ohne CPU-Limit starten würde (z. B. 0.000001 oder 1e64), zählen als nicht gesetzt."
+        en: "CPU share per sandbox and app container (`docker run --cpus`) from 0.01 to 1024; fractions with a dot are allowed (e.g. 0.5). Docker refuses to start a container with more CPUs than the host has. Empty, 0, invalid or out of range = IDARIA_SANDBOX_CPUS, then default 1. No \"unlimited\": values that Docker would silently start without a CPU limit (e.g. 0.000001 or 1e64) also count as not set."
+        de: "CPU-Anteil je Sandbox- und App-Container (`docker run --cpus`) von 0.01 bis 1024, Bruchteile mit Punkt erlaubt (z. B. 0.5). Mehr CPUs, als der Docker-Host hat, lehnt Docker beim Start ab. Leer, 0, ungültig oder außerhalb des Bereichs = IDARIA_SANDBOX_CPUS, danach Default 1. Kein „unbegrenzt“: auch Werte, die Docker stillschweigend ohne CPU-Limit starten würde (z. B. 0.000001 oder 1e64), zählen als nicht gesetzt."
     - key: "sandbox_pids_limit"
       label:
         en: "Sandbox: process limit"
@@ -288,8 +288,8 @@ setup:
       type: "string"
       required: false
       help:
-        en: "Maximum number of processes and threads per sandbox and app container (`docker run --pids-limit`), an integer from 1 to 4194304; catches fork bombs. Empty, 0, invalid or out of range = OMADIA_SANDBOX_PIDS_LIMIT, then default 256. No \"unlimited\"."
-        de: "Höchstzahl an Prozessen und Threads je Sandbox- und App-Container (`docker run --pids-limit`), ganze Zahl von 1 bis 4194304; fängt Fork-Bomben ab. Leer, 0, ungültig oder außerhalb des Bereichs = OMADIA_SANDBOX_PIDS_LIMIT, danach Default 256. Kein „unbegrenzt“."
+        en: "Maximum number of processes and threads per sandbox and app container (`docker run --pids-limit`), an integer from 1 to 4194304; catches fork bombs. Empty, 0, invalid or out of range = IDARIA_SANDBOX_PIDS_LIMIT, then default 256. No \"unlimited\"."
+        de: "Höchstzahl an Prozessen und Threads je Sandbox- und App-Container (`docker run --pids-limit`), ganze Zahl von 1 bis 4194304; fängt Fork-Bomben ab. Leer, 0, ungültig oder außerhalb des Bereichs = IDARIA_SANDBOX_PIDS_LIMIT, danach Default 256. Kein „unbegrenzt“."
     # Antwortsprache (#1992, ADR-0220) — der Agent antwortet in der Sprache der
     # Nutzernachricht; dieses Feld ist nur die Rückfallsprache.
     - key: "answer_language"

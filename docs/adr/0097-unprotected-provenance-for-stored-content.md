@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   issues #1507, #1534, #1536, #1540; PRs #1516, #1539, #1587 / #1592.
 - **Supersedes:** —
 
@@ -48,11 +48,11 @@ unprotected).
   whose Turn is unknown is dropped (#1536). A memory derived from an unprotected Turn is
   stamped at write time, so the mark survives the Turn's deletion (#2278).
 - **Notes.** A note the `memory` tool writes in an unprotected turn carries the line
-  `<!-- omadia:unprotected -->` (`noteProvenance.ts`); the namespacers refuse it to a turn
+  `<!-- idaria:unprotected -->` (`noteProvenance.ts`); the namespacers refuse it to a turn
   with a handle. Delete, rename and overwrite still work.
 - **Processes.** `processes.unprotected` is set by `write_process` / `edit_process` and is
   never cleared by an edit; shielded turns skip or refuse such a process.
-- **Whole trees.** Under a shield, or with `OMADIA_PRIVACY_FORCE_GUARDED` on, the
+- **Whole trees.** Under a shield, or with `IDARIA_PRIVACY_FORCE_GUARDED` on, the
   namespacers refuse `/memories/sessions/` (transcripts hold restored real values, #1534)
   and a plugin's `ctx.memory` tree for every operation (`SHIELDED_SEGMENTS`,
   `SHIELDED_PHYSICAL`).

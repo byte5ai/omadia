@@ -10,17 +10,17 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
 import {
   buildDigest,
   digestToToolResultText,
-} from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
 import {
   FILE_EXPORT_EXCEPTION,
   RENDER_CONTRACT,
-} from '@omadia/plugin-privacy-guard/dist/v4/promptText.js';
-import { RENDER_TOOL_SPEC } from '@omadia/plugin-privacy-guard/dist/v4/toolDefs.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/promptText.js';
+import { RENDER_TOOL_SPEC } from '@idaria/plugin-privacy-guard/dist/v4/toolDefs.js';
 
 const ROWS = Array.from({ length: 4 }, (_, i) => ({
   employee_id: String(1000 + i),

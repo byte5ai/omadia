@@ -36,7 +36,7 @@ import { Supervisor } from '../src/supervisor.ts';
 const UI = 'http://127.0.0.1:4567';
 const KERNEL = 'http://127.0.0.1:8769';
 const TRUSTED: TrustedTargets = { origins: [KERNEL, UI] };
-const RENDERER = path.resolve('/opt/omadia/resources/app.asar/dist/renderer');
+const RENDERER = path.resolve('/opt/idaria/resources/app.asar/dist/renderer');
 const WIZARD = `${pathToFileURL(path.join(RENDERER, 'wizard.html')).href}?log=x#recovered`;
 const LOADING = `${pathToFileURL(path.join(RENDERER, 'loading.html')).href}?log=x`;
 const IDP_PAGE = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=synthetic';
@@ -50,7 +50,7 @@ describe('decideNavigation', () => {
 
   it('sends every other web link to the system browser', () => {
     for (const url of [
-      'https://github.com/byte5ai/omadia',
+      'https://github.com/byte5ai/idaria',
       'https://127.0.0.1.evil.example/',
       'http://127.0.0.1@evil.example/',
       'http://127.0.0.1:9999/',
@@ -72,7 +72,7 @@ describe('decideNavigation', () => {
       `${pathToFileURL(RENDERER).href}/../../package.json`,
       WIZARD,
       'mailto:someone@example.com',
-      'omadia-custom://open',
+      'idaria-custom://open',
       'not a url',
       '',
     ]) {
@@ -123,7 +123,7 @@ const OS_HANDLED = [
   'ms-settings:privacy',
   'search-ms:query=synthetic',
   'facetime:+15550100',
-  'omadia-custom://open',
+  'idaria-custom://open',
   'mailto:someone@example.com',
 ];
 
@@ -278,7 +278,7 @@ describe('session permissions — deny by default, an allowlist for the app\'s o
 
 describe('isSafeForExternalOpen', () => {
   it('accepts web URLs only', () => {
-    assert.equal(isSafeForExternalOpen('https://github.com/byte5ai/omadia'), true);
+    assert.equal(isSafeForExternalOpen('https://github.com/byte5ai/idaria'), true);
     assert.equal(isSafeForExternalOpen('http://example.com/'), true);
     for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,x', 'smb://host/share', 'ms-settings:privacy', 'not a url', '']) {
       assert.equal(isSafeForExternalOpen(url), false, url);

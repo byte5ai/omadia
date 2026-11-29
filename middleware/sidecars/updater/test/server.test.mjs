@@ -9,7 +9,7 @@ const CONFIG = {
   token: TOKEN,
   dockerApiUrl: 'http://unused',
   services: ['middleware'],
-  composeProject: 'omadia',
+  composeProject: 'idaria',
   envFilePath: '/tmp/nonexistent-.env',
   healthUrl: 'http://middleware:8080/health',
   port: 0,
@@ -28,7 +28,7 @@ describe('updater HTTP control plane (#432)', () => {
     const created = createServer({
       config: CONFIG,
       docker: {},
-      detectProjectImpl: async () => 'omadia',
+      detectProjectImpl: async () => 'idaria',
       runUpdateImpl: async ({ targetVersion, log, setPhase }) => {
         log(`fake update to ${targetVersion}`);
         setPhase('health_gate');

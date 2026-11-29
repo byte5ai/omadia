@@ -44,7 +44,7 @@ export interface OAuthClientConfig {
 export const OPENAI_CODEX_OAUTH: OAuthClientConfig = {
   issuer: 'https://auth.openai.com',
   clientId: 'app_EMoamEEZ73f0CkXaXp7hrann',
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) omadia-oauth',
+  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) idaria-oauth',
 };
 
 /** Step-1 result: what the operator needs + what the poll needs. */

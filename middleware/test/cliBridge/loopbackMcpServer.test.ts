@@ -23,7 +23,7 @@ function parseMcpJson(text: string): unknown {
 
 const MCP_ACCEPT = 'application/json, text/event-stream';
 
-// #1017 gave this file's local guard the `OMADIA_EXPECT_LOOPBACK` behaviour;
+// #1017 gave this file's local guard the `IDARIA_EXPECT_LOOPBACK` behaviour;
 // #1024 moved it to `test/_helpers/listenLoopback.ts` so the six other sites
 // that had grown their own copy share it instead of diverging.
 
@@ -685,7 +685,7 @@ describe('LoopbackMcpServer', () => {
    * dispatchable set is wider than the advertised one: handler-only
    * registrations stay dispatchable but unadvertised, and readiness-gated
    * tools are filtered out of the advertised list. Since the CLI runs with
-   * `--allowedTools mcp__omadia__*`, which pre-approves the whole namespace,
+   * `--allowedTools mcp__idaria__*`, which pre-approves the whole namespace,
    * this handler is the only place that can tell the two apart.
    */
   it('refuses a tool it never advertised', async (t) => {

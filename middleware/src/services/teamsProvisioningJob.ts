@@ -1,5 +1,5 @@
 /**
- * Teams identity provisioning job runner — epic byte5ai/omadia#860, wave W1a.
+ * Teams identity provisioning job runner — epic byte5ai/idaria#860, wave W1a.
  *
  * Drives one agent's Teams identity through the provisioning chain
  *
@@ -22,7 +22,7 @@
  * evidence decides the entry point, so nothing is re-created.
  *
  * app_id is persisted the MOMENT the Entra registration exists, before the
- * client secret and the service principal (byte5ai/omadia#916) — an
+ * client secret and the service principal (byte5ai/idaria#916) — an
  * interruption then leaves a resumable row instead of an app registration
  * the runner can never find again. Because such a row carries app_id while
  * the step is unfinished, step 1 is considered done only when the STATE says
@@ -60,6 +60,7 @@
  */
 
 import {
+  TEAMS_NAME_PREFIX,
   TEAMS_PROVISIONING_STATES,
   type TeamsProvisioningState,
 } from '../platform/agentTeamsIdentityStore.js';
@@ -129,6 +130,13 @@ export interface TeamsIdentityJobRecord {
    * the teardown re-resolves the id from Graph or from the recycle bin.
    */
   readonly appObjectId?: string | null;
+  /**
+   * Prefix the agent's Entra `uniqueName` and bot handle were created with
+   * (migration 0127; legacy on agents provisioned before the rename to
+   * idaria). Optional on this port like {@link appObjectId}: the real store
+   * always returns it; a double without it means {@link TEAMS_NAME_PREFIX}.
+   */
+  readonly namePrefix?: string;
   readonly tenantId: string | null;
   readonly teamsAppId: string | null;
   readonly teamsAppExternalId: string | null;
@@ -187,7 +195,7 @@ export interface TeamsIdentityJobStore {
  * which is only ever the target of the run currently walking the chain.
  *
  * Written strictly AFTER Graph confirmed the install: the table answers "which
- * teams did omadia install this agent into", and a row written on intent would
+ * teams did idaria install this agent into", and a row written on intent would
  * make it answer a different, less useful question.
  *
  * Optional on the runner so a minimal mount (and every existing test) keeps
@@ -213,7 +221,7 @@ export interface TeamsInstallJobStore {
 }
 
 // ---------------------------------------------------------------------------
-// Progress log port (migration 0053, byte5ai/omadia#915)
+// Progress log port (migration 0053, byte5ai/idaria#915)
 // ---------------------------------------------------------------------------
 
 /**
@@ -430,7 +438,7 @@ export interface TeamsProvisionerPort {
     readonly tenantMode: TenantMode;
     readonly uniqueName?: string;
     readonly secretDisplayName?: string;
-    /** Early-persistence hook — see the runner's step 1 (byte5ai/omadia#916). */
+    /** Early-persistence hook — see the runner's step 1 (byte5ai/idaria#916). */
     readonly onRegistrationCreated?: (
       registration: {
         readonly appId: string;
@@ -462,7 +470,7 @@ export interface TeamsProvisionerPort {
   }): Promise<Idempotent<{ readonly teamsAppId: string }>>;
 
   /**
-   * The DELEGATED catalog upload (connector >= 0.6.0, byte5ai/omadia#924).
+   * The DELEGATED catalog upload (connector >= 0.6.0, byte5ai/idaria#924).
    *
    * OPTIONAL, and the runner feature-detects it exactly like every other
    * version-skewed method: absent means an older connector, which keeps using
@@ -548,7 +556,7 @@ export class TeamsChatInstallUnsupportedError extends Error {
 
   constructor() {
     super(
-      `the installed teamsProvisioner@1 publishes no installToChat method — upgrade @omadia/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then an agent can only be installed into a team, not into a group chat.`,
+      `the installed teamsProvisioner@1 publishes no installToChat method — upgrade @idaria/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then an agent can only be installed into a team, not into a group chat.`,
     );
     this.name = 'TeamsChatInstallUnsupportedError';
   }
@@ -573,7 +581,7 @@ export type TeamsAppPackageAssetLoader = (
 ) => Promise<TeamsAppPackageAssets>;
 
 // ---------------------------------------------------------------------------
-// Bot handle composition (byte5ai/omadia#921)
+// Bot handle composition (byte5ai/idaria#921)
 // ---------------------------------------------------------------------------
 
 /**
@@ -590,9 +598,9 @@ export type TeamsAppPackageAssetLoader = (
  * the connector's. The connector validates the RESULT against the ARM/Bot
  * Framework grammar (`requireBotName`) — it owns the rules, we own the shape.
  *
- * Shape: `omadia-<slug>-<first appId segment>`. The app registration always
+ * Shape: `idaria-<slug>-<first appId segment>`. The app registration always
  * runs first, so its `appId` GUID is available and already globally unique;
- * its first segment is 8 hex chars, enough to separate two omadia
+ * its first segment is 8 hex chars, enough to separate two idaria
  * installations that picked the same slug while staying readable in the
  * portal.
  *
@@ -602,13 +610,22 @@ export type TeamsAppPackageAssetLoader = (
  * non-alphanumerics folded to a single hyphen) and then trimmed to whatever
  * budget the fixed parts leave.
  */
-export const BOT_HANDLE_PREFIX = 'omadia';
+export const BOT_HANDLE_PREFIX = TEAMS_NAME_PREFIX;
 /** Bot Framework's upper bound; the connector enforces the same number. */
 export const BOT_HANDLE_MAX_LENGTH = 42;
 /** Hex characters of the appId taken as the uniqueness suffix. */
 export const BOT_HANDLE_APP_ID_SEGMENT_LENGTH = 8;
 
-export function buildBotHandle(botSlug: string, appId: string): string {
+/**
+ * `prefix` is the row's `namePrefix` (migration 0127): an agent provisioned
+ * before the rename to idaria keeps the handle it was created with, because
+ * a bot handle is immutable and the teardown deletes by it.
+ */
+export function buildBotHandle(
+  botSlug: string,
+  appId: string,
+  prefix: string = BOT_HANDLE_PREFIX,
+): string {
   const suffix = appId
     .replace(/[^0-9a-fA-F]/g, '')
     .slice(0, BOT_HANDLE_APP_ID_SEGMENT_LENGTH)
@@ -618,17 +635,24 @@ export function buildBotHandle(botSlug: string, appId: string): string {
       `cannot build a bot handle: app id '${appId}' has no hex characters to qualify the slug with`,
     );
   }
-  // `omadia` + `-` + slug + `-` + suffix — the slug gets whatever is left.
-  const budget =
-    BOT_HANDLE_MAX_LENGTH - BOT_HANDLE_PREFIX.length - 2 - suffix.length;
+  // prefix + `-` + slug + `-` + suffix — the slug gets whatever is left.
+  const budget = BOT_HANDLE_MAX_LENGTH - prefix.length - 2 - suffix.length;
   const normalized = botSlug
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   const slugPart = normalized.slice(0, Math.max(budget, 0)).replace(/-+$/g, '');
   return slugPart.length > 0
-    ? `${BOT_HANDLE_PREFIX}-${slugPart}-${suffix}`
-    : `${BOT_HANDLE_PREFIX}-${suffix}`;
+    ? `${prefix}-${slugPart}-${suffix}`
+    : `${prefix}-${suffix}`;
+}
+
+/** Graph `uniqueName` (and secret display name) of the agent's Entra app. */
+export function entraUniqueName(row: {
+  readonly botSlug: string;
+  readonly namePrefix?: string;
+}): string {
+  return `${row.namePrefix ?? TEAMS_NAME_PREFIX}-teams-bot-${row.botSlug}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -731,7 +755,7 @@ const TERMINAL_INSTALL_400_MARKERS: readonly string[] = [
 
 /**
  * Is this the read-your-writes race that makes an operator press the button
- * twice (byte5ai/omadia#916, same shape, different API)?
+ * twice (byte5ai/idaria#916, same shape, different API)?
  *
  * WHY A BARE 400 IS NOT ENOUGH ON ITS OWN, and how the two are separated.
  * `POST /appCatalogs/teamsApps` answers 201 from the app-catalog service,
@@ -1106,7 +1130,7 @@ export class TeamsProvisioningJobRunner {
   /**
    * Runs this runner holds.
    *
-   * `settled` is what makes {@link isRunning} honest (byte5ai/omadia#915).
+   * `settled` is what makes {@link isRunning} honest (byte5ai/idaria#915).
    * The entry itself is removed in `enqueue`'s `.finally()`, which is one
    * full turn of the microtask queue AND — on the installed path — a couple
    * of network round trips after the terminal state was persisted. A status
@@ -1261,7 +1285,7 @@ export class TeamsProvisioningJobRunner {
   }
 
   /**
-   * Is a run for this agent still WORKING? (byte5ai/omadia#915)
+   * Is a run for this agent still WORKING? (byte5ai/idaria#915)
    *
    * Not "is there a map entry" — an entry outlives the verdict by a microtask
    * turn on the failure path and by two network calls on the installed one
@@ -1817,7 +1841,7 @@ export class TeamsProvisioningJobRunner {
    * Best-effort persistence of a failure detail — a store outage while
    * recording must not mask the original failure.
    *
-   * SETTLES THE RUN BEFORE IT WRITES A TERMINAL STATE (byte5ai/omadia#915).
+   * SETTLES THE RUN BEFORE IT WRITES A TERMINAL STATE (byte5ai/idaria#915).
    * The order is the whole fix. `state = 'failed'` is committed in Postgres
    * the moment this write lands, but the runner's own continuation only
    * resumes a driver round trip later — and a status request served in that
@@ -1970,7 +1994,7 @@ export class TeamsProvisioningJobRunner {
     // registration (see onRegistrationCreated below), so a row can carry one
     // while the client secret was never stored. Re-running is safe — the
     // connector adopts the existing registration by its uniqueName and
-    // rotates the secret (byte5ai/omadia#916).
+    // rotates the secret (byte5ai/idaria#916).
     if (
       !row.appId ||
       !row.tenantId ||
@@ -1986,12 +2010,15 @@ export class TeamsProvisioningJobRunner {
       const result = await provisioner.createAppRegistration({
         displayName: row.displayName,
         tenantMode: this.tenantMode,
-        uniqueName: `omadia-teams-bot-${row.botSlug}`,
-        secretDisplayName: `omadia-teams-bot-${row.botSlug}`,
+        // The row's prefix, not the current one: a run started before the
+        // rename to idaria resumes by the name its registration already has
+        // (migration 0127), or it would register a second app.
+        uniqueName: entraUniqueName(row),
+        secretDisplayName: entraUniqueName(row),
         // The app id is the one durable fact of this step. Write it BEFORE
         // the secret and the service principal so an interruption leaves a
         // resumable row rather than an orphaned Entra app the runner cannot
-        // find again — the failure mode of byte5ai/omadia#916. The state
+        // find again — the failure mode of byte5ai/idaria#916. The state
         // stays where it is: the step is not finished yet.
         onRegistrationCreated: async (registration) => {
           await this.store.update(agentId, {
@@ -2050,7 +2077,7 @@ export class TeamsProvisioningJobRunner {
       await this.emit(agentId, 'bot_created', 'started');
       const outcome = await provisioner.createBot({
         // Qualified, NOT the raw slug: the handle namespace is global (#921).
-        botName: buildBotHandle(row.botSlug, row.appId as string),
+        botName: buildBotHandle(row.botSlug, row.appId as string, row.namePrefix ?? TEAMS_NAME_PREFIX),
         displayName: row.displayName,
         msaAppId: row.appId as string,
         msaAppTenantId: row.tenantId as string,
@@ -2545,7 +2572,7 @@ export class TeamsProvisioningJobRunner {
     const probe = provisioner.probeBot;
     if (typeof probe !== 'function' || !row.appId) {
       this.log(
-        `[teams-provisioning] ${agentId} bot not verified against the Bot Connector: the installed connector publishes no probeBot (upgrade @omadia/integration-microsoft365)`,
+        `[teams-provisioning] ${agentId} bot not verified against the Bot Connector: the installed connector publishes no probeBot (upgrade @idaria/integration-microsoft365)`,
       );
       return undefined;
     }

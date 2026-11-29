@@ -7,7 +7,7 @@ import {
   type GraphReader,
   type HardClaim,
   type OdooReader,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 // --- Stubs ---------------------------------------------------------------
 

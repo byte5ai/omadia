@@ -3,27 +3,27 @@ import type { Request, Response } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
-import { DatasetQueryValidationError } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
+import { DatasetQueryValidationError } from '@idaria/plugin-api';
 import {
   decryptRows,
   detectTabularFormat,
   importTabularDataset,
   resolveDatasetCellKey,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * #430 — REST surface for structured dataset ingestion (CSV + XLSX import).
  *
  * Mounted under `/api/v1/datasets`, ACL pattern mirrors `/api/v1/memory`
- * (`memory.ts`): `req.session.omadia_user_id` is the sole owner/viewer
+ * (`memory.ts`): `req.session.idaria_user_id` is the sole owner/viewer
  * identity, no anonymous access. Upload pattern mirrors the package-zip
  * upload route (`packages.ts`): `multer` memory storage, one file per
  * request, mapped error codes on 4xx.
  *
  * Every uploaded row runs through the SAME privacy-scan pipeline as the
  * chat-attachment auto-ingest path — both call `importTabularDataset` from
- * `@omadia/orchestrator`, so there is exactly one place the scan could be
+ * `@idaria/orchestrator`, so there is exactly one place the scan could be
  * skipped, and this route isn't it.
  *
  * An XLSX workbook yields one dataset PER SHEET; the response therefore
@@ -48,7 +48,7 @@ const ListQuerySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;
@@ -147,7 +147,7 @@ export function createDatasetsRouter(deps: { graph: KnowledgeGraph }): Router {
           bytes: file.buffer,
           datasetName,
           sourceFileName: file.originalname,
-          ownerOmadiaUserId: sessionUserId,
+          ownerIdariaUserId: sessionUserId,
           format,
         });
         if (!imported.ok) {
@@ -214,12 +214,12 @@ export function createDatasetsRouter(deps: { graph: KnowledgeGraph }): Router {
     try {
       const [items, totalMatched] = await Promise.all([
         deps.graph.listDatasets({
-          ownerOmadiaUserId: sessionUserId,
+          ownerIdariaUserId: sessionUserId,
           ...(parsed.data.limit !== undefined ? { limit: parsed.data.limit } : {}),
           ...(parsed.data.offset !== undefined ? { offset: parsed.data.offset } : {}),
         }),
         deps.graph.countDatasets
-          ? deps.graph.countDatasets({ ownerOmadiaUserId: sessionUserId })
+          ? deps.graph.countDatasets({ ownerIdariaUserId: sessionUserId })
           : Promise.resolve(undefined),
       ]);
       // `totalMatched` mirrors GET /:id/rows; absent only when the graph
@@ -276,7 +276,7 @@ export function createDatasetsRouter(deps: { graph: KnowledgeGraph }): Router {
       if (result.rows !== undefined) {
         const key = resolveDatasetCellKey();
         const rows = decryptRows(
-          key === undefined ? undefined : { key, ownerOmadiaUserId: sessionUserId },
+          key === undefined ? undefined : { key, ownerIdariaUserId: sessionUserId },
           result.rows,
         );
         res.json({ ...result, rows });
@@ -295,7 +295,7 @@ export function createDatasetsRouter(deps: { graph: KnowledgeGraph }): Router {
     if (!sessionUserId) return;
     try {
       const deleted = await deps.graph.deleteDataset(String(req.params['id'] ?? ''), {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
       });
       if (!deleted) {
         res.status(404).json({ code: 'dataset.not_found' });

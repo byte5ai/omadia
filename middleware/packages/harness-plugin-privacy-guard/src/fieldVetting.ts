@@ -20,7 +20,7 @@ import type {
   FieldSampleC1Verdict,
   FieldSampleVerdict,
   PromptPiiDetector,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { C1_DEFAULT_THRESHOLD } from './c1Detector.js';
 import { baselineHasIdentityPii, detectIdentityBaselineSync } from './promptMask.js';

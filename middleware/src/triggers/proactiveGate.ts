@@ -16,7 +16,7 @@
 
 import { createHash } from 'node:crypto';
 
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 import type { Pool } from 'pg';
 
 import type { ProactiveSenderRegistry } from '../plugins/routines/proactiveSender.js';

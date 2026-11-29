@@ -11,7 +11,7 @@ Accepted
 
 ## Context and Problem Statement
 
-`POST /api/v1/memory` accepted `aclOwners`, `involvedOmadiaUserIds` and `derivedFromTurnIds`
+`POST /api/v1/memory` accepted `aclOwners`, `involvedIdariaUserIds` and `derivedFromTurnIds`
 and kept every id the caller sent. Account B could place an entry in account A's `/memories`
 and A's recall, and link any turn of anyone as its source (`DERIVED_FROM`), which graph walks
 and provenance reads follow. `POST /:id/owners` accepted any well-formed UUID, and the new
@@ -37,7 +37,7 @@ create wrote. Who decides the owners of a memory, and through which path?
 
 Chosen option: **A**.
 
-- **Create.** Owner and involved user are the saver. `aclOwners` / `involvedOmadiaUserIds`
+- **Create.** Owner and involved user are the saver. `aclOwners` / `involvedIdariaUserIds`
   naming anyone else answer `400 memory.foreign_owner`; naming only the saver still works.
 - **Source turns.** `derivedFromTurnIds` keeps only turns whose recorded user is the saver
   (`getRunForTurn(id).user`); others, unknown ones and turns without a recorded user are

@@ -2,12 +2,12 @@ import {
   BOUNDARY_PRESETS,
   getBoundaryPreset,
   type BoundaryPresetId,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Boundary-preset resolution for the install-wide defaults.
  *
- * CANONICAL ids come from the shared library in `@omadia/plugin-api` — the
+ * CANONICAL ids come from the shared library in `@idaria/plugin-api` — the
  * same 12 ids, with the same rule wording, the per-agent "Boundaries" tab
  * offers (#1104). An id copied from the agent UI into this plugin's
  * `default_boundary_presets` field therefore means exactly what it means

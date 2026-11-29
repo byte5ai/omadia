@@ -220,7 +220,7 @@ async function localToken(
       display_name: 'Admin',
       role: 'admin',
       provider: 'local',
-      omadia_user_id: 'omadia-user-1',
+      idaria_user_id: 'idaria-user-1',
       ...(opts.authTime !== undefined ? { auth_time: opts.authTime } : {}),
       ...(opts.sv !== undefined ? { sv: opts.sv } : {}),
       ...(opts.uid !== undefined ? { uid: opts.uid } : {}),
@@ -248,7 +248,7 @@ async function legacyToken(iat: number, exp: number): Promise<string> {
     provider: 'local',
   })
     .setProtectedHeader({ alg: 'HS512' })
-    .setIssuer('omadia')
+    .setIssuer('idaria')
     .setIssuedAt(iat)
     .setExpirationTime(exp)
     .sign(KEY);
@@ -257,13 +257,13 @@ async function legacyToken(iat: number, exp: number): Promise<string> {
 async function renew(h: Harness, token?: string): Promise<Response> {
   return fetch(`${h.baseUrl}/api/v1/auth/renew`, {
     method: 'POST',
-    headers: token ? { cookie: `omadia_session=${token}` } : {},
+    headers: token ? { cookie: `idaria_session=${token}` } : {},
   });
 }
 
 function cookieToken(res: Response): string | null {
   const raw = res.headers.get('set-cookie');
-  const match = raw?.match(/omadia_session=([^;]+)/);
+  const match = raw?.match(/idaria_session=([^;]+)/);
   return match?.[1] ?? null;
 }
 
@@ -294,7 +294,7 @@ describe('POST /api/v1/auth/renew (#965)', () => {
     assert.equal(renewed.auth_time, authTime, 'auth_time is carried over');
     assert.ok(renewed.exp > old.exp, 'exp moves forward');
     assert.ok(Math.abs(renewed.exp - (nowS() + 4 * HOUR)) <= 2);
-    assert.equal(renewed.omadia_user_id, 'omadia-user-1', 'claims are re-signed as-is');
+    assert.equal(renewed.idaria_user_id, 'idaria-user-1', 'claims are re-signed as-is');
     assert.equal(renewed.sub, LOCAL_SUB);
     // Server-side revocation: the same sign-in of the same account version.
     assert.equal(renewed.sv, old.sv, 'sv is carried over');
@@ -469,7 +469,7 @@ describe('GET /me and POST /logout — renewal wiring (#965)', () => {
     const h = await start();
     const authTime = nowS() - 2 * HOUR;
     const res = await fetch(`${h.baseUrl}/api/v1/auth/me`, {
-      headers: { cookie: `omadia_session=${await localToken({ authTime })}` },
+      headers: { cookie: `idaria_session=${await localToken({ authTime })}` },
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as Record<string, unknown>;
@@ -479,7 +479,7 @@ describe('GET /me and POST /logout — renewal wiring (#965)', () => {
   it('/me reports renewable_until = null when renewal is not wired', async () => {
     const h = await start({ withRenewal: false });
     const res = await fetch(`${h.baseUrl}/api/v1/auth/me`, {
-      headers: { cookie: `omadia_session=${await localToken()}` },
+      headers: { cookie: `idaria_session=${await localToken()}` },
     });
     const body = (await res.json()) as Record<string, unknown>;
     assert.equal(body['renewable_until'], null);
@@ -490,7 +490,7 @@ describe('GET /me and POST /logout — renewal wiring (#965)', () => {
     const logout = async (token: string): Promise<void> => {
       const res = await fetch(`${h.baseUrl}/api/v1/auth/logout`, {
         method: 'POST',
-        headers: { cookie: `omadia_session=${token}` },
+        headers: { cookie: `idaria_session=${token}` },
       });
       assert.equal(res.status, 200);
     };
@@ -507,7 +507,7 @@ describe('GET /me and POST /logout — renewal wiring (#965)', () => {
     h.store.rows[0] = user({ sessionVersion: 2 });
     const res = await fetch(`${h.baseUrl}/api/v1/auth/logout`, {
       method: 'POST',
-      headers: { cookie: `omadia_session=${await localToken({ sv: 1 })}` },
+      headers: { cookie: `idaria_session=${await localToken({ sv: 1 })}` },
     });
     assert.equal(res.status, 200);
     assert.equal(h.store.version('row-uuid-local'), 2, 'no bump for an already revoked cookie');
@@ -517,7 +517,7 @@ describe('GET /me and POST /logout — renewal wiring (#965)', () => {
     const h = await start({ withGuard: true });
     const token = await localToken({ sv: 0 });
     const me = async (): Promise<Response> =>
-      fetch(`${h.baseUrl}/api/v1/auth/me`, { headers: { cookie: `omadia_session=${token}` } });
+      fetch(`${h.baseUrl}/api/v1/auth/me`, { headers: { cookie: `idaria_session=${token}` } });
     assert.equal((await me()).status, 200);
     h.store.rows[0] = user({ sessionVersion: 1 });
     const res = await me();

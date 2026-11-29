@@ -44,13 +44,13 @@ function offeredOn(feedText, darwinRelease) {
 // electron-builder output rather than to an idealised sample.
 const ARM64 = `version: 0.1.0
 files:
-  - url: omadia-0.1.0-arm64-mac.zip
+  - url: idaria-0.1.0-arm64-mac.zip
     sha512: bPQD94yVv5wGIpvW5zqqZT6o9hzIlWaRsMqlAZYuzGgbtcgOBuR8txufO12TafkdKt9YVaHzv3aoNylOUjgu+w==
     size: 277721721
-  - url: omadia-0.1.0-arm64.dmg
+  - url: idaria-0.1.0-arm64.dmg
     sha512: +lNAsNIlNZlFtiYNzo8eEbf+1STpusNy8MXX+tMfZck4Rxd5s8bnEKRnrbrQVDCJ1rXb6gSMsIjo6VU/aZyY1Q==
     size: 283467184
-path: omadia-0.1.0-arm64-mac.zip
+path: idaria-0.1.0-arm64-mac.zip
 sha512: bPQD94yVv5wGIpvW5zqqZT6o9hzIlWaRsMqlAZYuzGgbtcgOBuR8txufO12TafkdKt9YVaHzv3aoNylOUjgu+w==
 releaseDate: '2026-07-31T09:43:18.403Z'
 `;
@@ -61,7 +61,7 @@ test('parses real electron-builder output', () => {
   const feed = parseFeed(ARM64, 'arm64');
   assert.equal(feed.scalars.version, '0.1.0');
   assert.equal(feed.files.length, 2);
-  assert.equal(feed.files[0].url, 'omadia-0.1.0-arm64-mac.zip');
+  assert.equal(feed.files[0].url, 'idaria-0.1.0-arm64-mac.zip');
   assert.equal(feed.files[0].size, '277721721');
   // releaseDate is the only quoted scalar; the quotes must not survive parsing.
   assert.equal(feed.scalars.releaseDate, '2026-07-31T09:43:18.403Z');
@@ -76,10 +76,10 @@ test('merges both architectures, arm64 first', () => {
   assert.deepEqual(
     merged.files.map((f) => f.url),
     [
-      'omadia-0.1.0-arm64-mac.zip',
-      'omadia-0.1.0-arm64.dmg',
-      'omadia-0.1.0-x64-mac.zip',
-      'omadia-0.1.0-x64.dmg',
+      'idaria-0.1.0-arm64-mac.zip',
+      'idaria-0.1.0-arm64.dmg',
+      'idaria-0.1.0-x64-mac.zip',
+      'idaria-0.1.0-x64.dmg',
     ],
   );
   // MacUpdater matches on "arm64" appearing in the URL — assert the property it
@@ -90,7 +90,7 @@ test('merges both architectures, arm64 first', () => {
 
 test('keeps the primary feed legacy path/sha512 for pre-arch-aware updaters', () => {
   const merged = mergeFeeds(parseFeed(ARM64, 'a'), parseFeed(X64, 'b'));
-  assert.equal(merged.scalars.path, 'omadia-0.1.0-arm64-mac.zip');
+  assert.equal(merged.scalars.path, 'idaria-0.1.0-arm64-mac.zip');
 });
 
 test('the merged feed keeps Macs the runtime cannot start on at the build they have', () => {

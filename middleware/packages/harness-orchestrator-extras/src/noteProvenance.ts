@@ -16,10 +16,10 @@
  * literal marker written in a protected turn only makes the note stricter.
  */
 
-export const UNPROTECTED_NOTE_MARKER = '<!-- omadia:unprotected -->';
+export const UNPROTECTED_NOTE_MARKER = '<!-- idaria:unprotected -->';
 
-const MARKER_LINE = /^[ \t]*<!-- omadia:unprotected -->[ \t]*\r?$/m;
-const MARKER_LINES = /^[ \t]*<!-- omadia:unprotected -->[ \t]*(\r?\n|$)/gm;
+const MARKER_LINE = /^[ \t]*<!-- idaria:unprotected -->[ \t]*\r?$/m;
+const MARKER_LINES = /^[ \t]*<!-- idaria:unprotected -->[ \t]*(\r?\n|$)/gm;
 
 /** Does the note carry the unprotected marker? */
 export function isUnprotectedNote(content: string): boolean {

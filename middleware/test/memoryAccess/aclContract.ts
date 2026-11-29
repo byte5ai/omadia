@@ -22,7 +22,7 @@
 import { strict as assert } from 'node:assert';
 import { it } from 'node:test';
 
-import type { ExcerptSearchOptions, MemorableKnowledgeSearchOptions } from '@omadia/plugin-api';
+import type { ExcerptSearchOptions, MemorableKnowledgeSearchOptions } from '@idaria/plugin-api';
 
 import {
   DEFAULT_SETTINGS,
@@ -49,7 +49,7 @@ export function turnSearchOptions(
 ): SearchOptions {
   const bound = isContextBound(v, mode);
   const base = {
-    viewerOmadiaUserId: users[v.tenant][v.user],
+    viewerIdariaUserId: users[v.tenant][v.user],
     viewerAgentSlug: AGENTS[v.agent],
     ...(v.shielded ? { excludeUnprotected: true } : {}),
   };
@@ -295,7 +295,7 @@ export function runEmptyAudienceContract(
       const graph = seeded.stores.main.graph;
       const query = {
         queryEmbedding: batchVector(Array.from({ length: MK_GROUP_COUNT }, (_, i) => i)),
-        viewerOmadiaUserId: seeded.users.main.alice,
+        viewerIdariaUserId: seeded.users.main.alice,
         audienceOwners: [] as string[],
         minSimilarity: MIN_SIMILARITY,
         limit: LIMIT,

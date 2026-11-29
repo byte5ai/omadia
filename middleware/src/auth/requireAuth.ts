@@ -10,7 +10,7 @@ import {
 } from './sessionRevocation.js';
 import type { EmailWhitelist } from './whitelist.js';
 
-export const SESSION_COOKIE = 'omadia_session';
+export const SESSION_COOKIE = 'idaria_session';
 
 declare module 'express-serve-static-core' {
   interface Request {

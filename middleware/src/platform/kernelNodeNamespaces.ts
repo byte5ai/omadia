@@ -9,7 +9,7 @@
  * `permissions.graph.entity_systems` so the summary an operator sees is what
  * the plugin can write.
  */
-import type { ChannelKind } from '@omadia/plugin-api';
+import type { ChannelKind } from '@idaria/plugin-api';
 
 /**
  * Channel identities are `<channelKind>:<channelUserId>` (`channelIdentityNodeId`),

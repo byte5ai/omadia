@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, type LlmCompleteResult, type PluginContext } from '@omadia/plugin-api';
-import type { TurnHook, TurnHookPayload, TurnHookPoint } from '@omadia/orchestrator';
-import { activate } from '@omadia/plugin-plan-runner';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, type LlmCompleteResult, type PluginContext } from '@idaria/plugin-api';
+import type { TurnHook, TurnHookPayload, TurnHookPoint } from '@idaria/orchestrator';
+import { activate } from '@idaria/plugin-plan-runner';
 
 // #1502 — the plan card marked steps `done` that never ran: every top-level
 // tool call (memory, v4_render_answer included) advanced the cursor, a

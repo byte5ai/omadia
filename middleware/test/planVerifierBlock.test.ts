@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, planStepNodeId } from '@omadia/plugin-api';
-import { markLatestPlanVerifierBlocked } from '@omadia/plugin-plan-runner';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, planStepNodeId } from '@idaria/plugin-api';
+import { markLatestPlanVerifierBlocked } from '@idaria/plugin-plan-runner';
 
 // #133 E6 — verifier-block recording on the scope's latest plan.
 

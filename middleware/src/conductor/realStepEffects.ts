@@ -1,11 +1,11 @@
-import { assertArchetypeAllows, type OrchestratorRegistry } from '@omadia/orchestrator';
+import { assertArchetypeAllows, type OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   addressedBotKey,
   isChannelEvent,
   resolveAddressedBot,
   type DefaultChannelBotKey,
 } from './channelBotOwnership.js';
-import type { JsonObject, JsonValue, Step } from '@omadia/conductor-core';
+import type { JsonObject, JsonValue, Step } from '@idaria/conductor-core';
 
 import { renderActionInput, renderAgentPrompt, renderAgentRef } from './runInterpolation.js';
 import type { ConductorSayOutcome, ConductorSayService } from './sayService.js';

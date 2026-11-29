@@ -16,7 +16,7 @@ import { createHmac, hkdfSync } from 'node:crypto';
  *
  * The fix is a second column per text column: `__k_<column>` holding
  *
- *     HMAC-SHA256(secret, ownerOmadiaUserId ‖ "\n" ‖ normalize(value))
+ *     HMAC-SHA256(secret, ownerIdariaUserId ‖ "\n" ‖ normalize(value))
  *
  * truncated to {@link LINK_KEY_LENGTH} hex chars. Properties that matter:
  *
@@ -64,6 +64,7 @@ export const MIN_SECRET_CHARS = 16;
 
 /** HKDF `info` — domain-separates the derived key from every other use of
  *  the vault master key. Bump the suffix to rotate link keys deliberately. */
+// legacy domain separator from before the rename to idaria; changing it invalidates stored data.
 const HKDF_INFO = 'omadia/dataset-link-key/v1';
 
 /** Maps a raw cell value to its link key, or `null` for an empty cell. */
@@ -110,19 +111,19 @@ export function ensureTokenShaped(hexDigest: string): string {
  */
 export function createDatasetLinkKeyer(opts: {
   readonly secret: Buffer;
-  readonly ownerOmadiaUserId: string;
+  readonly ownerIdariaUserId: string;
 }): DatasetLinkKeyer {
   if (opts.secret.length === 0) {
     throw new Error('dataset link key: secret must not be empty');
   }
-  if (opts.ownerOmadiaUserId.length === 0) {
-    throw new Error('dataset link key: ownerOmadiaUserId must not be empty');
+  if (opts.ownerIdariaUserId.length === 0) {
+    throw new Error('dataset link key: ownerIdariaUserId must not be empty');
   }
   return (value: string): string | null => {
     const norm = normalizeLinkValue(value);
     if (norm.length === 0) return null;
     const digest = createHmac('sha256', opts.secret)
-      .update(`${opts.ownerOmadiaUserId}\n${norm}`)
+      .update(`${opts.ownerIdariaUserId}\n${norm}`)
       .digest('hex');
     return ensureTokenShaped(digest);
   };

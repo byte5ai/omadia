@@ -13,7 +13,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PluginActionStatus } from '@omadia/plugin-api';
+import type { PluginActionStatus } from '@idaria/plugin-api';
 
 import {
   PluginProbeTracker,

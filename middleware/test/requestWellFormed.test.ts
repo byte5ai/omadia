@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ensureWellFormedParams } from '@omadia/orchestrator/dist/privacyHandle.js';
+import { ensureWellFormedParams } from '@idaria/orchestrator/dist/privacyHandle.js';
 
 // ---------------------------------------------------------------------------
 // Outbound surrogate hardening — `ensureWellFormedParams`.

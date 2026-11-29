@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Auto-Promotion (KG-ACL Slice 4b).
+ * @idaria/orchestrator-extras — Auto-Promotion (KG-ACL Slice 4b).
  *
  * Reads the just-persisted Turn's `significance` column; if it crosses
  * the configured threshold, materialises a MemorableKnowledge node with
@@ -28,27 +28,27 @@
  */
 
 import type { Pool } from 'pg';
-import { PROMOTION_RETIRED_PROP } from '@omadia/plugin-api';
+import { PROMOTION_RETIRED_PROP } from '@idaria/plugin-api';
 import type {
   KnowledgeGraph,
   MemorableKind,
   PalaiaExcerpt,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
- * ADR-0190 — memorable knowledge is owned by omadia users (uuid). A turn
+ * ADR-0190 — memorable knowledge is owned by idaria users (uuid). A turn
  * whose user is no person — a Public API turn runs as `key:<keyId>` — has
  * nobody to own the entry; the graph schema refuses such an owner.
  */
-const OMADIA_USER_ID_RE =
+const IDARIA_USER_ID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function isOmadiaUserId(id: string): boolean {
-  return OMADIA_USER_ID_RE.test(id);
+export function isIdariaUserId(id: string): boolean {
+  return IDARIA_USER_ID_RE.test(id);
 }
 
-/** SQL predicate twin of {@link isOmadiaUserId} for a `user_id` column. */
-export const OMADIA_USER_ID_SQL =
+/** SQL predicate twin of {@link isIdariaUserId} for a `user_id` column. */
+export const IDARIA_USER_ID_SQL =
   "~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'";
 
 /** Why a turn was retired from promotion (ADR-0190). */
@@ -88,7 +88,7 @@ export interface PromoteTurnInput {
   /** External id of the persisted Turn node, e.g.
    *  `turn:<sessionId>:<isoTimestamp>`. */
   turnId: string;
-  /** Cluster-root `omadiaUserId` to install as the sole acl_owner +
+  /** Cluster-root `idariaUserId` to install as the sole acl_owner +
    *  the sole INVOLVED edge target. Falls back to behaviour-skip if
    *  empty (auto-promotion only makes sense with a known owner). */
   userId: string;
@@ -159,7 +159,7 @@ export interface PromoteTurnResult {
     | 'no-excerpt'
     /** ADR-0190 — an entry derived from the turn was deleted or merged away. */
     | 'retired'
-    /** ADR-0190 — the turn's user or owners are no omadia users (Public API). */
+    /** ADR-0190 — the turn's user or owners are no idaria users (Public API). */
     | 'no-person-owner'
     | 'error';
   mkId?: string;
@@ -190,7 +190,7 @@ export async function promoteTurnIfSignificant(
   // (`key:<keyId>`) or an owner list with such ids would fail the graph's
   // schema on every attempt; skip it as what it is instead of an error.
   const ownerIds = input.owners ?? [input.userId];
-  if (!ownerIds.every(isOmadiaUserId)) {
+  if (!ownerIds.every(isIdariaUserId)) {
     log(`[promotion] skip turn=${input.turnId} reason=no-person-owner`);
     return { promoted: false, reason: 'no-person-owner', significance: null };
   }
@@ -323,7 +323,7 @@ export async function promoteTurnIfSignificant(
       significance,
       ...(durable ? { manuallyAuthored: true } : {}),
       createdBy: `auto:${input.userId}`,
-      involvedOmadiaUserIds: input.owners ? [...input.owners] : [input.userId],
+      involvedIdariaUserIds: input.owners ? [...input.owners] : [input.userId],
       aclOwners: input.owners ? [...input.owners] : [input.userId],
       ...(input.originAgent ? { originAgent: input.originAgent } : {}),
       derivedFromTurnIds: [input.turnId],

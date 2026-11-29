@@ -5,9 +5,9 @@ type JsonWebKey = webcrypto.JsonWebKey;
 
 /**
  * Teams-tab SSO token verification for `auth: 'teams-sso'` plugin routes
- * (byte5ai/omadia#1620).
+ * (byte5ai/idaria#1620).
  *
- * Ported from byte5ai/omadia-channel-teams 0.31.0 `src/teamsTabAuth.ts`, where
+ * Ported from byte5ai/idaria-channel-teams 0.31.0 `src/teamsTabAuth.ts`, where
  * it guards the Hub's `/catalog`. The kernel copy differs in one way: the
  * accepted audiences are read PER CALL instead of being fixed at construction,
  * because Teams bots are installed, provisioned and reconfigured at runtime and

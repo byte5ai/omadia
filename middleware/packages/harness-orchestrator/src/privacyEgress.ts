@@ -15,8 +15,8 @@
  * instance, keyed weakly by the caller's input object.
  */
 
-import type { PrivacyReceipt } from '@omadia/plugin-api';
-import type { VerifierPrivacy } from '@omadia/verifier';
+import type { PrivacyReceipt } from '@idaria/plugin-api';
+import type { VerifierPrivacy } from '@idaria/verifier';
 
 import type { PrivacyTurnHandle } from './privacyHandle.js';
 

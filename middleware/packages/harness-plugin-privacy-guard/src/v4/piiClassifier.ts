@@ -26,7 +26,7 @@
  */
 
 /** The host-LLM call surface this module needs -- a structural subset of
- *  `@omadia/plugin-api`'s `LlmAccessor.complete`, so `ctx.llm.complete` can
+ *  `@idaria/plugin-api`'s `LlmAccessor.complete`, so `ctx.llm.complete` can
  *  be passed straight in. */
 export type LlmComplete = (req: {
   readonly model: string;

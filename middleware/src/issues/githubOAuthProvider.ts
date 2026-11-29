@@ -2,16 +2,16 @@
  * GitHub OAuth via the **Device Authorization Grant** for the in-app
  * "Create Issue" button.
  *
- * Why device flow: omadia is shipped (public OSS + Docker + desktop), so
+ * Why device flow: idaria is shipped (public OSS + Docker + desktop), so
  * we cannot bundle a client_secret — any distributed secret is readable
  * and GitHub treats a leaked OAuth secret as compromised. The device flow
- * needs ONLY the public `client_id` (safe to hard-wire), so omadia can
+ * needs ONLY the public `client_id` (safe to hard-wire), so idaria can
  * ship "batteries included" with byte5's OAuth App baked in. Same pattern
  * the GitHub CLI uses.
  *
  * Flow: requestDeviceCode() -> show user_code + verification_uri to the
  * operator -> poll pollAccessToken(device_code) until authorized. Scope
- * `public_repo` is enough to open issues on byte5ai/omadia. Tokens are
+ * `public_repo` is enough to open issues on byte5ai/idaria. Tokens are
  * non-expiring (classic OAuth App), so there is no refresh path.
  */
 
@@ -33,7 +33,7 @@ const DEVICE_CODE_ENDPOINT = 'https://github.com/login/device/code';
 const TOKEN_ENDPOINT = 'https://github.com/login/oauth/access_token';
 const USER_ENDPOINT = 'https://api.github.com/user';
 const DEVICE_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:device_code';
-const USER_AGENT = 'omadia-issue-button';
+const USER_AGENT = 'idaria-issue-button';
 
 export interface DeviceCodeRequest {
   /** Server-only secret half — used to poll, never sent to the browser. */

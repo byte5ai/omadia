@@ -14,7 +14,7 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 import express from 'express';
 import type { Express } from 'express';
 import type { Pool, PoolClient, QueryResult } from 'pg';
@@ -27,9 +27,9 @@ import {
 import type { EmbeddingGateStatus } from '../src/health/kgHealth.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 
-export const OLLAMA = '@omadia/embeddings';
-export const OPENAI = '@omadia/embedding-adapter-openai';
-export const KG_NEON = '@omadia/knowledge-graph-neon';
+export const OLLAMA = '@idaria/embeddings';
+export const OPENAI = '@idaria/embedding-adapter-openai';
+export const KG_NEON = '@idaria/knowledge-graph-neon';
 
 const CLIENTS: Readonly<Record<string, EmbeddingClient>> = {
   [OLLAMA]: {

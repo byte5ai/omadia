@@ -31,22 +31,22 @@ import { createServer, type Server } from 'node:http';
 
 import express, { type Express } from 'express';
 
-import type { ApiKeyRecord, ApiKeyStore, ApiKeyScope } from '@omadia/api-key-auth';
-import { createRateLimiter, sha256Hex } from '@omadia/api-key-auth';
+import type { ApiKeyRecord, ApiKeyStore, ApiKeyScope } from '@idaria/api-key-auth';
+import { createRateLimiter, sha256Hex } from '@idaria/api-key-auth';
 import {
   createPrivacyTurnHandle,
   NativeToolRegistry,
   ToolDispatchService,
   ToolIdempotencyStore,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   DispatchableToolSpec,
   DomainTool,
   PrivacyTurnHandle,
   ToolDispatchResult,
-} from '@omadia/orchestrator';
-import { isWriteCapableTool } from '@omadia/plugin-api';
-import type { PrivacyGuardService, WriteCapability } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import { isWriteCapableTool } from '@idaria/plugin-api';
+import type { PrivacyGuardService, WriteCapability } from '@idaria/plugin-api';
 
 import { publicPaths, STATIC_PUBLIC_PATHS } from '../../src/auth/publicPaths.js';
 import { createRequireAuth } from '../../src/auth/requireAuth.js';
@@ -81,7 +81,7 @@ export function parseMcpJson(text: string): Record<string, unknown> {
 /**
  * Re-exported so this harness's five consumers keep their import site, while
  * the behaviour lives in ONE place (#1024). The local copy this replaces
- * ignored `OMADIA_EXPECT_LOOPBACK`, so on a listener-denied runner
+ * ignored `IDARIA_EXPECT_LOOPBACK`, so on a listener-denied runner
  * `publicMcpPrivacy.e2e` and `publicMcpMaskingAssertion` passed green while
  * asserting nothing about masking.
  */

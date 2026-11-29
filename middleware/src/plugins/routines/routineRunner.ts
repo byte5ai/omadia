@@ -6,10 +6,10 @@ import type {
   ChatTurnResult,
   SemanticAnswer,
   TurnOrigin,
-} from '@omadia/channel-sdk';
-import { toSemanticAnswer } from '@omadia/channel-sdk';
-import { turnContext, today, webAccountOrigin } from '@omadia/orchestrator';
-import { meterUsageCost, runInExecutionContext } from '@omadia/usage-telemetry';
+} from '@idaria/channel-sdk';
+import { toSemanticAnswer } from '@idaria/channel-sdk';
+import { turnContext, today, webAccountOrigin } from '@idaria/orchestrator';
+import { meterUsageCost, runInExecutionContext } from '@idaria/usage-telemetry';
 import {
   SYSTEM_SPEAKER,
   ToolRefusalError,
@@ -17,7 +17,7 @@ import {
   type AnswerEmitter,
   type JobHandler,
   type JobSpec,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 
 import {
@@ -62,14 +62,14 @@ export interface JobSchedulerLike {
 /**
  * Structural subset of `Orchestrator` the runner depends on. Identical
  * pattern to `JobSchedulerLike` — keeps the runner free of a hard import
- * from `@omadia/orchestrator` and lets tests swap in a stub that
+ * from `@idaria/orchestrator` and lets tests swap in a stub that
  * returns a synthetic `ChatTurnResult` (with run-trace) without spinning
  * up the real orchestrator.
  */
 /**
  * #1774 (ADR-0182) — a web routine runs in its owner's one-person room, like
  * the web chat it was created in: its `userId` is the session's canonical
- * omadia id (`httpRoutineContext`). Routines of other channels keep running
+ * idaria id (`httpRoutineContext`). Routines of other channels keep running
  * without an origin; their `userId` is not known to be canonical.
  */
 export function routineOrigin(routine: Pick<Routine, 'channel' | 'userId'>): { origin?: TurnOrigin } {

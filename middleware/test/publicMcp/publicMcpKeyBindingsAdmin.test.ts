@@ -173,7 +173,7 @@ describe('publicMcpBindingsRouter — operator-session gate', () => {
   });
 
   it('a cookie the accessor rejects → 401 auth.invalid', async () => {
-    const res = await fetch(baseUrl, { headers: { cookie: 'omadia_session=nope' } });
+    const res = await fetch(baseUrl, { headers: { cookie: 'idaria_session=nope' } });
     assert.equal(res.status, 401);
     assert.equal(((await res.json()) as { code: string }).code, 'auth.invalid');
   });

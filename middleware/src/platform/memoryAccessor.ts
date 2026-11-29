@@ -4,7 +4,7 @@ import {
   type MemoryEntry,
   type MemoryEntryInfo,
   type MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * The subtree one accessor is pinned to, resolved at CALL time.

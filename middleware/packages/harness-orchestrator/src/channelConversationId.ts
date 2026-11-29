@@ -14,7 +14,7 @@
 // channel thread kept. Parsing the scope remains only as the fallback for a
 // channel that does not state it, and knows the bot-key form.
 
-import type { ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
 
 /**
  * `<botKey>-` at the start of what follows the channel prefix. A bot key is

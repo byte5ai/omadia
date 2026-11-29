@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in #1265, extended in S3-D (#1613) and the verifier fixes named in
   `docs/security-architecture.md` §6e.
 - **Supersedes:** —

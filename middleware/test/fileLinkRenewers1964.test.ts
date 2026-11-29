@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDiagramLinkRenewer, signUrl, verifySig } from '@omadia/diagrams';
-import { createDocumentLinkRenewer, signDocumentUrl, verifyDocumentSig } from '@omadia/plugin-office';
+import { createDiagramLinkRenewer, signUrl, verifySig } from '@idaria/diagrams';
+import { createDocumentLinkRenewer, signDocumentUrl, verifyDocumentSig } from '@idaria/plugin-office';
 
 /**
  * #1964 (ADR-0266) — each plugin's link renewer: accepts its own signature
@@ -13,7 +13,7 @@ import { createDocumentLinkRenewer, signDocumentUrl, verifyDocumentSig } from '@
 const NOW = 1_900_000_000;
 const SECRET = 'r'.repeat(32);
 const OTHER_SECRET = 'o'.repeat(32);
-const BASE = 'https://omadia.example';
+const BASE = 'https://idaria.example';
 const TTL = 3600;
 
 function parts(url: string): { key: string; exp: number; sig: string } {

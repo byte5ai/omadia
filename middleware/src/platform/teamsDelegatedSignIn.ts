@@ -1,5 +1,5 @@
 /**
- * The DELEGATED half of `teamsProvisioner@1` — mirrored contract, byte5ai/omadia#924.
+ * The DELEGATED half of `teamsProvisioner@1` — mirrored contract, byte5ai/idaria#924.
  *
  * WHY THIS EXISTS AT ALL. Every other step of Teams provisioning is app-only:
  * the Entra app registration, the Azure bot, the team install. Exactly one is
@@ -7,7 +7,7 @@
  * Application permissions documented as "Not supported". No amount of admin
  * consent makes an app-only token work there; a human has to have signed in.
  *
- * So the M365 connector (>= 0.6.0, byte5ai/omadia-m365-connector#12) publishes
+ * So the M365 connector (>= 0.6.0, byte5ai/idaria-m365-connector#12) publishes
  * a device-code sign-in and a delegated catalog upload. An admin signs in ONCE
  * PER TENANT; every agent provisioned afterwards uses the stored token set.
  * That is the whole point of the exercise, and it is why the token set is

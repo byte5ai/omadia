@@ -17,7 +17,7 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 import { createTopicClusteringService } from '../../packages/harness-orchestrator-extras/src/topicClustering.js';
 
@@ -73,7 +73,7 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's11-alice-aad',
     });
-    console.log(`[slice-11] seeded alice=${alice.omadiaUserId}`);
+    console.log(`[slice-11] seeded alice=${alice.idariaUserId}`);
 
     // Build two thematic groups via custom embeddings (dim 768).
     const ids: string[] = [];
@@ -88,9 +88,9 @@ async function main(): Promise<void> {
       const r = await kg.createMemorableKnowledge({
         kind: 'insight',
         summary,
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       });
       ids.push(r.memorableKnowledgeNodeId);
       await setEmbeddingDirect(pool, TENANT, r.memorableKnowledgeNodeId, [...vec]);

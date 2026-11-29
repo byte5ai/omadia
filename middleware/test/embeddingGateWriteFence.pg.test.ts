@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { after, before, describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -9,13 +9,13 @@ import { probePgTest } from './_helpers/pgTestDb.js';
 import {
   startEmbeddingBackfill,
   type EmbeddingBackfillHandle,
-} from '@omadia/knowledge-graph-neon/dist/embeddingBackfill.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingBackfill.js';
 import {
   startGateRunner,
   type GateRunner,
-} from '@omadia/knowledge-graph-neon/dist/gateReevaluation.js';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { NeonProcessMemoryStore } from '@omadia/knowledge-graph-neon/dist/processMemoryStore.js';
+} from '@idaria/knowledge-graph-neon/dist/gateReevaluation.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { NeonProcessMemoryStore } from '@idaria/knowledge-graph-neon/dist/processMemoryStore.js';
 
 /**
  * #440 follow-up — THE GATE EPOCH WRITE FENCE, against a REAL Postgres and a

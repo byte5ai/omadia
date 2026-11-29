@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for #584 Workstream S (wave 6, W36).
+- **Deciders:** idaria maintainers. Design record for #584 Workstream S (wave 6, W36).
   Nothing is built with it. Owner, 2026-11-27: the spikes S1', S4', A-S1 and S3'
   are approved; the decision on tenant-user licences follows after the spikes.
 
@@ -58,8 +58,8 @@ Attribution:
 
 Placement:
 
-- **P1 — In `omadia-channel-teams`**, next to the agent's Teams identity chain.
-- **P2 — Its own plugin** (`omadia-audio-meeting-teams`).
+- **P1 — In `idaria-channel-teams`**, next to the agent's Teams identity chain.
+- **P2 — Its own plugin** (`idaria-audio-meeting-teams`).
 
 ## Decision Outcome
 
@@ -184,6 +184,6 @@ Two findings change details of the decision above. The options themselves are un
 
 ## More Information
 
-- Issue: [#584](https://github.com/byte5ai/omadia/issues/584)
+- Issue: [#584](https://github.com/byte5ai/idaria/issues/584)
 - Related: ADR-0031, ADR-0026, ADR-0134, ADR-0017, ADR-0012; spec
   `specs/2043-native-facilitators/spec.md` §6.1, §6.3.

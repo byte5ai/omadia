@@ -1,4 +1,4 @@
-// Stages the built omadia runtime (middleware + web-ui) into desktop/runtime so
+// Stages the built idaria runtime (middleware + web-ui) into desktop/runtime so
 // electron-builder can ship it as unpacked extraResources.
 //
 // Run AFTER building middleware and web-ui:
@@ -6,8 +6,8 @@
 //   (repo) $ cd web-ui && npm run build
 //   (repo) $ cd desktop && node scripts/stage-runtime.mjs
 //
-// node_modules are copied with symlinks dereferenced so the omadia workspace
-// packages (linked as @omadia/* → ../packages/*) become real directories in the
+// node_modules are copied with symlinks dereferenced so the idaria workspace
+// packages (linked as @idaria/* → ../packages/*) become real directories in the
 // shipped bundle.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -51,14 +51,14 @@ for (const entry of ['dist', 'node_modules', 'packages', 'migrations', 'assets',
 }
 
 // fs.cpSync({dereference:true}) does NOT reliably materialise the npm-workspace
-// symlinks `node_modules/@omadia/* → packages/*` — on CI runners they're ABSOLUTE
+// symlinks `node_modules/@idaria/* → packages/*` — on CI runners they're ABSOLUTE
 // (`/Users/runner/.../packages/x`), so the shipped bundle ends up with DANGLING
-// symlinks to the build machine and the kernel can't resolve any @omadia/* package
-// at runtime (ERR_MODULE_NOT_FOUND → kernel crash). Replace each @omadia symlink
+// symlinks to the build machine and the kernel can't resolve any @idaria/* package
+// at runtime (ERR_MODULE_NOT_FOUND → kernel crash). Replace each @idaria symlink
 // with a real copy of the package it resolves to. (Each package's own nested
-// @omadia symlinks may stay dangling but are unused: Node resolves up to this
+// @idaria symlinks may stay dangling but are unused: Node resolves up to this
 // top-level real dir.)
-const scope = path.join(mwDest, 'node_modules', '@omadia');
+const scope = path.join(mwDest, 'node_modules', '@idaria');
 if (fs.existsSync(scope)) {
   let materialised = 0;
   for (const name of fs.readdirSync(scope)) {
@@ -68,14 +68,14 @@ if (fs.existsSync(scope)) {
     try {
       target = fs.realpathSync(link);
     } catch {
-      console.error(`[stage-runtime] FATAL: dangling @omadia/${name} symlink — build the middleware first`);
+      console.error(`[stage-runtime] FATAL: dangling @idaria/${name} symlink — build the middleware first`);
       process.exit(1);
     }
     fs.rmSync(link, { force: true });
     fs.cpSync(target, link, { recursive: true });
     materialised++;
   }
-  console.log(`[stage-runtime] materialised ${materialised} @omadia workspace package(s)`);
+  console.log(`[stage-runtime] materialised ${materialised} @idaria workspace package(s)`);
 }
 console.log('[stage-runtime] staged middleware');
 
@@ -92,9 +92,9 @@ if (fs.existsSync(uiPublic)) {
 console.log('[stage-runtime] staged web-ui');
 
 // --- embedded Postgres engine: stage the platform's PG binaries (+ pgvector,
-// which CI copies into native/ before staging) into runtime/omadia-pg. The kernel
+// which CI copies into native/ before staging) into runtime/idaria-pg. The kernel
 // connects to a real bundled PostgreSQL 17; embeddedDb.ts resolves this at
-// resourcesPath/omadia-pg in the packaged app. ---
+// resourcesPath/idaria-pg in the packaged app. ---
 const pgOs = process.platform === 'win32' ? 'windows' : process.platform;
 const pgPlat = `${pgOs}-${process.arch}`;
 const pgNative = path.join(here, '..', 'node_modules', '@embedded-postgres', pgPlat, 'native');
@@ -102,7 +102,7 @@ requireDir(
   pgNative,
   `install embedded-postgres so the @embedded-postgres/${pgPlat} binary is present`,
 );
-const stagedPg = path.join(runtime, 'omadia-pg');
+const stagedPg = path.join(runtime, 'idaria-pg');
 fs.cpSync(pgNative, stagedPg, { recursive: true, dereference: true });
 
 // The @embedded-postgres tarball ships ZERO real symlinks — it records the
@@ -215,7 +215,7 @@ console.log(
 // --- prune symlinks that escape the staged tree --------------------------
 // `fs.cpSync({ dereference: true })` does not materialise EVERY symlink: npm's
 // `node_modules/.bin/*` entries survive the copy as ABSOLUTE links back into the
-// BUILD machine's checkout (on CI: `/Users/runner/work/omadia/omadia/...`).
+// BUILD machine's checkout (on CI: `/Users/runner/work/idaria/idaria/...`).
 // There are 58 of them; nothing execs any of them at runtime.
 //
 // They are FATAL to macOS signing, in two different ways depending on where you
@@ -229,7 +229,7 @@ console.log(
 // the check has to be "does the target stay INSIDE the staged tree?".
 //
 // Either way the .app ends up with no valid signature and Gatekeeper refuses to
-// launch it ("omadia is damaged and can't be opened") — exactly how v0.56.0 and
+// launch it ("idaria is damaged and can't be opened") — exactly how v0.56.0 and
 // v0.57.0 shipped.
 //
 // Runs LAST, after every stage step (including the Postgres relink above). The

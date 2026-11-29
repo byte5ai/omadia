@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #640 (golden-set eval, issue #129; v2 in #639), adversarial
+- **Deciders:** idaria maintainers; #640 (golden-set eval, issue #129; v2 in #639), adversarial
   eval for issue #498 (spike decision "adapt" recorded in `middleware/test/adversarial/README.md`)
 - **Supersedes:** —
 

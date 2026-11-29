@@ -36,7 +36,7 @@ describe('reactivateEmbeddingProvider (OM-98)', () => {
   it('POSTs an empty JSON body to the reactivate route with the session cookie', async () => {
     const result = {
       ok: true,
-      reactivated: '@omadia/embeddings',
+      reactivated: '@idaria/embeddings',
       gateReevaluated: true,
       dedupThreshold: null,
     };

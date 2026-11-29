@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W09-10; decided after the recheck recommendation, reversible)
 - **Supersedes:** in part [ADR-0008](0008-mcp-connection-lifetime.md) — its "End of life" rule
   "an entry is dropped … on a failed tool call"
 
@@ -79,7 +79,7 @@ Chosen option: **A**.
   invalidation, idle TTL, `closeAll()`) are unchanged.
 - **Progress.** Every `tools/call` passes an `onprogress` callback, which is what makes both
   SDK families send `_meta.progressToken`; a server that reports progress then keeps the
-  idle timeout alive up to `OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS`.
+  idle timeout alive up to `IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS`.
 
 ### Consequences
 

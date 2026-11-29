@@ -26,7 +26,7 @@ export interface AgentDirectoryRequest {
   /** the verified subject of the session */
   readonly subject: string;
   readonly email?: string;
-  readonly omadiaUserId?: string;
+  readonly idariaUserId?: string;
   readonly provider: string;
 }
 

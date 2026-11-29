@@ -1,5 +1,5 @@
 /**
- * THE SECURITY TEST of byte5ai/omadia#924: neither token nor `flowHandle`ns
+ * THE SECURITY TEST of byte5ai/idaria#924: neither token nor `flowHandle`ns
  * ever reaches a log, an error, or an API response.
  *
  * This file is not "nice coverage". The feature stores bearer credentials for
@@ -207,7 +207,7 @@ describe('#924 TeamsDelegatedTokenStore custody', () => {
   it('a half-written record reads as signed out rather than as a broken credential', async () => {
     const vault = new FakeVault();
     await vault.set(
-      '@omadia/teams-delegated',
+      '@idaria/teams-delegated',
       'tenant-token-set',
       JSON.stringify({ version: 1, tokens: { accessToken: ACCESS_TOKEN } }),
     );
@@ -292,7 +292,7 @@ describe('#924 sign-in surface holds the flow handle server-side', () => {
     const res = await fetch(`${baseUrl}/sign-in`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ display_name: 'omadia' }),
+      body: JSON.stringify({ display_name: 'idaria' }),
     });
     assert.equal(res.status, 202);
     const text = await res.text();

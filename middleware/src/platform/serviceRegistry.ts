@@ -8,10 +8,10 @@
  * their PluginContext (`ctx.graph`, `ctx.bus`, `ctx.embeddings`).
  *
  * Example sequence (post Phase 4):
- *   1. `@omadia/knowledge-graph` activates.
+ *   1. `@idaria/knowledge-graph` activates.
  *   2. In its activate(), it calls `ctx.services.provide('graph', impl)`.
  *   3. Kernel caches the registration keyed to the ServiceName.
- *   4. Later, `@omadia/agent-seo-analyst` activates. The Kernel
+ *   4. Later, `@idaria/agent-seo-analyst` activates. The Kernel
  *      resolves its PluginContext's `ctx.graph` proxy to the registered
  *      provider (or leaves it undefined if no provider is installed).
  *
@@ -46,15 +46,15 @@ import {
   isPerCallerService,
   resolvePerCallerService,
   type ServiceCaller,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { gateModelService, withdrawModelService } from './modelGatewayServices.js';
 
 /** Attribution used when core resolves a service for itself rather than on
  *  behalf of a plugin. A per-caller factory can branch on it to hand the
  *  kernel an unscoped implementation. */
 export const KERNEL_SERVICE_CALLER: ServiceCaller = Object.freeze({
-  agentId: '@omadia/core',
-  pluginId: '@omadia/core',
+  agentId: '@idaria/core',
+  pluginId: '@idaria/core',
 });
 
 /** The known well-known service names. An open string union so future

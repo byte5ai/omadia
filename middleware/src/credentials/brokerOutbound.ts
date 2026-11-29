@@ -30,7 +30,7 @@
  * NAMES — never their values — ride on the `allow` audit event.
  */
 
-import type { CredentialInjectionScheme } from '@omadia/channel-sdk';
+import type { CredentialInjectionScheme } from '@idaria/channel-sdk';
 
 /** Lowercased header names a caller may set. Everything else is dropped. */
 export const BROKER_ALLOWED_CALLER_HEADERS: readonly string[] = Object.freeze([

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { ClaimExtractor, claimContext, type VerifierPrivacy } from '@omadia/verifier';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+import { ClaimExtractor, claimContext, type VerifierPrivacy } from '@idaria/verifier';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 // --- Stubs ---------------------------------------------------------------
 

@@ -157,7 +157,7 @@ async function chooseDataDirWithSyncWarning(
 ): Promise<string | null> {
   for (let attempt = 0; attempt < MAX_DATA_DIR_PICKS; attempt += 1) {
     const res = await dialog.showOpenDialog(win as BrowserWindow, {
-      title: 'Choose where omadia stores its data',
+      title: 'Choose where idaria stores its data',
       properties: ['openDirectory', 'createDirectory'],
     });
     if (res.canceled || res.filePaths.length === 0) return null;
@@ -177,7 +177,7 @@ async function chooseDataDirWithSyncWarning(
       title: 'This folder is synced to the cloud',
       message: `${chosen} looks like it is inside ${synced}.`,
       detail:
-        `omadia runs a live PostgreSQL database in this folder. ${synced} can lock, ` +
+        `idaria runs a live PostgreSQL database in this folder. ${synced} can lock, ` +
         'move or duplicate files while the database has them open, which can corrupt it. ' +
         'A local folder outside the synced area is the safer choice.\n\n' +
         'Pre-update database backups will be kept outside the synced folder either way.',

@@ -24,7 +24,7 @@ import {
   type DeterministicChecker,
   type EvidenceJudge,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

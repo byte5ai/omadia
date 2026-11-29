@@ -171,12 +171,12 @@ Chosen option: **A**.
   `test/memoryAccess/canarySweep.ts` (`probeServices`,
   `sweepPluginServicesOutsideTurn`).
 - Follow-ups in the plugin repositories:
-  - [omadia-notion#4](https://github.com/byte5ai/omadia-notion/issues/4): resolves
+  - [idaria-notion#4](https://github.com/byte5ai/idaria-notion/issues/4): resolves
     `graphPool` without declaring it;
-  - [omadia-agent-odoo-hr#8](https://github.com/byte5ai/omadia-agent-odoo-hr/issues/8),
-    [omadia-agent-odoo-accounting#7](https://github.com/byte5ai/omadia-agent-odoo-accounting/issues/7):
+  - [idaria-agent-odoo-hr#8](https://github.com/byte5ai/idaria-agent-odoo-hr/issues/8),
+    [idaria-agent-odoo-accounting#7](https://github.com/byte5ai/idaria-agent-odoo-accounting/issues/7):
     unused `knowledgeGraph` declaration;
-  - [omadia-plugin-starter#10](https://github.com/byte5ai/omadia-plugin-starter/issues/10):
+  - [idaria-plugin-starter#10](https://github.com/byte5ai/idaria-plugin-starter/issues/10):
     its docs teach the raw service.
 - Related: [ADR-0033](0033-memory-tool-protected-trees-and-seeded-rules.md),
   [ADR-0039](0039-memory-access-verified-by-oracle-and-canary-sweep.md),

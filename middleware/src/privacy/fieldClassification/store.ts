@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Pool } from 'pg';
 
-import type { FieldObservation, FieldValueShape, ModelPersonalVerdict } from '@omadia/plugin-api';
+import type { FieldObservation, FieldValueShape, ModelPersonalVerdict } from '@idaria/plugin-api';
 
 import type {
   DecisionAction,

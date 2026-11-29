@@ -61,7 +61,7 @@ async function session(email: string, authTime: number): Promise<string> {
     },
     SIGNING_KEY,
   );
-  return `omadia_session=${token}`;
+  return `idaria_session=${token}`;
 }
 
 function me(h: Harness, cookie: string): Promise<InvokeResult> {

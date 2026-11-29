@@ -79,7 +79,7 @@ async function makeRuntime(
 
   await writeFile(
     join(packagePath, 'plugin.ts'),
-    `import type { PluginConnectionVerdict, PluginContext } from '@omadia/plugin-api';
+    `import type { PluginConnectionVerdict, PluginContext } from '@idaria/plugin-api';
      export async function activate(_ctx: PluginContext): Promise<{ close(): Promise<void> }> {
        return { close: async (): Promise<void> => {} };
      }

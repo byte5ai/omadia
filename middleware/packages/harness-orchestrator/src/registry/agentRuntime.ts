@@ -1,7 +1,7 @@
 import {
   resolveConfiguredModel,
   resolveModelIdForProvider,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { ModelRoutingConfig as RuntimeModelRouting } from '../modelRouter.js';
 
@@ -44,7 +44,7 @@ const DEFAULT_CLASSIFIER_MODEL = 'class:fast';
 export const DEFAULT_ORCHESTRATOR_MODEL = 'class:frontier';
 
 /**
- * The configured-model resolvers live in `@omadia/llm-provider` since #1079 so
+ * The configured-model resolvers live in `@idaria/llm-provider` since #1079 so
  * the dynamic sub-agents, the verifier, the orchestrator-extras and plugin
  * `ctx.llm` call the IDENTICAL function the orchestrator uses. Re-exported here
  * to keep every existing import path working.

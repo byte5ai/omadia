@@ -14,7 +14,7 @@ import {
   McpManager,
   isTransportUnauthorized,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { SdkHttpError, SdkErrorCode, ProtocolError } from '@modelcontextprotocol/client';
 import { SseError } from '@modelcontextprotocol/sdk/client/sse.js';
 import { UnauthorizedError } from '@modelcontextprotocol/sdk/client/auth.js';
@@ -61,7 +61,7 @@ function fakeDispatch(seen: Array<{ name: string; input: unknown }>): ToolDispat
 }
 
 // #1024 — the local `isSandboxListenError` this replaces ignored
-// `OMADIA_EXPECT_LOOPBACK`, so a listener-denied runner skipped the repo's only
+// `IDARIA_EXPECT_LOOPBACK`, so a listener-denied runner skipped the repo's only
 // real McpManager round trip and still reported success.
 
 /** Count how many times the manager dropped a pooled connection. `close` is the

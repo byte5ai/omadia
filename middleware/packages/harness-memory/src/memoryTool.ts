@@ -1,4 +1,4 @@
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
 
 import {
   MemoryAlreadyExistsError,
@@ -257,7 +257,7 @@ function findLineNumbers(haystack: string, needle: string): number[] {
  *
  * Besides the four classes of this package, the refusals of the layers above
  * it count (#1832): `MemoryPathDenied` (namespacer) and `MemoryScopeViolation`
- * (scoped store). They live in `@omadia/orchestrator`, which depends on this
+ * (scoped store). They live in `@idaria/orchestrator`, which depends on this
  * package, so they are recognised by name.
  */
 const EXPECTED_FOREIGN_ERRORS = new Set(['MemoryPathDenied', 'MemoryScopeViolation']);

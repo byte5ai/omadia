@@ -11,7 +11,7 @@
  *
  * So the pattern is restated here — and the restatement is PINNED. The comment
  * that used to say "mirrors manifestLoader" was not enforced by anything, and
- * it was wrong: it omitted the optional `@scope/`, so every `@omadia/*` plugin
+ * it was wrong: it omitted the optional `@scope/`, so every `@idaria/*` plugin
  * — which is all of them — 404'd on its own host page. `pluginId.test.ts`
  * reads `manifestLoader.ts` and asserts the two definitions are character-
  * identical, which turns the comment into a check. Drift now fails a test
@@ -49,8 +49,8 @@ export function isValidPluginId(id: string): boolean {
  * Decode the `[pluginId]` route segment and gate it — the value the
  * `/plugin-ui/[pluginId]` host page may use, or `null` (#1399).
  *
- * Core builds the nav entry with `encodeURIComponent`, so `@omadia/example-ui`
- * stays ONE path segment: `/plugin-ui/%40omadia%2Fexample-ui`. Next 16 hands
+ * Core builds the nav entry with `encodeURIComponent`, so `@idaria/example-ui`
+ * stays ONE path segment: `/plugin-ui/%40idaria%2Fexample-ui`. Next 16 hands
  * that segment to the page STILL ENCODED — `getParamValue` in
  * `next/dist/shared/lib/router/utils/get-dynamic-param.js` re-encodes the
  * matched value before it reaches user code. An earlier comment assumed the
@@ -59,8 +59,8 @@ export function isValidPluginId(id: string): boolean {
  * Decoding is safe in either case: a valid id contains no `%`, so a segment
  * that already arrived decoded is unchanged by a second decode. Malformed
  * escapes (`%E0%A4%A`) make `decodeURIComponent` throw → `null`. The charset
- * gate runs AFTER decoding, so `%2e%2e` → `..` and `%40omadia%2F..` →
- * `@omadia/..` are rejected by the pattern, not waved through as opaque text.
+ * gate runs AFTER decoding, so `%2e%2e` → `..` and `%40idaria%2F..` →
+ * `@idaria/..` are rejected by the pattern, not waved through as opaque text.
  */
 export function decodePluginIdSegment(segment: string): string | null {
   let decoded: string;
@@ -80,8 +80,8 @@ export function decodePluginIdSegment(segment: string): string | null {
  * iframe `src` from it, and the host page's bundle probe
  * (`pluginUiBundle.ts`) asks the middleware for the same URL (#1454). They
  * disagreeing is the #1399 bug class: `encodeURIComponent` keeps a scoped id
- * in ONE path segment, where a raw `@omadia/example-ui` would make
- * `:pluginId` just `@omadia` and 404 every scoped plugin.
+ * in ONE path segment, where a raw `@idaria/example-ui` would make
+ * `:pluginId` just `@idaria` and 404 every scoped plugin.
  *
  * Callers pass an id that already cleared `isValidPluginId`; this function
  * encodes, it does not validate.

@@ -9,15 +9,15 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
 import {
   VerbError,
   createVerbEngine,
   normalizeKeyPart,
-} from '@omadia/plugin-privacy-guard/dist/v4/verbs/index.js';
-import type { DatasetRow } from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/verbs/index.js';
+import type { DatasetRow } from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 const EMPLOYEES = [
   { employee: 'Marvin Vomberg', employee_id: '4471', department: 'Engineering' },
@@ -188,7 +188,7 @@ const FILE_A: DatasetRow[] = [
 ];
 const FILE_B: DatasetRow[] = [
   { email: '[masked]', __k_email: 'a1f9c2e4b7d80013', firma: 'byte5 GmbH', src: 'B' },
-  { email: '[masked]', __k_email: 'c3d7e4a6b5f80235', firma: 'omadia', src: 'B' },
+  { email: '[masked]', __k_email: 'c3d7e4a6b5f80235', firma: 'idaria', src: 'B' },
   { email: '', __k_email: null, firma: 'unbekannt', src: 'B' },
 ];
 

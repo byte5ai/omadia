@@ -47,7 +47,7 @@ Agent Builder; hier entsteht nur die Fähigkeit, die er danach bekommt.
   `/data/vault/vault.enc.json`, agentId-namespaced, `VAULT_KEY` als Fly-Secret,
   nightly Tigris-Backup. Platform-Scope `core:auth` hält Session-Signing-Key +
   per-user Refresh-Tokens.
-- **Admin-UI**: `<your-omadia-host>` — Store + Install-Drawer rendern
+- **Admin-UI**: `<your-idaria-host>` — Store + Install-Drawer rendern
   automatisch aus `setup.fields`.
 
 Feld nicht im Schema → **nicht rein**. Lieber kurz fragen.
@@ -158,7 +158,7 @@ Tool-Bridge versteht:
     classifyHttpAuthFailure,
     type PluginConnectionVerdict,
     type PluginContext,
-  } from '@omadia/plugin-api';
+  } from '@idaria/plugin-api';
 
   export async function verifyConnection(
     ctx: PluginContext,
@@ -368,10 +368,10 @@ Plugins.
 
 | Wert | Bedeutung |
 |---|---|
-| `'session'` | Der Kernel prüft die Operator-Session — dieselbe Session-Prüfung wie Core an `/api`, aber **ohne** die statische Public-Path-Ausnahme (#1596): kein Prefix, auch nicht `/p/…`, öffnet eine `'session'`-Route. Eine Teams-Tab-Seite ohne omadia-Session braucht `'teams-sso'` (Daten) + `'public'` (datenfreie Shell) unter einem freigegebenen `public_paths`-Eintrag. Unter `/api` ist das Defense-in-Depth, **außerhalb** von `/api` (z.B. `/diagrams`) ist es das einzige Session-Gate. CSRF-Haltung = die von Core: `SameSite=Lax`-Cookie, kein Token-Layer. |
+| `'session'` | Der Kernel prüft die Operator-Session — dieselbe Session-Prüfung wie Core an `/api`, aber **ohne** die statische Public-Path-Ausnahme (#1596): kein Prefix, auch nicht `/p/…`, öffnet eine `'session'`-Route. Eine Teams-Tab-Seite ohne idaria-Session braucht `'teams-sso'` (Daten) + `'public'` (datenfreie Shell) unter einem freigegebenen `public_paths`-Eintrag. Unter `/api` ist das Defense-in-Depth, **außerhalb** von `/api` (z.B. `/diagrams`) ist es das einzige Session-Gate. CSRF-Haltung = die von Core: `SameSite=Lax`-Cookie, kein Token-Layer. |
 | `'public'` | Kein Kernel-Auth. **Registrierung wirft**, wenn das Prefix nicht unterhalb eines in `permissions.public_paths` deklarierten Pfads liegt. Die Route wird **ausschließlich** über den Public-Path-Mount ausgeliefert — also nur, solange die Zustimmung des Operators für dieses Prefix steht. |
 | `'custom'` | Wie `'public'` — gleiche Deklarationspflicht, gleiche Erreichbarkeitsregel —, aber du sagst damit zu, **jeden** Request selbst zu authentifizieren (HMAC, Bearer, mTLS-Header). |
-| `'teams-sso'` | (#1620) Gleiche Deklarationspflicht und gleiche Operator-Freigabe wie `'public'`, aber der **Kernel** authentifiziert: `Authorization: Bearer <Teams-SSO-Token>` (aus `microsoftTeams.authentication.getAuthToken()`), RS256-Signatur gegen Entras Schlüssel, Tenant + App-ID eines Bots der installierten `@omadia/channel-teams`, ausgestellt an einen Teams-/M365-Client, delegiertes User-Token, nicht abgelaufen. Der Handler bekommt den User als `req.teamsSsoUser` (`{ oid, tenantId, appId, upn? }`, Typ `TeamsSsoUser` in `types.ts`). Jeder Fehler ist derselbe 401 ohne Begründung. **Rein:** ein omadia-Session-Cookie öffnet die Route **nicht**. Gast-Konten (B2B, private Microsoft-Konten) werden abgewiesen; jedes **Mitglied** des Tenants kommt durch — autorisiere im Handler auf `oid`, wenn nicht jeder Tenant-User alles sehen darf (oder der Operator setzt in Entra „Zuweisung erforderlich“ an der Bot-App). |
+| `'teams-sso'` | (#1620) Gleiche Deklarationspflicht und gleiche Operator-Freigabe wie `'public'`, aber der **Kernel** authentifiziert: `Authorization: Bearer <Teams-SSO-Token>` (aus `microsoftTeams.authentication.getAuthToken()`), RS256-Signatur gegen Entras Schlüssel, Tenant + App-ID eines Bots der installierten `@idaria/channel-teams`, ausgestellt an einen Teams-/M365-Client, delegiertes User-Token, nicht abgelaufen. Der Handler bekommt den User als `req.teamsSsoUser` (`{ oid, tenantId, appId, upn? }`, Typ `TeamsSsoUser` in `types.ts`). Jeder Fehler ist derselbe 401 ohne Begründung. **Rein:** ein idaria-Session-Cookie öffnet die Route **nicht**. Gast-Konten (B2B, private Microsoft-Konten) werden abgewiesen; jedes **Mitglied** des Tenants kommt durch — autorisiere im Handler auf `oid`, wenn nicht jeder Tenant-User alles sehen darf (oder der Operator setzt in Entra „Zuweisung erforderlich“ an der Bot-App). |
 
 Es gibt kein `'none'`. Ein Plugin kann sich nicht selbst aus der
 Authentifizierung herausdeklarieren — es kann ein Prefix nur **beantragen**
@@ -379,7 +379,7 @@ Authentifizierung herausdeklarieren — es kann ein Prefix nur **beantragen**
 Operators.
 
 **Welche Routen brauchen `'custom'`?** Nur solche, die ein Aufrufer **ohne**
-omadia-Session erreichen muss *und* die jeden Request selbst prüfen:
+idaria-Session erreichen muss *und* die jeden Request selbst prüfen:
 Webhooks (HMAC), OAuth-Callbacks (`state`), signierte Download-Links. Im
 Builder deklarierst du den Pfad in `spec.permissions.public_paths`; Codegen
 schreibt ihn nach `manifest.permissions.public_paths`. Der Operator muss ihn
@@ -580,7 +580,7 @@ davon. Stattdessen über die Service-Registry konsumieren.
 Skelett (mit dem konkreten Pattern aus `INTEGRATION.md` füllen):
 
 ```typescript
-import type { /* TypeForService */ } from '@omadia/integration-<name>';
+import type { /* TypeForService */ } from '@idaria/integration-<name>';
 
 // im activate-body-Slot:
 const svc = ctx.services.get</* TypeForService */>('<service.name>');
@@ -594,7 +594,7 @@ if (!svc) {
 ```
 
 `peerDependencies` in `package.json` muss die Integration referenzieren
-(z.B. `"@omadia/integration-odoo": "*"`) damit die Type-Imports
+(z.B. `"@idaria/integration-odoo": "*"`) damit die Type-Imports
 auflösen — siehe Checkliste-Punkt 3.
 
 `client.ts` bleibt für die EIGENE API. Mehrere fremde Integrationen sind
@@ -741,7 +741,7 @@ Abgucken.
 
 ## Scaffolding-Rezept
 
-User sagt: "Bau mir ein Plugin `@omadia/sharepoint` für Dokument-Suche."
+User sagt: "Bau mir ein Plugin `@idaria/sharepoint` für Dokument-Suche."
 
 1. **Kopieren**
    ```bash
@@ -754,7 +754,7 @@ User sagt: "Bau mir ein Plugin `@omadia/sharepoint` für Dokument-Suche."
 
    | Platzhalter | Beispiel |
    |---|---|
-   | `{{AGENT_ID}}` | `@omadia/sharepoint` |
+   | `{{AGENT_ID}}` | `@idaria/sharepoint` |
    | `{{AGENT_NAME}}` | `Microsoft SharePoint` |
    | `{{AGENT_SLUG}}` | `sharepoint` |
    | `{{AGENT_DESCRIPTION_DE}}` | "Durchsucht SharePoint-Sites …" |
@@ -784,9 +784,9 @@ User sagt: "Bau mir ein Plugin `@omadia/sharepoint` für Dokument-Suche."
    cd middleware/packages/sharepoint
    npm install          # oder bun install
    node scripts/build-zip.mjs
-   # → out/omadia-sharepoint-0.1.0.zip
+   # → out/idaria-sharepoint-0.1.0.zip
 
-   # Upload via Admin-UI (<your-omadia-host> → Store → Upload)
+   # Upload via Admin-UI (<your-idaria-host> → Store → Upload)
    # oder via Admin-API POST /api/v1/install/plugins/:id (job-basiert).
    ```
 

@@ -19,7 +19,7 @@ import type {
   ChannelReadinessProvider,
   MeetingSourceProvider,
   SessionEvent,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type {
   ChannelConsentRepairOutcome,
   ChannelReadinessReport,
@@ -27,7 +27,7 @@ import type {
   SessionCapabilitySnapshot,
   SessionEventKind,
   SessionEventRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { MessageSubscription } from '../conversationMessages/store.js';
 import type { ChannelProviderRegistry } from './providerRegistry.js';

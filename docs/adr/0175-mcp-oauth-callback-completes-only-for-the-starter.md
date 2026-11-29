@@ -5,12 +5,12 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W00 security fast track; issue #1908)
+- **Deciders:** idaria maintainers (wave 5, W00 security fast track; issue #1908)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-An OAuth-protected MCP server stores one provider token per omadia user. The flow is started
+An OAuth-protected MCP server stores one provider token per idaria user. The flow is started
 for a user (`beginAuthorization(server, userKey)`) and finished at the public callback
 `/api/v1/operator/mcp-oauth/callback`. The callback only looked up the flow by `state` and
 stored the token under the starter's user key. `state` is a random lookup key, not proof of who
@@ -22,7 +22,7 @@ it reaches run contexts and group channels. Who may finish a flow, and where may
 
 ## Decision Drivers
 
-- A provider account must only ever be stored under the omadia identity of the person who logged
+- A provider account must only ever be stored under the idaria identity of the person who logged
   in at the provider ([ADR-0016](0016-least-privilege-and-the-agent-envelope.md): one user's
   grants never become another's).
 - The callback path stays public: a provider redirect must reach the handler, which renders a
@@ -49,8 +49,8 @@ Chosen option: **A**.
   such an operator could start that flow themselves. A browser without a session never completes
   a flow, with one exception below.
 - **Desktop kernel.** The desktop app opens the Connect link in the OS browser, which holds no
-  omadia session. On a kernel that is `isDesktopLoopbackKernel` (the supervisor's
-  `OMADIA_DESKTOP_EMBEDDED` flag AND a literal loopback bind — the same exemption as the setup
+  idaria session. On a kernel that is `isDesktopLoopbackKernel` (the supervisor's
+  `IDARIA_DESKTOP_EMBEDDED` flag AND a literal loopback bind — the same exemption as the setup
   wizard), a session-less callback completes for the flow's starter
   (`mcpOAuthSessionlessCallback`). A callback that carries a different session is still refused.
 - **Optional session on a public path.** `createOptionalSession` attaches valid session claims
@@ -65,9 +65,9 @@ Chosen option: **A**.
 - 🟢 **Good:** A forwarded or leaked authorize link is useless to anyone but its starter.
 - 🟢 **Good:** No live `state` sits in transcripts, run contexts or channel posts.
 - 🔴 **Bad:** A user who starts a flow and finishes it in a browser that is not signed in to
-  omadia (another device, expired cookie) gets "nothing stored" and has to sign in and connect
+  idaria (another device, expired cookie) gets "nothing stored" and has to sign in and connect
   again.
-- 🔴 **Bad:** Channel users without an omadia login (for example a Teams user mapped only by
+- 🔴 **Bad:** Channel users without an idaria login (for example a Teams user mapped only by
   e-mail) can no longer connect a per-user server from the chat; that needs a channel-side
   connect flow bound to the channel identity (follow-up).
 - ⚪ **Neutral:** The provenance mint for connect prompts

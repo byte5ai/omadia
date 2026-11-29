@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 
-import { modelGatewayMode, uncoveredModelCalls } from '@omadia/usage-telemetry';
+import { modelGatewayMode, uncoveredModelCalls } from '@idaria/usage-telemetry';
 
 import { pluginEgressMode, pluginEgressObservations } from '../platform/pluginEgressGuard.js';
 

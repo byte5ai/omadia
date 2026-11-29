@@ -7,7 +7,7 @@
  * service (same construction as `test/orchestrator/promptMaskPipeline.test.ts`
  * — the established pattern in this repo for "real orchestrator, fake LLM")
  * wired through `createApiChatRouter`'s `core.handleTurnStream` seam, exactly
- * as `@omadia/channel-api`'s `plugin.ts` wires the real `CoreApi.handleTurnStream`.
+ * as `@idaria/channel-api`'s `plugin.ts` wires the real `CoreApi.handleTurnStream`.
  * No second/parallel masking path is built here — the plugin reuses whatever
  * `Orchestrator.chatStream` already does for every other channel.
  */
@@ -16,15 +16,15 @@ import { strict as assert } from 'node:assert';
 import { before, describe, it } from 'node:test';
 
 import express from 'express';
-import type { IncomingTurn } from '@omadia/channel-sdk';
+import type { IncomingTurn } from '@idaria/channel-sdk';
 import type {
   LlmProvider,
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 import { createApiKeyStore } from '../../packages/harness-api-key-auth/src/apiKeyStore.js';
 import { createAuditLog } from '../../packages/harness-api-key-auth/src/auditLog.js';
@@ -116,7 +116,7 @@ describe('channelApi/chatRouter — real orchestrator + real privacy-guard', () 
     app.use(express.json());
     app.use(
       createApiChatRouter({
-        channelId: '@omadia/channel-api',
+        channelId: '@idaria/channel-api',
         apiKeys,
         auditLog,
         rateLimiter,

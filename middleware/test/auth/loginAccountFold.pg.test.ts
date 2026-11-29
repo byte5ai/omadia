@@ -140,7 +140,7 @@ describe('sign-in account identities against a real Postgres', { skip: !pgAvaila
         registry,
         userStore: store,
         signingKey: SIGNING_KEY,
-        publicBaseUrl: 'https://omadia.example',
+        publicBaseUrl: 'https://idaria.example',
         defaultReturnPath: '/',
         setupAllowed: false,
         loginLimiter: {

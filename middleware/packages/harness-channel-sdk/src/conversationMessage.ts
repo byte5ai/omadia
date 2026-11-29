@@ -9,9 +9,9 @@
 // the normal turn path AND are emitted here when the conversation is
 // subscribed, so the record has no gaps.
 
-import type { MessageCardAnswer } from '@omadia/plugin-api';
+import type { MessageCardAnswer } from '@idaria/plugin-api';
 
-import type { ConversationMessageKind, MessageTranscriptSegment } from '@omadia/plugin-api';
+import type { ConversationMessageKind, MessageTranscriptSegment } from '@idaria/plugin-api';
 
 import type { ChannelUserRef } from './incoming.js';
 import type { ConversationType } from './conversationRoster.js';

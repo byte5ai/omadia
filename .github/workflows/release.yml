@@ -8,7 +8,7 @@
 # trigger here: auto-release cuts the Release with the default GITHUB_TOKEN, and
 # GitHub does not fire event-triggered workflows from GITHUB_TOKEN-created
 # releases. So auto-release calls publish-images directly, in the same run.
-# docker-compose.yaml pulls these by ${OMADIA_VERSION:-latest}.
+# docker-compose.yaml pulls these by ${IDARIA_VERSION:-latest}.
 #
 # npm package publishing stays gated (`if: false`) until the npm-scope
 # decision (OB-30 Block 2, item 1) lands — out of scope for the image story.
@@ -63,8 +63,8 @@ jobs:
         # for the publish-target subset before the first publish.
         run: |
           # Example pattern:
-          # npm publish -w @omadia/plugin-api --provenance --access public
-          # npm publish -w @omadia/channel-sdk --provenance --access public
+          # npm publish -w @idaria/plugin-api --provenance --access public
+          # npm publish -w @idaria/channel-sdk --provenance --access public
           echo "TODO: wire workspace publish list"
           exit 1
         env:

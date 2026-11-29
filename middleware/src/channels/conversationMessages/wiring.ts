@@ -2,15 +2,15 @@
 // builds the hub over Postgres, publishes the per-plugin service and starts
 // the retention job. Called once, from inside the database block.
 
-import { archetypeAdds, conversationPrincipal } from '@omadia/orchestrator';
+import { archetypeAdds, conversationPrincipal } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
-import { ReloadBus, type ConfigStore, type OrchestratorRegistry } from '@omadia/orchestrator';
+import { ReloadBus, type ConfigStore, type OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   CONVERSATION_MESSAGES_V2_SERVICE_NAME,
   perCallerService,
   type ChannelReadinessReport,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { BotPresenceStore } from '../../conductor/botPresenceStore.js';
 import type { FacilitationEngineSources } from '../../platform/facilitatorGuard.js';

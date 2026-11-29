@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-office"
+  id: "@idaria/plugin-office"
   name: "Headless Office"
   version: "0.1.8"
   kind: "tool"
@@ -11,8 +11,8 @@ identity:
     de: "Erzeugt Excel- und Word-Dateien aus strukturierten Daten und liefert einen Download-Link, den ein Kanal an seine Antwort anhängen kann."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "productivity"
@@ -51,7 +51,7 @@ setup:
 
       ### 2. Public base URL
       Set **Public Middleware Base-URL** to the public origin where this
-      middleware is reachable (e.g. `https://bot.omadia.ai`). It is embedded in
+      middleware is reachable (e.g. `https://bot.idaria.ai`). It is embedded in
       the signed file URLs that channels render as attachments.
 
       > **Tenant prefix** namespaces keys in a shared bucket (default `dev`);
@@ -74,7 +74,7 @@ setup:
 
       ### 2. Öffentliche Base-URL
       Setze **Öffentliche Middleware-Base-URL** auf die öffentliche Origin, unter
-      der diese Middleware erreichbar ist (z.B. `https://bot.omadia.ai`). Sie
+      der diese Middleware erreichbar ist (z.B. `https://bot.idaria.ai`). Sie
       steckt in den signierten Datei-URLs, die Channels als Anhang rendern.
 
       > **Tenant-Prefix** trennt Keys in einem gemeinsamen Bucket (Default `dev`);
@@ -86,8 +86,8 @@ setup:
         en: "Public middleware base URL"
         de: "Öffentliche Middleware-Base-URL"
       help:
-        en: "Used in signed file URLs, e.g. https://bot.omadia.ai"
-        de: "Wird in signierten Datei-URLs verwendet, z.B. https://bot.omadia.ai"
+        en: "Used in signed file URLs, e.g. https://bot.idaria.ai"
+        de: "Wird in signierten Datei-URLs verwendet, z.B. https://bot.idaria.ai"
       required: true
 
     - key: "tigris_endpoint"

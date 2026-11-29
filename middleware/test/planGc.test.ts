@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, planStepNodeId, type LlmCompleteResult } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, planStepNodeId, type LlmCompleteResult } from '@idaria/plugin-api';
 import {
   gcSupersededPlans,
   parseIndexArray,
   summariseRequest,
-} from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-plan-runner';
 
 // #237 (plan GC) — hard-delete prior semantic-duplicate plans for a scope,
 // keeping only the latest. Runs against the in-memory backend; the Neon backend

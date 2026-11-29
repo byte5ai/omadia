@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); storage overlay in #339, SeaweedFS
+- **Deciders:** idaria maintainers (recorded retroactively); storage overlay in #339, SeaweedFS
   instead of MinIO in #1506.
 - **Supersedes:** —
 
@@ -36,7 +36,7 @@ what stands in for the hosted bucket locally?
 
 Chosen option: **A**.
 
-- **Contract.** `TigrisStore` (`@omadia/diagrams`): `exists`, `put`, `getStream`. No list and
+- **Contract.** `TigrisStore` (`@idaria/diagrams`): `exists`, `put`, `getStream`. No list and
   no delete. The kernel publishes it as the service `tigrisStore`; the name is kept because
   consumers resolve it by that name.
 - **Selection at boot** (`platform/attachmentStore.ts`): (1) S3 when all four of

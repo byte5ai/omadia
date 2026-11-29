@@ -6,7 +6,7 @@ import type { Pool } from 'pg';
 import {
   createScratchPromotionReaper,
   deriveAgentSlug,
-} from '@omadia/orchestrator-extras/dist/scratchPromotionReaper.js';
+} from '@idaria/orchestrator-extras/dist/scratchPromotionReaper.js';
 
 import { makeFakeKg, makeFakeScorer } from './_helpers/scratchPromotionFakes.js';
 

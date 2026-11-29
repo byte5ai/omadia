@@ -5,14 +5,14 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); the single
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); the single
   rules trace to #506/#1094 (degraded terminal), #1105/#1097 (`answerSource`, `answerIsError`),
   #1500 (`text_retract`), #641 (correlation id), #643/#644 (disclosure on `done`)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-`ChatAgent.chatStream` emits `ChatStreamEvent`s (`@omadia/channel-sdk`, `chatAgent.ts`). The
+`ChatAgent.chatStream` emits `ChatStreamEvent`s (`@idaria/channel-sdk`, `chatAgent.ts`). The
 web UI, the public NDJSON API, the channel plugins and several kernel wrappers (verifier,
 identity guard, fast lane, answer-details recall) all consume or re-emit them. Several things
 can make the final answer differ from the streamed text: a server-side privacy render, the
@@ -73,7 +73,7 @@ Chosen option: **A**.
 - 🔴 **Bad:** `done` has become a wide object; its fields are documented only in the type.
 - 🔴 **Bad:** A client that ignores `degraded` renders an unanswered question as a success.
 - ⚪ **Neutral:** `tool_use` / `tool_result` carry a `foreign` flag for a subscription-CLI
-  built-in tool that slipped through, so it never looks like an omadia tool.
+  built-in tool that slipped through, so it never looks like an idaria tool.
 
 ## Pros and Cons of the Options
 

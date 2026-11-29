@@ -10,10 +10,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 // Import from source: `graphScopeFor` was added after the last dist build,
-// so the built `@omadia/orchestrator` barrel doesn't re-export it yet.
+// so the built `@idaria/orchestrator` barrel doesn't re-export it yet.
 import {
   SessionLogger,
   graphScopeFor,
@@ -28,7 +28,7 @@ test('graphScopeFor qualifies with the agent slug; sanitizes the base; undefined
 });
 
 /**
- * #575 D3 — the injective graph key is behind `OMADIA_INJECTIVE_SCOPE_KEYS`.
+ * #575 D3 — the injective graph key is behind `IDARIA_INJECTIVE_SCOPE_KEYS`.
  *
  * `scopeGraphKey` has its own unit tests (`scopeId.test.ts`), but those prove
  * only that the FUNCTION is injective. They say nothing about whether
@@ -37,17 +37,17 @@ test('graphScopeFor qualifies with the agent slug; sanitizes the base; undefined
  * every test while the fix it guards is unreachable, so the wiring needs its
  * own assertion.
  */
-test('OMADIA_INJECTIVE_SCOPE_KEYS switches graphScopeFor onto the injective key', () => {
-  const previous = process.env['OMADIA_INJECTIVE_SCOPE_KEYS'];
+test('IDARIA_INJECTIVE_SCOPE_KEYS switches graphScopeFor onto the injective key', () => {
+  const previous = process.env['IDARIA_INJECTIVE_SCOPE_KEYS'];
   // `teams::c1` and `teams-c1` are distinct scopes that `sanitizeScope` folds
   // onto one partition — the isolation hazard D3 exists for.
   const collidingA = 'teams::c1';
   const collidingB = 'teams-c1';
   try {
-    delete process.env['OMADIA_INJECTIVE_SCOPE_KEYS'];
+    delete process.env['IDARIA_INJECTIVE_SCOPE_KEYS'];
     assert.equal(graphScopeFor(undefined, collidingA), graphScopeFor(undefined, collidingB));
 
-    process.env['OMADIA_INJECTIVE_SCOPE_KEYS'] = '1';
+    process.env['IDARIA_INJECTIVE_SCOPE_KEYS'] = '1';
     assert.notEqual(graphScopeFor(undefined, collidingA), graphScopeFor(undefined, collidingB));
     // Already-lossless scopes keep a byte-identical key, so opting in does not
     // orphan the partitions that were never at risk.
@@ -55,11 +55,11 @@ test('OMADIA_INJECTIVE_SCOPE_KEYS switches graphScopeFor onto the injective key'
     assert.equal(graphScopeFor('agent-a', 'conv'), 'agent-a::conv');
 
     // Only the exact opt-in value counts — anything else stays on the old key.
-    process.env['OMADIA_INJECTIVE_SCOPE_KEYS'] = 'true';
+    process.env['IDARIA_INJECTIVE_SCOPE_KEYS'] = 'true';
     assert.equal(graphScopeFor(undefined, collidingA), graphScopeFor(undefined, collidingB));
   } finally {
-    if (previous === undefined) delete process.env['OMADIA_INJECTIVE_SCOPE_KEYS'];
-    else process.env['OMADIA_INJECTIVE_SCOPE_KEYS'] = previous;
+    if (previous === undefined) delete process.env['IDARIA_INJECTIVE_SCOPE_KEYS'];
+    else process.env['IDARIA_INJECTIVE_SCOPE_KEYS'] = previous;
   }
 });
 

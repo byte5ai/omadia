@@ -17,15 +17,15 @@ import {
   remaskKnownValues,
   resolvePromptPseudonyms,
   restoreToolInputSurrogates,
-} from '@omadia/plugin-privacy-guard/dist/promptSurrogates.js';
+} from '@idaria/plugin-privacy-guard/dist/promptSurrogates.js';
 import {
   createPromptPseudonymMap,
   FIRST_NAMES,
   LAST_NAMES,
   type PromptSpanValue,
-} from '@omadia/plugin-privacy-guard/dist/v4/pseudonym.js';
-import type { PseudonymMap } from '@omadia/plugin-privacy-guard/dist/v4/types.js';
-import { countUnresolvedSurrogates } from '@omadia/plugin-privacy-guard/dist/verifierProjection.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/pseudonym.js';
+import type { PseudonymMap } from '@idaria/plugin-privacy-guard/dist/v4/types.js';
+import { countUnresolvedSurrogates } from '@idaria/plugin-privacy-guard/dist/verifierProjection.js';
 
 function mapOf(pairs: ReadonlyArray<readonly [string, string]>): PseudonymMap {
   return {

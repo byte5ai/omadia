@@ -1,5 +1,5 @@
-import type { ChatTriageOutcome } from '@omadia/fast-path';
-import type { ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatTriageOutcome } from '@idaria/fast-path';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
 
 /**
  * #2300 / ADR-0265 (supersedes ADR-0221) — what the agent gets from a call

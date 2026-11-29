@@ -1,11 +1,11 @@
 # Upgrade and migration guide
 
-How to move an omadia deployment from one version to the next.
+How to move an idaria deployment from one version to the next.
 [`CHANGELOG.md`](CHANGELOG.md) records *what* changed; this guide covers *how
 to migrate*: renamed environment variables, schema changes, removed config
 keys, and shifts in the plugin API.
 
-> **Pre-1.0 caveat.** omadia is in public preview. Database schemas and
+> **Pre-1.0 caveat.** idaria is in public preview. Database schemas and
 > internal surfaces may break between minor versions until `1.0.0`. SQL
 > migrations themselves are applied automatically at boot (each subsystem runs
 > its own forward-only series), so the hand-rolled part of an upgrade is the
@@ -20,7 +20,7 @@ keys, and shifts in the plugin API.
    [`CHANGELOG.md`](CHANGELOG.md) entries since your current one.
 2. Back up your Postgres volume, your `VAULT_KEY` and your
    `CREDENTIAL_KEYCHAIN_KEY`.
-3. Pull the new image. Pin a release with `OMADIA_VERSION`, see the
+3. Pull the new image. Pin a release with `IDARIA_VERSION`, see the
    [README quickstart](../README.md#quickstart).
 4. Restart with `docker compose up -d`. If you run overlays, pass the same
    `-f` files you start the stack with; a plain `up` leaves their services
@@ -43,8 +43,8 @@ minutes. A failed check is cached too: the middleware waits 1 minute before it
 asks again, doubling up to 5 minutes, or as long as a rate-limited GitHub asks
 for (`retry-after`, `x-ratelimit-reset`). **Check now** skips the wait. While no
 release is known, the page says so instead of reporting the instance as up to
-date. Behind a NAT shared with other GitHub users, set `OMADIA_RELEASE_TOKEN` (a
-read-only PAT) to get the authenticated rate limit. `OMADIA_RELEASE_REPO` points
+date. Behind a NAT shared with other GitHub users, set `IDARIA_RELEASE_TOKEN` (a
+read-only PAT) to get the authenticated rate limit. `IDARIA_RELEASE_REPO` points
 the check at a fork.
 
 | Deployment | Admin → Update can |
@@ -62,16 +62,16 @@ access to two containers on a network of their own:
 - `docker-socket-proxy` is the only container with `/var/run/docker.sock`
   mounted (read-only). It has no authentication, and the Engine calls an
   update needs are host-root-equivalent on their own, so its flag list is not
-  what protects you. Reachability is: the proxy sits on `omadia-control`
+  what protects you. Reachability is: the proxy sits on `idaria-control`
   alone, an `internal` network without a host-side address.
-- `updater` is the only service on both `omadia-control` (to reach the proxy)
-  and the application network `omadia` (so the middleware can call it, and it
+- `updater` is the only service on both `idaria-control` (to reach the proxy)
+  and the application network `idaria` (so the middleware can call it, and it
   can check the middleware's `/health`). It has no published port and demands
   the shared `UPDATER_TOKEN` on every call.
 
-Nothing on `omadia` (middleware, web-ui, postgres, any overlay sidecar) can
+Nothing on `idaria` (middleware, web-ui, postgres, any overlay sidecar) can
 resolve or reach the proxy. **Never attach another service to
-`omadia-control`**: whatever joins it can drive the Docker Engine, which means
+`idaria-control`**: whatever joins it can drive the Docker Engine, which means
 it owns the host. Treat the updater the same way. It is root-equivalent by
 design, and the middleware holds its token, so anything that takes over the
 middleware can start an update to any release tag, older ones included.
@@ -79,7 +79,7 @@ Details: [`security-architecture.md`](security-architecture.md) §10f and
 [`middleware/sidecars/updater/README.md`](../middleware/sidecars/updater/README.md).
 
 ```bash
-# The updater rewrites OMADIA_VERSION in the project-root .env, so the file has
+# The updater rewrites IDARIA_VERSION in the project-root .env, so the file has
 # to exist as a FILE before the bind mount is created.
 touch .env
 echo "UPDATER_TOKEN=$(openssl rand -hex 24)" >> .env
@@ -101,14 +101,14 @@ every other overlay you normally use:
 docker compose -f docker-compose.yaml -f docker-compose.update.yaml up -d
 ```
 
-Compose creates `omadia-control` and recreates `docker-socket-proxy` and
+Compose creates `idaria-control` and recreates `docker-socket-proxy` and
 `updater`. Your data is not touched, and neither are the middleware and web-ui
 if compose started them on the release they run now. If Admin → Update
 installed that release, compose restarts them once, on the same images,
 because they still carry compose's configuration label from the previous
 release. An update that is running at that moment is aborted, because the
 updater keeps its job state in memory. A plain `docker compose up -d` without
-the overlay leaves the old proxy and updater running on `omadia` as orphans
+the overlay leaves the old proxy and updater running on `idaria` as orphans
 (compose only prints a warning), so the old exposure stays. Add
 `--remove-orphans` only when your `-f` list contains every overlay you run;
 otherwise it also removes the containers of the overlays you left out. Then
@@ -140,9 +140,9 @@ one docker-socket-proxy "$PROXY"; one updater "$UPDATER"; one middleware "$MIDDL
 #    has two members (the updater has to prove below that it is the other one).
 PROJECT=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$PROXY") ||
   unsure "cannot inspect docker-socket-proxy"
-NET=$(docker network ls --format '{{.Name}}' --filter label=com.docker.compose.network=omadia-control \
+NET=$(docker network ls --format '{{.Name}}' --filter label=com.docker.compose.network=idaria-control \
   --filter "label=com.docker.compose.project=$PROJECT") || unsure "cannot list networks"
-[ -n "$NET" ] || fail "project $PROJECT has no omadia-control network"
+[ -n "$NET" ] || fail "project $PROJECT has no idaria-control network"
 PROXY_NETS=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{println $k}}{{end}}' "$PROXY") ||
   unsure "cannot inspect docker-socket-proxy"
 [ "$PROXY_NETS" = "$NET" ] || fail "docker-socket-proxy is not on $NET alone: $PROXY_NETS"
@@ -216,7 +216,7 @@ middleware -> docker-socket-proxy (expected: blocked)
 web-ui -> docker-socket-proxy (expected: blocked)
   by name (docker-socket-proxy): blocked [ENOTFOUND]
   by address (172.19.0.2): blocked [TimeoutError]
-PASS: only the updater reaches docker-socket-proxy (172.19.0.2 on <project>_omadia-control)
+PASS: only the updater reaches docker-socket-proxy (172.19.0.2 on <project>_idaria-control)
 ```
 
 Depending on the runtime, the address probe ends in `TimeoutError`,
@@ -240,7 +240,7 @@ the updater has reached the proxy at the same name and address.
 ### What the update does
 
 1. Pulls every new image **before** stopping anything.
-2. Pins `OMADIA_VERSION=<target>` in the project-root `.env`, so your next
+2. Pins `IDARIA_VERSION=<target>` in the project-root `.env`, so your next
    manual `docker compose -f docker-compose.yaml -f docker-compose.update.yaml up -d`
    (with the rest of your `-f` files, or a bare `up -d` with `COMPOSE_FILE`
    set, see [General upgrade steps](#general-upgrade-steps)) keeps the version
@@ -277,10 +277,10 @@ there. Since #696 there is a **Fly executor** that drives the Machines API
 instead, deployed as its own tiny app:
 
 ```bash
-OMADIA_WITH_UPDATER=1 ./fly/deploy.sh
+IDARIA_WITH_UPDATER=1 ./fly/deploy.sh
 ```
 
-That provisions `omadia-updater-<suffix>`, mints an **app-scoped deploy token**
+That provisions `idaria-updater-<suffix>`, mints an **app-scoped deploy token**
 per managed app (`fly tokens create deploy` — limited to one app, expirable,
 revocable), and points the middleware at it. The updater app has no public
 address at all: it is reachable only over the org's private 6PN network, and
@@ -296,7 +296,7 @@ finally gating on the middleware's `/health` reporting the new version, and
 rolling both apps back if it does not.
 
 > **It cannot make the version stick.** The compose updater writes
-> `OMADIA_VERSION` into the project `.env`; on Fly there is no equivalent,
+> `IDARIA_VERSION` into the project `.env`; on Fly there is no equivalent,
 > because `fly deploy` reads the operator's *local* `fly.toml` and nothing
 > server-side overrides it. Admin → Update says so next to the button. After a
 > one-click update, change the `image` line in `fly/middleware.fly.toml` and
@@ -308,28 +308,28 @@ also what the rest of this section describes:
 
 | Admin → Update on Fly | |
 |---|---|
-| Running version | ✅ — the published image carries its `OMADIA_VERSION` stamp |
+| Running version | ✅ — the published image carries its `IDARIA_VERSION` stamp |
 | "A newer release exists" | ✅ — checked against GitHub Releases |
 | Audit trail | ✅ — the middleware has Postgres |
 | Apply the update | ❌ without the updater app — notify-only; the page shows the `fly deploy` command. ✅ with it |
 | Keep the chosen version across a later `fly deploy` | ❌ always — see the note above |
 
 The update itself is a redeploy pinned to the release tag. Take the app names
-from `fly apps list` (the deploy script names them `omadia-middleware-<suffix>`
-and `omadia-web-ui-<suffix>`):
+from `fly apps list` (the deploy script names them `idaria-middleware-<suffix>`
+and `idaria-web-ui-<suffix>`):
 
 ```bash
 VERSION=v0.75.0
 
 # Middleware first — it owns the schema migrations that run at boot.
-fly deploy --app omadia-middleware-<suffix> --config fly/middleware.fly.toml \
-  --image ghcr.io/byte5ai/omadia-middleware:$VERSION
+fly deploy --app idaria-middleware-<suffix> --config fly/middleware.fly.toml \
+  --image ghcr.io/byte5ai/idaria-middleware:$VERSION
 
 # Wait for it to report the new version before moving the UI.
-curl -s https://omadia-middleware-<suffix>.fly.dev/health | jq .version
+curl -s https://idaria-middleware-<suffix>.fly.dev/health | jq .version
 
-fly deploy --app omadia-web-ui-<suffix> --config fly/web-ui.fly.toml \
-  --image ghcr.io/byte5ai/omadia-web-ui:$VERSION
+fly deploy --app idaria-web-ui-<suffix> --config fly/web-ui.fly.toml \
+  --image ghcr.io/byte5ai/idaria-web-ui:$VERSION
 ```
 
 Admin → Update fills these commands in with your **actual** app names when the
@@ -353,14 +353,14 @@ Neither path rolls back on its own, so watch the deploy — and the same
 forward-only-migration caveat applies, so snapshot the Postgres volume first
 (`fly volumes snapshots create <volume-id>`).
 
-Do **not** redeploy the `omadia-postgres-<suffix>` app as part of a version
+Do **not** redeploy the `idaria-postgres-<suffix>` app as part of a version
 bump: it holds the data volume, exactly as with the compose stack.
 
 ## Upgrading past v0.210.0 — stdio MCP servers run as their own OS user
 
 From this release the container image runs every stdio MCP server as the system user
-`omadia-mcp` instead of the middleware's `node` user (#2306, ADR-0270). The image sets
-`MCP_STDIO_RUN_AS=omadia-mcp`, installs `sudo` with a rule scoped to that user, and the
+`idaria-mcp` instead of the middleware's `node` user (#2306, ADR-0270). The image sets
+`MCP_STDIO_RUN_AS=idaria-mcp`, installs `sudo` with a rule scoped to that user, and the
 entrypoint sets `/data` to `0700` on every start. Remote (http) MCP servers are not affected.
 
 - **Nothing to do for most installs.** The image brings the user, the rule and the variable.
@@ -370,14 +370,14 @@ entrypoint sets `/data` to `0700` on every start. Remote (http) MCP servers are 
 - **Compose:** stdio stays off by default (`MCP_STDIO_ENABLED=false`). With
   `MCP_STDIO_ENABLED=true` in `middleware/.env`, stdio servers now run isolated.
 - **A stdio server that used `/data` or `/home/node`** (files, an npx cache, a config file) no
-  longer finds them. Its home is `/home/omadia-mcp` (not persisted across image updates); pass
+  longer finds them. Its home is `/home/idaria-mcp` (not persisted across image updates); pass
   what it needs through its config fields.
 - **The env of a stdio server** is the SDK base, `LANG`/`LC_ALL`/`LC_CTYPE`/`TZ` and its own
   config values on every install. A server that relied on another variable of the middleware's
   environment (for example a proxy setting) needs it as a config field.
-- **All stdio servers share the user `omadia-mcp`.** They are isolated from the middleware, not
+- **All stdio servers share the user `idaria-mcp`.** They are isolated from the middleware, not
   from each other: one stdio server can read another's config values. Each gets its own npm
-  cache under `/home/omadia-mcp/.npm-cache/`.
+  cache under `/home/idaria-mcp/.npm-cache/`.
 - **If stdio is refused with `stdio_isolation_unavailable`** (Discover and the add-server form
   show it), fix the switch. Known causes: a runtime that forbids setuid
   (`--security-opt no-new-privileges`, some rootless or hardened runtimes), a custom image
@@ -485,7 +485,7 @@ above (plugin-api 1.83.0) ends `observe` and the retired kinds.
    `PLUGIN_EGRESS_MODE` (`observe`, the default, logs model calls outside an
    execution context and plugins' own network requests outside their
    permission; `enforce` refuses them), `OPERATOR_TOOLS_DAILY_MODEL_CALLS`,
-   `MAINTENANCE_DAILY_MODEL_CALLS`, `OMADIA_CLI_PROFILE`. What observe saw:
+   `MAINTENANCE_DAILY_MODEL_CALLS`, `IDARIA_CLI_PROFILE`. What observe saw:
    `GET /api/v1/admin/model-gateway`. Migration `0089_model_work_runs` runs on
    boot. Since the contract step the two modes are no longer read and both
    always enforce.
@@ -495,7 +495,7 @@ above (plugin-api 1.83.0) ends `observe` and the retired kinds.
      execution scopes: clear stale ones (`execution_kill_switches`);
    - every Claude CLI spawn runs in one profile directory (`CLAUDE_CONFIG_DIR`,
      in the image `/data/claude-cli`); a `CLAUDE.md` or `.claude/CLAUDE.md`
-     there refuses every spawn. Locally, set `OMADIA_CLI_PROFILE=inherit` if
+     there refuses every spawn. Locally, set `IDARIA_CLI_PROFILE=inherit` if
      your shell's `CLAUDE_CONFIG_DIR` points at a personal configuration;
    - the CLI's tool list must match the offered loopback tools exactly, or the
      turn is refused.
@@ -513,12 +513,12 @@ agent. For operators, channel authors and anybody who reads the chat stream.
 2. **Operators:** `ORCHESTRATOR_DIRECT_LINE_STICKY` and the orchestrator setup
    field `orchestrator_direct_line_sticky` are gone. A value that is still set
    is ignored; remove it at your convenience.
-3. **Channel and client code (`@omadia/channel-sdk`):** `SemanticAnswer`,
+3. **Channel and client code (`@idaria/channel-sdk`):** `SemanticAnswer`,
    `ChatTurnResult` and the stream `done` event no longer carry
    `delegatedAnswer` or `directLineSession`, and the types `DelegatedAnswer`
    and `DirectLineSessionState` are no longer exported. What a colleague
    contributed now arrives in `SemanticAnswer.contributions[]` (types in
-   `@omadia/plugin-api`, `speaker.ts`). `agentsConsulted` stays.
+   `@idaria/plugin-api`, `speaker.ts`). `agentsConsulted` stays.
 4. Stored web chats: a `directLineSession` on an old message is dropped the
    next time the session is saved. Nothing to migrate.
 
@@ -563,7 +563,7 @@ nothing.
 ## Upgrading past v0.210.0 — a facilitation engine never gets the shared database pool
 
 Applies to instances with a plugin of kind `archetype` installed (the
-facilitation engine `omadia-agent-facilitator`). Instances without one need
+facilitation engine `idaria-agent-facilitator`). Instances without one need
 nothing.
 
 1. **Update the plugin before the kernel.** A plugin of kind `archetype` that
@@ -593,24 +593,24 @@ nothing.
    other application that shares the database and relied on the default.
 3. **If you skipped step 2**, the plugin shows "The plugin's own database could
    not be set up." in the store, and the technical detail names the statement to
-   run. Run it and restart omadia: the kernel checks the plugin's database
+   run. Run it and restart idaria: the kernel checks the plugin's database
    again on every start. Nothing is lost in between, the plugin simply does
    not run.
 
 The plugin's roles keep the default `USAGE` on `public`. It cannot be taken
 from one role only, and without a right on a table it reads nothing.
 
-## Upgrading past v0.200.2 — the canvas (Omadia UI) ships as plugins
+## Upgrading past v0.200.2 — the canvas (idaria UI) ships as plugins
 
 The canvas packages are no longer part of the core image. They live in
-[`byte5ai/omadia-ui-support`](https://github.com/byte5ai/omadia-ui-support) and
+[`byte5ai/idaria-ui-support`](https://github.com/byte5ai/idaria-ui-support) and
 install like any other plugin, from the Hub or as a ZIP, under their old ids:
 
 | Package | Version | Needed for |
 |---|---|---|
-| `@omadia/ui-channel` | 0.2.0 | the canvas WebSocket (`/omadia-ui/canvas`) the desktop app and canvas hosts connect to |
-| `@omadia/ui-orchestrator` | 0.2.0 | `canvasChatAgent@1`, which answers every canvas turn |
-| `@omadia/canvas-core` | 0.3.0 | only a plugin that requires `canvasValidator@1` |
+| `@idaria/ui-channel` | 0.2.0 | the canvas WebSocket (`/idaria-ui/canvas`) the desktop app and canvas hosts connect to |
+| `@idaria/ui-orchestrator` | 0.2.0 | `canvasChatAgent@1`, which answers every canvas turn |
+| `@idaria/canvas-core` | 0.3.0 | only a plugin that requires `canvasValidator@1` |
 
 The channel and the orchestrator work only together: install both.
 
@@ -619,15 +619,15 @@ automatically. Their registry entries, configuration and vault scopes stay,
 but nothing activates them until the packages are uploaded again. To keep the
 canvas working:
 
-1. Before or right after pulling the new image, install `@omadia/ui-channel`
-   and `@omadia/ui-orchestrator` (Store → Hub, or Store → Local with the ZIPs).
+1. Before or right after pulling the new image, install `@idaria/ui-channel`
+   and `@idaria/ui-orchestrator` (Store → Hub, or Store → Local with the ZIPs).
    The ids are free once the core no longer bundles them: on an older core the
    upload is refused as a bundled id.
 2. Restart the middleware once. The boot copies the orchestrator's provider
    keys into the canvas plugin's vault scope, and it does so only for an
    installed plugin.
 
-Until then the desktop app still pairs (`/.well-known/omadia-ui` is unchanged
+Until then the desktop app still pairs (`/.well-known/idaria-ui` is unchanged
 and keeps advertising the canvas `wsUrl`), but the canvas connection fails: the
 WebSocket upgrade is a 404.
 
@@ -717,7 +717,7 @@ plugin back.
 - **Plugin tools can refuse a call readably (plugin-api 1.28.0).** A tool that
   throws `ToolRefusalError` (recognised by `name`) gets its message passed to
   the model as `Error: tool \`<name>\` refused the call: …` instead of the
-  withheld notice; so do omadia's own `ctx.http` blocks. Throw it only when the
+  withheld notice; so do idaria's own `ctx.http` blocks. Throw it only when the
   tool did nothing and the message contains no data. Nothing changes for any
   other exception. A plugin that also targets older hosts can throw
   `Object.assign(new Error(msg), { name: 'ToolRefusalError' })`; an older host
@@ -776,7 +776,7 @@ do not combine" point under v0.167.13 below.
 
 **This one can change behaviour on an existing deployment, so read it before
 pulling the image.** Up to and including v0.176.0 the middleware decided the
-`Secure` flag on `omadia_session`, `omadia_login_device` and the OIDC PKCE
+`Secure` flag on `idaria_session`, `idaria_login_device` and the OIDC PKCE
 cookie by reading the request's `X-Forwarded-Proto` header directly, and ran
 with Express's `trust proxy` set to `true`. Whoever sent a request therefore
 chose the flag: `Secure` on a plain-HTTP login that sent the header, and no
@@ -808,7 +808,7 @@ What changes:
   observe its own TLS (`req.nextUrl.protocol` is built by next from that very
   header). Set `https` when the web-ui sits behind a TLS-terminating edge. The
   same value decides the scheme of the pairing descriptor the web-ui serves at
-  `/.well-known/omadia-ui`.
+  `/.well-known/idaria-ui`.
 
 **Does this affect you?** Check the Set-Cookie lines on a login:
 
@@ -859,8 +859,8 @@ works unless you also name that proxy in `TRUSTED_PROXY_ADDRESSES`.
 `PUBLIC_SCHEME=https` is the simpler replacement.
 
 **Pairing URLs changed the same way, on all three surfaces.** The kernel's
-`/.well-known/omadia-ui`, the channel's `/omadia-ui/info` and the web-ui's own
-`/.well-known/omadia-ui` each derived `https` / `wss` from the same raw header,
+`/.well-known/idaria-ui`, the channel's `/idaria-ui/info` and the web-ui's own
+`/.well-known/idaria-ui` each derived `https` / `wss` from the same raw header,
 so a client could pick the scheme of the canvas URL and login base it was then
 handed. The two kernel surfaces now follow `PUBLIC_SCHEME` — which is why it is
 one setting and not a cookie flag: set `https` for the cookies and the pairing
@@ -869,7 +869,7 @@ URLs stay `https`/`wss` with it. The web-ui surface follows
 on an HTTPS deployment**: the web-ui's descriptor is the browser-facing one, and
 with only `PUBLIC_SCHEME` set it would still advertise `ws://`, which an HTTPS
 page blocks as mixed content. `X-Forwarded-Host` is still honoured, and
-`OMADIA_UI_PUBLIC_WS_URL` still overrides the whole URL — set it if a split
+`IDARIA_UI_PUBLIC_WS_URL` still overrides the whole URL — set it if a split
 deployment advertises the wrong scheme after the upgrade.
 
 ## Upgrading past v0.171.5 — answer verifier: `enforce` releases an unconfirmed answer with a disclaimer
@@ -913,10 +913,10 @@ Applies only with `VERIFIER_MODE=enforce`; `shadow` is unchanged.
 
 ## Upgrading past v0.167.17 — plugins: upload and install check `compat.core`
 
-A plugin links against the host's `@omadia/plugin-api` at runtime. Its
+A plugin links against the host's `@idaria/plugin-api` at runtime. Its
 manifest states the versions it runs on in `compat.core`, which until now was
 only displayed. From this release on, a plugin whose `compat.core` excludes
-this host's `@omadia/plugin-api` version is refused:
+this host's `@idaria/plugin-api` version is refused:
 
 - **Upload, Hub install, builder install:** the ZIP is rejected before it is
   stored, with code `package.incompatible_core` (HTTP 409 on all three routes
@@ -926,16 +926,16 @@ this host's `@omadia/plugin-api` version is refused:
   catches a package uploaded before this release.
 
 The message names the plugin, its range and this host's version: install a
-plugin version whose range includes it, or update omadia. Plugins that are
+plugin version whose range includes it, or update idaria. Plugins that are
 already installed keep booting, and the bundled plugins always match.
 
 **Minimum host for Hub plugins.** A plugin's `compat.core` is the minimum host
-it needs. `@omadia/plugin-web-search`, `@omadia/diagrams` and
-`@omadia/plugin-discussion` 0.2.0 needed `@omadia/plugin-api` 1.20.0 although
+it needs. `@idaria/plugin-web-search`, `@idaria/diagrams` and
+`@idaria/plugin-discussion` 0.2.0 needed `@idaria/plugin-api` 1.20.0 although
 their manifests admitted every 1.x host, and did not load on an older one.
 0.2.1 loads there again; on such a host a failed call answers
 `Error: <tool> failed; details are in the server log (ref <ref>)`, with the
-full error in the log under that ref. `@omadia/plugin-discussion` 0.2.1
+full error in the log under that ref. `@idaria/plugin-discussion` 0.2.1
 declares its real minimum, `compat.core: ">=1.3 <2.0"`.
 
 ## Upgrading past v0.167.14 — desktop app: macOS 13 or later from the Electron 44 build
@@ -950,7 +950,7 @@ Electron 37.
   the newest one that still starts there is v0.167.14, which gets no further
   Electron security fixes. The updater of every release from v0.167.9 on says
   so: once at startup when the first Electron 44 release appears, and on every
-  "Check for Updates…" ("omadia X needs macOS 13 or later"). An app still on a
+  "Check for Updates…" ("idaria X needs macOS 13 or later"). An app still on a
   release before v0.167.9 reports "already on the latest version" instead,
   because its updater predates the notice; install v0.167.14 by hand to get
   it. Updating macOS to 13 or later brings the next update. An app installed
@@ -967,7 +967,7 @@ One additive schema change, applied at startup: knowledge-graph migration
 `verifier_verdicts`. One new, optional setting
 (`verifier_resample_on_borderline`). Everything here applies only when the
 answer verifier is enabled (`VERIFIER_ENABLED=true`, or the
-`verifier_enabled` setup field of `@omadia/verifier`); withholding, the
+`verifier_enabled` setup field of `@idaria/verifier`); withholding, the
 stream retry and the tool replay only in `enforce` mode (`VERIFIER_MODE`, or
 `verifier_mode`). The last section is the exception: it applies to every
 turn behind the Privacy Shield. [`security-architecture.md`](security-architecture.md)
@@ -1014,7 +1014,7 @@ turn behind the Privacy Shield. [`security-architecture.md`](security-architectu
   claim more than the cap and reports a list that reaches that limit as
   possibly incomplete, so a model that stops at the limit cannot hide claims
   either. Both keep the answer at "partly verified".
-- **Plugins built against `@omadia/verifier` types.** A `switch` over
+- **Plugins built against `@idaria/verifier` types.** A `switch` over
   `VerifierVerdict['status']` must handle the two new statuses before it
   compiles again. An `unverified` claim verdict may carry
   `cause: 'not_checked' | 'check_failed'`, and a claim may have the synthetic
@@ -1036,7 +1036,7 @@ turn behind the Privacy Shield. [`security-architecture.md`](security-architectu
   `approved` over no claim, an unknown status or a `reason` outside the
   closed codes is reported as `unavailable` / `pipeline_error`.
 - **Knowledge-graph providers.** `findEntities` takes an exact-id filter,
-  `FindEntitiesOptions.id` (`@omadia/plugin-api` 1.21.0, additive); both
+  `FindEntitiesOptions.id` (`@idaria/plugin-api` 1.21.0, additive); both
   bundled backends implement it. A third-party `knowledgeGraph` provider that
   ignores the option returns other records, which the verifier now discards:
   claims about a specific record then get no graph evidence until the
@@ -1136,8 +1136,8 @@ know and show no badge for turns without evidence.
   `verifier` event is still sent, and its `summary.reason` can be
   `privacy_shield`. A withheld turn that had also failed after a tool
   committed keeps `degraded: true` and `committedTools`. Plugins compiled
-  against `@omadia/channel-sdk`'s `AnswerSource` and `VerifierSummaryReason`
-  types, or `@omadia/verifier`'s `VerifierUnavailableReason`, see the
+  against `@idaria/channel-sdk`'s `AnswerSource` and `VerifierSummaryReason`
+  types, or `@idaria/verifier`'s `VerifierUnavailableReason`, see the
   widened unions.
 - **Not covered:** agents on the subscription-CLI runtime (`claude-cli`
   provider) and proactive routines are not verified, whatever the mode.
@@ -1161,7 +1161,7 @@ know and show no badge for turns without evidence.
   logs `retry FAIL run=… class=<error class> code=reentry_turn_failed`,
   without the error's message.
 - **Switching the resample off.** The new setup field
-  `verifier_resample_on_borderline` of `@omadia/verifier` turns the
+  `verifier_resample_on_borderline` of `@idaria/verifier` turns the
   borderline resample off with `false` (default `true`).
   `VERIFIER_RESAMPLE_ON_BORDERLINE` seeds it, like every `VERIFIER_*`
   variable, only when the plugin is installed for the first time; on an
@@ -1217,7 +1217,7 @@ know and show no badge for turns without evidence.
   reaches the model raw, on a re-entry neither (next section).
 - **API clients and plugins** reading run traces see `replayed: true` on
   `RunToolCall` / `RunAgentInvocation` entries a re-entry handed back
-  (`@omadia/plugin-api` 1.21.0, additive).
+  (`@idaria/plugin-api` 1.21.0, additive).
 
 ### Behind the Privacy Shield, every turn: an uninternable result is withheld, a failed turn keeps its receipt
 
@@ -1326,7 +1326,7 @@ Applies to instances that run both the privacy plugin and the answer verifier
   API-key callers can differ from before. Nothing to configure.
 
 For plugin authors: a tool that catches an exception should return
-`toolErrorFromException(toolName, err)` (`@omadia/plugin-api` 1.20.0) instead
+`toolErrorFromException(toolName, err)` (`@idaria/plugin-api` 1.20.0) instead
 of `Error: ${err.message}`. Only text the plugin authors itself belongs in an
 `Error:` result, and the dispatch seam redacts even that. A typed error class
 of your own does not make its message authored text: keep a caught exception
@@ -1344,7 +1344,7 @@ it is.
 ### The privacy guard pairs with this release
 
 Tool-error redaction and the verifier's evidence projection need
-`@omadia/plugin-privacy-guard` 0.6.0, which ships bundled with this release, so
+`@idaria/plugin-privacy-guard` 0.6.0, which ships bundled with this release, so
 a standard install has nothing to do. The plugin is not on the Hub, and a ZIP
 with its id is refused unless `PLUGIN_ALLOW_BUNDLED_ID_OVERRIDE=1` is set. An
 older copy is therefore only active where someone put it in place of the
@@ -1366,15 +1366,15 @@ and the third — no redaction, no masking, no receipts:
 4. Enter the settings from step 1 again; the bundled plugin starts with its
    defaults.
 
-Plugins built against `@omadia/plugin-api` < 1.20 keep working: the new
+Plugins built against `@idaria/plugin-api` < 1.20 keep working: the new
 service methods are optional.
 
 ### Excel exports: the application that opens the file computes the formulas
 
-`create_xlsx` (`@omadia/plugin-office` 0.1.4, bundled with the middleware)
+`create_xlsx` (`@idaria/plugin-office` 0.1.4, bundled with the middleware)
 writes formula cells without a cached result and marks a workbook that holds a
 formula for a full recalculation on open. Excel, LibreOffice or Google Sheets
-compute every figure when they open the file; omadia evaluates no formula
+compute every figure when they open the file; idaria evaluates no formula
 itself, and a `result` the model sends with a formula is ignored.
 
 - **Previews show formula cells empty.** Viewers that do not calculate (Quick
@@ -1422,7 +1422,7 @@ topology. What changes for operators:
   re-enabling the user clears the wait. When no admin session is available,
   restart the middleware: the limiter lives in memory and a restart clears it.
 - **A new cookie.** A successful password sign-in (and the first-user
-  wizard) sets `omadia_login_device`, once per sign-in, for the account that
+  wizard) sets `idaria_login_device`, once per sign-in, for the account that
   signed in. It makes that browser one of the account's known browsers: they
   share a sign-in budget of their own and a reserved share of the sign-in
   capacity. A session alone does not set it, so browsers that are signed in
@@ -1509,7 +1509,7 @@ No action needed; this section is about behaviour you will notice.
   optional, default 5000 ms; 0 checks every message), an idle one every 60
   seconds. While the database cannot be read, canvas requests are refused
   with an error the user can retry, and the connection stays open. Clients
-  built on `@omadia/canvas-core` 0.2.0 or later stop and ask to renew or sign
+  built on `@idaria/canvas-core` 0.2.0 or later stop and ask to renew or sign
   in; older clients keep reconnecting into a 401 until the user signs in
   again. Renewing the session in the browser does not extend a socket that is
   already open: the client reconnects with the renewed cookie.
@@ -1536,7 +1536,7 @@ fly logs -a <middleware-app> | grep "setup token"         # Fly.io
 Paste it into the wizard's **Setup token** field. To choose the value yourself,
 set `ADMIN_SETUP_TOKEN` (at least 16 characters) in `middleware/.env` or as a
 platform secret before the start. An empty `ADMIN_SETUP_TOKEN=` counts as unset.
-The desktop app needs no token: its supervisor sets `OMADIA_DESKTOP_EMBEDDED`
+The desktop app needs no token: its supervisor sets `IDARIA_DESKTOP_EMBEDDED`
 together with a loopback bind, and only that pair is exempt. Either half on
 its own still asks for the token.
 
@@ -1560,7 +1560,7 @@ Parallel wizard submissions now create exactly one admin. A late one gets 410
 The buttons on a routine card in Teams (Pausieren, Aktivieren, Löschen, Jetzt
 auslösen) now act only for the user who clicked them, and the middleware refuses
 a click whose channel plugin does not say who that was. The Teams channel plugin
-(`@omadia/channel-teams`) sends that identity since **0.26.1**.
+(`@idaria/channel-teams`) sends that identity since **0.26.1**.
 
 - With channel-teams 0.26.1 or later, nothing changes.
 - With an older channel-teams, every routine card button answers *"Konnte die
@@ -1580,11 +1580,11 @@ default install. On an install that runs the self-update overlay
 apply it.
 
 - **The self-update overlay needs one `up` by hand.** The overlay now puts
-  `docker-socket-proxy` on its own internal network, `omadia-control`, and the
+  `docker-socket-proxy` on its own internal network, `idaria-control`, and the
   updater's health gate no longer follows redirects. Admin → Update cannot
   apply either: the updater replaces the middleware and web-ui, never the
   compose files, the proxy or itself. Until compose re-applies the overlay,
-  the proxy stays on `omadia`, where the middleware (plugins included), the
+  the proxy stays on `idaria`, where the middleware (plugins included), the
   web-ui and every sidecar can reach it, and whatever reaches it controls the
   host. Pull the new compose files, then run `up` with both files, plus
   every other overlay you use:
@@ -1624,8 +1624,8 @@ apply it.
   a large build, is now killed or throttled instead of competing with the
   middleware for the host. Raise the orchestrator setup fields
   `sandbox_memory_mb`, `sandbox_cpus` and `sandbox_pids_limit`, or set
-  `OMADIA_SANDBOX_MEMORY_MB`, `OMADIA_SANDBOX_CPUS` and
-  `OMADIA_SANDBOX_PIDS_LIMIT` on the middleware, within 6 to 1048576 MiB,
+  `IDARIA_SANDBOX_MEMORY_MB`, `IDARIA_SANDBOX_CPUS` and
+  `IDARIA_SANDBOX_PIDS_LIMIT` on the middleware, within 6 to 1048576 MiB,
   0.01 to 1024 CPUs and 1 to 4194304 processes. There is no "unlimited": a
   value outside those ranges is ignored and the default applies, because
   Docker would run some of them (such as 0.000001 CPUs) with no limit at all.
@@ -1690,7 +1690,7 @@ themselves; only pre-v0.115 instances have to add it by hand.
 1. Pull the new image.
 2. Run the database migration if the schema changed (called out in the
    CHANGELOG).
-3. Update any plugins built against an older `@omadia/plugin-api`.
+3. Update any plugins built against an older `@idaria/plugin-api`.
 
 ## Keeping this guide current
 

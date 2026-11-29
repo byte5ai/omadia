@@ -18,7 +18,7 @@
  *    updating the Machine. The "discover a bad tag before touching anything"
  *    property is preserved by checking the registry manifest up front instead.
  * 3. **The version pin cannot be persisted.** On compose the updater writes
- *    `OMADIA_VERSION` into the project `.env` so a later `docker compose up -d`
+ *    `IDARIA_VERSION` into the project `.env` so a later `docker compose up -d`
  *    keeps the operator's choice. `fly deploy` reads the operator's *local*
  *    `fly.toml` and nothing server-side overrides it, so this engine reports
  *    `canPersistPin: false` rather than pretending.

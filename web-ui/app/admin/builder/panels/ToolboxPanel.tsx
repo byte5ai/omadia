@@ -6,7 +6,7 @@ import {
   type McpServerNode,
 } from '../../../_lib/agentBuilder';
 
-export const TOOL_DND_MIME = 'application/x-omadia-builder-tool';
+export const TOOL_DND_MIME = 'application/x-idaria-builder-tool';
 
 export interface ToolDragPayload {
   toolKind: 'native' | 'mcp';

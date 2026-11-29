@@ -4,8 +4,8 @@ import {
   type AgentDirectoryService,
   type AgentDirectoryView,
   type PerCallerFactory,
-} from '@omadia/plugin-api';
-import { channelUserPrincipal } from '@omadia/channel-sdk';
+} from '@idaria/plugin-api';
+import { channelUserPrincipal } from '@idaria/channel-sdk';
 import {
   ADDRESSABLE_STATUS,
   ChannelResolver,
@@ -13,7 +13,7 @@ import {
   archetypeOf,
   speakerFor,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { effectiveKind, type PluginKind } from '../api/admin-v1.js';
 

@@ -1,4 +1,4 @@
-import { mcpToolNameFromRef, type AgentGraphStore } from '@omadia/orchestrator';
+import { mcpToolNameFromRef, type AgentGraphStore } from '@idaria/orchestrator';
 
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import type { PluginCatalog } from '../plugins/manifestLoader.js';

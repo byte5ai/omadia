@@ -29,7 +29,7 @@ import {
   resolveModelRef,
   type ModelInfo,
   type ProviderId,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import { detectCliBackends, type CliBackendsSnapshot } from './cliBackendDetector.js';
@@ -485,7 +485,7 @@ async function anyProviderKeyConfigured(deps: ExistingCliLoginDeps): Promise<boo
 let existingLoginHandOff: Promise<SubscriptionAutoAssignOutcome | undefined> | undefined;
 
 /**
- * The login hook only sees a sign-in made through omadia. A CLI that was already
+ * The login hook only sees a sign-in made through idaria. A CLI that was already
  * signed in on the host (the usual case for someone who picks "I already have a
  * subscription") would otherwise leave the orchestrator on an Anthropic default
  * with no key, and chat answers 503 although the subscription is ready.

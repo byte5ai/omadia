@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; skill import guard in #411 (epic #391), skill verdicts in
+- **Deciders:** idaria maintainers; skill import guard in #411 (epic #391), skill verdicts in
   #452 (issue #436), plugin package scanning in #477 (issue #453). Recorded retroactively.
 - **Supersedes:** —
 
@@ -90,7 +90,7 @@ Chosen option: **A**, with the same model for both content kinds.
 - 🟢 **Good:** The UI can tell "clean", "not scanned", "could not scan" and "acknowledged"
   apart.
 - 🔴 **Bad:** Nothing stops an operator from attaching a `high_risk` skill or keeping a
-  flagged plugin; there is no policy for who may acknowledge, because omadia has one operator
+  flagged plugin; there is no policy for who may acknowledge, because idaria has one operator
   role (noted at the ack route in `routes/agentBuilder.ts`).
 - 🔴 **Bad:** The plugin scan runs after the code is installed and possibly activated; it
   informs, it does not prevent.

@@ -1,8 +1,8 @@
 {
-  "name": "@omadia/conductor-core",
+  "name": "@idaria/conductor-core",
   "version": "0.1.0",
   "private": false,
-  "description": "Pure, I/O-free Omadia Conductor engine: workflow graph validation and deterministic step advancement (predicate-AST guards + exit postconditions). Sibling of @omadia/canvas-core.",
+  "description": "Pure, I/O-free idaria Conductor engine: workflow graph validation and deterministic step advancement (predicate-AST guards + exit postconditions). Sibling of @idaria/canvas-core.",
   "type": "module",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",

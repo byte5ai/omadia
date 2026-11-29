@@ -4,7 +4,7 @@ import type {
   UiNavEntryInput,
   UiRouteDescriptor,
   UiRouteDescriptorInput,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** Default ordering weight for entries that don't specify one. */
 const DEFAULT_ORDER = 100;

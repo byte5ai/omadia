@@ -27,7 +27,7 @@ import {
   type SoftClaim,
   type VerifierInput,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 function hardClaim(overrides: Partial<Claim> = {}): HardClaim {
   return {

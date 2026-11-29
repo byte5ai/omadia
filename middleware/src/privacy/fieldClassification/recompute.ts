@@ -35,7 +35,7 @@ import {
   type FieldObservation,
   type ModelClassificationRequest,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   candidateFingerprint,
@@ -47,7 +47,7 @@ import {
   type ModelVerdictSummary,
   type SampleVerdictSummary,
 } from './engine.js';
-import { isValueLikeFieldName } from '@omadia/plugin-privacy-guard/dist/valueLikeFieldName.js';
+import { isValueLikeFieldName } from '@idaria/plugin-privacy-guard/dist/valueLikeFieldName.js';
 
 import type { AdminAuditLog } from '../../auth/adminAuditLog.js';
 import { keepsStoredVet } from './autoApprove.js';

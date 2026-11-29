@@ -4,7 +4,7 @@
  *
  *   GET   /privacy-posture        → is a `privacy.redact@1` provider running
  *                                   (#1507), is the org-wide
- *                                   `OMADIA_PRIVACY_FORCE_GUARDED` clamp on
+ *                                   `IDARIA_PRIVACY_FORCE_GUARDED` clamp on
  *                                   (#1508), which installed plugins provide
  *                                   the shield.
  *   PATCH /installed/:id/config   → `_privacy_bypass_scopes` is editable and
@@ -25,14 +25,14 @@ import {
   PRIVACY_REDACT_SERVICE_NAME,
   resolveEffectivePrivacyMode,
   type PrivacyNameDetectorStatus,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
 import { createRuntimeRouter } from '../src/routes/runtime.js';
 
-const GUARD_ID = '@omadia/plugin-privacy-guard';
-const AGENT_ID = '@omadia/agent-confluence';
+const GUARD_ID = '@idaria/plugin-privacy-guard';
+const AGENT_ID = '@idaria/agent-confluence';
 
 interface Harness {
   readonly baseUrl: string;

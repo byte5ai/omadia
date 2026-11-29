@@ -77,7 +77,7 @@ describe('getAgentGrants (#861)', () => {
       ],
       plugin_mcp_grants: [
         {
-          plugin_id: '@omadia/odoo',
+          plugin_id: '@idaria/odoo',
           mcp_server_id: 's1',
           server_name: 'odoo',
           granted_by: 'operator',
@@ -98,7 +98,7 @@ describe('getAgentGrants (#861)', () => {
       '2026-08-25 17:00:00.000000+00',
     );
     expect(grants.tool_grants[1]?.grant_epoch).toBeNull();
-    expect(grants.plugin_mcp_grants[0]?.plugin_id).toBe('@omadia/odoo');
+    expect(grants.plugin_mcp_grants[0]?.plugin_id).toBe('@idaria/odoo');
   });
 
   it('URL-encodes the slug', async () => {
@@ -125,7 +125,7 @@ describe('getAgentPlugins / toggleAgentPlugin (#861)', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         slug: 'hr-agent',
-        plugins: [{ id: '@omadia/odoo', config: {}, enabled: true }],
+        plugins: [{ id: '@idaria/odoo', config: {}, enabled: true }],
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
@@ -142,18 +142,18 @@ describe('getAgentPlugins / toggleAgentPlugin (#861)', () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse({
         ok: true,
-        plugin: { id: '@omadia/odoo', enabled: false },
+        plugin: { id: '@idaria/odoo', enabled: false },
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
 
-    const res = await toggleAgentPlugin('hr-agent', '@omadia/odoo', false);
+    const res = await toggleAgentPlugin('hr-agent', '@idaria/odoo', false);
 
     const { url, init } = lastCall(fetchMock);
     expect(url).toBe('/bot-api/v1/operator/agents/hr-agent/plugins');
     expect(init.method).toBe('PATCH');
     expect(JSON.parse(String(init.body))).toEqual({
-      id: '@omadia/odoo',
+      id: '@idaria/odoo',
       enabled: false,
     });
     expect(res.plugin.enabled).toBe(false);
@@ -167,7 +167,7 @@ describe('getAgentPlugins / toggleAgentPlugin (#861)', () => {
 
     const err: unknown = await toggleAgentPlugin(
       'hr-agent',
-      '@omadia/none',
+      '@idaria/none',
       false,
     ).catch((e: unknown) => e);
 

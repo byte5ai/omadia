@@ -48,7 +48,7 @@ import { ApiError } from '../../../../_lib/api';
  * that never learned to report capabilities disables everything rather than
  * enabling a lie.
  *
- * That design is what made the uninstall of byte5ai/omadia#900 a no-op here:
+ * That design is what made the uninstall of byte5ai/idaria#900 a no-op here:
  * the control was already wired and already read `capabilities.uninstall`,
  * so a connector that publishes `uninstallFromTeam` (>= 0.4.0) lights it up
  * on its own. `capabilities.uninstall` is now a RUNTIME verdict about the

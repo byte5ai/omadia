@@ -405,7 +405,7 @@ type TFn = (key: string, values?: Record<string, string | number>) => string;
 
 function defaultReactSsrStub(routeId: string, t: TFn): string {
   const componentName = pascalize(routeId);
-  // B.13 — the root element MUST carry `data-omadia-page="<routeId>"` so
+  // B.13 — the root element MUST carry `data-idaria-page="<routeId>"` so
   // the client-side hydration script can locate the mount node. If
   // operator edits drop the attribute, hydration silently no-ops.
   return `interface PageProps {
@@ -413,12 +413,12 @@ function defaultReactSsrStub(routeId: string, t: TFn): string {
   fetchError: string | null;
 }
 
-// IMPORTANT (B.13): keep \`data-omadia-page="${routeId}"\` on the root
+// IMPORTANT (B.13): keep \`data-idaria-page="${routeId}"\` on the root
 // element. The hydration script uses this attribute to find the mount.
 export default function ${componentName}Page({ data, fetchError }: PageProps) {
   if (fetchError) {
     return (
-      <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6">
+      <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6">
         <div className="rounded-md border border-[color:var(--danger-edge)] bg-[color:var(--danger)]/8 p-4 text-sm text-[color:var(--danger)]">
           ${t('stub.fetchErrorPrefix')} {fetchError}
         </div>
@@ -428,13 +428,13 @@ export default function ${componentName}Page({ data, fetchError }: PageProps) {
   const items = Array.isArray(data) ? data : [];
   if (items.length === 0) {
     return (
-      <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6 text-center text-[color:var(--fg-muted)]">
+      <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6 text-center text-[color:var(--fg-muted)]">
         ${t('stub.noData')}
       </main>
     );
   }
   return (
-    <main data-omadia-page="${routeId}" className="max-w-3xl mx-auto p-6 space-y-2">
+    <main data-idaria-page="${routeId}" className="max-w-3xl mx-auto p-6 space-y-2">
       <h1 className="text-2xl font-semibold mb-3">${componentName}</h1>
       <pre className="text-xs bg-[color:var(--bg-soft)] p-3 rounded">{JSON.stringify(items, null, 2)}</pre>
     </main>

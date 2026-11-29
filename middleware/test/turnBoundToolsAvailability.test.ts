@@ -23,8 +23,8 @@ import {
   discussionToolsAvailable,
   DISCUSSION_PARTNERS_TOOL_NAME,
   DISCUSSION_START_TOOL_NAME,
-} from '@omadia/plugin-discussion';
-import type { DiscussionsCapability } from '@omadia/plugin-discussion';
+} from '@idaria/plugin-discussion';
+import type { DiscussionsCapability } from '@idaria/plugin-discussion';
 import type { ManageRoutineContext } from '../src/plugins/routines/manageRoutineTool.js';
 import { isManageRoutineOffered } from '../src/plugins/routines/initRoutines.js';
 import { routineTurnContext } from '../src/plugins/routines/routineTurnContext.js';
@@ -42,7 +42,7 @@ const webChatContext = {
 };
 const coreApiContext = {
   channel: 'api',
-  conversationRef: { kind: 'channel', channelId: '@omadia/channel-api', conversationId: 'c-1' },
+  conversationRef: { kind: 'channel', channelId: '@idaria/channel-api', conversationId: 'c-1' },
 };
 
 function capabilityFor(context: unknown) {

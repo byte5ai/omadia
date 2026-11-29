@@ -75,7 +75,7 @@ export interface OrchestratorToolRebinder<R> {
 }
 
 /**
- * The kernel's half of every re-activation of `@omadia/orchestrator`
+ * The kernel's half of every re-activation of `@idaria/orchestrator`
  * (provider key save, model assignment, OAuth login, setup editor, provider
  * switch — all of them end in `toolPluginRuntime.onActivated`). The plugin
  * publishes a fresh per-Agent registry (#1345, #1400); `rebind` resolves it

@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph, TurnIngest } from '@omadia/plugin-api';
+import type { KnowledgeGraph, TurnIngest } from '@idaria/plugin-api';
 
 export const VIEWER = '15361536-0000-4000-8000-000000001536';
 /** #2278 — owner of the memory whose source turn is purged; nobody else's
@@ -92,7 +92,7 @@ export function runContract(label: string, setup: () => Promise<Seeded | undefin
       const search = (excludeUnprotected: boolean) =>
         s.kg.searchMemorableKnowledgeByEmbedding({
           queryEmbedding: VECTOR,
-          viewerOmadiaUserId: VIEWER,
+          viewerIdariaUserId: VIEWER,
           minSimilarity: 0,
           limit: 10,
           excludeUnprotected,
@@ -110,7 +110,7 @@ export function runContract(label: string, setup: () => Promise<Seeded | undefin
       const search = (excludeUnprotected: boolean) =>
         s.kg.searchExcerptsByEmbedding({
           queryEmbedding: VECTOR,
-          viewerOmadiaUserId: VIEWER,
+          viewerIdariaUserId: VIEWER,
           minSimilarity: 0,
           limit: 10,
           excludeUnprotected,
@@ -146,7 +146,7 @@ export function runContract(label: string, setup: () => Promise<Seeded | undefin
 
       const opts = (excludeUnprotected: boolean) => ({
         queryEmbedding: VECTOR,
-        viewerOmadiaUserId: SECOND_VIEWER,
+        viewerIdariaUserId: SECOND_VIEWER,
         minSimilarity: 0,
         limit: 10,
         excludeUnprotected,
@@ -182,7 +182,7 @@ export function runContract(label: string, setup: () => Promise<Seeded | undefin
       for (const ex of await s.kg.listExcerptsForMemory(mkId)) await s.embed(ex.id);
       const opts = (excludeUnprotected: boolean) => ({
         queryEmbedding: VECTOR,
-        viewerOmadiaUserId: LATE_VIEWER,
+        viewerIdariaUserId: LATE_VIEWER,
         minSimilarity: 0,
         limit: 10,
         excludeUnprotected,

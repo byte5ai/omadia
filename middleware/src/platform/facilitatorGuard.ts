@@ -1,7 +1,7 @@
 /**
  * #2060 — the kernel-side guard for facilitator-kind agents (spec 2043 §2.3).
  *
- * `assertArchetypeAllows` in `@omadia/orchestrator` is the seam; this module
+ * `assertArchetypeAllows` in `@idaria/orchestrator` is the seam; this module
  * adds the two things that need kernel state: WHICH plugin is the instance's
  * facilitation engine, and how a refusal is answered over HTTP.
  *
@@ -31,7 +31,7 @@ import {
   archetypeOmits,
   isArchetype,
   type ArchetypeBearer,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import type { PluginCatalog } from '../plugins/manifestLoader.js';

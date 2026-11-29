@@ -16,7 +16,7 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-6_5-smoke';
 
@@ -45,16 +45,16 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's6_5-aad',
     });
-    console.log(`[slice-6_5] seeded user cluster=${cluster.omadiaUserId}`);
+    console.log(`[slice-6_5] seeded user cluster=${cluster.idariaUserId}`);
 
     // 1. Create with 3 excerpts
     const created = await kg.createMemorableKnowledge({
       kind: 'reference',
       summary: 'SEO byte5 audit',
       rationale: 'Provenance test',
-      createdBy: `web:${cluster.omadiaUserId}`,
-      involvedOmadiaUserIds: [cluster.omadiaUserId],
-      aclOwners: [cluster.omadiaUserId],
+      createdBy: `web:${cluster.idariaUserId}`,
+      involvedIdariaUserIds: [cluster.idariaUserId],
+      aclOwners: [cluster.idariaUserId],
       palaiaExcerpts: {
         texts: [
           'On-Page-Note D (59/100), 6 H1-Tags',
@@ -93,7 +93,7 @@ async function main(): Promise<void> {
       mkId,
       1,
       { text: 'Canonical-Tags fehlen vollständig', source: 'hint' },
-      { actorOmadiaUserId: cluster.omadiaUserId, reason: 'sharper wording' },
+      { actorIdariaUserId: cluster.idariaUserId, reason: 'sharper wording' },
     );
     if (
       updated.props.text !== 'Canonical-Tags fehlen vollständig' ||
@@ -132,9 +132,9 @@ async function main(): Promise<void> {
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'too many excerpts',
-        createdBy: `web:${cluster.omadiaUserId}`,
-        involvedOmadiaUserIds: [cluster.omadiaUserId],
-        aclOwners: [cluster.omadiaUserId],
+        createdBy: `web:${cluster.idariaUserId}`,
+        involvedIdariaUserIds: [cluster.idariaUserId],
+        aclOwners: [cluster.idariaUserId],
         palaiaExcerpts: {
           texts: ['1', '2', '3', '4', '5', '6'],
           source: 'llm',
@@ -156,7 +156,7 @@ async function main(): Promise<void> {
         mkId,
         0,
         { text: 'x'.repeat(301) },
-        { actorOmadiaUserId: cluster.omadiaUserId },
+        { actorIdariaUserId: cluster.idariaUserId },
       );
       failures.push('expected excerpt_text_too_long');
     } catch (err) {
@@ -174,7 +174,7 @@ async function main(): Promise<void> {
         mkId,
         0,
         { text: 'attempted by non-owner' },
-        { actorOmadiaUserId: '00000000-0000-0000-0000-000000000000' },
+        { actorIdariaUserId: '00000000-0000-0000-0000-000000000000' },
       );
       failures.push('expected not_an_owner');
     } catch (err) {
@@ -187,7 +187,7 @@ async function main(): Promise<void> {
     }
 
     // 8. Cascade-delete: deleting the MK removes all excerpts
-    await kg.deleteMemory(mkId, { actorOmadiaUserId: cluster.omadiaUserId });
+    await kg.deleteMemory(mkId, { actorIdariaUserId: cluster.idariaUserId });
     const orphans = await pool.query<{ count: string }>(
       `SELECT count(*)::text AS count FROM graph_nodes
        WHERE tenant_id = $1 AND type = 'PalaiaExcerpt'`,

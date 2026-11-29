@@ -1,5 +1,5 @@
-import type { DecisionChoiceResult, DecisionModelService, DecisionOption } from '@omadia/plugin-api';
-import { normalizeDecisionChoice } from '@omadia/plugin-api';
+import type { DecisionChoiceResult, DecisionModelService, DecisionOption } from '@idaria/plugin-api';
+import { normalizeDecisionChoice } from '@idaria/plugin-api';
 
 import { toolPurpose, type FastPathToolSpec } from './fastPath.js';
 import { planToFetch, type LearnedPlan } from './learnedPlanStore.js';

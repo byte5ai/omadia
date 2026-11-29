@@ -19,7 +19,7 @@ import { z } from 'zod';
 
 import { JsonPatchSchema, type JsonPatch } from '../builder/specPatcher.js';
 
-/** Mirrors `@omadia/plugin-api` `LimitSignal` for proposal validation without
+/** Mirrors `@idaria/plugin-api` `LimitSignal` for proposal validation without
  *  importing the runtime value (plugin-api ships types only here). */
 const LimitSignalSchema = z
   .object({

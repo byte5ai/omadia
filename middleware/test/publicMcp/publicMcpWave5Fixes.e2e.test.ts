@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import type { AuditEntry, AuditLog } from '@omadia/api-key-auth';
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope } from '@omadia/api-key-auth';
+import type { AuditEntry, AuditLog } from '@idaria/api-key-auth';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope } from '@idaria/api-key-auth';
 
 import type { PublicMcpAuditEntry } from '../../src/mcp/publicMcpServer.js';
 import {
@@ -30,7 +30,7 @@ import {
 
 const READ_TOOL = 'query_crm';
 const BINDING_WRITE_TOOL = 'mcp__tickets__createTicket';
-const KEY_TOKEN = 'omadia_ak_test_token_wave5_aaaaaaaaaaaa';
+const KEY_TOKEN = 'idaria_ak_test_token_wave5_aaaaaaaaaaaa';
 const KEY_ID = 'key-wave5';
 
 function recordingUsageLog(entries: AuditEntry[]): AuditLog {

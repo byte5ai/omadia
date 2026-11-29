@@ -1,4 +1,4 @@
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
 import { runMemoryStoreConformance } from './memoryStoreConformance.js';
 

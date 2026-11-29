@@ -15,7 +15,7 @@ import {
   mcpPoolScopeMatches,
   type McpAuthProvider,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createAgentBuilderRouter } from '../src/routes/agentBuilder.js';
 
@@ -117,7 +117,7 @@ interface Bench {
 }
 
 async function bench(): Promise<Bench> {
-  const dir = await mkdtemp(join(tmpdir(), 'omadia-mcp-pool-'));
+  const dir = await mkdtemp(join(tmpdir(), 'idaria-mcp-pool-'));
   return {
     marker: (name: string) => join(dir, `${name}.log`),
     cleanup: () => rm(dir, { recursive: true, force: true }),
@@ -247,8 +247,8 @@ describe('McpManager connection pooling (#563)', { concurrency: 1 }, () => {
     const { marker, cleanup } = await bench();
     const log = marker('hang');
     const restore = [
-      ['OMADIA_MCP_CALL_TIMEOUT_MS', '300'],
-      ['OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS', '300'],
+      ['IDARIA_MCP_CALL_TIMEOUT_MS', '300'],
+      ['IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS', '300'],
     ].map(([name, value]) => {
       const previous = process.env[name!];
       process.env[name!] = value;

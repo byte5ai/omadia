@@ -20,7 +20,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-1b-web-smoke';
 
@@ -53,13 +53,13 @@ async function main(): Promise<void> {
       emailVerified: isEntra,
       ...(isEntra ? { aadObjectId: input.providerUserId } : {}),
     });
-    return result.omadiaUserId;
+    return result.idariaUserId;
   };
 
   try {
     // Case 1: local-provider user (e.g. setup-wizard admin).
     const localRowId = randomUUID();
-    const localOmadia = await resolveChannelIdentity({
+    const localIdaria = await resolveChannelIdentity({
       provider: 'local',
       providerUserId: 'admin@example.com',
       email: 'admin@example.com',
@@ -85,20 +85,20 @@ async function main(): Promise<void> {
       failures.push(`local emailVerified should be 'false', got ${String(localRow?.verified)}`);
     if (localRow?.display !== 'Local Admin')
       failures.push(`local displayName mismatch: ${String(localRow?.display)}`);
-    console.log(`[local]   cluster=${localOmadia} emailVerified=false ✓`);
+    console.log(`[local]   cluster=${localIdaria} emailVerified=false ✓`);
 
     // Case 2: entra-provider user with same email — should HYBRID-MERGE
     // onto the local user's cluster? No: local was emailVerified=false,
     // so it's NOT a merge anchor. Entra spins up its own fresh cluster.
     const entraRowId = randomUUID();
-    const entraOmadia = await resolveChannelIdentity({
+    const entraIdaria = await resolveChannelIdentity({
       provider: 'entra',
       providerUserId: 'aad-oid-smoke-1',
       email: 'admin@example.com',
       displayName: 'AAD Admin',
       usersRowId: entraRowId,
     });
-    if (entraOmadia === localOmadia) {
+    if (entraIdaria === localIdaria) {
       failures.push('entra should NOT merge with local (local was emailVerified=false)');
     }
 
@@ -127,24 +127,24 @@ async function main(): Promise<void> {
         'local ChannelIdentity should NOT carry aadObjectId (only entra does)',
       );
     }
-    console.log(`[entra-1] cluster=${entraOmadia} aadObjectId=${aadStored} ✓`);
+    console.log(`[entra-1] cluster=${entraIdaria} aadObjectId=${aadStored} ✓`);
 
     // Case 3: a SECOND entra-provider user with the same email — both
     // sides emailVerified=true, both in same tenant → should merge.
     const entra2RowId = randomUUID();
-    const entra2Omadia = await resolveChannelIdentity({
+    const entra2Idaria = await resolveChannelIdentity({
       provider: 'entra',
       providerUserId: 'aad-oid-smoke-2',
       email: 'admin@example.com',
       displayName: 'AAD Admin 2',
       usersRowId: entra2RowId,
     });
-    if (entra2Omadia !== entraOmadia) {
+    if (entra2Idaria !== entraIdaria) {
       failures.push(
-        `entra-2 should join entra-1 cluster on verified email: got ${entra2Omadia} vs ${entraOmadia}`,
+        `entra-2 should join entra-1 cluster on verified email: got ${entra2Idaria} vs ${entraIdaria}`,
       );
     }
-    console.log(`[entra-2] cluster=${entra2Omadia} (joined entra-1) ✓`);
+    console.log(`[entra-2] cluster=${entra2Idaria} (joined entra-1) ✓`);
 
     // Case 4: idempotency — re-call with entra-1 input → same cluster.
     const entra1Again = await resolveChannelIdentity({
@@ -154,8 +154,8 @@ async function main(): Promise<void> {
       displayName: 'AAD Admin',
       usersRowId: entraRowId,
     });
-    if (entra1Again !== entraOmadia) {
-      failures.push(`idempotency broken: ${entra1Again} vs ${entraOmadia}`);
+    if (entra1Again !== entraIdaria) {
+      failures.push(`idempotency broken: ${entra1Again} vs ${entraIdaria}`);
     }
     console.log(`[idemp]   re-call → same cluster ✓`);
 
@@ -171,9 +171,9 @@ async function main(): Promise<void> {
       aadObjectId: 'aad-oid-smoke-1',
       // no email — Teams plugin might or might not supply it.
     });
-    if (teamsResult.omadiaUserId !== entraOmadia) {
+    if (teamsResult.idariaUserId !== entraIdaria) {
       failures.push(
-        `teams-style call with matching oid should join entra cluster: got ${teamsResult.omadiaUserId} vs ${entraOmadia}`,
+        `teams-style call with matching oid should join entra cluster: got ${teamsResult.idariaUserId} vs ${entraIdaria}`,
       );
     }
     if (!teamsResult.isNewIdentity || teamsResult.isNewCluster) {
@@ -181,7 +181,7 @@ async function main(): Promise<void> {
         'teams-style call should be isNewIdentity=true + isNewCluster=false',
       );
     }
-    console.log(`[teams]   cluster=${teamsResult.omadiaUserId} (joined via AAD-oid) ✓`);
+    console.log(`[teams]   cluster=${teamsResult.idariaUserId} (joined via AAD-oid) ✓`);
   } finally {
     // Cleanup smoke tenant.
     await pool.query(`DELETE FROM graph_edges WHERE tenant_id = $1`, [TENANT]);

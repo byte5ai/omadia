@@ -1,4 +1,4 @@
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 /**
  * Issue #1707 — what a run-lifecycle webhook delivery is allowed to carry.

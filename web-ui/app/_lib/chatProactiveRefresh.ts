@@ -21,7 +21,7 @@ import type { ChatSession } from './chatSessions';
  * (the server merges deliveries into every PUT) are folded through
  * `foldProactive` too.
  *
- * A fold is not a local edit. Every omadia tab mounts the chat-sessions
+ * A fold is not a local edit. Every idaria tab mounts the chat-sessions
  * provider, so a tab loaded long ago folds a delivery the moment it regains
  * focus — and its in-memory sessions predate whatever other tabs stored
  * since. Writing that whole array would roll their turns back and bring

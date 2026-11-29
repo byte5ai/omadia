@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; class refs after #296 and #1079, default refresh after #1359)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; class refs after #296 and #1079, default refresh after #1359)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -67,7 +67,7 @@ Chosen option: **A**.
   and a timer (`LLM_MODEL_DISCOVERY_INTERVAL_MS`, default 6 hours, 0 = boot only). When
   class defaults change, `onDefaultsChanged` lets consumers that resolved a class at
   activation re-resolve (#1359).
-- **Prices are not in the registry.** They live in `@omadia/usage-telemetry`
+- **Prices are not in the registry.** They live in `@idaria/usage-telemetry`
   ([ADR-0088](0088-usage-ledger-in-usd-with-read-time-price-resolution.md)).
 
 ### Consequences

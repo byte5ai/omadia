@@ -1,10 +1,10 @@
-import type { EffortLevel, LlmProvider } from '@omadia/llm-provider';
+import type { EffortLevel, LlmProvider } from '@idaria/llm-provider';
 import type {
   LocalSubAgentTool,
   LocalSubAgentToolResult,
   LocalSubAgentToolSpec,
-} from '@omadia/plugin-api';
-import { appendLimitSignalNote, isUnknownOutcomeToolErrorNotice } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { appendLimitSignalNote, isUnknownOutcomeToolErrorNotice } from '@idaria/plugin-api';
 import { McpAuthPromptMint, runWithMcpAuthPromptMint } from './mcp/mcpAuthPromptMint.js';
 import { isProviderWideFailure, streamMessageWithObserver } from './streaming.js';
 import { throwIfAskAborted, type AskObserver, type AskOptions } from './tools/domainQueryTool.js';
@@ -50,8 +50,8 @@ import { turnContext } from './turnContext.js';
 import { personalFieldsWithheld } from './discretion/fieldRights.js';
 
 // `LocalSubAgentTool` and `LocalSubAgentToolSpec` were inlined here
-// pre-S+9.3. They have moved to `@omadia/plugin-api` so plugin-side
-// tool factories (e.g. `createGraphLookupTool` in `@omadia/verifier`)
+// pre-S+9.3. They have moved to `@idaria/plugin-api` so plugin-side
+// tool factories (e.g. `createGraphLookupTool` in `@idaria/verifier`)
 // can produce values of those shapes without reaching back into kernel
 // source. Re-exported for kernel-internal consumers that previously
 // imported from `./localSubAgent.js`.

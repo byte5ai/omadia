@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   per-plugin mode from Privacy Shield "Slice 2.5", clamp and posture in #1507, #1508,
   #1510, #1535, #1540, PR #1516 / #1537 / #1539.
 - **Supersedes:** —
@@ -49,7 +49,7 @@ Chosen option: **A**.
   its own toolkit tools.
 - **Visible.** A bypassed dispatch is recorded on the turn's receipt, and the turn is
   stored `unprotected` ([ADR-0097](0097-unprotected-provenance-for-stored-content.md)).
-- **Org clamp.** `OMADIA_PRIVACY_FORCE_GUARDED=true` short-circuits the resolver to
+- **Org clamp.** `IDARIA_PRIVACY_FORCE_GUARDED=true` short-circuits the resolver to
   `guarded` for every plugin, tool and MCP server, and for the MCP-to-knowledge-graph
   ingestion (`isMcpServerBypassInForce`). The UI shows "Locked by org policy".
 - **The clamp fails closed.** With it on: uninstalling the last `privacy.redact@1` provider

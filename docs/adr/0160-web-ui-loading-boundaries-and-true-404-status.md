@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively; rule from #1398, the dead-looking
+- **Deciders:** idaria maintainers (recorded retroactively; rule from #1398, the dead-looking
   navigation finding OM-96, the plugin UI case #1454)
 
 ## Context and Problem Statement

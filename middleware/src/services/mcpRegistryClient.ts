@@ -12,7 +12,7 @@
  * official API.
  */
 
-import { isDeprecatedMcpTransport, type McpConfigField } from '@omadia/orchestrator';
+import { isDeprecatedMcpTransport, type McpConfigField } from '@idaria/orchestrator';
 
 import {
   checkOperatorOutboundUrl,

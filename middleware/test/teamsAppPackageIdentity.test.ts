@@ -2,7 +2,7 @@
  * #914 — the agent's authored identity feeding its Teams app package.
  *
  * Before this, every provisioned bot rendered the same manifest shape: the
- * provisioning row's name, a synthesized `"<name> — Omadia agent for
+ * provisioning row's name, a synthesized `"<name> — idaria agent for
  * Microsoft Teams"` description, one hard-coded accent colour and the icons
  * that ship inside the channel-teams package. Ten agents in a tenant, ten
  * identical faces.
@@ -61,7 +61,7 @@ const ROW: TeamsIdentityJobRecord = {
 
 /** A stand-in for the installed channel-teams package root. */
 async function packageRoot(): Promise<string> {
-  const root = await mkdtemp(path.join(tmpdir(), 'omadia-teams-pkg-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'idaria-teams-pkg-'));
   const dir = path.join(root, 'appPackage');
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, 'manifest.json.template'), TEMPLATE, 'utf8');
@@ -88,7 +88,7 @@ describe('teams app package — authored identity (#914)', () => {
     assert.equal(assets.params['NAME_SHORT'], 'HR Bot');
     assert.equal(
       assets.params['DESCRIPTION'],
-      'HR Bot — Omadia agent for Microsoft Teams',
+      'HR Bot — idaria agent for Microsoft Teams',
     );
     assert.equal(assets.params['ACCENT_COLOR'], '#714B67');
     assert.deepEqual(Buffer.from(assets.icons.color), PACKAGED_COLOR);

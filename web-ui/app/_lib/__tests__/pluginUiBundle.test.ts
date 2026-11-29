@@ -11,7 +11,7 @@ import { pluginUiBundleMayExist } from '../pluginUiBundle';
  * page around it. The page now asks first, and these tests pin the two
  * properties that decide whether that gate is right:
  *
- *   - the URL. A scoped id must stay ONE path segment (`%40omadia%2Fx`), the
+ *   - the URL. A scoped id must stay ONE path segment (`%40idaria%2Fx`), the
  *     same path `PluginUiFrame` uses for the iframe `src` — both build it with
  *     `pluginUiEntryPath`. Dropping the encoding would 404 every `@scope/name`
  *     plugin, the #1399 bug class.
@@ -47,9 +47,9 @@ afterEach(() => {
 describe('pluginUiBundleMayExist (#1454)', () => {
   it('probes the bundle entry with a scoped id kept in one segment', async () => {
     const spy = stubFetch(status(200));
-    await pluginUiBundleMayExist('@omadia/example-ui');
+    await pluginUiBundleMayExist('@idaria/example-ui');
     const [url, init] = callOf(spy);
-    expect(url).toBe('http://middleware:8080/p/%40omadia%2Fexample-ui/ui/index.html');
+    expect(url).toBe('http://middleware:8080/p/%40idaria%2Fexample-ui/ui/index.html');
     expect(init.method).toBe('HEAD');
   });
 
@@ -78,7 +78,7 @@ describe('pluginUiBundleMayExist (#1454)', () => {
   it('reports a 404 as absent — unknown id and installed-without-ui alike', async () => {
     stubFetch(status(404));
     await expect(pluginUiBundleMayExist('does-not-exist')).resolves.toBe(false);
-    await expect(pluginUiBundleMayExist('@omadia/integration-confluence')).resolves.toBe(false);
+    await expect(pluginUiBundleMayExist('@idaria/integration-confluence')).resolves.toBe(false);
   });
 
   it('does not call a 500 an absent UI', async () => {

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; epic #470, C8 in #784 (generated Tailwind subset, static
+- **Deciders:** idaria maintainers; epic #470, C8 in #784 (generated Tailwind subset, static
   serving, ingest gate) and C8b in #793 (same-origin frame); reasoning in
   `specs/470-dev-platform-plugin/plan.md` §4.3 to §4.3a. Recorded retroactively.
 - **Supersedes:** —
@@ -59,8 +59,8 @@ Chosen option: **A**.
   toolchain; `npm run plugin-ui:css:check` in the web-ui CI job fails when tokens, bridge or
   vocabulary changed without regenerating `plugin-ui.css`.
 - **Appearance crosses the frame explicitly.** The host passes `?theme=&palette=&locale=`. A
-  bundle that posts `omadia:plugin-ui:ready` receives later changes as
-  `omadia:plugin-ui:appearance` messages, both directions pinned to the origin, and keeps its
+  bundle that posts `idaria:plugin-ui:ready` receives later changes as
+  `idaria:plugin-ui:appearance` messages, both directions pinned to the origin, and keeps its
   state (#1480); a bundle that never announces itself is reloaded with a new `src`.
 - **Fixed vocabulary, no arbitrary values.** Only the listed utility classes exist. Arbitrary
   Tailwind values (`w-[137px]`, `bg-[#abc]`) are rejected at package ingest

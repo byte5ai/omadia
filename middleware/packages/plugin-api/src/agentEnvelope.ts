@@ -1,7 +1,7 @@
 /**
  * Spec 2042 §5.2 / INV-1, 2, 6, 7 — the envelope of ONE agent, for a system
  * module that works on that agent's behalf (the canvas presentation helper,
- * `@omadia/ui-orchestrator`).
+ * `@idaria/ui-orchestrator`).
  *
  * A canvas turn names its agent (`agents.id`, chosen by the user per
  * canvas); the channel has already checked that the user may reach that

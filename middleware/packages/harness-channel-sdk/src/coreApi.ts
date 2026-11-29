@@ -17,7 +17,7 @@ import type {
   MeetingSourceProvider,
   SessionEvent,
 } from './sessionCapabilities.js';
-import type { SessionCapabilitySnapshot } from '@omadia/plugin-api';
+import type { SessionCapabilitySnapshot } from '@idaria/plugin-api';
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
@@ -37,8 +37,8 @@ export interface ChannelSessionClaims {
   displayName: string;
   /** Provider the session was minted by ('local' | 'entra' | plugin id). */
   provider: string;
-  /** Omadia-Identity cluster root in the knowledge graph, when resolved. */
-  omadiaUserId?: string;
+  /** idaria-Identity cluster root in the knowledge graph, when resolved. */
+  idariaUserId?: string;
   /**
    * When the session that opened this socket expires, Unix epoch seconds. The
    * kernel closes the socket with 4401 at that moment; a handler never has to
@@ -343,7 +343,7 @@ export interface CoreApi {
   emitSessionEvent?(event: SessionEvent): void;
 
   /**
-   * ADR-0225 — link a channel account to an omadia account through the
+   * ADR-0225 — link a channel account to an idaria account through the
    * kernel (channel-sdk 0.3.19). Optional — feature-detect; without it a
    * channel must not claim a link ("allowed to chat", never "connected as").
    */

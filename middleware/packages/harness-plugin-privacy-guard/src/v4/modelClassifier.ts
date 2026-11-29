@@ -15,8 +15,8 @@ import type {
   ModelClassificationRequest,
   ModelClassificationResult,
   ModelPersonalVerdict,
-} from '@omadia/plugin-api';
-import { parseLlmJson } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { parseLlmJson } from '@idaria/plugin-api';
 
 import { PII_CLASSIFIER_MODEL, type LlmComplete } from './piiClassifier.js';
 

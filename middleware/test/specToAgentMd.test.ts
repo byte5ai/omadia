@@ -66,7 +66,7 @@ describe('specToAgentMd · frontmatter', () => {
       specToAgentMd({
         draftId: 'd',
         draftName: 'D',
-        spec: makeSpec({ depends_on: ['@omadia/integration-odoo'] }),
+        spec: makeSpec({ depends_on: ['@idaria/integration-odoo'] }),
       }).toString('utf8'),
     );
     assert.equal(integration.identity.kind, 'integration');

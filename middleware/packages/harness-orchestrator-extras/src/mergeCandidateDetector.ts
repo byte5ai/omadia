@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — MergeCandidate Detector (KG-ACL Slice 10).
+ * @idaria/orchestrator-extras — MergeCandidate Detector (KG-ACL Slice 10).
  *
  * Pipeline (one detect-pass per MK):
  *   1. Embed the source MK's `summary + rationale` (when the embedding
@@ -33,7 +33,7 @@ import {
   type MemorableKnowledgeHit,
   type MergeCandidateDetectorService,
   type PalaiaExcerptHit,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface MergeCandidateDetectorDeps {
   graph: KnowledgeGraph;
@@ -195,7 +195,7 @@ export function createMergeCandidateDetector(
     try {
       candidates = await deps.graph.searchMemorableKnowledgeByEmbedding({
         queryEmbedding: queryVector,
-        viewerOmadiaUserId: viewer,
+        viewerIdariaUserId: viewer,
         limit: topK + 1,
         minSimilarity: minSim,
       });
@@ -247,7 +247,7 @@ export function createMergeCandidateDetector(
                   persisted.id,
                   resolution,
                   {
-                    actorOmadiaUserId: viewer,
+                    actorIdariaUserId: viewer,
                     systemActor: AUTO_MERGE_SYSTEM_ACTOR,
                     reason: `auto-merge: cosine=${candidate.cosineSim.toFixed(3)} >= ${autoMergeThreshold.toFixed(2)}, same text, kept ${keeper}`,
                   },
@@ -346,7 +346,7 @@ export function createMergeCandidateDetector(
     try {
       candidates = await deps.graph.searchExcerptsByEmbedding({
         queryEmbedding: queryVector,
-        viewerOmadiaUserId: viewer,
+        viewerIdariaUserId: viewer,
         limit: topK + 1,
         minSimilarity: excerptMinSim,
       });

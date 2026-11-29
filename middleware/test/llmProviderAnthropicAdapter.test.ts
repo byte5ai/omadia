@@ -1,5 +1,5 @@
 /**
- * Phase-1 contract tests for `@omadia/llm-provider` (docs/plans/
+ * Phase-1 contract tests for `@idaria/llm-provider` (docs/plans/
  * llm-provider-interface-plan.md): the Anthropic adapter must translate
  * neutral DTOs to/from the vendor wire shapes, and the legacy plugin
  * wrapper (`src/platform/anthropicLlmProvider.ts`) must keep its exact
@@ -20,13 +20,13 @@ import {
   supportsThinkingReplay,
   EFFORT_BETA,
   THINKING_BINDING_BETA,
-} from '@omadia/llm-adapter-anthropic';
+} from '@idaria/llm-adapter-anthropic';
 import {
   collectText,
   toolCalls,
   type LlmStreamEvent,
   type ToolChoice,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { createAnthropicLlmProvider } from '../src/platform/anthropicLlmProvider.js';
 

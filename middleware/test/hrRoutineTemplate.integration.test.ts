@@ -7,9 +7,9 @@ import type {
   ChatTurnInput,
   ChatTurnResult,
   SemanticAnswer,
-} from '@omadia/channel-sdk';
-import { turnContext } from '@omadia/orchestrator';
-import type { JobHandler, JobSpec } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { turnContext } from '@idaria/orchestrator';
+import type { JobHandler, JobSpec } from '@idaria/plugin-api';
 
 import {
   InMemoryProactiveSenderRegistry,

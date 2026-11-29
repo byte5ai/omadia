@@ -19,7 +19,7 @@ export type PlatformKind = 'fly' | 'desktop' | 'unknown';
 
 export interface PlatformInfo {
   readonly kind: PlatformKind;
-  /** Fly app name, e.g. `omadia-middleware-a1b2c3`. Only set when kind is `fly`. */
+  /** Fly app name, e.g. `idaria-middleware-a1b2c3`. Only set when kind is `fly`. */
   readonly appName?: string;
   /** Fly Machine ID of THIS instance. Only set when kind is `fly`. */
   readonly machineId?: string;
@@ -36,7 +36,7 @@ export function resolvePlatform(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): PlatformInfo {
   // The desktop shell sets this for its own kernel, and that app updates itself.
-  if (env['OMADIA_DESKTOP_EMBEDDED'] === 'true') return { kind: 'desktop' };
+  if (env['IDARIA_DESKTOP_EMBEDDED'] === 'true') return { kind: 'desktop' };
 
   const appName = clean(env['FLY_APP_NAME']);
   if (appName === undefined) return { kind: 'unknown' };

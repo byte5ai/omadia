@@ -1,4 +1,4 @@
-# Fly config — omadia middleware (kernel API + plugin runtime).
+# Fly config — idaria middleware (kernel API + plugin runtime).
 # Deployed by fly/deploy.sh (app name is passed via --app).
 #
 # Secrets set by deploy.sh: DATABASE_URL (points at the pg app over the
@@ -14,7 +14,7 @@
 primary_region = "fra"
 
 [build]
-  image = "ghcr.io/byte5ai/omadia-middleware:latest"
+  image = "ghcr.io/byte5ai/idaria-middleware:latest"
 
 [env]
   # Persist vault, installed.json, builder drafts.db, and uploaded plugin
@@ -39,7 +39,7 @@ primary_region = "fra"
   PUBLIC_SCHEME = "https"
 
 [mounts]
-  source = "omadia_data"
+  source = "idaria_data"
   destination = "/data"
 
 [http_service]

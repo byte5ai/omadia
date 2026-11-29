@@ -16,7 +16,7 @@ export const ROWS_PER_PAGE = 25;
  * old default so one page looks identical to the pre-pagination list.
  */
 export const LIST_PER_PAGE = 50;
-/** Mirrors `MAX_DATASET_ROWS` in `@omadia/orchestrator`'s `datasetImport.ts` —
+/** Mirrors `MAX_DATASET_ROWS` in `@idaria/orchestrator`'s `datasetImport.ts` —
  *  stated up front so an operator learns the cap before a 50 001-row CSV is
  *  rejected, not after. Display only; the server owns enforcement. */
 export const MAX_DATASET_ROWS = 50_000;
@@ -24,7 +24,7 @@ export const MAX_DATASET_ROWS = 50_000;
 export const MAX_UPLOAD_MB = 25;
 
 /**
- * #1558 — mirrors `LINK_KEY_COLUMN_PREFIX` in `@omadia/orchestrator`'s
+ * #1558 — mirrors `LINK_KEY_COLUMN_PREFIX` in `@idaria/orchestrator`'s
  * `datasetLinkKey.ts`. With a link-key secret the import adds a `__k_<column>`
  * keyed-digest column after every string column; it is internal plumbing for
  * cross-file joins, not a column of the uploaded file.

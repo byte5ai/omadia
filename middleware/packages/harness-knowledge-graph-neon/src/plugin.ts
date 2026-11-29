@@ -1,5 +1,5 @@
-import type { EmbeddingClient, MaintenanceRunService, PluginContext } from '@omadia/plugin-api';
-import { EntityRefBus, MAINTENANCE_RUN_SERVICE_NAME } from '@omadia/plugin-api';
+import type { EmbeddingClient, MaintenanceRunService, PluginContext } from '@idaria/plugin-api';
+import { EntityRefBus, MAINTENANCE_RUN_SERVICE_NAME } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 import {
@@ -25,7 +25,7 @@ import { NeonProcessMemoryStore } from './processMemoryStore.js';
 import { NeonNudgeStateStore } from './nudgeStateStore.js';
 
 /**
- * @omadia/knowledge-graph-neon — plugin entry point.
+ * @idaria/knowledge-graph-neon — plugin entry point.
  *
  * `kind: extension`. Provides on activate():
  *   - `knowledgeGraph` — durable Neon-Postgres + pgvector entity store.
@@ -57,7 +57,7 @@ import { NeonNudgeStateStore } from './nudgeStateStore.js';
  * plugin; the pool is released with the process.
  *
  * S+11-2b: capability ownership flipped here from the legacy
- * @omadia/knowledge-graph plugin. Mutual exclusion with the
+ * @idaria/knowledge-graph plugin. Mutual exclusion with the
  * `*-inmemory` sibling — both plugins declare `provides: knowledgeGraph@1`,
  * the operator picks one (RequiresWizard / install UI), `ctx.services.provide`
  * throws on a duplicate so two-active is structurally impossible.
@@ -130,17 +130,17 @@ export async function activate(
   // Desktop installer exception: the embedded Postgres binds a loopback port
   // that can change between launches (collision → a new free port is chosen),
   // but the vault froze the FIRST-boot DSN and bootstrap never refreshes it. So
-  // when the supervisor signals an embedded DB (OMADIA_EMBEDDED_DB=1), the live
+  // when the supervisor signals an embedded DB (IDARIA_EMBEDDED_DB=1), the live
   // DATABASE_URL env is authoritative — otherwise a drifted port would make this
   // eager connect crash-loop boot against a dead port. Cloud/server (flag unset)
   // keep vault precedence unchanged.
   const embeddedDbUrl =
-    process.env['OMADIA_EMBEDDED_DB'] === '1' ? process.env['DATABASE_URL'] : undefined;
+    process.env['IDARIA_EMBEDDED_DB'] === '1' ? process.env['DATABASE_URL'] : undefined;
   const databaseUrl = embeddedDbUrl || (await ctx.secrets.get('database_url'));
 
   if (!databaseUrl) {
     ctx.log(
-      '[harness-knowledge-graph-neon] no database_url — capabilities NOT published; install @omadia/knowledge-graph-inmemory or set database_url',
+      '[harness-knowledge-graph-neon] no database_url — capabilities NOT published; install @idaria/knowledge-graph-inmemory or set database_url',
     );
     return {
       async close(): Promise<void> {

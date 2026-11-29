@@ -32,11 +32,11 @@
  * is a system anyone can operate.
  */
 
-import type { Capability, GrantStore, Principal } from '@omadia/channel-sdk';
+import type { Capability, GrantStore, Principal } from '@idaria/channel-sdk';
 import type {
   AttachmentBindingStore,
   AttachmentScopeBinding,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 export class GrantStoreNotReadyError extends Error {
   constructor() {

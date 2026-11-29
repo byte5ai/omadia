@@ -7,12 +7,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   RECALL_QUERY_MAX_TERMS,
   buildRecallTsQuery,
   extractRecallSearchTerms,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 const FACT =
   'Zur Info für später: Der Testserver Reiher-p11 bekommt seine Sicherheits-Patches immer montags ab 6 Uhr morgens.';

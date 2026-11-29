@@ -6,7 +6,7 @@ Accepted — refined by [ADR-0180](0180-web-chats-belong-to-the-creating-account
 [ADR-0182](0182-web-and-api-turns-carry-an-account-or-key-origin.md) (the route builds a `TurnOrigin` from the session's account)
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); agent routing per
+- **Deciders:** idaria maintainers (recorded retroactively); agent routing per
   `specs/002-chat-routes-via-registry/spec.md` (Phase A) and #2055; server-written messages
   #1071
 - **Supersedes:** —

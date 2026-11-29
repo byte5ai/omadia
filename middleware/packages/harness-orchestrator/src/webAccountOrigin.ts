@@ -1,4 +1,4 @@
-import type { ChatTurnInput, TurnOrigin } from '@omadia/channel-sdk';
+import type { ChatTurnInput, TurnOrigin } from '@idaria/channel-sdk';
 
 /**
  * #1774 (ADR-0182) — where a web chat or web routine turn came from: the
@@ -7,7 +7,7 @@ import type { ChatTurnInput, TurnOrigin } from '@omadia/channel-sdk';
  * ADR-0145 left HTTP turns without an origin because the route only knew
  * caller-chosen labels (scope, `sessionId`), and a partition named by one of
  * those would let a client name another caller's tier. This origin is built
- * from the authenticated session's canonical omadia user id instead, never
+ * from the authenticated session's canonical idaria user id instead, never
  * from the request body or a header, so it names the caller's own tier only.
  *
  * `channelType` is `http`, which `CONTEXT_MEMORY_CHANNEL_TYPES` already
@@ -17,10 +17,10 @@ import type { ChatTurnInput, TurnOrigin } from '@omadia/channel-sdk';
  */
 export const WEB_ACCOUNT_CHANNEL_TYPE = 'http';
 
-export function webAccountOrigin(omadiaUserId: string): TurnOrigin {
+export function webAccountOrigin(idariaUserId: string): TurnOrigin {
   return {
     channelType: WEB_ACCOUNT_CHANNEL_TYPE,
-    scope: { kind: 'personal', userId: omadiaUserId },
+    scope: { kind: 'personal', userId: idariaUserId },
     conversationType: 'direct',
   };
 }

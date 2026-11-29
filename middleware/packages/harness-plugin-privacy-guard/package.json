@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/plugin-privacy-guard",
+  "name": "@idaria/plugin-privacy-guard",
   "version": "0.16.5",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*"
+    "@idaria/plugin-api": "*"
   },
   "engines": {
     "node": ">=20"

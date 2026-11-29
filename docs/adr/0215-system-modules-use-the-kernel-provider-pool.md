@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (#2240; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (#2240; decision after recommendation, reversible)
 - **Supersedes:** [ADR-0165](0165-model-gateway-is-an-admission-check-per-adapter.md) in part:
   "the bundled system modules (orchestrator, verifier, orchestrator-extras) … may build
   provider pools from their own vault scope" and its consequence "credentials live in more
@@ -35,7 +35,7 @@ keys live?
 
 ## Considered Options
 
-- **A — Kernel pool only, keys in the existing kernel scope (`@omadia/orchestrator`),
+- **A — Kernel pool only, keys in the existing kernel scope (`@idaria/orchestrator`),
   boot-time consolidation of the module copies**
 - **B — A new dedicated scope (for example `kernel:llm-providers`)** and a migration of
   every reader and writer
@@ -47,7 +47,7 @@ Chosen option: **A**.
 
 - **One scope.** Provider API keys (`provider:<id>/api_key`, legacy `anthropic_api_key`)
   live in `KERNEL_PROVIDER_CREDENTIAL_SCOPE` (`src/platform/kernelProviderCredentials.ts`),
-  whose id stays `@omadia/orchestrator`: provider readiness, model discovery, the shared
+  whose id stays `@idaria/orchestrator`: provider readiness, model discovery, the shared
   Anthropic client, the mirrored keys of the canvas and fast-path plugins and the token
   store already read it. The LLM access page writes only there.
 - **One pool.** The orchestrator, the verifier and `orchestrator-extras` build their
@@ -97,7 +97,7 @@ Chosen option: **A**.
   `/setup` key seed still write copies into the module scopes; they are harmless (never
   read by the modules) and the API-key copies are consolidated on the next boot. Narrowing
   both to the kernel scope is follow-up work.
-- ⚪ **Neutral:** The scope id `@omadia/orchestrator` now names a kernel scope, not only
+- ⚪ **Neutral:** The scope id `@idaria/orchestrator` now names a kernel scope, not only
   the orchestrator plugin's.
 
 ## Pros and Cons of the Options

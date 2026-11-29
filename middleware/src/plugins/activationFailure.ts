@@ -16,7 +16,7 @@
  * RULES
  *  - Classify from the error OBJECT (`name`, typed fields, errno `code`),
  *    never from the message. `name` rather than `instanceof`, because a plugin
- *    can bundle its own copy of `@omadia/plugin-api` and still throw the same
+ *    can bundle its own copy of `@idaria/plugin-api` and still throw the same
  *    class — and the kernel's own throws carry the same names.
  *  - The raw message stays the technical detail (`last_activation_error`,
  *    still bounded to 500 chars). Nothing else is persisted: no code argument,

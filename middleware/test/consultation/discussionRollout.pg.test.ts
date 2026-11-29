@@ -65,7 +65,7 @@ describe('migration 0100: grants for configured discussions', { skip: !pgAvailab
     );
     await pool.query(`UPDATE agents SET deleted_at = now(), deleted_by = 'op' WHERE id = $1`, [ids['gone']]);
     // An operator already granted sales → hr with a capability: kept as it is.
-    await consultation.upsertGrant(ids['sales']!, ids['hr']!, { allowedCapabilities: ['@omadia/crm'] }, 'op');
+    await consultation.upsertGrant(ids['sales']!, ids['hr']!, { allowedCapabilities: ['@idaria/crm'] }, 'op');
     const sql = await readFile(resolve(MIGRATIONS_DIR, '0100_discussion_consultation_grants.sql'), 'utf8');
     await pool.query(sql);
     await pool.query(sql);
@@ -97,7 +97,7 @@ describe('migration 0100: grants for configured discussions', { skip: !pgAvailab
       [[], 'none', {}],
     );
     const kept = await consultation.getGrant(ids['sales']!, ids['hr']!);
-    assert.deepEqual(kept?.allowedCapabilities, ['@omadia/crm']);
+    assert.deepEqual(kept?.allowedCapabilities, ['@idaria/crm']);
   });
 
   it('switches on both agents, so the discussion in the chat keeps working', async () => {

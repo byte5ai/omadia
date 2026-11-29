@@ -22,7 +22,7 @@ export type ApiKeyScope = string;
  *  default, and never inferred for a key that predates scopes. */
 export const WILDCARD_SCOPE = '*';
 
-/** The capability the public chat ingress requires (`@omadia/channel-api`). */
+/** The capability the public chat ingress requires (`@idaria/channel-api`). */
 export const CHAT_WRITE_SCOPE = 'chat:write';
 
 /** W2-3 (issue #542) — enumerate the tools the public MCP endpoint exposes to
@@ -97,7 +97,7 @@ const SCOPE_PATTERN = /^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$/;
 const MCP_WRITE_SCOPE_PATTERN = /^mcp:write:[A-Za-z0-9_-]{1,64}$/;
 
 /**
- * #1940 — the `<tool>` segment of `mcp:write:<tool>`: the grammar every omadia
+ * #1940 — the `<tool>` segment of `mcp:write:<tool>`: the grammar every idaria
  * tool name already follows (the model providers' tool-name rule, and what
  * `mcpNativeToolName` produces for an external MCP tool, upper case kept).
  * The lower-case-only class the other segments use made an MCP tool such as
@@ -167,7 +167,7 @@ export const DENY_ALL_SCOPES: readonly ApiKeyScope[] = [];
  * The empty array earns its place in the malformed group by an invariant on
  * the write side: no writer here can persist one. `assertValidScopes` throws
  * on `[]`, so `create()` cannot store it, and the HTTP boundary
- * (`CreateKeyRequestSchema` in `@omadia/channel-api`'s `adminKeysRouter.ts`)
+ * (`CreateKeyRequestSchema` in `@idaria/channel-api`'s `adminKeysRouter.ts`)
  * answers `400` before that. A persisted `[]` is therefore corruption or a
  * foreign writer by construction, and denying is the only honest reading.
  * Keep the two halves in step — if `[]` ever became persistable, the same

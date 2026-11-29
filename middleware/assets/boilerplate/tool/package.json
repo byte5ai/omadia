@@ -8,7 +8,7 @@
   "peerDependencies": {
     "zod": "^4.0.0",
     "express": "^5.1.0",
-    "@omadia/plugin-ui-helpers": "*"
+    "@idaria/plugin-ui-helpers": "*"
   },
   "engines": {
     "node": ">=20"

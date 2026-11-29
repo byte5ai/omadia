@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { NeonProcessMemoryStore } from '@omadia/knowledge-graph-neon/dist/processMemoryStore.js';
+import { NeonProcessMemoryStore } from '@idaria/knowledge-graph-neon/dist/processMemoryStore.js';
 
 // ---------------------------------------------------------------------------
 // FakePool — captures queries (pool + transactional client). Extends the

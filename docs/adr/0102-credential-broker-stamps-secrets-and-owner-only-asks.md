@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); issue
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); issue
   #578 (PR #772 broker, PR #774 asks), hardening #778 S1 (PR #1203) and S3a (PR #1205).
   "No break-glass" on approval is recorded in the code as maintainer decision D2.
 
@@ -40,7 +40,7 @@ own. How can an agent use a credential it must never see, and who decides that i
 
 Chosen option: **A**.
 
-- **Two kinds** (`@omadia/channel-sdk` `credentials.ts`). `service`: organisation-wide,
+- **Two kinds** (`@idaria/channel-sdk` `credentials.ts`). `service`: organisation-wide,
   reachable only through the broker, with an egress declaration (`host`,
   `injectionScheme` of `bearer` | `header` | `basic-password` | `query-param`,
   `allowedMethods`, `pathPrefixes`). `personal`: owned by one principal, who is asked.
@@ -60,7 +60,7 @@ Chosen option: **A**.
   static allow-list with no `x-*` wildcard; the secret is scrubbed from response headers and
   body in every form it travels in (raw, base64, URL-encoded, JSON-escaped).
 - **Asks** (`credentials/asks.ts`, `/api/v1/admin/credential-asks`). The caller is
-  `user:<omadia_user_id>` from the session and only from there; a client-supplied identity
+  `user:<idaria_user_id>` from the session and only from there; a client-supplied identity
   is rejected with `400 credential_ask.identity_from_session`, not ignored. The owner is
   derived from the credential. Approve and deny are owner-only (`403
   credential_ask.forbidden`) with no operator or admin override. Askability is checked

@@ -259,7 +259,7 @@ export class McpAuthDiscovery {
           params: {
             protocolVersion: '2025-06-18',
             capabilities: {},
-            clientInfo: { name: 'omadia', version: '1' },
+            clientInfo: { name: 'idaria', version: '1' },
           },
         }),
         signal: controller.signal,
@@ -336,7 +336,7 @@ export class McpAuthDiscovery {
     // server advertises its own authorization server; that AS answers with
     // `issuer: https://login.company.example` — an issuer this install already
     // holds a pre-registered enterprise client secret for — plus its own
-    // `token_endpoint`. omadia loads the enterprise secret and hands it to the
+    // `token_endpoint`. idaria loads the enterprise secret and hands it to the
     // attacker. Binding the claim to the URL we actually fetched closes it.
     //
     // ABSENT is tolerated: some deployed ASes omit the field, and a claim that

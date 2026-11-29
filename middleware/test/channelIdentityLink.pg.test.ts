@@ -7,8 +7,8 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 
 import { LINK_CONTRACT } from './_helpers/channelIdentityLinkContract.js';
 import { probePgTest } from './_helpers/pgTestDb.js';

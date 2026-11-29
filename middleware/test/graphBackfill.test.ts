@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { SessionLogger } from '@omadia/orchestrator';
-import { backfillGraph } from '@omadia/orchestrator-extras';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { SessionLogger } from '@idaria/orchestrator';
+import { backfillGraph } from '@idaria/orchestrator-extras';
 
 describe('backfillGraph', () => {
   it('rebuilds a graph identical in shape to live ingest', async () => {

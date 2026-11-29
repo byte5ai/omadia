@@ -7,7 +7,7 @@ import {
   createDiagramsRouter,
   signUrl,
   type TigrisStore,
-} from '@omadia/diagrams';
+} from '@idaria/diagrams';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
 const SECRET = 'z'.repeat(32);

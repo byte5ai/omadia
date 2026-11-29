@@ -7,14 +7,14 @@ import { proxy } from '@/proxy';
 /**
  * The operator front's login gate (`web-ui/proxy.ts`).
  *
- * Every page and `/bot-api/*` call needs an unexpired `omadia_session`
+ * Every page and `/bot-api/*` call needs an unexpired `idaria_session`
  * cookie, and `isPublicPath` is the only way past the gate without one. These
  * cases pin that allowlist from both sides:
  *
  *   - The pairing-discovery descriptor is reachable WITHOUT a session. A
  *     desktop client asks for it before it has signed in (the descriptor is
  *     what tells it where to sign in). Next runs the proxy before the
- *     `next.config.ts` rewrite, so the canonical `/.well-known/omadia-ui` and
+ *     `next.config.ts` rewrite, so the canonical `/.well-known/idaria-ui` and
  *     the handler path it is rewritten to, `/pairing-discovery`, are both
  *     checked.
  *   - Every operator route keeps bouncing to `/login`, and the exemption is
@@ -27,7 +27,7 @@ import { proxy } from '@/proxy';
  */
 
 const ORIGIN = 'http://web-ui.local';
-const SESSION_COOKIE = 'omadia_session';
+const SESSION_COOKIE = 'idaria_session';
 const LOCAL_PROVIDER = { id: 'local', displayName: 'Local', kind: 'password' };
 
 function base64url(value: object): string {
@@ -65,8 +65,8 @@ afterEach(() => {
 });
 
 describe('proxy — pairing discovery needs no session', () => {
-  it('GET /.well-known/omadia-ui without a cookie passes the gate', () => {
-    const res = proxy(request('/.well-known/omadia-ui'));
+  it('GET /.well-known/idaria-ui without a cookie passes the gate', () => {
+    const res = proxy(request('/.well-known/idaria-ui'));
 
     expectPassThrough(res);
     // Public paths short-circuit before the session branch, so no
@@ -81,8 +81,8 @@ describe('proxy — pairing discovery needs no session', () => {
     expect(res.headers.get('x-middleware-request-x-pathname')).toBeNull();
   });
 
-  it.each(['/.well-known/omadia-ui', '/pairing-discovery'])(
-    'an expired omadia_session cookie on %s is ignored, not deleted',
+  it.each(['/.well-known/idaria-ui', '/pairing-discovery'])(
+    'an expired idaria_session cookie on %s is ignored, not deleted',
     (path) => {
       const res = proxy(request(path, sessionToken(-60)));
 
@@ -91,15 +91,15 @@ describe('proxy — pairing discovery needs no session', () => {
     },
   );
 
-  it('a cookie-less GET /.well-known/omadia-ui on the operator origin gets the JSON descriptor', async () => {
-    vi.stubEnv('OMADIA_UI_PUBLIC_WS_URL', undefined);
-    vi.stubEnv('OMADIA_UI_INSTANCE_NAME', undefined);
+  it('a cookie-less GET /.well-known/idaria-ui on the operator origin gets the JSON descriptor', async () => {
+    vi.stubEnv('IDARIA_UI_PUBLIC_WS_URL', undefined);
+    vi.stubEnv('IDARIA_UI_INSTANCE_NAME', undefined);
     // Declared, not derived from the forwarded header below (#1310).
     vi.stubEnv('WEB_UI_PUBLIC_SCHEME', 'https');
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       Response.json({ providers: [LOCAL_PROVIDER] }),
     );
-    const req = new NextRequest(`${ORIGIN}/.well-known/omadia-ui`, {
+    const req = new NextRequest(`${ORIGIN}/.well-known/idaria-ui`, {
       headers: { 'x-forwarded-proto': 'https', 'x-forwarded-host': 'ops.example.com' },
     });
 
@@ -114,7 +114,7 @@ describe('proxy — pairing discovery needs no session', () => {
       name: 'ops.example.com',
       protocolVersion: '1.0',
       protocolVersions: ['1.0'],
-      wsUrl: 'wss://ops.example.com/omadia-ui/canvas',
+      wsUrl: 'wss://ops.example.com/idaria-ui/canvas',
       auth: {
         mode: 'password',
         providers: [LOCAL_PROVIDER],
@@ -145,7 +145,7 @@ describe('proxy — operator routes stay protected', () => {
 
       expectLoginRedirect(res);
       expect(res.headers.get('set-cookie')).toBe(
-        'omadia_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+        'idaria_session=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT',
       );
     },
   );
@@ -154,7 +154,7 @@ describe('proxy — operator routes stay protected', () => {
     const res = proxy(request('/admin', 'not-a-jwt'));
 
     expectLoginRedirect(res);
-    expect(res.headers.get('set-cookie')).toMatch(/^omadia_session=;/);
+    expect(res.headers.get('set-cookie')).toMatch(/^idaria_session=;/);
   });
 });
 
@@ -162,8 +162,8 @@ describe('proxy — the discovery exemption is exact-match, not a prefix', () =>
   it.each([
     '/pairing-discovery/x',
     '/pairing-discoveryx',
-    '/.well-known/omadia-ui/x',
-    '/.well-known/omadia-uix',
+    '/.well-known/idaria-ui/x',
+    '/.well-known/idaria-uix',
     '/.well-known/other',
   ])('%s without a cookie redirects to /login', (path) => {
     expectLoginRedirect(proxy(request(path)));

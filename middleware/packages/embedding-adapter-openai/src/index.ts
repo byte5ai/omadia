@@ -1,8 +1,8 @@
 /**
- * @omadia/embedding-adapter-openai — public barrel.
+ * @idaria/embedding-adapter-openai — public barrel.
  *
  * Second `embeddingClient@1` adapter (#440), for servers speaking the OpenAI
- * `/v1/embeddings` wire format. The contract lives in `@omadia/plugin-api`;
+ * `/v1/embeddings` wire format. The contract lives in `@idaria/plugin-api`;
  * this package only ships the transport plus its plugin lifecycle.
  */
 

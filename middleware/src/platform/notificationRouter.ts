@@ -3,7 +3,7 @@ import type {
   NotificationDispatchResult,
   NotificationPayload,
   ResolvedNotificationPayload,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Kernel-side fan-out for plugin-emitted notifications.

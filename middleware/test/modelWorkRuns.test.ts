@@ -17,8 +17,8 @@ import { afterEach, describe, it } from 'node:test';
 import express from 'express';
 import type { Pool } from 'pg';
 
-import { admitModelCall, isModelCallNotCovered } from '@omadia/llm-provider';
-import { resetModelGatewayForTests, setModelGatewayMode } from '@omadia/usage-telemetry';
+import { admitModelCall, isModelCallNotCovered } from '@idaria/llm-provider';
+import { resetModelGatewayForTests, setModelGatewayMode } from '@idaria/usage-telemetry';
 
 import { ModelWorkBudgetError, createModelWorkRuns, type ModelWorkKind } from '../src/platform/modelWorkRuns.js';
 import {
@@ -228,7 +228,7 @@ describe('operator jobs — the route middleware', () => {
     try {
       const res = await fetch(h.url, { method: 'POST' });
       assert.equal(res.status, 200);
-      assert.ok(res.headers.get('x-omadia-operator-job'));
+      assert.ok(res.headers.get('x-idaria-operator-job'));
     } finally {
       await h.close();
     }

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W02; decision after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W02; decision after the recheck recommendation, reversible)
 - **Supersedes:** — (refines [ADR-0120](0120-memory-purge-is-complete-previewed-and-audited.md) for the `user` axis)
 
 ## Context and Problem Statement
@@ -38,24 +38,24 @@ and delete, and what does it leave to the account deletion?
 Chosen option: **A**, because it fixes the erasure where operators already run it, without
 making an account delete silently destructive.
 
-- **Selector resolution** (`resolveUserSelector`): a uuid with a `User` cluster is the omadia
+- **Selector resolution** (`resolveUserSelector`): a uuid with a `User` cluster is the idaria
   user id; a uuid that is an account id resolves through the `web:<users.id>` channel identity;
   `<kind>~<id>` resolves through the `<kind>:<id>` channel identity when the graph knows one
   (else it stays a context key, as before). The preview names the resolved id; an unknown uuid
-  warns `user_unknown`. The account detail route returns `omadiaUserId`.
+  warns `user_unknown`. The account detail route returns `idariaUserId`.
 - **Owner erasure**: the `aclOwner` purge filter now means "erase this owner": entries they own
   alone are deleted with their excerpts; shared entries lose them, one `memory_acl_audit`
-  `shrink` row each, actor = the operator's omadia user id (else the nil-UUID system actor of
+  `shrink` row each, actor = the operator's idaria user id (else the nil-UUID system actor of
   ADR-0185). Counts report deleted, de-owned and excerpts separately. The owner is every id of
-  the person, as for turns: the omadia user id plus each channel identity's `<kind>:<id>` and
+  the person, as for turns: the idaria user id plus each channel identity's `<kind>:<id>` and
   AAD object id, which Teams auto-promotion writes as owner (#2279).
 - **Beyond memory**, only for a resolved person: datasets they own (deleted on their behalf),
-  processes they created (new `processes.created_by_omadia_user_id`, stamped by
+  processes they created (new `processes.created_by_idaria_user_id`, stamped by
   `write_process` from the turn; the bounded service never lets a plugin choose it), and their
   identity nodes, last. Conversation turns also match the identity's `<kind>:<id>` as
   `user_id`.
 - **Account deletion** stays `DELETE FROM users`; page and dialog state that memory and data
-  remain and point to the purge with the shown omadia user id.
+  remain and point to the purge with the shown idaria user id.
 
 ### Consequences
 
@@ -63,13 +63,13 @@ making an account delete silently destructive.
   person, and co-owners keep shared memory.
 - 🟢 **Good:** Every layer is counted in the preview and stored in the audit row.
 - 🔴 **Bad:** Processes written before migration 0038 have no creator and are not selected.
-- 🔴 **Bad:** A person who logs in again after the purge gets a new cluster (new omadia user
+- 🔴 **Bad:** A person who logs in again after the purge gets a new cluster (new idaria user
   id). An open web session keeps the deleted id through every renewal until a real sign-in
   (renewal copies the claim): graph ingest of their turns fails and new datasets/processes
   carry the dead id. A purge by that uuid still reaches datasets and processes (they are keyed
   by the raw id); deleting the account revokes the sessions. Erase a person by purge, then
   delete the account.
-- 🔴 **Bad:** A purge by omadia user id or account id reaches the member-notes trees, not the
+- 🔴 **Bad:** A purge by idaria user id or account id reaches the member-notes trees, not the
   per-channel context trees `/memories/contexts/<agent>/user/<kind>~<id>` of the person's
   other channel identities; those need one purge per `<kind>~<id>`.
 - 🔴 **Bad:** A process belongs to its first writer: purging A removes B's later edits of A's

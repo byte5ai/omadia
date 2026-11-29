@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { startEmbeddingBackfill } from '@omadia/knowledge-graph-neon/dist/embeddingBackfill.js';
+import { startEmbeddingBackfill } from '@idaria/knowledge-graph-neon/dist/embeddingBackfill.js';
 
 /**
  * #440 — the backfill sweep is what makes the model gate recoverable:

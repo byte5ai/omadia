@@ -17,7 +17,7 @@
  *  - THROWN REFUSAL (`withholdThrownToolError`): a `ToolRefusalError` or a
  *    kernel `ctx.http` permission error (#1343) carries a message written for
  *    the model. It becomes `Error: tool \`<name>\` refused the call: <message>`
- *    (the kernel block: `… was stopped by omadia: <message>`, outcome still
+ *    (the kernel block: `… was stopped by idaria: <message>`, outcome still
  *    unknown) and then takes the RETURNED policy below, so the shield still
  *    redacts it.
  *  - THROWN (`withholdThrownToolError`): the message is never forwarded. The
@@ -68,12 +68,12 @@ import {
   newToolErrorRef,
   readableToolErrorNotice,
   withheldToolErrorNotice,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type {
   PromptMaskedSpanInfo,
   ToolErrorCarrier,
   ToolErrorOutcome,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { McpAuthPromptMint } from './mcp/mcpAuthPromptMint.js';
 import type { PrivacyTurnHandle } from './privacyHandle.js';
@@ -99,9 +99,9 @@ export type ToolErrorWithholdReason =
  * The contract whose `redactToolErrorText` returned-error redaction needs.
  * The model-facing notice names the contract rather than a package: the
  * installed `privacy.redact@1` provider need not be the bundled
- * `@omadia/plugin-privacy-guard`, which implements it from 0.6.0 on.
+ * `@idaria/plugin-privacy-guard`, which implements it from 0.6.0 on.
  */
-const REQUIRED_CONTRACT = '@omadia/plugin-api 1.20.0';
+const REQUIRED_CONTRACT = '@idaria/plugin-api 1.20.0';
 
 // A quoted key followed by `:` or `=>`, opened by `{`, `[` or `,`: a JSON
 // object, a Python dict repr, a JavaScript `Map` as `util.inspect` prints it
@@ -474,6 +474,6 @@ function logProviderGapOnce(): void {
     '[orchestrator] the installed privacy.redact@1 provider does not implement ' +
       'redactToolErrorText — returned `Error:` tool results are WITHHELD from the ' +
       `model until a provider that implements it (${REQUIRED_CONTRACT} contract) is ` +
-      'installed, such as the bundled @omadia/plugin-privacy-guard 0.6.0 or later (logged once per process).',
+      'installed, such as the bundled @idaria/plugin-privacy-guard 0.6.0 or later (logged once per process).',
   );
 }

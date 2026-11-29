@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main)
 - **Supersedes:** —
 
 ## Context and Problem Statement

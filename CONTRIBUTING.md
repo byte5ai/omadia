@@ -1,4 +1,4 @@
-# Contributing to Omadia
+# Contributing to idaria
 
 Thanks for considering a contribution. Issues, pull requests, and design
 discussions are all welcome — please follow the conventions below so your
@@ -45,8 +45,8 @@ Prerequisites:
 Bootstrap:
 
 ```bash
-git clone https://github.com/byte5ai/omadia.git
-cd omadia
+git clone https://github.com/byte5ai/idaria.git
+cd idaria
 cp infra/.env.example infra/.env             # set ANTHROPIC_API_KEY
 docker compose -f infra/docker-compose.yml --env-file infra/.env up -d postgres
 
@@ -90,7 +90,7 @@ for everyone.
 
 ## Pull request workflow
 
-1. **Fork** `byte5ai/omadia`, create a topic branch off `main`.
+1. **Fork** `byte5ai/idaria`, create a topic branch off `main`.
 2. **Commit messages** follow [Conventional
    Commits](https://www.conventionalcommits.org/):
    - `feat(scope): subject` for new functionality
@@ -154,7 +154,7 @@ for everyone.
   the type) is noise; please skip it.
 - **Terminology**: [`docs/terminology.md`](docs/terminology.md) is binding
   for code, docs, specs, UI texts, API descriptions, issues, pull requests
-  and plugin manifests in this repo and every `omadia-*` sister repo. Use
+  and plugin manifests in this repo and every `idaria-*` sister repo. Use
   its terms with exactly its meanings (agent, archetype, capability plugin,
   archetype plugin, skill, channel, management layer, …); retired terms such
   as "orchestrator" as a product concept are not used.
@@ -185,7 +185,7 @@ before you touch the vault, the plugin loader, or any ingress channel.
 ## Plugin contributions
 
 Channel and integration plugins generally belong in their own repositories
-under maintainer ownership rather than the core `omadia` repo, to keep the
+under maintainer ownership rather than the core `idaria` repo, to keep the
 surface area focused. If you have an idea for a new plugin, please open a
 discussion first — we'll point you at the plugin scaffolding and document
 the integration points.

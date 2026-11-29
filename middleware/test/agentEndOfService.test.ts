@@ -19,8 +19,8 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 
 import express from 'express';
 
-import type { AgentEndOfServiceReason, ArchetypeProcessesService } from '@omadia/plugin-api';
-import type { AgentTombstone, ConfigStore, OrchestratorRegistry, SystemNoticeRequest } from '@omadia/orchestrator';
+import type { AgentEndOfServiceReason, ArchetypeProcessesService } from '@idaria/plugin-api';
+import type { AgentTombstone, ConfigStore, OrchestratorRegistry, SystemNoticeRequest } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createAgentEndOfService } from '../src/platform/agentEndOfService.js';
@@ -28,7 +28,7 @@ import { guardArchetypePluginUninstall } from '../src/platform/archetypeUninstal
 import { createOperatorAgentsRouter } from '../src/routes/operatorAgents.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const MARA = { id: 'id-mara', slug: 'mara', name: 'Mara', archetype: 'facilitator', status: 'enabled' };
 const HR = { id: 'id-hr', slug: 'hr', name: 'HR', archetype: 'standard', status: 'enabled' };
 const HOME = { channelType: 'teams', conversationId: '19:offsite@thread.v2' };
@@ -336,7 +336,7 @@ describe('kernel-guarded uninstall of an archetype plugin', () => {
       }),
       endOfService: h.endOfService,
     };
-    assert.equal(await guardArchetypePluginUninstall('@omadia/integration-odoo', deps), undefined);
+    assert.equal(await guardArchetypePluginUninstall('@idaria/integration-odoo', deps), undefined);
     assert.deepEqual(h.order, []);
   });
 
@@ -380,7 +380,7 @@ describe('kernel-guarded uninstall of an archetype plugin', () => {
       revokeExecutionOfPlugin: () => Promise.reject(new Error('connection lost')),
     });
     assert.equal(outcome?.archetypeId, 'facilitator');
-    assert.match(logs.join('\n'), /revoking the execution scopes of '@omadia\/agent-facilitator' failed: connection lost/);
+    assert.match(logs.join('\n'), /revoking the execution scopes of '@idaria\/agent-facilitator' failed: connection lost/);
   });
 });
 

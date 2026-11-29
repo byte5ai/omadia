@@ -1,7 +1,7 @@
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import type { ConversationTurn } from '@omadia/plugin-api';
-import { cosineSimilarity, type EmbeddingClient } from '@omadia/embeddings';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import type { ConversationTurn } from '@idaria/plugin-api';
+import { cosineSimilarity, type EmbeddingClient } from '@idaria/embeddings';
 
 import { TOPIC_CLASSIFIER_MAX_TOKENS, VERDICT_JUDGE_REASONING } from './classifierBudgets.js';
 import type { OpenJobPrivacy } from './jobPrivacy.js';

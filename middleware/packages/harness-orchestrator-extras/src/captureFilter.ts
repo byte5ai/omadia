@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — CaptureFilter (palaia Phase 2 / OB-71).
+ * @idaria/orchestrator-extras — CaptureFilter (palaia Phase 2 / OB-71).
  *
  * Pure-logic classifier that runs *before* `KnowledgeGraph.ingestTurn` to
  *
@@ -26,7 +26,7 @@
  *     downstream embedding).
  */
 
-import type { EntryType, TurnMaskedView, Visibility } from '@omadia/plugin-api';
+import type { EntryType, TurnMaskedView, Visibility } from '@idaria/plugin-api';
 
 /** Capture-Level controls scorer activation + drop behaviour. */
 export type CaptureLevel = 'off' | 'minimal' | 'normal' | 'aggressive';

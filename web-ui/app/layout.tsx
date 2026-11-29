@@ -41,7 +41,7 @@ import './globals.css';
 /**
  * No-FOUC palette/theme (issue #287). The choice now lives in a server-side
  * per-user store (/api/v1/ui-prefs); the browser mirrors it into the
- * `omadia-ui-prefs` cookie, which ThemeControls writes on every change. We
+ * `idaria-ui-prefs` cookie, which ThemeControls writes on every change. We
  * read that cookie here in the RSC and render `data-palette`/`data-theme`
  * straight onto <html>, so the correct palette/mode is in the very first
  * server response — no flash, no client bootstrap script. ThemeControls
@@ -116,7 +116,7 @@ export default async function RootLayout({
                         the bar has room for them on one baseline. */}
                     <span className="flex items-baseline gap-3 whitespace-nowrap leading-none">
                       <span className="font-logo text-lg text-[color:var(--fg-strong)]">
-                        omadia
+                        idaria
                       </span>
                       <span className="hidden text-[10px] uppercase tracking-[0.14em] text-[color:var(--fg-muted)] sm:inline">
                         {t('tagline')}
@@ -147,7 +147,7 @@ export default async function RootLayout({
                   ORDER IS LOAD-BEARING: this must stay BEFORE
                   <DesktopUiReady />. Sibling effects run in tree order and
                   Electron keeps IPC send order, so mounting it first puts
-                  `omadia:uiLocale` ahead of `omadia:uiReady`. The ready ping
+                  `idaria:uiLocale` ahead of `idaria:uiReady`. The ready ping
                   releases the recovery-key reminder, which translates its
                   text synchronously; arriving second, the locale would come
                   too late and the reminder would speak the OS language.

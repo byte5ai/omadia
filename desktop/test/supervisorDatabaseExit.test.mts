@@ -28,7 +28,7 @@ function stopBeforeKernel(): DesktopCapabilities {
   throw new Error(NO_KERNEL);
 }
 
-/** Where a test boot ends: the capability read, or a busy kernel port on a machine running omadia. */
+/** Where a test boot ends: the capability read, or a busy kernel port on a machine running idaria. */
 const bootEndedEarly = (err: Error): boolean => err.message === NO_KERNEL || /port 8769/i.test(err.message);
 
 const settle = async (): Promise<void> => {
@@ -210,11 +210,11 @@ test('a database that exits under a boot fails the boot before a kernel is spawn
     },
   });
 
-  await assert.rejects(sup.start(), /the embedded database stopped while omadia was starting/);
+  await assert.rejects(sup.start(), /the embedded database stopped while idaria was starting/);
   assert.equal(capabilitiesRead, 0, 'the boot stopped before it would spawn a kernel');
 
   // The dead handle is not reused: the next boot starts a database of its own.
-  await assert.rejects(sup.start(), /the embedded database stopped while omadia was starting/);
+  await assert.rejects(sup.start(), /the embedded database stopped while idaria was starting/);
   assert.equal(starts, 2);
 });
 

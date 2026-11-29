@@ -1,15 +1,15 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ContextRetriever } from '@omadia/orchestrator-extras';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
 import type {
   AgentPrioritiesStore,
   AgentPriorityRecord,
   EntryType,
   KnowledgeGraph,
   TurnSearchHit,
-} from '@omadia/plugin-api';
-import { sessionNodeId, turnNodeId } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { sessionNodeId, turnNodeId } from '@idaria/plugin-api';
 
 // ---------------------------------------------------------------------------
 // MockGraph — minimal KnowledgeGraph stand-in. The assembler only touches

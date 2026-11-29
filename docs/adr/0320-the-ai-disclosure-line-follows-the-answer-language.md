@@ -5,7 +5,7 @@
 Accepted — refined by [ADR-0331](0331-an-undecided-answer-takes-the-language-of-the-user-message.md) (an undecided answer takes the user message's language)
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W43; #2353; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 7, W43; #2353; decision after recommendation, reversible)
 - **Supersedes:** [ADR-0220](0220-the-answer-language-follows-the-user.md) in part: the rule
   "`ChatTurnInput.locale` stays a hint for what the kernel itself writes (notices, the
   AI-disclosure line)", for the disclosure line only

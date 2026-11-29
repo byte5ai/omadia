@@ -22,7 +22,7 @@ import {
   isEvidencedPlanStepDone,
   MEMORY_CORRECTED_AT_PROP,
   sessionNodeId,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { parseRecordingTranscript, renderUserLine } from './recordingTranscriptRender.js';
 
 import type {
@@ -300,7 +300,7 @@ export interface AssembleForBudgetInput {
    *
    * Set by the orchestrator when the audience floor is installed and the room
    * does not hold `memory:recall:cross_scope`. Recall is ACL-gated by the
-   * RECALLING user (`viewerOmadiaUserId`), so in a shared room a hit from that
+   * RECALLING user (`viewerIdariaUserId`), so in a shared room a hit from that
    * person's other conversations lands in the one prompt everyone's answer is
    * derived from — the participant it belongs to is the only one entitled to
    * it, and the rest of the room never asked for it.
@@ -391,7 +391,7 @@ export interface AssembledExclusion {
 }
 
 // Cross-session recall payload types (RecalledContext / RecalledPlan /
-// RecalledProcess / RecalledInsight) live in @omadia/plugin-api so the
+// RecalledProcess / RecalledInsight) live in @idaria/plugin-api so the
 // channel-facing answer contract can reference them without a circular
 // dependency. Imported at the top of this file and re-exported via index.ts.
 
@@ -1434,7 +1434,7 @@ export class ContextRetriever {
       [mkHits, excerptHits] = await Promise.all([
         this.graph.searchMemorableKnowledgeByEmbedding({
           queryEmbedding: queryVector,
-          viewerOmadiaUserId: viewer,
+          viewerIdariaUserId: viewer,
           ...(input.sharedRecallOnly ? { sharedOnly: true } : {}),
           limit: overshoot,
           minSimilarity: this.opts.memoryMinSimilarity,
@@ -1445,7 +1445,7 @@ export class ContextRetriever {
         }),
         this.graph.searchExcerptsByEmbedding({
           queryEmbedding: queryVector,
-          viewerOmadiaUserId: viewer,
+          viewerIdariaUserId: viewer,
           ...(input.sharedRecallOnly ? { sharedOnly: true } : {}),
           limit: excerptOvershoot,
           minSimilarity: this.opts.memoryMinSimilarity,
@@ -1561,7 +1561,7 @@ export class ContextRetriever {
     try {
       mkHits = await this.graph.searchMemorableKnowledgeByEmbedding({
         queryEmbedding: queryVector,
-        viewerOmadiaUserId: viewer,
+        viewerIdariaUserId: viewer,
         limit: overshoot,
         minSimilarity: this.opts.durableMinSimilarity,
         teamVisibility: this.opts.teamVisibility,
@@ -1655,7 +1655,7 @@ export class ContextRetriever {
 }
 
 /**
- * The `viewerOmadiaUserId` a curated-memory search needs. Under member-scoped
+ * The `viewerIdariaUserId` a curated-memory search needs. Under member-scoped
  * memory the backend ignores it (`audienceOwners` replaces the viewer ACL),
  * so any audience member stands in when the caller left `userId` out.
  */

@@ -4,7 +4,7 @@
  * layers cannot disagree about which ids exist.
  *
  * Both columns are Postgres `uuid`, and binding a non-uuid string against a
- * `uuid` column raises `22P02` BEFORE the `owner_omadia_user_id` predicate in
+ * `uuid` column raises `22P02` BEFORE the `owner_idaria_user_id` predicate in
  * the same statement is evaluated — so the failure is neither catchable as
  * "not found" nor maskable by the ACL. Callers reach those columns with ids
  * chosen by an LLM (a Privacy-Shield digest hands the model a `ds_<uuid>` from

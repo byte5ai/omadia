@@ -106,7 +106,7 @@ describe('write-capability declaration', () => {
     const stub = (): (() => void) => (): void => {};
     const nativeTools = new NativeToolRegistry();
     const ctx = createPluginContext({
-      agentId: '@omadia/integration-odoo',
+      agentId: '@idaria/integration-odoo',
       vault: {
         get: async () => undefined,
         listKeys: async () => [],

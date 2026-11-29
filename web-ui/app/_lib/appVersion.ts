@@ -7,7 +7,7 @@
  * release series (v0.74.0 at the time of writing) — so every release printed a
  * confidently wrong version on its help page (#432).
  *
- * The source of truth is now `OMADIA_VERSION`, stamped into the image at build
+ * The source of truth is now `IDARIA_VERSION`, stamped into the image at build
  * time by `publish-images.yml` and read here at request time (the help page is
  * a server component). An unstamped build reports `unknown` rather than
  * falling back to a number that is known to be stale: "we don't know" is
@@ -20,7 +20,7 @@
 export const UNKNOWN_VERSION = 'unknown';
 
 function resolve(): string {
-  const stamped = process.env.OMADIA_VERSION?.trim();
+  const stamped = process.env.IDARIA_VERSION?.trim();
   return stamped !== undefined && stamped.length > 0 ? stamped : UNKNOWN_VERSION;
 }
 

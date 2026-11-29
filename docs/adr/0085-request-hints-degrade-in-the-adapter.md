@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #1033 effort, #1207 thinking replay, #1219 structured output and refusals)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #1033 effort, #1207 thinking replay, #1219 structured output and refusals)
 - **Supersedes:** —
 
 ## Context and Problem Statement

@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import type { ChannelPlugin, ChannelPluginResolver } from '@omadia/channel-sdk';
+import type { ChannelPlugin, ChannelPluginResolver } from '@idaria/channel-sdk';
 
 import type { BuiltInPackageStore } from '../plugins/builtInPackageStore.js';
 import type {
@@ -24,7 +24,7 @@ import type { UploadedPackageStore } from '../plugins/uploadedPackageStore.js';
  *   4. Dynamic-`import()` the file URL and return its `ChannelPlugin`
  *      export. Three export shapes are accepted in priority order:
  *        a. `module.activate` — the module itself is the plugin
- *           (matches `@omadia/integration-microsoft365`'s pattern).
+ *           (matches `@idaria/integration-microsoft365`'s pattern).
  *        b. `module.default.activate` — default-export object
  *           shape.
  *        c. `module.default` — bare default-exported object whose

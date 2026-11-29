@@ -84,7 +84,7 @@ jobs:
         if: steps.guard.outputs.run == 'true'
         run: npm install --no-save --no-audit --no-fund --os=linux --cpu=x64 sharp
 
-      - name: Build workspace packages (@omadia/plugin-privacy-guard + adapter dist/)
+      - name: Build workspace packages (@idaria/plugin-privacy-guard + adapter dist/)
         if: steps.guard.outputs.run == 'true'
         run: npm run build
 

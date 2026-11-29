@@ -1,5 +1,5 @@
 /**
- * Fast path for every non-canvas channel (`@omadia/fast-path`).
+ * Fast path for every non-canvas channel (`@idaria/fast-path`).
  *
  *   - service: ONE fast-model triage per turn; a deterministic decision runs
  *     the ONE query and renders summary + markdown table (rows capped, never
@@ -18,14 +18,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
   PrivacyGuardService,
   PrivacyPromptMaskResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '../packages/harness-channel-sdk/src/index.js';
 import { parseFastPathChannels, renderChatAnswer } from '../packages/harness-plugin-fast-path/src/chatAnswer.js';

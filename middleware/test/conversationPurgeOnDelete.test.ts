@@ -6,10 +6,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { graphScopeFor, graphScopeKeysFor } from '@omadia/orchestrator';
-import { matchesConversationScope } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { graphScopeFor, graphScopeKeysFor } from '@idaria/orchestrator';
+import { matchesConversationScope } from '@idaria/plugin-api';
 
 import {
   purgeConversationGraph,
@@ -136,7 +136,7 @@ describe('#1753 — purge on delete', () => {
     assert.equal(
       (await kg.countConversationHistory({ tenantId: TENANT, conversationScopes: [chatId] })).count,
       before,
-      'without an omadia user id nothing is purged from the graph',
+      'without an idaria user id nothing is purged from the graph',
     );
   });
 });

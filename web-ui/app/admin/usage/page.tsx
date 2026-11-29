@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useTimeZone, useTranslations } from 'next-intl
 
 /**
  * Cost dashboard — visualises the LLM token-usage ledger written by
- * @omadia/usage-telemetry. Reads GET /api/usage/dashboard (via the /bot-api
+ * @idaria/usage-telemetry. Reads GET /api/usage/dashboard (via the /bot-api
  * proxy) and renders KPI cards, per-model / per-source breakdowns, and a cost
  * time series. Labels resolve from the i18n catalog under `adminUsage`.
  */
@@ -96,7 +96,7 @@ const RANGES: ReadonlyArray<{ key: RangeKey; labelKey: string; buckets: number |
 
 /**
  * #679 / I6 — the ledger records cost in US dollars (`costUsd`, written by
- * `@omadia/usage-telemetry` from provider pricing).
+ * `@idaria/usage-telemetry` from provider pricing).
  *
  * The EUR view converts with the ECB reference rate the middleware sends along
  * (`fx`), and the page names that rate and its date — a converted figure is
@@ -180,7 +180,7 @@ export default function UsageDashboardPage(): React.ReactElement {
   // either way the toggle switches.
   const locale = useLocale();
   const [currency, setCurrency] = useState<DisplayCurrency>(locale === 'de' ? 'EUR' : 'USD');
-  // #1396 — the zone next-intl formats in (the `omadia-tz` cookie); the
+  // #1396 — the zone next-intl formats in (the `idaria-tz` cookie); the
   // middleware cuts the buckets in the same one, so a daily bar is a local day.
   const timeZone = useTimeZone();
   const [range, setRange] = useState<RangeKey>('24h');

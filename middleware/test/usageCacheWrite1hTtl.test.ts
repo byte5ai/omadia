@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import type Anthropic from '@anthropic-ai/sdk';
-import { createAnthropicProvider } from '@omadia/llm-adapter-anthropic';
+import { createAnthropicProvider } from '@idaria/llm-adapter-anthropic';
 import {
   CACHE_WRITE_1H_MULTIPLIER,
   CACHE_WRITE_MULTIPLIER,
@@ -10,7 +10,7 @@ import {
   computeCostUsd,
   normalizeUsage,
   usageTokensFromLlm,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 /**
  * Cache writes bill by TTL (Anthropic pricing): 5-minute writes at 1.25× the

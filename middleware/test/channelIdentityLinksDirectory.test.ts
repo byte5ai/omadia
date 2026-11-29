@@ -7,14 +7,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createChannelIdentityLinks } from '../src/channels/channelIdentityLinks.js';
 import type { DirectoryPerson } from '../src/directory/directoryStore.js';
 
 const OPERATOR = { userId: '7d1c2b3a-0000-4000-8000-00000000b002', email: 'op@example.com' };
-const COOKIE = 'omadia_session=valid';
+const COOKIE = 'idaria_session=valid';
 const SENDER = 'telegram:4711';
 const OID = '4f0c1d2e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
 const ENTRA_OID = '5f0c1d2e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
@@ -97,7 +97,7 @@ describe('ADR-0300 · linking a channel account to a directory person', () => {
     assert.equal(redeemed.link.userId, 'directory:p1');
     const teams = await kg.resolveOrCreateChannelIdentity({ channelKind: 'teams', channelUserId: OID, aadObjectId: OID });
     const telegram = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: SENDER });
-    assert.equal(telegram.omadiaUserId, teams.omadiaUserId);
+    assert.equal(telegram.idariaUserId, teams.idariaUserId);
     assert.equal(telegram.linkedDirectoryPersonId, 'p1');
     assert.deepEqual(audit[0]?.after, { linkedDirectoryPersonId: 'p1' });
     assert.equal((await links.linkOf({ channelType: 'telegram', channelUserId: SENDER }))?.userId, 'directory:p1');

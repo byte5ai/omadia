@@ -1,13 +1,13 @@
 /**
- * `@omadia/llm-provider` — the SDK-free runtime for the LLM provider seam.
+ * `@idaria/llm-provider` — the SDK-free runtime for the LLM provider seam.
  *
  * The neutral CONTRACT (DTOs, `LlmProvider`, model + descriptor + adapter types)
- * lives in `@omadia/llm-provider-api` and is re-exported here so existing
- * consumers keep importing from `@omadia/llm-provider` unchanged. This package
+ * lives in `@idaria/llm-provider-api` and is re-exported here so existing
+ * consumers keep importing from `@idaria/llm-provider` unchanged. This package
  * adds the RUNTIME: the model registry, the provider catalog, credential
  * resolution, the wire-format adapter registry, and `resolveLlmProvider`. It
  * imports NO vendor SDK and contains NO concrete adapter — those live in
- * `@omadia/llm-adapter-anthropic` / `@omadia/llm-adapter-openai` (issue #298).
+ * `@idaria/llm-adapter-anthropic` / `@idaria/llm-adapter-openai` (issue #298).
  */
 
 // ---- Contract (re-exported from the versioned contract package) ----
@@ -35,7 +35,7 @@ export type {
   ToolChoice,
   ToolResultPart,
   ToolSpec,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 export {
   // #2090 — the gate a provider passes before a model call.
   admitModelCall,
@@ -48,12 +48,12 @@ export {
   LLM_PROVIDER_API_VERSION,
   textMessage,
   toolCalls,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 export type {
   EffortLevel,
   OutputFormat,
   RefusalDetails,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 // ---- Runtime: credentials ----
 export {
@@ -118,7 +118,7 @@ export type {
   DiscoveredModel,
   ModelDiscoveryClassRule,
   ModelDiscoveryRules,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 // ---- Runtime: live model discovery (vendor list → catalog entries) ----
 export {
@@ -174,4 +174,4 @@ export {
 } from './providerHealth.js';
 
 // Spec 2042 §5.10 — the model gateway's operations.
-export type { ModelOperation } from '@omadia/llm-provider-api';
+export type { ModelOperation } from '@idaria/llm-provider-api';

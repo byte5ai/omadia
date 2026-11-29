@@ -2,9 +2,9 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 // Phase 5B: the kernel no longer ships its own ConversationHistoryStore.
 // Channel plugins construct in-package InMemoryConversationHistoryStore
-// instances from `@omadia/channel-sdk`. The test imports the same
+// instances from `@idaria/channel-sdk`. The test imports the same
 // implementation to keep coverage of the LRU + TTL invariants.
-import { InMemoryConversationHistoryStore as ConversationHistoryStore } from '@omadia/channel-sdk';
+import { InMemoryConversationHistoryStore as ConversationHistoryStore } from '@idaria/channel-sdk';
 
 describe('ConversationHistoryStore', () => {
   it('returns empty for an unknown scope', () => {

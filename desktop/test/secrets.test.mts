@@ -79,7 +79,7 @@ function family(file: string): string[] {
 }
 
 function freshDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-secrets-test-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-secrets-test-'));
 }
 
 function assertUnreadable(fn: () => unknown, stage: string, label: string): void {

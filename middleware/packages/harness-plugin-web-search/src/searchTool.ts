@@ -1,4 +1,4 @@
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 import { z } from 'zod';
 
 import {
@@ -115,7 +115,7 @@ export const searchToolSpec: NativeToolSpec = {
       site: {
         type: 'string',
         description:
-          'Restrict results to a single domain, e.g. `omadia.ai`. Translates to a `site:` filter when the provider lacks a native flag.',
+          'Restrict results to a single domain, e.g. `idaria.ai`. Translates to a `site:` filter when the provider lacks a native flag.',
       },
       include_content: {
         type: 'boolean',

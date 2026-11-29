@@ -11,9 +11,9 @@
  * cannot breed triggers.
  */
 
-import { renderTableText, type ChatTurnInput, type SemanticAnswer } from '@omadia/channel-sdk';
-import type { AgentSpeaker, AnswerEmitter } from '@omadia/plugin-api';
-import { meterModelCalls, meterUsageCost } from '@omadia/usage-telemetry';
+import { renderTableText, type ChatTurnInput, type SemanticAnswer } from '@idaria/channel-sdk';
+import type { AgentSpeaker, AnswerEmitter } from '@idaria/plugin-api';
+import { meterModelCalls, meterUsageCost } from '@idaria/usage-telemetry';
 import {
   checkFlow,
   fieldClassesFromList,
@@ -28,7 +28,7 @@ import {
   violationSummary,
   type FieldRightSources,
   type Readers,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { storeContextChecks, type ContextLivenessProbe } from './contextChecks.js';
 import type { ConversationReaders } from './conversationReaders.js';

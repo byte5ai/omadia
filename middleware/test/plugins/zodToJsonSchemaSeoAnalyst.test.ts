@@ -3,13 +3,13 @@ import { strict as assert } from 'node:assert';
 import { z } from 'zod';
 
 import { zodToJsonSchema } from '../../src/plugins/zodToJsonSchema.js';
-import { createToolkit } from '@omadia/agent-seo-analyst/toolkit.js';
-import { createFetcher } from '@omadia/agent-seo-analyst/fetcher.js';
+import { createToolkit } from '@idaria/agent-seo-analyst/toolkit.js';
+import { createFetcher } from '@idaria/agent-seo-analyst/fetcher.js';
 
 /**
  * In-process Bridge-reality check.
  *
- * Loads the real `@omadia/agent-seo-analyst` toolkit (which lives in the
+ * Loads the real `@idaria/agent-seo-analyst` toolkit (which lives in the
  * same workspace and imports its own `zod`) and runs each tool's
  * Zod input schema through the platform's `zodToJsonSchema` walker — the
  * exact thing `bridgeTool()` / `bridgePreviewTool()` do at activation

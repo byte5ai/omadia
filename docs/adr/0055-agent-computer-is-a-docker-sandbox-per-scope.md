@@ -5,7 +5,7 @@
 Accepted — superseded in part by [ADR-0361](0361-sandbox-registry-is-wired-and-the-idle-sweep-is-an-operator-action.md) (the registry is wired; the idle sweep is an operator action)
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #576, implemented in #776 (contract and Docker
+- **Deciders:** idaria maintainers; issue #576, implemented in #776 (contract and Docker
   backend), #777 (`execute` tool and command policy gate), #779 (registry, content hash,
   reaper); limits hardened in #1256 and #1286. Recorded retroactively.
 - **Supersedes:** —
@@ -36,7 +36,7 @@ This record is retroactive. Where do agent-issued commands run, and what bounds 
 
 ## Decision Outcome
 
-Chosen option: **A** (`middleware/packages/harness-sandbox`, `@omadia/sandbox`).
+Chosen option: **A** (`middleware/packages/harness-sandbox`, `@idaria/sandbox`).
 
 - **Contract.** `Sandbox`: `run`, `read`, `write`, `list`, `teardown`; `SandboxBackend.provision
   ({ scopeKey, profile })` is idempotent per scope. Optional abilities (process sessions,
@@ -45,13 +45,13 @@ Chosen option: **A** (`middleware/packages/harness-sandbox`, `@omadia/sandbox`).
 - **Profile, default closed.** `AgentComputerProfile`: `persistent: false`, `egress: false`,
   `processSessions: false`, `maxRunSeconds: 60`, `maxOutputBytes: 1 MiB`. `egress: false`
   becomes `docker run --network none`.
-- **One container per scope.** The container name is `omadia-sbx-<sha256(scopeKey)[0:24]>`, so
+- **One container per scope.** The container name is `idaria-sbx-<sha256(scopeKey)[0:24]>`, so
   the backend re-attaches after a restart without a database; image `alpine:3.20`, work
   directory `/workspace`. The scope key is the turn's session scope; an unscoped turn gets a
   key unique to the turn, never a shared bucket.
 - **Resource ceilings on every container** (`resourceLimits.ts`): memory 512 MiB (also the
   swap ceiling), 1 CPU, 256 processes; order per field: orchestrator setup field
-  (`sandbox_memory_mb`, `sandbox_cpus`, `sandbox_pids_limit`) > `OMADIA_SANDBOX_*` > default.
+  (`sandbox_memory_mb`, `sandbox_cpus`, `sandbox_pids_limit`) > `IDARIA_SANDBOX_*` > default.
   There is no "unlimited": a value outside the range in which Docker applies a real limit
   falls back to the next source. An existing container gets the current limits by
   `docker update`; `docker inspect` must show every limit in force or `provision()` throws.
@@ -112,7 +112,7 @@ Chosen option: **A** (`middleware/packages/harness-sandbox`, `@omadia/sandbox`).
 - Related: [ADR-0016](0016-least-privilege-and-the-agent-envelope.md),
   [ADR-0017](0017-model-gateway-and-execution-contexts.md) (its "plugin sandbox" is the
   in-process egress policy, not this); [ADR-0067](0067-published-apps-are-immutable-versions-behind-their-own-origin.md).
-  Border: orchestrator / tools (the command policy in `@omadia/channel-sdk`).
+  Border: orchestrator / tools (the command policy in `@idaria/channel-sdk`).
 - Paths: `middleware/packages/harness-sandbox/src/`,
   `middleware/packages/harness-orchestrator/src/tools/executeTool.ts`,
   `middleware/packages/harness-orchestrator/src/sandboxLimitsConfig.ts`,

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); vault scoping from manifest schema v1 (design principle 6), pattern validation OM-17 (#602, #603), typed values #1464/#1524/#1958, runtime secret writes from spec 004, OAuth broker from spec 005
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); vault scoping from manifest schema v1 (design principle 6), pattern validation OM-17 (#602, #603), typed values #1464/#1524/#1958, runtime secret writes from spec 004, OAuth broker from spec 005
 - **Supersedes:** —
 
 ## Context and Problem Statement

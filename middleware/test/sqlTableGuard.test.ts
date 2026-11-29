@@ -80,11 +80,11 @@ describe('ADR-0255 · sqlTableGuard', () => {
   });
 
   it('lets a Hub plugin use the kernel-created tables it owns, and nobody else', () => {
-    assert.equal(sqlRefusalReason('@omadia/channel-teams', 'SELECT * FROM teams_conversation_refs'), undefined);
-    assert.equal(sqlRefusalReason('@omadia/dev-platform', 'UPDATE dev_jobs SET status = $1'), undefined);
-    assert.match(sqlRefusalReason('@omadia/channel-teams', 'SELECT * FROM dev_jobs') ?? '', /kernel relation/);
+    assert.equal(sqlRefusalReason('@idaria/channel-teams', 'SELECT * FROM teams_conversation_refs'), undefined);
+    assert.equal(sqlRefusalReason('@idaria/dev-platform', 'UPDATE dev_jobs SET status = $1'), undefined);
+    assert.match(sqlRefusalReason('@idaria/channel-teams', 'SELECT * FROM dev_jobs') ?? '', /kernel relation/);
     assert.match(sqlRefusalReason(UPLOAD, 'SELECT * FROM teams_attachments') ?? '', /kernel relation/);
-    assert.match(sqlRefusalReason('@omadia/channel-teams', 'SELECT * FROM graph_nodes') ?? '', /kernel relation/);
+    assert.match(sqlRefusalReason('@idaria/channel-teams', 'SELECT * FROM graph_nodes') ?? '', /kernel relation/);
   });
 
   it('reads the text of a query config and refuses one without text', () => {

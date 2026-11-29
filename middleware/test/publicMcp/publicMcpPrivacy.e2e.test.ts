@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope } from '@omadia/api-key-auth';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE, mcpWriteScope } from '@idaria/api-key-auth';
 import {
   createPrivacyTurnHandle,
   currentDispatchCaller,
   INTERN_EXEMPT_TOOLS,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { MASKING_FAILED_PLACEHOLDER } from '../../src/mcp/publicMcpPrivacy.js';
 import type { PublicMcpAuditEntry } from '../../src/mcp/publicMcpServer.js';
@@ -47,7 +47,7 @@ import {
 
 const READ_TOOL = 'query_crm';
 const WRITE_TOOL = 'create_lead';
-const KEY_TOKEN = 'omadia_ak_privacy_token_dddddddddddd';
+const KEY_TOKEN = 'idaria_ak_privacy_token_dddddddddddd';
 const KEY_ID = 'key-privacy';
 
 /** The PII a tool returns. Asserted ABSENT from the wire. */
@@ -524,7 +524,7 @@ describe('public MCP endpoint — privacy', () => {
             sessionId: scope.sessionId,
             turnId: scope.turnId,
             // Would hand the raw result straight through on the chat path.
-            resolveBypass: () => ({ pluginId: '@omadia/test-plugin' }),
+            resolveBypass: () => ({ pluginId: '@idaria/test-plugin' }),
           }),
       }),
       t,

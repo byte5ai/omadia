@@ -12,16 +12,16 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent } from '@omadia/channel-sdk';
+import type { ChatAgent } from '@idaria/channel-sdk';
 import type {
   AuthorizeActionRequest,
   ExecutionAuthorizationService,
   ExecutionRefusalCode,
   ExecutionScope,
   ScopedAgentTurnRequest,
-} from '@omadia/plugin-api';
-import { admitModelCall as builtAdmit } from '@omadia/llm-provider-api';
-import { meterModelCalls as builtMeter } from '@omadia/usage-telemetry';
+} from '@idaria/plugin-api';
+import { admitModelCall as builtAdmit } from '@idaria/llm-provider-api';
+import { meterModelCalls as builtMeter } from '@idaria/usage-telemetry';
 
 import { admitModelCall, isModelCallNotCovered } from '../packages/llm-provider-api/src/index.js';
 import { meterModelCalls } from '../packages/harness-usage-telemetry/src/index.js';
@@ -32,7 +32,7 @@ import {
   createScopedAgentTurnService,
 } from '../src/agents/agentTurnService.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const SCOPE_ID = 'scope-active';
 
 const scope = (over: Partial<ExecutionScope> = {}): ExecutionScope => ({

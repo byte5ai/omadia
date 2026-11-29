@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); grant gate from epic #470 (bug B1, item C2b), tightened in #788, #789, #794, #795, #838/#839; provider collisions from OM-87 / #1053
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); grant gate from epic #470 (bug B1, item C2b), tightened in #788, #789, #794, #795, #838/#839; provider collisions from OM-87 / #1053
 - **Supersedes:** — (refines [ADR-0003](0003-capability-based-multi-provider-middleware.md): its "several providers of one capability at once" does not hold for the service registry)
 
 ## Context and Problem Statement
@@ -79,7 +79,7 @@ Chosen option: **A**.
 - 🟢 **Good:** A provider collision costs one plugin, not the boot, and names both sides.
 - 🔴 **Bad:** For Hub plugins the allowlist is keyed by plugin id, and an id is not a
   credential: a ZIP claiming a still-listed id on a host without that plugin inherits the
-  row. Closing that needs package provenance; one residual row (`@omadia/channel-teams` →
+  row. Closing that needs package provenance; one residual row (`@idaria/channel-teams` →
   `graphPool`) remains.
 - 🔴 **Bad:** Alternative backends of one capability (three `embeddingClient@1` adapters,
   two `knowledgeGraph@1` and two `memoryStore@1` providers ship in the image) are mutually

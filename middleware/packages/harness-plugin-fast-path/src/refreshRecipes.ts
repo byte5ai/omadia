@@ -1,5 +1,5 @@
 /**
- * LLM-free canvas refresh (omadia-ui#5, phase 2).
+ * LLM-free canvas refresh (idaria-ui#5, phase 2).
  *
  * At publish time the agent may declare a `source` refresh recipe on
  * `canvas_publish_rows`: the EXACT tool + input it just used plus a
@@ -16,7 +16,7 @@
  * simply falls back to the silent agent-turn refresh.
  */
 
-import { describeToolCall, type DataPlanDescription } from '@omadia/plugin-api';
+import { describeToolCall, type DataPlanDescription } from '@idaria/plugin-api';
 
 export interface RefreshSource {
   /** registered native tool name (e.g. dynamics_fetchxml) */

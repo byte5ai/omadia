@@ -32,7 +32,7 @@ import type {
   ChatStreamEvent,
   ChatTurnInput,
   ChatTurnResult,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createChatRouter } from '../../src/routes/chat.js';
 import { routeTurnFrom } from '../_helpers/webRouteTurn.js';
@@ -93,10 +93,10 @@ function bridgeLikeChatAgent(): ChatAgent {
   } as unknown as ChatAgent;
 }
 
-/** Stand in for `requireAuth`, which is what populates `omadia_user_id`. */
+/** Stand in for `requireAuth`, which is what populates `idaria_user_id`. */
 function fakeSession(req: Request, _res: Response, next: NextFunction): void {
   const mutable = req as { session?: unknown };
-  mutable.session = sessionUser ? { omadia_user_id: sessionUser } : {};
+  mutable.session = sessionUser ? { idaria_user_id: sessionUser } : {};
   next();
 }
 

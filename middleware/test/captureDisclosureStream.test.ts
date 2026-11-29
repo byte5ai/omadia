@@ -12,10 +12,10 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import type { CaptureDisclosure, KnowledgeGraph, TurnIngestResult } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import type { CaptureDisclosure, KnowledgeGraph, TurnIngestResult } from '@idaria/plugin-api';
 
 import { InMemoryMemoryStore } from '../packages/harness-memory/src/inMemoryMemoryStore.js';
 import { InMemoryKnowledgeGraph } from '../packages/harness-knowledge-graph-inmemory/src/inMemoryKnowledgeGraph.js';

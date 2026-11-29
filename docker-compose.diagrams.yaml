@@ -24,7 +24,7 @@ services:
   middleware:
     environment:
       # In-network DNS name — the middleware reaches the Kroki gateway over
-      # the shared `omadia` network, not the host's localhost.
+      # the shared `idaria` network, not the host's localhost.
       KROKI_BASE_URL: http://kroki:8000
     depends_on:
       kroki:
@@ -34,7 +34,7 @@ services:
   kroki-mermaid:
     image: yuzutech/kroki-mermaid:0.29.1
     restart: unless-stopped
-    networks: [omadia]
+    networks: [idaria]
     # No host port — only reachable from the kroki gateway on the shared network.
 
   kroki:
@@ -59,7 +59,7 @@ services:
       # Loopback-only. Host port 8765 (8000 is frequently taken by OrbStack,
       # 8787 by Python dev tooling); container still listens on 8000 internally.
       - '127.0.0.1:8765:8000'
-    networks: [omadia]
+    networks: [idaria]
     # PlantUML writes temp files under /tmp; tmpfs with exec makes it fast and clean.
     tmpfs:
       - /tmp:exec,size=128m

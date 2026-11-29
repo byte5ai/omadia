@@ -14,8 +14,8 @@ import { createFakeSecrets } from './testSecrets.js';
  * `channelDirectoryMembers.test.ts` / `operatorChannels*` tests).
  */
 describe('channelApi/apiChannelDirectory', () => {
-  const CHANNEL_TYPE = '@omadia/channel-api';
-  const ORIGIN = '@omadia/channel-api';
+  const CHANNEL_TYPE = '@idaria/channel-api';
+  const ORIGIN = '@idaria/channel-api';
 
   it('advertises the channel type and origin plugin for the dashboard', () => {
     const apiKeys = createApiKeyStore(createFakeSecrets());

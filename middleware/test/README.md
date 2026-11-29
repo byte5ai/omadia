@@ -146,7 +146,7 @@ random owner/edit/delete sequences with `fast-check` on the in-memory graph
 and checks that scope keys never collide. Add a new lifecycle job to one of
 the two files, inside `guarded`.
 
-The seed mints each person's omadia user id through identity resolution, as a
+The seed mints each person's idaria user id through identity resolution, as a
 login or Teams message would (`Seeded.users`); `USERS` in `world.ts` holds the
 Teams (AAD) ids. Memories list their owners in both forms, as production
 stores them depending on where they were promoted.

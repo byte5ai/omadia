@@ -2,7 +2,7 @@
 //
 // Lets an operator co-design a Conductor workflow by chatting. A turn is STATELESS: the client
 // sends the current draft `WorkflowGraph` + the user's message (+ prior turns for context); the
-// agent proposes a set of structured `GraphPatch`es; we apply them, run `@omadia/conductor-core`
+// agent proposes a set of structured `GraphPatch`es; we apply them, run `@idaria/conductor-core`
 // `validate()` on the result, and return the patched draft + the assistant's prose + the
 // validation verdict. The draft itself lives client-side (parity with the visual Designer — both
 // surfaces serialize the same graph), so there is no server draft store: this is a pure transform
@@ -20,8 +20,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { isCliPrivacyRefusal, isPromptMaskBlockedNotice, type OrchestratorRegistry } from '@omadia/orchestrator';
-import { resolveLocalizedText, validate } from '@omadia/conductor-core';
+import { isCliPrivacyRefusal, isPromptMaskBlockedNotice, type OrchestratorRegistry } from '@idaria/orchestrator';
+import { resolveLocalizedText, validate } from '@idaria/conductor-core';
 import type {
   KnownRefs,
   TemplateManifest,
@@ -29,7 +29,7 @@ import type {
   TemplateSlotMapping,
   ValidationResult,
   WorkflowGraph,
-} from '@omadia/conductor-core';
+} from '@idaria/conductor-core';
 
 import { applyGraphPatches, emptyGraph, type GraphPatch } from './graphPatch.js';
 import type { TemplateSummary } from './templateCatalog.js';

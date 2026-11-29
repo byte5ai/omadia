@@ -29,12 +29,12 @@ Success is binary and observable:
   entry in the navigation**.
 - With the plugin **installed and active**, the Dev Platform works as it does today, and
   its menu entries appear — contributed by the plugin, not hardcoded in the shell.
-- **The `omadia` repository contains no reference to the Dev Platform at all.**
+- **The `idaria` repository contains no reference to the Dev Platform at all.**
 
 ### Two constraints added after the first draft
 
 1. **The plugin lives in its own repository** (like `omadia-byte5-plugins` and
-   `omadia-plugin-starter`), not in `middleware/packages/`.
+   `idaria-plugin-starter`), not in `middleware/packages/`.
 2. **Every hardcoded dev-platform part is removed from core** — not gated, not
    feature-flagged: absent.
 
@@ -124,7 +124,7 @@ files is the easy part.
 | **G5** | **No plugin-declared external services.** No `services:`/`image:` in the manifest; sidecars are operator-managed compose overlays. | Won't fix — see below |
 | **G6** | **`publicPaths` is a frozen literal.** A plugin cannot contribute an auth exemption, and core cannot revoke one on uninstall. Needs prefix ownership too, not just a grant. | Open — **hard blocker** (H1) |
 | **G7** | **A distributed plugin cannot ship a React UI.** The ZIP allowlist has no `.tsx`, and web-ui is built once at image build time. The missing `.css` is **no longer the blocker** — a core-served Tailwind subset removes the need for plugin CSS entirely (§4.3a, measured). | Open — reduced to the JS-bundle question |
-| **G8** | **`DevJob*` are published `@omadia/plugin-api` types.** Removing them is a SemVer-major break for every Hub plugin importing them; `api/admin-v1.ts` leaks `dev_jobs` onto the public admin DTO too. | Open — new |
+| **G8** | **`DevJob*` are published `@idaria/plugin-api` types.** Removing them is a SemVer-major break for every Hub plugin importing them; `api/admin-v1.ts` leaks `dev_jobs` onto the public admin DTO too. | Open — new |
 | **G9** | **The conductor hardcodes the `dev_job` step kind and channel type** — 73 refs across `runExecutor.ts`, `awaitStore.ts`, `routes.ts` and all of `devJobStepEffect.ts`. | **No longer a blocker.** The capability is dead with no demand, so the fix is DELETE (~600 LOC), not a generic registry. See `dormant-capabilities.md` §1 |
 | **G10** | **The chat renderer hardcodes `tool.name === 'dev_job_start'`** and renders a core-compiled React card for it. | Open — **hard blocker** (H3) |
 
@@ -213,8 +213,8 @@ crash) when `DEV_RUNNER_DAEMON_URL` is unreachable.
 
 ### 4.1 What the plugin owns
 
-`@omadia/plugin-dev-platform`, in **its own repository** (`byte5ai/omadia-plugin-dev-platform`,
-alongside `omadia-byte5-plugins` and `omadia-plugin-starter`), `kind: extension` —
+`@idaria/plugin-dev-platform`, in **its own repository** (`byte5ai/idaria-plugin-dev-platform`,
+alongside `omadia-byte5-plugins` and `idaria-plugin-starter`), `kind: extension` —
 capability resolution only exists in `ToolPluginRuntime`, which handles
 `tool`/`extension`/`integration`. It owns `src/devplatform/**`, all dev-platform routers
 including `devRunnerApi.ts` and `devWebhooks.ts`, its own migrations, its config, its UI,
@@ -229,7 +229,7 @@ The repo also inherits what core currently does *for* it and will stop doing:
   *solely* for that signing and can then be dropped from core.
 - **Its own compose overlay** (`docker-compose.dev-platform.yaml`, 193 lines) and the two
   sidecar Dockerfiles.
-- **Its own `@omadia/dev-platform-plugin-api`** carrying the `DevJob*` types, so third
+- **Its own `@idaria/dev-platform-plugin-api`** carrying the `DevJob*` types, so third
   parties that consume `ctx.devJobs` depend on the plugin's contract rather than core's
   (G8).
 
@@ -252,7 +252,7 @@ exactly one consumer; extracting a package for one consumer is speculative gener
 > that conductor port as dead code rather than keeping it, per `dormant-capabilities.md`
 > §1. The ratchet went 3,300 → 214 and the survivors are enumerated in `README.md`.
 
-- ~~`DevJob*` types in `@omadia/plugin-api` — a published, versioned contract that
+- ~~`DevJob*` types in `@idaria/plugin-api` — a published, versioned contract that
   third-party plugins consume via `ctx.devJobs`.~~ **Superseded — §4.1 wins.**
   `implementation.md` §2.5 recorded that §4.1 and §4.2 contradicted each other on this
   point and that the plugin-owned answer is the correct one; C2a (#555) then deleted the
@@ -390,7 +390,7 @@ document*, so:
 - `EventSource(url, { withCredentials: true })` — the live job-event tail — fails identically;
 - `localStorage` throws outright.
 
-The first plugin to port a real SPA (`byte5ai/omadia-dev-platform`) is entirely
+The first plugin to port a real SPA (`byte5ai/idaria-dev-platform`) is entirely
 data-driven: all four screens open with a `GET`. The host page therefore rendered a
 correctly-styled, correctly-themed, correctly-translated shell showing an **error state on
 every screen**. Neither repo's suite caught it, because both stub `fetch` and a stub has no
@@ -490,8 +490,8 @@ this same-origin decision must be reopened.
 #### Two other C8 defects fixed alongside (C8b)
 
 - **The host page rejected every scoped plugin id.** Its regex claimed to mirror
-  `manifestLoader.ts` and omitted the optional `@scope/`, so `/plugin-ui/@omadia/dev-platform`
-  — the id of the plugin the route was built for, and the shape of *every* omadia plugin id —
+  `manifestLoader.ts` and omitted the optional `@scope/`, so `/plugin-ui/@idaria/dev-platform`
+  — the id of the plugin the route was built for, and the shape of *every* idaria plugin id —
   called `notFound()`. The gate now lives in `web-ui/app/_lib/pluginId.ts` and a test reads
   `manifestLoader.ts` and asserts the two definitions are character-identical, turning the
   "mirrors" comment into a check.
@@ -652,12 +652,12 @@ single irreversible step moved last.
 
 | Phase | Content | Observable outcome |
 |---|---|---|
-| **P2a** | Decide the `ctx.devJobs` contract (§4.2) and the G8 public-contract break: `DevJob*` move to `@omadia/dev-platform-plugin-api`, `plugin-api` gets a SemVer-major bump, `dev_jobs` leaves the admin-v1 DTO. Add capability edges to `dynamicAgentRuntime` or document why agent plugins are excluded. | A written, versioned contract — before any code depends on it |
+| **P2a** | Decide the `ctx.devJobs` contract (§4.2) and the G8 public-contract break: `DevJob*` move to `@idaria/dev-platform-plugin-api`, `plugin-api` gets a SemVer-major bump, `dev_jobs` leaves the admin-v1 DTO. Add capability edges to `dynamicAgentRuntime` or document why agent plugins are excluded. | A written, versioned contract — before any code depends on it |
 | **P2b** | Decide **H3** (chat card): declarative card schema, or accept degradation to `ToolRow` for out-of-repo plugins. Decide **G7 option B vs E**. | Both answers written down before code moves |
 | **P2c** | Mechanical decoupling: break the `wireDevPlatform ↔ routes` cycle; collapse the 41 config keys into one namespaced object. ✅ `mintAppJwt` already moved to `src/services/githubAppJwt.ts`. | `index.ts` wiring reduced to one `assembleDevPlatform(cfg)` call |
 | **P3** | The extension points. **H1** dynamic `publicPaths` + exclusive prefix ownership · **G2** `auth: 'session'` composed *inside* the disposed guard · **G3** route-local raw parser · **G4** permission-gated `graphPool@1` + shared `runPluginMigrations`. | Any plugin can own routes, exemptions, raw bodies and tables |
 | **P3b** | **G7** (§4.3a): extract the `@theme inline` bridge out of `globals.css`; build the plugin Tailwind subset from it and serve it — replacing the 345 hand-written lines of `harness-admin-css.ts`; add a static-asset serving path for plugin SPA bundles; reject arbitrary-value classes at ingest. | Any plugin can ship a real UI in the house design system — the platform's weakest extension point today |
-| **P4** | ✅ Stood up as `byte5ai/omadia-dev-platform`; ~49k LOC moved; UI ported; the repo owns its GHCR + SBOM + signing pipeline. Core's side is **C10** (this flip). The `publicPaths` exemptions deliberately survive it — they leave in **C12**, alone, in a single revertible commit. | Dev Platform installs and uninstalls from its own repo |
+| **P4** | ✅ Stood up as `byte5ai/idaria-dev-platform`; ~49k LOC moved; UI ported; the repo owns its GHCR + SBOM + signing pipeline. Core's side is **C10** (this flip). The `publicPaths` exemptions deliberately survive it — they leave in **C12**, alone, in a single revertible commit. | Dev Platform installs and uninstalls from its own repo |
 | **P5** | Migration ownership handoff (no renumbering) + ledger seed, tested against a database restored from a production snapshot. Its own PR, its own rollback story. | Plugin owns its schema |
 | **P6** | Delete the residue: core's `DEV_*` config, the compose overlay, the CI matrix entries and `id-token: write`, the workflow prompt rules, and every comment reference. | The decoupling count read **0** (reached at C13), and every row of `acceptance.md` §2 and §3 passes |
 
@@ -676,7 +676,7 @@ The ratchet was what made the checklist's staleness survivable: even if the swee
 reference, the count still saw it, and the count could not reach zero while it survived. It
 also stopped core re-acquiring a dependency mid-extraction, which is the realistic failure
 mode for a multi-week epic touching ~200 files. Both jobs are done — the extraction landed
-and the plugin lives at `byte5ai/omadia-dev-platform` — so C14 removed the guard rather than
+and the plugin lives at `byte5ai/idaria-dev-platform` — so C14 removed the guard rather than
 leave a permanently-green job and an editable number behind.
 
 **Config is not 41 `setup.fields`.** The keys are four different things and only one

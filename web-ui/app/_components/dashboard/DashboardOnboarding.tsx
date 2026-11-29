@@ -55,7 +55,7 @@ import type { SkillImportResult } from '../../_lib/agentBuilder';
  * localStorage) and bring it back from the slim re-enable strip.
  */
 
-const HIDDEN_KEY = 'omadia.dashboard.onboarding.hidden';
+const HIDDEN_KEY = 'idaria.dashboard.onboarding.hidden';
 
 /**
  * OM-01/12 — the selected business case, persisted.
@@ -66,7 +66,7 @@ const HIDDEN_KEY = 'omadia.dashboard.onboarding.hidden';
  * anything they had done. Sits next to `HIDDEN_KEY` deliberately — same
  * lifetime, same storage, same failure modes.
  */
-const CASE_KEY = 'omadia.dashboard.onboarding.case';
+const CASE_KEY = 'idaria.dashboard.onboarding.case';
 
 // Read through `useSyncExternalStore` for the same reason `hidden` is: the
 // server snapshot has no localStorage, so seeding `useState` from it would be a
@@ -195,7 +195,7 @@ function requestPluginUrl(title: string, body: string): string {
     title,
     body,
   });
-  return `https://github.com/byte5ai/omadia/issues/new?${params.toString()}`;
+  return `https://github.com/byte5ai/idaria/issues/new?${params.toString()}`;
 }
 
 export interface DashboardOnboardingProps {
@@ -778,7 +778,7 @@ function PluginRecommendation({
             <a
               href={requestPluginUrl(
                 `[Plugin request] ${name}`,
-                `Business case: ${caseName}\nCategory: ${t(`categories.${category}`)}\nPlugin: ${name} (${id})\n\nRequested from the omadia onboarding.`,
+                `Business case: ${caseName}\nCategory: ${t(`categories.${category}`)}\nPlugin: ${name} (${id})\n\nRequested from the idaria onboarding.`,
               )}
               target="_blank"
               rel="noopener noreferrer"

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { nextStep, parseIsoDurationMs } from '@omadia/conductor-core';
-import type { JsonObject, JsonValue, Step, WorkflowGraph } from '@omadia/conductor-core';
+import { nextStep, parseIsoDurationMs } from '@idaria/conductor-core';
+import type { JsonObject, JsonValue, Step, WorkflowGraph } from '@idaria/conductor-core';
 
 import type { ConductorWorkflowStore } from './workflowStore.js';
 import type { ConductorRun, ConductorRunStore, TriggerKind } from './runStore.js';
@@ -21,7 +21,7 @@ import { appendTranscript } from './transcript.js';
 import { sanitizeRunContext } from './runContext.js';
 import { renderAwaitMessage } from './runInterpolation.js';
 import type { RoleHolderResolver } from './roleHolderResolver.js';
-import type { AggregateHolderLookup } from '@omadia/channel-sdk';
+import type { AggregateHolderLookup } from '@idaria/channel-sdk';
 
 export class WorkflowNotFoundError extends Error {}
 export class WorkflowDisabledError extends Error {}
@@ -117,10 +117,10 @@ function isApproved(response: JsonValue, strict = false): boolean {
 
 // #330 C3 (review L1) — ONE ISO-8601 duration parser for validate-time and
 // runtime (lives in conductor-core); re-exported so existing imports keep working.
-export { parseIsoDurationMs } from '@omadia/conductor-core';
+export { parseIsoDurationMs } from '@idaria/conductor-core';
 
 /**
- * Owns run advancement: the engine (`@omadia/conductor-core`) decides the path; this executor
+ * Owns run advancement: the engine (`@idaria/conductor-core`) decides the path; this executor
  * performs per-step I/O (via StepEffects) and persists each step + accumulated context before
  * advancing (FR-004). A human step opens a durable await and parks the run as `waiting`; when a
  * human responds (resolveAwait) or the deadline passes (expireAwait) the run resumes.

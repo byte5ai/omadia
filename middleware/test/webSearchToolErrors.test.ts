@@ -2,20 +2,20 @@ import { strict as assert } from 'node:assert';
 import { describe, it, mock } from 'node:test';
 import { inspect } from 'node:util';
 
-import { createPrivacyTurnHandle, guardControlFlowResult } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { createPrivacyTurnHandle, guardControlFlowResult } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   WEB_SEARCH_TOOL_NAME,
   WebSearchError,
   WebSearchProviderError,
   WebSearchQuotaError,
-} from '@omadia/plugin-web-search';
-import type { SearchProvider, SearchResponse } from '@omadia/plugin-web-search';
-import { TtlLruCache } from '@omadia/plugin-web-search/dist/cache.js';
-import { createBraveProvider } from '@omadia/plugin-web-search/dist/providers/brave.js';
-import { createTavilyProvider } from '@omadia/plugin-web-search/dist/providers/tavily.js';
-import { createWebSearchService } from '@omadia/plugin-web-search/dist/searchService.js';
-import { createWebSearchToolHandler } from '@omadia/plugin-web-search/dist/searchTool.js';
+} from '@idaria/plugin-web-search';
+import type { SearchProvider, SearchResponse } from '@idaria/plugin-web-search';
+import { TtlLruCache } from '@idaria/plugin-web-search/dist/cache.js';
+import { createBraveProvider } from '@idaria/plugin-web-search/dist/providers/brave.js';
+import { createTavilyProvider } from '@idaria/plugin-web-search/dist/providers/tavily.js';
+import { createWebSearchService } from '@idaria/plugin-web-search/dist/searchService.js';
+import { createWebSearchToolHandler } from '@idaria/plugin-web-search/dist/searchTool.js';
 
 /**
  * A web_search failure reaches the model in the plugin's own words only:

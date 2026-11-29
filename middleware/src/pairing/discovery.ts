@@ -2,31 +2,31 @@
  * Friction-free pairing discovery (#293).
  *
  * The server owns the mapping "human-facing URL → transport URL", not the
- * user. A client that hits any Omadia origin with a discovery GET gets back a
+ * user. A client that hits any idaria origin with a discovery GET gets back a
  * single source-agnostic descriptor it can connect with — no scheme juggling,
- * no `/omadia-ui/canvas` suffix to remember. The same descriptor shape is
+ * no `/idaria-ui/canvas` suffix to remember. The same descriptor shape is
  * produced by the LAN mDNS path, the public HTTP path, and manual entry on the
  * client; here we build the HTTP half.
  *
  * `wsUrl` is always ABSOLUTE (host included) so it survives split deployments
  * where the operator front and the canvas transport live on different hosts.
  * Resolution order:
- *   1. an explicit override (`OMADIA_UI_PUBLIC_WS_URL`) — for proxied / split
+ *   1. an explicit override (`IDARIA_UI_PUBLIC_WS_URL`) — for proxied / split
  *      topologies where the transport host is not the request host;
  *   2. otherwise derived from the request origin (honouring `x-forwarded-*`
  *      so it is correct behind the Fly edge / any reverse proxy).
  */
 
-/** Canvas WebSocket path — kept in sync with `@omadia/ui-channel`'s
- *  `CANVAS_PATH` (byte5ai/omadia-ui-support). A stable wire constant;
+/** Canvas WebSocket path — kept in sync with `@idaria/ui-channel`'s
+ *  `CANVAS_PATH` (byte5ai/idaria-ui-support). A stable wire constant;
  *  duplicated here to avoid a runtime dependency from the kernel onto a
  *  channel plugin package. Advertised whether or not the channel is
  *  installed: without it, the upgrade is a raw 404. */
-export const CANVAS_WS_PATH = '/omadia-ui/canvas';
+export const CANVAS_WS_PATH = '/idaria-ui/canvas';
 
-/** Discovery endpoints. `/.well-known/omadia-ui` is the canonical one; the
- *  channel's `/omadia-ui/info` is the legacy/back-compat alias. */
-export const WELL_KNOWN_PATH = '/.well-known/omadia-ui';
+/** Discovery endpoints. `/.well-known/idaria-ui` is the canonical one; the
+ *  channel's `/idaria-ui/info` is the legacy/back-compat alias. */
+export const WELL_KNOWN_PATH = '/.well-known/idaria-ui';
 
 export const PAIRING_PROTOCOL_VERSION = '1.0';
 
@@ -50,7 +50,7 @@ export interface PairingDescriptor {
   readonly protocolVersion: string;
   /** Kept for forward-compat with multi-version hosts; mirrors the channel. */
   readonly protocolVersions: string[];
-  /** Absolute `ws(s)://host/omadia-ui/canvas`. */
+  /** Absolute `ws(s)://host/idaria-ui/canvas`. */
   readonly wsUrl: string;
   readonly auth: PairingAuth;
 }
@@ -72,9 +72,9 @@ export interface PairingRequestInfo {
 }
 
 export interface PairingDescriptorOptions {
-  /** `OMADIA_UI_INSTANCE_NAME` — human label for the host. */
+  /** `IDARIA_UI_INSTANCE_NAME` — human label for the host. */
   readonly instanceName?: string;
-  /** `OMADIA_UI_PUBLIC_WS_URL` — absolute override for the canvas transport. */
+  /** `IDARIA_UI_PUBLIC_WS_URL` — absolute override for the canvas transport. */
   readonly publicWsUrl?: string;
   /** Active auth providers, or undefined/empty when auth is disabled. */
   readonly providers?: ProviderSummaryLike[];
@@ -107,7 +107,7 @@ export interface ResolvedScheme {
  *
  * `x-forwarded-host` is still honoured — a split deployment cannot advertise a
  * reachable host otherwise, and an operator who needs the host pinned sets
- * `OMADIA_UI_PUBLIC_WS_URL`, which wins outright.
+ * `IDARIA_UI_PUBLIC_WS_URL`, which wins outright.
  */
 export function resolveScheme(req: PairingRequestInfo): ResolvedScheme {
   const secure = req.secure ?? Boolean(req.encrypted);

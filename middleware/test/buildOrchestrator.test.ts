@@ -11,13 +11,13 @@ import assert from 'node:assert/strict';
 import {
   createAnthropicClient,
   createAnthropicProvider,
-} from '@omadia/llm-adapter-anthropic';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+} from '@idaria/llm-adapter-anthropic';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   buildOrchestratorForAgent,

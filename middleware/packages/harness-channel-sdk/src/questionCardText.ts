@@ -8,7 +8,7 @@
  * so the receiver of the answer cannot tell the difference.
  */
 
-import type { CardAnswerValue, CardOption, CardQuestion, QuestionCard } from '@omadia/plugin-api';
+import type { CardAnswerValue, CardOption, CardQuestion, QuestionCard } from '@idaria/plugin-api';
 
 function optionLines(options: readonly CardOption[]): string[] {
   return options.map((option, index) => `${String(index + 1)}) ${option.label}`);

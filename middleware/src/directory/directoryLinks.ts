@@ -5,7 +5,7 @@
 // object id like an Entra login). An operator link from another channel
 // (Telegram, …) joins that cluster and records `linkedDirectoryPersonId`.
 
-import type { ChannelKind, KnowledgeGraph } from '@omadia/plugin-api';
+import type { ChannelKind, KnowledgeGraph } from '@idaria/plugin-api';
 
 import { systemAuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { DirectoryPerson } from './directoryStore.js';
@@ -18,7 +18,7 @@ export async function personClusterOf(kg: KnowledgeGraph, person: DirectoryPerso
     aadObjectId: person.externalId,
     ...(person.displayName ? { displayName: person.displayName } : {}),
   });
-  return resolved.omadiaUserId;
+  return resolved.idariaUserId;
 }
 
 /** Channel kinds that join a person only by operator link (never Teams itself, never accounts). */
@@ -35,9 +35,9 @@ export async function linkedIdentitiesOf(
   kg: KnowledgeGraph,
   person: DirectoryPerson,
 ): Promise<{ channelKind: ChannelKind; channelUserId: string }[]> {
-  if (!kg.listUserChannelIdentities || !kg.findOmadiaUserIdByChannelIdentity) return [];
+  if (!kg.listUserChannelIdentities || !kg.findIdariaUserIdByChannelIdentity) return [];
   // Read-only: a person never seen in Teams has no cluster yet, so nothing is linked.
-  const cluster = await kg.findOmadiaUserIdByChannelIdentity('teams', person.externalId);
+  const cluster = await kg.findIdariaUserIdByChannelIdentity('teams', person.externalId);
   if (!cluster) return [];
   const identities = await kg.listUserChannelIdentities(cluster);
   const linked: { channelKind: ChannelKind; channelUserId: string }[] = [];

@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, planStepNodeId, turnNodeId } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, planStepNodeId, turnNodeId } from '@idaria/plugin-api';
 
 // #133 (plan-as-data) slice E1 — Plan / PlanStep persistence.
 // Exercises the in-memory backend (no DB). The Neon backend implements the

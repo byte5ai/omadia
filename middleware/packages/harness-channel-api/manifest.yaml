@@ -1,18 +1,18 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/channel-api"
+  id: "@idaria/channel-api"
   name: "Public API Channel"
   version: "0.1.1"
   kind: "channel"
   domain: "api"
   description:
-    en: "Opens omadia's chat to other systems over a documented HTTP API, so an application can ask questions without the operator interface. Every caller gets its own API key with a rate limit and an audit log."
-    de: "Öffnet den omadia-Chat für andere Systeme über eine dokumentierte HTTP-Schnittstelle, damit eine Anwendung Fragen stellen kann, ohne die Operator-Oberfläche zu nutzen. Jeder Zugang bekommt einen eigenen API-Key mit Ratenbegrenzung und Protokoll."
+    en: "Opens idaria's chat to other systems over a documented HTTP API, so an application can ask questions without the operator interface. Every caller gets its own API key with a rate limit and an audit log."
+    de: "Öffnet den idaria-Chat für andere Systeme über eine dokumentierte HTTP-Schnittstelle, damit eine Anwendung Fragen stellen kann, ohne die Operator-Oberfläche zu nutzen. Jeder Zugang bekommt einen eigenen API-Key mit Ratenbegrenzung und Protokoll."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"
@@ -46,7 +46,7 @@ channel:
   adapters:
     - "text"
   # Classic channel — no dispatch_service set, so turns route to the shared
-  # `chatAgent` like every other non-Omadia-UI channel (see IncomingTurn's
+  # `chatAgent` like every other non-idaria-UI channel (see IncomingTurn's
   # channelType doc).
 
 # #1106 — the kernel-published registry this channel contributes its

@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import ts from 'typescript';
 import { parseDocument } from 'yaml';
 
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import { LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20 } from '../src/platform/pluginServiceGrants.js';
 
@@ -147,15 +147,15 @@ describe('plugin service grant coverage', () => {
     // prove their current call sites still exist because their source is not
     // under middleware/packages/* here.
     const unverifiableStandaloneIds = new Set([
-      '@omadia/agent-confluence',
-      '@omadia/agent-odoo-accounting',
-      '@omadia/agent-odoo-hr',
-      '@omadia/channel-discord',
-      '@omadia/channel-slack',
-      '@omadia/channel-teams',
-      '@omadia/channel-telegram',
-      '@omadia/channel-whatsapp',
-      '@omadia/integration-odoo',
+      '@idaria/agent-confluence',
+      '@idaria/agent-odoo-accounting',
+      '@idaria/agent-odoo-hr',
+      '@idaria/channel-discord',
+      '@idaria/channel-slack',
+      '@idaria/channel-teams',
+      '@idaria/channel-telegram',
+      '@idaria/channel-whatsapp',
+      '@idaria/integration-odoo',
     ]);
 
     for (const [pluginId, legacyNames] of Object.entries(

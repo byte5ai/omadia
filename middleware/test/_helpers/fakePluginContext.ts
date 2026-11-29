@@ -1,4 +1,4 @@
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 
 /**
  * #1077 — a `PluginContext` a test can hand to a plugin's real `activate()`.
@@ -48,7 +48,7 @@ export function fakePluginContext(
   const lookup = <T>(name: string): T | undefined => registry.get(name) as T | undefined;
 
   const ctx = {
-    agentId: options.agentId ?? '@omadia/test-plugin',
+    agentId: options.agentId ?? '@idaria/test-plugin',
     domain: 'test.plugin',
     smokeMode: false,
     log: (...args: unknown[]): void => {

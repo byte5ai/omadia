@@ -109,25 +109,25 @@ describe('toTag', () => {
 
 describe('resolveAppVersion', () => {
   it('classifies a stamped release build as comparable', () => {
-    assert.deepEqual(resolveAppVersion({ OMADIA_VERSION: 'v0.74.0' }), {
+    assert.deepEqual(resolveAppVersion({ IDARIA_VERSION: 'v0.74.0' }), {
       version: 'v0.74.0',
       source: 'release',
     });
   });
 
   it('classifies a moving tag as floating', () => {
-    assert.deepEqual(resolveAppVersion({ OMADIA_VERSION: 'edge' }), {
+    assert.deepEqual(resolveAppVersion({ IDARIA_VERSION: 'edge' }), {
       version: 'edge',
       source: 'floating',
     });
-    assert.equal(resolveAppVersion({ OMADIA_VERSION: 'sha-1a2b3c4' }).source, 'floating');
+    assert.equal(resolveAppVersion({ IDARIA_VERSION: 'sha-1a2b3c4' }).source, 'floating');
   });
 
   it('reports unknown for an unstamped build instead of guessing', () => {
     // Regression guard for the bug this slice fixes: package.json still reads
     // 0.2.0, so ANY fallback to it would report a version that has not been
     // shipped in dozens of releases.
-    for (const env of [{}, { OMADIA_VERSION: '' }, { OMADIA_VERSION: '   ' }]) {
+    for (const env of [{}, { IDARIA_VERSION: '' }, { IDARIA_VERSION: '   ' }]) {
       const resolved = resolveAppVersion(env);
       assert.equal(resolved.version, 'unknown');
       assert.equal(resolved.source, 'unknown');
@@ -136,6 +136,6 @@ describe('resolveAppVersion', () => {
   });
 
   it('trims a stamp that picked up whitespace from a build arg', () => {
-    assert.equal(resolveAppVersion({ OMADIA_VERSION: ' v0.74.0 ' }).version, 'v0.74.0');
+    assert.equal(resolveAppVersion({ IDARIA_VERSION: ' v0.74.0 ' }).version, 'v0.74.0');
   });
 });

@@ -18,7 +18,7 @@
  * flipped that flag to false — asserted here, because it is the machine-readable
  * half of the defect.
  *
- * Imported from SOURCE, not from the `@omadia/orchestrator` barrel: the barrel
+ * Imported from SOURCE, not from the `@idaria/orchestrator` barrel: the barrel
  * resolves to `dist/`, so a mutation in `src/` would be invisible without a
  * rebuild and this file could report GREEN over stale code.
  */
@@ -26,8 +26,8 @@
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyToolErrorRequest } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyToolErrorRequest } from '@idaria/plugin-api';
 import type { PrivacyTurnHandle } from '../../packages/harness-orchestrator/src/privacyHandle.js';
 import { LocalSubAgent } from '../../packages/harness-orchestrator/src/localSubAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';

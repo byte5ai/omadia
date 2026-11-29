@@ -3,7 +3,7 @@
  *
  * Two surfaces let an operator forbid an agent something: the per-agent
  * "Boundaries" tab (Agent Builder / operator agent editor) and the install-wide
- * defaults of a `responseGuard@1` provider (`@omadia/plugin-quality-guard`).
+ * defaults of a `responseGuard@1` provider (`@idaria/plugin-quality-guard`).
  * They used to carry two hard-coded libraries — 12 English ids here, 10 German
  * ids in the plugin — that shared only `no-legal-advice` and `no-speculation`,
  * so an id copied from the agent UI into the plugin field was silently dropped.

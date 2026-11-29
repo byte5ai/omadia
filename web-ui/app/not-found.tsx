@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 
 /**
- * Issue #1398 — omadia's own 404, for unknown routes and every page that calls
+ * Issue #1398 — idaria's own 404, for unknown routes and every page that calls
  * `notFound()`. Without it Next.js fell back to its built-in page: always
  * English, no way back into the app, and inline styles that set
  * `body{background:#000}` under a dark color scheme and overrode the theme.

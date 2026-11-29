@@ -6,7 +6,7 @@
  *      skipped (`reason=sorted-recipe`); old plans.json entries still load
  *      with their ids unchanged;
  *   3. `fast_path_variant_actions` — moved with the canvas runtime to the
- *      @omadia/ui-orchestrator plugin repo;
+ *      @idaria/ui-orchestrator plugin repo;
  *   4. `fast_path_generic_tools` — the operator opt-out for #1607's generic
  *      plugin read tools (default on).
  */

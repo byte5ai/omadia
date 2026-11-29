@@ -12,19 +12,19 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatTurnInput } from '@idaria/channel-sdk';
 import type {
   AuthorizeActionRequest,
   ExecutionAuthorizationService,
   ExecutionRefusalCode,
   PrivateMessageReply,
   PrivateMessageRequest,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { facilitatorRefusalText, wrapFacilitatorAgent } from '../packages/harness-orchestrator/src/facilitatorAgent.js';
 import { PrivateMessageRouter } from '../src/channels/privateMessageRouter.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const MARA = { id: 'id-mara', slug: 'mara' };
 const MESSAGE = { agent: MARA, channelType: 'teams', principalId: 'AAD-Anna', text: 'Wer fehlt noch?' };
 const STATUS: PrivateMessageReply = {

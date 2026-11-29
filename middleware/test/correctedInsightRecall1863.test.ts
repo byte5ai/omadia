@@ -8,10 +8,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/embeddings';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { ContextRetriever, USER_CORRECTED_MARKER } from '@omadia/orchestrator-extras';
-import { MEMORY_CORRECTED_AT_PROP, isMemorableContentCorrection } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { ContextRetriever, USER_CORRECTED_MARKER } from '@idaria/orchestrator-extras';
+import { MEMORY_CORRECTED_AT_PROP, isMemorableContentCorrection } from '@idaria/plugin-api';
 
 const ALIGNED: number[] = [1, 0, 0, 0];
 const stubEmbedder: EmbeddingClient = {
@@ -28,7 +28,7 @@ async function seed() {
     kind: 'reference',
     summary: 'Projekt Storch startet am 7. Dezember.',
     createdBy: 'web:bob',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: [OWNER],
     // ADR-0183 — shared on purpose, so alice's recall may see it.
     visibility: 'team',
@@ -37,7 +37,7 @@ async function seed() {
     kind: 'insight',
     summary: 'Projekt Storch läuft im Team Nord.',
     createdBy: 'web:bob',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: [OWNER],
     // ADR-0183 — shared on purpose, so alice's recall may see it.
     visibility: 'team',
@@ -49,9 +49,9 @@ describe('corrected memorable knowledge in recall (#1863)', () => {
   it('stamps a content correction, not a significance-only patch', async () => {
     const { kg, editedId, untouchedId } = await seed();
     await kg.updateMemorableKnowledge(editedId, { summary: 'Projekt Storch startet am 14. Dezember.' }, {
-      actorOmadiaUserId: OWNER,
+      actorIdariaUserId: OWNER,
     });
-    await kg.updateMemorableKnowledge(untouchedId, { significance: 0.9 }, { actorOmadiaUserId: OWNER });
+    await kg.updateMemorableKnowledge(untouchedId, { significance: 0.9 }, { actorIdariaUserId: OWNER });
 
     const edited = await kg.getMemorableKnowledge(editedId, OWNER);
     const rescored = await kg.getMemorableKnowledge(untouchedId, OWNER);
@@ -72,7 +72,7 @@ describe('corrected memorable knowledge in recall (#1863)', () => {
   it('renders the correction marker and the date of each insight', async () => {
     const { kg, editedId, untouchedId } = await seed();
     await kg.updateMemorableKnowledge(editedId, { summary: 'Projekt Storch startet am 14. Dezember.' }, {
-      actorOmadiaUserId: OWNER,
+      actorIdariaUserId: OWNER,
     });
     // The edit drops the stale embedding; the backfill would write a new one.
     kg.setEmbedding(editedId, ALIGNED);

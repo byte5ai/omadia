@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
-import type { AgentPrioritiesStore } from '@omadia/plugin-api';
+import type { AgentPrioritiesStore } from '@idaria/plugin-api';
 
 interface AgentPrioritiesDeps {
   store: AgentPrioritiesStore;

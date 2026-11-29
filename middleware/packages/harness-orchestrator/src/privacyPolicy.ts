@@ -1,7 +1,7 @@
-import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@omadia/plugin-api';
+import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@idaria/plugin-api';
 
 /**
- * #1535 — does the org policy `OMADIA_PRIVACY_FORCE_GUARDED` require the
+ * #1535 — does the org policy `IDARIA_PRIVACY_FORCE_GUARDED` require the
  * Privacy Shield? The same comparison `resolveEffectivePrivacyMode` and the
  * admin posture (`privacyPosture.ts`) make, so the clamp, the store's lock and
  * the fail-closed turn never disagree.

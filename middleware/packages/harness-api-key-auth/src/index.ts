@@ -1,12 +1,12 @@
-// @omadia/api-key-auth — public barrel (issue #439).
+// @idaria/api-key-auth — public barrel (issue #439).
 //
-// The single implementation of omadia's server-to-server API-key credential:
+// The single implementation of idaria's server-to-server API-key credential:
 // mint/hash/verify, the vault-backed store with per-key scopes, the per-key
 // rate limiter, the usage audit log, and the mountable `requireApiKey`
 // Express middleware. Consumed by the kernel and by plugins alike — neither
 // direction is a layering inversion, which is exactly why this lives in its
 // own workspace package rather than in `middleware/src/auth/` (a plugin
-// cannot import kernel source) or in `@omadia/channel-api` (the kernel must
+// cannot import kernel source) or in `@idaria/channel-api` (the kernel must
 // never import a channel plugin).
 
 export {

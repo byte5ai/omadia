@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { isRetryableStreamError } from '@omadia/orchestrator';
+import { isRetryableStreamError } from '@idaria/orchestrator';
 
 /**
  * Coverage for {@link isRetryableStreamError} — the predicate that decides

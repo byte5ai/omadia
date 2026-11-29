@@ -7,7 +7,7 @@ import { after, before, describe, it } from 'node:test';
 import {
   MigrationHookError,
   MigrationTimeoutError,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { JobScheduler } from '../src/plugins/jobScheduler.js';
 import { PluginCatalog } from '../src/plugins/manifestLoader.js';
@@ -15,7 +15,7 @@ import { MigrationRunner } from '../src/plugins/migrationRunner.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { newTestRouteRegistry } from './_helpers/routeRegistry.js';
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
-import { NativeToolRegistry } from '@omadia/orchestrator';
+import { NativeToolRegistry } from '@idaria/orchestrator';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
 /**

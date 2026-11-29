@@ -4,7 +4,7 @@ import enMessages from '../../../../../messages/en.json';
 
 /**
  * #1398 — `/operator/agents/nope` showed the 404 body under the tab title
- * "Orchestrator: nope · omadia". The title now names the agent only when it
+ * "Orchestrator: nope · idaria". The title now names the agent only when it
  * exists.
  */
 
@@ -36,18 +36,18 @@ describe('operator agent detail — tab title (#1398)', () => {
 
   it('names an existing agent', async () => {
     listOperatorAgents.mockResolvedValue({ agents: [{ slug: 'odoo' }] });
-    expect((await generateMetadata(params('odoo'))).title).toBe('Agent: odoo · omadia');
+    expect((await generateMetadata(params('odoo'))).title).toBe('Agent: odoo · idaria');
   });
 
   it('uses a generic title for an unknown slug', async () => {
     listOperatorAgents.mockResolvedValue({ agents: [{ slug: 'odoo' }] });
     expect((await generateMetadata(params('nope'))).title).toBe(
-      'Agent not found · omadia',
+      'Agent not found · idaria',
     );
   });
 
   it('keeps the slug title when the list cannot be loaded', async () => {
     listOperatorAgents.mockRejectedValue(new Error('down'));
-    expect((await generateMetadata(params('odoo'))).title).toBe('Agent: odoo · omadia');
+    expect((await generateMetadata(params('odoo'))).title).toBe('Agent: odoo · idaria');
   });
 });

@@ -1,4 +1,4 @@
-import type { ChannelSessionClaims } from '@omadia/channel-sdk';
+import type { ChannelSessionClaims } from '@idaria/channel-sdk';
 
 import type { SessionEvaluation, SessionFailureCode } from '../auth/requireAuth.js';
 import {

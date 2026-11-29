@@ -5,13 +5,13 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W40; issues #2312, #2335). Owner decision of 2026-11-27: no bearer connect link. Refines [ADR-0175](0175-mcp-oauth-callback-completes-only-for-the-starter.md); can be reversed.
+- **Deciders:** idaria maintainers (wave 7, W40; issues #2312, #2335). Owner decision of 2026-11-27: no bearer connect link. Refines [ADR-0175](0175-mcp-oauth-callback-completes-only-for-the-starter.md); can be reversed.
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
 [ADR-0175](0175-mcp-oauth-callback-completes-only-for-the-starter.md) lets an MCP OAuth flow
-complete only in the omadia session that started it. A Teams colleague without a web login has
+complete only in the idaria session that started it. A Teams colleague without a web login has
 no such session, so a `per_user` server is unusable for them in the chat. The wave 6 proposal
 for #2312 was a single-use connect link bound to the channel identity: whoever holds that link
 can connect *their own* provider account into the victim's identity. The owner rejected it.
@@ -84,7 +84,7 @@ Chosen option: **A**.
 - ⚪ **Neutral:** The hand-back page sends its own CSP (hash of its one inline script, the Teams
   SDK with subresource integrity) and reflects at most 4 KB of `state`/`code`.
 - ⚪ **Neutral:** The Teams plugin renders the Connect card and serves the page
-  (byte5ai/omadia-channel-teams).
+  (byte5ai/idaria-channel-teams).
 
 ## Pros and Cons of the Options
 

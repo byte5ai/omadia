@@ -35,7 +35,7 @@ import type { Request, Response } from 'express';
 
 import { requestIsSecure } from '../http/requestTrust.js';
 
-export const LOGIN_DEVICE_COOKIE = 'omadia_login_device';
+export const LOGIN_DEVICE_COOKIE = 'idaria_login_device';
 /** One year: a device stays known across many sessions. */
 export const LOGIN_DEVICE_TTL_S = 365 * 24 * 60 * 60;
 
@@ -47,7 +47,7 @@ const SHORT_LENGTH = 22;
 const EXP_RE = /^\d{1,12}$/;
 const TAG_RE = /^[A-Za-z0-9_-]{43}$/;
 const MAX_COOKIE_LENGTH = 128;
-const KEY_LABEL = 'omadia/login-device-cookie/v3';
+const KEY_LABEL = 'idaria/login-device-cookie/v3';
 
 /** A cookie whose tag and expiry check out for one account. */
 export interface LoginDeviceCookie {

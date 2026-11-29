@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { SuggestFollowUpsTool } from '@omadia/orchestrator';
+import { SuggestFollowUpsTool } from '@idaria/orchestrator';
 
 describe('SuggestFollowUpsTool', () => {
   it('accepts 2 options and stores pending suggestions', async () => {

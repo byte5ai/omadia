@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Minimal file + console logger. Writes to userData/logs/omadia-desktop.log so a
+ * Minimal file + console logger. Writes to userData/logs/idaria-desktop.log so a
  * user can attach it to a bug report (tray → "Open Logs"). Avoids a heavy logging
  * dependency for v1.
  */
@@ -26,7 +26,7 @@ export function onLog(cb: LogListener): () => void {
 function logFilePath(): string {
   const dir = path.join(app.getPath('userData'), 'logs');
   fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, 'omadia-desktop.log');
+  return path.join(dir, 'idaria-desktop.log');
 }
 
 export function logFile(): string {

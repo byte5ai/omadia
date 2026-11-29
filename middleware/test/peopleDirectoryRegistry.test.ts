@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { PeopleDirectoryProvider } from '@omadia/channel-sdk';
+import type { PeopleDirectoryProvider } from '@idaria/channel-sdk';
 
 import { PEOPLE_SEARCH_MAX_LIMIT, PeopleDirectoryRegistry } from '../src/channels/peopleDirectoryRegistry.js';
 

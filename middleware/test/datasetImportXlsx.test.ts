@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import ExcelJS from 'exceljs';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import {
   cellToString,
@@ -300,7 +300,7 @@ describe('importTabularDataset', () => {
       bytes,
       datasetName: 'staff.xlsx',
       sourceFileName: 'staff.xlsx',
-      ownerOmadiaUserId: owner,
+      ownerIdariaUserId: owner,
       format: 'xlsx',
     });
     assert.equal(result.ok, true);
@@ -332,7 +332,7 @@ describe('importTabularDataset', () => {
       bytes,
       datasetName: 'book.xlsx',
       sourceFileName: 'book.xlsx',
-      ownerOmadiaUserId: owner,
+      ownerIdariaUserId: owner,
       format: 'xlsx',
     });
     assert.equal(result.ok, true);
@@ -352,7 +352,7 @@ describe('importTabularDataset', () => {
       bytes,
       datasetName: 'staff.xlsx',
       sourceFileName: 'staff.xlsx',
-      ownerOmadiaUserId: owner,
+      ownerIdariaUserId: owner,
       format: 'xlsx',
     });
     assert.equal(result.ok, true);
@@ -367,7 +367,7 @@ describe('importTabularDataset', () => {
       bytes: Buffer.from('name,age\nAda,36\n', 'utf8'),
       datasetName: 'a.csv',
       sourceFileName: 'a.csv',
-      ownerOmadiaUserId: owner,
+      ownerIdariaUserId: owner,
       format: 'csv',
     });
     assert.equal(result.ok, true);
@@ -378,7 +378,7 @@ describe('importTabularDataset', () => {
 
   it('ingests nothing when one sheet of a workbook fails to build', async () => {
     const graph = new InMemoryKnowledgeGraph();
-    const before = await graph.listDatasets({ ownerOmadiaUserId: owner });
+    const before = await graph.listDatasets({ ownerIdariaUserId: owner });
     // A workbook whose second sheet has a header but no rows is skipped, not
     // failed — assert the success shape rather than a partial write.
     const bytes = await makeXlsx({
@@ -390,13 +390,13 @@ describe('importTabularDataset', () => {
       bytes,
       datasetName: 'book.xlsx',
       sourceFileName: 'book.xlsx',
-      ownerOmadiaUserId: owner,
+      ownerIdariaUserId: owner,
       format: 'xlsx',
     });
     assert.equal(result.ok, true);
     if (!result.ok) return;
     assert.equal(result.imported.length, 1);
-    const after = await graph.listDatasets({ ownerOmadiaUserId: owner });
+    const after = await graph.listDatasets({ ownerIdariaUserId: owner });
     assert.equal(after.length, before.length + 1);
   });
 });

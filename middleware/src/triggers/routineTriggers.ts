@@ -17,15 +17,15 @@
  * downtime: a missed occurrence is fired once, late, from the durable table.
  */
 
-import type { JobHandler, JobSpec } from '@omadia/plugin-api';
-import { meterModelCalls, meterUsageCost } from '@omadia/usage-telemetry';
+import type { JobHandler, JobSpec } from '@idaria/plugin-api';
+import { meterModelCalls, meterUsageCost } from '@idaria/usage-telemetry';
 
 import type { JobSchedulerLike } from '../plugins/routines/routineRunner.js';
 import type { RoutineAgentResolution } from '../plugins/routines/routineAgentBinding.js';
 import type { Routine } from '../plugins/routines/routineStore.js';
 import { createCron } from '../scheduler/cronerCompat.js';
 import type { TurnOutcome } from './triggerChain.js';
-import { ToolRefusalError } from '@omadia/plugin-api';
+import { ToolRefusalError } from '@idaria/plugin-api';
 
 import { checkCronSchedule, UTC_ZONE } from '../scheduler/zonedCron.js';
 import type { TriggerLimits } from './triggerPolicy.js';

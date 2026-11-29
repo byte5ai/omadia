@@ -668,7 +668,7 @@ function InstalledPanel({
 
   const working = state.kind === 'working';
 
-  // #1507 — the last Privacy Shield under OMADIA_PRIVACY_FORCE_GUARDED cannot
+  // #1507 — the last Privacy Shield under IDARIA_PRIVACY_FORCE_GUARDED cannot
   // be uninstalled (the server answers 409 `install.privacy_guard_required`).
   // Say so up front instead of offering a button that can only fail. A failed
   // posture read keeps the button: the server still enforces the rule.
@@ -851,7 +851,7 @@ function InstalledPanel({
           interns raw tool results behind the Privacy Shield v4 boundary
           (`guarded`, default) or passes them through unmasked (`bypass`).
           It also edits the `per_tool` list (#1510) and shows the org-wide
-          `OMADIA_PRIVACY_FORCE_GUARDED` lock (#1508): both are synthetic
+          `IDARIA_PRIVACY_FORCE_GUARDED` lock (#1508): both are synthetic
           keys no manifest setup field covers. */}
       <PrivacyModePicker pluginId={pluginId} />
 

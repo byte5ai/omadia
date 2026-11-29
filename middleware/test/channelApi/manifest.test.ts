@@ -6,10 +6,10 @@ import { loadManifestFromPath } from '../../src/plugins/manifestLoader.js';
 
 /**
  * Issue #438 — the manifest for the new public API channel package. Mirrors
- * the manifest coverage of `@omadia/ui-channel` (now in byte5ai/omadia-ui-support,
+ * the manifest coverage of `@idaria/ui-channel` (now in byte5ai/idaria-ui-support,
  * packages/ui-channel/test/uiChannelPlugin.test.ts).
  */
-describe('@omadia/channel-api manifest', () => {
+describe('@idaria/channel-api manifest', () => {
   it('is a valid schema-v1 channel manifest with a chat webhook route', async () => {
     const manifestPath = fileURLToPath(
       new URL('../../packages/harness-channel-api/manifest.yaml', import.meta.url),
@@ -17,7 +17,7 @@ describe('@omadia/channel-api manifest', () => {
     const entry = await loadManifestFromPath(manifestPath);
     assert.ok(entry, 'manifest loads as a valid schema-v1 document');
     assert.equal(entry.plugin.kind, 'channel');
-    assert.equal(entry.plugin.id, '@omadia/channel-api');
+    assert.equal(entry.plugin.id, '@idaria/channel-api');
 
     const channel = entry.plugin.channel;
     assert.ok(channel, 'channel block present');

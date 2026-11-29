@@ -132,14 +132,14 @@ describe('auditActorFromRequest (#1315)', () => {
 
   it('takes the users.id from the uid claim and the email', () => {
     assert.deepEqual(
-      auditActorFromRequest(req({ sub: 'a@example.com', email: 'a@example.com', uid: UID, omadia_user_id: 'kg-1' })),
+      auditActorFromRequest(req({ sub: 'a@example.com', email: 'a@example.com', uid: UID, idaria_user_id: 'kg-1' })),
       { id: UID, email: 'a@example.com' },
     );
   });
 
   it('never puts a non-uuid into the id — not the sub, not the KG id', () => {
     assert.deepEqual(
-      auditActorFromRequest(req({ sub: 'a@example.com', email: 'a@example.com', omadia_user_id: 'kg-1' })),
+      auditActorFromRequest(req({ sub: 'a@example.com', email: 'a@example.com', idaria_user_id: 'kg-1' })),
       { email: 'a@example.com' },
     );
     assert.deepEqual(

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #429 (#479, bundled catalog and slot mapping), #478
+- **Deciders:** idaria maintainers; #429 (#479, bundled catalog and slot mapping), #478
   (templates v2: user templates, review gate, text slots, plugin templates), #1709 (run
   token grammar), #1713 (recorded retroactively from the code on main)
 

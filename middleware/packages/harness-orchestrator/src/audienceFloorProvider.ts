@@ -7,9 +7,9 @@ import {
   type GrantStore,
   type Principal,
   type RoleSourceRegistry,
-} from '@omadia/channel-sdk';
-import { rosterStatusOf, type ChatTurnInput, type ConversationRoster } from '@omadia/channel-sdk';
-import type { ChannelKind, KnowledgeGraph } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { rosterStatusOf, type ChatTurnInput, type ConversationRoster } from '@idaria/channel-sdk';
+import type { ChannelKind, KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { AudienceFloorProvider } from './audienceFloorGuard.js';
 import type { ChatParticipant, ChatParticipantsProvider } from './chatParticipants.js';
@@ -122,7 +122,7 @@ export function createAudienceFloorProvider(deps: AudienceFloorProviderDeps): Au
  * Returns `undefined` — which the floor turns into an `unresolved` member and
  * therefore a closed room — rather than falling back to the channel-native id.
  * That fallback would be worse than useless here: a Teams AAD object id is not
- * a principal in omadia's id space, so grants keyed on it would silently never
+ * a principal in idaria's id space, so grants keyed on it would silently never
  * match, and the room would look bounded while being bounded by nothing.
  */
 export function knowledgeGraphPrincipalResolver(
@@ -143,12 +143,12 @@ export function knowledgeGraphPrincipalResolver(
       // `resolveTurnAudience` does — so a prohibition written for that person
       // binds them in a group too.
       const aadObjectId = channelKind === 'teams' ? participant.aadObjectId : undefined;
-      const { omadiaUserId } = await knowledgeGraph.resolveOrCreateChannelIdentity({
+      const { idariaUserId } = await knowledgeGraph.resolveOrCreateChannelIdentity({
         channelKind,
         channelUserId: aadObjectId ?? participant.channelUserId,
         ...(aadObjectId ? { aadObjectId } : {}),
       });
-      return omadiaUserId ? makePrincipal('user', omadiaUserId) : undefined;
+      return idariaUserId ? makePrincipal('user', idariaUserId) : undefined;
     } catch {
       return undefined;
     }
@@ -178,9 +178,9 @@ export function knowledgeGraphPrincipalResolver(
  * no audience to intersect; it stays bounded by the agent's own grants (INV-8).
  * Without this, every scheduled run would refuse every tool.
  *
- * `turnOwnerId` is the canonical omadia user id the turn is filed under
+ * `turnOwnerId` is the canonical idaria user id the turn is filed under
  * (`resolveRunTraceOwner`), never a channel-native id: grants and prohibitions
- * are keyed in omadia's id space.
+ * are keyed in idaria's id space.
  */
 export function audienceRoomFor(
   input: Pick<ChatTurnInput, 'channelIdentity' | 'origin'>,

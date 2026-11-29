@@ -10,7 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { BatchJob } from '@omadia/plugin-api';
+import type { BatchJob } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -53,7 +53,7 @@ describe('registry: built-in plugins only', () => {
       run: async () => ({ processed: 0, failed: 0 }),
     };
     assert.throws(() => reg.forCaller('@acme/hub-plugin', false).register(job), /built-in plugins only/);
-    const dispose = reg.forCaller('@omadia/orchestrator-extras', true).register(job);
+    const dispose = reg.forCaller('@idaria/orchestrator-extras', true).register(job);
     assert.equal(reg.get('hub.plugin.job'), job);
     dispose();
     assert.equal(reg.get('hub.plugin.job'), undefined);

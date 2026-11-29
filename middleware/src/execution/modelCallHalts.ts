@@ -1,4 +1,4 @@
-import { setModelCallHalts } from '@omadia/usage-telemetry';
+import { setModelCallHalts } from '@idaria/usage-telemetry';
 
 import type { ExecutionScopeStore } from './scopeStore.js';
 

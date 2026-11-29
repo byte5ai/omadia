@@ -214,7 +214,7 @@ describe('MCP call re-send policy (ADR-0205)', () => {
   it("#1905 — one caller's timeout does not interrupt or re-send another caller's write", async (t) => {
     const s = await start(t);
     if (!s) return;
-    restores.push(withEnv('OMADIA_MCP_CALL_TIMEOUT_MS', '1000'));
+    restores.push(withEnv('IDARIA_MCP_CALL_TIMEOUT_MS', '1000'));
     const audit: McpCallLogEntry[] = [];
     manager = new McpManager({ onToolCall: (e) => audit.push(e) });
     const cfg = cfgFor(s.url);
@@ -247,7 +247,7 @@ describe('MCP call re-send policy (ADR-0205)', () => {
   it('#1919 — progress keeps a long tool alive past the idle timeout, sent once', async (t) => {
     const s = await start(t);
     if (!s) return;
-    restores.push(withEnv('OMADIA_MCP_CALL_TIMEOUT_MS', '600'));
+    restores.push(withEnv('IDARIA_MCP_CALL_TIMEOUT_MS', '600'));
     manager = new McpManager();
 
     // 6 × 250 ms = 1.5 s of work, more than twice the 600 ms idle budget.

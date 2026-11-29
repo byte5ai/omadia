@@ -6,7 +6,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import {
   getAnthropicModel,
   listAnthropicModels,
-} from '@omadia/llm-adapter-anthropic';
+} from '@idaria/llm-adapter-anthropic';
 
 type ModelPayload = Record<string, unknown>;
 
@@ -117,7 +117,7 @@ test('listAnthropicModels filters vendor-reported effort.max from effortLevels',
   const [discovered] = await listAnthropicModels(client);
 
   // 'max' is supported by the vendor here but must not survive the
-  // intersection with omadia's vocabulary; 'medium' is dropped because the
+  // intersection with idaria's vocabulary; 'medium' is dropped because the
   // vendor reports it unsupported.
   assert.deepEqual(discovered?.effortLevels, ['low', 'high', 'xhigh']);
 });

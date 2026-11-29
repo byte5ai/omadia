@@ -31,7 +31,7 @@
  *   3. Masking no longer depends on a probabilistic detector at all.
  *
  * The NER sidecar has since been removed entirely: redaction is now the
- * Privacy Shield v4 Data-Plane Boundary (@omadia/plugin-privacy-guard), which
+ * Privacy Shield v4 Data-Plane Boundary (@idaria/plugin-privacy-guard), which
  * interns every tool result into a server-held Dataset Store and lets only a
  * shape-classified, masked Digest cross the LLM wire. These tool-side
  * annotations remain the precise, id-anchored layer on top of that boundary.

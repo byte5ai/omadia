@@ -85,7 +85,7 @@ function orchestratorAssignment(
   over: Partial<ProvidersResponse['assignments'][number]> = {},
 ) {
   return {
-    pluginId: '@omadia/orchestrator',
+    pluginId: '@idaria/orchestrator',
     label: 'Orchestrator',
     installed: true,
     provider: 'anthropic',
@@ -1049,7 +1049,7 @@ describe('<ProvidersPanel />', () => {
         providersResponse({
           assignments: [
             {
-              pluginId: '@omadia/verifier',
+              pluginId: '@idaria/verifier',
               label: 'Verifier',
               installed: true,
               provider: 'anthropic',
@@ -1111,7 +1111,7 @@ describe('<ProvidersPanel />', () => {
 
       await waitFor(() =>
         expect(mockUpdateInstalledPluginConfig).toHaveBeenCalledWith(
-          '@omadia/orchestrator',
+          '@idaria/orchestrator',
           { orchestrator_model_routing: 'true' },
         ),
       );
@@ -1124,7 +1124,7 @@ describe('<ProvidersPanel />', () => {
         }),
       );
       mockUpdateInstalledPluginConfig.mockResolvedValue({
-        updated: { id: '@omadia/orchestrator', config: {}, status: 'active' },
+        updated: { id: '@idaria/orchestrator', config: {}, status: 'active' },
       });
       renderWithIntl(<ProvidersPanel onSwitchToSubscriptions={vi.fn()} />);
 
@@ -1144,7 +1144,7 @@ describe('<ProvidersPanel />', () => {
       mockUpdateInstalledPluginConfig.mockRejectedValue(
         new ApiError(
           500,
-          'PATCH /v1/admin/runtime/installed/@omadia/orchestrator/config failed: 500',
+          'PATCH /v1/admin/runtime/installed/@idaria/orchestrator/config failed: 500',
           '{"code":"runtime.update_failed","message":"disk full"}',
         ),
       );
@@ -1169,7 +1169,7 @@ describe('<ProvidersPanel />', () => {
         }),
       );
       mockUpdateInstalledPluginConfig.mockResolvedValue({
-        updated: { id: '@omadia/orchestrator', config: {}, status: 'errored' },
+        updated: { id: '@idaria/orchestrator', config: {}, status: 'errored' },
       });
       renderWithIntl(<ProvidersPanel onSwitchToSubscriptions={vi.fn()} />);
 
@@ -1306,7 +1306,7 @@ describe('<ProvidersPanel />', () => {
       );
       mockAssignProvider.mockResolvedValue({
         ok: true,
-        pluginId: '@omadia/orchestrator',
+        pluginId: '@idaria/orchestrator',
         provider: 'openai',
         model: 'class:fast',
         resolvedModel: 'gpt-5.4-mini',
@@ -1319,7 +1319,7 @@ describe('<ProvidersPanel />', () => {
 
       await waitFor(() =>
         expect(mockAssignProvider).toHaveBeenCalledWith({
-          pluginId: '@omadia/orchestrator',
+          pluginId: '@idaria/orchestrator',
           provider: 'openai',
           model: 'class:fast',
         }),
@@ -1348,7 +1348,7 @@ describe('<ProvidersPanel />', () => {
 
       await waitFor(() =>
         expect(mockAssignProvider).toHaveBeenCalledWith({
-          pluginId: '@omadia/orchestrator',
+          pluginId: '@idaria/orchestrator',
           provider: 'openai',
           model: 'gpt-5.5',
         }),
@@ -1370,7 +1370,7 @@ describe('<ProvidersPanel />', () => {
 
       await waitFor(() =>
         expect(mockAssignProvider).toHaveBeenCalledWith({
-          pluginId: '@omadia/orchestrator',
+          pluginId: '@idaria/orchestrator',
           provider: 'anthropic',
           model: 'class:frontier',
         }),

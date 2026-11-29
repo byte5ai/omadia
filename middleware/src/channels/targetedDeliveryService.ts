@@ -13,9 +13,9 @@ import type {
   TargetedMessage,
   TargetedSendDiagnostic,
   TargetedSendReport,
-} from '@omadia/channel-sdk';
-import { parsePrincipal } from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { parsePrincipal } from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER } from '@idaria/plugin-api';
 
 import { sendDirectAsOwnIdentity } from './ownIdentityDirectSend.js';
 import type { OwnIdentityDeps } from './ownIdentitySend.js';

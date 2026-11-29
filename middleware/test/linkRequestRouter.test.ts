@@ -8,13 +8,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LinkRequest } from '@omadia/plugin-api';
+import type { LinkRequest } from '@idaria/plugin-api';
 
 import { LinkRequestRouter } from '../src/channels/linkRequestRouter.js';
 import type { NewLinkRequest } from '../src/execution/sessionConversationStore.js';
 import { createFacilitatorRuntimeLookup } from '../src/platform/facilitatorRuntimeService.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const MEETING = '19:meeting_xyz@thread.v2';
 
 function setup(opts: { processes?: string[]; read?: boolean } = {}) {

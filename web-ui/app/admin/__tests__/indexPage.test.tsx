@@ -101,7 +101,7 @@ beforeEach(() => {
   mockGetPrivacyPosture.mockResolvedValue({
     shield_active: true,
     force_guarded: false,
-    provider_ids: ['@omadia/plugin-privacy-guard'],
+    provider_ids: ['@idaria/plugin-privacy-guard'],
   });
 });
 

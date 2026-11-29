@@ -1,6 +1,6 @@
 /**
  * Parse + validate a plugin manifest's `llm_provider` block (provider-plugin
- * seam) into a typed `LlmProviderDescriptor`. Kept out of `@omadia/llm-provider`
+ * seam) into a typed `LlmProviderDescriptor`. Kept out of `@idaria/llm-provider`
  * so the model-registry package stays free of manifest/YAML concerns; the kernel
  * (index.ts) calls this at manifest-load and registers the result into the
  * `LlmProviderCatalog`.
@@ -20,7 +20,7 @@ import {
   type ModelInfo,
   type ProviderPolicy,
   type ProviderQuirks,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 function asRecord(v: unknown): Record<string, unknown> {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) {

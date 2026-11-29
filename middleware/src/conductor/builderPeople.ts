@@ -7,7 +7,7 @@
 // rewrites the graph — choosing a person is the operator's click — and the
 // candidates never enter the LLM prompt (resolution runs after the turn).
 
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 export interface PersonCandidate {
   /** the channel binding key to write into `human.principal.ref`. */

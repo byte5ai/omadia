@@ -5,14 +5,14 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); epic #470 items C4/H1 (public paths), C6/G2/G3 (per-route auth and body), #1349, #1465; `teams-sso` from #1620
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); epic #470 items C4/H1 (public paths), C6/G2/G3 (per-route auth and body), #1349, #1465; `teams-sso` from #1620
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
 Plugins register Express routers through `ctx.routes.register`. Two things were open. A
 router mounted outside `/api` (`/diagrams`, `/documents`, `/p/…`) had no session gate
-unless it built one itself. And some plugin routes must be reachable without an omadia
+unless it built one itself. And some plugin routes must be reachable without an idaria
 session: webhook receivers, signed download links, Teams tabs. The kernel's session gate
 runs before routing and sees only a URL, so an entry in the static list of public paths
 says "this URL needs no session" and cannot say "and only this plugin may answer it".

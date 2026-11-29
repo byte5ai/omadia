@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/embeddings"
+  id: "@idaria/embeddings"
   name: "Embeddings"
   version: "0.1.0"
   kind: "model"
@@ -11,8 +11,8 @@ identity:
     de: "Rechnet Texte über einen lokalen Ollama-Server in Zahlenvektoren um, die Grundlage für semantische Suche, Wissensgraph und Themenerkennung. Nutze es alternativ zum OpenAI-kompatiblen Adapter, aktiv sein darf immer nur eines von beiden."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"

@@ -1,6 +1,6 @@
 {
   "dashboard": {
-    "metaTitle": "Dashboard · omadia",
+    "metaTitle": "Dashboard · idaria",
     "h1": "Dashboard",
     "subtitle": "Your operator cockpit: system health, quick access, and setup.",
     "health": {
@@ -73,7 +73,7 @@
         "unknownStatus": "Unknown",
         "ok": "The last chat turn was answered successfully.",
         "none": "No turn has run since this process started.",
-        "cliIncompatible": "The installed Claude CLI ({installed}) does not support an option omadia requires. Update to {required} or newer.",
+        "cliIncompatible": "The installed Claude CLI ({installed}) does not support an option idaria requires. Update to {required} or newer.",
         "cliTimeout": "The last turn exceeded its time limit. Raise the per-turn time limit in the subscription section.",
         "failure": "The last turn failed: {message}",
         "unknownVersion": "unknown version"
@@ -200,9 +200,9 @@
   },
   "admin": {
     "index": {
-      "metaTitle": "Admin · omadia",
+      "metaTitle": "Admin · idaria",
       "h1": "Admin",
-      "subtitle": "Configure and monitor agents, models, knowledge, plugins, access, and cost for this omadia instance.",
+      "subtitle": "Configure and monitor agents, models, knowledge, plugins, access, and cost for this idaria instance.",
       "groups": {
         "llm": {
           "heading": "LLM Access"
@@ -390,7 +390,7 @@
         },
         "unparsedFrontmatter": {
           "title": "Some frontmatter could not be imported",
-          "explain": "omadia reads one “key: value” per line. These lines use lists or nested values, so the keys shown here were not imported. Everything else in the skill imported normally."
+          "explain": "idaria reads one “key: value” per line. These lines use lists or nested values, so the keys shown here were not imported. Everything else in the skill imported normally."
         },
         "risks": {
           "title": "Review before importing — this content looks like it may try to:",
@@ -1033,7 +1033,7 @@
     "chatDraftSaved": "Draft is saved in this browser — a reload keeps it."
   },
   "operatorPrivacyReports": {
-    "metaTitle": "Privacy reports · omadia",
+    "metaTitle": "Privacy reports · idaria",
     "title": "Privacy miss reports",
     "subtitle": "Values the prompt-masking shield missed, reported by operators from the privacy receipt. Turn a term into a deny-list rule (custom_terms on the privacy plugin), then resolve the report.",
     "loadError": "Failed to load reports",
@@ -1057,7 +1057,7 @@
     "resolvedBadge": "resolved"
   },
   "operatorReceipts": {
-    "metaTitle": "Receipts · omadia",
+    "metaTitle": "Receipts · idaria",
     "title": "Privacy receipts",
     "subtitle": "A PII-free privacy receipt is written here for every completed turn in which the privacy shield acted: it interned tool data, masked the prompt, recorded a bypass, recorded a connected tool's structured output, withheld or redacted a tool error, or guarded the answer check's model requests. Turns where the shield had nothing to do write no receipt. Agents running on the Claude subscription CLI do not pass through the privacy shield, so their turns never write a receipt. The record survives the chat view; retention is bounded by the middleware's RECEIPT_RETENTION_DAYS.",
     "loadError": "Failed to load receipts",
@@ -1102,7 +1102,7 @@
     "chainAnchorMalformed": "{n} lines in the anchor file are not anchor records and were ignored"
   },
   "operatorChannels": {
-    "metaTitle": "Channels · omadia",
+    "metaTitle": "Channels · idaria",
     "title": "Channels",
     "subtitle": "Route inbound webhooks per channel-key to an agent. Each channel plugin reports its own keys — you only pick which agent answers them.",
     "loadError": "Failed to load channels",
@@ -1139,10 +1139,10 @@
     }
   },
   "layout": {
-    "logoAriaLabel": "omadia · Home",
+    "logoAriaLabel": "idaria · Home",
     "loading": "Loading page…",
-    "metaTitle": "omadia · Management UI",
-    "metaDescription": "Admin UI for the omadia agent platform (local).",
+    "metaTitle": "idaria · Management UI",
+    "metaDescription": "Admin UI for the idaria agent platform (local).",
     "tagline": "an Agentic OS"
   },
   "localeSwitcher": {
@@ -1165,7 +1165,7 @@
     "switchToLight": "Switch to light mode"
   },
   "login": {
-    "title": "Sign in to omadia",
+    "title": "Sign in to idaria",
     "tagline": "an Agentic OS",
     "shellLoading": "Loading login…",
     "loadingProviders": "Loading login…",
@@ -1182,7 +1182,7 @@
     "continueWith": "Continue with {provider}"
   },
   "setup": {
-    "title": "Welcome to omadia",
+    "title": "Welcome to idaria",
     "shellLoading": "Loading setup…",
     "loading": "Loading setup…",
     "errorPrefix": "Failed to load setup state:",
@@ -1271,7 +1271,7 @@
     "digestHint": "Quote this reference when reporting the problem — the full message is in the server log."
   },
   "notFound": {
-    "metaTitle": "Page not found · omadia",
+    "metaTitle": "Page not found · idaria",
     "title": "Page not found",
     "description": "This page doesn't exist or is no longer available. Check the address, or head back to the dashboard.",
     "backToDashboard": "Back to the dashboard"
@@ -1316,7 +1316,7 @@
       },
       "incompatible_core": {
         "what": "This plugin needs a plugin API version this server does not provide, so the install was refused.",
-        "next": "Install a version of the plugin made for this server, or update omadia first. The details below show both versions."
+        "next": "Install a version of the plugin made for this server, or update idaria first. The details below show both versions."
       },
       "invalid_body": {
         "what": "The setup step sent its answers in a shape the server rejected.",
@@ -1360,7 +1360,7 @@
         "next": "Reload the page to see where the installation actually stands."
       },
       "privacy_guard_required": {
-        "what": "This plugin is the only Privacy Shield, and the org policy OMADIA_PRIVACY_FORCE_GUARDED requires masking, so it cannot be uninstalled.",
+        "what": "This plugin is the only Privacy Shield, and the org policy IDARIA_PRIVACY_FORCE_GUARDED requires masking, so it cannot be uninstalled.",
         "next": "Install another Privacy Shield provider first, or turn the org policy off in the middleware environment."
       },
       "persona_declared": {
@@ -1372,7 +1372,7 @@
         "next": "Install the version of the plugin that delivers capabilities, agent templates, a system module or a model instead; create agents in the Agent Builder."
       },
       "system_module_confirmation_required": {
-        "what": "This plugin is a system module: infrastructure of omadia itself. It is installed only after an explicit confirmation, and this request did not carry one.",
+        "what": "This plugin is a system module: infrastructure of idaria itself. It is installed only after an explicit confirmation, and this request did not carry one.",
         "next": "Start the install from the plugin's page in the store and confirm it there."
       }
     },
@@ -1392,12 +1392,12 @@
     },
     "package": {
       "id_conflict_bundled": {
-        "what": "This plugin id belongs to a plugin that ships with omadia, so the upload was refused.",
+        "what": "This plugin id belongs to a plugin that ships with idaria, so the upload was refused.",
         "next": "Give your package its own id in manifest.yaml and package.json, then upload it again."
       },
       "incompatible_core": {
         "what": "The package's compat.core range does not include this server's plugin API version, so the upload was refused.",
-        "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update omadia."
+        "next": "Compare compat.core in its manifest.yaml with the version in the details below, then upload a fitting version or update idaria."
       }
     },
     "providers": {
@@ -1407,7 +1407,7 @@
       },
       "dependent_rebuild_failed": {
         "what": "The assignment was saved, but the background memory features that inherit it did not restart.",
-        "next": "Use Retry to restart them. Until they run again, a restart of omadia would leave this plugin down as well. If it keeps failing, the support details name the plugin and its activation error."
+        "next": "Use Retry to restart them. Until they run again, a restart of idaria would leave this plugin down as well. If it keeps failing, the support details name the plugin and its activation error."
       },
       "invalid_request": {
         "what": "The assignment was missing the plugin, the provider or the model.",
@@ -1864,7 +1864,7 @@
     "inputLabel": "input",
     "outputLabel": "output",
     "foreignToolBadge": "foreign tool",
-    "foreignToolExplain": "This call did not run through omadia. The subscription CLI used one of its own built-in tools, so omadia's permission rules did not apply to it. Please report this to your operator.",
+    "foreignToolExplain": "This call did not run through idaria. The subscription CLI used one of its own built-in tools, so idaria's permission rules did not apply to it. Please report this to your operator.",
     "workingMode": {
       "label": "mode: {name}",
       "title": "Working mode for this answer, selected by {classifier}. It changes how the agent works, not who answers."
@@ -2238,7 +2238,7 @@
     "actionOpenLlmAccess": "Open LLM access"
   },
   "skills": {
-    "metaTitle": "Skills · omadia",
+    "metaTitle": "Skills · idaria",
     "title": "Skills",
     "subtitle": "Your skill library — import, view, edit and export skills used across agents.",
     "loadError": "Could not load skills.",
@@ -2320,7 +2320,7 @@
     }
   },
   "operatorAgents": {
-    "metaTitle": "Agents · omadia",
+    "metaTitle": "Agents · idaria",
     "title": "Agents",
     "subtitle": "Multi-agent runtime — create, edit, disable, drain, or kill agents and watch the registry react in real time via the LISTEN/NOTIFY hot-reload bus.",
     "loadError": "Failed to load agents",
@@ -2378,8 +2378,8 @@
     "agentsHeading": "Standard agents",
     "agentsEmpty": "No agents yet. Create one above.",
     "agentMeta": "ID: {id} · Privacy profile: {privacy} (not enforced) · Status: {status} · Runtime: {runtime}",
-    "detailMetaTitle": "Agent: {slug} · omadia",
-    "detailNotFoundMetaTitle": "Agent not found · omadia",
+    "detailMetaTitle": "Agent: {slug} · idaria",
+    "detailNotFoundMetaTitle": "Agent not found · idaria",
     "detailOpenLink": "Details",
     "detailBackToList": "All agents",
     "detailAssignedHeading": "Assigned plugins",
@@ -2488,7 +2488,7 @@
     "dependencyMissingTooltip": "This plugin depends on \"{parent}\" — parent is not attached in the same column.",
     "orphanDetachAll": "Remove all",
     "orphanDetachAllTooltip": "Detach every stale plugin row (old ids from earlier deployments) at once.",
-    "orphanExplain": "Plugin ids that are not in the current catalog: a renamed id from an earlier seed (like de.byte5.agent.* → @omadia/*), or a package that is no longer installed (the canvas packages moved to byte5ai/omadia-ui-support). Reinstall a missing package in the store to keep using it. Dropped on next Save unless you tick \"Keep\".",
+    "orphanExplain": "Plugin ids that are not in the current catalog: a renamed id from an earlier seed (like de.byte5.agent.* → @idaria/*), or a package that is no longer installed (the canvas packages moved to byte5ai/idaria-ui-support). Reinstall a missing package in the store to keep using it. Dropped on next Save unless you tick \"Keep\".",
     "orphanKeep": "Keep",
     "seededDescription": "Auto-created on first boot. Receives channel traffic that has no explicit binding, until you configure one.",
     "mcp": {
@@ -3093,7 +3093,7 @@
           "next": "Nothing is wrong with the configuration. Start provisioning again in a few minutes; it resumes from the last step that succeeded."
         },
         "unknown": {
-          "what": "Provisioning stopped for a reason omadia cannot classify.",
+          "what": "Provisioning stopped for a reason idaria cannot classify.",
           "next": "Read the technical detail below, fix the cause, then start provisioning again."
         },
         "config_sync_failed": {
@@ -3103,7 +3103,7 @@
         },
         "bot_handle_unavailable": {
           "what": "Microsoft refused the bot name: it is already registered to another bot application.",
-          "next": "Azure bot handles share one global namespace across every Azure customer — like a domain name, not a name inside your tenant. omadia already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the agent a different bot slug and start provisioning again."
+          "next": "Azure bot handles share one global namespace across every Azure customer — like a domain name, not a name inside your tenant. idaria already qualifies the handle automatically with the app registration's id, so this name is taken even in its qualified form. Give the agent a different bot slug and start provisioning again."
         },
         "tenantSignInLink": "Go to the Teams sign-in for this tenant",
         "delegated_sign_in_required": {
@@ -3143,12 +3143,12 @@
           "next": "This happens when a bot is created again under an application id that was already used, for example after a reset whose deleted app registration was restored. Waiting does not help. Delete this Teams identity completely (\"Delete identity\"), then provision it again so that it gets a new app registration."
         },
         "bot_app_id_retired": {
-          "what": "The bot was not created: its application id already belonged to a bot that was deleted. Microsoft's Bot Connector keeps rejecting a bot that is created again under the same application id, although Azure reports it as healthy, so omadia does not create one.",
+          "what": "The bot was not created: its application id already belonged to a bot that was deleted. Microsoft's Bot Connector keeps rejecting a bot that is created again under the same application id, although Azure reports it as healthy, so idaria does not create one.",
           "next": "Delete this Teams identity completely (\"Delete identity\"), including its app registration, and provision it again. It then gets a new application id. Running the same provisioning again changes nothing."
         },
         "app_registration_not_ready": {
-          "what": "The app registration exists, but Microsoft Graph kept answering 403 to the next call on it (adding the bot's secret or creating its service principal). The permission for this is granted and was used a moment earlier, so this is not missing admin consent. Entra ID usually needs up to a minute until a new registration accepts changes; omadia waited for that and it was still refused.",
-          "next": "Start provisioning again in a minute or two; it continues on the existing app registration. If it keeps failing with this message, the app registration exists but is not owned by the omadia publisher app (for example because it was created by hand under the same name): delete this Teams identity completely and provision it again."
+          "what": "The app registration exists, but Microsoft Graph kept answering 403 to the next call on it (adding the bot's secret or creating its service principal). The permission for this is granted and was used a moment earlier, so this is not missing admin consent. Entra ID usually needs up to a minute until a new registration accepts changes; idaria waited for that and it was still refused.",
+          "next": "Start provisioning again in a minute or two; it continues on the existing app registration. If it keeps failing with this message, the app registration exists but is not owned by the idaria publisher app (for example because it was created by hand under the same name): delete this Teams identity completely and provision it again."
         }
       },
       "teamsBot": {
@@ -3285,7 +3285,7 @@
         "tenant_sign_in_expired": "The tenant sign-in expired and could not be renewed automatically. Sign in once more and start the reset again — no extra permission is needed for it.",
         "app_trace_required": "The identity is kept: the app registration could not be looked up in the recycle bin, and this row is the only trace of it. Use \"reset the run\", or upgrade the connector so the recycle bin can be searched.",
         "app_purge_unconfirmed": "The app registration was deleted, but its permanent removal from the recycle bin could not be confirmed yet. Start the reset again in a minute to finish it. Do not start a new provisioning before that: it could run into the deleted registration.",
-        "app_purge_recycle_bin_unreadable": "The app registration was deleted and its permanent removal was requested, but this tenant does not let omadia read the recycle bin (that needs the permission Application.ReadWrite.All), so the removal could not be confirmed. If a new provisioning reports a reserved name or a retired application id, grant that permission and reset again.",
+        "app_purge_recycle_bin_unreadable": "The app registration was deleted and its permanent removal was requested, but this tenant does not let idaria read the recycle bin (that needs the permission Application.ReadWrite.All), so the removal could not be confirmed. If a new provisioning reports a reserved name or a retired application id, grant that permission and reset again.",
         "app_purge_confirmation_unsupported": "The app registration was deleted and its permanent removal was requested, but the installed M365 connector cannot check the recycle bin, so the removal could not be confirmed. Update the connector to 0.9.2 or newer; until then wait a few minutes before provisioning again."
       },
       "openRun": "Reset the run …",
@@ -3320,9 +3320,9 @@
       "outcomeAborted": "{channel}, conversation {conversation}: ended by its archetype plugin",
       "outcomeAbortedReported": "{channel}, conversation {conversation}: ended by its archetype plugin, the conversation was told",
       "outcomeFailed": "{channel}, conversation {conversation}: could not be closed by its archetype plugin",
-      "pluginFailed": "The archetype plugin did not end the agent's processes ({detail}). omadia stopped delivering messages for the agent, so nothing can go on.",
+      "pluginFailed": "The archetype plugin did not end the agent's processes ({detail}). idaria stopped delivering messages for the agent, so nothing can go on.",
       "subscriptions": "{count, plural, =0 {The agent was not receiving the messages of any conversation.} one {It no longer receives the messages of one conversation.} other {It no longer receives the messages of # conversations.}}",
-      "noticesOwed": "{count, plural, =0 {} one {One conversation was not told by omadia itself: system notices are not available yet.} other {# conversations were not told by omadia itself: system notices are not available yet.}}",
+      "noticesOwed": "{count, plural, =0 {} one {One conversation was not told by idaria itself: system notices are not available yet.} other {# conversations were not told by idaria itself: system notices are not available yet.}}",
       "dismiss": "Dismiss"
     },
     "execution": {
@@ -3388,9 +3388,9 @@
       "botsNotReleased": "Removed. Its own bots ({bots}) were not stopped because their channel plugin is not active, so it may still hold their tokens: revoke them on the platform."
     },
     "archetype": {
-      "deliveredBy": "Delivered by the archetype plugin “{plugin}”. omadia enforces what the archetype adds and leaves out for every agent in this section.",
-      "deliveredByKernel": "Built into omadia.",
-      "notDelivered": "No installed plugin delivers the archetype “{id}” any more. Its agents stay here, but omadia gives them nothing until an archetype plugin delivers it again.",
+      "deliveredBy": "Delivered by the archetype plugin “{plugin}”. idaria enforces what the archetype adds and leaves out for every agent in this section.",
+      "deliveredByKernel": "Built into idaria.",
+      "notDelivered": "No installed plugin delivers the archetype “{id}” any more. Its agents stay here, but idaria gives them nothing until an archetype plugin delivers it again.",
       "empty": "No agents of the archetype “{name}” yet. Create one above.",
       "createHeading": "Create an agent of the archetype “{name}”",
       "createHint": "The archetype is fixed once created. Identity and personality are set on the agent's page, which opens next.",
@@ -3611,7 +3611,7 @@
       }
     },
     "detailPackageMissing": "Package missing — not running",
-    "detailPackageMissingHint": "This plugin is assigned, but its package is not installed on this instance, so it does not run. Install the package again in the store (the canvas packages come from byte5ai/omadia-ui-support), or detach the plugin."
+    "detailPackageMissingHint": "This plugin is assigned, but its package is not installed on this instance, so it does not run. Install the package again in the store (the canvas packages come from byte5ai/idaria-ui-support), or detach the plugin."
   },
   "builder": {
     "choice": {
@@ -3621,7 +3621,7 @@
       "failed": "Could not save your response. Try again."
     },
     "issueReport": {
-      "kicker": "Report core bug to omadia",
+      "kicker": "Report core bug to idaria",
       "publicWarning": "This text goes into the <strong>public</strong> repo. Secrets and personal data were removed automatically — please review before filing.",
       "filed": "Issue <issueLink>#{number}</issueLink> created — workaround linked.",
       "confirmCreate": "Confirm & file",
@@ -4067,7 +4067,7 @@
           "name": "e.g. SEO checks",
           "notFor": "Enter anti-pattern",
           "examplePrompt": "Example prompt",
-          "dependsOn": "e.g. @omadia/knowledge-graph-neon",
+          "dependsOn": "e.g. @idaria/knowledge-graph-neon",
           "networkOutbound": "e.g. api.example.com"
         },
         "array": {
@@ -4428,7 +4428,7 @@
         },
         "interactive": {
           "label": "Interactive (Hydration)",
-          "help": "SSR + client-side hydration via esm.sh import map. Set to true when your component uses <code>useState</code>, <code>onClick</code>, etc. The root element MUST carry <code>data-omadia-page=\"{routeId}\"</code>."
+          "help": "SSR + client-side hydration via esm.sh import map. Set to true when your component uses <code>useState</code>, <code>onClick</code>, etc. The root element MUST carry <code>data-idaria-page=\"{routeId}\"</code>."
         },
         "componentSlot": {
           "label": "Component (TSX, default-export)",
@@ -4635,7 +4635,7 @@
     },
     "drafts": {
       "list": {
-        "metaTitle": "Plugin Builder · omadia",
+        "metaTitle": "Plugin Builder · idaria",
         "eyebrow": "Plugin Builder",
         "headline": "Build new plugins.",
         "lede": "The Plugin Builder creates capability plugins as code: integrations with an external system and tools with local logic. Operators grant them to agents; personality and instructions belong to the agent (Agent Builder). Draft here, iterate on several in parallel, and install with one click. Every draft stays in your personal workspace, visible only to you.",
@@ -4669,10 +4669,10 @@
           "label": "Error",
           "loadFailed": "Drafts could not be loaded."
         },
-        "footerStamp": "omadia · Plugin Builder"
+        "footerStamp": "idaria · Plugin Builder"
       },
       "detail": {
-        "metaTitle": "Workspace · Plugin Builder · omadia",
+        "metaTitle": "Workspace · Plugin Builder · idaria",
         "error": {
           "label": "Error",
           "loadFailed": "Workspace could not be loaded.",
@@ -4861,16 +4861,16 @@
   },
   "adminSubscriptionClis": {
     "title": "Subscription CLIs",
-    "intro": "Run agents on an LLM subscription you already pay for (such as Claude Pro or Max) by connecting the vendor's official CLI, instead of paying per token with an API key. omadia detects which CLIs are installed and logged in on this server.",
+    "intro": "Run agents on an LLM subscription you already pay for (such as Claude Pro or Max) by connecting the vendor's official CLI, instead of paying per token with an API key. idaria detects which CLIs are installed and logged in on this server.",
     "explainer": {
       "heading": "Subscription vs API key",
-      "body": "An API key bills you per token. A subscription CLI runs on your existing plan: you log in once with the official tool and omadia reuses that session. This is the same sanctioned path the official CLI uses, not token extraction.",
+      "body": "An API key bills you per token. A subscription CLI runs on your existing plan: you log in once with the official tool and idaria reuses that session. This is the same sanctioned path the official CLI uses, not token extraction.",
       "singleOperator": "Subscription credits belong to one account and cannot be shared, so this fits a single-operator self-host. For a shared or production gateway, use an API key on the LLM access page.",
       "featureNote": "One gap versus an API key: on the subscription path the answer verifier does not check the assistant's answers. Conversation memory, long-term memory, knowledge-graph recall and lookups, choice cards, follow-up buttons and calendar all work as usual."
     },
     "loading": "Loading …",
     "loadError": "Failed to load: {message}",
-    "selectModelLink": "After you sign in, assign the agent to this CLI under LLM access — otherwise no agent runs. omadia sets this for you automatically when no other provider is configured",
+    "selectModelLink": "After you sign in, assign the agent to this CLI under LLM access — otherwise no agent runs. idaria sets this for you automatically when no other provider is configured",
     "detected": {
       "heading": "Detected CLIs"
     },
@@ -4902,7 +4902,7 @@
       "callbackWait": "Approve access in the browser. This page updates when the sign-in completes.",
       "callbackTimedOut": "The sign-in did not complete in time. Start again, approve access in the browser, and keep this page open.",
       "manualSummary": "Prefer the terminal?",
-      "step1": "Make sure the CLI is installed (bundled in the omadia image, or install it):",
+      "step1": "Make sure the CLI is installed (bundled in the idaria image, or install it):",
       "installCmd": "npm install -g @anthropic-ai/claude-code --prefix {prefix}",
       "step2": "Log in with your subscription account:",
       "loginCmd": "{bin} auth login",
@@ -4912,7 +4912,7 @@
       "button": "Log out",
       "busy": "Logging out …"
     },
-    "needsVerificationNote": "Subscription billing for this CLI is not confirmed yet. Signing in may meter the API instead of your subscription, so it is not recommended for omadia until verified.",
+    "needsVerificationNote": "Subscription billing for this CLI is not confirmed yet. Signing in may meter the API instead of your subscription, so it is not recommended for idaria until verified.",
     "badge": {
       "notInstalled": "not found",
       "installed": "installed",
@@ -4936,7 +4936,7 @@
     },
     "turnBudget": {
       "label": "Time limit per turn (seconds)",
-      "help": "How long a single turn may run on the subscription path. Leave empty for the {default}-second default, or the value from OMADIA_CLI_SPAWN_TIMEOUT_MS.",
+      "help": "How long a single turn may run on the subscription path. Leave empty for the {default}-second default, or the value from IDARIA_CLI_SPAWN_TIMEOUT_MS.",
       "save": "Save",
       "saved": "Saved",
       "invalid": "Enter a whole number between {min} and {max}.",
@@ -4986,7 +4986,7 @@
     "connectedAs": "Connected as @{login}",
     "disconnect": "Disconnect",
     "notConfigured": "GitHub issue filing isn't configured on this instance.",
-    "repoNote": "Filed to byte5ai/omadia.",
+    "repoNote": "Filed to byte5ai/idaria.",
     "successTitle": "Issue created",
     "openOnGithub": "Open on GitHub",
     "createAnother": "Create another",
@@ -5013,11 +5013,11 @@
     },
     "hero": {
       "eyebrow": "Hub",
-      "headline": "Plugins for the omadia platform.",
+      "headline": "Plugins for the idaria platform.",
       "lead": "The Hub is our catalog of ready-made plugins. A plugin is only the delivery form: it brings capabilities (access to a system, a tool or know-how) that you grant to agents, a channel, a model, an archetype, a system module or agent templates. Click a tile to see permissions, secrets and dependencies before you install."
     },
     "page": {
-      "metaTitle": "Hub · omadia",
+      "metaTitle": "Hub · idaria",
       "filters": {
         "all": "All",
         "capabilities": "Capabilities",
@@ -5207,10 +5207,10 @@
       },
       "database_not_available": {
         "what": "The plugin's own database could not be set up.",
-        "next": "The technical detail below names the reason. If it says a role may create objects outside its schema, run the statement it names (usually REVOKE CREATE ON SCHEMA public FROM PUBLIC) as the database owner, then restart omadia."
+        "next": "The technical detail below names the reason. If it says a role may create objects outside its schema, run the statement it names (usually REVOKE CREATE ON SCHEMA public FROM PUBLIC) as the database owner, then restart idaria."
       },
       "kind_retired": {
-        "what": "This plugin is of the retired kind 'agent'. omadia no longer runs plugins with an agent of their own.",
+        "what": "This plugin is of the retired kind 'agent'. idaria no longer runs plugins with an agent of their own.",
         "next": "Nothing in the setup fixes this. Update the plugin to a version that delivers capabilities (or agent templates), or uninstall it. Its setup values are kept for the new version."
       },
       "unknown": {
@@ -5248,8 +5248,8 @@
       "uninstallAria": "Uninstall {name}",
       "uninstall": "Uninstall",
       "confirmRemove": "Remove <strong>{name}</strong>? The tool is immediately removed from the agent, the vault namespace is cleared, and the registry entry is deleted.",
-      "builtInUninstallPersistent": "<strong>{name}</strong> ships with omadia. It stays uninstalled after a restart; you can install it again from the store at any time, starting from default settings.",
-      "builtInUninstallReinstalled": "<strong>{name}</strong> ships with omadia and is a provider this instance selects at startup. If the instance needs it, the next restart installs it again, with default settings.",
+      "builtInUninstallPersistent": "<strong>{name}</strong> ships with idaria. It stays uninstalled after a restart; you can install it again from the store at any time, starting from default settings.",
+      "builtInUninstallReinstalled": "<strong>{name}</strong> ships with idaria and is a provider this instance selects at startup. If the instance needs it, the next restart installs it again, with default settings.",
       "deletePackageLabel": "Also remove the uploaded package file under <mono>.uploaded-packages/</mono>. <subtle>Left unchecked, the package stays in the catalog and can be reinstalled — only built-ins are unaffected.</subtle>",
       "confirmUninstallDelete": "Yes, uninstall + delete",
       "confirmUninstall": "Yes, uninstall",
@@ -5269,14 +5269,14 @@
         "omitsHeading": "What its agents never get",
         "omitsEmpty": "Nothing: its agents can be given everything a standard agent can.",
         "requiresHeading": "What such an agent needs",
-        "note": "omadia enforces these lists for every agent of the archetype. They come from the plugin and cannot be changed per agent.",
+        "note": "idaria enforces these lists for every agent of the archetype. They come from the plugin and cannot be changed per agent.",
         "confirm": "Add “{name}” and install",
         "confirming": "Starting the install …",
         "cancel": "Cancel",
         "unknownEntry": "{code} (no description in this version)",
         "additions": {
           "conversation_messages": "Its plugin receives every message people write in a conversation such an agent moderates, not only messages that mention it.",
-          "agent_turn": "Its plugin lets such an agent answer by itself; every answer runs through omadia with the agent's model policy and the Privacy Shield.",
+          "agent_turn": "Its plugin lets such an agent answer by itself; every answer runs through idaria with the agent's model policy and the Privacy Shield.",
           "own_identity_send": "Its plugin posts and sends direct messages as the agent's own channel identity, in conversations the agent moderates and to their participants.",
           "session_capabilities": "Its plugin learns what a live session's channel can do (polls, cards, a transcript)."
         },
@@ -5299,7 +5299,7 @@
       },
       "systemModuleConfirm": {
         "title": "Install the system module {plugin}?",
-        "lead": "{plugin} is a system module: infrastructure of omadia itself that serves every agent and operator. It is attached to no agent. Install it only if you want this infrastructure on this instance.",
+        "lead": "{plugin} is a system module: infrastructure of idaria itself that serves every agent and operator. It is attached to no agent. Install it only if you want this infrastructure on this instance.",
         "confirm": "Install system module",
         "confirming": "Installing…",
         "cancel": "Cancel"
@@ -5337,7 +5337,7 @@
       "privacyScopesSave": "Save list",
       "privacyScopesEmpty": "No tools listed yet — until you add one, every tool of this plugin stays guarded.",
       "privacyLockedBadge": "Locked by org policy",
-      "privacyLockedHelp": "OMADIA_PRIVACY_FORCE_GUARDED is set for this instance: every plugin runs guarded and the LLM only sees identity-free digests, whatever is selected here.",
+      "privacyLockedHelp": "IDARIA_PRIVACY_FORCE_GUARDED is set for this instance: every plugin runs guarded and the LLM only sees identity-free digests, whatever is selected here.",
       "privacyLockedStored": "The stored setting “{mode}” has no effect while the org policy is active.",
       "confirmRemovePrivacyShield": "This plugin is the Privacy Shield. Without it, tool results, chat history and recalled context reach the LLM unmasked in every chat, and no receipt is shown.",
       "privacySaveFailed": "Could not save the privacy setting: {error}",
@@ -5349,7 +5349,7 @@
       "removePackageYes": "Yes, remove",
       "removingPackage": "Removing …",
       "removePackageFailed": "The package could not be removed: {message}",
-      "uninstallBlockedByPolicy": "Uninstall is blocked: this is the only Privacy Shield, and the org policy OMADIA_PRIVACY_FORCE_GUARDED requires masking.",
+      "uninstallBlockedByPolicy": "Uninstall is blocked: this is the only Privacy Shield, and the org policy IDARIA_PRIVACY_FORCE_GUARDED requires masking.",
       "updateConfirmTitle": "Update {name} to {version}?",
       "updateConfirmIntro": "This update changes more than the version. Confirm that you want it:",
       "updateReasonBecomesArchetype": "The plugin becomes an archetype plugin: it adds a kind of agent to this instance, and what those agents may do and never get is decided by the plugin, not by per-agent grants.",
@@ -5489,7 +5489,7 @@
         "zipTooManyEntries": "The archive contains too many files.",
         "zipFileTooLarge": "A file in the archive is too large once unpacked.",
         "zipTotalTooLarge": "The unpacked archive exceeds the size limit.",
-        "archetypeConfirmationRequired": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}: it makes the plugin an archetype plugin or a system module (infrastructure of omadia itself), changes what agents of its archetype may do, or moves its tables into its own database schema for good. Confirm the update explicitly.",
+        "archetypeConfirmationRequired": "Version {toVersion} of {pluginId} changes more than the version of the installed {fromVersion}: it makes the plugin an archetype plugin or a system module (infrastructure of idaria itself), changes what agents of its archetype may do, or moves its tables into its own database schema for good. Confirm the update explicitly.",
         "retiredKind": "{pluginId} is of a retired kind ('agent' or 'extension'). A plugin delivers capabilities and may ship agent templates, never an agent of its own; infrastructure is a 'system-module', a model provider a 'model'.",
         "personaDeclared": "{pluginId} declares a persona or speaker of its own ({field}). Identity and personality belong to an agent, or to an agent template as inactive presets."
       },
@@ -5529,10 +5529,10 @@
       "stepTitle": "Grants",
       "stepIntro": "This plugin asks for access that only you can grant. Nothing below is implied by installing it, and every grant can be withdrawn later from the plugin page.",
       "sqlTitle": "Own database tables",
-      "sqlBody": "The plugin receives a connection to your database and owns its own tables — it creates and migrates them itself. It cannot read or write tables belonging to omadia or to another plugin.",
+      "sqlBody": "The plugin receives a connection to your database and owns its own tables — it creates and migrates them itself. It cannot read or write tables belonging to idaria or to another plugin.",
       "sqlLedger": "Migration ledger: {ledger}",
       "sqlLedgerDrift": "A grant is on record for a different table ({ledger}). The plugin has since changed the table it asks for, so the old grant no longer counts — tick the box to grant the new one.",
-      "publicPathsIntro": "These paths answer without an omadia login, because the caller has none to present. Each one is still authenticated by the plugin itself.",
+      "publicPathsIntro": "These paths answer without an idaria login, because the caller has none to present. Each one is still authenticated by the plugin itself.",
       "publicPathBody": "Served without a session once you grant it. Until you do, the path is not reachable at all, not even when signed in.",
       "orphaned": "Also granted, but no longer requested by the plugin: {paths}. These serve nothing; applying the form below clears them.",
       "optionalRequiresIntro": "Optional prerequisites. The plugin works without them, with reduced functionality — these are not permissions and there is nothing to grant here.",
@@ -5567,12 +5567,12 @@
     "legacyKind": {
       "title": "Legacy plugin",
       "agent": {
-        "what": "This plugin is of the retired kind 'agent': a plugin with an agent of its own. omadia no longer runs such plugins, and accepts no new version of one.",
+        "what": "This plugin is of the retired kind 'agent': a plugin with an agent of its own. idaria no longer runs such plugins, and accepts no new version of one.",
         "next": "Rebuild it in the Plugin Builder as a capability (tool or integration), then create the agent in the Agent Builder and grant it that capability."
       },
       "extension": {
-        "what": "This plugin is of the retired kind 'extension'. It keeps running as a system module, but omadia accepts no new version of it under that kind.",
-        "next": "Install a version that declares 'system-module' (infrastructure of omadia) or 'model' (a model provider) once its publisher provides one."
+        "what": "This plugin is of the retired kind 'extension'. It keeps running as a system module, but idaria accepts no new version of it under that kind.",
+        "next": "Install a version that declares 'system-module' (infrastructure of idaria) or 'model' (a model provider) once its publisher provides one."
       }
     }
   },
@@ -5771,9 +5771,9 @@
       "notConnected": "🔒 Not authorized",
       "expired": "⚠️ Authorization expired",
       "expiredHint": "The stored authorization no longer works. It expired or was withdrawn at the provider. Connect again to renew it.",
-      "disconnectRevoked": "Disconnected. {host} has revoked the access omadia had.",
-      "disconnectUnsupported": "Disconnected in omadia. {host} offers no way to revoke the access from here, so it may still be active there. Remove omadia in your account settings at {host}.",
-      "disconnectFailed": "Disconnected in omadia, but {host} did not confirm that the access is revoked. It may still be active there. Remove omadia in your account settings at {host}.",
+      "disconnectRevoked": "Disconnected. {host} has revoked the access idaria had.",
+      "disconnectUnsupported": "Disconnected in idaria. {host} offers no way to revoke the access from here, so it may still be active there. Remove idaria in your account settings at {host}.",
+      "disconnectFailed": "Disconnected in idaria, but {host} did not confirm that the access is revoked. It may still be active there. Remove idaria in your account settings at {host}.",
       "connect": "Connect",
       "disconnect": "Disconnect",
       "hintBrokered": "This server advertises automatic client registration — just connect and log in, usually no setup needed. If it declines registration, you'll be asked to register an app once.",
@@ -5800,11 +5800,11 @@
       "modeCimd": "Metadata document",
       "modeDcr": "Auto-registered",
       "modeManual": "Registered app",
-      "cimdBadgeWhy": "This server accepts a client ID metadata document, so omadia identifies itself by a URL this deployment publishes. No app registration was needed.",
-      "modeDcrWhy": "This server registered omadia automatically (dynamic client registration). The MCP spec is phasing this out in favour of metadata documents, but it keeps working — there is nothing to do.",
-      "modeManualWhy": "omadia uses an OAuth app you registered once at this issuer. This is the standard path for Microsoft Entra ID and Okta and stays fully supported.",
-      "hintCimd": "This server identifies omadia by a metadata document published on this deployment — nothing to register, just connect and log in.",
-      "cimdUnreachable": "This server would accept a client ID metadata document, but this deployment cannot publish one it can fetch. That usually means omadia is not reachable from the internet — normal for an on-premises install, since the identity provider has to fetch the document itself.",
+      "cimdBadgeWhy": "This server accepts a client ID metadata document, so idaria identifies itself by a URL this deployment publishes. No app registration was needed.",
+      "modeDcrWhy": "This server registered idaria automatically (dynamic client registration). The MCP spec is phasing this out in favour of metadata documents, but it keeps working — there is nothing to do.",
+      "modeManualWhy": "idaria uses an OAuth app you registered once at this issuer. This is the standard path for Microsoft Entra ID and Okta and stays fully supported.",
+      "hintCimd": "This server identifies idaria by a metadata document published on this deployment — nothing to register, just connect and log in.",
+      "cimdUnreachable": "This server would accept a client ID metadata document, but this deployment cannot publish one it can fetch. That usually means idaria is not reachable from the internet — normal for an on-premises install, since the identity provider has to fetch the document itself.",
       "cimdUnreachableReason": "Reason",
       "manualStillSupported": "Nothing is broken: register a one-time OAuth app for this issuer below and connect as usual.",
       "manualIsEnterprisePath": "This is the standard enterprise path, not a workaround. Microsoft Entra ID and Okta use pre-registered app registrations by design and will keep using this form.",
@@ -6029,7 +6029,7 @@
   },
   "adminRegistries": {
     "title": "Plugin Registries",
-    "intro": "Sources from which plugins are pulled into the store. New instances start with <hub>hub.omadia.ai</hub>. The token is stored encrypted and never shown again — only whether one is set. Changes take effect without a restart. If you remove every registry, the instance stays without one, also after a restart.",
+    "intro": "Sources from which plugins are pulled into the store. New instances start with <hub>hub.idaria.ai</hub>. The token is stored encrypted and never shown again — only whether one is set. Changes take effect without a restart. If you remove every registry, the instance stays without one, also after a restart.",
     "addHeading": "Add registry",
     "fields": {
       "name": "Name",
@@ -6442,14 +6442,14 @@
       "reset": "Reset",
       "resetting": "Resetting …",
       "dangerHeading": "Danger zone",
-      "dangerHelp": "Deleting removes the account permanently. The audit log keeps the entry. The account’s memory and data (remembered facts, conversations, datasets, processes) are NOT deleted with it: purge them first in the Danger Zone, axis User, with the omadia user id above.",
+      "dangerHelp": "Deleting removes the account permanently. The audit log keeps the entry. The account’s memory and data (remembered facts, conversations, datasets, processes) are NOT deleted with it: purge them first in the Danger Zone, axis User, with the idaria user id above.",
       "confirmDelete": "Really delete this account? This cannot be undone. Its memory and data stay unless you purged them in the Danger Zone first.",
       "confirmDeleteWithRoutines": "Really delete this account? Its {count, plural, one {# routine is} other {# routines are}} deleted with it. This cannot be undone. Its memory and data stay unless you purged them in the Danger Zone first.",
       "confirmDeleteRoutinesUnknown": "Really delete this account? Its routines could not be counted; any it owns are deleted with it. This cannot be undone. Its memory and data stay unless you purged them in the Danger Zone first.",
       "delete": "Delete user",
       "deleting": "Deleting …",
-      "omadiaUserId": "omadia user id: {id} — use it for the memory purge (axis User).",
-      "omadiaUserIdNone": "No omadia user id yet: the account has not signed in."
+      "idariaUserId": "idaria user id: {id} — use it for the memory purge (axis User).",
+      "idariaUserIdNone": "No idaria user id yet: the account has not signed in."
     }
   },
   "adminAudit": {
@@ -6600,7 +6600,7 @@
     "notifyOnlyTitle": "Manual update",
     "notifyOnlyBody": "No updater is configured, so this instance can report versions but not apply an update. On Docker Compose, deploy the optional overlay (docker-compose.update.yaml) to enable it. Otherwise update from the host:",
     "notifyOnlyComposeLabel": "Docker Compose",
-    "notifyOnlyComposeCmd": "OMADIA_VERSION={version} docker compose -f docker-compose.yaml [-f docker-compose.OVERLAY.yaml …] up -d",
+    "notifyOnlyComposeCmd": "IDARIA_VERSION={version} docker compose -f docker-compose.yaml [-f docker-compose.OVERLAY.yaml …] up -d",
     "notifyOnlyComposeOverlayHint": "Pass the same -f files you start the stack with. A plain docker compose up -d recreates the middleware from docker-compose.yaml alone, and it loses the settings of every overlay (embeddings, storage, diagrams, …). Setting COMPOSE_FILE in the project .env makes the plain command safe.",
     "notifyOnlyFlyLabel": "Fly.io",
     "notifyOnlyFlyOrderHint": "Run these in order — the middleware applies the schema migrations at boot, so let it report the new version before you move the admin UI.",
@@ -6704,7 +6704,7 @@
   "adminDangerZone": {
     "title": "Danger Zone · Memory Purge",
     "intro": "Deletes memory irreversibly along one axis: agent scratch, the knowledge graph’s <strong>remembered facts</strong> and its <strong>conversation history</strong> (turns, sessions, runs, tool calls, plans). The <em>team</em> and <em>channel</em> axes only delete the context trees under /memories/contexts — the knowledge graph has no team or channel scoping yet. Chat tabs, conversation transcripts under /memories/sessions, brand assets, core and UI preferences are never deleted. There is no undo — the server only accepts a delete after a preview of the same selection.",
-    "note": "<strong>Selector:</strong> for user / team / channel always <code>channelType~id</code>, where the id is either the raw native id or the key shown in the memory browser — e.g. <code>teams~AAD-OBJECT-ID</code> (user), <code>teams~19:abc@thread.tacv2</code> (team), <code>telegram~-1001234567890</code> (channel). On the user axis an omadia user id (UUID) instead selects that person’s member notes, remembered facts and conversation turns.",
+    "note": "<strong>Selector:</strong> for user / team / channel always <code>channelType~id</code>, where the id is either the raw native id or the key shown in the memory browser — e.g. <code>teams~AAD-OBJECT-ID</code> (user), <code>teams~19:abc@thread.tacv2</code> (team), <code>telegram~-1001234567890</code> (channel). On the user axis an idaria user id (UUID) instead selects that person’s member notes, remembered facts and conversation turns.",
     "targetTitle": "Target",
     "axisLabel": "Axis",
     "axes": {
@@ -6717,7 +6717,7 @@
     "selectorLabel": "Selector",
     "selectorPlaceholder": {
       "agent": "de.byte5.agent.calendar",
-      "user": "teams~AAD-OBJECT-ID or omadia user id",
+      "user": "teams~AAD-OBJECT-ID or idaria user id",
       "team": "teams~19:abc@thread.tacv2",
       "channel": "telegram~-1001234567890"
     },
@@ -6740,7 +6740,7 @@
     "forbiddenError": "Not authorized (403) — memory purge requires admin rights.",
     "selectorHint": {
       "agent": "Agent slug. Deletes the agent’s scratch tree, its context trees under /memories/contexts, its remembered facts and its conversation history.",
-      "user": "Always <code>channelType~id</code> (raw user id or the key from the memory browser), e.g. <code>teams~AAD-OBJECT-ID</code> — deletes the user tier across all agents and, when the channel identity is known, everything below. Or the person’s omadia user id or account id (both on the user page): deletes their member notes, the remembered facts they own alone (shared facts only lose them as owner), their conversation turns, datasets, stored processes and identity nodes. Conversation transcripts under /memories/sessions and chat tabs are kept.",
+      "user": "Always <code>channelType~id</code> (raw user id or the key from the memory browser), e.g. <code>teams~AAD-OBJECT-ID</code> — deletes the user tier across all agents and, when the channel identity is known, everything below. Or the person’s idaria user id or account id (both on the user page): deletes their member notes, the remembered facts they own alone (shared facts only lose them as owner), their conversation turns, datasets, stored processes and identity nodes. Conversation transcripts under /memories/sessions and chat tabs are kept.",
       "team": "Always <code>channelType~id</code> (raw team id or the key from the memory browser), e.g. <code>teams~19:abc@thread.tacv2</code>. Deletes the team tier across all agents.",
       "channel": "Always <code>channelType~id</code> (raw conversation id or the key from the memory browser), e.g. <code>telegram~-1001234567890</code>. Deletes the channel tier across all agents."
     },
@@ -6753,12 +6753,12 @@
       "kg_not_modelled": "The knowledge graph has no {axis, select, team {team} channel {channel} other {such}} scoping yet: remembered facts and conversation history stay untouched. Only the context trees under /memories/contexts are deleted.",
       "kg_history_unsupported": "This knowledge-graph provider cannot delete conversation history: turns, sessions and runs stay. Only remembered facts and scratch memory are deleted.",
       "user_axis_kg_only": "The selector matched knowledge-graph data but no context tree under /memories/contexts — the user’s scratch memory is not deleted.",
-      "user_axis_scratch_only": "The selector matched context trees but no knowledge-graph data or other stored data of a person (remembered facts, turns, datasets, processes) — check whether the selector names a person: an omadia user id, an account id or a known channelType~id.",
+      "user_axis_scratch_only": "The selector matched context trees but no knowledge-graph data or other stored data of a person (remembered facts, turns, datasets, processes) — check whether the selector names a person: an idaria user id, an account id or a known channelType~id.",
       "audit_unavailable": "No audit store is configured (no Postgres) — this purge is not recorded.",
       "audit_update_failed": "The purge ran, but its audit record {auditId} could not be completed and still shows as started.",
       "reseed_failed": "The defaults could not be written back; they return at the next restart unless MEMORY_SEED_MODE is skip.",
-      "user_selector_resolved": "The selector is {via, select, account_id {an account id} channel_identity {a channel identity} other {not an omadia user id}}; the purge works on that person’s omadia user id {omadiaUserId}.",
-      "user_unknown": "No person has this id: no knowledge-graph user and no account. Check whether you copied the omadia user id or the account id from the user page.",
+      "user_selector_resolved": "The selector is {via, select, account_id {an account id} channel_identity {a channel identity} other {not an idaria user id}}; the purge works on that person’s idaria user id {idariaUserId}.",
+      "user_unknown": "No person has this id: no knowledge-graph user and no account. Check whether you copied the idaria user id or the account id from the user page.",
       "user_layers_unsupported": "This installation cannot delete the person’s {layers}; they stay.",
       "generated_files_pending": "{count} generated files should have been deleted but were not: the Office or Diagrams plugin is not active, or its bucket refused the delete. They are deleted on the next purge or chat deletion; the bucket lifecycle rule is the backstop.",
       "sessions_not_revoked": "This installation cannot end the person’s open web sessions: they keep working under the deleted id until they sign in again. Delete or disable the account afterwards."
@@ -6786,7 +6786,7 @@
       "errorForbidden": "You are not allowed to delete this memory.",
       "errorGeneric": "The memories without an owner could not be loaded or deleted."
     },
-    "resolvedUser": "Selected person: omadia user id {omadiaUserId}.",
+    "resolvedUser": "Selected person: idaria user id {idariaUserId}.",
     "extraCounts": {
       "excerpts": "Excerpts of those facts",
       "datasets": "Datasets",
@@ -7055,7 +7055,7 @@
   },
   "adminDatasets": {
     "title": "Knowledge · Datasets",
-    "intro": "Import a CSV or Excel file as a structured dataset, read back the schema omadia inferred from it, and delete it again. An Excel workbook becomes one dataset per sheet. Agents reach a dataset through the <code>query_dataset</code> tool — filtered and aggregated server-side, never as a whole table pulled into a turn. A dataset is visible only to the account that imported it, so this list is yours, not the instance's.",
+    "intro": "Import a CSV or Excel file as a structured dataset, read back the schema idaria inferred from it, and delete it again. An Excel workbook becomes one dataset per sheet. Agents reach a dataset through the <code>query_dataset</code> tool — filtered and aggregated server-side, never as a whole table pulled into a turn. A dataset is visible only to the account that imported it, so this list is yours, not the instance's.",
     "uploadHeading": "Import table",
     "fields": {
       "file": "CSV or Excel file",
@@ -7205,9 +7205,9 @@
     "reactivateInProgress": "An embedding-provider change is already running. Wait for it to finish, then reload the page.",
     "dedupApplied": "Set the knowledge graph's duplicate-detection threshold to {value} — the value this model needs. Effective the next time the knowledge-graph plugin starts.",
     "dedupOperatorSet": "Left the duplicate-detection threshold at {current}, because it is set. {recommended} would fit this model.",
-    "dedupCleared": "Removed the duplicate-detection threshold {previous} that omadia had set for the previous model. The knowledge graph uses its default again from its next start.",
-    "dedupProvenanceRecommended": "Duplicate-detection threshold: {value}, set by omadia as the recommendation for {provider}. It is replaced or removed when the provider changes.",
-    "dedupProvenanceOperator": "Duplicate-detection threshold: {value}, set in the knowledge-graph configuration. omadia does not change it.",
+    "dedupCleared": "Removed the duplicate-detection threshold {previous} that idaria had set for the previous model. The knowledge graph uses its default again from its next start.",
+    "dedupProvenanceRecommended": "Duplicate-detection threshold: {value}, set by idaria as the recommendation for {provider}. It is replaced or removed when the provider changes.",
+    "dedupProvenanceOperator": "Duplicate-detection threshold: {value}, set in the knowledge-graph configuration. idaria does not change it.",
     "dedupProvenanceDefault": "Duplicate-detection threshold: knowledge-graph default (0.90).",
     "corpusTitle": "Stored corpus",
     "corpusModel": "Recorded model",
@@ -7345,7 +7345,7 @@
       "deleteConfirm": "Really delete this memory? The audit trail is preserved.",
       "noOwners": "No owners — the memory is only visible to admins.",
       "removeOwnerTitle": "Remove owner",
-      "addOwnerPlaceholder": "Add omadiaUserId (uuid)",
+      "addOwnerPlaceholder": "Add idariaUserId (uuid)",
       "reasonPlaceholder": "Reason (optional, recorded in the audit log)",
       "addOwner": "+ Add owner",
       "deleteTitle": "Hard-delete the memory (audit trail remains)",
@@ -7526,7 +7526,7 @@
   },
   "routines": {
     "page": {
-      "metaTitle": "Routines · omadia",
+      "metaTitle": "Routines · idaria",
       "kicker": "Routines",
       "title": "Cron jobs & routines.",
       "intro": "Your own recurring agent runs. They are created in the chat (manage_routine tool); here you can see everything at a glance and pause or delete.",
@@ -7651,7 +7651,7 @@
       "showLess": "less"
     },
     "runDetail": {
-      "metaTitle": "Routine Run · omadia",
+      "metaTitle": "Routine Run · idaria",
       "errorUnreachableFallback": "Run detail unreachable.",
       "breadcrumbRoutines": "Routines",
       "loadErrorTitle": "Run unreachable",
@@ -7677,7 +7677,7 @@
   },
   "system": {
     "page": {
-      "metaTitle": "System · omadia",
+      "metaTitle": "System · idaria",
       "title": "Platform health.",
       "intro": "Runtime, persistence, backup. Metadata only — no secrets.",
       "errorUnknownLoad": "Unknown error while loading the vault status.",
@@ -7739,7 +7739,7 @@
     }
   },
   "help": {
-    "metaTitle": "Help · omadia",
+    "metaTitle": "Help · idaria",
     "kicker": "Help",
     "title": "Help & support",
     "intro": "Answers to the states you are most likely to get stuck in, plus where to reach us when they do not help.",
@@ -7757,7 +7757,7 @@
       },
       "cliNotInstalled": {
         "question": "A subscription CLI shows as not installed",
-        "answer": "The CLI has to be installed on the server that runs omadia, not on your laptop. The Subscriptions tab shows the exact install command; after installing, use “Re-check”.",
+        "answer": "The CLI has to be installed on the server that runs idaria, not on your laptop. The Subscriptions tab shows the exact install command; after installing, use “Re-check”.",
         "action": "Open LLM access"
       },
       "noModels": {
@@ -7813,7 +7813,7 @@
       "expiresIn": "The code expires in {seconds} seconds.",
       "consentHint": "If the sign-in page asks for approval first: approve here, then enter the code.",
       "consentLink": "Open the consent page",
-      "waiting": "omadia is waiting for the sign-in to finish. This page updates by itself."
+      "waiting": "idaria is waiting for the sign-in to finish. This page updates by itself."
     },
     "signedIn": {
       "badge": "Signed in",
@@ -7823,10 +7823,10 @@
       "tokenExpires": "Current access token valid until",
       "tenant": "Tenant",
       "scopes": "Permissions",
-      "staleNote": "The current access token has expired — not a fault, and nothing to act on. omadia renews it before the next use and the sign-in stays valid.",
+      "staleNote": "The current access token has expired — not a fault, and nothing to act on. idaria renews it before the next use and the sign-in stays valid.",
       "selfRenewing": "The sign-in stays valid and renews itself. You only have to sign in again when this panel says the sign-in is missing.",
       "technicalHeading": "Technical details",
-      "tokenExpiresHint": "Microsoft sets the access token lifetime (roughly 60 to 90 minutes) and it cannot be configured. It says nothing about the sign-in: omadia fetches a fresh token before each use."
+      "tokenExpiresHint": "Microsoft sets the access token lifetime (roughly 60 to 90 minutes) and it cannot be configured. It says nothing about the sign-in: idaria fetches a fresh token before each use."
     },
     "expired": {
       "headline": "The sign-in code expired.",
@@ -7887,7 +7887,7 @@
   "privacyShieldBanner": {
     "title": "Privacy Shield is off",
     "body": "No Privacy Guard is running. Every chat sends tool results, chat history and recalled context to the LLM unmasked, and no receipt is shown. Reinstall the Privacy Guard to turn masking back on.",
-    "bodyForceGuarded": "No Privacy Guard is running, although OMADIA_PRIVACY_FORCE_GUARDED is set: the org policy cannot mask anything without it. Every chat sends tool results, chat history and recalled context to the LLM unmasked. Reinstall the Privacy Guard.",
+    "bodyForceGuarded": "No Privacy Guard is running, although IDARIA_PRIVACY_FORCE_GUARDED is set: the org policy cannot mask anything without it. Every chat sends tool results, chat history and recalled context to the LLM unmasked. Reinstall the Privacy Guard.",
     "cta": "Privacy Guard",
     "bodyNotRunning": "The Privacy Guard is installed but not running, so nothing is masked: every chat sends tool results, chat history and recalled context to the LLM unmasked. Open the Privacy Guard to see why it did not start."
   },
@@ -7912,7 +7912,7 @@
     "ctaAutoApproved": "See auto-approvals"
   },
   "adminPrivacyFields": {
-    "metaTitle": "Field classification · omadia",
+    "metaTitle": "Field classification · idaria",
     "title": "Field classification",
     "intro": "The Privacy Guard masks every field in tool results that it cannot prove to be non-personal. Fields it can prove non-personal (every relation target a known non-personal model, or a confident schema review with clean name checks) are auto-approved — model-scoped, never as a wildcard, and revertible. Every other field is suggested here and stays masked until an admin confirms it: confirming adds a model-scoped entry to the Privacy Guard's non_personal_fields setting, and revert removes it again.",
     "loading": "Loading fields…",

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers, Wave 5 Conductor (#1719)
+- **Deciders:** idaria maintainers, Wave 5 Conductor (#1719)
 - **Refines:** [ADR-0132](0132-conductor-workflow-templates-are-slot-parameterized-data.md)
 
 ## Context and Problem Statement

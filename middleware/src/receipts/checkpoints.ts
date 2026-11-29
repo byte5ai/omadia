@@ -74,6 +74,7 @@ export function checkpointSigningInput(input: {
   headHash: Buffer;
   signedAtIso: string;
 }): Buffer {
+  // legacy domain separator from before the rename to idaria; changing it invalidates stored data.
   return Buffer.from(
     `omadia-audit-checkpoint-v1\n${input.streamId}\n${String(input.seq)}\n${input.headHash.toString('hex')}\n${input.signedAtIso}`,
     'utf-8',

@@ -87,7 +87,7 @@ slots:
       an admin-UI router or doing anything else that needs module-top
       imports beyond the auto-managed ones. Third-party imports must be
       backed by entries in package.json#peerDependencies — express, zod,
-      and @omadia/plugin-ui-helpers ship by default.
+      and @idaria/plugin-ui-helpers ship by default.
   - key: external-reads-imports
     target_file: plugin.ts
     required: false

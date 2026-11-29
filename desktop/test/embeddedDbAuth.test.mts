@@ -72,7 +72,7 @@ function freshCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluster {
 
 /** A cluster from before SCRAM: initdb -A trust, a kernel that ran as superuser. */
 function trustEraCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluster {
-  return new FakeCluster({ hba: initdbHba('trust'), superuserPassword: null, databases: ['omadia'], ...extra });
+  return new FakeCluster({ hba: initdbHba('trust'), superuserPassword: null, databases: ['idaria'], ...extra });
 }
 
 /** A provisioned cluster whose passwords the shell no longer has (lost or regenerated secrets.enc). */
@@ -81,7 +81,7 @@ function strangerCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluster {
     hba: renderHba(),
     superuserPassword: OLD.superuserPassword,
     kernelRole: { password: OLD.kernelPassword },
-    databases: ['omadia'],
+    databases: ['idaria'],
     ...extra,
   });
 }
@@ -92,7 +92,7 @@ function provisionedCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluste
     hba: renderHba(),
     superuserPassword: CREDS.superuserPassword,
     kernelRole: { password: CREDS.kernelPassword },
-    databases: ['omadia'],
+    databases: ['idaria'],
     ...extra,
   });
 }
@@ -137,7 +137,7 @@ describe('pg_hba.conf rendering', () => {
       const tokens = line.split(/\s+/);
       assert.ok(!tokens.includes('trust'), `no trust rule: ${line}`);
       assert.equal(tokens.at(-1), 'scram-sha-256', line);
-      assert.ok(tokens.includes('omadia,omadia_kernel'), `only the shell's roles: ${line}`);
+      assert.ok(tokens.includes('idaria,idaria_kernel'), `only the shell's roles: ${line}`);
     }
     assert.ok(lines.some((line) => line.includes('127.0.0.1/32')));
     assert.ok(lines.some((line) => line.includes('::1/128')));
@@ -147,7 +147,7 @@ describe('pg_hba.conf rendering', () => {
   it('is classified by its rules, not by the comments that mention trust', () => {
     assert.equal(hbaMode(initdbHba('scram-sha-256')), 'scram');
     assert.equal(hbaMode(initdbHba('trust')), 'trust');
-    assert.equal(hbaMode(`${renderHba()}host all omadia 127.0.0.1/32 trust\n`), 'trust');
+    assert.equal(hbaMode(`${renderHba()}host all idaria 127.0.0.1/32 trust\n`), 'trust');
     assert.equal(hbaMode(initdbHba('md5')), 'unknown');
     assert.equal(hbaMode('# only a comment\n\n'), 'unknown');
     assert.equal(hbaMode('this is not a pg_hba.conf'), 'unknown');
@@ -161,23 +161,23 @@ describe('kernelDatabaseUrl', () => {
     const password = 'p@ss:/?#word';
     const url = new URL(kernelDatabaseUrl({ host: '127.0.0.1', port: 54_321 }, password));
     assert.equal(url.protocol, 'postgresql:');
-    assert.equal(url.username, 'omadia_kernel');
+    assert.equal(url.username, 'idaria_kernel');
     assert.notEqual(url.username, DB_SUPERUSER);
     assert.equal(decodeURIComponent(url.password), password);
     assert.equal(url.hostname, '127.0.0.1');
     assert.equal(url.port, '54321');
-    assert.equal(url.pathname, '/omadia');
+    assert.equal(url.pathname, '/idaria');
   });
 
   it('puts a socket directory in as a percent-encoded host, the form pg reads as a Unix socket', () => {
-    const dir = '/Users/synthetic user,+x/Library/Application Support/omadia/pg-socket';
+    const dir = '/Users/synthetic user,+x/Library/Application Support/idaria/pg-socket';
     const dsn = kernelDatabaseUrl({ host: dir, port: 54_321 }, '2'.repeat(64));
     // What the kernel's pools do with DATABASE_URL (`new Pool({ connectionString })`).
     const client = new pg.Client({ connectionString: dsn });
     assert.equal(client.host, dir, 'pg connects to <host>/.s.PGSQL.<port> when the host is a path');
     assert.equal(client.port, 54_321);
-    assert.equal(client.user, 'omadia_kernel');
-    assert.equal(client.database, 'omadia');
+    assert.equal(client.user, 'idaria_kernel');
+    assert.equal(client.database, 'idaria');
     assert.equal(client.password, '2'.repeat(64));
   });
 });
@@ -211,12 +211,12 @@ describe('scramVerifier and passwordStatement', () => {
     const first = scramVerifier(CREDS.kernelPassword);
     const second = scramVerifier(CREDS.kernelPassword);
     assert.notEqual(first, second);
-    const statement = passwordStatement('omadia_kernel', CREDS.kernelPassword);
+    const statement = passwordStatement('idaria_kernel', CREDS.kernelPassword);
     for (const text of [first, second, statement]) {
       assert.ok(!text.includes(CREDS.kernelPassword));
     }
     // Single-user mode reads one statement per line.
-    assert.match(statement, /^ALTER ROLE omadia_kernel WITH PASSWORD 'SCRAM-SHA-256\$4096:[A-Za-z0-9+/=$:]+'$/);
+    assert.match(statement, /^ALTER ROLE idaria_kernel WITH PASSWORD 'SCRAM-SHA-256\$4096:[A-Za-z0-9+/=$:]+'$/);
   });
 });
 
@@ -228,7 +228,7 @@ describe('ensureClusterAuth — a cluster fresh from initdb', () => {
     assertInOrder(cluster.calls, ['writeHba(scram)', 'startServer(scram)']);
     assert.deepEqual(singleUserRuns(cluster), [], 'initdb already set the bootstrap password');
     const statements = cluster.statements();
-    const createRole = statements.find((s) => s.startsWith('omadia@postgres: create role omadia_kernel'));
+    const createRole = statements.find((s) => s.startsWith('idaria@postgres: create role idaria_kernel'));
     assert.ok(createRole, statements.join('\n'));
     for (const attribute of ['LOGIN', 'NOSUPERUSER', 'NOCREATEDB', 'NOCREATEROLE', 'NOREPLICATION', 'NOBYPASSRLS']) {
       assert.ok(createRole.split(' ').includes(attribute), `${attribute} in ${createRole}`);
@@ -236,13 +236,13 @@ describe('ensureClusterAuth — a cluster fresh from initdb', () => {
     // PG15+ grants CREATE on `public` through the implicit pg_database_owner
     // membership, which a NOINHERIT role does not use.
     assert.ok(!createRole.includes('NOINHERIT'));
-    assert.ok(statements.includes('omadia@postgres: create database omadia owner omadia_kernel'));
+    assert.ok(statements.includes('idaria@postgres: create database idaria owner idaria_kernel'));
     // pgvector is not a trusted extension: only the superuser can create it,
     // and the kernel's own CREATE EXTENSION IF NOT EXISTS then finds it.
-    assert.ok(statements.includes('omadia@omadia: extension vector'));
-    assert.ok(statements.includes('omadia@omadia: extension pg_trgm'));
+    assert.ok(statements.includes('idaria@idaria: extension vector'));
+    assert.ok(statements.includes('idaria@idaria: extension pg_trgm'));
     assert.equal(cluster.hbaOnDisk, renderHba());
-    assert.ok(cluster.accepts('omadia_kernel', CREDS.kernelPassword));
+    assert.ok(cluster.accepts('idaria_kernel', CREDS.kernelPassword));
     assert.deepEqual(warnings(cluster), [], 'a fresh cluster is not a migration');
   });
 
@@ -250,24 +250,24 @@ describe('ensureClusterAuth — a cluster fresh from initdb', () => {
     const cluster = freshCluster();
     await ensureClusterAuth(cluster, CREDS);
     assertInOrder(cluster.calls, [
-      /create database omadia owner omadia_kernel$/,
+      /create database idaria owner idaria_kernel$/,
       /: extension vector$/,
       /: transfer ownership$/,
-      'sql omadia@omadia: password(omadia_kernel)',
+      'sql idaria@idaria: password(idaria_kernel)',
     ]);
   });
 
   it('a failure half way leaves the kernel locked out, so the next start provisions again', async () => {
     const cluster = freshCluster({ failOn: /^CREATE DATABASE/ });
     await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure/);
-    assert.equal(cluster.accepts('omadia_kernel', CREDS.kernelPassword), false);
+    assert.equal(cluster.accepts('idaria_kernel', CREDS.kernelPassword), false);
 
     await cluster.stopServer(); // what embeddedDb.ts does with a start that failed
     cluster.failOn = undefined;
     cluster.calls.length = 0;
     await ensureClusterAuth(cluster, CREDS);
-    assert.ok(cluster.statements().includes('omadia@postgres: create database omadia owner omadia_kernel'));
-    assert.ok(cluster.accepts('omadia_kernel', CREDS.kernelPassword));
+    assert.ok(cluster.statements().includes('idaria@postgres: create database idaria owner idaria_kernel'));
+    assert.ok(cluster.accepts('idaria_kernel', CREDS.kernelPassword));
   });
 });
 
@@ -276,24 +276,24 @@ describe('ensureClusterAuth — a cluster from the trust era', () => {
     const cluster = trustEraCluster();
     await ensureClusterAuth(cluster, CREDS);
     assertInOrder(cluster.calls, [
-      'singleUser: password(omadia)',
+      'singleUser: password(idaria)',
       'writeHba(scram)',
       'startServer(scram)',
-      /create role omadia_kernel/,
-      'sql omadia@postgres: alter database omadia owner omadia_kernel',
-      'sql omadia@omadia: transfer ownership',
-      'sql omadia@omadia: password(omadia_kernel)',
-      'connect(omadia_kernel@omadia)',
+      /create role idaria_kernel/,
+      'sql idaria@postgres: alter database idaria owner idaria_kernel',
+      'sql idaria@idaria: transfer ownership',
+      'sql idaria@idaria: password(idaria_kernel)',
+      'connect(idaria_kernel@idaria)',
     ]);
     assertEveryStartWithShellRules(cluster);
-    assert.ok(cluster.accepts('omadia', CREDS.superuserPassword));
+    assert.ok(cluster.accepts('idaria', CREDS.superuserPassword));
     assert.equal(cluster.hbaOnDisk, renderHba());
     assert.ok(warnings(cluster).some((line) => /trust-authenticated/.test(line)), 'the migration is logged');
   });
 
   it('keeps the trust-era rules and never starts when the bootstrap password cannot be set', async () => {
-    const cluster = trustEraCluster({ failOn: /^ALTER ROLE omadia WITH PASSWORD/ });
-    await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure: password\(omadia\)/);
+    const cluster = trustEraCluster({ failOn: /^ALTER ROLE idaria WITH PASSWORD/ });
+    await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure: password\(idaria\)/);
     assert.deepEqual(hbaWrites(cluster), []);
     assert.ok(!cluster.calls.some((call) => call.startsWith('startServer(')), 'a trust cluster is never started');
   });
@@ -305,26 +305,26 @@ describe('ensureClusterAuth — passwords the cluster no longer accepts', () => 
     await ensureClusterAuth(cluster, CREDS);
     assertInOrder(cluster.calls, [
       'startServer(scram)',
-      'connect(omadia@postgres)',
+      'connect(idaria@postgres)',
       'stopServer',
-      'singleUser: password(omadia)',
+      'singleUser: password(idaria)',
       'startServer(scram)',
-      'connect(omadia@postgres)',
-      'sql omadia@omadia: password(omadia_kernel)',
+      'connect(idaria@postgres)',
+      'sql idaria@idaria: password(idaria_kernel)',
     ]);
     assert.deepEqual(hbaWrites(cluster), [], 'the rules were the shell\'s all along');
     assertEveryStartWithShellRules(cluster);
     assert.ok(warnings(cluster).some((line) => /single-user/.test(line)), 'the repair is logged at warn');
-    assert.ok(cluster.accepts('omadia', CREDS.superuserPassword));
-    assert.ok(cluster.accepts('omadia_kernel', CREDS.kernelPassword));
-    assert.equal(cluster.accepts('omadia_kernel', OLD.kernelPassword), false);
+    assert.ok(cluster.accepts('idaria', CREDS.superuserPassword));
+    assert.ok(cluster.accepts('idaria_kernel', CREDS.kernelPassword));
+    assert.equal(cluster.accepts('idaria_kernel', OLD.kernelPassword), false);
   });
 
   it('reports a failing single-user run and leaves the server stopped', async () => {
-    const cluster = strangerCluster({ failOn: /^ALTER ROLE omadia WITH PASSWORD/ });
-    await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure: password\(omadia\)/);
+    const cluster = strangerCluster({ failOn: /^ALTER ROLE idaria WITH PASSWORD/ });
+    await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure: password\(idaria\)/);
     assert.equal(cluster.running, false);
-    assert.equal(cluster.calls.at(-1), 'singleUser: password(omadia)');
+    assert.equal(cluster.calls.at(-1), 'singleUser: password(idaria)');
   });
 
   it('reports a server that does not come back', async () => {
@@ -363,8 +363,8 @@ describe('ensureClusterAuth — steady state', () => {
     assert.deepEqual(singleUserRuns(cluster), []);
     assert.deepEqual(cluster.calls.filter((call) => call.startsWith('startServer(')), ['startServer(scram)']);
     assert.deepEqual(
-      cluster.statements().filter((s) => s.startsWith('omadia@')),
-      ['omadia@postgres: data directory?'],
+      cluster.statements().filter((s) => s.startsWith('idaria@')),
+      ['idaria@postgres: data directory?'],
       'the superuser only proves the server is this cluster on a normal start',
     );
     assert.deepEqual(warnings(cluster), []);
@@ -374,7 +374,7 @@ describe('ensureClusterAuth — steady state', () => {
     const cluster = provisionedCluster({ kernelReportsUntilAltered: { rolsuper: true } });
     await ensureClusterAuth(cluster, CREDS);
     assert.ok(
-      cluster.statements().some((s) => s.startsWith('omadia@postgres: alter role omadia_kernel LOGIN NOSUPERUSER')),
+      cluster.statements().some((s) => s.startsWith('idaria@postgres: alter role idaria_kernel LOGIN NOSUPERUSER')),
       cluster.statements().join('\n'),
     );
   });
@@ -384,7 +384,7 @@ describe('ensureClusterAuth — steady state', () => {
       hba: initdbHba('scram-sha-256'),
       superuserPassword: CREDS.superuserPassword,
       kernelRole: { password: CREDS.kernelPassword },
-      databases: ['omadia'],
+      databases: ['idaria'],
     });
     await ensureClusterAuth(cluster, CREDS);
     assertInOrder(cluster.calls, ['writeHba(scram)', 'startServer(scram)']);
@@ -394,9 +394,9 @@ describe('ensureClusterAuth — steady state', () => {
 
   it('treats rules it did not write like unverified ones: password first, then its own rules', async () => {
     for (const hba of [initdbHba('md5'), null]) {
-      const cluster = new FakeCluster({ hba, superuserPassword: CREDS.superuserPassword, databases: ['omadia'] });
+      const cluster = new FakeCluster({ hba, superuserPassword: CREDS.superuserPassword, databases: ['idaria'] });
       await ensureClusterAuth(cluster, CREDS);
-      assertInOrder(cluster.calls, ['singleUser: password(omadia)', 'writeHba(scram)', 'startServer(scram)']);
+      assertInOrder(cluster.calls, ['singleUser: password(idaria)', 'writeHba(scram)', 'startServer(scram)']);
     }
   });
 });
@@ -406,13 +406,13 @@ describe('ensureClusterAuth — extensions', () => {
     const cluster = freshCluster({ extensions: ['pg_trgm'] });
     await ensureClusterAuth(cluster, CREDS);
     assert.ok(warnings(cluster).some((line) => line.includes('"vector"')));
-    assert.ok(cluster.accepts('omadia_kernel', CREDS.kernelPassword));
+    assert.ok(cluster.accepts('idaria_kernel', CREDS.kernelPassword));
   });
 
   it('any other extension failure stops the start', async () => {
     const cluster = freshCluster({ failOn: /^CREATE EXTENSION IF NOT EXISTS vector/ });
     await assert.rejects(ensureClusterAuth(cluster, CREDS), /synthetic failure: extension vector/);
-    assert.equal(cluster.accepts('omadia_kernel', CREDS.kernelPassword), false);
+    assert.equal(cluster.accepts('idaria_kernel', CREDS.kernelPassword), false);
   });
 });
 
@@ -422,7 +422,7 @@ describe('transferOwnershipSql — the ownership transfer resists a hostile sear
   // owning role could shadow it with a function of its own and have that run
   // with the shell's rights. So every call is schema-qualified and the block
   // pins its own search_path before it resolves any name.
-  const sql = transferOwnershipSql(DB_SUPERUSER, 'omadia_kernel');
+  const sql = transferOwnershipSql(DB_SUPERUSER, 'idaria_kernel');
 
   it('calls only pg_catalog.format, never an unqualified format()', () => {
     assert.ok(sql.includes('pg_catalog.format('), 'the transfer calls pg_catalog.format');

@@ -3,8 +3,8 @@ import {
   buildEmailColdStartTarget,
   modelReadableToolErrorMessage,
   toolErrorFromException,
-} from '@omadia/plugin-api';
-import { turnContext } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import { turnContext } from '@idaria/orchestrator';
 import { z } from 'zod';
 
 import { formatInTimeZone, nextCronRun, resolveTimeZone, UTC_ZONE } from '../../scheduler/zonedCron.js';

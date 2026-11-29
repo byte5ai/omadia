@@ -1,8 +1,8 @@
 /**
  * Shared test stub for the `teamsProvisioner@1` accessor (wave W1a, epic
- * byte5ai/omadia#860).
+ * byte5ai/idaria#860).
  *
- * The `@omadia/integration-microsoft365` connector is not vendored in this
+ * The `@idaria/integration-microsoft365` connector is not vendored in this
  * checkout, so tests for every kernel-side consumer (the choke-point module,
  * the provisioning job runner, the operator teams-identity routes) drive a
  * stub that IMPLEMENTS the mirrored {@link TeamsProvisionerAccessor}
@@ -113,7 +113,7 @@ export function createStubTeamsProvisioner(
         installationId: 'install-chat-0000',
       },
     }),
-    // Connector >= 0.4.0 (byte5ai/omadia#900). Pass
+    // Connector >= 0.4.0 (byte5ai/idaria#900). Pass
     // `{ uninstallFromTeam: undefined }` to model an OLDER connector — the
     // stub then omits the key entirely, which is what feature detection has
     // to see (a present-but-undefined property would still be a key).

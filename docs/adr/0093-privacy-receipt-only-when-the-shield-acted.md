@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   issues #757 (persistence, PR #763), #1081, #1541, #1549, #1562; PRs #1612, #1619.
 - **Supersedes:** —
 

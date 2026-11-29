@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/memory",
+  "name": "@idaria/memory",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*",
+    "@idaria/plugin-api": "*",
     "express": "^5.1.0"
   },
   "engines": {

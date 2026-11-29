@@ -119,12 +119,12 @@ describe('listPackageTypesTool', () => {
 
   it('returns sharper, actionable hint for forbidden internal packages', async () => {
     // OB-44: agent sometimes calls list_package_types with
-    // '@omadia/plugin-api' looking for PluginContext, but those
+    // '@idaria/plugin-api' looking for PluginContext, but those
     // types are duplicated locally in the boilerplate's types.ts to
     // honour the standalone-compile contract. Generic "not installed"
     // burns 1-3 fix-up turns; the sharper hint short-circuits that.
     const result = await listPackageTypesTool.run(
-      { packageName: '@omadia/plugin-api' },
+      { packageName: '@idaria/plugin-api' },
       harness.context(),
     );
     assert.equal(result.ok, false);
@@ -137,17 +137,17 @@ describe('listPackageTypesTool', () => {
 
   it('still resolves cross-plugin integration packages on disk (not in forbidden list)', async () => {
     // Counter-test for the OB-44 fix: forbidden list must stay narrow.
-    // @omadia/integration-* packages ARE shipped into the build
+    // @idaria/integration-* packages ARE shipped into the build
     // template (used by external_reads codegen) and must NOT short-
     // circuit to the forbidden-hint path.
     seedFakePackage(
       harness.context().templateRoot,
-      '@omadia/integration-odoo',
+      '@idaria/integration-odoo',
       { 'index.d.ts': 'export class OdooClient {}\n' },
       { types: 'index.d.ts' },
     );
     const result = await listPackageTypesTool.run(
-      { packageName: '@omadia/integration-odoo' },
+      { packageName: '@idaria/integration-odoo' },
       harness.context(),
     );
     assert.equal(result.ok, true);

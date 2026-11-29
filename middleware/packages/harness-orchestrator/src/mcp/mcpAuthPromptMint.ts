@@ -37,7 +37,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { MCP_AUTH_PROMPT_PREFIX } from '@omadia/plugin-api';
+import { MCP_AUTH_PROMPT_PREFIX } from '@idaria/plugin-api';
 
 import { turnContext } from '../turnContext.js';
 

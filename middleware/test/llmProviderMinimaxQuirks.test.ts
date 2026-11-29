@@ -10,18 +10,18 @@ import { test } from 'node:test';
 
 import type OpenAI from 'openai';
 
-import { registerAnthropicAdapter } from '@omadia/llm-adapter-anthropic';
+import { registerAnthropicAdapter } from '@idaria/llm-adapter-anthropic';
 import {
   classifyOpenAiError,
   createOpenAiProvider,
   registerOpenAiAdapter,
-} from '@omadia/llm-adapter-openai';
+} from '@idaria/llm-adapter-openai';
 import {
   defaultLlmAdapters,
   LlmProviderCatalog,
   resolveLlmProvider,
   type LlmRequest,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 // resolveLlmProvider resolves via the wire-format adapter registry (registered
 // at boot in the app). Tests run without boot — register into the process-default

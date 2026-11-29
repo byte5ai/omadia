@@ -28,7 +28,7 @@ import type { SecretVault } from '../src/secrets/vault.js';
 
 /**
  * `compat.core` is the host range a plugin's manifest states. A plugin links
- * against the HOST's `@omadia/plugin-api` at runtime, so a range that excludes
+ * against the HOST's `@idaria/plugin-api` at runtime, so a range that excludes
  * this host means the plugin may not even load. The range is checked where a
  * package comes in: at upload (`package.incompatible_core`, HTTP 409) and at
  * install (`install.incompatible_core`, 409). Synthetic plugins throughout.
@@ -123,7 +123,7 @@ describe('checkCoreCompat', () => {
       assert.equal(refusal.reason, 'unsatisfied');
       assert.equal(refusal.compat_core, range);
       assert.equal(refusal.host_plugin_api, host);
-      for (const part of ["'@test/p' 0.3.1", range, `@omadia/plugin-api ${host}`]) {
+      for (const part of ["'@test/p' 0.3.1", range, `@idaria/plugin-api ${host}`]) {
         assert.ok(refusal.message.includes(part), `${part} missing: ${refusal.message}`);
       }
     }
@@ -140,7 +140,7 @@ describe('checkCoreCompat', () => {
     assert.equal(refusal?.reason, 'invalid_range');
   });
 
-  it("reads this host's version from the installed @omadia/plugin-api", () => {
+  it("reads this host's version from the installed @idaria/plugin-api", () => {
     const pkg = JSON.parse(
       readFileSync(path.join(MIDDLEWARE, 'packages', 'plugin-api', 'package.json'), 'utf8'),
     ) as { version: string };
@@ -179,10 +179,10 @@ describe('#1463 — versions the range admits but this core cannot start', () =>
 
   it('refuses a listed plugin below its minimum startable version, naming the way out', () => {
     for (const [id, version, minimum] of [
-      ['@omadia/integration-odoo', '0.2.0', '0.2.1'],
-      ['@omadia/agent-odoo-hr', '0.2.7', '0.2.8'],
-      ['@omadia/agent-odoo-accounting', '0.1.3', '0.1.4'],
-      ['@omadia/agent-confluence', '0.3.2', '0.3.3'],
+      ['@idaria/integration-odoo', '0.2.0', '0.2.1'],
+      ['@idaria/agent-odoo-hr', '0.2.7', '0.2.8'],
+      ['@idaria/agent-odoo-accounting', '0.1.3', '0.1.4'],
+      ['@idaria/agent-confluence', '0.3.2', '0.3.3'],
     ] as const) {
       const refusal = checkCoreCompat({ id, version }, HOST);
       assert.equal(refusal?.reason, 'below_minimum', id);
@@ -191,22 +191,22 @@ describe('#1463 — versions the range admits but this core cannot start', () =>
   });
 
   it('admits the minimum version and anything newer, and every other plugin', () => {
-    assert.equal(checkCoreCompat({ id: '@omadia/integration-odoo', version: '0.2.1' }, HOST), null);
-    assert.equal(checkCoreCompat({ id: '@omadia/integration-odoo', version: '0.3.0' }, HOST), null);
+    assert.equal(checkCoreCompat({ id: '@idaria/integration-odoo', version: '0.2.1' }, HOST), null);
+    assert.equal(checkCoreCompat({ id: '@idaria/integration-odoo', version: '0.3.0' }, HOST), null);
     assert.equal(checkCoreCompat({ id: '@acme/integration-odoo', version: '0.0.1' }, HOST), null);
   });
 
   it('#2043 — facilitator 0.7.x is not started: it would offer moderations that cannot run', () => {
-    const refusal = checkCoreCompat({ id: '@omadia/agent-facilitator', version: '0.7.3' }, '1.56.0');
+    const refusal = checkCoreCompat({ id: '@idaria/agent-facilitator', version: '0.7.3' }, '1.56.0');
     assert.equal(refusal?.reason, 'below_minimum');
     assert.match(refusal?.message ?? '', /removed when facilitators became native/);
-    assert.match(refusal?.message ?? '', /Install @omadia\/agent-facilitator 1\.0\.0 or newer/);
-    assert.equal(checkCoreCompat({ id: '@omadia/agent-facilitator', version: '1.0.0' }, '1.56.0'), null);
+    assert.match(refusal?.message ?? '', /Install @idaria\/agent-facilitator 1\.0\.0 or newer/);
+    assert.equal(checkCoreCompat({ id: '@idaria/agent-facilitator', version: '1.0.0' }, '1.56.0'), null);
     // The part the runtimes ask before activating an installed plugin.
-    assert.equal(startableRefusal({ id: '@omadia/agent-facilitator', version: '0.6.0' })?.reason, 'below_minimum');
-    assert.equal(startableRefusal({ id: '@omadia/agent-facilitator', version: '1.0.1' }), null);
+    assert.equal(startableRefusal({ id: '@idaria/agent-facilitator', version: '0.6.0' })?.reason, 'below_minimum');
+    assert.equal(startableRefusal({ id: '@idaria/agent-facilitator', version: '1.0.1' }), null);
     assert.throws(
-      () => assertStartable({ id: '@omadia/agent-facilitator', version: '0.7.3' }),
+      () => assertStartable({ id: '@idaria/agent-facilitator', version: '0.7.3' }),
       (err: unknown) => err instanceof PluginNotStartableError && /cannot start on this host/.test(err.message),
     );
     assert.doesNotThrow(() => assertStartable({ id: '@acme/anything', version: '0.0.1' }));
@@ -214,7 +214,7 @@ describe('#1463 — versions the range admits but this core cannot start', () =>
 
   it('still reports an unsatisfied range first', () => {
     const refusal = checkCoreCompat(
-      { id: '@omadia/integration-odoo', version: '0.2.0', compat_core: '>=2.0' },
+      { id: '@idaria/integration-odoo', version: '0.2.0', compat_core: '>=2.0' },
       HOST,
     );
     assert.equal(refusal?.reason, 'unsatisfied');

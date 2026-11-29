@@ -10,7 +10,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ProcessConversationMessageRecord } from '@omadia/plugin-api';
+import type { ProcessConversationMessageRecord } from '@idaria/plugin-api';
 
 import { ConversationMessageHub, type ProcessAccess } from '../src/channels/conversationMessages/hub.js';
 import { createProcessConversationMessagesService } from '../src/channels/conversationMessages/service.js';

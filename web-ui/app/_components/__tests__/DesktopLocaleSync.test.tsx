@@ -11,7 +11,7 @@ import { DesktopUiReady } from '../DesktopUiReady';
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 
 type BridgeWindow = Window & {
-  omadia?: { setUiLocale?: (locale: string) => void; uiReady?: () => void };
+  idaria?: { setUiLocale?: (locale: string) => void; uiReady?: () => void };
 };
 
 const LAYOUT_FILE = path.resolve(__dirname, '../../layout.tsx');
@@ -25,7 +25,7 @@ function withLocale(locale: string) {
 }
 
 afterEach(() => {
-  delete (window as BridgeWindow).omadia;
+  delete (window as BridgeWindow).idaria;
 });
 
 /**
@@ -35,7 +35,7 @@ afterEach(() => {
 describe('<DesktopLocaleSync />', () => {
   it('tells the desktop shell the language on first render', () => {
     const setUiLocale = vi.fn();
-    (window as BridgeWindow).omadia = { setUiLocale };
+    (window as BridgeWindow).idaria = { setUiLocale };
     render(withLocale('de'));
     expect(setUiLocale).toHaveBeenCalledTimes(1);
     expect(setUiLocale).toHaveBeenCalledWith('de');
@@ -43,7 +43,7 @@ describe('<DesktopLocaleSync />', () => {
 
   it('tells it again after a switch re-renders the provider', () => {
     const setUiLocale = vi.fn();
-    (window as BridgeWindow).omadia = { setUiLocale };
+    (window as BridgeWindow).idaria = { setUiLocale };
     const { rerender } = render(withLocale('de'));
     rerender(withLocale('en'));
     expect(setUiLocale).toHaveBeenCalledTimes(2);
@@ -57,8 +57,8 @@ describe('<DesktopLocaleSync />', () => {
 
 /**
  * #1074 review: the ready ping releases the recovery-key reminder, which
- * translates its text synchronously. If `omadia:uiReady` reaches the shell
- * before `omadia:uiLocale`, that reminder speaks the OS language on the first
+ * translates its text synchronously. If `idaria:uiReady` reaches the shell
+ * before `idaria:uiLocale`, that reminder speaks the OS language on the first
  * launch after an upgrade. Electron keeps IPC send order, so the web UI must
  * send the locale first.
  */
@@ -76,7 +76,7 @@ describe('locale before ready (#1074)', () => {
 
   it('sends the locale before the ready ping when mounted in that order', () => {
     const sent: string[] = [];
-    (window as BridgeWindow).omadia = {
+    (window as BridgeWindow).idaria = {
       setUiLocale: (locale) => sent.push(`uiLocale:${locale}`),
       uiReady: () => sent.push('uiReady'),
     };

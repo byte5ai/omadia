@@ -13,9 +13,9 @@ import type { Server } from 'node:http';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, OrchestratorRegistry } from '@omadia/orchestrator';
-import type { ChatSession, SessionConfigSnapshot } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, OrchestratorRegistry } from '@idaria/orchestrator';
+import type { ChatSession, SessionConfigSnapshot } from '@idaria/orchestrator';
 
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';

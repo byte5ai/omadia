@@ -44,7 +44,7 @@
  * (#575) and `RoleSourceRegistry` (#333) already use elsewhere in this repo.
  */
 
-import { parseSessionScope, type ScopeId } from '@omadia/channel-sdk';
+import { parseSessionScope, type ScopeId } from '@idaria/channel-sdk';
 import type { SkillLifecycleStatus } from './skillLifecycle.js';
 
 export type SkillResolutionLevel = 'personal' | 'shared' | 'team' | 'org';

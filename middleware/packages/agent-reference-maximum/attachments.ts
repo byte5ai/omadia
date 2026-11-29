@@ -1,4 +1,4 @@
-import type { NativeToolAttachment } from '@omadia/plugin-api';
+import type { NativeToolAttachment } from '@idaria/plugin-api';
 
 import type { NoteRecord } from './types.js';
 

@@ -1,6 +1,6 @@
 /**
  * #1076 (OM-102 follow-up) — re-assigning the orchestrator's `llm_provider`
- * must rebuild `@omadia/orchestrator-extras`, and it must rebuild it FIRST.
+ * must rebuild `@idaria/orchestrator-extras`, and it must rebuild it FIRST.
  *
  * Extras resolves its provider once per `activate()`, and its candidate chain
  * falls back to the orchestrator's assignment. Before this fix only the
@@ -20,8 +20,8 @@ import { afterEach, describe, it } from 'node:test';
 import {
   LlmProviderCatalog,
   clearExternalModels,
-} from '@omadia/llm-provider';
-import { INHERITS_PROVIDER_FROM_PLUGIN_ID } from '@omadia/orchestrator-extras';
+} from '@idaria/llm-provider';
+import { INHERITS_PROVIDER_FROM_PLUGIN_ID } from '@idaria/orchestrator-extras';
 
 import { InstallService } from '../src/plugins/installService.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
@@ -39,9 +39,9 @@ import {
 } from '../src/platform/providerDependents.js';
 import type { SecretVault } from '../src/secrets/vault.js';
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 async function makeDeps(
   installed: Array<{ id: string; config?: Record<string, unknown> }>,
@@ -223,7 +223,7 @@ describe('provider re-assignment rebuilds dependents (#1076)', () => {
     assert.equal(result.ok, false);
     assert.equal(result.ok === false ? result.code : undefined, 'providers.dependent_rebuild_failed');
     const message = result.ok === false ? result.message : '';
-    assert.match(message, /@omadia\/orchestrator-extras failed to rebuild/);
+    assert.match(message, /@idaria\/orchestrator-extras failed to rebuild/);
     assert.match(message, /extras activate\(\) exploded/);
     assert.match(message, /runs on its new provider/);
     // The envelope carries WHICH dependent is down and that the assignment
@@ -267,8 +267,8 @@ describe('provider re-assignment rebuilds dependents (#1076)', () => {
     assert.doesNotMatch(message, /runs on its new provider/);
     assert.doesNotMatch(message, /rebuilt on its unchanged provider/);
     assert.match(message, /did not come back up either/);
-    assert.match(message, /@omadia\/orchestrator activate\(\) exploded/);
-    assert.match(message, /@omadia\/orchestrator-extras failed to rebuild/);
+    assert.match(message, /@idaria\/orchestrator activate\(\) exploded/);
+    assert.match(message, /@idaria\/orchestrator-extras failed to rebuild/);
   });
 
   it('a dependent that comes back up (errored lifted by the rebuild) is not a failure', async () => {
@@ -424,7 +424,7 @@ describe('provider re-assignment rebuilds dependents (#1076)', () => {
     assert.equal(result.ok === false ? result.code : undefined, 'providers.rebuild_failed');
     assert.equal(result.ok === false ? result.primaryApplied : undefined, false);
     assert.equal(result.ok === false ? result.dependentId : undefined, undefined);
-    assert.match(result.ok === false ? result.message : '', /@omadia\/orchestrator activate\(\) exploded/);
+    assert.match(result.ok === false ? result.message : '', /@idaria\/orchestrator activate\(\) exploded/);
   });
 
   it('a Retry whose dependent comes back up while the orchestrator still fails is not answered ok', async () => {
@@ -572,7 +572,7 @@ describe('providerDependentsOf / reactivateAfterProviderWrite', () => {
       reactivateAfterProviderWrite({ installedRegistry: registry, reactivate }, ORCH, {
         providerChanged: true,
       }),
-      /^Error: @omadia\/orchestrator down$/,
+      /^Error: @idaria\/orchestrator down$/,
     );
   });
 

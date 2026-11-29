@@ -10,8 +10,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@omadia/channel-sdk';
-import type { AgentSpeaker, TableData } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@idaria/channel-sdk';
+import type { AgentSpeaker, TableData } from '@idaria/plugin-api';
 
 import { wrapChatAgentWithFastPath, type FastPathTriagePort } from '../packages/harness-orchestrator/src/fastPathAgent.js';
 import type { GuardDirectoryEntry } from '../packages/harness-orchestrator/src/identityGuard/deterministic.js';

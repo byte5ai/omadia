@@ -14,7 +14,7 @@
  * across chunks is caught before any of it is visible.
  */
 
-import type { AgentSpeaker } from '@omadia/plugin-api';
+import type { AgentSpeaker } from '@idaria/plugin-api';
 
 import {
   IdentityGuardPatterns,

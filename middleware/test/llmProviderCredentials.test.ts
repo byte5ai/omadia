@@ -11,7 +11,7 @@ import {
   legacyProviderApiKeyVaultKey,
   providerApiKeyVaultKey,
   readProviderApiKey,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 function vaultGet(store: Record<string, string>) {
   return (key: string): Promise<string | undefined> =>

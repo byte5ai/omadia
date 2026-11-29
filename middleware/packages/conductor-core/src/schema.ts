@@ -8,7 +8,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
  *  `conductor_workflow_versions.graph`. */
 export const conductorGraphSchema = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://omadia.ai/schema/conductor-graph.schema.json',
+  $id: 'https://idaria.ai/schema/conductor-graph.schema.json',
   title: 'Conductor Workflow Graph',
   type: 'object',
   required: ['entryStepId', 'steps', 'transitions'],

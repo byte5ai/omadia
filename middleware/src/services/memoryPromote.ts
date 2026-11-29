@@ -1,4 +1,4 @@
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 /**
  * W5 — `promoteMemory`: the explicit operator act that moves knowledge between

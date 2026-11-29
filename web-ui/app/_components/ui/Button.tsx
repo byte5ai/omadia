@@ -6,7 +6,7 @@ import { forwardRef } from 'react';
 import { cn } from '../../_lib/cn';
 
 /**
- * Lume Button — the canonical interactive button (omadia visual-spec §4.2).
+ * Lume Button — the canonical interactive button (idaria visual-spec §4.2).
  *
  * Why a component instead of per-call className soup: the spec defines five
  * normative button variants plus a focus and busy recipe. Encoding them once

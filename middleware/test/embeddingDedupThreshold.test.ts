@@ -11,13 +11,13 @@ import {
 
 /**
  * #1818 — the knowledge graph's `process_dedup_threshold` carries its
- * provenance: omadia's recommendation for a named provider can be replaced or
+ * provenance: idaria's recommendation for a named provider can be replaced or
  * removed when the provider changes, an operator value is never touched.
  */
 
-const KG = '@omadia/knowledge-graph-neon';
-const LOCAL = '@omadia/embedding-adapter-local';
-const OLLAMA = '@omadia/embeddings';
+const KG = '@idaria/knowledge-graph-neon';
+const LOCAL = '@idaria/embedding-adapter-local';
+const OLLAMA = '@idaria/embeddings';
 const KEY = 'process_dedup_threshold';
 
 async function registryWith(config?: Record<string, unknown>): Promise<InMemoryInstalledRegistry> {
@@ -43,7 +43,7 @@ describe('describeDedupThreshold (#1818)', () => {
     assert.equal(describeDedupThreshold({ [KEY]: '  ' }).source, 'default');
   });
 
-  it('reads a marked value that still equals the recommendation as omadia’s own', () => {
+  it('reads a marked value that still equals the recommendation as idaria’s own', () => {
     const p = describeDedupThreshold({ [KEY]: '0.45', [DEDUP_THRESHOLD_SOURCE_CONFIG_KEY]: LOCAL });
     assert.deepEqual(p, { source: 'recommended', value: '0.45', recommendedBy: LOCAL });
   });
@@ -80,7 +80,7 @@ describe('reconcileRecommendedDedupThreshold (#1818)', () => {
     assert.equal(out.reason, 'unchanged');
   });
 
-  it('removes omadia’s value when the new provider makes no recommendation', async () => {
+  it('removes idaria’s value when the new provider makes no recommendation', async () => {
     const r = await registryWith({ [KEY]: '0.45', [DEDUP_THRESHOLD_SOURCE_CONFIG_KEY]: LOCAL });
     const out = await reconcileRecommendedDedupThreshold(r, OLLAMA);
     assert.equal(out.reason, 'cleared');

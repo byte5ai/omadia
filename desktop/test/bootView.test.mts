@@ -40,7 +40,7 @@ let view: BootViewApi;
 /** The German entries the shipped dictionary actually carries, for realism. */
 const DE: Record<string, string> = {
   'boot.starting-db': 'Eingebettete Datenbank wird gestartet…',
-  'boot.ready': 'omadia ist bereit.',
+  'boot.ready': 'idaria ist bereit.',
   'loading.details.empty': 'Startprotokoll',
   'loading.details.count': 'Startprotokoll ({count} Zeilen)',
 };
@@ -55,8 +55,8 @@ before(() => {
   );
   const window: Record<string, unknown> = {};
   vm.runInNewContext(source, { window, globalThis: window });
-  view = window['omadiaBootView'] as BootViewApi;
-  assert.ok(view, 'bootView.js must attach omadiaBootView to window');
+  view = window['idariaBootView'] as BootViewApi;
+  assert.ok(view, 'bootView.js must attach idariaBootView to window');
 });
 
 describe('bootView.phasePercent', () => {
@@ -132,14 +132,14 @@ describe('bootView.phaseMessage — OM-59', () => {
 
   it('appends the optional detail the supervisor may attach', () => {
     const shown = view.phaseMessage(
-      { phase: 'ready', message: 'omadia is ready.', detail: 'port 7777' },
+      { phase: 'ready', message: 'idaria is ready.', detail: 'port 7777' },
       german,
     );
-    assert.equal(shown, 'omadia ist bereit. — port 7777');
+    assert.equal(shown, 'idaria ist bereit. — port 7777');
   });
 
   it('does not append a separator when there is no detail', () => {
-    const shown = view.phaseMessage({ phase: 'ready', message: 'omadia is ready.' }, german);
+    const shown = view.phaseMessage({ phase: 'ready', message: 'idaria is ready.' }, german);
     assert.doesNotMatch(shown, /—/);
   });
 

@@ -18,7 +18,7 @@
  * skips the pill.
  */
 
-import type { AgentMeta } from '@omadia/channel-sdk';
+import type { AgentMeta } from '@idaria/channel-sdk';
 
 const BUILT_IN_TOOL_TO_AGENT: Record<string, AgentMeta> = {
   find_free_slots: {
@@ -50,7 +50,7 @@ function toneForDynamicAgent(agentId: string): AgentMeta['tone'] {
 }
 
 function labelFromAgentId(agentId: string): string {
-  // Split on `.` (legacy `de.byte5.agent.X`) or `/` (post-Welle-1 `@omadia/X`)
+  // Split on `.` (legacy `de.byte5.agent.X`) or `/` (post-Welle-1 `@idaria/X`)
   // so the npm-scope namespace doesn't bleed into the UI label.
   const last = agentId.split(/[./]/).pop() ?? agentId;
   if (!last) return agentId;

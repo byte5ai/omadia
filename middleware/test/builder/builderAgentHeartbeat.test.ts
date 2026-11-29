@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import type Anthropic from '@anthropic-ai/sdk';
-import type { AskObserver } from '@omadia/orchestrator';
+import type { AskObserver } from '@idaria/orchestrator';
 
 import { DraftStore } from '../../src/plugins/builder/draftStore.js';
 import { SpecEventBus } from '../../src/plugins/builder/specEventBus.js';

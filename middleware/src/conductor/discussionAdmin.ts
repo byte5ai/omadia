@@ -10,7 +10,7 @@
 // facilitator plugin now and appear as execution scopes, not as Conductor
 // workflows.
 
-import type { JsonValue } from '@omadia/conductor-core';
+import type { JsonValue } from '@idaria/conductor-core';
 
 import type { ConductorEphemeralAttachmentsStore } from './ephemeralAttachmentsStore.js';
 import { ACTIVE_RUN_STATUSES, type ConductorRun, type ConductorRunStore } from './runStore.js';

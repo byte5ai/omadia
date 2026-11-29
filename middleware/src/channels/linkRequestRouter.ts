@@ -11,7 +11,7 @@
 // `linkRequestId`), so a link is always authorized from inside the target
 // (criterion 48), never from the home conversation.
 
-import type { LinkRequest, LinkRequestReply } from '@omadia/plugin-api';
+import type { LinkRequest, LinkRequestReply } from '@idaria/plugin-api';
 
 import type { SessionConversationStore } from '../execution/sessionConversationStore.js';
 

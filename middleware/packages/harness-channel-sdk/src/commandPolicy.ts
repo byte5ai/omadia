@@ -29,7 +29,7 @@
  * evaluator. It is pure and content-addressable — the same raw command always
  * normalizes to the same bytes, so a decision is reproducible and auditable.
  *
- * It does NOT enforce anything on its own: omadia has no shell-execute tool yet
+ * It does NOT enforce anything on its own: idaria has no shell-execute tool yet
  * (the durable-sandbox issue). The honest-inert enforcement seam — a per-dispatch
  * guard that is a no-op until a policy provider is installed — lives in the
  * orchestrator (`commandPolicyGuard.ts`), mirroring the #575 audience-floor guard
@@ -37,11 +37,11 @@
  *
  * ## ReDoS and untrusted rule patterns (deliberately out of this layer)
  *
- * qm compiles operator-authored rule regexes through a ReDoS guard. omadia
+ * qm compiles operator-authored rule regexes through a ReDoS guard. idaria
  * already ships that guard — `screenPatternSource` (allowlist grammar) plus the
  * worker execution bound in `middleware/src/plugins/setupFieldPattern.ts`. It is
  * NOT reused *here* and that is a layering decision, not an oversight: this is a
- * package (`@omadia/channel-sdk`) and `setupFieldPattern.ts` is app source, which
+ * package (`@idaria/channel-sdk`) and `setupFieldPattern.ts` is app source, which
  * a package must not import. The {@link CommandMatcher} `regex` variant therefore
  * carries an ALREADY-COMPILED `RegExp`, and the shipped {@link DEFAULT_ORG_FLOOR}
  * uses only regexes authored in this file (trusted, no `g` flag; the SQL rule is
@@ -637,7 +637,7 @@ function freezeRules(rules: readonly CommandRule[]): readonly CommandRule[] {
 }
 
 /**
- * The org floor omadia ships: the catastrophic shapes qm hard-denies, expressed
+ * The org floor idaria ships: the catastrophic shapes qm hard-denies, expressed
  * against the normalized command so quoting cannot launder them. DEEP-frozen so
  * no caller can mutate the shared value (see {@link freezeRules}).
  *

@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { AGENT_DIRECTORY_SERVICE_NAME, type AgentDirectoryService } from '@omadia/plugin-api';
+import { AGENT_DIRECTORY_SERVICE_NAME, type AgentDirectoryService } from '@idaria/plugin-api';
 
 import { SnapshotRoutingView } from '../packages/harness-orchestrator/src/registry/routingView.js';
 import type { AgentRow, ConfigSnapshot } from '../packages/harness-orchestrator/src/registry/configStore.js';
@@ -94,7 +94,7 @@ describe('agent directory — what a person may address in a channel', () => {
 describe('agentDirectory@1 — the service', () => {
   const request = {
     channel: 'web',
-    channelId: 'de.byte5.channel.omadia-ui',
+    channelId: 'de.byte5.channel.idaria-ui',
     subject: 'sub-1',
     email: 'Anna@Example.com',
     provider: 'entra',
@@ -126,8 +126,8 @@ describe('agentDirectory@1 — the service', () => {
 
   it('is given to channel plugins only', () => {
     const kinds: Record<string, string> = {
-      '@omadia/ui-channel': 'channel',
-      '@omadia/ui-orchestrator': 'system-module',
+      '@idaria/ui-channel': 'channel',
+      '@idaria/ui-orchestrator': 'system-module',
       '@acme/tool': 'tool',
     };
     const registry = new ServiceRegistry();
@@ -136,8 +136,8 @@ describe('agentDirectory@1 — the service', () => {
       agentDirectoryService((id) => kinds[id] as never, () => registryOf(snap)),
     );
     const caller = (id: string) => ({ agentId: id, pluginId: id });
-    assert.ok(registry.get<AgentDirectoryService>(AGENT_DIRECTORY_SERVICE_NAME, caller('@omadia/ui-channel')));
-    for (const id of ['@omadia/ui-orchestrator', '@acme/tool', '@acme/unknown']) {
+    assert.ok(registry.get<AgentDirectoryService>(AGENT_DIRECTORY_SERVICE_NAME, caller('@idaria/ui-channel')));
+    for (const id of ['@idaria/ui-orchestrator', '@acme/tool', '@acme/unknown']) {
       assert.throws(
         () => registry.get(AGENT_DIRECTORY_SERVICE_NAME, caller(id)),
         (err: unknown) => err instanceof AgentDirectoryRefusedError,

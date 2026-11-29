@@ -1,7 +1,7 @@
-# omadia updater sidecar (#432)
+# idaria updater sidecar (#432)
 
 Executes an operator-triggered version bump of the running compose stack.
-Opt-in — the default stack does not include it, and omadia then runs in
+Opt-in — the default stack does not include it, and idaria then runs in
 **notify-only** mode: the admin page still reports the running version and
 flags a newer release, it just cannot apply one.
 
@@ -9,14 +9,14 @@ flags a newer release, it just cannot apply one.
 docker compose -f docker-compose.yaml -f docker-compose.update.yaml up -d
 ```
 
-Published as `ghcr.io/byte5ai/omadia-updater` by
+Published as `ghcr.io/byte5ai/idaria-updater` by
 `.github/workflows/publish-images.yml`, on the same tags as the middleware it
-updates — so the overlay pulls it with the same `${OMADIA_VERSION}` as
+updates — so the overlay pulls it with the same `${IDARIA_VERSION}` as
 everything else and no source checkout is needed. To run a locally built one,
 build it under the same name first:
 
 ```bash
-docker build -t ghcr.io/byte5ai/omadia-updater:latest middleware/sidecars/updater
+docker build -t ghcr.io/byte5ai/idaria-updater:latest middleware/sidecars/updater
 ```
 
 ## Why a sidecar at all
@@ -28,10 +28,10 @@ capability is isolated into this container:
 | Boundary | Enforcement |
 |---|---|
 | No Docker socket in an application container | The socket is mounted, read-only, into `docker-socket-proxy` alone; only this sidecar talks to the Engine, and only through that proxy |
-| The proxy is not reachable by application containers | `docker-socket-proxy` joins only `omadia-control`: an `internal` network without a host-side bridge address, which no service but this sidecar joins. From `omadia` its name does not resolve and its address does not route |
+| The proxy is not reachable by application containers | `docker-socket-proxy` joins only `idaria-control`: an `internal` network without a host-side bridge address, which no service but this sidecar joins. From `idaria` its name does not resolve and its address does not route |
 | The middleware cannot relay a request to the proxy through this sidecar | The health gate reads the middleware's `/health` with redirects off: a 3xx counts as not healthy and its `Location` is never requested |
 | Not reachable from the internet or the browser | No `ports:` mapping — compose-network only |
-| This sidecar's API is not usable by other services on `omadia` | Shared bearer token, constant-time compared; refuses to start without one |
+| This sidecar's API is not usable by other services on `idaria` | Shared bearer token, constant-time compared; refuses to start without one |
 | Cannot be aimed at an arbitrary image | Target must be a release tag (`vX.Y.Z`); floating tags are rejected |
 | Cannot touch the database | `postgres` is on a hard-coded protected list, alongside the sidecar itself and the proxy |
 
@@ -46,8 +46,8 @@ reachability is the boundary, and the network matters more than the token. The
 bearer token, the tag check and the protected list only guard this sidecar's
 own HTTP API, and a plugin's egress allow-list is no boundary for internal
 hostnames (`ctx.http` trusts every host its manifest names). While the proxy
-sat on `omadia`, a plugin that named `docker-socket-proxy` could drive the
-Engine directly. Outside `omadia-control` that name no longer resolves, and the
+sat on `idaria`, a plugin that named `docker-socket-proxy` could drive the
+Engine directly. Outside `idaria-control` that name no longer resolves, and the
 proxy's address no longer routes.
 
 Two consequences hold by design. This sidecar is host-root-equivalent. And the
@@ -75,7 +75,7 @@ Mirrored by `middleware/src/update/updaterClient.ts`.
   "startedAt": "2026-08-13T…",
   "finishedAt": null,
   "error": null,
-  "steps": ["2026-08-13T… pulling ghcr.io/byte5ai/omadia-middleware:v0.75.0", "…"],
+  "steps": ["2026-08-13T… pulling ghcr.io/byte5ai/idaria-middleware:v0.75.0", "…"],
   // which of the six numbered steps the job is in; null while idle
   "phase": "resolve|preflight|pin|replace|health_gate|rollback|done",
   // structured reason for a failed / rolled_back outcome, null otherwise:
@@ -103,11 +103,11 @@ the connection open would only guarantee it dies mid-flight. Callers poll
 1. Resolve every target container — an unknown or scaled service aborts here.
 2. **Pull every new image before stopping anything.** A typo'd tag or a GHCR
    outage is then discovered while the old stack is still fully up.
-3. Pin `OMADIA_VERSION=<target>` in the project-root `.env`, so the operator's
+3. Pin `IDARIA_VERSION=<target>` in the project-root `.env`, so the operator's
    next manual `docker compose up -d` does not silently revert the stack.
 4. Recreate each service from its own inspect output — same labels, mounts,
    ports, restart policy, network aliases; only `Image` changes. The stale
-   `OMADIA_VERSION` env entry is dropped so the new image's baked stamp wins.
+   `IDARIA_VERSION` env entry is dropped so the new image's baked stamp wins.
 5. Gate on the middleware's `/health` **reporting the new version**, not merely
    answering.
 6. On any failure: restore the previous `.env` pin and recreate every replaced
@@ -125,7 +125,7 @@ the `postgres-data` volume before a major bump — see `docs/upgrading.md`.
 | Variable | Default | Notes |
 |---|---|---|
 | `UPDATER_TOKEN` | — | **Required**, ≥16 chars. Refuses to start without it. |
-| `UPDATER_DOCKER_API` | `http://docker-socket-proxy:2375` | Engine API base URL — the proxy, on `omadia-control` |
+| `UPDATER_DOCKER_API` | `http://docker-socket-proxy:2375` | Engine API base URL — the proxy, on `idaria-control` |
 | `UPDATER_SERVICES` | `middleware,web-ui` | Update order. Protected services are refused. |
 | `UPDATER_COMPOSE_PROJECT` | auto-detected | From this container's own compose labels |
 | `UPDATER_ENV_FILE` | `/workspace/.env` | Bind-mounted project-root `.env` |
@@ -152,7 +152,7 @@ instance is replaced.
 
 | | `docker` (default) | `fly` (#696) |
 |---|---|---|
-| Reaches the platform via | docker-socket-proxy, on the internal `omadia-control` network | Machines API, app-scoped token |
+| Reaches the platform via | docker-socket-proxy, on the internal `idaria-control` network | Machines API, app-scoped token |
 | Finds instances by | compose labels | one machine per configured app |
 | Verifies the tag first by | pulling every image | registry manifest check |
 | Replaces an instance by | stop → remove → create → start | read machine, change `config.image`, write back with `current_version` |

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ChatTurnInput, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
 
 import {
   consultationAllowsTool,
@@ -22,7 +22,7 @@ import {
   type DiscretionLabel,
   type LabelSet,
   type Readers,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   consultationEnvelope,
   createConsultationBroker,
@@ -232,15 +232,15 @@ describe('consultation broker', () => {
   it('criterion 13: the colleague runs with grant ∩ its grants ∩ the asker\'s grants, no session, no memory', async () => {
     const seen: Seen[] = [];
     const registry = new Map([
-      ['anna', A(['@omadia/crm', '@omadia/web-search'])],
-      ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@omadia/crm', '@omadia/odoo-hr', '@omadia/web-search'], seen })],
+      ['anna', A(['@idaria/crm', '@idaria/web-search'])],
+      ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm', '@idaria/odoo-hr', '@idaria/web-search'], seen })],
     ]);
-    const g = grant({ allowedCapabilities: ['@omadia/odoo-hr', '@omadia/crm'] });
-    assert.deepEqual([...consultationEnvelope(g, registry.get('anna')!, registry.get('ben')!)], ['@omadia/crm']);
+    const g = grant({ allowedCapabilities: ['@idaria/odoo-hr', '@idaria/crm'] });
+    assert.deepEqual([...consultationEnvelope(g, registry.get('anna')!, registry.get('ben')!)], ['@idaria/crm']);
     const broker = createConsultationBroker({ store: fakeStore({ grant: g }).store, getRegistry: () => registry });
     const out = await inTurn(() => broker.consult(request({ userId: 'u-sales-1' })));
     assert.equal(out.kind, 'answered');
-    assert.deepEqual(seen[0]!.allowed, ['@omadia/crm']);
+    assert.deepEqual(seen[0]!.allowed, ['@idaria/crm']);
     assert.equal(seen[0]!.memoryAccess, 'none');
     // No session scope: nothing of B's run is logged, ingested or promoted;
     // no user id without `discreet` memory (recall needs it).
@@ -250,27 +250,27 @@ describe('consultation broker', () => {
   });
 
   it('criterion 13: inside the run the HR system and memory are refused to the colleague', async () => {
-    const { runAsConsultation } = await import('@omadia/orchestrator');
+    const { runAsConsultation } = await import('@idaria/orchestrator');
     const scope = {
       agentSlug: 'ben',
       fromAgentSlug: 'anna',
       fromTurnId: 't',
       callId: 'c',
-      allowedPluginIds: new Set(['@omadia/crm']),
+      allowedPluginIds: new Set(['@idaria/crm']),
       memoryAccess: 'none' as const,
       readers: salesReaders,
       result: {},
     };
     runAsConsultation(scope, () => {
-      assert.equal(consultationAllowsTool('ben', 'odoo_hr_read', '@omadia/odoo-hr'), false);
-      assert.equal(consultationAllowsTool('ben', 'crm_search', '@omadia/crm'), true);
+      assert.equal(consultationAllowsTool('ben', 'odoo_hr_read', '@idaria/odoo-hr'), false);
+      assert.equal(consultationAllowsTool('ben', 'crm_search', '@idaria/crm'), true);
       assert.equal(consultationAllowsTool('ben', 'memory', undefined), false);
       assert.equal(consultationAllowsTool('ben', 'query_knowledge_graph', undefined), false);
       assert.equal(consultationAllowsTool('ben', 'consult', undefined), false);
       assert.equal(consultationAllowsTool('ben', 'book_meeting', undefined), false);
       assert.equal(consultationAllowsTool('ben', 'v4_filter', undefined), true);
       // Another agent's tools (A's own loop) are not narrowed by B's scope.
-      assert.equal(consultationAllowsTool('anna', 'odoo_hr_read', '@omadia/odoo-hr'), true);
+      assert.equal(consultationAllowsTool('anna', 'odoo_hr_read', '@idaria/odoo-hr'), true);
     });
     runAsConsultation({ ...scope, memoryAccess: 'discreet' }, () => {
       assert.equal(consultationAllowsTool('ben', 'query_knowledge_graph', undefined), true);
@@ -392,20 +392,20 @@ describe('consultation broker', () => {
   });
 
   it('a contribution A could read itself is delivered in full, the `redacted` level delivers the masked view', async () => {
-    const crm: DiscretionLabel = { kind: 'source', system: '@omadia/crm', restricted: false };
+    const crm: DiscretionLabel = { kind: 'source', system: '@idaria/crm', restricted: false };
     const registry = new Map([
-      ['anna', A(['@omadia/crm'])],
-      ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@omadia/crm'], labels: () => [crm], answer: () => 'Real Name' })],
+      ['anna', A(['@idaria/crm'])],
+      ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm'], labels: () => [crm], answer: () => 'Real Name' })],
     ]);
     const full = createConsultationBroker({
-      store: fakeStore({ grant: grant({ allowedCapabilities: ['@omadia/crm'] }) }).store,
+      store: fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) }).store,
       getRegistry: () => registry,
     });
     const out = await inTurn(() => full.consult(request()));
     assert.ok(out.kind === 'answered');
     assert.equal(out.contribution.text, 'Real Name');
     const labels: LabelSet = out.labels;
-    assert.ok(labels.labels.some((l) => l.kind === 'source' && l.system === '@omadia/crm'));
+    assert.ok(labels.labels.some((l) => l.kind === 'source' && l.system === '@idaria/crm'));
 
     const memoryKnowledge: DiscretionLabel = { kind: 'context', key: 'members:abc', readers: salesReaders };
     const redacted = createConsultationBroker({
@@ -422,7 +422,7 @@ describe('consultation broker', () => {
   });
 
   it('criterion 17: A\'s labels go with the request; B may receive them only when its grants cover them', async () => {
-    const hrSource: DiscretionLabel = { kind: 'source', system: '@omadia/odoo-hr', restricted: true };
+    const hrSource: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
     const askerLabels = unionLabels([salesLabel, hrSource]);
     const seen: Seen[] = [];
     const audits: string[][] = [];
@@ -430,35 +430,35 @@ describe('consultation broker', () => {
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () =>
         new Map([
-          ['anna', A(['@omadia/odoo-hr'])],
-          ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@omadia/crm'], seen })],
+          ['anna', A(['@idaria/odoo-hr'])],
+          ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm'], seen })],
         ]),
       audit: (e) => audits.push([...e.violations]),
     });
     const refused = await inTurn(() => without.consult(request({ labels: askerLabels })));
     assert.equal(refused.kind === 'refused' && refused.reason, 'discretion');
     assert.equal(seen.length, 0, 'B never ran');
-    assert.deepEqual(audits[0], ['source:@omadia/odoo-hr:agent_lacks_grant']);
+    assert.deepEqual(audits[0], ['source:@idaria/odoo-hr:agent_lacks_grant']);
 
     const withGrant = createConsultationBroker({
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () =>
         new Map([
-          ['anna', A(['@omadia/odoo-hr'])],
-          ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@omadia/odoo-hr'], seen })],
+          ['anna', A(['@idaria/odoo-hr'])],
+          ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/odoo-hr'], seen })],
         ]),
     });
     const out = await inTurn(() => withGrant.consult(request({ labels: askerLabels })));
     assert.equal(out.kind, 'answered');
     // B's turn starts with what A had read: its own egress checks see it.
-    assert.ok(seen[0]!.initialLabels?.labels.some((l) => l.kind === 'source' && l.system === '@omadia/odoo-hr'));
+    assert.ok(seen[0]!.initialLabels?.labels.some((l) => l.kind === 'source' && l.system === '@idaria/odoo-hr'));
     // B answers into A's room: its conversation label carries A's readers,
     // never an `unknown` of its own that would stick to A's conversation.
     assert.deepEqual(seen[0]!.readers, salesReaders);
   });
 
   it('depth 1: no consultation starts inside a consultation run', async () => {
-    const { runAsConsultation } = await import('@omadia/orchestrator');
+    const { runAsConsultation } = await import('@idaria/orchestrator');
     const broker = createConsultationBroker({
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben' })]]),
@@ -493,8 +493,8 @@ describe('consultation broker', () => {
       },
     };
     const broker = createConsultationBroker({
-      store: fakeStore({ grant: grant({ allowedCapabilities: ['@omadia/crm'] }) }).store,
-      getRegistry: () => new Map([['anna', A(['@omadia/crm'])], ['ben', { ...slow, plugins: [{ pluginId: '@omadia/crm', enabled: true }] }]]),
+      store: fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) }).store,
+      getRegistry: () => new Map([['anna', A(['@idaria/crm'])], ['ben', { ...slow, plugins: [{ pluginId: '@idaria/crm', enabled: true }] }]]),
       timeoutMs: 20,
     });
     const keepAlive = setInterval(() => undefined, 1_000);
@@ -503,27 +503,27 @@ describe('consultation broker', () => {
     } finally {
       clearInterval(keepAlive);
     }
-    const { runAsConsultation } = await import('@omadia/orchestrator');
+    const { runAsConsultation } = await import('@idaria/orchestrator');
     assert.ok(captured);
     assert.equal(captured.result.expired, true);
     runAsConsultation(captured, () => {
-      assert.equal(consultationAllowsTool('ben', 'crm_search', '@omadia/crm'), false);
+      assert.equal(consultationAllowsTool('ben', 'crm_search', '@idaria/crm'), false);
     });
   });
 
   it('`none` regenerates without memory and without tools, so no write runs twice', async () => {
     const seen: Seen[] = [];
     const broker = createConsultationBroker({
-      store: fakeStore({ grant: grant({ memoryAccess: 'discreet', allowedCapabilities: ['@omadia/crm'] }) }).store,
+      store: fakeStore({ grant: grant({ memoryAccess: 'discreet', allowedCapabilities: ['@idaria/crm'] }) }).store,
       getRegistry: () =>
         new Map([
-          ['anna', A(['@omadia/crm'])],
+          ['anna', A(['@idaria/crm'])],
           [
             'ben',
             colleague({
               id: 'b',
               slug: 'ben',
-              plugins: ['@omadia/crm'],
+              plugins: ['@idaria/crm'],
               labels: (_a, m) => (m === 'discreet' ? [hrMemory] : []),
               seen,
             }),
@@ -532,7 +532,7 @@ describe('consultation broker', () => {
     });
     await inTurn(() => broker.consult(request()));
     assert.equal(seen.length, 2);
-    assert.deepEqual(seen[0]!.allowed, ['@omadia/crm']);
+    assert.deepEqual(seen[0]!.allowed, ['@idaria/crm']);
     assert.deepEqual(seen[1]!.allowed, []);
     assert.equal(seen[1]!.memoryAccess, 'none');
   });

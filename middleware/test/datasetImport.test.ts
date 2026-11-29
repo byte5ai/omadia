@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import {
   buildDatasetFromCsv,
@@ -280,7 +280,7 @@ describe('importCsvDataset', () => {
       bytes: Buffer.from(csv, 'utf8'),
       datasetName: 'People',
       sourceFileName: 'people.csv',
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
     });
     assert.equal(imported.ok, true);
     if (!imported.ok) return;
@@ -301,7 +301,7 @@ describe('importCsvDataset', () => {
       bytes: Buffer.from(`name,bio\nAda,${longValue}\n`, 'utf8'),
       datasetName: 'Bios',
       sourceFileName: 'bios.csv',
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
     });
     assert.equal(imported.ok, true);
     if (!imported.ok) return;
@@ -316,7 +316,7 @@ describe('importCsvDataset', () => {
       bytes: Buffer.from('', 'utf8'),
       datasetName: 'Empty',
       sourceFileName: 'empty.csv',
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
     });
     assert.equal(imported.ok, false);
   });

@@ -21,11 +21,11 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 import {
   createEmbeddingClient,
   withConcurrencyLimit,
-} from '@omadia/embeddings';
+} from '@idaria/embeddings';
 
 const TENANT = 'slice-7-smoke';
 
@@ -96,7 +96,7 @@ async function main(): Promise<void> {
       aadObjectId: 's7-bob',
     });
     console.log(
-      `[slice-7] seeded clusters alice=${alice.omadiaUserId} bob=${bob.omadiaUserId}`,
+      `[slice-7] seeded clusters alice=${alice.idariaUserId} bob=${bob.idariaUserId}`,
     );
 
     const created = await kg.createMemorableKnowledge({
@@ -105,9 +105,9 @@ async function main(): Promise<void> {
         'byte5.de SEO-Audit fasst On-Page-Note D, fehlende JSON-LD und Canonical-Tags zusammen',
       rationale:
         'Identische Auswertung am Vortag — Priorisierung H1+Alt-Text vor JSON-LD bevor Bild-URLs gefixt werden.',
-      createdBy: `web:${alice.omadiaUserId}`,
-      involvedOmadiaUserIds: [alice.omadiaUserId],
-      aclOwners: [alice.omadiaUserId],
+      createdBy: `web:${alice.idariaUserId}`,
+      involvedIdariaUserIds: [alice.idariaUserId],
+      aclOwners: [alice.idariaUserId],
       palaiaExcerpts: {
         texts: [
           'On-Page-Note D (59/100), 6 H1-Tags mit zerrissener Hierarchie',
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
 
     const aliceMkHits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: queryVec,
-      viewerOmadiaUserId: alice.omadiaUserId,
+      viewerIdariaUserId: alice.idariaUserId,
       minSimilarity: 0.3,
     });
     if (!aliceMkHits.some((h) => h.mk.id === mkId)) {
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
 
     const aliceExcerptHits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: queryVec,
-      viewerOmadiaUserId: alice.omadiaUserId,
+      viewerIdariaUserId: alice.idariaUserId,
       minSimilarity: 0.3,
     });
     if (
@@ -177,12 +177,12 @@ async function main(): Promise<void> {
     // ACL: Bob owns nothing, must see no hits
     const bobMkHits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: queryVec,
-      viewerOmadiaUserId: bob.omadiaUserId,
+      viewerIdariaUserId: bob.idariaUserId,
       minSimilarity: 0.3,
     });
     const bobExcerptHits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: queryVec,
-      viewerOmadiaUserId: bob.omadiaUserId,
+      viewerIdariaUserId: bob.idariaUserId,
       minSimilarity: 0.3,
     });
     if (bobMkHits.length !== 0 || bobExcerptHits.length !== 0) {
@@ -197,7 +197,7 @@ async function main(): Promise<void> {
     await kg.updateMemorableKnowledge(
       mkId,
       { summary: 'completely different topic about kitchen appliances' },
-      { actorOmadiaUserId: alice.omadiaUserId, reason: 'overwrite for clear test' },
+      { actorIdariaUserId: alice.idariaUserId, reason: 'overwrite for clear test' },
     );
     // Immediately after PATCH the embedding may not have re-arrived yet —
     // the post-COMMIT re-embed kicks off async. Verify it eventually does.
@@ -208,7 +208,7 @@ async function main(): Promise<void> {
     }
 
     // Delete + cascade
-    await kg.deleteMemory(mkId, { actorOmadiaUserId: alice.omadiaUserId });
+    await kg.deleteMemory(mkId, { actorIdariaUserId: alice.idariaUserId });
     const orphans = await pool.query<{ count: string }>(
       `SELECT count(*)::text AS count
          FROM graph_nodes

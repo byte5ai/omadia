@@ -10,7 +10,7 @@
 // Fan-out is synchronous with per-subscriber isolation — one throwing
 // subscriber must never break the emitting webhook turn or its siblings.
 
-import type { ConversationMembershipEvent } from '@omadia/channel-sdk';
+import type { ConversationMembershipEvent } from '@idaria/channel-sdk';
 
 export type ConversationEventSubscriber = (event: ConversationMembershipEvent) => void;
 

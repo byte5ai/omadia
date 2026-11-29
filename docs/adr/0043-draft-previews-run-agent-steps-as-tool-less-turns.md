@@ -43,7 +43,7 @@ rehearsal touching anything?
 
 Chosen option: **A**.
 
-- **Contract.** `ChatTurnInput.toolsOff?: boolean` (`@omadia/channel-sdk`
+- **Contract.** `ChatTurnInput.toolsOff?: boolean` (`@idaria/channel-sdk`
   0.3.15, additive). A tool-less turn gets no tool definitions and a static
   per-turn directive saying so (`TOOLS_OFF_DIRECTIVE`,
   `packages/harness-orchestrator/src/toolsOffTurn.ts`). Everything else is
@@ -58,7 +58,7 @@ Chosen option: **A**.
   and fails the turn.
 - **claude-cli.** No loopback MCP server, an mcp-config without servers,
   nothing pre-approved. The permission gate (`buildCliToolGateArgv`) is
-  unchanged, and the init check then expects zero omadia tools.
+  unchanged, and the init check then expects zero idaria tools.
 - **Fast path.** A tool-less turn is passed through untriaged.
 - **Conductor.** `StepMeta.preview` marks a preview step. `RealStepEffects`
   then runs the turn with `toolsOff` and **without a session scope** (no

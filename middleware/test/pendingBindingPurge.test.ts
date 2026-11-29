@@ -45,7 +45,7 @@ describe('createPendingBindingPurge (#1070)', () => {
     assert.equal(warn.mock.callCount(), 1);
     const line = String(warn.mock.calls[0]?.arguments[0]);
     assert.ok(line.includes('a') && line.includes('b'), line);
-    assert.ok(line.includes('@omadia/orchestrator'), line);
+    assert.ok(line.includes('@idaria/orchestrator'), line);
   });
 
   it('purges every queued id once the store appears, then is a silent no-op', async (t) => {

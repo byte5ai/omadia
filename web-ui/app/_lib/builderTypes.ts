@@ -384,7 +384,7 @@ export type SpecBusEvent =
     }
   | {
       /**
-       * Issue #206 (v1.2): the builder agent called `omadia_report_core_bug`.
+       * Issue #206 (v1.2): the builder agent called `idaria_report_core_bug`.
        * The UI renders an IssueReportCard showing the `sanitizedBody` and
        * requires an explicit operator confirm before anything is filed into
        * the public repo. Mirror of `issue_report_pending` in

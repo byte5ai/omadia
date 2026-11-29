@@ -26,7 +26,7 @@ import type {
   ToolErrorCarrier,
   ToolErrorOutcome,
   UnresolvedSurrogateCountOptions,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** Options for {@link PrivacyTurnHandle.maskUserPrompt}. */
 export interface PromptMaskOptions {
@@ -71,7 +71,7 @@ export interface PrivacyTurnHandle {
    * Slice 2.5 — synchronous decision: should this tool's result bypass
    * the data-plane boundary? Resolves the originating plugin's
    * `_privacy_mode` (and `_privacy_bypass_scopes` in per-tool mode),
-   * honors the `OMADIA_PRIVACY_FORCE_GUARDED` org override. Returns the
+   * honors the `IDARIA_PRIVACY_FORCE_GUARDED` org override. Returns the
    * plugin's agent-id when bypass fires (caller attributes the receipt
    * entry with it), `undefined` otherwise. Both the orchestrator's
    * `dispatchTool` and `LocalSubAgent.dispatchToolToTool` consult this

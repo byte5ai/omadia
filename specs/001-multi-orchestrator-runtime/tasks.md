@@ -8,7 +8,7 @@ description: "Task list for the Multi-Orchestrator Runtime feature"
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md,
 contracts/plugin-lifecycle.md
 
-**Tests**: Test tasks ARE included — the spec's Independent Tests and the Omadia
+**Tests**: Test tasks ARE included — the spec's Independent Tests and the idaria
 Constitution (§IV) make test-green plus per-step boot smoke tests a
 non-negotiable gate.
 

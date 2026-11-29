@@ -23,10 +23,10 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { format, inspect } from 'node:util';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 const EMAIL = 'erika.mustermann@example.com';
 
@@ -292,7 +292,7 @@ describe('#1105 — guarded-tool error result is not interned as a dataset', () 
     const results = toolResultTexts(seen);
     const handlerError = results[0] ?? '';
     assert.equal(handlerError.includes(EMAIL), false, 'unchecked text must not be forwarded');
-    assert.match(handlerError, /it lacks redactToolErrorText from the @omadia\/plugin-api 1\.20\.0 contract/);
+    assert.match(handlerError, /it lacks redactToolErrorText from the @idaria\/plugin-api 1\.20\.0 contract/);
     assert.equal(
       results.at(-1),
       'Error: unknown tool `no_such_tool`.',

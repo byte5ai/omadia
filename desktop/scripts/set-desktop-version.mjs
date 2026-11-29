@@ -3,7 +3,7 @@
 // WHY THIS EXISTS
 // desktop/package.json intentionally stays at the placeholder version 0.1.0 in
 // git, but electron-builder reads THAT field for three separate release-facing
-// surfaces: the packaged app's Info.plist (what macOS shows in "About omadia"),
+// surfaces: the packaged app's Info.plist (what macOS shows in "About idaria"),
 // the generated artifact filenames, and the version electron-updater compares
 // against the release feed. Leaving it at 0.1.0 meant every shipped build
 // claimed to be 0.1.0 and the updater could not compare releases correctly.

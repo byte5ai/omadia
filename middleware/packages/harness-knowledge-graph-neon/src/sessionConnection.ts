@@ -15,7 +15,7 @@
  * checkout, exactly as before.
  *
  * The same address rule as the kernel's `directDatabaseUrl`
- * (`@omadia/orchestrator`, reloadBus.ts): `DATABASE_URL_DIRECT` when set,
+ * (`@idaria/orchestrator`, reloadBus.ts): `DATABASE_URL_DIRECT` when set,
  * else a Neon `-pooler` host without `-pooler`. Repeated here because this
  * package does not depend on that one. A pooler that cannot be recognised
  * from its address needs `DATABASE_URL_DIRECT`.

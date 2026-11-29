@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { MembersIndex, membersTierRoot } from '@omadia/orchestrator';
-import { MemoryPathError, type MemoryStore } from '@omadia/plugin-api';
+import { MembersIndex, membersTierRoot } from '@idaria/orchestrator';
+import { MemoryPathError, type MemoryStore } from '@idaria/plugin-api';
 
 import { createRootedMemoryAccessor } from '../platform/memoryAccessor.js';
 import type { MemberName, ResolveMemberNames } from '../services/memberNames.js';
@@ -144,7 +144,7 @@ function messageOf(err: unknown): string {
 
 /** True once a session is present; sends the 401 and returns false otherwise. */
 function hasSession(req: Request, res: Response): boolean {
-  if (req.session?.omadia_user_id ?? req.session?.sub) return true;
+  if (req.session?.idaria_user_id ?? req.session?.sub) return true;
   res.status(401).json({ error: 'auth.required', message: 'login required' });
   return false;
 }

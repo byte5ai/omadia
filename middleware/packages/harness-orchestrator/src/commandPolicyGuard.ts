@@ -1,4 +1,4 @@
-import { decideCommand, type CommandPolicy } from '@omadia/channel-sdk';
+import { decideCommand, type CommandPolicy } from '@idaria/channel-sdk';
 
 import { recordCommandPolicyOutcome } from './commandPolicyMetrics.js';
 import { turnContext } from './turnContext.js';
@@ -15,7 +15,7 @@ import { turnContext } from './turnContext.js';
  *
  * ## Why the seam exists before the tool it gates
  *
- * omadia has no shell-execute tool yet (the durable-sandbox issue). The
+ * idaria has no shell-execute tool yet (the durable-sandbox issue). The
  * reusable, hard-to-get-right 80% — the normalizer, tokenizer and rule cascade —
  * ships now as a pure primitive; this seam is the wiring that primitive plugs
  * into the moment an execute tool (or a write-capable connector tool that takes
@@ -80,7 +80,7 @@ const COMMAND_ARG_KEYS: readonly string[] = ['command', 'cmd', 'script', 'shell'
 /**
  * Pull candidate command strings out of a tool input. Returns the top-level
  * string values under {@link COMMAND_ARG_KEYS}, in key order. Empty for every
- * tool omadia ships today (none declare a command field) — which is exactly why
+ * tool idaria ships today (none declare a command field) — which is exactly why
  * the guard is inert until an execute tool exists.
  */
 export function extractCommandArguments(input: unknown): string[] {

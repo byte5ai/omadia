@@ -1,4 +1,4 @@
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 import { describeError } from '../platform/describeError.js';
 
@@ -104,9 +104,9 @@ export class ConductorWebhookDispatcher {
     const body = JSON.stringify({ event: delivery.event, deliveryId: delivery.id, payload: delivery.payload });
     const headers = {
       'content-type': 'application/json',
-      'x-omadia-event': delivery.event,
-      'x-omadia-delivery-id': delivery.id,
-      'x-omadia-signature': signWebhookBody(secret, body),
+      'x-idaria-event': delivery.event,
+      'x-idaria-delivery-id': delivery.id,
+      'x-idaria-signature': signWebhookBody(secret, body),
     };
 
     const send = this.deps.sendRequest ?? postWebhook;

@@ -23,9 +23,9 @@
 import { Router } from 'express';
 import type { RequestHandler } from 'express';
 
-import type { ApiKeyStore, AuditLog, RateLimiter } from '@omadia/api-key-auth';
-import { requireApiKey } from '@omadia/api-key-auth';
-import { AI_PROVENANCE_HEADER, AI_PROVENANCE_HEADER_VALUE } from '@omadia/channel-sdk';
+import type { ApiKeyStore, AuditLog, RateLimiter } from '@idaria/api-key-auth';
+import { requireApiKey } from '@idaria/api-key-auth';
+import { AI_PROVENANCE_HEADER, AI_PROVENANCE_HEADER_VALUE } from '@idaria/channel-sdk';
 
 import { PUBLIC_MCP_PATH } from './publicMcpPath.js';
 import { PublicMcpServer, type PublicMcpServerDeps } from './publicMcpServer.js';
@@ -45,7 +45,7 @@ const ROUTER_ROOT = '/';
  * #647 — AI-Act Art. 50 provenance, envelope level, for the public MCP path.
  *
  * The analogue of the chat API's stream-open header: it marks that responses
- * from this endpoint are served by an omadia AI system (Art. 50 §1 — the caller
+ * from this endpoint are served by an idaria AI system (Art. 50 §1 — the caller
  * is interfacing an AI system), independent of what any individual tool result's
  * data is. Set unconditionally on the way IN so it rides every reply the handler
  * writes — a tool result, a JSON-RPC error, a 405/500 — because the transport's
@@ -67,7 +67,7 @@ export interface PublicMcpRouterDeps extends PublicMcpServerDeps {
   /** General per-key budget, applied by `requireApiKey` to every request
    *  including `tools/list`. Distinct from `writeRateLimiter`. */
   readonly rateLimiter?: RateLimiter;
-  /** `@omadia/api-key-auth`'s own vault-backed usage trail. Complementary to
+  /** `@idaria/api-key-auth`'s own vault-backed usage trail. Complementary to
    *  the `mcp_call_log` rows the audit sink writes: this one records HTTP
    *  outcomes per key, that one records tool calls. */
   readonly keyAuditLog?: AuditLog;

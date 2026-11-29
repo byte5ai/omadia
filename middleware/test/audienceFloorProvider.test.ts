@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 
 import { createAudienceFloorProvider } from '../packages/harness-orchestrator/src/audienceFloorProvider.js';
 // Imported through the PACKAGE, not the source barrel. `audienceFloorProvider`
-// resolves `@omadia/channel-sdk` to `dist/`, and TypeScript treats the same
+// resolves `@idaria/channel-sdk` to `dist/`, and TypeScript treats the same
 // class reached via `src/` as a nominally different type — so a source-barrel
 // import here fails to assign, with an error message that blames the wrong
 // thing entirely.
@@ -26,7 +26,7 @@ import {
   type Principal,
   type RoleLookup,
   type RoleSource,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type { ChatParticipant } from '../packages/harness-orchestrator/src/chatParticipants.js';
 
 const participant = (id: string): ChatParticipant => ({

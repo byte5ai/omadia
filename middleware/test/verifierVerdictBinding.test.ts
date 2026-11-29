@@ -20,7 +20,7 @@ import {
   type ClaimVerdict,
   type VerifierPipeline,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

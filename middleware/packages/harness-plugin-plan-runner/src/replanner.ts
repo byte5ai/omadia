@@ -1,4 +1,4 @@
-import type { KnowledgeGraph, LlmAccessor } from '@omadia/plugin-api';
+import type { KnowledgeGraph, LlmAccessor } from '@idaria/plugin-api';
 
 import { parsePlanSteps } from './materializer.js';
 

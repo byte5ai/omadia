@@ -16,7 +16,7 @@
  *
  * for the same plugin at the same moment. The wizard hid it by re-reading the
  * grants view; automation driving the install API believed the job, which cost
- * two false FAILs in the C16 acceptance probe (byte5ai/omadia-dev-platform
+ * two false FAILs in the C16 acceptance probe (byte5ai/idaria-dev-platform
  * docs/ACCEPTANCE-RUN-2026-08-21c.md).
  *
  * WHAT THESE TESTS PIN

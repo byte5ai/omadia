@@ -13,8 +13,8 @@ import {
   PerTurnBuffer,
   type DiagramService,
   type TigrisStore,
-} from '@omadia/diagrams';
-import { OfficeService, OfficeTool } from '@omadia/plugin-office';
+} from '@idaria/diagrams';
+import { OfficeService, OfficeTool } from '@idaria/plugin-office';
 
 class InMemoryStore implements TigrisStore {
   private readonly objects = new Map<string, Buffer>();

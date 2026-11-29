@@ -15,11 +15,11 @@
  * ----------------------------
  * A deleted Entra application does not disappear. It goes to the directory's
  * recycle bin for 30 days and — this is the part that costs a month —
- * KEEPS RESERVING ITS `uniqueName` while it sits there. omadia derives that
- * name from the operator's bot slug (`omadia-teams-bot-<botSlug>`), so a
+ * KEEPS RESERVING ITS `uniqueName` while it sits there. idaria derives that
+ * name from the operator's bot slug (`idaria-teams-bot-<botSlug>`), so a
  * teardown that deletes without purging does not restore the starting
  * position: it makes the next attempt with the same slug collide with the
- * corpse of the previous one. That is byte5ai/omadia#916, and it burned a
+ * corpse of the previous one. That is byte5ai/idaria#916, and it burned a
  * slug for a month.
  *
  * So {@link TeamsProvisionerCleanupMethods.purgeDeletedAppRegistration} is
@@ -202,7 +202,7 @@ export interface TeamsProvisionerCleanupMethods {
    * working the instant the delete lands, i.e. exactly in the window where an
    * interruption hurts. A teardown that died between the delete and the purge
    * could then never find its own tombstone again, and the agent's
-   * `uniqueName` stayed reserved for 30 days (byte5ai/omadia#916).
+   * `uniqueName` stayed reserved for 30 days (byte5ai/idaria#916).
    *
    * With this method the recovery is mechanical: the row still carries
    * `app_id` (the teardown clears it only after the purge is confirmed), so a

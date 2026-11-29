@@ -3,13 +3,13 @@
  *
  * Non-secret config values live on the `mcp_servers.config` JSONB (handled by
  * the store); SECRET values live ONLY in the Vault (namespace
- * `@omadia/mcp-config`, key `<serverId>:<fieldKey>`) and never touch the DB row.
+ * `@idaria/mcp-config`, key `<serverId>:<fieldKey>`) and never touch the DB row.
  * `{key}` placeholders in HEADER templates are substituted from the resolved
  * secret values at connect time; non-secret `{key}` placeholders in the
  * endpoint/headers are substituted earlier by `mcpRowToConfig`.
  */
 
-import type { AgentGraphStore, McpServerConfig, McpServerRow } from '@omadia/orchestrator';
+import type { AgentGraphStore, McpServerConfig, McpServerRow } from '@idaria/orchestrator';
 
 import { substituteMcpConfig } from '../agents/subAgentToolHydration.js';
 
@@ -19,7 +19,7 @@ interface Vault {
   deleteKey?(namespace: string, key: string): Promise<void>;
 }
 
-const VAULT_NS = '@omadia/mcp-config';
+const VAULT_NS = '@idaria/mcp-config';
 
 export interface McpConfigServiceDeps {
   readonly graph: AgentGraphStore;

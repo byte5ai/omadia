@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; implemented in #254 (operator-gated, non-escalating
+- **Deciders:** idaria maintainers; implemented in #254 (operator-gated, non-escalating
   self-extension) and #255 (agent-authored proposals, standalone-plugin SDK). Recorded
   retroactively.
 - **Supersedes:** —
@@ -41,7 +41,7 @@ This record is retroactive. Under which rule may a plugin's tool set grow at run
 Chosen option: **A** (`middleware/src/plugins/selfExtension/`).
 
 - **A limit is signalled, not hidden.** A tool returns a `LimitSignal`
-  (`@omadia/plugin-api`: `row_cap`, `page_truncated`, `unsupported_operation`, `rate_limited`,
+  (`@idaria/plugin-api`: `row_cap`, `page_truncated`, `unsupported_operation`, `rate_limited`,
   `missing_capability`); the result text carries a `[tool-limit:…]` note.
 - **A proposal carries no code.** Two forms:
   - *spec* (Builder-made plugins): 1 to 100 JSON patches against the plugin's own `AgentSpec`;

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { signUrl, verifySig } from '@omadia/diagrams';
+import { signUrl, verifySig } from '@idaria/diagrams';
 
 const SECRET = 'a'.repeat(32);
 

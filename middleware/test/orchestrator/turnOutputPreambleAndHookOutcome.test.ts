@@ -13,7 +13,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
+import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
 import {
   NativeToolRegistry,
   AnswerTextAccumulator,
@@ -22,8 +22,8 @@ import {
   type TurnAnnotation,
   type TurnHookPayload,
   type TurnHookPoint,
-} from '@omadia/orchestrator';
-import { PLAN_BOOKKEEPING_TOOL_NAMES } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import { PLAN_BOOKKEEPING_TOOL_NAMES } from '@idaria/plugin-api';
 import {
   afterToolCallPayload,
   BOOKKEEPING_TOOL_NAMES,

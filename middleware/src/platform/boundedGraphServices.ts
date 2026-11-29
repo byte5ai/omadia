@@ -60,7 +60,7 @@ import {
   type TopicClusteringService,
   type TurnSearchHit,
   TOPIC_CLUSTERING_SERVICE_NAME,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   currentGraphNodeViewer,
   currentProcessBoundary,
@@ -72,7 +72,7 @@ import {
   graphSessionAccess,
   turnContext,
   type GraphReadScope,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { GRAPH_BOUNDARY_IMPLEMENTERS, holdsRawGraphServices } from './graphBoundaryImplementers.js';
 import { isKernelReservedSystem } from './kernelNodeNamespaces.js';
@@ -454,7 +454,7 @@ export const KG_METHOD_ACCESS: { readonly [K in keyof Required<KnowledgeGraph>]:
     deleteMemory: 'kernel-only',
     listOwnerlessMemorableKnowledge: 'kernel-only',
     deleteOwnerlessMemory: 'kernel-only',
-    findOmadiaUserIdByChannelIdentity: 'kernel-only',
+    findIdariaUserIdByChannelIdentity: 'kernel-only',
     linkChannelIdentity: 'kernel-only',
     countUserIdentity: 'kernel-only',
     listUserChannelIdentities: 'kernel-only',
@@ -691,7 +691,7 @@ export function boundProcessMemory(service: ProcessMemoryService, pluginId: stri
         throw new GraphServiceRefusedError(pluginId, capability, 'write', 'out-of-scope');
       }
       // #1843 — the creator is the turn's caller, never what the plugin says.
-      const { createdByOmadiaUserId: _ignored, ...rest } = input;
+      const { createdByIdariaUserId: _ignored, ...rest } = input;
       return service.write({ ...rest, ...creatorOfCurrentTurn() });
     },
     async edit(input: EditProcessInput): Promise<EditProcessResult> {

@@ -5,14 +5,14 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #542 (wave W2-3 of the MCP 2026-07-28 readiness
+- **Deciders:** idaria maintainers; issue #542 (wave W2-3 of the MCP 2026-07-28 readiness
   work), implemented in #550
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-omadia consumes MCP servers (ADR-0007 to ADR-0009). Issue #542 asked for the other direction:
-omadia's own tools offered to an external MCP client. The kernel already had an MCP server,
+idaria consumes MCP servers (ADR-0007 to ADR-0009). Issue #542 asked for the other direction:
+idaria's own tools offered to an external MCP client. The kernel already had an MCP server,
 `LoopbackMcpServer`, but it binds `127.0.0.1`, authenticates one static bearer and exposes the
 full native tool registry to a local process. The native tool registry is process-wide; there
 was no per-agent or per-caller allowlist. This record is retroactive. On what footing may the

@@ -14,7 +14,7 @@
  */
 
 /** Env var carrying the build identity. Stripped on recreate — see below. */
-const VERSION_ENV_PREFIX = 'OMADIA_VERSION=';
+const VERSION_ENV_PREFIX = 'IDARIA_VERSION=';
 
 /**
  * Split an image reference into repository + tag.
@@ -52,7 +52,7 @@ export function splitImageRef(ref) {
  *
  * 1. `Config.Env` from inspect is the MERGED environment — everything compose
  *    passed *plus* every `ENV` baked into the old image. Copying it verbatim
- *    would carry the OLD image's `OMADIA_VERSION` into the new container, so
+ *    would carry the OLD image's `IDARIA_VERSION` into the new container, so
  *    the new middleware would report the version it just replaced and the
  *    health gate would wait forever for a version that can never appear. The
  *    entry is therefore dropped, letting the new image's own baked value win.

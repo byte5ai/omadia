@@ -1,5 +1,5 @@
-import { TRANSCRIPTION_CAPABILITY, parseCapabilityRef } from '@omadia/plugin-api';
-import type { CapabilityRef, TranscriptionService } from '@omadia/plugin-api';
+import { TRANSCRIPTION_CAPABILITY, parseCapabilityRef } from '@idaria/plugin-api';
+import type { CapabilityRef, TranscriptionService } from '@idaria/plugin-api';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';

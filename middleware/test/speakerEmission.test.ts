@@ -4,8 +4,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer, TargetedMessage, TargetedSendProvider } from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER, type AgentSpeaker, type Contribution } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, SemanticAnswer, TargetedMessage, TargetedSendProvider } from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER, type AgentSpeaker, type Contribution } from '@idaria/plugin-api';
 
 import { withSpeaker, speakerOf, emitterOf } from '../packages/harness-orchestrator/src/management/speakingChatAgent.js';
 import {

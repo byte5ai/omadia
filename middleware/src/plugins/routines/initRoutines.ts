@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { currentDispatchCaller, turnContext } from '@omadia/orchestrator';
+import { currentDispatchCaller, turnContext } from '@idaria/orchestrator';
 
 import type { JobSchedulerLike } from './routineRunner.js';
 import {

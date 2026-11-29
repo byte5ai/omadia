@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { canonicalOwners, type MemoryStore } from '@omadia/plugin-api';
+import { canonicalOwners, type MemoryStore } from '@idaria/plugin-api';
 
 import { membersIndexRoot } from './registry/scopedMemoryStore.js';
 

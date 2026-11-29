@@ -10,9 +10,9 @@ import {
   type DiagramService,
   type RenderInput,
   type RenderOutput,
-} from '@omadia/diagrams';
-import { createPrivacyTurnHandle, guardControlFlowResult } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/diagrams';
+import { createPrivacyTurnHandle, guardControlFlowResult } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 function stubService(
   render: (input: RenderInput) => Promise<RenderOutput>,

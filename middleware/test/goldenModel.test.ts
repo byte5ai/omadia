@@ -21,7 +21,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider } from '@omadia/llm-provider-api';
+import type { LlmProvider } from '@idaria/llm-provider-api';
 
 import { buildVerifierRunOnce } from './golden/goldenModel.js';
 import type { GoldenEntry } from './golden/goldenRunner.js';

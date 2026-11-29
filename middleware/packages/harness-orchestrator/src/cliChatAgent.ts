@@ -1,5 +1,5 @@
-import { admitModelCall, ModelCallRefusedError } from '@omadia/llm-provider';
-import { modelCallHaltFor } from '@omadia/usage-telemetry';
+import { admitModelCall, ModelCallRefusedError } from '@idaria/llm-provider';
+import { modelCallHaltFor } from '@idaria/usage-telemetry';
 import { replayUserLine } from './recordingTranscript.js';
 
 import { assertCliProfileClean } from './cliProfile.js';
@@ -22,8 +22,8 @@ import type {
   OutgoingFileAttachment,
   PendingUserChoice,
   SemanticAnswer,
-} from '@omadia/channel-sdk';
-import { stripKnownAiDisclosureLines, toSemanticAnswer } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+import { stripKnownAiDisclosureLines, toSemanticAnswer } from '@idaria/channel-sdk';
 import type {
   DispatchableToolSpec,
   ToolDispatchService,
@@ -64,7 +64,7 @@ import {
 } from './cliTurnPrivacy.js';
 import { isPrivacyForceGuarded } from './privacyPolicy.js';
 import type { LoopbackMcpServerHandle } from './loopbackMcpServer.js';
-import { CLI_CHAT_USAGE_SOURCE, normalizeUsage, recordUsage } from '@omadia/usage-telemetry';
+import { CLI_CHAT_USAGE_SOURCE, normalizeUsage, recordUsage } from '@idaria/usage-telemetry';
 import { TOOLS_OFF_DIRECTIVE, UNATTENDED_DIRECTIVE, UNATTENDED_DROPPED_TOOLS, isToolsOffTurn, isUnattendedTurn } from './toolsOffTurn.js';
 import { fastLaneCliHint } from './fastLaneHandoff.js';
 import {
@@ -74,8 +74,8 @@ import {
 } from './cliCallerPrivacy.js';
 import { REPLAYED_ANSWER_MASKED_NOTE } from './replayedAnswerNote.js';
 import {
-  OMADIA_MCP_SERVER_NAME,
-  OMADIA_MCP_TOOL_PREFIX,
+  IDARIA_MCP_SERVER_NAME,
+  IDARIA_MCP_TOOL_PREFIX,
   buildCliToolGateArgv,
   buildGatedCliEnv,
   classifyUnknownOptionFailure,
@@ -92,7 +92,7 @@ export const DEFAULT_CLI_BINARY = 'claude';
 const DEFAULT_MODEL = 'sonnet';
 /**
  * OM-104 — the wall-clock budget of one CLI-owned turn. It used to be a
- * hard-coded 120 s with no way to raise it, while a single call to omadia's
+ * hard-coded 120 s with no way to raise it, while a single call to idaria's
  * own `query_seo_analyst` sub-agent takes 69–75 s: two of those and the turn
  * was guaranteed dead, on an agent loop configured for up to 100 iterations.
  * 10 minutes is a budget the platform's own tools fit into; the idle timeout
@@ -101,7 +101,7 @@ const DEFAULT_MODEL = 'sonnet';
 const DEFAULT_SPAWN_TIMEOUT_MS = 600_000;
 const DEFAULT_IDLE_TIMEOUT_MS = 60_000;
 /** Environment override for {@link DEFAULT_SPAWN_TIMEOUT_MS}, in milliseconds. */
-export const CLI_SPAWN_TIMEOUT_ENV_KEY = 'OMADIA_CLI_SPAWN_TIMEOUT_MS';
+export const CLI_SPAWN_TIMEOUT_ENV_KEY = 'IDARIA_CLI_SPAWN_TIMEOUT_MS';
 
 /**
  * The turn timeout to use: an explicit dependency wins, then a positive
@@ -162,7 +162,7 @@ const EMPTY_USAGE: CliUsage = {
 
 /**
  * The spawn gate now lives in `cliSpawnGate.ts` so both CLI spawn sites share
- * one definition (#1007). Re-exported here because `@omadia/orchestrator`
+ * one definition (#1007). Re-exported here because `@idaria/orchestrator`
  * consumers and the platform's `scrubbedEnv()` already import these names
  * from this module.
  */
@@ -170,7 +170,7 @@ export {
   CLI_BUILTIN_TOOL_DENYLIST,
   CLI_ENV_ALLOWLIST_KEYS,
   CLI_ENV_SCRUB_KEYS,
-  OMADIA_MCP_TOOL_PREFIX,
+  IDARIA_MCP_TOOL_PREFIX,
   buildCliToolGateArgv,
   buildGatedCliEnv,
 } from './cliSpawnGate.js';
@@ -178,15 +178,15 @@ export {
 /**
  * OM-83 (#992) — the runtime context every CLI-backed turn carries in its
  * system prompt. Appended AFTER the caller's persona so identity stays with
- * omadia's text; it exists because `--system-prompt` drops the CLI's default
+ * idaria's text; it exists because `--system-prompt` drops the CLI's default
  * prompt entirely (intended: the CLI's self-description made the model believe
- * it was "Claude Code in the middleware repo" and route users out of omadia),
+ * it was "Claude Code in the middleware repo" and route users out of idaria),
  * so the model has to be told here what runtime it is in and which tools it has.
  */
 const CLI_RUNTIME_CONTEXT = [
-  'You are running inside omadia, an enterprise agent platform, as the assistant of an omadia chat channel.',
-  'You are not Claude Code and you are not in a terminal, repository or IDE; the person you talk to is already inside omadia.',
-  `Your only tools are the omadia tools served over MCP (names starting with ${OMADIA_MCP_TOOL_PREFIX}).`,
+  'You are running inside idaria, an enterprise agent platform, as the assistant of an idaria chat channel.',
+  'You are not Claude Code and you are not in a terminal, repository or IDE; the person you talk to is already inside idaria.',
+  `Your only tools are the idaria tools served over MCP (names starting with ${IDARIA_MCP_TOOL_PREFIX}).`,
   'You have no shell, file, web or scheduling tools of your own; never claim to run commands or to act in another system.',
 ].join(' ');
 
@@ -224,7 +224,7 @@ const KERNEL_NATIVE_CAPABILITY_PHRASES: ReadonlyArray<
  * Names`. Returns `[]` once all of them are advertised, which is the honest
  * end-state after Stage 2 parity (bar `get_chat_participants`, which stays
  * channel-bound). Names are compared verbatim — the advertised specs carry the
- * un-prefixed wire name (`ask_user_choice`, not `mcp__omadia__ask_user_choice`).
+ * un-prefixed wire name (`ask_user_choice`, not `mcp__idaria__ask_user_choice`).
  */
 export function absentKernelCapabilities(
   advertisedToolNames: Iterable<string>,
@@ -261,7 +261,7 @@ function joinPhrases(phrases: readonly string[]): string {
  * chats is a hypothesis.
  */
 const RECALLED_CONTEXT_HEADING =
-  'Context recalled from earlier conversations (omadia knowledge graph). ' +
+  'Context recalled from earlier conversations (idaria knowledge graph). ' +
   'Turns listed as the latest turns of this chat are your own earlier replies; ' +
   'build on them. Entities and similar turns from other chats are a working ' +
   'hypothesis: check concrete figures with a tool before relying on them.';
@@ -274,7 +274,7 @@ const NO_HISTORY_NOTE =
 
 /**
  * Compose the `--system-prompt` value: the caller's persona (or a neutral
- * default when none is configured), the omadia runtime context, an honesty
+ * default when none is configured), the idaria runtime context, an honesty
  * sentence naming the kernel-native capabilities that are absent this turn
  * (#1102), and — when this turn carries no conversation history (#1087) — the
  * note that says so instead of letting the model deny the conversation.
@@ -553,12 +553,12 @@ export class TurnSemaphore {
 
 /**
  * #1581 — the CLI's own account of what it loaded, from its `system`/`init`
- * line. `omadiaServerStatus` is the loopback server's MCP state as the CLI saw
+ * line. `idariaServerStatus` is the loopback server's MCP state as the CLI saw
  * it (`connected`, `pending`, `failed`, …; `absent` when it is not listed).
  */
 export interface CliInitReport {
   readonly tools: readonly string[];
-  readonly omadiaServerStatus: string;
+  readonly idariaServerStatus: string;
 }
 
 /** #2217 — the mcp-config of a tool-less turn: no server at all, the same
@@ -570,20 +570,20 @@ const CLI_HALT_POLL_MS = 1_000;
 
 /**
  * #1581, spec 2042 §5.10 — the error that ends a turn whose CLI did not load
- * exactly the tools omadia offered, or `undefined` when the turn may go on.
+ * exactly the tools idaria offered, or `undefined` when the turn may go on.
  *
  * `run_loop` runs every tool call through the kernel's tool dispatch, with
  * the agent's grants and the privacy shield. That only holds when the CLI's
  * tool list IS the loopback server's list for this turn: so the loopback
  * server must be connected, every offered tool must be there, and nothing
- * else may be — no tool of the CLI's own, no omadia tool that was not
+ * else may be — no tool of the CLI's own, no idaria tool that was not
  * offered this turn. (#1581 began this: a CLI that sent its first model
  * request before the loopback handshake finished gave the model no tools,
  * and the model faked a `memory` call in its answer text.)
  *
  * `offered` are the names of the tools offered this turn, without the
  * loopback prefix; a number is read as "that many, names unknown" and only
- * checks that some omadia tool loaded (callers that predate the exact check).
+ * checks that some idaria tool loaded (callers that predate the exact check).
  */
 export function checkCliInit(
   init: CliInitReport,
@@ -593,44 +593,44 @@ export function checkCliInit(
   const offeredCount = typeof offered === 'number' ? offered : offered.length;
   // Same locale rule as every notice: `en*` → English, anything else → German.
   const en = locale !== undefined && /^en\b/i.test(locale);
-  const loaded = init.tools.filter((t) => t.startsWith(OMADIA_MCP_TOOL_PREFIX));
-  const foreign = init.tools.filter((t) => !t.startsWith(OMADIA_MCP_TOOL_PREFIX));
+  const loaded = init.tools.filter((t) => t.startsWith(IDARIA_MCP_TOOL_PREFIX));
+  const foreign = init.tools.filter((t) => !t.startsWith(IDARIA_MCP_TOOL_PREFIX));
   if (foreign.length > 0) {
     return new Error(
       en
-        ? `The Claude CLI started with tools omadia did not offer (${foreign.slice(0, 5).join(', ')}), so this turn was refused. Nothing was run.`
-        : `Die Claude-CLI ist mit Werkzeugen gestartet, die omadia nicht angeboten hat (${foreign.slice(0, 5).join(', ')}). Der Turn wurde deshalb abgelehnt, es wurde nichts ausgeführt.`,
+        ? `The Claude CLI started with tools idaria did not offer (${foreign.slice(0, 5).join(', ')}), so this turn was refused. Nothing was run.`
+        : `Die Claude-CLI ist mit Werkzeugen gestartet, die idaria nicht angeboten hat (${foreign.slice(0, 5).join(', ')}). Der Turn wurde deshalb abgelehnt, es wurde nichts ausgeführt.`,
     );
   }
   if (offeredCount === 0) {
-    return loaded.length === 0 ? undefined : unexpectedOmadiaTools(loaded, en);
+    return loaded.length === 0 ? undefined : unexpectedIdariaTools(loaded, en);
   }
   if (typeof offered !== 'number') {
-    const expected = new Set(offered.map((name) => `${OMADIA_MCP_TOOL_PREFIX}${name}`));
+    const expected = new Set(offered.map((name) => `${IDARIA_MCP_TOOL_PREFIX}${name}`));
     const extra = loaded.filter((t) => !expected.has(t));
-    if (extra.length > 0) return unexpectedOmadiaTools(extra, en);
-    const complete = loaded.length === expected.size && init.omadiaServerStatus === 'connected';
+    if (extra.length > 0) return unexpectedIdariaTools(extra, en);
+    const complete = loaded.length === expected.size && init.idariaServerStatus === 'connected';
     if (complete) return undefined;
   } else if (loaded.length > 0) {
     return undefined;
   }
   return new Error(
     en
-      ? `The Claude CLI started without omadia's tools (MCP server ${init.omadiaServerStatus}), ` +
+      ? `The Claude CLI started without idaria's tools (MCP server ${init.idariaServerStatus}), ` +
           'so this turn could not use memory or any other tool and nothing was saved. ' +
           'Please send the message again.'
-      : `Die Claude-CLI ist ohne die Werkzeuge von omadia gestartet (MCP-Server ${init.omadiaServerStatus}). ` +
+      : `Die Claude-CLI ist ohne die Werkzeuge von idaria gestartet (MCP-Server ${init.idariaServerStatus}). ` +
           'Dieser Turn konnte deshalb weder das Gedächtnis noch ein anderes Werkzeug nutzen, und es wurde ' +
           'nichts gespeichert. Bitte sende die Nachricht noch einmal.',
   );
 }
 
-function unexpectedOmadiaTools(tools: readonly string[], en: boolean): Error {
+function unexpectedIdariaTools(tools: readonly string[], en: boolean): Error {
   const names = tools.slice(0, 5).join(', ');
   return new Error(
     en
-      ? `The Claude CLI reported omadia tools that were not offered this turn (${names}), so this turn was refused. Nothing was run.`
-      : `Die Claude-CLI meldete omadia-Werkzeuge, die in diesem Turn nicht angeboten waren (${names}). Der Turn wurde deshalb abgelehnt, es wurde nichts ausgeführt.`,
+      ? `The Claude CLI reported idaria tools that were not offered this turn (${names}), so this turn was refused. Nothing was run.`
+      : `Die Claude-CLI meldete idaria-Werkzeuge, die in diesem Turn nicht angeboten waren (${names}). Der Turn wurde deshalb abgelehnt, es wurde nichts ausgeführt.`,
   );
 }
 
@@ -714,10 +714,10 @@ export class StreamJsonParser {
       ? parsed.tools.filter((t): t is string => typeof t === 'string')
       : [];
     const servers = Array.isArray(parsed.mcp_servers) ? parsed.mcp_servers : [];
-    const omadia = servers.find((s) => isRecord(s) && s.name === OMADIA_MCP_SERVER_NAME);
+    const idaria = servers.find((s) => isRecord(s) && s.name === IDARIA_MCP_SERVER_NAME);
     this.pendingInit = {
       tools,
-      omadiaServerStatus: isRecord(omadia) ? (asString(omadia.status) ?? 'unknown') : 'absent',
+      idariaServerStatus: isRecord(idaria) ? (asString(idaria.status) ?? 'unknown') : 'absent',
     };
   }
 
@@ -816,10 +816,10 @@ export class StreamJsonParser {
         id,
         name,
         input: block.input,
-        // OM-81 — a call that did not come through omadia's loopback server is
+        // OM-81 — a call that did not come through idaria's loopback server is
         // one of the CLI's own tools. They are removed at spawn time; if one
-        // still shows up it must never read like an omadia tool in the trace.
-        ...(name.startsWith(OMADIA_MCP_TOOL_PREFIX) ? {} : { foreign: true as const }),
+        // still shows up it must never read like an idaria tool in the trace.
+        ...(name.startsWith(IDARIA_MCP_TOOL_PREFIX) ? {} : { foreign: true as const }),
       });
     }
 
@@ -1155,7 +1155,7 @@ export interface CliChatAgentDeps {
    */
   readonly egressRefusesNow?: () => Promise<boolean>;
   /**
-   * #1535 — the environment the org policy `OMADIA_PRIVACY_FORCE_GUARDED` is
+   * #1535 — the environment the org policy `IDARIA_PRIVACY_FORCE_GUARDED` is
    * read from. Defaults to `process.env`; a seam for tests.
    */
   readonly policyEnv?: NodeJS.ProcessEnv;
@@ -1358,11 +1358,11 @@ export function cliPrivacyShieldRequiredAnswer(locale: string | undefined): stri
  * where the operator learns which switch did it.
  */
 export const CLI_PRIVACY_SHIELD_REQUIRED_LOG =
-  'turn refused: OMADIA_PRIVACY_FORCE_GUARDED is set and this Claude subscription ' +
+  'turn refused: IDARIA_PRIVACY_FORCE_GUARDED is set and this Claude subscription ' +
   'CLI (claude-cli) turn has no Privacy Shield handle (no privacy guard running, ' +
   'or a CLI sub-agent/operator tool outside a guarded turn). Install the privacy ' +
   'guard, assign this agent a provider with an API key under LLM access, or ' +
-  'unset OMADIA_PRIVACY_FORCE_GUARDED.';
+  'unset IDARIA_PRIVACY_FORCE_GUARDED.';
 
 /** ADR-0195 — the same refusal when a privacy guard is installed but this
  *  turn got no handle from it (fail closed). */
@@ -1791,7 +1791,7 @@ export class CliChatAgent implements ChatAgent {
 
   /**
    * #1535 / ADR-0195 — a turn that must be guarded (the org policy
-   * `OMADIA_PRIVACY_FORCE_GUARDED`, or an installed guard) and has no privacy
+   * `IDARIA_PRIVACY_FORCE_GUARDED`, or an installed guard) and has no privacy
    * handle is refused before anything is spawned (`CapturedTurnContext.refused`).
    * Read per turn, like the in-process check.
    */
@@ -2218,7 +2218,7 @@ export class CliChatAgent implements ChatAgent {
   private buildMcpConfig(url: string, bearer: string): string {
     return JSON.stringify({
       mcpServers: {
-        [OMADIA_MCP_SERVER_NAME]: {
+        [IDARIA_MCP_SERVER_NAME]: {
           type: 'http',
           url,
           headers: {
@@ -2236,7 +2236,7 @@ export class CliChatAgent implements ChatAgent {
     const parser = new StreamJsonParser();
     // #2217 — a tool-less turn offers the CLI nothing: no loopback server,
     // an mcp-config without servers, nothing pre-approved. The init check
-    // below then expects exactly zero omadia tools.
+    // below then expects exactly zero idaria tools.
     const toolsOff = isToolsOffTurn(input);
     let tools = toolsOff ? [] : this.deps.dispatch.listDispatchableToolSpecs();
     // #1770 / ADR 0242 — an unattended turn offers no interactive tool here either.
@@ -2402,7 +2402,7 @@ export class CliChatAgent implements ChatAgent {
         handle = await server.start();
       }
 
-      tempDir = await mkdtemp(join(tmpdir(), 'omadia-cli-'));
+      tempDir = await mkdtemp(join(tmpdir(), 'idaria-cli-'));
       const configPath = join(tempDir, 'mcp-config.json');
       await writeFile(
         configPath,
@@ -2460,7 +2460,7 @@ export class CliChatAgent implements ChatAgent {
         // for and for what these flags do NOT close.
         ...buildCliToolGateArgv({
           mcpConfigPath: configPath,
-          ...(toolsOff ? {} : { allowedTools: `${OMADIA_MCP_TOOL_PREFIX}*` }),
+          ...(toolsOff ? {} : { allowedTools: `${IDARIA_MCP_TOOL_PREFIX}*` }),
           ...(cliVersion !== undefined ? { cliVersion } : {}),
         }),
         '--model',
@@ -2468,7 +2468,7 @@ export class CliChatAgent implements ChatAgent {
         // OM-83 (#992) — replace, do not append. With `--append-system-prompt`
         // the CLI's own identity stayed primary and the model told users it
         // was "Claude Code in the middleware repo", sending them out of the
-        // omadia chat they were already in.
+        // idaria chat they were already in.
         '--system-prompt',
         composeCliSystemPrompt(
           // ADR-0195 — the data-plane contract, as the in-process prompt has it.
@@ -2632,7 +2632,7 @@ export class CliChatAgent implements ChatAgent {
             yield* await toolOutputs.pass(event);
           }
           // #1581 — the CLI reports what it actually loaded before the first
-          // model request. Without omadia's tools the model writes tool calls
+          // model request. Without idaria's tools the model writes tool calls
           // as text and claims a write that never happened, so the turn ends
           // here with an honest error instead.
           const init = parser.takeInit();
@@ -2643,12 +2643,12 @@ export class CliChatAgent implements ChatAgent {
               this.deps.noticeLocale?.(input),
             );
             logger.info('claude CLI loaded tools', {
-              omadiaServer: init.omadiaServerStatus,
-              omadiaTools: init.tools.filter((t) => t.startsWith(OMADIA_MCP_TOOL_PREFIX)).length,
+              idariaServer: init.idariaServerStatus,
+              idariaTools: init.tools.filter((t) => t.startsWith(IDARIA_MCP_TOOL_PREFIX)).length,
             });
             if (missing !== undefined) {
-              logger.warn('claude CLI started without omadia tools', {
-                omadiaServer: init.omadiaServerStatus,
+              logger.warn('claude CLI started without idaria tools', {
+                idariaServer: init.idariaServerStatus,
                 offered: tools.length,
                 cliVersion: cliVersion ?? 'unknown',
               });

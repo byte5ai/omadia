@@ -25,13 +25,13 @@ function tFor(locale: 'en' | 'de') {
 }
 
 const GERMAN =
-  'Version 0.3.3 von @omadia/integration-confluence ist bereits hochgeladen. Version anheben oder DELETE aufrufen.';
-const PARAMS = { pluginId: '@omadia/integration-confluence', version: '0.3.3' };
+  'Version 0.3.3 von @idaria/integration-confluence ist bereits hochgeladen. Version anheben oder DELETE aufrufen.';
+const PARAMS = { pluginId: '@idaria/integration-confluence', version: '0.3.3' };
 
 describe('packageErrorText', () => {
   it('renders duplicate_version in English for the English UI', () => {
     expect(packageErrorText('package.duplicate_version', PARAMS, GERMAN, tFor('en'))).toBe(
-      'Version 0.3.3 of @omadia/integration-confluence is already uploaded. Bump the version, or remove the uploaded package on its Store page first.',
+      'Version 0.3.3 of @idaria/integration-confluence is already uploaded. Bump the version, or remove the uploaded package on its Store page first.',
     );
   });
 
@@ -93,7 +93,7 @@ describe('storeErrorText (#1477) — one text for drawer, update and upload', ()
         tFor('en'),
         tRootFor('en'),
       ),
-    ).toMatch(/^Version 0\.3\.3 of @omadia\/integration-confluence is already uploaded/);
+    ).toMatch(/^Version 0\.3\.3 of @idaria\/integration-confluence is already uploaded/);
   });
 
   it('falls back to the error-help catalogue for install codes', () => {
@@ -113,15 +113,15 @@ describe('storeErrorText (#1477) — one text for drawer, update and upload', ()
     const text = storeErrorText(
       {
         code: 'install.missing_dependencies',
-        message: 'plugin requires these parents to be installed first: @omadia/a, @omadia/b',
-        missing: ['@omadia/a', '@omadia/b'],
+        message: 'plugin requires these parents to be installed first: @idaria/a, @idaria/b',
+        missing: ['@idaria/a', '@idaria/b'],
       },
       'fallback',
       tFor('de'),
       tRootFor('de'),
     );
     expect(text).toContain(deMessages.errorHelp.install.missing_dependencies.what);
-    expect(text).toMatch(/Fehlende Plugins: @omadia\/a, @omadia\/b$/);
+    expect(text).toMatch(/Fehlende Plugins: @idaria\/a, @idaria\/b$/);
   });
 
   it('keeps the server message for a code nobody explains, then the fallback', () => {

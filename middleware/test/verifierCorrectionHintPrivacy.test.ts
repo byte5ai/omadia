@@ -27,8 +27,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmRequest } from '@omadia/llm-provider';
-import type { ClaimVerdict, VerifierVerdict } from '@omadia/verifier';
+import type { LlmRequest } from '@idaria/llm-provider';
+import type { ClaimVerdict, VerifierVerdict } from '@idaria/verifier';
 
 import type { ChatTurnInput } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import { promptMaskingPrivacy, surrogate } from './_helpers/promptMaskingPrivacy.js';

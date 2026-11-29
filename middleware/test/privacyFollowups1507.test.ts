@@ -2,7 +2,7 @@
  * #1507 follow-ups.
  *
  *  - Uninstalling the LAST Privacy Shield provider is refused while the org
- *    policy `OMADIA_PRIVACY_FORCE_GUARDED=true` is on: without a provider the
+ *    policy `IDARIA_PRIVACY_FORCE_GUARDED=true` is on: without a provider the
  *    orchestrator runs every turn unmasked, which voids the policy.
  *  - The bypass resolver: a tool that already has an owner is decided by that
  *    owner alone. A sub-agent owner's `bypass` / `per_tool` setting reaches its
@@ -20,9 +20,9 @@ import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
 import { uninstallVoidsForceGuarded } from '../src/plugins/privacyPosture.js';
 import type { SecretVault } from '../src/secrets/vault.js';
 
-const GUARD = '@omadia/plugin-privacy-guard';
+const GUARD = '@idaria/plugin-privacy-guard';
 const OTHER_GUARD = '@acme/other-shield';
-const AGENT = '@omadia/agent-confluence';
+const AGENT = '@idaria/agent-confluence';
 
 function catalogOf(provides: Record<string, string[]>): PluginCatalog {
   return {
@@ -48,7 +48,7 @@ async function registryWith(ids: string[]): Promise<InMemoryInstalledRegistry> {
   return registry;
 }
 
-const FORCED = { OMADIA_PRIVACY_FORCE_GUARDED: 'true' } as NodeJS.ProcessEnv;
+const FORCED = { IDARIA_PRIVACY_FORCE_GUARDED: 'true' } as NodeJS.ProcessEnv;
 
 describe('#1507 — uninstalling the last shield under the org policy', () => {
   it('refuses with 409 install.privacy_guard_required and keeps the plugin', async () => {
@@ -80,7 +80,7 @@ describe('#1507 — uninstalling the last shield under the org policy', () => {
     const base = { pluginId: GUARD, installedRegistry: registry };
     assert.equal(uninstallVoidsForceGuarded({ ...base, catalog: one, env: {} }), false);
     assert.equal(
-      uninstallVoidsForceGuarded({ ...base, catalog: one, env: { OMADIA_PRIVACY_FORCE_GUARDED: '1' } }),
+      uninstallVoidsForceGuarded({ ...base, catalog: one, env: { IDARIA_PRIVACY_FORCE_GUARDED: '1' } }),
       false,
       'only exactly "true" is the policy',
     );
@@ -115,14 +115,14 @@ describe('#1507 — uninstalling the last shield under the org policy', () => {
 describe('privacy bypass resolver — an owned tool never falls through', () => {
   const configs: Record<string, Record<string, unknown>> = {
     // The sub-agent owner: bypass for everything.
-    '@omadia/agent-a': { _privacy_mode: 'bypass' },
+    '@idaria/agent-a': { _privacy_mode: 'bypass' },
     // An agent that names foreign tools in its per-tool list.
-    '@omadia/agent-b': {
+    '@idaria/agent-b': {
       _privacy_mode: 'per_tool',
       _privacy_bypass_scopes: ['memory', 'query_other', 'confluence_search'],
     },
     // Another agent that stays guarded (default).
-    '@omadia/agent-other': {},
+    '@idaria/agent-other': {},
   };
 
   function resolver(owner: string | undefined, env: NodeJS.ProcessEnv = {}) {
@@ -133,13 +133,13 @@ describe('privacy bypass resolver — an owned tool never falls through', () => 
           ? {} // ownerless kernel registration
           : name === 'odoo_read'
             ? {
-                agentId: '@omadia/integration-odoo',
+                agentId: '@idaria/integration-odoo',
                 readConfig: () => undefined, // guarded
               }
             : undefined,
       isDomainTool: (name) => name === 'query_other',
       domainToolAgentId: (name) =>
-        name === 'query_other' ? '@omadia/agent-other' : undefined,
+        name === 'query_other' ? '@idaria/agent-other' : undefined,
       pluginConfigGet: (agentId, key) => configs[agentId]?.[key],
       subAgentOwner: () => owner,
       env,
@@ -147,31 +147,31 @@ describe('privacy bypass resolver — an owned tool never falls through', () => 
   }
 
   it("bypasses the owner's sub-agent toolkit tools", () => {
-    assert.deepEqual(resolver('@omadia/agent-a')('confluence_search'), {
-      pluginId: '@omadia/agent-a',
+    assert.deepEqual(resolver('@idaria/agent-a')('confluence_search'), {
+      pluginId: '@idaria/agent-a',
     });
-    assert.deepEqual(resolver('@omadia/agent-b')('confluence_search'), {
-      pluginId: '@omadia/agent-b',
+    assert.deepEqual(resolver('@idaria/agent-b')('confluence_search'), {
+      pluginId: '@idaria/agent-b',
     });
-    assert.equal(resolver('@omadia/agent-b')('confluence_get_page'), undefined);
+    assert.equal(resolver('@idaria/agent-b')('confluence_get_page'), undefined);
   });
 
   it('keeps an ownerless kernel tool guarded whatever the sub-agent owner says', () => {
-    assert.equal(resolver('@omadia/agent-a')('memory'), undefined);
-    assert.equal(resolver('@omadia/agent-b')('memory'), undefined);
+    assert.equal(resolver('@idaria/agent-a')('memory'), undefined);
+    assert.equal(resolver('@idaria/agent-b')('memory'), undefined);
   });
 
   it("keeps another agent's domain tool on that agent's own setting", () => {
-    assert.equal(resolver('@omadia/agent-a')('query_other'), undefined);
-    assert.equal(resolver('@omadia/agent-b')('query_other'), undefined);
+    assert.equal(resolver('@idaria/agent-a')('query_other'), undefined);
+    assert.equal(resolver('@idaria/agent-b')('query_other'), undefined);
   });
 
   it("keeps a plugin-registered kernel tool on its plugin's setting", () => {
-    assert.equal(resolver('@omadia/agent-a')('odoo_read'), undefined);
+    assert.equal(resolver('@idaria/agent-a')('odoo_read'), undefined);
   });
 
   it('honours the org clamp on every path', () => {
-    const forced = resolver('@omadia/agent-a', FORCED);
+    const forced = resolver('@idaria/agent-a', FORCED);
     assert.equal(forced('confluence_search'), undefined);
   });
 });

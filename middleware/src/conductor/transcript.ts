@@ -10,7 +10,7 @@
 // are stripped from every start payload. The reserved set and the filter live in
 // `runContext.ts`; the gate is `startRun`/`previewRun` (#1702).
 
-import type { JsonObject, JsonValue, Step } from '@omadia/conductor-core';
+import type { JsonObject, JsonValue, Step } from '@idaria/conductor-core';
 
 /** Turns kept. Older ones fall off the front — a bounded loop can still run
  *  long, and an unbounded context is how an agent dialogue turns into a bill. */

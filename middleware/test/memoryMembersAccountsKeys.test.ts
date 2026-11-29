@@ -7,9 +7,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { MemoryBinder, webAccountOrigin } from '@omadia/orchestrator';
-import type { ContextMemoryMode } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { MemoryBinder, webAccountOrigin } from '@idaria/orchestrator';
+import type { ContextMemoryMode } from '@idaria/orchestrator';
 import { apiKeyOrigin } from '../packages/harness-channel-api/src/channelKey.js';
 
 const AGENT = 'shared-desk';

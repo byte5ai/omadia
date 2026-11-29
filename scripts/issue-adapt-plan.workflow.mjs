@@ -2,7 +2,7 @@
  * Feature-adaptation workflow, stage 1 of 2: UNDERSTAND + PLAN.
  * (Claude Code "Workflow" tool script; stage 2 is issue-adapt-build.workflow.mjs.)
  *
- * For issues that ADAPT a capability from other toolsets onto the omadia core.
+ * For issues that ADAPT a capability from other toolsets onto the idaria core.
  * Plain bug-fix/feature issues belong in issue-implement.workflow.mjs. Adaptation
  * issues fail differently: the risk is not writing wrong code, it is building the
  * wrong thing because nobody studied how the source feature works and what people
@@ -39,7 +39,7 @@
 export const meta = {
   name: 'issue-adapt-plan',
   description: 'Stage 1 of the adaptation loop: research a feature in its source toolsets and our core, then synthesize an adversarially critiqued implementation plan',
-  whenToUse: 'Issues that port/adapt a capability known from other products onto omadia. The caller posts the resulting plan to the issue, then runs issue-adapt-build.',
+  whenToUse: 'Issues that port/adapt a capability known from other products onto idaria. The caller posts the resulting plan to the issue, then runs issue-adapt-build.',
   phases: [
     { title: 'Understand', detail: 'parallel research: source implementations, use cases, core fit' },
     { title: 'Plan', detail: 'synthesized spec; two adversarial critics; one revision pass' },

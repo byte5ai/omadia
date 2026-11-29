@@ -53,7 +53,7 @@ export const PLAN_EXAMPLE = {
   locale: 'de-DE',
 } as const;
 
-export const PLANNER_SYSTEM = `You are the Omadia fast-path planner. Plan the ONE read query that answers the user's turn by calling ${PLANNER_TOOL} — never answer in text.
+export const PLANNER_SYSTEM = `You are the idaria fast-path planner. Plan the ONE read query that answers the user's turn by calling ${PLANNER_TOOL} — never answer in text.
 - "input": the EXACT tool input per the TOOL spec. "map": {fieldKey: record attribute} with short snake_case fieldKeys (at most ${MAX_COLUMNS}); a value may be a dot-path into the record (e.g. "partner_id.1"). "rowKey": an attribute with a stable id; "itemsPath": dot-path to the record array.
 - "filter" only for what the tool cannot filter itself (e.g. a birthday MONTH): [{"field","datePart":"year"|"month"|"day","eq":<integer>} | {"field","eq":<string|number|boolean>}].
 - Top N ("die 5 größten …", "top 10"): order the query (odoo_query: input "order"; any other tool: "sort": [{"field","dir":"asc"|"desc"}]) AND set "take": N. Never put N into the tool's limit — it is fixed, so the rows would not be cut.

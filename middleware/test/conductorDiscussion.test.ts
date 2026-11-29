@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { applyTemplateSlots, checkTemplateManifest, missingSlotMappings, validate } from '@omadia/conductor-core';
-import type { JsonObject, Step } from '@omadia/conductor-core';
+import { applyTemplateSlots, checkTemplateManifest, missingSlotMappings, validate } from '@idaria/conductor-core';
+import type { JsonObject, Step } from '@idaria/conductor-core';
 
 import { loadPatternCatalog } from '../src/conductor/patternCatalog.js';
 import {

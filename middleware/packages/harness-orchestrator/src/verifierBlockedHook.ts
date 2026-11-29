@@ -1,4 +1,4 @@
-import type { VerifierVerdict } from '@omadia/verifier';
+import type { VerifierVerdict } from '@idaria/verifier';
 
 import type { ChatTurnInput } from './orchestrator.js';
 import type { TurnHookRunner } from './turnHooks.js';

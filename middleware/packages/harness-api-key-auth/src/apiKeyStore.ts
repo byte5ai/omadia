@@ -1,6 +1,6 @@
 /**
  * Vault-backed API-key store. Introduced by issue #438 inside
- * `@omadia/channel-api`, moved here by issue #439 (plus per-key scopes) so
+ * `@idaria/channel-api`, moved here by issue #439 (plus per-key scopes) so
  * there is exactly ONE key store in the codebase.
  *
  * Design decision (locked on issue #438): API keys are vault-backed via the

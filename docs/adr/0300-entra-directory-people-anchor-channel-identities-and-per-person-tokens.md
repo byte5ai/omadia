@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W40; issue #2335). Owner direction of 2026-11-27: not every Teams user gets an omadia web login. The shape below follows the wave 7 recommendation and can be reversed.
+- **Deciders:** idaria maintainers (wave 7, W40; issue #2335). Owner direction of 2026-11-27: not every Teams user gets an idaria web login. The shape below follows the wave 7 recommendation and can be reversed.
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -14,7 +14,7 @@ Per-person tokens (a `per_user` MCP OAuth connection today, other personal crede
 need a stable person to attach to. Today that person is a web login: the token is stored under
 the session `sub` ([ADR-0175](0175-mcp-oauth-callback-completes-only-for-the-starter.md)), and a
 channel turn reaches it only when an operator linked the channel account to an account
-([ADR-0225](0225-channel-account-links-to-an-omadia-user-only-through-the-kernel.md),
+([ADR-0225](0225-channel-account-links-to-an-idaria-user-only-through-the-kernel.md),
 [ADR-0280](0280-channel-account-link-is-an-operator-offer-redeemed-by-the-channel.md)).
 
 Most Teams users of a tenant will never get a web login: every account is an administrator
@@ -30,7 +30,7 @@ Who is that person, who keeps the list current, and what happens when they leave
 - The kernel holds no Microsoft Graph credentials. The Teams plugin already owns the app
   registration and its `User.Read.All` grant (people directory, e-mail resolution).
 - Identity stays the kernel's ([ADR-0110](0110-principal-is-a-typed-user-or-role.md),
-  [ADR-0225](0225-channel-account-links-to-an-omadia-user-only-through-the-kernel.md)): a plugin
+  [ADR-0225](0225-channel-account-links-to-an-idaria-user-only-through-the-kernel.md)): a plugin
   feeds data; it never says "this turn is person X".
 - Memory ownership ([ADR-0180](0180-web-chats-belong-to-the-creating-account.md),
   [ADR-0181](0181-a-new-memory-belongs-to-its-saver.md),
@@ -163,6 +163,6 @@ Chosen option: **A**.
   `packages/harness-channel-sdk/src/directorySource.ts`,
   `packages/harness-orchestrator/src/resolveTurnOwnerIdentity.ts`,
   `middleware/src/channels/channelIdentityLinks.ts`, web-ui `app/admin/directory/`.
-- Teams source: byte5ai/omadia-channel-teams (`teamsDirectorySource.ts`).
+- Teams source: byte5ai/idaria-channel-teams (`teamsDirectorySource.ts`).
 - Related: [ADR-0175](0175-mcp-oauth-callback-completes-only-for-the-starter.md), [ADR-0182](0182-web-and-api-turns-carry-an-account-or-key-origin.md), [ADR-0184](0184-owner-less-legacy-chats-are-assigned-by-an-operator-tool.md), [ADR-0114](0114-teams-sso-route-auth-verified-by-the-kernel.md).
 - Border: identity / channels / auth.

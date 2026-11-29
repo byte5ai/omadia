@@ -18,7 +18,7 @@ import {
   LlmProviderCatalog,
   clearExternalModels,
   providerApiKeyVaultKey,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
@@ -30,9 +30,9 @@ import {
   defaultSubscriptionCliModel,
 } from '../src/platform/providerAssignment.js';
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 async function makeDeps(
   installed: Array<{ id: string; config?: Record<string, unknown> }>,
@@ -291,7 +291,7 @@ describe('autoAssignSubscriptionCli (OM-79)', () => {
   });
 });
 
-describe('handOffExistingCliLogin — a CLI signed in outside omadia', () => {
+describe('handOffExistingCliLogin — a CLI signed in outside idaria', () => {
   afterEach(() => {
     clearExternalModels();
   });

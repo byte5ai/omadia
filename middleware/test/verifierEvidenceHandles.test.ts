@@ -10,16 +10,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { GraphNode, KnowledgeGraph } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+import type { GraphNode, KnowledgeGraph } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 import {
   EvidenceJudge,
   GraphEvidenceFetcher,
   type EvidenceSnippet,
   type SoftClaim,
   type VerifierPrivacy,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 interface RecordedVerdict {
   verdict: 'verified' | 'unverified' | 'contradicted';

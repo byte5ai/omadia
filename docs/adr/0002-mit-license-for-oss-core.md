@@ -10,7 +10,7 @@ Accepted
 
 ## Context and Problem Statement
 
-Omadia is released as open source. The license choice shapes who can adopt it,
+idaria is released as open source. The license choice shapes who can adopt it,
 how plugins (including commercial ones) may build on top, and how much friction
 enterprises face when embedding it. We need an explicit, deliberate license
 decision rather than an implicit default.

@@ -11,15 +11,15 @@
  * `readBack` reads each item straight from its store, with no viewer, so a
  * suite can check its positive control: the canary really is in the store.
  */
-import { memoryContextKey } from '@omadia/channel-sdk';
+import { memoryContextKey } from '@idaria/channel-sdk';
 import {
   ChatSessionStore,
   MembersIndex,
   contextTierRoot,
   membersTierKey,
   membersTierRoot,
-} from '@omadia/orchestrator';
-import type { KnowledgeGraph, MemoryStore, ProcessMemoryService } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { KnowledgeGraph, MemoryStore, ProcessMemoryService } from '@idaria/plugin-api';
 
 import {
   AGENTS,
@@ -95,13 +95,13 @@ export function turnQueryVector(t: Pick<TurnItem, 'agent' | 'context' | 'sender'
   return axis(turnAxis(t as TurnItem));
 }
 
-/** omadia user ids, minted per store: tenant → person → cluster id. */
+/** idaria user ids, minted per store: tenant → person → cluster id. */
 export type UserIds = Readonly<Record<TenantKey, Readonly<Record<UserKey, string>>>>;
 
 export interface Seeded {
   readonly world: World;
   /**
-   * Each person's omadia user id in each store, minted by identity
+   * Each person's idaria user id in each store, minted by identity
    * resolution like a real login or channel message. `USERS` holds their
    * Teams (AAD) ids, the channel side.
    */
@@ -173,14 +173,14 @@ export async function seedWorld(
         aadObjectId: USERS[u],
         displayName: profile ? `${u} ${profile.canary}` : u,
       });
-      users[tenant][u] = res.omadiaUserId;
+      users[tenant][u] = res.idariaUserId;
       if (profile) location.set(profile.canary, res.userNodeId);
     }
   }
   const ids = (tenant: TenantKey, owners: readonly UserKey[]): string[] =>
     owners.map((u) => users[tenant][u]);
   /**
-   * The `userId` a turn of `sender` carries: the session's omadia id on the
+   * The `userId` a turn of `sender` carries: the session's idaria id on the
    * web, the raw channel id on Teams (orchestratorDispatcher: "`userId` stays
    * the raw channel-native id").
    */
@@ -278,7 +278,7 @@ export async function seedWorld(
       summary: `Wissen ${mk.canary}`,
       createdBy: mk.authorship === 'operator' ? `web:${users[mk.tenant].alice}` : `auto:${creator}`,
       // Promotion and the memory API name the owners as involved, too.
-      ...(owners ? { aclOwners: owners, involvedOmadiaUserIds: involved } : {}),
+      ...(owners ? { aclOwners: owners, involvedIdariaUserIds: involved } : {}),
       ...(mk.visibility === 'absent' ? {} : { visibility: mk.visibility }),
       ...(mk.originAgent === 'none' ? {} : { originAgent: AGENTS[mk.originAgent] }),
       ...(mk.authorship === 'conversation' ? {} : { manuallyAuthored: true }),
@@ -359,7 +359,7 @@ export async function seedWorld(
 
   for (const d of world.byStore.dataset) {
     const res = await stores[d.tenant].graph.ingestDataset({
-      ownerOmadiaUserId: users[d.tenant][d.owner],
+      ownerIdariaUserId: users[d.tenant][d.owner],
       name: `Tabelle ${d.canary}`,
       sourceFileName: `${d.canary.toLowerCase()}.csv`,
       columns: [{ name: 'note', type: 'string' }],

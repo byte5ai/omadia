@@ -5,13 +5,13 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W34; #2313; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 6, W34; #2313; decision after recommendation, reversible)
 - **Supersedes:** —  (completes the follow-up named in [ADR-0215](0215-system-modules-use-the-kernel-provider-pool.md), "Neutral" consequence)
 
 ## Context and Problem Statement
 
 ADR-0215 moved provider API keys into one vault scope (`KERNEL_PROVIDER_CREDENTIAL_SCOPE`,
-id `@omadia/orchestrator`) and consolidates the module copies on boot. Two writers were left
+id `@idaria/orchestrator`) and consolidates the module copies on boot. Two writers were left
 writing into the verifier's and `orchestrator-extras`' scopes: the OAuth device-flow fan-out
 (`fanOutProviderOAuthTokens`) together with the token store's `persist`, and the back-compat
 `/setup` key seed. Nothing reads those copies for the modules any more, but every refresh

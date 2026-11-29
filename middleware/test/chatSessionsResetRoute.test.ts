@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ChatSessionStore } from '@omadia/orchestrator';
-import type { MemoryStore, MemoryEntry } from '@omadia/plugin-api';
+import { ChatSessionStore } from '@idaria/orchestrator';
+import type { MemoryStore, MemoryEntry } from '@idaria/plugin-api';
 
 /**
  * Unit test for `ChatSessionStore.resetMessages` — added 2026-05-26 to back

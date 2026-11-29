@@ -61,7 +61,7 @@ line. C breaks channel-telegram's paths and every stored pairing.
   are serialised in process; across processes the Postgres store's unique path decides.
   An unreadable record owns the tree for nobody.
 - **Legacy row.** `LEGACY_MEMORY_TREE_OWNERS_2026_11_26` gives `pairings` to
-  `@omadia/channel-telegram`. Without declaring it, telegram keeps the tree, and no other
+  `@idaria/channel-telegram`. Without declaring it, telegram keeps the tree, and no other
   plugin can claim it. The row retires once telegram's released manifest declares
   `trees: ["pairings"]`.
 

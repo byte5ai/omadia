@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# One-command Fly.io deploy of the omadia minimal core — the Fly
+# One-command Fly.io deploy of the idaria minimal core — the Fly
 # counterpart to the repo-root render.yaml blueprint.
 #
 #   ./fly/deploy.sh
 #
 # Provisions three Fly apps in YOUR Fly org (your account, your bill):
-#   - omadia-postgres-<suffix>    pgvector/pgvector:pg17, private-only
-#   - omadia-middleware-<suffix>  kernel API, persistent /data volume
-#   - omadia-web-ui-<suffix>      admin UI, public entrypoint
+#   - idaria-postgres-<suffix>    pgvector/pgvector:pg17, private-only
+#   - idaria-middleware-<suffix>  kernel API, persistent /data volume
+#   - idaria-web-ui-<suffix>      admin UI, public entrypoint
 #
 # Secrets are generated here (VAULT_KEY, CREDENTIAL_KEYCHAIN_KEY, Postgres
 # password). The first-admin /setup wizard asks for the one-time setup token
@@ -23,9 +23,9 @@
 #   FLY_REGION     region for volumes/machines       (default: fra —
 #                  if you change it, also change primary_region in the
 #                  three fly/*.fly.toml files)
-#   OMADIA_SUFFIX  app-name suffix; Fly app names    (default: random)
+#   IDARIA_SUFFIX  app-name suffix; Fly app names    (default: random)
 #                  are globally unique, hence one
-#   OMADIA_WITH_UPDATER=1  also provision the updater sidecar app, which
+#   IDARIA_WITH_UPDATER=1  also provision the updater sidecar app, which
 #                  enables one-click updates from Admin → Update (#696).
 #                  Opt-in: it mints app-scoped deploy tokens for the
 #                  middleware and web-ui apps and holds them.
@@ -45,10 +45,10 @@ fi
 
 ORG="${FLY_ORG:-personal}"
 REGION="${FLY_REGION:-fra}"
-SUFFIX="${OMADIA_SUFFIX:-$(openssl rand -hex 3)}"
-PG_APP="omadia-postgres-${SUFFIX}"
-MW_APP="omadia-middleware-${SUFFIX}"
-UI_APP="omadia-web-ui-${SUFFIX}"
+SUFFIX="${IDARIA_SUFFIX:-$(openssl rand -hex 3)}"
+PG_APP="idaria-postgres-${SUFFIX}"
+MW_APP="idaria-middleware-${SUFFIX}"
+UI_APP="idaria-web-ui-${SUFFIX}"
 
 cd "$(dirname "$0")"
 
@@ -58,8 +58,8 @@ echo "==> Creating apps in org '${ORG}' (suffix: ${SUFFIX})"
 "$FLY" apps create "$UI_APP" --org "$ORG"
 
 echo "==> Creating volumes in ${REGION}"
-"$FLY" volumes create omadia_pgdata --app "$PG_APP" --region "$REGION" --size 1 --yes
-"$FLY" volumes create omadia_data --app "$MW_APP" --region "$REGION" --size 1 --yes
+"$FLY" volumes create idaria_pgdata --app "$PG_APP" --region "$REGION" --size 1 --yes
+"$FLY" volumes create idaria_data --app "$MW_APP" --region "$REGION" --size 1 --yes
 
 echo "==> Setting secrets"
 PG_PASSWORD="$(openssl rand -hex 16)"
@@ -68,7 +68,7 @@ PG_PASSWORD="$(openssl rand -hex 16)"
 "$FLY" secrets set --app "$MW_APP" \
   VAULT_KEY="$(openssl rand -base64 32)" \
   CREDENTIAL_KEYCHAIN_KEY="$(openssl rand -base64 32)" \
-  DATABASE_URL="postgresql://omadia:${PG_PASSWORD}@${PG_APP}.internal:5432/omadia"
+  DATABASE_URL="postgresql://idaria:${PG_PASSWORD}@${PG_APP}.internal:5432/idaria"
 # Keep MIDDLEWARE_URL on .internal (machine to machine, no proxy hop): the
 # middleware keys sign-in attempts by Fly-Client-IP (middleware.fly.toml), and
 # a .flycast hop is Fly Proxy, which would most likely overwrite that header
@@ -91,16 +91,16 @@ echo "==> Deploying admin UI (${UI_APP})"
 # Opt-in, like the compose overlay: replacing running machines is a capability
 # no deployment should acquire by accident. Without it the admin page still
 # reports versions and flags a newer release, it just cannot apply one.
-if [ "${OMADIA_WITH_UPDATER:-0}" = "1" ]; then
-  UPD_APP="omadia-updater-${SUFFIX}"
+if [ "${IDARIA_WITH_UPDATER:-0}" = "1" ]; then
+  UPD_APP="idaria-updater-${SUFFIX}"
   echo "==> Creating updater app (${UPD_APP})"
   "$FLY" apps create "$UPD_APP" --org "$ORG"
 
   # App-SCOPED deploy tokens: one per app the updater may move, and nothing
   # else in the org. `fly tokens create deploy` prints the token on stdout.
   echo "==> Minting app-scoped deploy tokens"
-  MW_TOKEN="$("$FLY" tokens create deploy --app "$MW_APP" --name "omadia-updater ${SUFFIX} middleware" --expiry 8760h)"
-  UI_TOKEN="$("$FLY" tokens create deploy --app "$UI_APP" --name "omadia-updater ${SUFFIX} web-ui" --expiry 8760h)"
+  MW_TOKEN="$("$FLY" tokens create deploy --app "$MW_APP" --name "idaria-updater ${SUFFIX} middleware" --expiry 8760h)"
+  UI_TOKEN="$("$FLY" tokens create deploy --app "$UI_APP" --name "idaria-updater ${SUFFIX} web-ui" --expiry 8760h)"
   UPDATER_TOKEN="$(openssl rand -hex 24)"
 
   "$FLY" secrets set --app "$UPD_APP" \
@@ -113,8 +113,8 @@ if [ "${OMADIA_WITH_UPDATER:-0}" = "1" ]; then
 
   # This pair is what flips the admin page out of notify-only mode.
   "$FLY" secrets set --app "$MW_APP" \
-    OMADIA_UPDATER_URL="http://${UPD_APP}.internal:8090" \
-    OMADIA_UPDATER_TOKEN="$UPDATER_TOKEN"
+    IDARIA_UPDATER_URL="http://${UPD_APP}.internal:8090" \
+    IDARIA_UPDATER_TOKEN="$UPDATER_TOKEN"
 
   echo "==> Deploying updater (${UPD_APP})"
   "$FLY" deploy --app "$UPD_APP" --config updater.fly.toml --ha=false

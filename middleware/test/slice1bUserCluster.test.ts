@@ -4,16 +4,16 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import {
   channelIdentityNodeId,
   userNodeId,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Slice 1b — User-Cluster + ChannelIdentity introduction.
@@ -104,17 +104,17 @@ describe('Slice 1b · schema enum additions', () => {
 });
 
 describe('Slice 1b · UserPropsSchema (post-refactor)', () => {
-  const validOmadiaUserId = 'b3a6f1c2-7b8a-4d4f-9c1d-1e2f3a4b5c6d';
+  const validIdariaUserId = 'b3a6f1c2-7b8a-4d4f-9c1d-1e2f3a4b5c6d';
   const now = new Date().toISOString();
 
   it('accepts the new cluster-root shape', () => {
     const parsed = validateNodeProps('User', {
-      omadiaUserId: validOmadiaUserId,
+      idariaUserId: validIdariaUserId,
       firstSeenAt: now,
       lastSeenAt: now,
       displayName: 'Test User',
     });
-    assert.equal(parsed['omadiaUserId'], validOmadiaUserId);
+    assert.equal(parsed['idariaUserId'], validIdariaUserId);
   });
 
   it('rejects the old channel-bound userId shape', () => {
@@ -127,10 +127,10 @@ describe('Slice 1b · UserPropsSchema (post-refactor)', () => {
     );
   });
 
-  it('rejects non-uuid omadiaUserId', () => {
+  it('rejects non-uuid idariaUserId', () => {
     assert.throws(() =>
       validateNodeProps('User', {
-        omadiaUserId: 'not-a-uuid',
+        idariaUserId: 'not-a-uuid',
         firstSeenAt: now,
         lastSeenAt: now,
       }),
@@ -207,7 +207,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       r.channelIdentityNodeId,
       channelIdentityNodeId('telegram', '5551234567'),
     );
-    assert.equal(r.userNodeId, userNodeId(r.omadiaUserId));
+    assert.equal(r.userNodeId, userNodeId(r.idariaUserId));
   });
 
   it('is idempotent: re-call with same identity returns same cluster', async () => {
@@ -223,7 +223,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       email: 'alice@example.com',
       emailVerified: true,
     });
-    assert.equal(second.omadiaUserId, first.omadiaUserId);
+    assert.equal(second.idariaUserId, first.idariaUserId);
     assert.equal(second.userNodeId, first.userNodeId);
     assert.equal(second.isNewIdentity, false);
     assert.equal(second.isNewCluster, false);
@@ -242,7 +242,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       email: 'alice@example.com',
       emailVerified: true,
     });
-    assert.equal(slack.omadiaUserId, teams.omadiaUserId);
+    assert.equal(slack.idariaUserId, teams.idariaUserId);
     assert.equal(slack.isNewIdentity, true);
     assert.equal(slack.isNewCluster, false);
   });
@@ -260,7 +260,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       email: 'alice@example.com',
       emailVerified: true,
     });
-    assert.notEqual(slack.omadiaUserId, teams.omadiaUserId);
+    assert.notEqual(slack.idariaUserId, teams.idariaUserId);
     assert.equal(slack.isNewCluster, true);
   });
 
@@ -275,7 +275,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       email: 'alice@example.com',
       emailVerified: true,
     });
-    assert.notEqual(teams.omadiaUserId, telegram.omadiaUserId);
+    assert.notEqual(teams.idariaUserId, telegram.idariaUserId);
     assert.equal(teams.isNewCluster, true);
   });
 
@@ -292,7 +292,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       aadObjectId: 'aad-oid-xyz',
       // intentionally no email — proves oid-merge runs before email-merge.
     });
-    assert.equal(teams.omadiaUserId, web.omadiaUserId);
+    assert.equal(teams.idariaUserId, web.idariaUserId);
     assert.equal(teams.isNewIdentity, true);
     assert.equal(teams.isNewCluster, false);
   });
@@ -310,7 +310,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       channelUserId: 'aad-oid-target',
       aadObjectId: 'aad-oid-target',
     });
-    assert.notEqual(oidCluster.omadiaUserId, emailCluster.omadiaUserId);
+    assert.notEqual(oidCluster.idariaUserId, emailCluster.idariaUserId);
 
     // Incoming with BOTH the verified email AND the matching oid: oid
     // wins (matches first in resolver order).
@@ -321,7 +321,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       emailVerified: true,
       aadObjectId: 'aad-oid-target',
     });
-    assert.equal(incoming.omadiaUserId, oidCluster.omadiaUserId);
+    assert.equal(incoming.idariaUserId, oidCluster.idariaUserId);
   });
 
   it('treats email case-insensitively when merging', async () => {
@@ -337,7 +337,7 @@ describe('Slice 1b · InMemory resolveOrCreateChannelIdentity', () => {
       email: 'alice@example.com',
       emailVerified: true,
     });
-    assert.equal(slack.omadiaUserId, teams.omadiaUserId);
+    assert.equal(slack.idariaUserId, teams.idariaUserId);
   });
 
   it('ingestRun rejects unresolved userId', async () => {
@@ -396,7 +396,7 @@ describe('Slice 1b · Neon SQL guards tenant boundary', () => {
 describe('#568 · cluster auth subject bridges channel turns to per_user MCP tokens', () => {
   // The whole point: `/mcp-servers/:id/authorize` stores a per_user OAuth
   // token under the session `sub` (the IdP subject). A channel turn only ever
-  // knows the canonical omadia uuid. Without a subject on the cluster the two
+  // knows the canonical idaria uuid. Without a subject on the cluster the two
   // namespaces never meet and every per_user server fails closed on Teams.
   const WEB_LOGIN = {
     channelKind: 'web' as const,
@@ -427,7 +427,7 @@ describe('#568 · cluster auth subject bridges channel turns to per_user MCP tok
       emailVerified: true,
     });
 
-    assert.equal(teams.omadiaUserId, web.omadiaUserId, 'the merge itself did not happen');
+    assert.equal(teams.idariaUserId, web.idariaUserId, 'the merge itself did not happen');
     assert.deepEqual(
       teams.clusterAuthSubject,
       { provider: 'entra', providerUserId: 'aad-oid-1234' },

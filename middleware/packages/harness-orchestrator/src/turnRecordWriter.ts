@@ -1,7 +1,7 @@
 import { AsyncResource } from 'node:async_hooks';
 
-import type { FactExtractor } from '@omadia/orchestrator-extras';
-import type { CaptureDisclosure, EntityRef } from '@omadia/plugin-api';
+import type { FactExtractor } from '@idaria/orchestrator-extras';
+import type { CaptureDisclosure, EntityRef } from '@idaria/plugin-api';
 
 
 import { currentAnswerRecordGate } from './identityGuard/answerRecordGate.js';

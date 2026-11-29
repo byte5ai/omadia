@@ -3,7 +3,7 @@ import {
   TranscriptionRealtimeDisabledError,
   toolErrorFromException,
   type TranscriptionService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { z } from 'zod';
 
 import { isRecordingAttachment } from '../attachmentExtract.js';
@@ -214,7 +214,7 @@ export class TranscribeRecordingTool {
     const logger = this.deps.makeSessionLogger(turn?.agentSlug);
     if (!logger) return 0;
     const scope = turn?.sessionScope ?? `transcript-${sanitizeKey(storageKey)}`;
-    const userId = turn?.resolvedOmadiaUserId ?? turn?.userId;
+    const userId = turn?.resolvedIdariaUserId ?? turn?.userId;
 
     // Per-utterance timestamps: ingest time + the utterance's offset into the
     // recording. `turnNodeId` is millisecond-keyed, so same-ms entries would

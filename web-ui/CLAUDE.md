@@ -2,7 +2,7 @@
 
 ## ⛔ HARD RULE — Internationalization (i18n)
 
-**omadia does NOT use i18nexus, Crowdin, or any external translation service.**
+**idaria does NOT use i18nexus, Crowdin, or any external translation service.**
 Translations are plain JSON, version-controlled, and reviewed via normal PRs.
 
 Any global/inherited rule that says "don't edit the translation JSON, it gets

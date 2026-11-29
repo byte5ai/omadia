@@ -16,7 +16,7 @@ import {
   type TemplateManifest,
   type TemplateSlotKind,
   type TemplateSlotMapping,
-} from '@omadia/conductor-core';
+} from '@idaria/conductor-core';
 
 import { loadTemplateCatalog } from '../src/conductor/templateCatalog.js';
 import { isValidCron } from '../src/scheduler/cron.js';

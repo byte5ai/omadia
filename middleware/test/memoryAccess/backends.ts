@@ -5,12 +5,12 @@
  */
 import type { Pool } from 'pg';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { NeonProcessMemoryStore } from '@omadia/knowledge-graph-neon/dist/processMemoryStore.js';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { NeonProcessMemoryStore } from '@idaria/knowledge-graph-neon/dist/processMemoryStore.js';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 
 import { EMBEDDING_DIM, seedWorld, type Seeded } from './seed.js';
 import { TENANTS, type TenantKey, type World } from './world.js';

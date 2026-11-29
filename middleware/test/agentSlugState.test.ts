@@ -17,9 +17,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 
 import express from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import type { MemoryStore } from '@omadia/plugin-api';
-import { tombstoneSlug, type AgentTombstone, type ConfigStore, type OrchestratorRegistry } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import type { MemoryStore } from '@idaria/plugin-api';
+import { tombstoneSlug, type AgentTombstone, type ConfigStore, type OrchestratorRegistry } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import {

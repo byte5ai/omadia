@@ -1,6 +1,6 @@
 import type { Request, Response, Router } from 'express';
 
-import type { SqlPermission } from '@omadia/plugin-api';
+import type { SqlPermission } from '@idaria/plugin-api';
 
 import type { ActivationErrorCode, MissingGrant } from '../api/admin-v1.js';
 import { declaredPublicPathsOf, declaredSqlOf, readGrantGap } from '../plugins/grantGap.js';
@@ -24,7 +24,7 @@ import { activationResultOf } from '../plugins/activationFailure.js';
  * C4 shipped a consent route for `permissions.public_paths`. C7 shipped the
  * gate for `permissions.sql` but no way to answer it: `pluginSqlGrants.ts` says
  * twice in its own source that nothing in `src/` calls `grant()`, and
- * `@omadia/dev-platform`'s operator guide documented the workaround —
+ * `@idaria/dev-platform`'s operator guide documented the workaround —
  * `INSERT INTO plugin_sql_grants …` by hand, then restart the middleware.
  *
  * A permission whose only "yes" is a SQL statement is not a permission an

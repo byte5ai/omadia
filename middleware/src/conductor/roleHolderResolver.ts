@@ -3,7 +3,7 @@ import {
   type AggregateHolderLookup,
   type HolderLookup,
   type RoleHolderSource,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import type { ConductorRoleStore } from './roleStore.js';
 

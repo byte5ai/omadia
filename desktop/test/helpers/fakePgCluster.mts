@@ -22,7 +22,7 @@ import {
 import { ScramRequiredError } from '../../src/scramOnlyConnect.ts';
 
 /** The data directory of the cluster the shell started, in this simulation. */
-export const FAKE_DATA_DIR = '/synthetic/omadia/pgdata';
+export const FAKE_DATA_DIR = '/synthetic/idaria/pgdata';
 
 export interface RoleAttributes {
   rolsuper: boolean;
@@ -161,13 +161,13 @@ export class FakeCluster implements DbAuthIo {
     this.drift = options.kernelReportsUntilAltered ?? {};
     this.databases = new Set(['postgres', 'template1', ...(options.databases ?? [])]);
     this.extensions = new Set(options.extensions ?? ['vector', 'pg_trgm']);
-    this.roles.set('omadia', {
+    this.roles.set('idaria', {
       verifier: options.superuserPassword === null ? null : scramVerifier(options.superuserPassword),
       attributes: BOOTSTRAP,
     });
     if (options.kernelRole !== undefined) {
       const { password } = options.kernelRole;
-      this.roles.set('omadia_kernel', {
+      this.roles.set('idaria_kernel', {
         verifier: password === null ? null : scramVerifier(password),
         attributes: RESTRICTED,
       });
@@ -200,7 +200,7 @@ export class FakeCluster implements DbAuthIo {
     this.calls.push(`singleUser: ${statementLabel(statement)}`);
     if (this.running) throw new Error('synthetic: lock file "postmaster.pid" already exists');
     if (this.failOn?.test(statement.trim())) throw new Error(`synthetic failure: ${statementLabel(statement)}`);
-    this.execute('omadia', statement.trim(), []);
+    this.execute('idaria', statement.trim(), []);
   }
 
   async startServer(): Promise<void> {
@@ -280,14 +280,14 @@ export class FakeCluster implements DbAuthIo {
       role.verifier = password[2] ?? null;
       return { rows: [] };
     }
-    if (/^CREATE ROLE omadia_kernel WITH /.test(sql)) {
-      if (this.roles.has('omadia_kernel')) throw sqlError('42710', 'role "omadia_kernel" already exists');
-      this.roles.set('omadia_kernel', { verifier: null, attributes: { ...RESTRICTED } });
+    if (/^CREATE ROLE idaria_kernel WITH /.test(sql)) {
+      if (this.roles.has('idaria_kernel')) throw sqlError('42710', 'role "idaria_kernel" already exists');
+      this.roles.set('idaria_kernel', { verifier: null, attributes: { ...RESTRICTED } });
       return { rows: [] };
     }
-    if (/^ALTER ROLE omadia_kernel WITH LOGIN/.test(sql)) {
-      const role = this.roles.get('omadia_kernel');
-      if (role === undefined) throw sqlError('42704', 'role "omadia_kernel" does not exist');
+    if (/^ALTER ROLE idaria_kernel WITH LOGIN/.test(sql)) {
+      const role = this.roles.get('idaria_kernel');
+      if (role === undefined) throw sqlError('42704', 'role "idaria_kernel" does not exist');
       role.attributes = { ...RESTRICTED };
       this.drift = {};
       return { rows: [] };
@@ -315,13 +315,13 @@ export class FakeCluster implements DbAuthIo {
       const role = this.roles.get(user);
       if (role === undefined) return { rows: [] };
       const reported =
-        user === 'omadia_kernel'
+        user === 'idaria_kernel'
           ? { ...role.attributes, ...this.drift, ...this.options.kernelReports }
           : role.attributes;
       return { rows: [{ ...reported }] };
     }
     if (/pg_auth_members/.test(sql)) {
-      const memberships = user === 'omadia_kernel' ? (this.options.kernelMemberships ?? []) : [];
+      const memberships = user === 'idaria_kernel' ? (this.options.kernelMemberships ?? []) : [];
       return { rows: memberships.map((role) => ({ role })) };
     }
     if (/^SHOW data_directory$/.test(sql)) {

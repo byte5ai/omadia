@@ -17,7 +17,7 @@ import {
 import { projectTeamsIdentityErrorDetail } from '../src/routes/operatorAgents.js';
 
 /**
- * epic byte5ai/omadia#860, wave W2a — the `last_error` round trip.
+ * epic byte5ai/idaria#860, wave W2a — the `last_error` round trip.
  *
  * The operator UI renders a localized, actionable hint for a failed Teams
  * provisioning run. It gets that hint from `identity.last_error_detail`,

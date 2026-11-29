@@ -4,7 +4,7 @@
  * `win.loadURL()` resolves when the document finished loading. For the web UI
  * that is the moment it renders "Loading login…" and starts hydrating, so the
  * recovery-key reminder fired over a page that was not there yet. The renderer
- * pings `omadia:uiReady` (preload bridge) once its first real screen is up; this
+ * pings `idaria:uiReady` (preload bridge) once its first real screen is up; this
  * gate turns that ping into something a boot sequence can await.
  *
  * Bounded on purpose: a web UI that never pings (an older build in a mixed

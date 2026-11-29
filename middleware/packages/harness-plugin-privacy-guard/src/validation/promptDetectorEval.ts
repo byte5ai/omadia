@@ -26,7 +26,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { PromptPiiDetector } from '@omadia/plugin-api';
+import type { PromptPiiDetector } from '@idaria/plugin-api';
 
 import { createC1HttpDetector } from '../c1Detector.js';
 import { createBaselineDetector, maskPrompt } from '../promptMask.js';

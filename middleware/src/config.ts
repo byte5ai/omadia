@@ -44,7 +44,7 @@ export const ConfigSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3979),
 
   // Interface to bind. Defaults to dual-stack `::` (all interfaces) so Fly-Edge
-  // IPv6 + flycast keep working. A local single-tenant install (e.g. the omadia
+  // IPv6 + flycast keep working. A local single-tenant install (e.g. the idaria
   // desktop app) sets `HOST=127.0.0.1` so the kernel is NOT reachable on the LAN
   // — the desktop threat model is loopback-only.
   HOST: z.string().min(1).default('::'),
@@ -118,11 +118,11 @@ export const ConfigSchema = z.object({
   SKILLS_DIR: z.string().min(1).default('../skills'),
 
   // Memory persistence backend selection.
-  //   postgres → @omadia/memory-postgres (PostgresMemoryStore) — requires
+  //   postgres → @idaria/memory-postgres (PostgresMemoryStore) — requires
   //              DATABASE_URL (the Neon KG provides the shared graphPool the
   //              Postgres store consumes). Without DATABASE_URL the bootstrap
   //              falls back to inmemory.
-  //   inmemory → @omadia/memory (InMemoryMemoryStore, RAM-only, DB-less).
+  //   inmemory → @idaria/memory (InMemoryMemoryStore, RAM-only, DB-less).
   // NO default: when unset the bootstrap derives the default from DATABASE_URL
   // (DATABASE_URL ? postgres : inmemory) — so Postgres is sharp by default
   // whenever a DB is configured. A persisted operator choice (UI) takes
@@ -179,7 +179,7 @@ export const ConfigSchema = z.object({
   // because the kernel is reachable from this machine only. A loopback HOST
   // without this flag still needs the token (a same-host reverse proxy makes
   // a loopback kernel public), and so does this flag without loopback.
-  OMADIA_DESKTOP_EMBEDDED: devFlag(),
+  IDARIA_DESKTOP_EMBEDDED: devFlag(),
   // Public origin for the absolute URLs the middleware hands to a browser:
   // the login `return` redirect, the Entra post-logout redirect, plugin flow
   // callbacks (`/bot-api/...`), and — unless their own override is set — the
@@ -212,13 +212,13 @@ export const ConfigSchema = z.object({
     .transform((v) => v === 'true')
     .default(true),
   // #2306 / ADR-0270 — OS user every stdio MCP child runs as, through
-  // `sudo -n -E -H -u <user>`. The container image sets `omadia-mcp` (own UID,
+  // `sudo -n -E -H -u <user>`. The container image sets `idaria-mcp` (own UID,
   // no access to the 0700 data directory or the middleware's /proc environ).
   // Set: a stdio connect is refused (`stdio_isolation_unavailable`) when the
   // switch does not work — never a silent fallback. Unset (from-source,
   // desktop): the child runs as the middleware's user; its env is scrubbed
   // either way. An empty value means unset.
-  // Same grammar as `MCP_STDIO_RUN_AS_PATTERN` (@omadia/orchestrator).
+  // Same grammar as `MCP_STDIO_RUN_AS_PATTERN` (@idaria/orchestrator).
   MCP_STDIO_RUN_AS: optionalNonEmpty(z.string().regex(/^[a-z_][a-z0-9_-]{0,31}$/)),
   // ADR-0333 — most web chat uploads one account may hold across its chats
   // (`429 chat_upload.account_limit` beyond). Default 200 × 25 MiB per file.
@@ -321,23 +321,23 @@ export const ConfigSchema = z.object({
   // "human-facing URL → canvas transport URL"; these knobs let one config
   // serve every deployment shape without code-level topology lock-in.
   //
-  // OMADIA_UI_PUBLIC_WS_URL — absolute `wss://…/omadia-ui/canvas` the desktop
+  // IDARIA_UI_PUBLIC_WS_URL — absolute `wss://…/idaria-ui/canvas` the desktop
   // app should connect to. Leave unset for LAN / single-service hosts (the
   // discovery endpoint derives it from the request origin). Set it in a SPLIT
   // deployment where the operator front and the canvas transport are on
   // different hosts (e.g. the Fly operator/middleware split) so discovery
   // hands the client the transport host it cannot otherwise guess.
-  OMADIA_UI_PUBLIC_WS_URL: optionalNonEmpty(z.string().url()),
+  IDARIA_UI_PUBLIC_WS_URL: optionalNonEmpty(z.string().url()),
   // Human label advertised over mDNS + returned in the pairing descriptor.
   // Defaults to the request host when unset.
-  OMADIA_UI_INSTANCE_NAME: optionalNonEmpty(z.string()),
-  // Advertise `_omadia._tcp` on the LAN for zero-config discovery. On by
+  IDARIA_UI_INSTANCE_NAME: optionalNonEmpty(z.string()),
+  // Advertise `_idaria._tcp` on the LAN for zero-config discovery. On by
   // default for self-hosters; harmless to leave on where there is no LAN
   // reachability (Fly), but set to `false` to silence the responder there.
   // The desktop shell sets `false` (OM-70): on a single-user machine there is
   // nothing to discover, and the responder used to claim the Mac's own `.local`
   // name so macOS renamed the machine on every start.
-  OMADIA_UI_MDNS_ENABLED: z
+  IDARIA_UI_MDNS_ENABLED: z
     .enum(['true', 'false'])
     .transform((v) => v === 'true')
     .default(true),
@@ -758,7 +758,7 @@ export const ConfigSchema = z.object({
   // operator's own GitHub account). Optional ENV OVERRIDE of the client id
   // baked into the product (issues/githubOAuthProvider.ts). NO client
   // secret exists for this flow — the device grant needs only the (public)
-  // client id, which is why omadia can ship the OAuth App included.
+  // client id, which is why idaria can ship the OAuth App included.
   GITHUB_OAUTH_CLIENT_ID: z.string().optional(),
   /** Public URL base for signed attachment URLs — typically the same as the
    *  diagram base URL (the Fly app's public origin). */
@@ -818,7 +818,7 @@ export const ConfigSchema = z.object({
   // the login can follow (CLAUDE_CONFIG_DIR set, or a login file to take
   // over); `isolated` always (on a macOS keychain login: sign in once more);
   // `inherit` keeps the environment as it is.
-  OMADIA_CLI_PROFILE: z.enum(['auto', 'isolated', 'inherit']).default('auto'),
+  IDARIA_CLI_PROFILE: z.enum(['auto', 'isolated', 'inherit']).default('auto'),
   VERIFIER_MODEL: z.string().min(1).default('claude-haiku-4-5-20251001'),
   VERIFIER_MAX_CLAIMS: z.coerce.number().int().positive().default(20),
   VERIFIER_AMOUNT_TOLERANCE: z.coerce.number().nonnegative().default(0.01),
@@ -852,20 +852,20 @@ export const ConfigSchema = z.object({
    *  package.json, which has been stale for the whole current release series.
    *  Deliberately NOT set by docker-compose.yaml: compose passing an empty
    *  value would override the value baked into the image. */
-  OMADIA_VERSION: z.string().optional(),
+  IDARIA_VERSION: z.string().optional(),
   /** Base URL of the updater sidecar (#432), e.g. http://updater:8090. Unset
    *  ⇒ notify-only: the admin page still reports versions and flags a newer
    *  release, but cannot execute an update. Enabled by the opt-in overlay
    *  docker-compose.update.yaml. */
-  OMADIA_UPDATER_URL: z.string().url().optional(),
+  IDARIA_UPDATER_URL: z.string().url().optional(),
   /** Shared bearer secret for the updater sidecar. Required whenever
-   *  OMADIA_UPDATER_URL is set — see the cross-field check below. */
-  OMADIA_UPDATER_TOKEN: z.string().min(16).optional(),
+   *  IDARIA_UPDATER_URL is set — see the cross-field check below. */
+  IDARIA_UPDATER_TOKEN: z.string().min(16).optional(),
   /** `owner/repo` the release check queries. Override for a fork. */
-  OMADIA_RELEASE_REPO: z.string().min(3).default('byte5ai/omadia'),
+  IDARIA_RELEASE_REPO: z.string().min(3).default('byte5ai/idaria'),
   /** Optional PAT for the release check — only needed for a private fork or
    *  a busy shared NAT (the unauthenticated GitHub budget is 60/h per IP). */
-  OMADIA_RELEASE_TOKEN: z.string().optional(),
+  IDARIA_RELEASE_TOKEN: z.string().optional(),
   /** Root of the built-in package tree (scanned for manifest.yaml files at
    *  boot). In dev this resolves to `<repo>/middleware/packages`; in the
    *  Docker image it's `/app/packages`. Each subdirectory with a valid
@@ -883,12 +883,12 @@ export const ConfigSchema = z.object({
   // {url,name,token?} entries — Core fetches each registry's `index.json`,
   // merges them (first-wins on id collision), and installs ZIPs through the
   // EXISTING upload pipeline. Read on FIRST boot only (the list is admin-managed
-  // afterwards): unset → the public hub.omadia.ai; '[]' → no remote registry,
+  // afterwards): unset → the public hub.idaria.ai; '[]' → no remote registry,
   // the instance runs standalone and manual ZIP upload still works (#1483).
   // `token`, when present,
   // is sent as `Authorization: Bearer` (how a private byte5/customer hub is
   // consumed). Example:
-  //   REGISTRY_URLS='[{"name":"omadia-public","url":"https://hub.omadia.ai"}]'
+  //   REGISTRY_URLS='[{"name":"idaria-public","url":"https://hub.idaria.ai"}]'
   REGISTRY_URLS: z.string().optional(),
   // #1458 — deadline for one registry's index (headers + body). Kept below
   // the web UI's 10 s server-side fetch budget; values above 8000 are clamped.
@@ -899,7 +899,7 @@ export const ConfigSchema = z.object({
     .default(5_000),
 
   // --- Public MCP endpoint (W2-3, issue #542) ------------------------------
-  // omadia's own tools, exposed over a stateless Streamable-HTTP MCP server at
+  // idaria's own tools, exposed over a stateless Streamable-HTTP MCP server at
   // /api/v1/mcp to third parties holding an API key. This is the highest-blast
   // -radius surface in the MCP cluster — an internet-facing route that reaches
   // the tool layer, including WRITE tools by operator allowlist — so the whole
@@ -1004,11 +1004,11 @@ function loadConfig(): Config {
   // credential. Refuse at boot rather than fail at the one moment an operator
   // is trying to update.
   if (
-    parsed.data.OMADIA_UPDATER_URL !== undefined &&
-    (parsed.data.OMADIA_UPDATER_TOKEN ?? '').length === 0
+    parsed.data.IDARIA_UPDATER_URL !== undefined &&
+    (parsed.data.IDARIA_UPDATER_TOKEN ?? '').length === 0
   ) {
     throw new Error(
-      'Invalid configuration:\n  - OMADIA_UPDATER_TOKEN: required whenever OMADIA_UPDATER_URL is set',
+      'Invalid configuration:\n  - IDARIA_UPDATER_TOKEN: required whenever IDARIA_UPDATER_URL is set',
     );
   }
   return {

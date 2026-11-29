@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/plugin-plan-runner",
+  "name": "@idaria/plugin-plan-runner",
   "version": "0.2.1",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/orchestrator": "*",
-    "@omadia/plugin-api": "*"
+    "@idaria/orchestrator": "*",
+    "@idaria/plugin-api": "*"
   },
   "engines": {
     "node": ">=20"

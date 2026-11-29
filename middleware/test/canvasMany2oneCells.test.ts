@@ -3,7 +3,7 @@
  * Partner column as `[51,"Europemobile GmbH"]` — the dataset column is keyed
  * by path (`partner_id`), so the cell held the raw Odoo many2one pair, and
  * the refresh path JSON-stringified it. Cells now show the display name.
- * (`canvas_publish_rows` is tested in the @omadia/ui-orchestrator plugin
+ * (`canvas_publish_rows` is tested in the @idaria/ui-orchestrator plugin
  * repo.)
  */
 import { strict as assert } from 'node:assert';

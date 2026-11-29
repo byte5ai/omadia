@@ -9,7 +9,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
  *          secret, and revoking one route's public-path grant must not leave
  *          its files reachable through the other route.
  *
- * This is a deliberate copy of `@omadia/diagrams`' signing rather than a
+ * This is a deliberate copy of `@idaria/diagrams`' signing rather than a
  * reuse: that signer hard-codes the `/diagrams/` route prefix into the URL,
  * and office files must surface under `/documents/`. The HMAC scheme is
  * the same apart from the route prefix in the payload.

@@ -11,12 +11,12 @@ import { describe, it } from 'node:test';
 import {
   createShapeClassifier,
   type DetectorBooster,
-} from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
 import type {
   DatasetRow,
   DatasetSchema,
   FieldClassification,
-} from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 function field(schema: DatasetSchema, path: string): FieldClassification {
   const f = schema.fields.find((x) => x.path === path);

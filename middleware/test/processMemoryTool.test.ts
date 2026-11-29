@@ -10,7 +10,7 @@ import type {
   QueryProcessesInput,
   WriteProcessInput,
   WriteProcessResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   EDIT_PROCESS_TOOL_NAME,
@@ -26,8 +26,8 @@ import {
   queryProcessesToolSpec,
   runStoredProcessToolSpec,
   writeProcessToolSpec,
-} from '@omadia/orchestrator/dist/tools/processMemoryTool.js';
-import { turnContext } from '@omadia/orchestrator';
+} from '@idaria/orchestrator/dist/tools/processMemoryTool.js';
+import { turnContext } from '@idaria/orchestrator';
 
 // ---------------------------------------------------------------------------
 // FakeProcessMemoryService — programmable stub. Each method records its
@@ -309,7 +309,7 @@ describe('query_processes handler · agent boundary', () => {
   ];
 
   it('in a turn bound to an agent, the store filters by agent before the limit', async () => {
-    const { turnContext } = await import('@omadia/orchestrator');
+    const { turnContext } = await import('@idaria/orchestrator');
     const service = makeFake({ queryResult: ownAndForeign() });
     const handler = createQueryProcessesHandler(service);
     const result = await turnContext.run(

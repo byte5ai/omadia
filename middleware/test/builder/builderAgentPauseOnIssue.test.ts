@@ -46,9 +46,9 @@ describe('BuilderAgent — pause-on-issue guard', () => {
   it('emits paused_on_issue + error and skips the LLM when draft is paused', async () => {
     const pauseRef = {
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       number: 77,
-      url: 'https://github.com/byte5ai/omadia/issues/77',
+      url: 'https://github.com/byte5ai/idaria/issues/77',
     };
     const draft = await store.load(userEmail, draftId);
     if (!draft) throw new Error('seed missing');

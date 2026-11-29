@@ -95,7 +95,7 @@ Chosen option: **A**.
 
 ## More Information
 
-- Issue [#2376](https://github.com/byte5ai/omadia/issues/2376).
+- Issue [#2376](https://github.com/byte5ai/idaria/issues/2376).
 - ADR-0077 (date header is its own uncached system block), ADR-0240 (named time zones for
   schedules), ADR-0242 (routine runs are told the current time), ADR-0220 / ADR-0332 (language).
 - Code: `turnClock`, `buildDateHeader`, `turnContext.currentDateHeader` in

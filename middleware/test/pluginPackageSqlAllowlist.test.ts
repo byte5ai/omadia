@@ -58,7 +58,7 @@ const SLIP_REAL = '../../migrations/999_pwn.sql';
 async function zipSlipSqlZip(): Promise<Buffer> {
   assert.equal(SLIP_PLACEHOLDER.length, SLIP_REAL.length);
   const raw = await buildZip({
-    'manifest.yaml': manifestYaml('@omadia/plugin-notes', '1.0.0'),
+    'manifest.yaml': manifestYaml('@idaria/plugin-notes', '1.0.0'),
     'dist/plugin.js': 'module.exports = { activate() {} };\n',
     [SLIP_PLACEHOLDER]: 'DROP TABLE users;\n',
   });
@@ -194,13 +194,13 @@ describe('PackageUploadService ingest × .sql payloads', () => {
 
   it('installs a package that ships its own .sql migrations', async () => {
     const result = await service().ingest({
-      fileBuffer: await sqlPackageZip('@omadia/plugin-notes', '1.0.0'),
+      fileBuffer: await sqlPackageZip('@idaria/plugin-notes', '1.0.0'),
       originalFilename: 'plugin-notes.zip',
       uploadedBy: 'operator@example.com',
     });
 
     assert.equal(result.ok, true);
-    const finalDir = path.join(packagesDir, '@omadia', 'plugin-notes', '1.0.0');
+    const finalDir = path.join(packagesDir, '@idaria', 'plugin-notes', '1.0.0');
     assert.equal(
       await fs.readFile(path.join(finalDir, 'migrations', '001_init.sql'), 'utf8'),
       MIGRATION_SQL,

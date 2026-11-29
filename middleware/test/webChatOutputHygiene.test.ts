@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, SessionLogger } from '@omadia/orchestrator';
-import { suppressNoReplyStream, type ChatStreamEvent } from '@omadia/channel-sdk';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, SessionLogger } from '@idaria/orchestrator';
+import { suppressNoReplyStream, type ChatStreamEvent } from '@idaria/channel-sdk';
 
 /**
  * W15 — what the web chat shows:

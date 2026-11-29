@@ -1,9 +1,9 @@
 /**
  * Adapter CONTRACT — the seam that lets the concrete wire-format adapters live
  * OUTSIDE this contract package and outside the runtime core. Each adapter
- * package (`@omadia/llm-adapter-anthropic`, `@omadia/llm-adapter-openai`)
+ * package (`@idaria/llm-adapter-anthropic`, `@idaria/llm-adapter-openai`)
  * implements `LlmAdapter` for one `WireFormat` and registers itself into an
- * `LlmAdapterRegistry`. The resolution seam in `@omadia/llm-provider` looks up
+ * `LlmAdapterRegistry`. The resolution seam in `@idaria/llm-provider` looks up
  * the adapter for a provider's wire format and calls `build()` — so neither the
  * contract nor the runtime core imports a vendor SDK.
  *

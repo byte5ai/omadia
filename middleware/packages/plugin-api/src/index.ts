@@ -11,11 +11,11 @@ export * from './localSubAgentTool.js';
 export * from './nativeToolResult.js';
 export * from './piiAnnotation.js';
 
-// Omadia UI canvas: the shared `TargetRef` discriminated union (beam / mutation
+// idaria UI canvas: the shared `TargetRef` discriminated union (beam / mutation
 // / local-op / suggested-action targets) and its `TextRangeAnchor` / `BufferRegion`
 // helpers. Consumed by the channel-sdk (`IncomingTurn.target`, `surface_local_action`).
 export * from './targetRef.js';
-// Omadia UI — write-tool capability contract + the deterministic Tier-2
+// idaria UI — write-tool capability contract + the deterministic Tier-2
 // mutability derivation. Consumed by the canvas orchestrator (PR-9).
 export * from './writeCapabilities.js';
 
@@ -27,9 +27,9 @@ export * from './agentGraph.js';
 
 // S+11-1: Knowledge-graph capability contract (interface + DTOs + node-id
 // helpers) lives on the plugin-api surface. Both the in-memory and the Neon
-// `knowledgeGraph@1` provider plugins (S+11-2 split of @omadia/knowledge-graph)
+// `knowledgeGraph@1` provider plugins (S+11-2 split of @idaria/knowledge-graph)
 // import the contract from here; consumers (orchestrator, verifier, extras,
-// confluence, odoo) do the same. The `@omadia/knowledge-graph` package
+// confluence, odoo) do the same. The `@idaria/knowledge-graph` package
 // re-exports these symbols for backwards-compatibility until S+11-close.
 export * from './entityRef.js';
 export * from './entityRefBus.js';
@@ -41,8 +41,8 @@ export * from './generatedObjects.js';
 export * from './fileLinkRenewal.js';
 
 // #440: provider-neutral `embeddingClient@1` contract. Lives here for the same
-// reason the KG contract does — every adapter (`@omadia/embeddings` for Ollama,
-// `@omadia/embedding-adapter-openai` for OpenAI-compatible servers) and every
+// reason the KG contract does — every adapter (`@idaria/embeddings` for Ollama,
+// `@idaria/embedding-adapter-openai` for OpenAI-compatible servers) and every
 // consumer (KG, orchestrator, orchestrator-extras) needs it without depending
 // on a sibling adapter package.
 export * from './embeddingClient.js';
@@ -67,7 +67,7 @@ export * from './dataPlanBoundaries.js';
 export * from './agentPriorities.js';
 
 // Privacy-Proxy: shared `PrivacyReceipt` vocabulary. The redaction itself
-// is now the Privacy Shield v4 Data-Plane Boundary (@omadia/plugin-privacy-guard):
+// is now the Privacy Shield v4 Data-Plane Boundary (@idaria/plugin-privacy-guard):
 // tool results are interned server-side into a Dataset Store and only a masked
 // Digest crosses the LLM wire — no external NER sidecar. The Web + Teams
 // renderers build against the fixtures here.

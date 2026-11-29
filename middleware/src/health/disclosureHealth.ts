@@ -4,7 +4,7 @@
  * ## Why this is on a health endpoint at all
  *
  * The operator can grade the marking down per channel and switch it off — that
- * is their decision to make, omadia is self-hosted. #648's concern is narrower
+ * is their decision to make, idaria is self-hosted. #648's concern is narrower
  * and practical: a reduced marking is visible NOWHERE, so an operator who set
  * it by accident (a copied config, a leftover from a test setup) never finds
  * out. Same motivation as the KG snapshot next door: a silently-degraded
@@ -13,7 +13,7 @@
  *
  * ## Structural contract
  *
- * `@omadia/orchestrator` publishes a plain object under
+ * `@idaria/orchestrator` publishes a plain object under
  * `aiDisclosurePosture`; this module only reads it. Neither side imports the
  * other's types — the same arrangement `EMBEDDING_GATE_STATUS_SERVICE` uses,
  * and the reason the service name is spelled as a literal on both sides.
@@ -29,7 +29,7 @@
  */
 
 /**
- * ServiceRegistry name `@omadia/orchestrator` publishes the posture under.
+ * ServiceRegistry name `@idaria/orchestrator` publishes the posture under.
  * Structural contract — the literal is spelled in
  * `packages/harness-orchestrator/src/aiDisclosurePosture.ts` too; keep the two
  * in sync.

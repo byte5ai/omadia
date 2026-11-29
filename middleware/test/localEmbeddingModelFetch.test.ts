@@ -31,7 +31,7 @@ after(() => {
 });
 
 function scratch(): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'omadia-fetchmodel-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'idaria-fetchmodel-'));
   temporaries.push(root);
   return root;
 }

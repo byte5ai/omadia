@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Epic #470 C1 — the `@omadia/plugin-api` type surface is machine-checked.
+ * Epic #470 C1 — the `@idaria/plugin-api` type surface is machine-checked.
  *
  * This package is the contract the kernel and every plugin compile against.
  * While all consumers live in this repo, a breaking change to `PluginContext`
@@ -32,7 +32,7 @@ test('public .d.ts surface matches the committed golden snapshot', () => {
   } catch (error) {
     const { stdout: out = '', stderr = '' } = error as { stdout?: string; stderr?: string };
     assert.fail(
-      `The public type surface of @omadia/plugin-api drifted from ` +
+      `The public type surface of @idaria/plugin-api drifted from ` +
         `api-snapshot/plugin-api.d.ts.snap.\n\n${`${out}${stderr}`.trim()}`,
     );
   }

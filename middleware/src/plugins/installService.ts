@@ -9,8 +9,8 @@ import {
   PRIVACY_MODE_CONFIG_KEY,
   PRIVACY_MODE_DEFAULT,
   PRIVACY_MODE_VALUES,
-} from '@omadia/plugin-api';
-import type { TemplateManifest } from '@omadia/conductor-core';
+} from '@idaria/plugin-api';
+import type { TemplateManifest } from '@idaria/conductor-core';
 
 import type {
   ApiError,
@@ -171,7 +171,7 @@ export interface InstallServiceDeps {
    *  clears the mark. Optional: without it built-ins come back at boot. */
   builtInOptOuts?: BuiltInOptOutStore;
   /**
-   * This host's `@omadia/plugin-api` version, which a plugin's `compat.core`
+   * This host's `@idaria/plugin-api` version, which a plugin's `compat.core`
    * must admit. Default: read from the installed package (coreCompat.ts).
    * Tests pin it.
    */
@@ -256,7 +256,7 @@ export class InstallService {
     }
 
     // compat.core gate: the plugin links against THIS host's
-    // @omadia/plugin-api at runtime, so a range that excludes it means the
+    // @idaria/plugin-api at runtime, so a range that excludes it means the
     // plugin may not even load. Also covers a package uploaded before the
     // ingest-time check (PackageUploadService) existed.
     const coreRefusal = checkCoreCompat(entry.plugin, this.deps.hostPluginApiVersion);
@@ -310,14 +310,14 @@ export class InstallService {
         { archetype: entry.plugin.archetype ?? null },
       );
     }
-    // Spec 2042 §5.10 — a system module is infrastructure of omadia itself;
+    // Spec 2042 §5.10 — a system module is infrastructure of idaria itself;
     // it is installed on an explicit confirmation, like an archetype. The
     // same flag carries both confirmations: the operator confirmed exactly
     // the kind the refusal named.
     if (entry.plugin.kind === 'system-module' && opts.confirmedArchetype !== true) {
       throw new InstallError(
         'install.system_module_confirmation_required',
-        `'${pluginId}' is a system module (infrastructure of omadia itself); confirm the install explicitly`,
+        `'${pluginId}' is a system module (infrastructure of idaria itself); confirm the install explicitly`,
         409,
         { kind: entry.plugin.kind },
       );
@@ -952,7 +952,7 @@ export class InstallService {
     ) {
       throw new InstallError(
         'install.privacy_guard_required',
-        `cannot uninstall '${agentId}' — it is the only Privacy Shield provider and OMADIA_PRIVACY_FORCE_GUARDED=true requires masking`,
+        `cannot uninstall '${agentId}' — it is the only Privacy Shield provider and IDARIA_PRIVACY_FORCE_GUARDED=true requires masking`,
         409,
       );
     }

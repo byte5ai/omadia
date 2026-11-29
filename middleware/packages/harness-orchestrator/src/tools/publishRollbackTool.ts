@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
-import { decideCommand, defaultCommandPolicy, type CommandPolicy } from '@omadia/channel-sdk';
-import type { NativeTextToolHandler, NativeToolSpec } from '@omadia/plugin-api';
-import { rollbackTo, type PublishStore } from '@omadia/publish';
+import { decideCommand, defaultCommandPolicy, type CommandPolicy } from '@idaria/channel-sdk';
+import type { NativeTextToolHandler, NativeToolSpec } from '@idaria/plugin-api';
+import { rollbackTo, type PublishStore } from '@idaria/publish';
 
 import { recordCommandPolicyOutcome } from '../commandPolicyMetrics.js';
 
 /**
  * Issue #581 P2 — `publish_rollback`: flips a published app's live pointer
  * back to an earlier, already-published version. This is a pointer flip
- * ONLY — `rollbackTo` (in `@omadia/publish`) does not even accept a
+ * ONLY — `rollbackTo` (in `@idaria/publish`) does not even accept a
  * `PublishRuntime`, so this handler structurally cannot trigger a new
  * build/deploy no matter what it is given.
  *

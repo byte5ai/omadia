@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const CHANGELOG_PATH = 'docs/CHANGELOG.md';
-const REPO_URL = 'https://github.com/byte5ai/omadia';
+const REPO_URL = 'https://github.com/byte5ai/idaria';
 
 const EXCLUDE_TYPES = new Set(['chore', 'docs', 'test', 'ci', 'style', 'build']);
 const SECTION_BY_TYPE = { feat: 'Added', fix: 'Fixed', perf: 'Changed', refactor: 'Changed', revert: 'Changed' };

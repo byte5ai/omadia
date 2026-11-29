@@ -1,7 +1,7 @@
 /**
- * The tool-error helper of `@omadia/plugin-api`, resolved at runtime.
+ * The tool-error helper of `@idaria/plugin-api`, resolved at runtime.
  *
- * A plugin's `@omadia/plugin-api` is the HOST's copy, and
+ * A plugin's `@idaria/plugin-api` is the HOST's copy, and
  * `toolErrorFromException` exists only from plugin-api 1.20.0 on. A named
  * import of it is an ESM link error on an older host: the plugin would not
  * load at all, although its manifest admits that host. So it is read off the
@@ -14,14 +14,14 @@
  */
 import { randomBytes } from 'node:crypto';
 
-import * as pluginApi from '@omadia/plugin-api';
+import * as pluginApi from '@idaria/plugin-api';
 
 export interface ToolErrorHelpers {
   readonly toolErrorFromException: typeof pluginApi.toolErrorFromException;
 }
 
 /**
- * The helper from a `@omadia/plugin-api` namespace, or `null` when it lacks
+ * The helper from a `@idaria/plugin-api` namespace, or `null` when it lacks
  * it (a host before plugin-api 1.20.0).
  */
 export function resolveToolErrorHelpers(api: object): ToolErrorHelpers | null {

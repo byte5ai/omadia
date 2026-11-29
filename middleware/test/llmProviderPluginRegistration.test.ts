@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { LlmProviderCatalog, listModelsByProvider } from '@omadia/llm-provider';
+import { LlmProviderCatalog, listModelsByProvider } from '@idaria/llm-provider';
 
 import {
   registerPluginLlmProvider,

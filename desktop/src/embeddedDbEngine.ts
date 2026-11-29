@@ -15,7 +15,7 @@ import type { DbEndpoint } from './embeddedDbEndpoint';
  *
  * The binaries (initdb/postgres) + pgvector ship with the app (dev: the
  * @embedded-postgres platform package in node_modules; packaged: staged to
- * `resourcesPath/omadia-pg` as extraResources, so they're executable on disk,
+ * `resourcesPath/idaria-pg` as extraResources, so they're executable on disk,
  * never trapped inside the asar archive). They are driven directly rather than
  * through the embedded-postgres wrapper, which is asar-unaware.
  */
@@ -33,7 +33,7 @@ export function pgNativeDir(): string {
   if (runtimeIsDev) {
     return path.join(__dirname, '..', 'node_modules', '@embedded-postgres', pgPlatform(), 'native');
   }
-  return path.join(process.resourcesPath, 'omadia-pg');
+  return path.join(process.resourcesPath, 'idaria-pg');
 }
 
 export function pgBin(name: string): string {
@@ -80,7 +80,7 @@ export function initCluster(dataDir: string, superuserPassword: string): void {
   // initdb reads the password from a file, since argv would show it in `ps`.
   // A fresh private temp dir, never the data folder (which may be
   // cloud-synced), and gone again whatever initdb does.
-  const pwDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-initdb-'));
+  const pwDir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-initdb-'));
   try {
     const pwFile = path.join(pwDir, 'pwfile');
     fs.writeFileSync(pwFile, `${superuserPassword}\n`, { mode: 0o600, flag: 'wx' });

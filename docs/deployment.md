@@ -1,6 +1,6 @@
 # Deployment
 
-Run omadia beyond your own machine: one click on Render, one command on Fly.io,
+Run idaria beyond your own machine: one click on Render, one command on Fly.io,
 or any host that runs Node and Postgres. For a local install, see
 [Getting started](getting-started.md).
 
@@ -34,7 +34,7 @@ a non-local deploy.
   afterwards under **Admin → LLM access**. Runs on paid instance types (the
   middleware needs a persistent disk).
 
-  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/byte5ai/omadia)
+  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/byte5ai/idaria)
 
 - **One-command Fly.io**: Fly has no blueprint-style deploy button, so the
   equivalent is one command. [`fly/deploy.sh`](../fly/deploy.sh) provisions
@@ -48,7 +48,7 @@ a non-local deploy.
   `fly logs -a <middleware-app>`:
 
   ```bash
-  git clone https://github.com/byte5ai/omadia.git && cd omadia
+  git clone https://github.com/byte5ai/idaria.git && cd idaria
   ./fly/deploy.sh
   ```
 

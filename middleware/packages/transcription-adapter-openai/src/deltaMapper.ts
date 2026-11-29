@@ -1,4 +1,4 @@
-import type { TranscriptDelta } from '@omadia/plugin-api';
+import type { TranscriptDelta } from '@idaria/plugin-api';
 
 /**
  * Pure mapper from OpenAI Realtime transcription-session events to the

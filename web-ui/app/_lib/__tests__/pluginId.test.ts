@@ -16,7 +16,7 @@ import {
  *
  * The gate shipped with a comment claiming it mirrored `manifestLoader`, and a
  * pattern that did not: no optional `@scope/`, no `@` or `/` in the character
- * class. Every omadia plugin id is scoped, so `/plugin-ui/@omadia/example-ui`
+ * class. Every idaria plugin id is scoped, so `/plugin-ui/@idaria/example-ui`
  * called `notFound()` on the only id that package can have — a 404 on the one
  * route the nav entry points at. The comment was the whole enforcement, and a
  * comment cannot fail.
@@ -67,11 +67,11 @@ describe('the host route uses the shared gate rather than its own', () => {
 });
 
 describe('isValidPluginId', () => {
-  it('accepts the scoped ids every omadia plugin actually uses', () => {
+  it('accepts the scoped ids every idaria plugin actually uses', () => {
     // The regression this whole change exists for.
-    expect(isValidPluginId('@omadia/example-ui')).toBe(true);
-    expect(isValidPluginId('@omadia/channel-teams')).toBe(true);
-    expect(isValidPluginId('@omadia/integration-odoo')).toBe(true);
+    expect(isValidPluginId('@idaria/example-ui')).toBe(true);
+    expect(isValidPluginId('@idaria/channel-teams')).toBe(true);
+    expect(isValidPluginId('@idaria/integration-odoo')).toBe(true);
   });
 
   it('still accepts the unscoped and reverse-FQDN forms', () => {
@@ -85,25 +85,25 @@ describe('isValidPluginId', () => {
     // may not begin with `.`, so neither `.` nor `..` can be one.
     expect(isValidPluginId('..')).toBe(false);
     expect(isValidPluginId('.')).toBe(false);
-    expect(isValidPluginId('@omadia/..')).toBe(false);
+    expect(isValidPluginId('@idaria/..')).toBe(false);
     expect(isValidPluginId('@../example-ui')).toBe(false);
     expect(isValidPluginId('../../etc/passwd')).toBe(false);
-    expect(isValidPluginId('@omadia/example/ui')).toBe(false);
+    expect(isValidPluginId('@idaria/example/ui')).toBe(false);
     expect(isValidPluginId('/etc/passwd')).toBe(false);
     expect(isValidPluginId('plugin\0')).toBe(false);
   });
 
   it('rejects the charset the middleware rejects', () => {
-    expect(isValidPluginId('@Omadia/example-ui')).toBe(false);
-    expect(isValidPluginId('@omadia/Dev-Platform')).toBe(false);
-    expect(isValidPluginId('omadia/example-ui')).toBe(false);
-    expect(isValidPluginId('@omadia')).toBe(false);
+    expect(isValidPluginId('@Idaria/example-ui')).toBe(false);
+    expect(isValidPluginId('@idaria/Dev-Platform')).toBe(false);
+    expect(isValidPluginId('idaria/example-ui')).toBe(false);
+    expect(isValidPluginId('@idaria')).toBe(false);
     expect(isValidPluginId('')).toBe(false);
     expect(isValidPluginId('-leading-dash')).toBe(false);
   });
 
   it('enforces npm’s 214-character cap, scope included', () => {
-    const scope = '@omadia/';
+    const scope = '@idaria/';
     expect(isValidPluginId(scope + 'a'.repeat(PLUGIN_ID_MAX_LENGTH - scope.length))).toBe(
       true,
     );
@@ -115,37 +115,37 @@ describe('isValidPluginId', () => {
   it('rejects the still-encoded segment — it is not an id', () => {
     // Next 16 hands the route the ENCODED segment (#1399); the raw value must
     // go through `decodePluginIdSegment`, never straight into the gate.
-    expect(isValidPluginId('%40omadia%2Fexample-ui')).toBe(false);
+    expect(isValidPluginId('%40idaria%2Fexample-ui')).toBe(false);
   });
 });
 
 describe('decodePluginIdSegment — the host route param (#1399)', () => {
   it('decodes the percent-encoded segment Next 16 passes to the page', () => {
-    expect(decodePluginIdSegment('%40omadia%2Fexample-ui')).toBe('@omadia/example-ui');
-    expect(decodePluginIdSegment('%40omadia%2Fdev-platform')).toBe('@omadia/dev-platform');
+    expect(decodePluginIdSegment('%40idaria%2Fexample-ui')).toBe('@idaria/example-ui');
+    expect(decodePluginIdSegment('%40idaria%2Fdev-platform')).toBe('@idaria/dev-platform');
   });
 
   it('accepts a segment that already arrived decoded', () => {
-    expect(decodePluginIdSegment('@omadia/example-ui')).toBe('@omadia/example-ui');
+    expect(decodePluginIdSegment('@idaria/example-ui')).toBe('@idaria/example-ui');
     expect(decodePluginIdSegment('some-plugin')).toBe('some-plugin');
   });
 
   it('returns null for broken percent-encoding instead of throwing', () => {
     expect(decodePluginIdSegment('%E0%A4%A')).toBeNull();
-    expect(decodePluginIdSegment('%40omadia%2')).toBeNull();
+    expect(decodePluginIdSegment('%40idaria%2')).toBeNull();
   });
 
   it('gates the DECODED value, so encoded traversal is rejected', () => {
     expect(decodePluginIdSegment('%2e%2e')).toBeNull();
-    expect(decodePluginIdSegment('%40omadia%2F..')).toBeNull();
-    expect(decodePluginIdSegment('%40omadia%2F%2e%2e')).toBeNull();
+    expect(decodePluginIdSegment('%40idaria%2F..')).toBeNull();
+    expect(decodePluginIdSegment('%40idaria%2F%2e%2e')).toBeNull();
     expect(decodePluginIdSegment('%2Fetc%2Fpasswd')).toBeNull();
     expect(decodePluginIdSegment('plugin%00')).toBeNull();
   });
 
   it('rejects a doubly-encoded id rather than decoding twice', () => {
-    // `%2540omadia…` decodes once to `%40omadia…`, which is not an id.
-    expect(decodePluginIdSegment('%2540omadia%252Fexample-ui')).toBeNull();
+    // `%2540idaria…` decodes once to `%40idaria…`, which is not an id.
+    expect(decodePluginIdSegment('%2540idaria%252Fexample-ui')).toBeNull();
   });
 });
 
@@ -157,8 +157,8 @@ describe('pluginUiEntryPath (#1454)', () => {
    * including the broken one that 404'd every scoped plugin (#1399).
    */
   it('keeps a scoped id in one path segment', () => {
-    expect(pluginUiEntryPath('@omadia/example-ui')).toBe(
-      '/p/%40omadia%2Fexample-ui/ui/index.html',
+    expect(pluginUiEntryPath('@idaria/example-ui')).toBe(
+      '/p/%40idaria%2Fexample-ui/ui/index.html',
     );
   });
 

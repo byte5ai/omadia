@@ -439,7 +439,7 @@ describe('plugin UI static serving — the host page probe contract (#1454)', ()
     const res = await invoke(
       app,
       'HEAD',
-      `/p/${encodeURIComponent('@omadia/not-installed')}/ui/index.html`,
+      `/p/${encodeURIComponent('@idaria/not-installed')}/ui/index.html`,
     );
     assert.equal(res.status, 404);
   });

@@ -23,9 +23,9 @@
  * short-circuits before any classifier call, so Agents without working modes
  * pay nothing extra.
  */
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import { recordUsage, usageTokensFromLlm } from '@omadia/usage-telemetry';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import { recordUsage, usageTokensFromLlm } from '@idaria/usage-telemetry';
 
 import { WORKING_MODE_CLASSIFIER_MAX_TOKENS } from './classifierBudgets.js';
 

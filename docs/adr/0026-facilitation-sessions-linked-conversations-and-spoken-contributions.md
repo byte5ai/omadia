@@ -106,5 +106,5 @@ Details:
   `middleware/src/channels/conversationMessages/sessionReadTable.ts`,
   `middleware/src/channels/conversationMessages/supersededMarks.ts`, migration
   `0107_session_conversations.sql`, plugin-api 1.81.0.
-- Plugin `omadia-agent-facilitator`: migration `0008_session_conversations.sql`,
+- Plugin `idaria-agent-facilitator`: migration `0008_session_conversations.sql`,
   `src/engine/sessionLinks.ts`, `sessionClose.ts`, `transcript.ts`.

@@ -4,8 +4,8 @@ import path from 'node:path';
 import {
   legacyProviderApiKeyVaultKey,
   providerApiKeyVaultKey,
-} from '@omadia/llm-provider';
-import { parseCapabilityRef } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import type { Config } from '../config.js';
 import type { BuiltInOptOutStore } from './builtInOptOuts.js';
@@ -20,20 +20,20 @@ import type { SecretVault } from '../secrets/vault.js';
 import type { UploadedPackageStore } from './uploadedPackageStore.js';
 import { applyEnvSeeds, type EnvSeed } from './envSeededConfig.js';
 
-const DIAGRAMS_TOOL_ID = '@omadia/diagrams';
-const OFFICE_TOOL_ID = '@omadia/plugin-office';
-const EMBEDDINGS_TOOL_ID = '@omadia/embeddings';
+const DIAGRAMS_TOOL_ID = '@idaria/diagrams';
+const OFFICE_TOOL_ID = '@idaria/plugin-office';
+const EMBEDDINGS_TOOL_ID = '@idaria/embeddings';
 /** #1041 — the keyless (in-process) embedder; the OTHER `embeddingClient@1`. */
-const EMBEDDINGS_LOCAL_ID = '@omadia/embedding-adapter-local';
-const MEMORY_TOOL_ID = '@omadia/memory';
-const MEMORY_POSTGRES_ID = '@omadia/memory-postgres';
-const ORCHESTRATOR_TOOL_ID = '@omadia/orchestrator';
-const ORCHESTRATOR_EXTRAS_TOOL_ID = '@omadia/orchestrator-extras';
-const VERIFIER_TOOL_ID = '@omadia/verifier';
+const EMBEDDINGS_LOCAL_ID = '@idaria/embedding-adapter-local';
+const MEMORY_TOOL_ID = '@idaria/memory';
+const MEMORY_POSTGRES_ID = '@idaria/memory-postgres';
+const ORCHESTRATOR_TOOL_ID = '@idaria/orchestrator';
+const ORCHESTRATOR_EXTRAS_TOOL_ID = '@idaria/orchestrator-extras';
+const VERIFIER_TOOL_ID = '@idaria/verifier';
 /** The canvas orchestrator — a standalone plugin (Hub / ZIP upload), not a
  *  built-in. Named here only as a key-mirror target. */
-const UI_ORCHESTRATOR_TOOL_ID = '@omadia/ui-orchestrator';
-const FAST_PATH_TOOL_ID = '@omadia/fast-path';
+const UI_ORCHESTRATOR_TOOL_ID = '@idaria/ui-orchestrator';
+const FAST_PATH_TOOL_ID = '@idaria/fast-path';
 /** Providers whose API keys are mirrored into the canvas plugin's scope. */
 const MIRRORED_PROVIDERS = ['anthropic', 'openai', 'mistral'] as const;
 
@@ -48,8 +48,8 @@ const MIRRORED_PROVIDERS = ['anthropic', 'openai', 'mistral'] as const;
 // shell, S+11-2b) is skipped by the catch-all too — `bootstrapKnowledgeGraphFromEnv`
 // migrates any pre-S+11-2b installation once via `registry.remove`.
 const KNOWLEDGE_GRAPH_LEGACY_ID = 'de.byte5.tool.knowledge-graph';
-const KNOWLEDGE_GRAPH_INMEMORY_ID = '@omadia/knowledge-graph-inmemory';
-const KNOWLEDGE_GRAPH_NEON_ID = '@omadia/knowledge-graph-neon';
+const KNOWLEDGE_GRAPH_INMEMORY_ID = '@idaria/knowledge-graph-inmemory';
+const KNOWLEDGE_GRAPH_NEON_ID = '@idaria/knowledge-graph-neon';
 const KNOWLEDGE_GRAPH_PROVIDER_IDS_SKIP_AUTO_INSTALL = new Set<string>([
   KNOWLEDGE_GRAPH_LEGACY_ID,
   KNOWLEDGE_GRAPH_INMEMORY_ID,
@@ -57,8 +57,8 @@ const KNOWLEDGE_GRAPH_PROVIDER_IDS_SKIP_AUTO_INSTALL = new Set<string>([
 ]);
 
 /**
- * OM-87: Both memoryStore providers — `@omadia/memory` (inmemory, DB-less fallback)
- * and `@omadia/memory-postgres` (Postgres, sharp default when DATABASE_URL is
+ * OM-87: Both memoryStore providers — `@idaria/memory` (inmemory, DB-less fallback)
+ * and `@idaria/memory-postgres` (Postgres, sharp default when DATABASE_URL is
  * set) — declare `provides:
  * memoryStore@1` (mutual exclusion). `bootstrapMemoryFromEnv` is the SOLE
  * authoritative installer for them: it selects the backend, installs the
@@ -671,7 +671,7 @@ export async function bootstrapMemoryFromEnv(deps: BootstrapDeps): Promise<void>
 // ---------------------------------------------------------------------------
 
 /**
- * Seeds `@omadia/embeddings` into the registry on first boot,
+ * Seeds `@idaria/embeddings` into the registry on first boot,
  * migrating the legacy OLLAMA_BASE_URL / OLLAMA_EMBEDDING_MODEL /
  * GRAPH_EMBEDDING_MAX_CONCURRENT env vars into per-plugin config so
  * the plugin's activate() (S+9.1 sub-commit 2b) can build the client
@@ -680,7 +680,7 @@ export async function bootstrapMemoryFromEnv(deps: BootstrapDeps): Promise<void>
  * **Always registers**, even when `OLLAMA_BASE_URL` is empty. The
  * plugin's activate() handles the empty case (logs + skips
  * `ctx.services.provide`); leaving it un-registered would make
- * the S+8.5 capability-resolver drop the @omadia/knowledge-graph
+ * the S+8.5 capability-resolver drop the @idaria/knowledge-graph
  * plugin (which now declares `requires: ["embeddingClient@^1"]`) on
  * every boot.
  *
@@ -702,7 +702,7 @@ export async function bootstrapEmbeddingsFromEnv(
   // knowledgeGraph already have, and for the same reason: the capability
   // resolver THROWS on two active providers, and a throw there is a fatal
   // startup error, not a degraded plugin. Before #1041 there was only one
-  // embedder; now the keyless in-process one (`@omadia/embedding-adapter-local`)
+  // embedder; now the keyless in-process one (`@idaria/embedding-adapter-local`)
   // is an extension built-in without a secret field, which is exactly the shape
   // the catch-all auto-installs — next to an already-installed Ollama adapter.
   //
@@ -782,7 +782,7 @@ export async function bootstrapEmbeddingsFromEnv(
 // ---------------------------------------------------------------------------
 
 /**
- * Seeds `@omadia/orchestrator-extras` into the registry on first
+ * Seeds `@idaria/orchestrator-extras` into the registry on first
  * boot, migrating the legacy ANTHROPIC_API_KEY / TOPIC_CLASSIFIER_MODEL /
  * TOPIC_UPPER_THRESHOLD / TOPIC_LOWER_THRESHOLD env vars into per-plugin
  * config so the plugin's activate() (S+9.2 sub-commit 2b) can build the
@@ -806,8 +806,8 @@ export async function bootstrapEmbeddingsFromEnv(
  * Migrates the legacy `de.byte5.tool.knowledge-graph` registry entry (now a
  * deprecated no-op shell) to one of the two new sibling provider plugins:
  *
- *   - `@omadia/knowledge-graph-neon`     when DATABASE_URL is set
- *   - `@omadia/knowledge-graph-inmemory` otherwise (Empty-Middleware-
+ *   - `@idaria/knowledge-graph-neon`     when DATABASE_URL is set
+ *   - `@idaria/knowledge-graph-inmemory` otherwise (Empty-Middleware-
  *                                              Demo / local dev / CI)
  *
  * Mutual exclusion: both new plugins declare `provides: knowledgeGraph@1`
@@ -1104,7 +1104,7 @@ function memorySeedSeeds(deps: BootstrapDeps): EnvSeed[] {
 }
 
 /**
- * #2299 — the Ollama variables → `@omadia/embeddings`. `max_concurrent` keeps
+ * #2299 — the Ollama variables → `@idaria/embeddings`. `max_concurrent` keeps
  * the kernel default (2) when unset: the plugin's own default is 4.
  */
 function embeddingsSeeds(deps: BootstrapDeps): EnvSeed[] {
@@ -1130,7 +1130,7 @@ function embeddingsSeeds(deps: BootstrapDeps): EnvSeed[] {
   ];
 }
 
-/** #2299 — the topic variables → `@omadia/orchestrator-extras`. Their
+/** #2299 — the topic variables → `@idaria/orchestrator-extras`. Their
  *  `Config` defaults equal the plugin's, so an unset variable removes the
  *  boot-owned key. */
 function orchestratorExtrasSeeds(deps: BootstrapDeps): EnvSeed[] {
@@ -1199,7 +1199,7 @@ async function bootstrapOrchestratorExtrasFromEnv(
 // ---------------------------------------------------------------------------
 
 /**
- * Seeds `@omadia/verifier` into the registry on first boot,
+ * Seeds `@idaria/verifier` into the registry on first boot,
  * migrating the legacy ANTHROPIC_API_KEY / VERIFIER_ENABLED /
  * VERIFIER_MODE / VERIFIER_MODEL / VERIFIER_MAX_CLAIMS /
  * VERIFIER_AMOUNT_TOLERANCE / VERIFIER_MAX_RETRIES /
@@ -1278,7 +1278,7 @@ export async function bootstrapVerifierFromEnv(
 // ---------------------------------------------------------------------------
 
 /**
- * Seeds `@omadia/orchestrator` into the registry on first boot,
+ * Seeds `@idaria/orchestrator` into the registry on first boot,
  * migrating ANTHROPIC_API_KEY + ORCHESTRATOR_MODEL + ORCHESTRATOR_MAX_TOKENS
  * + MAX_TOOL_ITERATIONS into per-plugin config. The plugin's activate()
  * reads these to construct the Anthropic client + Orchestrator-Class +
@@ -1295,7 +1295,7 @@ export async function bootstrapVerifierFromEnv(
  * operator's settings.
  */
 /**
- * The canvas Tier-2 composer (@omadia/ui-orchestrator) makes its OWN per-agent
+ * The canvas Tier-2 composer (@idaria/ui-orchestrator) makes its OWN per-agent
  * `ctx.llm` skeleton call. But provider API keys are entered per-plugin (they
  * land in the orchestrator's vault scope) and vaults have NO shared fallback
  * (see secrets/vault.ts) — and the canvas plugin has no provider-key setup
@@ -1309,7 +1309,7 @@ export async function bootstrapVerifierFromEnv(
  * ever leaves the kernel (vault → vault copy). Runs each boot so a provider
  * connected later propagates on the next restart.
  *
- * The canvas plugin ships outside the core (byte5ai/omadia-ui-support).
+ * The canvas plugin ships outside the core (byte5ai/idaria-ui-support).
  * The vault is keyed by plugin id, so the mirror works the same for the
  * uploaded package — but only once it is INSTALLED: while it was bundled,
  * ingest refused any upload claiming its id; now nothing does, so keys are
@@ -1326,7 +1326,7 @@ async function mirrorProviderKeysToUiOrchestrator(
     const legacy = legacyProviderApiKeyVaultKey(provider);
     if (legacy !== undefined) vaultKeys.push(legacy);
   }
-  // The fast-path triage (@omadia/fast-path) makes its own `ctx.llm` call
+  // The fast-path triage (@idaria/fast-path) makes its own `ctx.llm` call
   // too — same reason, same mirror.
   for (const [target, why, installedOnly] of [
     [UI_ORCHESTRATOR_TOOL_ID, 'canvas LLM enablement', true],
@@ -1511,7 +1511,7 @@ async function bootstrapDiagramsFromEnv(deps: BootstrapDeps): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /**
- * Auto-installs @omadia/plugin-office from .env. Reuses the diagrams' Tigris
+ * Auto-installs @idaria/plugin-office from .env. Reuses the diagrams' Tigris
  * bucket + AWS creds and its HMAC secret (DIAGRAM_URL_SECRET) so no new env
  * var is required — wherever diagrams is configured, office comes along for
  * free. The signing payload includes the route prefix, so sharing the secret

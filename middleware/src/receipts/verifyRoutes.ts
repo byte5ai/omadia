@@ -28,7 +28,7 @@ import {
   withReadSnapshot,
 } from './verify.js';
 
-export const EXPORT_FORMAT = 'omadia-audit-export-v1';
+export const EXPORT_FORMAT = 'idaria-audit-export-v1';
 
 interface ExportCheckpointRow {
   seq: string;
@@ -94,7 +94,7 @@ export function createProvenanceRoutes(
         res.setHeader('content-type', 'application/x-ndjson; charset=utf-8');
         res.setHeader(
           'content-disposition',
-          `attachment; filename="omadia-audit-export-${exportedAt.slice(0, 10)}.jsonl"`,
+          `attachment; filename="idaria-audit-export-${exportedAt.slice(0, 10)}.jsonl"`,
         );
         const write = (obj: unknown): void => {
           res.write(`${JSON.stringify(obj)}\n`);

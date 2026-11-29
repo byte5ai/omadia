@@ -16,7 +16,7 @@ import type { PluginSetupField } from '../../../_lib/storeTypes';
  * KI-Werkzeugen und Systemkonfiguration. Wenn ich an dieser Stelle ein Login
  * sehe, dann ist das kein Anwenderfehler."
  *
- * omadia never asks for a Google password. The masking was purely type-driven
+ * idaria never asks for a Google password. The masking was purely type-driven
  * and there was nothing anywhere telling the operator what the field wanted.
  */
 
@@ -146,7 +146,7 @@ describe('<CredentialsEditor /> — OM-17 password misuse guard', () => {
 
     const input = await screen.findByRole('textbox');
     fireEvent.change(input, {
-      target: { value: 'omadia@my-project.iam.gserviceaccount.com' },
+      target: { value: 'idaria@my-project.iam.gserviceaccount.com' },
     });
 
     const save = screen.getByRole('button', { name: /Speichern/i });
@@ -256,7 +256,7 @@ describe('<CredentialsEditor /> — OM-17 password misuse guard', () => {
           field({
             key: 'gw_sa_client_email',
             type: 'string',
-            placeholder: 'omadia@my-project.iam.gserviceaccount.com',
+            placeholder: 'idaria@my-project.iam.gserviceaccount.com',
           }),
         ]}
       />,
@@ -265,7 +265,7 @@ describe('<CredentialsEditor /> — OM-17 password misuse guard', () => {
 
     const input = await screen.findByRole('textbox');
     expect((input as HTMLInputElement).placeholder).toBe(
-      'omadia@my-project.iam.gserviceaccount.com',
+      'idaria@my-project.iam.gserviceaccount.com',
     );
   });
 });

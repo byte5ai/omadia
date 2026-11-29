@@ -16,7 +16,7 @@ import { mintAppJwt } from '../../services/githubAppJwt.js';
  * The App credentials (app id, PEM private key, installation id) are a
  * DEPLOYMENT secret read from the environment — exactly like the
  * Anthropic API key or DB password. They never live in the public repo,
- * never ship in the web-ui bundle, and are never logged. omadia ships
+ * never ship in the web-ui bundle, and are never logged. idaria ships
  * with NO credentials by default → the direct-create path stays off and
  * the agent falls back to browser-submit.
  *
@@ -69,7 +69,7 @@ export interface GitHubAppTokenProviderOptions {
 /** Refresh the installation token this far before its stated expiry. */
 const EXPIRY_SKEW_MS = 5 * 60 * 1000;
 const DEFAULT_API_BASE = 'https://api.github.com';
-const DEFAULT_USER_AGENT = 'omadia-builder-bot';
+const DEFAULT_USER_AGENT = 'idaria-builder-bot';
 
 interface CachedToken {
   token: string;

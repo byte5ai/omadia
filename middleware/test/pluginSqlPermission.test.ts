@@ -12,7 +12,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { LedgerNameError, SqlPermissionError } from '@omadia/plugin-api';
+import { LedgerNameError, SqlPermissionError } from '@idaria/plugin-api';
 
 import {
   assertLedgerName,
@@ -27,8 +27,8 @@ import {
 } from '../src/platform/pluginSqlGrants.js';
 import { PluginCatalog } from '../src/plugins/manifestLoader.js';
 
-const PLUGIN = '@omadia/verifier';
-const SANITIZED = 'omadia_verifier';
+const PLUGIN = '@idaria/verifier';
+const SANITIZED = 'idaria_verifier';
 const PREFIX = `${PLUGIN_LEDGER_NAMESPACE}${SANITIZED}_`;
 const LEDGER = `${PREFIX}migrations`;
 
@@ -56,13 +56,13 @@ function catalogWith(
 
 describe('#470 C7 — ledger name validation', () => {
   it('derives the prefix from the FULL plugin id, not its last segment', () => {
-    // The whole point: `@omadia/verifier` and `@acme/verifier` must not derive
+    // The whole point: `@idaria/verifier` and `@acme/verifier` must not derive
     // the same prefix, or the ownership check is blind to the collision it
     // exists to catch.
-    assert.equal(sanitizedPluginPrefix('@omadia/verifier'), 'omadia_verifier');
+    assert.equal(sanitizedPluginPrefix('@idaria/verifier'), 'idaria_verifier');
     assert.equal(sanitizedPluginPrefix('@acme/verifier'), 'acme_verifier');
     assert.notEqual(
-      sanitizedPluginPrefix('@omadia/verifier'),
+      sanitizedPluginPrefix('@idaria/verifier'),
       sanitizedPluginPrefix('@acme/verifier'),
     );
   });

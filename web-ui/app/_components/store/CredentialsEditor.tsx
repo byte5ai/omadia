@@ -358,7 +358,7 @@ export function CredentialsEditor({
                 {/* OM-17 — THE single highest-value line in this file.
                     A customer saw a masked input under an email field and
                     entered their real Google account password; the system said
-                    "gespeichert". omadia never asks for an account password —
+                    "gespeichert". idaria never asks for an account password —
                     every `secret` field wants a technical key from a provider
                     console. This warning is unconditional and manifest-
                     independent so it protects EVERY plugin, including ones

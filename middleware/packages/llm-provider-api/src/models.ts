@@ -1,6 +1,6 @@
 /**
  * Model-registry CONTRACT types (the data shape; the runtime registry that
- * validates/indexes/resolves these lives in `@omadia/llm-provider`).
+ * validates/indexes/resolves these lives in `@idaria/llm-provider`).
  *
  * A provider descriptor (manifest `llm_provider` block, or a bundled built-in)
  * contributes a list of `ModelInfo`; the runtime overlay merges them. Keeping

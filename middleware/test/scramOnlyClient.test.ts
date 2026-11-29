@@ -1,6 +1,6 @@
 /**
  * The kernel's pools authenticate with SCRAM-SHA-256 or not at all when the
- * process requires it (`OMADIA_DB_REQUIRE_SCRAM=1`, set by the desktop shell
+ * process requires it (`IDARIA_DB_REQUIRE_SCRAM=1`, set by the desktop shell
  * for the kernel it spawns): `scramOnlyClient.ts` in the graph package, used by
  * `createNeonPool` and by core's migration pool.
  *
@@ -26,7 +26,7 @@ import {
   isScramRefusal,
   isScramRequired,
   scramOnlyPoolOptions,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 import { runCoreMigrations } from '../src/platform/coreMigrations.js';
 import { startFakePgWire, type FakeAuthScript, type FakePgWire } from './_helpers/fakePgWire.js';
@@ -49,7 +49,7 @@ async function listener(script: FakeAuthScript): Promise<FakePgWire> {
 }
 
 function dsn(fake: FakePgWire, password = PASSWORD): string {
-  return `postgresql://omadia_kernel:${password}@127.0.0.1:${String(fake.port)}/omadia`;
+  return `postgresql://idaria_kernel:${password}@127.0.0.1:${String(fake.port)}/idaria`;
 }
 
 /** A pool the way the kernel builds one, with the desktop's requirement switched on. */

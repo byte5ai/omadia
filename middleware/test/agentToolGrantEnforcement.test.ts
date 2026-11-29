@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -74,7 +74,7 @@ function agentRow(slug: string): AgentRow {
 }
 
 const RUNTIME = { model: 'm', maxTokens: 100, maxToolIterations: 4 };
-const HR_PLUGIN = '@omadia/agent-odoo-hr';
+const HR_PLUGIN = '@idaria/agent-odoo-hr';
 
 /** A domain tool that records whether it ever ran. */
 function hrTool(ran: { value: boolean }) {

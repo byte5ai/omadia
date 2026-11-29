@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W34; #2315; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 6, W34; #2315; decision after recommendation, reversible)
 - **Supersedes:** —  (carries out the "Follow later" part of [ADR-0216](0216-operator-config-writes-carry-an-expected-revision.md))
 
 ## Context and Problem Statement

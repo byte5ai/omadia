@@ -50,7 +50,7 @@ vi.mock('../../../../_lib/api', () => ({
   },
 }));
 
-const ORCH = '@omadia/orchestrator';
+const ORCH = '@idaria/orchestrator';
 
 function dependentRebuildFailure(primaryApplied: boolean): ApiError {
   return new ApiError(
@@ -59,7 +59,7 @@ function dependentRebuildFailure(primaryApplied: boolean): ApiError {
     JSON.stringify({
       code: 'providers.dependent_rebuild_failed',
       message: 'extras failed to rebuild',
-      dependentId: '@omadia/orchestrator-extras',
+      dependentId: '@idaria/orchestrator-extras',
       primaryApplied,
     }),
   );

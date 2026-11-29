@@ -14,7 +14,7 @@ import { DefaultChannelRegistry } from '../src/channels/channelRegistry.js';
 // `capabilities[].event_emit` objects are what `eventEmitIds` reads off the RAW manifest doc.
 const teamsManifest = {
   schema_version: '1',
-  identity: { id: '@omadia/channel-teams', kind: 'channel', domain: 'channel.teams' },
+  identity: { id: '@idaria/channel-teams', kind: 'channel', domain: 'channel.teams' },
   capabilities: [
     { id: 'teams.message.posted', event_emit: true },
     { id: 'teams.mention', event_emit: true },
@@ -23,7 +23,7 @@ const teamsManifest = {
   ],
 };
 
-const TEAMS_ID = '@omadia/channel-teams';
+const TEAMS_ID = '@idaria/channel-teams';
 
 // Minimal stub deps for DefaultChannelRegistry. activate() builds a real PluginContext via
 // createPluginContext (most accessors are lazy) then calls the resolved plugin's activate(); the
@@ -51,7 +51,7 @@ function makeRegistry(catalog: EventCatalogRegistry): DefaultChannelRegistry {
       get: () => entry,
       has: () => true,
       list: () => [entry],
-      // #789 — this fixture is @omadia/channel-teams, which ships from the Hub
+      // #789 — this fixture is @idaria/channel-teams, which ships from the Hub
       // and is never bundled. Stubbed explicitly because the fixture id IS on
       // the dated legacy allowlist, so the grant gate reaches for this method.
       isBundledId: () => false,
@@ -95,7 +95,7 @@ describe('DefaultChannelRegistry event-emit catalog wiring (P1a)', () => {
 
     assert.equal(catalog.has('teams.message.posted'), true);
     assert.equal(catalog.allows(TEAMS_ID, 'teams.message.posted'), true); // proves register wiring
-    assert.equal(catalog.allows('@omadia/other', 'teams.message.posted'), false); // deny-by-default
+    assert.equal(catalog.allows('@idaria/other', 'teams.message.posted'), false); // deny-by-default
     assert.equal(catalog.allows(TEAMS_ID, 'teams.member.added'), false); // event_emit:false ignored
   });
 

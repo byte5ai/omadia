@@ -20,11 +20,11 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import type {
   KnowledgeGraph,
   MergeCandidateDetectorService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createBulkMergeDetectService } from '../../packages/harness-orchestrator-extras/src/bulkMergeDetect.js';
 
@@ -91,16 +91,16 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's10-alice-aad',
     });
-    console.log(`[slice-10] seeded alice=${alice.omadiaUserId}`);
+    console.log(`[slice-10] seeded alice=${alice.idariaUserId}`);
 
     const mkA = (
       await kg.createMemorableKnowledge({
         kind: 'decision',
         summary: 'byte5 SEO: H1-Tags first',
         rationale: 'On-Page improvements should start with H1.',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
 
@@ -109,9 +109,9 @@ async function main(): Promise<void> {
         kind: 'decision',
         summary: 'byte5 SEO: H1-Tags zuerst',
         rationale: 'On-Page-Optimierung beginnt mit H1.',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     console.log(`[slice-10] created 2 near-duplicate MKs`);
@@ -152,7 +152,7 @@ async function main(): Promise<void> {
 
     // 3. list (alice sees it)
     const list = await kg.listMergeCandidates({
-      viewerOmadiaUserId: alice.omadiaUserId,
+      viewerIdariaUserId: alice.idariaUserId,
     });
     if (list.length !== 1) {
       failures.push(`expected 1 merge candidate, got ${list.length}`);
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
 
     // 4. resolve keep_a deletes sorted-B
     await kg.resolveMergeCandidate(mc!.id, 'keep_a', {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
       reason: 'A is the canonical wording',
     });
     const sortedPair = [mkA, mkB].sort();
@@ -173,7 +173,7 @@ async function main(): Promise<void> {
     // 5. already_resolved blocks re-resolve
     try {
       await kg.resolveMergeCandidate(mc!.id, 'not_duplicate', {
-        actorOmadiaUserId: alice.omadiaUserId,
+        actorIdariaUserId: alice.idariaUserId,
       });
       failures.push('expected already_resolved');
     } catch (err) {
@@ -190,18 +190,18 @@ async function main(): Promise<void> {
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'Q1 revenue forecast updated',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const mkD = (
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'Q1 revenue forecast revised',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const mc2 = await kg.createMergeCandidate({
@@ -210,7 +210,7 @@ async function main(): Promise<void> {
       cosineSim: 0.951,
     });
     const dismissed = await kg.resolveMergeCandidate(mc2!.id, 'not_duplicate', {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
     });
     if (dismissed.props.status !== 'dismissed') {
       failures.push(`expected dismissed, got ${dismissed.props.status}`);
@@ -229,9 +229,9 @@ async function main(): Promise<void> {
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'isolated MK for bulk-detect',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     await setEmbeddingDirect(pool, TENANT, mkE);

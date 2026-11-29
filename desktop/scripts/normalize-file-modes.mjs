@@ -2,7 +2,7 @@
 // owner (OM-86, beta round 5).
 //
 // Why this exists: on macOS the release archive shipped exactly ONE file out
-// of 25,895 without the owner-write bit — `omadia-pg/lib/postgresql/vector.dylib`,
+// of 25,895 without the owner-write bit — `idaria-pg/lib/postgresql/vector.dylib`,
 // mode 0444. Homebrew keeps its keg read-only and the CI `cp` preserved the
 // mode. Squirrel/ShipIt strips the quarantine xattr from EVERY file of a
 // downloaded update before swapping it in; removing an xattr is a write, so on

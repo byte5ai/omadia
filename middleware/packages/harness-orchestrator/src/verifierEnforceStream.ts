@@ -1,5 +1,5 @@
-import type { ChatStreamObserver } from '@omadia/channel-sdk';
-import type { VerifierBadge, VerifierVerdict } from '@omadia/verifier';
+import type { ChatStreamObserver } from '@idaria/channel-sdk';
+import type { VerifierBadge, VerifierVerdict } from '@idaria/verifier';
 import type { ChatStreamEvent, ChatTurnInput, Orchestrator } from './orchestrator.js';
 import type { ToolReplayLedger } from './toolReplayLedger.js';
 import {

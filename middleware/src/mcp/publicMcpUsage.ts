@@ -16,7 +16,7 @@
 
 import type { Response } from 'express';
 
-import type { ApiKeyPrincipal, AuditStatus } from '@omadia/api-key-auth';
+import type { ApiKeyPrincipal, AuditStatus } from '@idaria/api-key-auth';
 
 /** Higher wins when one request produces several outcomes. */
 const SEVERITY: Readonly<Record<AuditStatus, number>> = {

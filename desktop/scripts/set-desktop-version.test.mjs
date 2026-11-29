@@ -73,7 +73,7 @@ test('rejects non-string input with the same clear error', () => {
 
 test('rewrites package.json with repo-stable formatting', () => {
   const before = `{
-  "name": "omadia-desktop",
+  "name": "idaria-desktop",
   "version": "0.1.0",
   "private": true
 }
@@ -81,7 +81,7 @@ test('rewrites package.json with repo-stable formatting', () => {
   assert.equal(
     setPackageVersion(before, '1.2.3'),
     `{
-  "name": "omadia-desktop",
+  "name": "idaria-desktop",
   "version": "1.2.3",
   "private": true
 }
@@ -94,7 +94,7 @@ test('rewrites package.json with repo-stable formatting', () => {
  *
  * Every test above covers `deriveVersion` / `setPackageVersion`, and all of
  * them passed while the shipped Windows installer was named
- * `omadia.Setup.0.1.0.exe`: the entry-point guard compared `import.meta.url`
+ * `idaria.Setup.0.1.0.exe`: the entry-point guard compared `import.meta.url`
  * against a `file://` URL concatenated from `process.argv[1]`, which on Windows
  * is a backslash path and never matches. `isMain` was false, the script exited
  * 0 having written nothing, and CI's "Set desktop app version" step reported
@@ -108,7 +108,7 @@ test('rewrites package.json with repo-stable formatting', () => {
  * catch a Windows bug.
  */
 function runInCopiedTree(dirName, args) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-setver-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-setver-'));
   const scriptDir = path.join(root, dirName, 'scripts');
   fs.mkdirSync(scriptDir, { recursive: true });
   for (const file of ['set-desktop-version.mjs', 'isEntryPoint.mjs']) {
@@ -118,7 +118,7 @@ function runInCopiedTree(dirName, args) {
   const pkgPath = path.join(root, dirName, 'package.json');
   fs.writeFileSync(
     pkgPath,
-    '{\n  "name": "omadia-desktop",\n  "version": "0.1.0",\n  "private": true\n}\n',
+    '{\n  "name": "idaria-desktop",\n  "version": "0.1.0",\n  "private": true\n}\n',
   );
   const stdout = execFileSync(
     process.execPath,

@@ -25,13 +25,13 @@ import {
   registerExternalModels,
   resolveModelRef,
   type ModelInfo,
-} from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -100,7 +100,7 @@ function agentRow(slug: string, id: string, status: AgentRow['status'] = 'enable
 }
 
 // The build path resolves a per-Agent model ref to the active provider's
-// concrete `modelId` via `@omadia/llm-provider`. Register the ids the tests
+// concrete `modelId` via `@idaria/llm-provider`. Register the ids the tests
 // pin so resolution lands on them instead of dropping to the platform default.
 const OPUS: ModelInfo = {
   id: 'anthropic:claude-opus-4-8',
@@ -162,14 +162,14 @@ const twoAgentSnapshot: ConfigSnapshot = {
   agentPlugins: [
     {
       agentId: '00000000-0000-0000-0000-000000000001',
-      pluginId: '@omadia/agent-seo-analyst',
+      pluginId: '@idaria/agent-seo-analyst',
       config: {},
       enabled: true,
       createdAt: new Date(0),
     },
     {
       agentId: '00000000-0000-0000-0000-000000000002',
-      pluginId: '@omadia/agent-odoo-hr',
+      pluginId: '@idaria/agent-odoo-hr',
       config: {},
       enabled: true,
       createdAt: new Date(0),
@@ -184,7 +184,7 @@ const twoAgentSnapshot: ConfigSnapshot = {
     },
     {
       channelType: 'telegram',
-      channelKey: '@omadia_general_bot',
+      channelKey: '@idaria_general_bot',
       agentId: '00000000-0000-0000-0000-000000000002',
       createdAt: new Date(0),
     },
@@ -236,10 +236,10 @@ test('US4-1: builds two independent Orchestrators from a two-Agent snapshot', as
   // reflects per-Agent isolation even though runtime tool dispatch is
   // shared until US5/US6 (documented seam).
   assert.deepEqual(pub.plugins.map((p) => p.pluginId), [
-    '@omadia/agent-seo-analyst',
+    '@idaria/agent-seo-analyst',
   ]);
   assert.deepEqual(gen.plugins.map((p) => p.pluginId), [
-    '@omadia/agent-odoo-hr',
+    '@idaria/agent-odoo-hr',
   ]);
 });
 
@@ -277,7 +277,7 @@ test('US4-3: channel binding resolves to the bound Agent; an unbound key to nobo
     'public',
   );
   assert.equal(
-    registry.resolveByChannel('telegram', '@omadia_general_bot')?.agent.slug,
+    registry.resolveByChannel('telegram', '@idaria_general_bot')?.agent.slug,
     'general',
   );
   // Unbound key → no agent: there is no fallback agent. The default-agent
@@ -320,14 +320,14 @@ test('US4-4: validateSnapshot rejects multi_instance: false on >1 Agent', () => 
     agentPlugins: [
       {
         agentId: '00000000-0000-0000-0000-000000000001',
-        pluginId: '@omadia/integration-microsoft365',
+        pluginId: '@idaria/integration-microsoft365',
         config: {},
         enabled: true,
         createdAt: new Date(0),
       },
       {
         agentId: '00000000-0000-0000-0000-000000000002',
-        pluginId: '@omadia/integration-microsoft365',
+        pluginId: '@idaria/integration-microsoft365',
         config: {},
         enabled: true,
         createdAt: new Date(0),
@@ -336,14 +336,14 @@ test('US4-4: validateSnapshot rejects multi_instance: false on >1 Agent', () => 
   };
   const lookup: PluginCapabilityLookup = {
     isMultiInstance: (id) =>
-      id === '@omadia/integration-microsoft365' ? false : undefined,
+      id === '@idaria/integration-microsoft365' ? false : undefined,
   };
   assert.throws(
     () => validateSnapshot(snapshot, lookup),
     (err: unknown) =>
       err instanceof ConfigValidationError &&
       err.message.includes('multi_instance: false') &&
-      err.message.includes('@omadia/integration-microsoft365'),
+      err.message.includes('@idaria/integration-microsoft365'),
   );
 });
 
@@ -376,13 +376,13 @@ test('US4-4b: validateSnapshot rejects duplicate channel binding', () => {
 test('US4-4c: validateSnapshot rejects a snapshot with an uninstalled plugin', () => {
   const lookup: PluginCapabilityLookup = {
     isMultiInstance: () => true,
-    isInstalled: (id) => (id === '@omadia/agent-odoo-hr' ? false : true),
+    isInstalled: (id) => (id === '@idaria/agent-odoo-hr' ? false : true),
   };
   assert.throws(
     () => validateSnapshot(twoAgentSnapshot, lookup),
     (err: unknown) =>
       err instanceof ConfigValidationError &&
-      err.message.includes('@omadia/agent-odoo-hr') &&
+      err.message.includes('@idaria/agent-odoo-hr') &&
       err.message.includes('not installed'),
   );
 });
@@ -403,7 +403,7 @@ test('US4-4d: registry.start() quarantines an uninstalled plugin instead of abor
   const lookup: PluginCapabilityLookup = {
     isMultiInstance: () => true,
     // The `general` Agent's only plugin is no longer installed.
-    isInstalled: (id) => (id === '@omadia/agent-odoo-hr' ? false : true),
+    isInstalled: (id) => (id === '@idaria/agent-odoo-hr' ? false : true),
   };
   const registry = new OrchestratorRegistry(
     fakeStore(snapshot),
@@ -437,7 +437,7 @@ test('US4-4d: registry.start() quarantines an uninstalled plugin instead of abor
     logged.some(
       (l) =>
         l.msg.includes('plugin not installed') &&
-        l.fields?.['pluginId'] === '@omadia/agent-odoo-hr',
+        l.fields?.['pluginId'] === '@idaria/agent-odoo-hr',
     ),
     'a per-binding warning is logged',
   );

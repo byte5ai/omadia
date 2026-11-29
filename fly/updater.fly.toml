@@ -1,11 +1,11 @@
-# Fly config — omadia updater sidecar (issue #696).
+# Fly config — idaria updater sidecar (issue #696).
 #
-# OPT-IN. `fly/deploy.sh` only provisions this app when OMADIA_WITH_UPDATER=1,
+# OPT-IN. `fly/deploy.sh` only provisions this app when IDARIA_WITH_UPDATER=1,
 # for the same reason the compose overlay is opt-in: the ability to replace
 # running machines is a capability no deployment should acquire by accident.
 #
 # Reachable only over the org's private 6PN network as
-# `omadia-updater-<suffix>.internal:8090` — there is deliberately no
+# `idaria-updater-<suffix>.internal:8090` — there is deliberately no
 # [http_service] block, so this app has no public address at all. Access is
 # additionally gated by the shared UPDATER_TOKEN.
 #
@@ -22,7 +22,7 @@
 primary_region = "fra"
 
 [build]
-  image = "ghcr.io/byte5ai/omadia-updater:latest"
+  image = "ghcr.io/byte5ai/idaria-updater:latest"
 
 [env]
   UPDATER_ENGINE = "fly"

@@ -19,7 +19,7 @@ import path from 'node:path';
  * an allowlisted environment to the child, so an env var would not arrive.
  */
 export interface FakeClaudeScenario {
-  /** Tool the fake "calls", e.g. `mcp__omadia__fill_slot`. Omit for a text-only turn. */
+  /** Tool the fake "calls", e.g. `mcp__idaria__fill_slot`. Omit for a text-only turn. */
   readonly toolName?: string;
   /** Input recorded on the fake tool_use block. */
   readonly toolInput?: unknown;

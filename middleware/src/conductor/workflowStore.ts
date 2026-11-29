@@ -1,5 +1,5 @@
 import type { Pool, PoolClient } from 'pg';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ACTIVE_RUN_STATUS_SQL } from './runStore.js';
 

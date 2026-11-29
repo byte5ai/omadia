@@ -1,4 +1,4 @@
-import { nativeToolResultText, type NativeToolOutput } from '@omadia/plugin-api';
+import { nativeToolResultText, type NativeToolOutput } from '@idaria/plugin-api';
 
 /** Thrown for conditions the post-install setup-options endpoint maps to
  *  specific HTTP codes. A plain throw from the provider's own tool is

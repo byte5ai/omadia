@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 
-import type { TeamsSsoUser } from '@omadia/plugin-api';
+import type { TeamsSsoUser } from '@idaria/plugin-api';
 
 import { bearerToken, TeamsSsoError } from './teamsSsoVerifier.js';
 import type { TeamsSsoVerifier } from './teamsSsoVerifier.js';
@@ -33,7 +33,7 @@ export interface TeamsSsoGateOptions {
  * The per-route gate for `auth: 'teams-sso'` (#1620).
  *
  * PURE Teams SSO: the gate reads `Authorization: Bearer` and nothing else. An
- * omadia session cookie neither opens a `'teams-sso'` route nor is consulted,
+ * idaria session cookie neither opens a `'teams-sso'` route nor is consulted,
  * so the route has exactly one way in, and its handler always knows which
  * Teams user it is serving. (A route that also wants operator access registers
  * a second, `'session'` router on its own prefix — Builder codegen does that.)

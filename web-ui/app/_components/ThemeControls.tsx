@@ -24,7 +24,7 @@ import {
  * the `color-scheme` that the token layer's `light-dark()` resolves against.
  *
  * The <html> attributes are the single source of truth: the RSC layout seeds
- * them from the `omadia-ui-prefs` cookie before first paint (no FOUC), and the
+ * them from the `idaria-ui-prefs` cookie before first paint (no FOUC), and the
  * selects read them via useSyncExternalStore — so SSR renders the cookie value
  * and React reconciles after hydration (no suppressed-mismatch staleness).
  *

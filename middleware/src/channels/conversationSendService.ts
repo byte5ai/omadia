@@ -22,8 +22,8 @@ import type {
   ConversationSendProvider,
   TargetedDeliveryOutcome,
   TargetedMessage,
-} from '@omadia/channel-sdk';
-import { CARD_QUESTION_KINDS, CONVERSATION_REACTIONS, type ConversationReaction, type ConversationSendCapabilities, type QuestionCard } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { CARD_QUESTION_KINDS, CONVERSATION_REACTIONS, type ConversationReaction, type ConversationSendCapabilities, type QuestionCard } from '@idaria/plugin-api';
 
 import type { MessageSubscription } from './conversationMessages/store.js';
 import type { ConversationSendRegistry } from './conversationSendRegistry.js';

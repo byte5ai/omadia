@@ -37,7 +37,7 @@ vi.mock('../../../_lib/api', () => ({
 }));
 
 const RAW =
-  "plugin '@omadia/integration-odoo' called ctx.services.get('entityRefBus') but its manifest does not declare that capability — add 'entityRefBus@<major>' to the manifest's `requires:` list";
+  "plugin '@idaria/integration-odoo' called ctx.services.get('entityRefBus') but its manifest does not declare that capability — add 'entityRefBus@<major>' to the manifest's `requires:` list";
 
 const ERRORED: PluginReadiness = {
   state: 'errored',
@@ -164,7 +164,7 @@ describe('CredentialsEditor save × activation (#1497)', () => {
   });
 
   async function saveAfterDelete(): Promise<void> {
-    renderWithIntl(<CredentialsEditor pluginId="@omadia/integration-odoo" setupFields={fields} />);
+    renderWithIntl(<CredentialsEditor pluginId="@idaria/integration-odoo" setupFields={fields} />);
     const trash = await screen.findByRole('button', { name: /Delete secret on next save/i });
     fireEvent.click(trash);
     fireEvent.click(screen.getByRole('button', { name: /Save \(1\)/ }));
@@ -178,7 +178,7 @@ describe('CredentialsEditor save × activation (#1497)', () => {
       activation: {
         state: 'errored',
         ok: false,
-        error: "plugin '@omadia/integration-odoo' has no secret 'odoo_api_key' in vault",
+        error: "plugin '@idaria/integration-odoo' has no secret 'odoo_api_key' in vault",
         error_code: 'secret_missing',
       },
     });

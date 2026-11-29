@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { createLlmProviderPool, readProviderApiKey } from '@omadia/llm-provider';
-import type { LlmProvider } from '@omadia/llm-provider-api';
+import { createLlmProviderPool, readProviderApiKey } from '@idaria/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider-api';
 
 import {
   classifyProviderCredentialKey,
@@ -18,7 +18,7 @@ import {
 } from '../src/platform/providerPoolInvalidation.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
-const SCOPE = '@omadia/orchestrator';
+const SCOPE = '@idaria/orchestrator';
 
 interface SpyPool extends InvalidatablePool {
   readonly calls: string[];
@@ -109,8 +109,8 @@ describe('#1080 — provider pool credential listener (spy pool)', () => {
 
   it('a write to another scope is ignored', () => {
     const pool = spyPool();
-    listen(pool)({ scope: '@omadia/verifier', keys: ['provider:anthropic/api_key'] });
-    listen(pool)({ scope: '@omadia/verifier', purged: true });
+    listen(pool)({ scope: '@idaria/verifier', keys: ['provider:anthropic/api_key'] });
+    listen(pool)({ scope: '@idaria/verifier', purged: true });
     assert.deepEqual(pool.calls, []);
   });
 

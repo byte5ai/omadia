@@ -7,7 +7,7 @@
  * "not found". This is the Postgres-backed twin: the same claim/lease semantics,
  * persisted to the `tasks` / `task_events` tables (migration 0034), so a task
  * survives a restart and can be re-driven by the resume driver
- * (`@omadia/orchestrator`'s `startTaskResumeDriver`).
+ * (`@idaria/orchestrator`'s `startTaskResumeDriver`).
  *
  * ## Faithful to the reference
  *
@@ -48,7 +48,7 @@ import {
   type TaskReapResult,
   type TaskStore,
   type TerminalTaskPatch,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** Descriptor columns, in one place so every read projects identically. `input`
  *  is fetched separately — only `claimNextPending` hands it back. */

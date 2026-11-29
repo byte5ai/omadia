@@ -1,5 +1,5 @@
 /**
- * #1076 part 2 — `@omadia/orchestrator` resolves `llmProviderCatalog` and
+ * #1076 part 2 — `@idaria/orchestrator` resolves `llmProviderCatalog` and
  * `installedPluginConfigReader`, both kernel-published at boot. Until this fix
  * it held them only through its row in `BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20`.
  * Now the manifest declares them under `optional_requires` and the row no
@@ -17,7 +17,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { parseDocument } from 'yaml';
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import {
   loadManifestFromPath,
@@ -32,7 +32,7 @@ import {
 } from '../src/platform/pluginServiceGrants.js';
 
 const MIDDLEWARE_ROOT = path.resolve(import.meta.dirname, '..');
-const ORCH = '@omadia/orchestrator';
+const ORCH = '@idaria/orchestrator';
 const MANIFEST = path.join(MIDDLEWARE_ROOT, 'packages/harness-orchestrator/manifest.yaml');
 const PLUGIN_SOURCE = path.join(MIDDLEWARE_ROOT, 'packages/harness-orchestrator/src/plugin.ts');
 const NAMES = ['llmProviderCatalog', 'installedPluginConfigReader'] as const;
@@ -58,7 +58,7 @@ describe('orchestrator declares its kernel provider services (#1076)', () => {
   it('no longer carries either name in the legacy allowlist row', () => {
     const row = BUNDLED_LEGACY_SERVICE_GRANTS_2026_08_20[ORCH] ?? [];
     for (const name of NAMES) {
-      assert.ok(!row.includes(name), `the @omadia/orchestrator legacy row must not list '${name}'`);
+      assert.ok(!row.includes(name), `the @idaria/orchestrator legacy row must not list '${name}'`);
     }
   });
 

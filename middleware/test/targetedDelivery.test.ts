@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { AggregateHolderLookup, TargetedSendProvider } from '@omadia/channel-sdk';
+import type { AggregateHolderLookup, TargetedSendProvider } from '@idaria/channel-sdk';
 
 import { createTargetedDeliveryService } from '../src/channels/targetedDeliveryService.js';
 import { TargetedSendRegistry } from '../src/channels/targetedSendRegistry.js';

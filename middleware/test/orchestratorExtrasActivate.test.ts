@@ -7,7 +7,7 @@ import {
   type LlmProviderPool,
   type LlmRequest,
   type LlmResponse,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { activate } from '../packages/harness-orchestrator-extras/src/plugin.js';
 import type { MemoryFeatureStatus } from '../packages/harness-orchestrator-extras/src/memoryFeatureStatus.js';
@@ -59,7 +59,7 @@ function kernelPoolServing(
 /** The kernel's cross-plugin config reader, answering for the orchestrator. */
 function orchestratorAssigned(providerId: string | undefined) {
   return (agentId: string, key: string): unknown =>
-    agentId === '@omadia/orchestrator' && key === 'llm_provider' ? providerId : undefined;
+    agentId === '@idaria/orchestrator' && key === 'llm_provider' ? providerId : undefined;
 }
 
 async function activateWith(

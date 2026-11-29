@@ -23,7 +23,7 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-9-smoke';
 
@@ -62,7 +62,7 @@ async function main(): Promise<void> {
       aadObjectId: 's9-bob-aad',
     });
     console.log(
-      `[slice-9] seeded clusters alice=${alice.omadiaUserId} bob=${bob.omadiaUserId}`,
+      `[slice-9] seeded clusters alice=${alice.idariaUserId} bob=${bob.idariaUserId}`,
     );
 
     const mkA = (
@@ -70,9 +70,9 @@ async function main(): Promise<void> {
         kind: 'decision',
         summary: 'byte5 SEO: H1-Tags zuerst fixen',
         rationale: 'On-Page-Note D ist der dringendste Hebel.',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
 
@@ -81,9 +81,9 @@ async function main(): Promise<void> {
         kind: 'decision',
         summary: 'byte5 SEO: JSON-LD zuerst fixen',
         rationale: 'Strukturierte Suche ist der größere Trust-Signal.',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     console.log(`[slice-9] created two conflicting MKs`);
@@ -126,10 +126,10 @@ async function main(): Promise<void> {
 
     // 3. ACL: alice sees, bob doesn't
     const aliceList = await kg.listInconsistencies({
-      viewerOmadiaUserId: alice.omadiaUserId,
+      viewerIdariaUserId: alice.idariaUserId,
     });
     const bobList = await kg.listInconsistencies({
-      viewerOmadiaUserId: bob.omadiaUserId,
+      viewerIdariaUserId: bob.idariaUserId,
     });
     if (aliceList.length !== 1) {
       failures.push(`alice expected 1 inconsistency, got ${aliceList.length}`);
@@ -142,14 +142,14 @@ async function main(): Promise<void> {
     );
 
     // 4. getInconsistency hides from non-owner
-    const fromBob = await kg.getInconsistency(inc!.id, bob.omadiaUserId);
+    const fromBob = await kg.getInconsistency(inc!.id, bob.idariaUserId);
     if (fromBob !== null) {
       failures.push('getInconsistency leaked to non-owner bob');
     }
 
     // 5. resolve a_wins deletes the loser
     const resolveResult = await kg.resolveInconsistency(inc!.id, 'a_wins', {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
       reason: 'H1-Tag-Fix wurde live gewählt',
     });
     if (resolveResult.props.status !== 'resolved') {
@@ -172,7 +172,7 @@ async function main(): Promise<void> {
     // 6. already_resolved blocks re-resolve
     try {
       await kg.resolveInconsistency(inc!.id, 'dismiss', {
-        actorOmadiaUserId: alice.omadiaUserId,
+        actorIdariaUserId: alice.idariaUserId,
       });
       failures.push('expected already_resolved');
     } catch (err) {
@@ -189,18 +189,18 @@ async function main(): Promise<void> {
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'Marketing-Texte werden auf 8 Klassen reduziert',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const mkD = (
       await kg.createMemorableKnowledge({
         kind: 'insight',
         summary: 'Marketing-Texte werden in 12 Topic-Cluster gruppiert',
-        createdBy: `web:${alice.omadiaUserId}`,
-        involvedOmadiaUserIds: [alice.omadiaUserId],
-        aclOwners: [alice.omadiaUserId],
+        createdBy: `web:${alice.idariaUserId}`,
+        involvedIdariaUserIds: [alice.idariaUserId],
+        aclOwners: [alice.idariaUserId],
       })
     ).memorableKnowledgeNodeId;
     const inc2 = await kg.createInconsistency({
@@ -210,7 +210,7 @@ async function main(): Promise<void> {
       severity: 'low',
     });
     const dismissed = await kg.resolveInconsistency(inc2!.id, 'dismiss', {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
     });
     if (dismissed.props.status !== 'dismissed') {
       failures.push(

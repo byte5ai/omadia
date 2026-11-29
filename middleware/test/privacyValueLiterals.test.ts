@@ -9,12 +9,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { detectBaselineSync } from '@omadia/plugin-privacy-guard/dist/promptMask.js';
+import { detectBaselineSync } from '@idaria/plugin-privacy-guard/dist/promptMask.js';
 import {
   asValueLiteral,
   findValueLiterals,
   type ValueKind,
-} from '@omadia/plugin-privacy-guard/dist/valueLiterals.js';
+} from '@idaria/plugin-privacy-guard/dist/valueLiterals.js';
 
 /** The distinct values of every `kind` literal in `text`, sorted. */
 function valuesOf(text: string, kind: ValueKind): string[] {

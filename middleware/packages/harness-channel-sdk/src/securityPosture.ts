@@ -2,7 +2,7 @@
  * Org security postures + provenance-labelled inbound screening. Issue #579
  * (competitive analysis of `yc-software/qm`).
  *
- * omadia already ships Privacy Shield — data minimization *toward* the model.
+ * idaria already ships Privacy Shield — data minimization *toward* the model.
  * This module is its mirror on the ingress side: a screening tier for content
  * coming *from* untrusted sources, plus an org-wide posture knob that scopes may
  * only tighten. It is HARNESS-owned and computed OUTSIDE the model, the same

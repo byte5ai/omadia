@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
 import type { Pool } from 'pg';
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 import type { SecretVault } from '../secrets/vault.js';
 import { CONDUCTOR_VAULT_AGENT_ID } from './webhookEndpointStore.js';
@@ -109,7 +109,7 @@ export class ConductorWebhookSubscriptionStore {
   ) {}
 
   /** Create a subscription. Returns the plaintext signing secret ONCE — receivers
-   *  configure it out of band to verify the `X-Omadia-Signature` header. */
+   *  configure it out of band to verify the `X-idaria-Signature` header. */
   async create(input: {
     url: string;
     event: string;

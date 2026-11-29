@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { AgentGraphStore, computeSkillHash } from '@omadia/orchestrator';
+import { AgentGraphStore, computeSkillHash } from '@idaria/orchestrator';
 import { Pool } from 'pg';
 
 import {

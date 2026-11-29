@@ -3,7 +3,7 @@
  * agent, measured at the model gateway.
  *
  * Every provider calls `admitModelCall()` before it reaches its backend
- * (`@omadia/llm-provider-api`), so the gate slot sees every model call of the
+ * (`@idaria/llm-provider-api`), so the gate slot sees every model call of the
  * process, inbound processing and helpers included. These tests put a
  * recording check into that slot, in front of the real gate in `enforce`
  * mode, and route turns through the real management layer
@@ -27,7 +27,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   admitModelCall,
   MODEL_CALL_GATE_SLOT,
@@ -35,23 +35,23 @@ import {
   type LlmResponse,
   type LlmStreamEvent,
   type ModelOperation,
-} from '@omadia/llm-provider';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { EntityRefBus, InMemoryNudgeRegistry } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { EntityRefBus, InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import {
   ChannelResolver,
   speakerFor,
   withAgentTurnExecution,
   type ChatAgent,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   currentExecutionContext,
   installModelCallGate,
   modelGatewayMode,
   setModelGatewayMode,
   type ModelExecutionContext,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { FastPathTriagePort } from '../packages/harness-orchestrator/src/fastPathAgent.js';

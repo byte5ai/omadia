@@ -90,7 +90,7 @@ export function isTerminalTaskStatus(x: unknown): x is TaskLifecycleStatus {
  * agent turn that started it (`longRunningTool.ts`). Kernel-written only: a
  * key in model- or human-supplied input is dropped.
  */
-export const TASK_CONTEXT_KEY = '__omadia_execution_context';
+export const TASK_CONTEXT_KEY = '__idaria_execution_context';
 
 /**
  * The input a resumed task is stored with (`provideInput`): the new input

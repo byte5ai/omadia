@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 
-import { ServiceNotDeclaredError, SharedPoolRefusedError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError, SharedPoolRefusedError } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -483,7 +483,7 @@ describe('#2088 archetype plugin database', { skip: !pgAvailable }, () => {
 
   it('names the statement that takes the create right away, from every role or from the one that holds it', () => {
     assert.equal(revokeCreateStatement('public'), 'REVOKE CREATE ON SCHEMA "public" FROM PUBLIC');
-    assert.equal(revokeCreateStatement('public', 'omadia_plg_x_rt'), 'REVOKE CREATE ON SCHEMA "public" FROM "omadia_plg_x_rt"');
+    assert.equal(revokeCreateStatement('public', 'idaria_plg_x_rt'), 'REVOKE CREATE ON SCHEMA "public" FROM "idaria_plg_x_rt"');
   });
 
   it('fails closed when a plugin role may create objects in public, and tolerates plain USAGE there', async () => {
@@ -690,11 +690,11 @@ describe('#2088 boot order of a plugin that owns its database', () => {
 
 describe('#2088 archetype database names', () => {
   it('derives schema and roles from the plugin id and stays inside the identifier limit', () => {
-    assert.deepEqual(archetypeDatabaseNames('@omadia/agent-facilitator'), {
-      schema: 'plg_omadia_agent_facilitator',
-      runtimeRole: 'omadia_plg_omadia_agent_facilitator_rt',
-      migrationRole: 'omadia_plg_omadia_agent_facilitator_mig',
-      tablePrefix: 'plg_omadia_agent_facilitator_',
+    assert.deepEqual(archetypeDatabaseNames('@idaria/agent-facilitator'), {
+      schema: 'plg_idaria_agent_facilitator',
+      runtimeRole: 'idaria_plg_idaria_agent_facilitator_rt',
+      migrationRole: 'idaria_plg_idaria_agent_facilitator_mig',
+      tablePrefix: 'plg_idaria_agent_facilitator_',
     });
     const long = (tail: string): string => `@acme/${'a-very-long-plugin-name-'.repeat(3)}${tail}`;
     const a = archetypeDatabaseNames(long('one'));

@@ -5,7 +5,7 @@ relies on. It is intentionally a *pattern* document — not a post-mortem and
 not a credential inventory. Operational secrets, hostnames, and account
 identifiers belong in your deployment vault, not in this repository.
 
-If you operate Omadia, treat this file as the checklist your deployment must
+If you operate idaria, treat this file as the checklist your deployment must
 satisfy.
 
 ---
@@ -81,16 +81,16 @@ tool (`createGraphLookupTool(scope)`), not the raw graph client. The scope:
 
 On the subscription path (`claude-cli` provider, Shape 3) the agent loop does
 not run in the middleware. `CliChatAgent` spawns the official `claude` CLI as a
-child process and hands it omadia's tools over a per-turn loopback MCP server
-(`mcp__omadia__*`). Everything omadia enforces in-process — plugin grants,
+child process and hands it idaria's tools over a per-turn loopback MCP server
+(`mcp__idaria__*`). Everything idaria enforces in-process — plugin grants,
 audience floor, privacy guard, `sandbox_execute_enabled` — sits in front of
-*omadia's* tools. The CLI's own built-in tools (Bash, Edit, Write, Read,
+*idaria's* tools. The CLI's own built-in tools (Bash, Edit, Write, Read,
 WebFetch, WebSearch, Agent, …) sit behind them, run with the user's OS rights,
 and are one prompt injection away from any mail, document or web page the agent
 reads. Beta test round 4 demonstrated exactly that: the agent ran
 `whoami && hostname` on the tester's Mac on request, with no gate involved.
 
-`--allowedTools mcp__omadia__*` alone was insufficient because it is a
+`--allowedTools mcp__idaria__*` alone was insufficient because it is a
 **pre-approval** list, not a restriction: it only says which tools may run
 without prompting. It never removed the built-ins, and `--strict-mcp-config`
 limits MCP servers only.
@@ -103,7 +103,7 @@ completions: session summary, fact extraction, classifier, verifier-judge).
 The second site was missed by #991 and was the more exposed of the two: its
 prompts are assembled from end-user chat text and uploaded documents, and the
 read-only built-ins never prompt for permission, so injected text could read
-host files and return them inside a summary omadia persists. It also loaded
+host files and return them inside a summary idaria persists. It also loaded
 the operator's `settings.json` (hence `hooks`) and their MCP servers. It now
 uses the same flags plus an mcp-config declaring no servers, since it serves no
 tools and therefore pre-approves nothing.
@@ -115,14 +115,14 @@ The gate, asserted by `test/cliBridge/cliSpawnGate.test.ts` and
 |---|---|
 | `--tools ""` | Removes the CLI's built-in tool set; only MCP tools remain. Primary lever. |
 | `--disallowedTools <CLI_BUILTIN_TOOL_DENYLIST>` | Names every built-in explicitly; the fallback for a CLI that ignores `--tools`. The list is an exported constant so the test asserts the contract, not the intent. |
-| `--permission-mode dontAsk` | Anything not pre-approved is denied outright. There is no human at a permission prompt in an omadia chat. |
+| `--permission-mode dontAsk` | Anything not pre-approved is denied outright. There is no human at a permission prompt in an idaria chat. |
 | `--setting-sources ""` | Loads no user/project/local `settings.json`. Otherwise the host user's `~/.claude` settings apply, including `hooks` (shell commands that run on every tool call) and personal allow rules. Credentials are unaffected: the CLI reads them from `CLAUDE_CONFIG_DIR`, not from settings. |
-| `--strict-mcp-config --mcp-config <0600 file>` | Only omadia's loopback server; no MCP servers from the user's own config. |
-| `--allowedTools mcp__omadia__*` | Pre-approves omadia's tools so the turn does not stall on a prompt. |
-| `--system-prompt <omadia prompt>` | Replaces the CLI's default prompt. With `--append-system-prompt` the model kept Claude Code's identity, treated the CLI toolbox as its own and told users in the omadia chat to "go to omadia" (#992). `composeCliSystemPrompt()` always states the runtime and the only toolset the model has. |
+| `--strict-mcp-config --mcp-config <0600 file>` | Only idaria's loopback server; no MCP servers from the user's own config. |
+| `--allowedTools mcp__idaria__*` | Pre-approves idaria's tools so the turn does not stall on a prompt. |
+| `--system-prompt <idaria prompt>` | Replaces the CLI's default prompt. With `--append-system-prompt` the model kept Claude Code's identity, treated the CLI toolbox as its own and told users in the idaria chat to "go to idaria" (#992). `composeCliSystemPrompt()` always states the runtime and the only toolset the model has. |
 | `--restricted` (#1014, version-gated since OM-85) | Removes the code-running built-ins and WebFetch unless `--tools` names them, ignores user/project/local settings files, and confines the file tools. Additive belt over `--tools ""`. Chosen over `--bare`, which also skips `CLAUDE.md` discovery but reads neither OAuth nor the keychain — it would break the keyless subscription login outright. **Passed only when the installed CLI is ≥ 2.1.248** (`resolveCliVersion()` probes `claude --version`, cached 5 min; `supportsRestrictedFlag()`): older CLIs do not ignore an unknown flag, they exit 1 with `unknown option`, which killed every turn on a 2.1.246 install (OM-85). On every spawn, regardless of version, the env twin `CLAUDE_CODE_RESTRICTED=1` is set — a CLI that knows it gets the same boundary, one that does not ignores the key. **Deliberate trade-off:** an unknown or unparsable version means the flag is left out, i.e. one protective layer fewer (the three layers `--tools ""`, `--disallowedTools`, `dontAsk` still hold), rather than a dead subscription path. A CLI that rejects one of *our* flags surfaces as `CliIncompatibleError` (`code: cli_incompatible`) with the update instruction, not as a failed answer. |
 | `cwd` = empty temp dir (#1014) | The CLI **hardcodes** `CLAUDE.md` / `AGENTS.md` discovery and only `--bare` skips it, so no flag closes this. Without a `cwd` the child inherited the middleware process's directory and any `CLAUDE.md` at or above it joined a prompt built from user content. Both sites now spawn in a per-turn temp dir holding nothing but the mcp-config. |
-| Binary resolution (#1085) | Every spawn site — chat turn, completion provider, and the CLI sub-agents (`ask_<slug>`, agent builder, preview chat) — resolves the binary through the kernel's `resolveCliBin()` — `<CLI_TOOLS_DIR>/bin/claude` (default `<PLATFORM_DATA_DIR>/cli-tools`) when a runtime install put one there, else the bare name from PATH. Previously they spawned the bare name while the version badge, the login flow and the "Install now" button all used the resolved path, so an operator could install a CLI ≥ 2.1.248 through the UI and every turn kept running the older image binary — including the `--restricted` version probe above, which then dropped the flag against a deployment the UI reported as up to date. The rule is published as the `cliBinaryResolver` kernel service (`optional_requires` in the orchestrator manifest) because `@omadia/orchestrator` cannot import the app layer; kernel-side callers share `src/platform/cliBinary.ts` (`resolveClaudeCliBin()`). Absent, every site falls back to PATH. Resolution runs **per turn / per completion**, so an install takes effect on the next turn rather than the next restart, and the spawn log names the resolved path. Credentials are unaffected either way: both binaries read the same `CLAUDE_CONFIG_DIR`. The candidate must be executable (`X_OK`, which follows symlinks) and is made absolute, because every spawn runs in a temp `cwd` where a relative path would not resolve; otherwise PATH. **Trust consequence:** the install dir is now the binary every turn executes, so its writers — the authenticated `POST /api/v1/admin/cli-backends/:id/install` and anything with write access to the data volume — choose the binary the gate wraps. That route accepts any strict-semver version, so a runtime install below 2.1.248 drops `--restricted` for turns exactly as an old image pin does; the spawn log's `restrictedFlag` shows it. Like any kernel service, `cliBinaryResolver` can be swapped with `ctx.services.replace` by a plugin that declares it under `requires`/`optional_requires` (the #788 gate treats `replace` like `get`); that is no escalation over in-process plugin code, but if such a plugin activates before the orchestrator (which resolves the service once, in `activate()`), it chooses the binary for every chat turn, so a manifest declaring this service deserves review. |
+| Binary resolution (#1085) | Every spawn site — chat turn, completion provider, and the CLI sub-agents (`ask_<slug>`, agent builder, preview chat) — resolves the binary through the kernel's `resolveCliBin()` — `<CLI_TOOLS_DIR>/bin/claude` (default `<PLATFORM_DATA_DIR>/cli-tools`) when a runtime install put one there, else the bare name from PATH. Previously they spawned the bare name while the version badge, the login flow and the "Install now" button all used the resolved path, so an operator could install a CLI ≥ 2.1.248 through the UI and every turn kept running the older image binary — including the `--restricted` version probe above, which then dropped the flag against a deployment the UI reported as up to date. The rule is published as the `cliBinaryResolver` kernel service (`optional_requires` in the orchestrator manifest) because `@idaria/orchestrator` cannot import the app layer; kernel-side callers share `src/platform/cliBinary.ts` (`resolveClaudeCliBin()`). Absent, every site falls back to PATH. Resolution runs **per turn / per completion**, so an install takes effect on the next turn rather than the next restart, and the spawn log names the resolved path. Credentials are unaffected either way: both binaries read the same `CLAUDE_CONFIG_DIR`. The candidate must be executable (`X_OK`, which follows symlinks) and is made absolute, because every spawn runs in a temp `cwd` where a relative path would not resolve; otherwise PATH. **Trust consequence:** the install dir is now the binary every turn executes, so its writers — the authenticated `POST /api/v1/admin/cli-backends/:id/install` and anything with write access to the data volume — choose the binary the gate wraps. That route accepts any strict-semver version, so a runtime install below 2.1.248 drops `--restricted` for turns exactly as an old image pin does; the spawn log's `restrictedFlag` shows it. Like any kernel service, `cliBinaryResolver` can be swapped with `ctx.services.replace` by a plugin that declares it under `requires`/`optional_requires` (the #788 gate treats `replace` like `get`); that is no escalation over in-process plugin code, but if such a plugin activates before the orchestrator (which resolves the service once, in `activate()`), it chooses the binary for every chat turn, so a manifest declaring this service deserves review. |
 | Env allowlist (#1014) | `buildGatedCliEnv()` passes only `PATH`, `HOME`, `CLAUDE_CONFIG_DIR`, `TMPDIR`, locale/`TZ`, proxy and CA vars, and `USER`/`LOGNAME`. It replaced a deny list that removed credentials and billing switches but passed `NODE_OPTIONS` (which can `--require` arbitrary code into the child) and the whole `CLAUDE_CODE_*` family. The deny list is kept as a second layer, and a test asserts the two never overlap. |
 
 ### Privacy Shield on this path (ADR-0195, #2239) — chat history and graph recall are replayed (#1087, #1391)
@@ -139,7 +139,7 @@ streamed text is restored on the way out (`StreamSurrogateRestorer`, a surrogate
 split across chunks restores whole), the final answer takes the server render
 and the restore, and the receipt rides the `done`. A blocked mask ends the turn
 before the spawn. A guarded turn without a handle (none could be built, or
-`OMADIA_PRIVACY_FORCE_GUARDED` without a running guard) is refused before the
+`IDARIA_PRIVACY_FORCE_GUARDED` without a running guard) is refused before the
 spawn. A CLI sub-agent asked inside a guarded turn masks through the calling
 turn's handle and returns its answer unrestored. Since #2301 (ADR-0268) it also
 gets the v4 verb tools served by that handle (`v4_render_answer` stays with the
@@ -321,15 +321,15 @@ production argv and asks it to run a shell command. Measured on 2.1.259
 That settles the open question from #1017 — `--tools ""` does mean "no built-in
 tools" in practice, not only in the help text — and the pre-gate argv
 reproduces the original OM-81 finding on demand. The probe is opt-in
-(`OMADIA_CLI_LIVE_PROBE=1`) because it spends subscription quota.
+(`IDARIA_CLI_LIVE_PROBE=1`) because it spends subscription quota.
 
-Two further pieces make the boundary observable and keep omadia's own tools
+Two further pieces make the boundary observable and keep idaria's own tools
 working across it:
 
 - **Foreign tool marking.** `StreamJsonParser` sets `foreign: true` on every
-  `tool_use` event whose name is not `mcp__omadia__*`. The built-ins are
+  `tool_use` event whose name is not `mcp__idaria__*`. The built-ins are
   removed at spawn time; if one ever surfaces anyway it can never read like an
-  omadia tool in the trace. CLI sub-agents (`createCliSubAgent`: the builder
+  idaria tool in the trace. CLI sub-agents (`createCliSubAgent`: the builder
   and its preview chat, #1072) never forward such a call to their
   `AskObserver`, because the builder trace cannot mark it; they count it via
   `recordForeignToolCall` (`builder` / `builder-preview`) or, with no counter
@@ -565,7 +565,7 @@ working across it:
   forward any name into `dispatch()`. The dispatchable set is wider than the
   advertised one — handler-only registrations stay dispatchable but
   unadvertised, and readiness-gated tools are filtered out of the advertised
-  list — and since the CLI runs with `--allowedTools mcp__omadia__*`, which
+  list — and since the CLI runs with `--allowedTools mcp__idaria__*`, which
   pre-approves the whole namespace, this handler is the only place that can
   tell them apart. It now rejects an unadvertised name with
   `McpError(MethodNotFound)` before dispatching.
@@ -593,13 +593,13 @@ Every `docker run` for agent code now carries three ceilings:
 
 | Flag | Default | Setup field (orchestrator) | Env variable |
 |---|---|---|---|
-| `--memory` and `--memory-swap` (same value) | 512 MiB | `sandbox_memory_mb` | `OMADIA_SANDBOX_MEMORY_MB` |
-| `--cpus` | 1 | `sandbox_cpus` | `OMADIA_SANDBOX_CPUS` |
-| `--pids-limit` | 256 | `sandbox_pids_limit` | `OMADIA_SANDBOX_PIDS_LIMIT` |
+| `--memory` and `--memory-swap` (same value) | 512 MiB | `sandbox_memory_mb` | `IDARIA_SANDBOX_MEMORY_MB` |
+| `--cpus` | 1 | `sandbox_cpus` | `IDARIA_SANDBOX_CPUS` |
+| `--pids-limit` | 256 | `sandbox_pids_limit` | `IDARIA_SANDBOX_PIDS_LIMIT` |
 
 - **Resolution per field:** setup field, then env variable, then default
   (`readSandboxResourceLimits()` in the orchestrator's `sandboxLimitsConfig.ts`
-  over `resolveSandboxResourceLimits()` in `@omadia/sandbox`). `plugin.ts`
+  over `resolveSandboxResourceLimits()` in `@idaria/sandbox`). `plugin.ts`
   reads the values once, passes them to both Docker paths and logs the
   effective limits at boot.
 - **Fail-closed, no "unlimited".** Docker reads `0` as "no limit" for all three
@@ -757,16 +757,16 @@ This keeps the supply chain explicit:
   guaranteed. Operator acknowledgements persist
   `ack_by`/`ack_at`/`ack_severity` for audit and are cleared automatically
   when a later re-scan worsens the verdict beyond the acked severity;
-  turning the verdict into a hard install block is deferred until omadia
+  turning the verdict into a hard install block is deferred until idaria
   has a role model (same policy gap as skill-verdict suppression, see
   `agentBuilder.ts`).
 - Installed plugin code never comes from npm at runtime. A package may bundle
   its own `node_modules`. Whatever it does not bundle, its peer dependencies and
-  `@omadia/plugin-api` included, resolves from the image's `node_modules`
+  `@idaria/plugin-api` included, resolves from the image's `node_modules`
   through a link at the packages root (`ensureHostNodeModulesLink`,
   `src/plugins/uploadedPackageStore.ts`), so the ZIP's hash covers only what
   the ZIP contains. A Builder ZIP bundles no `node_modules` at all (the
-  boilerplate's `scripts/build-zip.mjs`). omadia itself runs npm, or code that
+  boilerplate's `scripts/build-zip.mjs`). idaria itself runs npm, or code that
   npm installed, in these places, none of which installs a plugin:
   - The Builder's build template (`ensureBuildTemplate`,
     `src/plugins/builder/buildTemplate.ts`) installs the boilerplate's
@@ -782,12 +782,12 @@ This keeps the supply chain explicit:
   - An MCP server whose start command uses `npx`. The MCP catalog
     (`src/services/mcpRegistryClient.ts`) writes `npx -y -- <package>` for a
     server published on npm when the operator imports it, and the stdio
-    transport runs that command whenever omadia connects to the server, so npm
+    transport runs that command whenever idaria connects to the server, so npm
     resolves the package at that moment.
 - Write confirmation is a connector feature. The preview, confirm and draft flow
   of ADR-0005 runs in the write-capable connector plugins that implement it; the
   core inserts no confirmation step before a tool runs. The core's write
-  contract, `writeCapabilities` (`@omadia/plugin-api`), adds none either, and a
+  contract, `writeCapabilities` (`@idaria/plugin-api`), adds none either, and a
   write tool without the annotation counts as read-only. On the public MCP
   endpoint, a caller-supplied idempotency key gives a declared write tool
   process-local deduplication while its record is cached (15 minutes,
@@ -890,7 +890,7 @@ not read).
   to its own chat agent: a lookup in the live agent registry, no model, no
   routing. An unknown, disabled or unbuilt agent has no envelope, and no
   other agent is returned in its place. Only system modules get it (the
-  canvas presentation helper `@omadia/ui-orchestrator`).
+  canvas presentation helper `@idaria/ui-orchestrator`).
 - **The canvas helper is reached only after the check.** The dispatcher
   resolves an addressed turn (`resolveAgent`: enabled, available to this
   sender here) first; only a `bound` agent is handed to the channel's
@@ -944,7 +944,7 @@ not read).
 Residual risks of the sandbox (in-process, a policy, not a boundary against
 hostile code): a plugin that imports its own `undici` or opens sockets with
 `node:net`/`node:tls` directly is not seen (integration-odoo does so with
-`ODOO_INSECURE_TLS=true`: byte5ai/omadia-integration-odoo#10); the DNS-rebinding check runs
+`ODOO_INSECURE_TLS=true`: byte5ai/idaria-integration-odoo#10); the DNS-rebinding check runs
 only in `ctx.http`'s guarded dispatcher; bundled packages (system modules,
 built-in adapters) count as kernel code; a model server on a local or
 private host (a local Ollama) is not a model endpoint, because the host is
@@ -1033,7 +1033,7 @@ registry handler (`src/platform/pluginContext.ts`):
 - The scope is a string prefix, and every store must treat it literally.
   `PostgresMemoryStore` escapes `%`, `_` and `\` in its `LIKE` prefix scans.
   Plugin ids may contain `_`, and an unescaped `_` would let `@omadi_/x` match
-  `@omadia/x`'s tree on a directory rename or delete.
+  `@idaria/x`'s tree on a directory rename or delete.
 - Only `memory` is routed; every other tool name keeps the registry dispatch.
   A new native tool bound to shared or unscoped state must be routed or denied
   the same way before it is registered.
@@ -1521,7 +1521,7 @@ for generated outputs.
 ## 5-2. The speaker's time zone reaches the model (#2379, ADR-0350)
 
 A chat turn's date header names the speaker's IANA zone (`ChatTurnInput.userTimeZone`; in the web
-chat the browser's `omadia-tz` cookie). That is coarse location data, and it now goes to the model
+chat the browser's `idaria-tz` cookie). That is coarse location data, and it now goes to the model
 provider on every turn that has a zone. Accepted: it sits only in the per-turn, uncached date block
 (never in a cached prompt block), and the trigger tools already name it (ADR-0297). The value is
 the sender's own clock and grants nothing; `resolveTurnTimeZone` admits only a string of at most
@@ -1529,8 +1529,8 @@ the sender's own clock and grants nothing; `resolveTurnTimeZone` admits only a s
 
 ## 5a. Office exports: formula cells carry no caller-supplied value
 
-`create_xlsx` (`@omadia/plugin-office`) writes descriptor formulas into the
-workbook verbatim, and omadia evaluates none of them: exceljs only serialises,
+`create_xlsx` (`@idaria/plugin-office`) writes descriptor formulas into the
+workbook verbatim, and idaria evaluates none of them: exceljs only serialises,
 and no formula engine is installed. The rule that follows is that whatever a
 formula cell displays must come from the application that computes it, never
 from the descriptor.
@@ -1612,7 +1612,7 @@ from the descriptor.
 - **No server-side engine, by decision.** HyperFormula is GPL/commercial and
   excluded. Evaluation with an MIT engine is a roadmap item
   (`middleware-agent-handoff.md` §13). Any engine would have to match Excel's
-  semantics exactly, because a wrong `<v>` under omadia's name is the defect
+  semantics exactly, because a wrong `<v>` under idaria's name is the defect
   this section closes.
 
 ## 5b. Plugin routes: `auth: 'session'` means a session, on every prefix (#1596)
@@ -1634,7 +1634,7 @@ Now:
   opens a `'session'` route.
 - `STATIC_PUBLIC_PATHS` has no `/p/` entry any more. The static plugin UI bundle
   at `/p/<id>/ui/` stays public: core mounts it outside every `requireAuth`.
-- A plugin route that has to work without an omadia session (a Teams tab that
+- A plugin route that has to work without an idaria session (a Teams tab that
   only has a Teams SSO token) registers with `auth: 'custom'`, validates the
   token itself, declares the prefix in `permissions.public_paths`, and is only
   served once the operator grants it (§5). Because the static `/p/` entry is
@@ -1652,14 +1652,14 @@ Follow-ups (S3-G):
   `platform/publicPathClaim.ts`. Before, only the tool runtime claimed, so a
   granted channel prefix was never served (404, the fail-closed direction).
 
-- `@omadia/channel-teams` 0.31.0 serves `/p/channel-teams/{hub,tab-config}`
+- `@idaria/channel-teams` 0.31.0 serves `/p/channel-teams/{hub,tab-config}`
   this way. The two pages are data-free shells; the plugin catalogue comes only
   from `/p/channel-teams/catalog`, which verifies a Teams SSO token (RS256
   against Entra keys, configured bot tenant, bot app id as audience, delegated
   user token).
 - Builder codegen mounts `spec.ui_routes` with an explicit
   `{ auth: 'session' }` for the browser. These pages render tool data, so in a
-  Teams tab with no omadia session they answer 401; since #1620 the Teams tab
+  Teams tab with no idaria session they answer 401; since #1620 the Teams tab
   goes through the `'teams-sso'` surface instead (§5b-1). Routes a generated plugin really
   needs without a session (webhooks, OAuth callbacks) are declared in
   `spec.permissions.public_paths` (same syntax gate as the kernel, written to
@@ -1694,7 +1694,7 @@ generated plugin cannot validate a Teams SSO token by itself. Marcel's decision
   refused); no foreign `idp` (guests and personal accounts are refused);
   `exp`/`nbf` within 5 min skew; at most 16 KB.
 - **Audiences** (`platform/teamsSsoAudiences.ts`) are the bots of the
-  installed, *active* `@omadia/channel-teams`: every `teams_bots[]` entry plus
+  installed, *active* `@idaria/channel-teams`: every `teams_bots[]` entry plus
   the legacy scalar bot (`microsoft_app_id`/`microsoft_tenant_id` along its
   config chain), read per request. No active channel-teams → every token is
   refused, and no key fetch happens.
@@ -1708,7 +1708,7 @@ generated plugin cannot validate a Teams SSO token by itself. Marcel's decision
   Bearer`), reason only in the server log (not for a missing bearer, which is
   every anonymous scan), never the token. A verifier crash is
   a refusal. `Cache-Control: no-store`, `Vary: Authorization`.
-- **Pure**: an omadia session cookie neither opens nor is consulted by a
+- **Pure**: an idaria session cookie neither opens nor is consulted by a
   `'teams-sso'` route. A route that also wants operator access registers a
   separate `'session'` router on another prefix.
 - **Identity** reaches the handler as `req.teamsSsoUser = { oid, tenantId,
@@ -1736,16 +1736,16 @@ middleware refuses a request without `req.teamsSsoUser` (fail closed: a host
 that does not know `'teams-sso'` would otherwise serve it like a granted
 `'public'` route), and the manifest's `compat.core` becomes `>=1.51.0 <2.0`, so
 such a host refuses the package at upload. Hand-written plugins follow the same
-pattern (`omadia-plugin-starter`).
+pattern (`idaria-plugin-starter`).
 
 Not part of this change: channel-teams still uses its own copy of the verifier
 (follow-up: consume the kernel's); a real Teams-tab login also needs the Entra
 "Expose an API" setup (`access_as_user` scope, Teams client pre-authorization)
 on the bot's app registration.
 
-## 5b-2. Channel accounts linked to omadia accounts (#1995, ADR-0225, ADR-0280)
+## 5b-2. Channel accounts linked to idaria accounts (#1995, ADR-0225, ADR-0280)
 
-A linked channel account (Telegram today) runs its turns as the omadia account: the account's
+A linked channel account (Telegram today) runs its turns as the idaria account: the account's
 cluster id, principal and IdP subject, so also its `per_user` MCP tokens. What guards that:
 
 - **Only an operator creates a link.** `CoreApi.channelIdentityLinks.offerLink` resolves the
@@ -1766,7 +1766,7 @@ Closed by #2324 (ADR-0302), formerly accepted residual risks of ADR-0280:
 - **The origin channel type is checked per plugin.** `chatAgent@1` and `channelResolver@1`
   are handed out per calling plugin (`turnOriginGuard.ts`); `chat` / `chatStream` drop an
   `origin` whose channel type the caller does not hold (`http` never, `api` only
-  `@omadia/channel-api`), and a `channelIdentity` of a kind it does not hold, with a
+  `@idaria/channel-api`), and a `channelIdentity` of a kind it does not hold, with a
   `[security-audit]` line. Plugins get only the guarded `agent` of the bundle, never `raw`. The scoped `CoreApi.handleTurnStream`
   stamps the plugin's own `channelId`, drops a foreign origin and refuses a `userRef` of another
   plugin's channel kind. Residual: the first plugin to claim a channel type owns it (ADR-0135).
@@ -1958,7 +1958,7 @@ one agent everything needs a second, explicit yes.
   that is not a capability plugin (`integration`, `tool`, `skill`; a still
   installed retired `agent` package counts too) with
   `400 not_a_capability_plugin`. Never a capability: the agent runtime itself
-  (`@omadia/orchestrator`), reference-only plugins, channels, models,
+  (`@idaria/orchestrator`), reference-only plugins, channels, models,
   archetypes, system modules and templates. Rows that already exist stay.
 - **Preview draft agents are never addressable** (#2049). A Plugin Builder
   preview runs as an `agents` row with status `draft` under the reserved slug
@@ -1989,7 +1989,7 @@ privacy-guard 0.10.0 a `format: table` render returned its `_pendingCanvasTree`
 snapshot — real cell values — as the tool's `tool_result`, and the tool loop
 always calls the model once more after a tool round, so every table render
 sent those values to the provider (and a memory-tool call after it could
-persist them). Since 0.10.0 (`@omadia/plugin-api` 1.33.0) `runV4Tool`
+persist them). Since 0.10.0 (`@idaria/plugin-api` 1.33.0) `runV4Tool`
 returns only a shape acknowledgement as `resultText` — the row count and the
 column labels the model chose itself — and hands the snapshot back as
 `PrivacyV4ToolResult.canvasSentinel`. The orchestrator gives that to the
@@ -2076,7 +2076,7 @@ classifier, which then refuses it as a verb key. Cross-file de-duplication was
 impossible without letting the model see names.
 
 The resolution is `datasetLinkKey.ts`: every string column gets a companion
-`__k_<column>` = `HMAC-SHA256(secret, ownerOmadiaUserId ‖ "\n" ‖ normalize(raw))`,
+`__k_<column>` = `HMAC-SHA256(secret, ownerIdariaUserId ‖ "\n" ‖ normalize(raw))`,
 truncated to 16 hex chars with a guaranteed digit. The model **does** see this
 handle in clear — that is the point, and it is a deliberate weakening relative to
 "irreversible per file". What keeps it inside the shield:
@@ -2088,7 +2088,7 @@ handle in clear — that is the point, and it is a deliberate weakening relative
   a key is a `v4_join`/`v4_distinct` key only.
 - **Keyed per user, not per tenant.** Datasets are owner-scoped everywhere
   (`queryDatasetRows(datasetId, ownerId)`, route session id, orchestrator
-  `resolvedOmadiaUserId` — one id space). A per-user key adds no linkability the
+  `resolvedIdariaUserId` — one id space). A per-user key adds no linkability the
   owner did not already have; a tenant-wide key would. Consequence to keep in
   mind: the user-id string is part of the MAC input, so an identity merge or a
   future dataset-sharing feature de-links older uploads — by design, not by bug.
@@ -2175,12 +2175,12 @@ the hint and self-correct. Not interned is not unchecked: a tool error is not
 sanitized text. An ORM echoes the row it failed on, a driver the bound
 parameters, a remote MCP server whatever its error body quotes. Every seam that
 hands a tool result to a model therefore routes a tool error through one helper,
-`toolErrorRedaction.ts` (`@omadia/orchestrator`), and the policy follows where
+`toolErrorRedaction.ts` (`@idaria/orchestrator`), and the policy follows where
 the text came from, not its shape:
 
 | Carrier | What the model reads | Receipt entry (`toolErrors`) |
 |---|---|---|
-| A handler **threw** | The withheld notice: ``Error: tool `<name>` failed with <ErrorClass> (code <code>) [ref <ref>] …`` — class name and a sanitised code (`describeThrownError`, `@omadia/plugin-api`), never the message; it also says the outcome is unknown and not to repeat a call that changes data. A refusal is the one exception (below) | `thrown` / `withheld` |
+| A handler **threw** | The withheld notice: ``Error: tool `<name>` failed with <ErrorClass> (code <code>) [ref <ref>] …`` — class name and a sanitised code (`describeThrownError`, `@idaria/plugin-api`), never the message; it also says the outcome is unknown and not to repeat a call that changes data. A refusal is the one exception (below) | `thrown` / `withheld` |
 | A handler **returned** an `Error:` string | The text after the prefix, run through the provider's `redactToolErrorText`: the C0 identity types (e-mail, IBAN, phone, address, id number — not `date` or `amount`, which are hints), the operator deny-list (#760) and C1, each span replaced irreversibly by `[masked:<type>]`. **Withheld** whole instead when the text is exception-shaped (a record echo as JSON, as a Python dict, or as a JavaScript object or `Map` the way `util.inspect`, `console.log` and `%o` print it; a record printed with keyword fields — a Python dataclass, a Kotlin data class or Lombok `toString`, a Java record or `Map` — or with positional values, one of them quoted (`Record(42, 'Jane Doe', …)`), or with Go's bare `Key:value` fields; a personal field such as `name=`, `email=` or `phone=` printed as a bare `key=value` pair outside a record; a stack trace; a Postgres `DETAIL:` line, a `Failing row contains (…)` or a `Key (…)=(…)` detail), longer than 4096 characters, or the provider cannot check it | `returned` / `redacted` (with span types) or `withheld` |
 | The MCP **connect prompt** (`🔒 The MCP server "…`) that `McpManager.handleFailure` produced **in the same dispatch** | Byte-identical: its connect URL and `<mcp-auth-required>` block must survive. Recognised by per-dispatch provenance, never by its prefix: any other text that starts like the prompt is tool data and is interned | `mcp_auth_prompt` / `passed` |
 
@@ -2283,7 +2283,7 @@ paths re-scope the turn context with a rebuilt store.
 only text they write themselves (typed quota/auth/config errors, a provider's
 or renderer's HTTP status, kernel refusals, a schema miss on the model's own
 input) and return the withheld notice for any other exception through
-`toolErrorFromException` (`@omadia/plugin-api`): the three platform tool
+`toolErrorFromException` (`@idaria/plugin-api`): the three platform tool
 bridges (`bridgedToolError`), web search, diagrams, discussion, transcription,
 `manage_routine`, `query_dataset`, the long-running task handlers and
 `createDomainTool`. The last one matters because `subAgentResultV4` hands a
@@ -2309,8 +2309,8 @@ place the driver text can be recovered. Receipt entries are PII-free by
 contract: tool name, carrier, outcome, byte count, masked span types.
 
 **Provider pairing.** `redactToolErrorText` and `recordToolError` are optional
-members of `PrivacyGuardService` (`@omadia/plugin-api` 1.20.0). The bundled
-`@omadia/plugin-privacy-guard` implements both from 0.6.0 on, together with
+members of `PrivacyGuardService` (`@idaria/plugin-api` 1.20.0). The bundled
+`@idaria/plugin-privacy-guard` implements both from 0.6.0 on, together with
 the verifier's members (§6e). The plugin is not on the Hub, and a ZIP that
 claims its id is refused (`package.id_conflict_bundled`) unless the operator
 set `PLUGIN_ALLOW_BUNDLED_ID_OVERRIDE=1`. A provider without the redactor is
@@ -2385,7 +2385,7 @@ The predicate every seam consults, `isGuardedControlFlowResult`
 result equal to a connect prompt minted in that dispatch. It never matches a
 substring, so a marker planted in one cell cannot unmask a multi-row result
 such as a decrypted `query_dataset` page (§6b). `isControlFlowToolResult`
-(`@omadia/plugin-api`) still classifies by prefix alone, and no seam decides
+(`@idaria/plugin-api`) still classifies by prefix alone, and no seam decides
 with it; the privacy guard uses it only to flag a rendered one-cell dataset as
 a failure. The shape classifier has **no** control-flow exemption — verbs
 re-classify derived datasets, so one would turn `filter` + `select` into a
@@ -2393,7 +2393,7 @@ cleartext channel.
 
 #### A plugin tool that refuses the call (`ToolRefusalError`, #1343)
 
-One kind of exception is written for the model. `@omadia/plugin-api` 1.28.0
+One kind of exception is written for the model. `@idaria/plugin-api` 1.28.0
 adds `ToolRefusalError`: a plugin tool throws it when it did not carry the call
 out, and its message says why (a host the plugin may not reach, a precondition
 the operator has to change). The kernel's own `ctx.http` permission errors
@@ -2402,7 +2402,7 @@ count as refusals too: `HttpForbiddenError`, `HttpBlockedAddressError` and
 are recognised in `modelReadableToolErrorMessage` (`toolErrorNotice.ts`), the
 plugin error by `name === 'ToolRefusalError'` (a plugin bundles its own copy
 of the package, so `instanceof` would miss it), the kernel errors by name AND
-by the message shape omadia writes (`plugin '<id>' is not permitted to reach…`,
+by the message shape idaria writes (`plugin '<id>' is not permitted to reach…`,
 `plugin '<id>' exceeded its…`), so a library error that only shares the name
 stays withheld.
 
@@ -2412,9 +2412,9 @@ message cut at 600 characters (`MAX_REFUSAL_MESSAGE_CHARS`). A message with a
 line break is withheld like any exception: a refusal is a sentence, and the
 exception-shape detectors are line-based (a stack trace flattened into one
 line would slip past them). A kernel `ctx.http` block the tool did not catch
-reads ``Error: tool `<name>` was stopped by omadia: <message> …`` and keeps
+reads ``Error: tool `<name>` was stopped by idaria: <message> …`` and keeps
 the outcome-unknown clause and marker (`isUnknownOutcomeToolErrorNotice`): the
-block is omadia's, but the tool may have written something before it. That text is a
+block is idaria's, but the tool may have written something before it. That text is a
 control-flow result, not a pass: under a privacy provider it goes through the
 returned-error policy above (`guardControlFlowResult`), so it is redacted, and
 withheld whole when it is exception-shaped. The `ToolRefusalError` notice
@@ -2428,7 +2428,7 @@ backstop, not the guarantee.
 
 ### 6d. `agents.privacy_profile` is not a Privacy Shield control (#978)
 
-`agents.privacy_profile` (`'strict' | 'default'`, CHECK since migration `0001`) is written by the operator API (`POST` / `PATCH /api/v1/operator/agents`) and `scripts/agents-apply.ts`, and reported by `GET /api/v1/operator/agents`, `GET /api/v1/operator/agents/enabled`, `POST /api/v1/operator/agents/resolve-channel` and the Agent Builder graph (`agentNode()` in `routes/agentBuilder.ts`; contract field `AgentNode.privacyProfile` in `@omadia/plugin-api`). No runtime path reads it: `AgentRuntimeConfig` has no posture field, `buildForAgent` does not forward the value, and nothing branches on `'strict'`. What masks a turn is the `privacy.redact@1` provider, reached through the late-bound `OrchestratorDeps.privacyGuard` lookup that the registry passes unchanged into every agent's build, plus the tool-name-only exemptions in `privacyInternPolicy.ts`; neither receives the agent's profile. `strict` therefore behaves exactly like `default`, including for the first-boot fallback agent that `registry/onboarding.ts` seeds as `strict`: a `strict` value in the table, the API or the UI is not evidence that an agent's traffic is masked.
+`agents.privacy_profile` (`'strict' | 'default'`, CHECK since migration `0001`) is written by the operator API (`POST` / `PATCH /api/v1/operator/agents`) and `scripts/agents-apply.ts`, and reported by `GET /api/v1/operator/agents`, `GET /api/v1/operator/agents/enabled`, `POST /api/v1/operator/agents/resolve-channel` and the Agent Builder graph (`agentNode()` in `routes/agentBuilder.ts`; contract field `AgentNode.privacyProfile` in `@idaria/plugin-api`). No runtime path reads it: `AgentRuntimeConfig` has no posture field, `buildForAgent` does not forward the value, and nothing branches on `'strict'`. What masks a turn is the `privacy.redact@1` provider, reached through the late-bound `OrchestratorDeps.privacyGuard` lookup that the registry passes unchanged into every agent's build, plus the tool-name-only exemptions in `privacyInternPolicy.ts`; neither receives the agent's profile. `strict` therefore behaves exactly like `default`, including for the first-boot fallback agent that `registry/onboarding.ts` seeds as `strict`: a `strict` value in the table, the API or the UI is not evidence that an agent's traffic is masked.
 
 Since #978 a change to the value is a metadata `update` (registry row refreshed, live orchestrator kept), not a `rebuild`; the web UI no longer offers a toggle and labels the value "(not enforced)"; migration `0061` records the status as a column comment. Making `strict` enforce anything is a security decision that must update this section: the posture has to reach `AgentRuntimeConfig`, survive the sub-agent boundary (`turnContext.privacyHandle` in `localSubAgent.ts` / `toolDispatchService.ts`), go back into `runtimeChangeReasons` in `applyDiff.ts`, and it changes behaviour for the seeded fallback agent without operator action (open decision: `docs/middleware-agent-handoff.md` §13).
 
@@ -2607,7 +2607,7 @@ gap), `verifierEvidenceHandles.test.ts` and
 
 ### 6f. What the shield masks, and what reaches the model as it is
 
-For omadia's own model requests, the Privacy Shield works through the turn's
+For idaria's own model requests, the Privacy Shield works through the turn's
 privacy handle and, for the memory jobs that run outside a turn, through a
 job-scoped mask (see "Memory jobs" below), and nowhere else (the public MCP
 endpoint has a gate of its own, `createFailClosedPrivacyGate`, §6c). When a `privacy.redact@1` provider
@@ -2796,7 +2796,7 @@ reads "Ich bin <surrogate>" and "corrects" its own name. The rules
   dropped, not served), and wherever the service is not published, the
   names are unknown and the turn exempts no own name at all — masking wins.
   The names are never logged.
-  Residuals: `humanNames` covers only people with an omadia login. Odoo
+  Residuals: `humanNames` covers only people with an idaria login. Odoo
   partners and employees without a login, customers, and people of a
   directory (Entra, the Conductor people directory) who never signed in are
   not covered: if one of them bears an agent's own name exactly, that name
@@ -2826,7 +2826,7 @@ reads "Ich bin <surrogate>" and "corrects" its own name. The rules
   loaded (`null`), the service not published or a failing lookup exempts no
   roster name; the turn's own `ownNames` still apply.
   **Residual, wider than the own-name one above:** a person without an
-  omadia login who bears an agent's name exactly ("Karen" for an Odoo
+  idaria login who bears an agent's name exactly ("Karen" for an Odoo
   employee and an agent "Karen") reaches the model unmasked in every agent's
   turns and in the memory jobs, not only in that agent's own turns. A
   caller-named `identityValues` entry of `projectVerifierText` that equals a
@@ -2834,7 +2834,7 @@ reads "Ich bin <surrogate>" and "corrects" its own name. The rules
   such a name.
 
 **Memory jobs, independent of `mask_user_prompt`.** The memory jobs of
-`@omadia/orchestrator-extras` send stored text, which holds real values,
+`@idaria/orchestrator-extras` send stored text, which holds real values,
 through that plugin's own provider, and with a privacy-guard provider active
 they mask it whatever `mask_user_prompt` says
 (`harness-orchestrator-extras/src/jobPrivacy.ts`; the plugin declares
@@ -2855,7 +2855,7 @@ they mask it whatever `mask_user_prompt` says
   finalized its map) and the topic detector the Teams channel calls before a
   turn (`topicDetector.ts`) open one scope per run (topic naming: one per
   owner set, ADR 0045) with `openStoredTextScope`
-  (`@omadia/plugin-api` 1.25.0, privacy-guard 0.8.0, `storedTextScope.ts`):
+  (`@idaria/plugin-api` 1.25.0, privacy-guard 0.8.0, `storedTextScope.ts`):
   the same detectors through the run's own surrogate map, which restores the
   cluster name and description and the inconsistency summary before they are
   stored. No receipt books these spans; each call logs
@@ -2883,7 +2883,7 @@ answer rendered by `v4_render_answer` carries real values (`maskedValues`,
 `answerSource: 'privacy-render'`) its model never saw, and the Teams and
 Telegram channel plugins build `priorTurns` from the answers they delivered.
 A privacy provider without `maskReplayedAnswer` (it arrived with
-`@omadia/plugin-api` 1.23.0 and privacy-guard 0.7.0) masks a replayed answer
+`@idaria/plugin-api` 1.23.0 and privacy-guard 0.7.0) masks a replayed answer
 through `maskUserPrompt`, so with masking off it hands those values to the
 model on the next turn in `priorTurns`. Recalled context, the knowledge-graph recall and the session tail, goes
 through `maskReplayedAnswer` as well, whatever `mask_user_prompt` says: the
@@ -2938,7 +2938,7 @@ The same provenance reaches three more readers (#1540):
 
 - **Notes.** A note the `memory` tool writes in a turn without a shield, or
   after a tool bypassed it (no turn context counts as unprotected), carries
-  the line `<!-- omadia:unprotected -->` (`noteProvenance.ts` in
+  the line `<!-- idaria:unprotected -->` (`noteProvenance.ts` in
   orchestrator-extras, `TURN_NOTE_PROVENANCE` in the namespacers). `memory` is
   intern-exempt, so under a shield the namespacers refuse such a note to a
   turn with a privacy handle (`MemoryPathDenied`, also for `str_replace` and
@@ -3019,7 +3019,7 @@ Accepted with notes and the canvas skeleton (#1540):
 
 The session transcripts under `/memories/sessions/` hold every turn with its
 real values restored, protected or not, and `memory` is intern-exempt. While a
-`privacy.redact@1` provider runs, or `OMADIA_PRIVACY_FORCE_GUARDED` is on, the
+`privacy.redact@1` provider runs, or `IDARIA_PRIVACY_FORCE_GUARDED` is on, the
 memory namespacers refuse that tree for every operation (`MemoryPathDenied`,
 `SHIELDED_SEGMENTS` in `orchestratorMemoryNamespacer.ts`, #1534). Masking the
 text on the way out would only catch detector-visible spans. The check is read
@@ -3070,7 +3070,7 @@ never clears a field. Only paths that name one column of the result rows apply
 (`field`, `[].field`, `<items>[].field`; a trailing `[N]` masks the whole
 column); a deeper path names no column and is ignored.
 
-**Suggestions for the `non_personal_fields` list (#1556 follow-up, contract v2).** omadia proposes
+**Suggestions for the `non_personal_fields` list (#1556 follow-up, contract v2).** idaria proposes
 entries; it writes one itself only through the auto-approval below. The privacy guard records masked fields of every
 interned tool result schema-only, one observation per tool + scope + field
 (`fieldObservations.ts`; never `sub-agent`, canvas producers or `v4_*` verbs,
@@ -3350,7 +3350,7 @@ These tool results skip the digest:
   clamp, even while the guard runs (`PreviewChatService.runTurn`,
   `builder.privacy_shield_required`, #1540): its model loop has no privacy
   handle, so the draft toolkit's results reach the model as they come back.
-  `OMADIA_PRIVACY_FORCE_GUARDED=true` switches all three off for the result
+  `IDARIA_PRIVACY_FORCE_GUARDED=true` switches all three off for the result
   the model gets, and for the MCP-to-knowledge-graph ingestion
   (`Orchestrator.dispatchTool`, epic #459) as well: every seam that reads a
   server's `privacyBypass` flag, the ingestion included, decides through
@@ -3387,7 +3387,7 @@ text.** Neither runs in the turn's call tree, so the handle does not reach
 their requests; the kernel hands them text the handle already masked.
 
 - **Inbound security screening (#579).** Under the default security posture
-  `auto` (`DEFAULT_SECURITY_POSTURE_POLICY`, `@omadia/channel-sdk`), and under
+  `auto` (`DEFAULT_SECURITY_POSTURE_POLICY`, `@idaria/channel-sdk`), and under
   `strict`, `screenInboundTurn` (`harness-orchestrator/src/orchestrator.ts`)
   screens every turn that carries an attachment, after the turn minted its
   privacy handle, in `runTurn` and `chatStream` alike. The payload
@@ -3407,7 +3407,7 @@ their requests; the kernel hands them text the handle already masked.
   screening off. The audit record keeps the raw source tags on the server.
 - **Turn scoring.** At the default `capture_level`, `normal`
   (`DEFAULT_CAPTURE_LEVEL`, `harness-orchestrator-extras/src/plugin.ts`), the
-  capture filter of `@omadia/orchestrator-extras` sends each turn the session
+  capture filter of `@idaria/orchestrator-extras` sends each turn the session
   log stores to that plugin's own provider for a significance score
   (`captureFilter.ts`, `significanceScorer.ts`). For a turn under a privacy
   handle the orchestrator hands the row its masked view
@@ -3432,7 +3432,7 @@ masks text only, so it reads no image block. In-tree these are:
   (`bulkPromotion.ts`) and the scratch-promotion reaper
   (`scratchPromotionReaper.ts`) score stored text, which holds real values,
   with the turn scorer through the own provider of
-  `@omadia/orchestrator-extras`. With a privacy guard running the scorer masks
+  `@idaria/orchestrator-extras`. With a privacy guard running the scorer masks
   it through a stored-text scope (#1540, "Memory jobs" above). The plugin's other memory jobs mask what they
   send (see "Memory jobs" above).
 - **Plugin requests through `ctx.llm`.** Inside a guarded turn the accessor
@@ -3443,7 +3443,7 @@ masks text only, so it reads no image block. In-tree these are:
   fail-closed on `blocked`. Outside a turn the request reaches the provider
   as the plugin built it (§6c, residuals). In-tree, the canvas composer sends the user's message, or the
   serialised UI action, to its composition model before the turn starts
-  (`composeSkeleton`, `omadia-ui-orchestrator/src/composition.ts`). With a
+  (`composeSkeleton`, `idaria-ui-orchestrator/src/composition.ts`). With a
   privacy guard running that text goes through the guard's stored-text scope
   first (`skeletonPrivacy.ts`, #1540): the C0 identity shapes, the deny-list
   and C1, with the skeleton restored afterwards; a scope that cannot mask
@@ -3463,7 +3463,7 @@ masks text only, so it reads no image block. In-tree these are:
   `harness-orchestrator/src/orchestrator.ts`), and a verifier re-entry sends
   the first run's image blocks again (§7c).
 - **Embeddings.** With the OpenAI-compatible embedding adapter
-  (`@omadia/embedding-adapter-openai`, default endpoint
+  (`@idaria/embedding-adapter-openai`, default endpoint
   `https://api.openai.com`), stored turns and memories, a raw MCP result the
   ingestion above stored included, are embedded at that provider as stored,
   real values included (`neonKnowledgeGraph.ts`). Since #1869 the recall
@@ -3792,8 +3792,8 @@ on the in-memory backend no store is wired and nothing is persisted.
 
 ## 7c. Answer-verifier verdicts and badges are evidence-bound
 
-The answer verifier (`@omadia/verifier`, wrapped by `VerifierService` in
-`@omadia/orchestrator`) puts a trust signal on a turn: a verdict, and from it
+The answer verifier (`@idaria/verifier`, wrapped by `VerifierService` in
+`@idaria/orchestrator`) puts a trust signal on a turn: a verdict, and from it
 a badge. A badge that says "verified" is a statement about the answer, so it
 may only follow from claims the verifier actually checked. Five paths check
 nothing: the answer carries no trigger signal, the extractor fails, the
@@ -4051,7 +4051,7 @@ answer (`verdictReleasesAnswer` in
   request never printed or another record than the claim pins); and
   `skipped` with `no_checkable_claims` /
   `incomplete_coverage` (`verdictNeedsDisclaimer`). The answer carries a
-  localized paragraph (`composeVerifierDisclaimerText`, `@omadia/channel-sdk`)
+  localized paragraph (`composeVerifierDisclaimerText`, `@idaria/channel-sdk`)
   that it "could not be confirmed automatically" — "confirmed", not
   "checked", because a claim the judge checked and found unsupported was
   checked: "some statements" only when the counts are valid and show a
@@ -4197,7 +4197,7 @@ trace does not support.
   `ChatAgent.holdsContentUntilVerdict` (an enabled `enforce` wrapper): it
   goes out right before a released turn's first surface, or its `done`, and
   never with a withheld or failed turn
-  (`omadia-ui-orchestrator/src/verdictHold.ts`). A withheld turn counts as
+  (`idaria-ui-orchestrator/src/verdictHold.ts`). A withheld turn counts as
   `ok` for the operator health signal and the API-key audit: it is a policy
   decision, not a failure — unless it is also degraded (it threw after a
   tool committed), which both still record as a failure.
@@ -4500,7 +4500,7 @@ second ledger on one input).
 
 ### Evidence judge: a verdict counts only with a citation its request printed
 
-The answer verifier (`@omadia/verifier`) hands every soft claim (names,
+The answer verifier (`@idaria/verifier`) hands every soft claim (names,
 qualitative statements) to `EvidenceJudge`: an LLM call that sees the claim and
 a bundle of evidence snippets, never the answer, and must reply through the
 forced `record_verdict` tool. Each snippet appears in the prompt as
@@ -4786,7 +4786,7 @@ At a minimum, your deployment vault holds:
 
 - Database connection string(s). On the desktop app the kernel keeps its
   first-boot DSN here too. On installs first set up with password
-  authentication it names the restricted `omadia_kernel` role and carries
+  authentication it names the restricted `idaria_kernel` role and carries
   that role's password; an upgraded install keeps its older passwordless
   DSN, which the new `pg_hba.conf` refuses and the live `DATABASE_URL`
   overrides (§8b).
@@ -4805,7 +4805,7 @@ If it does, that is a bug — file an issue and rotate.
 LLM provider API keys (`provider:<id>/api_key`, the legacy `anthropic_api_key`)
 live in ONE vault scope, `KERNEL_PROVIDER_CREDENTIAL_SCOPE`
 (`src/platform/kernelProviderCredentials.ts`; the id stays
-`@omadia/orchestrator`). The agent runtime, the answer verifier and
+`@idaria/orchestrator`). The agent runtime, the answer verifier and
 `orchestrator-extras` build their providers from the kernel provider pool, which
 reads only that scope; their own scopes are read only on a host that publishes no
 pool. LLM access (and the orchestrator's own secret editor, which writes the same
@@ -4984,7 +4984,7 @@ next to the old kernel vault, which the kernel then cannot open.
 Postgres has no privilege for `NOTIFY`. Every role that can log in to the
 kernel's database can send on every channel, with any payload of up to 8000
 bytes. Since archetype plugins have database roles of their own
-(`omadia_plg_<id>_rt`, `omadia_plg_<id>_mig`), a plugin can send on the
+(`idaria_plg_<id>_rt`, `idaria_plg_<id>_mig`), a plugin can send on the
 channels the kernel listens on: `agents_changed` (agent registry) and
 `conversation_message_subscriptions_changed` (message subscriptions). Schema
 limits and table rights do not help here; nothing in Postgres does.
@@ -5031,9 +5031,9 @@ without a password, and the kernel's own `DATABASE_URL` named that superuser,
 which can run `COPY ... TO PROGRAM` as the desktop user.
 `desktop/src/embeddedDbAuth.ts` replaces that:
 
-- **Two roles, random SCRAM passwords.** `omadia`, the bootstrap superuser, is
-  used only by the shell (provisioning, extensions). `omadia_kernel` is what
-  the kernel connects as: it owns the `omadia` database and everything in it,
+- **Two roles, random SCRAM passwords.** `idaria`, the bootstrap superuser, is
+  used only by the shell (provisioning, extensions). `idaria_kernel` is what
+  the kernel connects as: it owns the `idaria` database and everything in it,
   so the kernel's own migrations run unchanged, but it is `NOSUPERUSER
   NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`. Both passwords are 32
   random bytes (hex) in `secrets.enc` (§8a). The superuser's never leaves the
@@ -5077,14 +5077,14 @@ which can run `COPY ... TO PROGRAM` as the desktop user.
   the DSN is handed to the kernel, the shell confirms again that its server
   still runs and still holds the endpoint.
 - **The kernel's pools are SCRAM-only too.** The shell starts the kernel with
-  `OMADIA_DB_REQUIRE_SCRAM=1`, and every pool the kernel opens (the graph pool
+  `IDARIA_DB_REQUIRE_SCRAM=1`, and every pool the kernel opens (the graph pool
   from `createNeonPool`, which plugins borrow, and core's migration pool) then
   uses `ScramOnlyClient`
   (`middleware/packages/harness-knowledge-graph-neon/src/scramOnlyClient.ts`),
   the shell's guard as a pg Client class (a desktop test keeps the two copies
   in step). A cleartext or MD5 request, a SASL offer without SCRAM-SHA-256, or
   an AuthenticationOk or ReadyForQuery without a verified exchange fails the
-  connection with `OMADIA_SCRAM_REQUIRED` before the password or any query is
+  connection with `IDARIA_SCRAM_REQUIRED` before the password or any query is
   sent, and a failed connection is closed. Without the variable (every server
   deployment) the pools keep pg's own client.
 - **The kernel does not outlive its database.** When the embedded Postgres
@@ -5129,12 +5129,12 @@ which can run `COPY ... TO PROGRAM` as the desktop user.
   which the running server accepts a connection without a password; a lost
   secrets file still does not lock the local database for good.
 - **Trust-era ownership.** Everything the old kernel created as superuser is
-  moved to `omadia_kernel` one kind at a time (schemas, relations, sequences,
+  moved to `idaria_kernel` one kind at a time (schemas, relations, sequences,
   types, routines; extension members stay), because Postgres refuses
   `REASSIGN OWNED` for the bootstrap superuser
   (`desktop/src/embeddedDbOwnership.ts`).
-- **Superuser sessions treat the database as untrusted.** `omadia_kernel` owns
-  the `omadia` database, so it can set a per-database `search_path` and create
+- **Superuser sessions treat the database as untrusted.** `idaria_kernel` owns
+  the `idaria` database, so it can set a per-database `search_path` and create
   objects in schemas it controls (for example a function whose name a shell
   statement would otherwise call unqualified). Every connection the shell opens
   therefore pins `search_path = pg_catalog, pg_temp` as a startup option, which
@@ -5160,7 +5160,7 @@ which can run `COPY ... TO PROGRAM` as the desktop user.
   that copy carries the kernel role's password, encrypted with `VAULT_KEY`;
   an upgraded install keeps its older passwordless superuser DSN, which the
   new `pg_hba.conf` refuses. On the desktop the live `DATABASE_URL` wins
-  (`OMADIA_EMBEDDED_DB=1`), so neither a stale copy nor one left behind by a
+  (`IDARIA_EMBEDDED_DB=1`), so neither a stale copy nor one left behind by a
   password repair is ever used.
 
 Tests: `desktop/test/embeddedDbAuth.test.mts` (orderings and fail-closed paths
@@ -5193,18 +5193,18 @@ shadow function still contained after migration; the desktop-apps workflow runs
 it with pgvector staged) and `desktop/test/secrets.test.mts` (persistence and
 read-back).
 
-## 9. API-key authentication (`@omadia/api-key-auth`, issues #438 / #439)
+## 9. API-key authentication (`@idaria/api-key-auth`, issues #438 / #439)
 
-API keys are omadia's **second authentication method**, alongside the
-human-bound `omadia_session` cookie. A server-to-server caller (the driving
+API keys are idaria's **second authentication method**, alongside the
+human-bound `idaria_session` cookie. A server-to-server caller (the driving
 use case is a Laravel/PHP integration) has no human behind it and no cookie
 to present; it authenticates with a bearer key instead.
 
 **Where the code lives.** All of it — mint/hash/verify, the key store, the
 per-key rate limiter, the usage audit log, and the mountable `requireApiKey`
 Express middleware — lives in the workspace package
-`middleware/packages/harness-api-key-auth` (`@omadia/api-key-auth`). Issue
-#438 shipped these inside the `@omadia/channel-api` plugin; issue #439 moved
+`middleware/packages/harness-api-key-auth` (`@idaria/api-key-auth`). Issue
+#438 shipped these inside the `@idaria/channel-api` plugin; issue #439 moved
 them out so the kernel can use them too. The kernel must never import a
 channel plugin, and a plugin cannot import kernel source, so a shared package
 is the only home that lets both consume the same implementation. **There is
@@ -5376,7 +5376,7 @@ session evaluation (`ctx.operatorAuth.sessionPrincipal` /
 `recordAdminAction`), never from plugin-supplied data: `actor_id` is the
 session's `uid` (`users.id`), `actor_email` its email. `PLUGIN_AUDIT_POLICY` admits an
 action only for named plugins and a target shape (`api_key.*` → only
-`@omadia/channel-api`, target `api-key:<uuid>`), so no plugin can forge
+`@idaria/channel-api`, target `api-key:<uuid>`), so no plugin can forge
 kernel events such as `user.delete` or another plugin's events. The plugin id
 in that decision comes from the kernel: the unscoped accessor refuses every
 write, and only the per-plugin wrapper (`scopeOperatorAuthToPlugin`, applied
@@ -5406,7 +5406,7 @@ entry meaningful.
 
 **PII masking.** Chat turns from this ingress go through the exact same
 `CoreApi.handleTurnStream` dispatch as every other channel (Teams,
-Telegram, Omadia UI) — no second, parallel response path — so
+Telegram, idaria UI) — no second, parallel response path — so
 privacy-guard's prompt masking and receipt behavior apply identically. That
 includes the answer verifier's post-turn model requests: they run under the
 turn's own privacy view and are booked on the same receipt (§6e).
@@ -5475,7 +5475,7 @@ Confirmed empirically against a deployment under our control: uncredentialed
    account's memory, so a copied flag must not reach remote sessions.
    `mountDevLoopbackGuard` mounts it on the `/api/dev` prefix ahead of both the
    graph browser and the session plugin routes (`pluginRouteRegistry.mountAll`,
-   and hot-installed ones after it), so it covers the `@omadia/memory` browser
+   and hot-installed ones after it), so it covers the `@idaria/memory` browser
    at `/api/dev/memory` too. Before #1350 it sat on `/api/dev/graph` only, and
    the memory browser answered any address while the boot log said
    "loopback-only". `auth: 'public'`/`'custom'` plugin routes are dispatched
@@ -5549,7 +5549,7 @@ an empty tenant beside a populated neighbour, and the global lock).
 
 ## 10b. Session renewal and its absolute cap (#965)
 
-The admin UI session is a stateless HS512 JWT (`omadia_session`) with a 4h
+The admin UI session is a stateless HS512 JWT (`idaria_session`) with a 4h
 window. `POST /api/v1/auth/renew` lets an operator extend it explicitly
 ("I'm still here" on the expiry warning) instead of signing in again. A
 renewal chain that never ends would let a stolen cookie live forever, so the
@@ -5657,12 +5657,12 @@ caller with the ask's owner. Any logged-in session could file an ask in
 someone else's name, read another user's inbox, and approve an ask it did not
 own. The rules below replace that.
 
-1. **The caller comes from `req.session.omadia_user_id`, and only from
-   there.** Every handler uses `user:<omadia_user_id>` as the caller. There
+1. **The caller comes from `req.session.idaria_user_id`, and only from
+   there.** Every handler uses `user:<idaria_user_id>` as the caller. There
    is no `sub`/`email` fallback: `auth/sessionIdentity.ts` documents those
    claims as a different namespace (MCP tokens), and the other owner checks on
    this server (`datasets.ts`, `skillPromotion.ts`) compare against
-   `omadia_user_id` too. A session without it, or with a blank one, gets 401
+   `idaria_user_id` too. A session without it, or with a blank one, gets 401
    `auth.required`.
 2. **Client-supplied caller identity is rejected, not ignored.**
    `requesterUserId` (create, cancel), `resolvedBy` (approve, deny), `?owner`
@@ -5705,7 +5705,7 @@ own. The rules below replace that.
    surface (`routes/adminCredentials.ts`, `/api/v1/admin/credentials`) lets
    only the owner of a `personal` credential revoke it or any grant against
    it (403 `credential.forbidden` otherwise, identity from
-   `omadia_user_id` exactly as above); a `service` credential has no single
+   `idaria_user_id` exactly as above); a `service` credential has no single
    owner and any operator session may revoke it. The route reads metadata
    only — `getSecretMaterial` is not in its dependency type — and its bodies
    carry neither the secret nor the fingerprint. Each revocation is an admin
@@ -5713,7 +5713,7 @@ own. The rules below replace that.
    material. ADR-0360 records this rule.
 
 Two consequences follow. A credential-creation surface must store a personal
-credential's owner as `user:<omadia_user_id>`, or nobody can ever approve an
+credential's owner as `user:<idaria_user_id>`, or nobody can ever approve an
 ask against it. And the approve-time re-check compares askability, not
 ownership: a pending ask created before S1 with a client-forged owner is not
 closed by it. No production code path creates credentials today (nothing in
@@ -5732,10 +5732,10 @@ owner-mismatch refusals, approve after revocation mints no grant).
 ## 10d. WebSocket upgrade authentication (#746 W1-1)
 
 **The canvas socket through the web-ui front (spec 2042).** The web-ui's
-pairing descriptor advertises `wss://<front host>/omadia-ui/canvas`, because
+pairing descriptor advertises `wss://<front host>/idaria-ui/canvas`, because
 the socket authenticates with the session cookie and that cookie belongs to the
 host the person signed in on (the front, through `/bot-api/*`). The web-ui
-image therefore starts through `web-ui/scripts/runtime/omadia-server.mjs`,
+image therefore starts through `web-ui/scripts/runtime/idaria-server.mjs`,
 which relays upgrades of exactly that path to `MIDDLEWARE_URL` before Next's
 own `upgrade` listener sees them (`canvasWsProxy.mjs`). The relay is
 transport only: the middleware's registry below authenticates the upgrade as
@@ -5870,7 +5870,7 @@ moment as `sessionExpiresAt`. The canvas client warns the user before it
 (renewal stays an explicit click, §10b). On 4401 it reconnects with whatever
 cookie is current: a renewed cookie opens a new socket with a new expiry, a
 401 on that upgrade means signing in again. On 4403 it stops.
-`@omadia/canvas-core` 0.2.0 implements this: 4401 reports `unauthenticated`,
+`@idaria/canvas-core` 0.2.0 implements this: 4401 reports `unauthenticated`,
 4403 reports `forbidden`, and neither enters the backoff loop. Only the host's
 next `connect()`, after it renewed or signed in, opens a socket again; a
 canvas switch in between only records which canvas that `connect()` resumes,
@@ -5944,7 +5944,7 @@ absolute URL.
    URLs, so `/\host` is the same thing.
 2. No C0 control character and no DEL. The parser drops TAB, LF and CR
    before it parses, so `/<TAB>/host` becomes `//host`.
-3. Parse against a fixed base (`http://omadia.invalid`) and require the
+3. Parse against a fixed base (`http://idaria.invalid`) and require the
    result to stay on that base's origin. The base is a constant rather than
    `window.location.origin`. After rules 1 and 2 the verdict is the same for
    every http(s) origin, so the server render (no `window`) and the browser
@@ -6001,7 +6001,7 @@ The optional overlay `docker-compose.update.yaml` gives exactly one component
 Docker Engine access. An update travels this chain: operator session →
 `POST /api/v1/admin/update` (type-to-confirm, release tags only) → middleware →
 updater (`http://updater:8090`: shared bearer token, release tags only,
-protected services) → `docker-socket-proxy` (on `omadia-control` only) →
+protected services) → `docker-socket-proxy` (on `idaria-control` only) →
 `/var/run/docker.sock` (mounted read-only, into the proxy alone).
 
 1. **The proxy is host root to whoever reaches it.**
@@ -6018,8 +6018,8 @@ protected services) → `docker-socket-proxy` (on `omadia-control` only) →
    `POST` and `PING` are on. `EVENTS` and `VERSION` default to on in the image
    and are off here.
 2. **Reachability is the boundary.** The proxy joins one network,
-   `omadia-control`, and the updater is the only other member. Three
-   properties keep everything on `omadia` (middleware, web-ui, postgres, every
+   `idaria-control`, and the updater is the only other member. Three
+   properties keep everything on `idaria` (middleware, web-ui, postgres, every
    overlay sidecar) away from it:
    - Docker's embedded DNS answers `docker-socket-proxy` only to containers
      that share a network with it.
@@ -6035,16 +6035,16 @@ protected services) → `docker-socket-proxy` (on `omadia-control` only) →
    otherwise a firewall feature of the runtime. A stock Linux dockerd
    (verified on 29.8 with iptables) drops that traffic anyway. OrbStack
    (verified on 29.4) forwards it: without `inhibit_ipv4`, a container on
-   `omadia` reached the proxy by IP address even though the name did not
+   `idaria` reached the proxy by IP address even though the name did not
    resolve. With it, that path is closed on both runtimes. Every engine tested
    accepts the option (20.10, 24, 27, 29).
-3. **Control-plane services live on internal networks, never on `omadia`.**
+3. **Control-plane services live on internal networks, never on `idaria`.**
    The updater is the only service on both networks, because the middleware
-   calls it (`OMADIA_UPDATER_URL`) and its health gate calls the middleware
+   calls it (`IDARIA_UPDATER_URL`) and its health gate calls the middleware
    (`UPDATER_HEALTH_URL`). Never attach an application service to
-   `omadia-control`: whatever joins it can drive the Engine. The same rule
+   `idaria-control`: whatever joins it can drive the Engine. The same rule
    applies to any later overlay with Engine access; the planned dev-runner
-   daemon (`docs/dev-platform/w1-manifest.json`) stays off `omadia` the same
+   daemon (`docs/dev-platform/w1-manifest.json`) stays off `idaria` the same
    way.
 
 **Why the network and not only the token.** The updater's guards (bearer
@@ -6054,7 +6054,7 @@ in the middleware process, and a plugin's egress allow-list is no boundary for
 internal hostnames. `permissions.network.outbound` accepts any host string
 (`$config.*` entries resolve to whatever the operator entered), and the
 static allow-list modes of `ctx.http` trust named hosts without the SSRF guard
-(`platform/httpAccessor.ts`). While the proxy sat on `omadia`, a manifest that
+(`platform/httpAccessor.ts`). While the proxy sat on `idaria`, a manifest that
 named `docker-socket-proxy` got an HTTP client that could drive the Engine, no
 code-execution bug needed. Now the name does not resolve from the middleware,
 and the address does not route.
@@ -6063,7 +6063,7 @@ and the address does not route.
 
 - A compromised updater is host root. It holds the only route to the proxy,
   and the flags only trim what it can send.
-- The middleware holds the updater token (`OMADIA_UPDATER_TOKEN`), and so does
+- The middleware holds the updater token (`IDARIA_UPDATER_TOKEN`), and so does
   all code running in the middleware process, in-process plugins included.
   With it they can read `/status` and start an update to any release tag,
   including an older release. `routes/adminUpdate.ts` only refuses the release
@@ -6080,7 +6080,7 @@ and the address does not route.
   `http://docker-socket-proxy:2375/…`, is never requested. Before this, the
   probe used fetch's default `redirect: 'follow'`, and a middleware answering
   with such a redirect made the updater send GET requests onto
-  `omadia-control`.
+  `idaria-control`.
 - `NETWORKS=1` stays on. `recreate.mjs` attaches a container's second and
   later networks only after stop + remove, so turning it off would strand a
   half-recreated middleware, and its rollback, on any stack that puts the
@@ -6116,7 +6116,7 @@ asserts that the gate stays closed and the stand-in receives no request.
 
 The Next.js operator front (`web-ui/`) puts a login gate in front of every
 page and every `/bot-api/*` call: `web-ui/proxy.ts`, Next 16's `proxy.ts`
-convention. A request passes only with an `omadia_session` cookie whose JWT
+convention. A request passes only with an `idaria_session` cookie whose JWT
 has not expired. Anything else gets `302 /login?return=<path>`, and a stale
 cookie is deleted on the way. The gate decodes the token and never verifies
 its signature. It spares the operator a page that 401s on every call, but it
@@ -6132,12 +6132,12 @@ has its own reason:
 | `/login`, `/setup` | The sign-in page and the first-user wizard. |
 | `/bot-api/v1/auth/*` | Sign-in, sign-out, OIDC callback, provider list. The middleware lists `/api/v1/auth` as public too (`auth/publicPaths.ts`). |
 | `/_next/*` | Framework assets and dev tooling. |
-| `/health`, `/favicon.ico` | Fly and Compose health checks must answer before anyone has signed in. Since #1382 `/health` also returns the build `version` (`OMADIA_VERSION`), as the middleware's `/health` already did. That exposes the running release to unauthenticated callers. We accept it: the release tags are public, the version is what an operator's script or the updater needs to tell which image serves, and hiding it would not hide a vulnerable build from anyone probing behaviour. |
+| `/health`, `/favicon.ico` | Fly and Compose health checks must answer before anyone has signed in. Since #1382 `/health` also returns the build `version` (`IDARIA_VERSION`), as the middleware's `/health` already did. That exposes the running release to unauthenticated callers. We accept it: the release tags are public, the version is what an operator's script or the updater needs to tell which image serves, and hiding it would not hide a vulnerable build from anyone probing behaviour. |
 | `/p/*` | Plugin UI iframed by Teams Tabs, where only a Teams SSO token exists. The web-ui only skips its login redirect here; the middleware enforces the session on every `auth: 'session'` plugin route (#1596, §5b), and only the static `/p/<id>/ui/` bundle and operator-granted `auth: 'public'`/`'custom'`/`'teams-sso'` routes answer without one (`'teams-sso'` only to a verified Teams SSO token, §5b-1). |
-| `/.well-known/omadia-ui`, `/pairing-discovery` | The pairing descriptor (#293), see below. |
+| `/.well-known/idaria-ui`, `/pairing-discovery` | The pairing descriptor (#293), see below. |
 
 **Pairing discovery.** A desktop client that knows only the operator URL
-fetches `/.well-known/omadia-ui` before it has signed in. The descriptor is
+fetches `/.well-known/idaria-ui` before it has signed in. The descriptor is
 what tells it where to sign in (`auth.loginStartUrl`) and where to connect
 (`wsUrl`). Next runs the proxy before the `next.config.ts` rewrite to the
 `/pairing-discovery` handler, so the gate sees the canonical path; the
@@ -6157,8 +6157,8 @@ non-confidential by construction:
 
 The descriptor must therefore never carry a secret or session material: no
 token, no key, no per-user data. On split deployments the middleware is not
-publicly reachable, so this route is where `OMADIA_UI_INSTANCE_NAME` and
-`OMADIA_UI_PUBLIC_WS_URL` become visible from the internet. Both are
+publicly reachable, so this route is where `IDARIA_UI_INSTANCE_NAME` and
+`IDARIA_UI_PUBLIC_WS_URL` become visible from the internet. Both are
 non-secret by design, since a client needs them to connect. The handler
 echoes the caller's `x-forwarded-host`/`host` into `wsUrl` and
 `loginStartUrl`. Every answer carries `Cache-Control: no-store`, so a shared
@@ -6186,7 +6186,7 @@ middleware's own `buildPairingDescriptor` reads that state.
 
 1. Exact match. A prefix only where every path under it is public by
    design or authenticates itself (`/_next/`, `/p/`, `/bot-api/v1/auth/`).
-   `/pairing-discovery/x` and `/.well-known/omadia-uix` stay gated.
+   `/pairing-discovery/x` and `/.well-known/idaria-uix` stay gated.
 2. A new exemption needs a case in `web-ui/app/__tests__/proxy.test.ts` and
    a row in the table above.
 3. An exemption lifts only this gate. A path proxied to the middleware under
@@ -6304,10 +6304,10 @@ wizard, above all the recovery-key export, which returns the vault master key
 - **The preload exposes only the loaded document's surface**
   (`desktop/src/bridgeSurface.ts`, `preload.ts`). The wizard gets the setup
   methods and the boot stream, the loading screen the boot stream, the web UI
-  only `uiReady` and `setUiLocale`, and any other document no `window.omadia`
+  only `uiReady` and `setUiLocale`, and any other document no `window.idaria`
   at all. This layer carries weight of its own: third-party plugin UIs run in
   same-origin iframes of the web UI and can reach the bridge through
-  `window.parent.omadia`. Such a call leaves through the parent's bridge, so
+  `window.parent.idaria`. Such a call leaves through the parent's bridge, so
   Electron reports the MAIN frame with the web UI's origin, and no frame check
   can tell it apart from the web UI. **The `app` surface must never carry a
   method that returns or writes a secret.** The unused `getState` channel is
@@ -6557,7 +6557,7 @@ passes every signature-valid session, and the boot log says so.
 
 - Sign-out is per user, not per device. Signing out in one browser ends the
   sessions on every other device as well. That includes a canvas client: its
-  socket is closed with 4403, and `@omadia/canvas-core` 0.2.0 then stops and
+  socket is closed with 4403, and `@idaria/canvas-core` 0.2.0 then stops and
   reports `forbidden` until the user signs in again (older clients keep
   reconnecting into the raw 401 an expired cookie produces). A per-device
   sign-out would need a denylist keyed by `sid`.
@@ -6649,7 +6649,7 @@ spelling of the same credential with no caller that needs it.
 
 **The one exemption is the desktop app.** Its supervisor
 (`desktop/src/supervisor.ts`) spawns the kernel with
-`OMADIA_DESKTOP_EMBEDDED=true` and `HOST=127.0.0.1`. Only that combination
+`IDARIA_DESKTOP_EMBEDDED=true` and `HOST=127.0.0.1`. Only that combination
 opens the wizard without a token: the flag plus a literal loopback bind
 address, where the kernel is reachable from this machine alone. Either half
 alone still needs the token. A loopback bind behind a same-host reverse proxy
@@ -6841,7 +6841,7 @@ answer it, and the two paragraphs after them say what they leave open.
   layers. What bounds a sender there is the global capacity, and exhausting
   it is a sustained argon2 load that answers 503, not a cheap lock.
 - *The device cookie.* A browser that has signed in to an account carries a
-  device cookie (`omadia_login_device`, `auth/loginDeviceCookie.ts` and
+  device cookie (`idaria_login_device`, `auth/loginDeviceCookie.ts` and
   `auth/loginDevices.ts`, the OWASP device-cookie pattern). For that account
   the limiter counts it among the account's known browsers (kind `device`)
   instead of keying it by the address. The known browsers of an account
@@ -6970,7 +6970,7 @@ the cookie `Secure` flag does not move this key.
   header lines and with a lower-case name. Every time the app received one
   such header, holding the sender's real address, while a made-up
   `X-Forwarded-For` arrived unchanged in the left-most place. That is
-  observed behaviour, not a documented guarantee, and no omadia deployment
+  observed behaviour, not a documented guarantee, and no idaria deployment
   has been probed end to end yet (handoff §13). web-ui reaches the
   middleware over `.internal` without another proxy hop (`fly/deploy.sh`)
   and forwards the header, so the direct and the proxied path both carry
@@ -7461,14 +7461,14 @@ from the real hop. That is a property of the deployment, not of the setting.
   the choice back to whoever can reach the hop. One helper
   (`web-ui/app/_lib/publicScheme.ts`) serves both readers, because the web-ui
   decides the scheme twice: here, and in the pairing descriptor it serves at
-  `/.well-known/omadia-ui` (`app/pairing-discovery/route.ts`), whose
+  `/.well-known/idaria-ui` (`app/pairing-discovery/route.ts`), whose
   `operatorOrigin` read the raw header for the browser-facing `wss://` canvas
   URL and `https://` login base. In the Compose topology the web-ui is
   deliberately **not** a trusted hop — it declares `http`, so nothing it
   forwards needs trusting.
 - **The pairing descriptor resolves its scheme the same way, on all three
   surfaces that serve one**: `middleware/src/pairing/discovery.ts`
-  `resolveScheme`, the same inline logic in `@omadia/ui-channel`'s
+  `resolveScheme`, the same inline logic in `@idaria/ui-channel`'s
   `absoluteCanvasWsUrl`, and the web-ui's own
   `app/pairing-discovery/route.ts` `operatorOrigin` — the browser-facing one on
   Fly and Render, and the one most easily missed, because the first two are
@@ -7483,7 +7483,7 @@ from the real hop. That is a property of the deployment, not of the setting.
   `CANVAS_PATH`, keeping its zero runtime deps on the kernel.
   `X-Forwarded-Host` is still honoured there: a split deployment cannot
   advertise a reachable host otherwise, and an operator who needs it pinned sets
-  `OMADIA_UI_PUBLIC_WS_URL`, which wins outright.
+  `IDARIA_UI_PUBLIC_WS_URL`, which wins outright.
 
 ### What this does not change
 
@@ -7513,7 +7513,7 @@ behind our backs, so `req.ip` reverting to the socket peer changes no app code.
   that topology, not a fix that was observed to close it.
 - This section is about who may *speak* for the client, not about who the
   client is. `X-Forwarded-Host` remains client-settable on the pairing path
-  (bounded by `OMADIA_UI_PUBLIC_WS_URL`), and the `Secure` flag says nothing
+  (bounded by `IDARIA_UI_PUBLIC_WS_URL`), and the `Secure` flag says nothing
   about `SameSite` or about an attacker already on the origin.
 
 Regression tests: `middleware/test/http/cookieSecure.test.ts` drives a real
@@ -7549,7 +7549,7 @@ knowledge promoted from the conversation stays.
   `Run`, `AgentInvocation`, `ToolCall`, `Plan`, `PlanStep` and the `Fact`s
   derived only from deleted turns (by edge or, when the edge is missing, by
   their `sourceTurnId` / `turnId` prop). Agent axis = scopes `<slug>::…`; user
-  axis with an omadia user id = nodes whose `user_id` is that id or the AAD id
+  axis with an idaria user id = nodes whose `user_id` is that id or the AAD id
   of one of their channel identities, plus Turns that `BELONGS_TO` the user
   cluster (a group `Session` stays while another speaker's turns remain);
   everything = the
@@ -7558,19 +7558,19 @@ knowledge promoted from the conversation stays.
   under `/memories/chat-sessions` (open point, see handoff §13); the page's
   user-axis hint says so.
 - **User axis = one person (ADR-0186, #1840, #1842, #1843).** The selector may
-  be the omadia user id, the account id the admin user page shows (`users.id`,
+  be the idaria user id, the account id the admin user page shows (`users.id`,
   resolved through the `web:<id>` channel identity) or `<channel>~<id>` of a
   known channel identity (a Telegram user without an account); the response
   names the resolved id (`resolvedUser`, warning `user_selector_resolved`), and
   a uuid nobody has gets `user_unknown` instead of a silent "nothing to
   delete". Turns and remembered facts are matched by every id of the person:
-  the omadia user id, each channel identity's `<kind>:<id>` and its AAD object
+  the idaria user id, each channel identity's `<kind>:<id>` and its AAD object
   id (a Teams turn stores it, and Teams auto-promotion owns a memory by it,
   #2279). A remembered fact the person owns alone, under any of those ids, is
   deleted with its excerpts; one shared with other owners only loses all of
   the person's ids (a `memory_acl_audit` `shrink` row with the operator as
   actor). With a resolved person the purge also deletes their
-  datasets, the processes they created (`processes.created_by_omadia_user_id`,
+  datasets, the processes they created (`processes.created_by_idaria_user_id`,
   migration 0038; processes stored before it have no creator and are not
   selected) and their `User` / `ChannelIdentity` nodes (name, e-mail) — last,
   so the earlier layers still resolve them. Preview and audit row carry the
@@ -7583,7 +7583,7 @@ knowledge promoted from the conversation stays.
   which an operator-managed bucket must set itself.
 - **Account deletion is separate.** Deleting an account in `/admin/users`
   removes the `users` row only; the dialog and the page say that memory and
-  data stay and point to the purge with the omadia user id the page shows.
+  data stay and point to the purge with the idaria user id the page shows.
 - **One selection.** Preview and delete run the same plan (scratch targets +
   KG filters, one shared SQL CTE in the Neon backend), so both select by the
   same rules. The delete re-resolves the plan when it runs: data that arrived
@@ -7612,10 +7612,10 @@ Residual: the preview token does not survive a restart or span several
 middleware processes; the outcome (counts, `completed`/`failed`) is only in
 `memory_purge_audit`, since `admin_audit` is append-only.
 A user purge misses a Turn whose `user_id` is a raw channel id that matches
-neither the omadia id, an AAD id nor an identity's `<kind>:<id>` (a Teams `29:`
+neither the idaria id, an AAD id nor an identity's `<kind>:<id>` (a Teams `29:`
 id without an AAD id) when its run trace was never ingested, since the
 `BELONGS_TO` edge to the user cluster is the only other link. A login after an
-identity purge creates a new cluster with a new omadia user id.
+identity purge creates a new cluster with a new idaria user id.
 
 **A deleted agent's state and a reused slug (#1881, ADR-0218).** Memory, graph
 scopes and public MCP key bindings are keyed by the agent's slug, and a delete
@@ -7675,7 +7675,7 @@ keep the stricter untrusted rule (`assertUntrustedEndpointSafe`,
 **Static headers and API keys (ADR-0210, #1912).** An admin can give an
 http/sse server static request headers. A header marked secret is stored on
 the row only as its `{header_<name>}` placeholder; the value lives in the Vault
-(`@omadia/mcp-config`) and is filled in per call, like every secret config
+(`@idaria/mcp-config`) and is filled in per call, like every secret config
 field, which now works in the endpoint as well. No route returns a secret
 value: the header list reports `secretSet` only. Removing a header or a
 placeholder deletes its Vault secret. A secret placed in the endpoint URL can
@@ -7689,12 +7689,12 @@ gets the MCP SDK's safe base (HOME, LOGNAME, PATH, SHELL, TERM, USER), the
 locale variables `LANG`, `LC_ALL`, `LC_CTYPE`, `TZ` and the server's own config
 values (`stdioLaunch`).
 
-With `MCP_STDIO_RUN_AS` set (the container image sets `omadia-mcp`), the child
-is started through `sudo -n -E -H -u omadia-mcp --`. The sudoers rule
-(`/etc/sudoers.d/omadia-mcp`) lets `node` start commands as that user only,
+With `MCP_STDIO_RUN_AS` set (the container image sets `idaria-mcp`), the child
+is started through `sudo -n -E -H -u idaria-mcp --`. The sudoers rule
+(`/etc/sudoers.d/idaria-mcp`) lets `node` start commands as that user only,
 never as root; `SETENV` lets the config env pass through `execve`, never on the
 command line, which every user can read. The child runs under its own UID with
-its own home (`/home/omadia-mcp`, `0700`), so it cannot read the middleware's
+its own home (`/home/idaria-mcp`, `0700`), so it cannot read the middleware's
 `/proc/<pid>/environ` (`VAULT_KEY`, `CREDENTIAL_KEYCHAIN_KEY`, `DATABASE_URL`,
 provider keys), and the entrypoint keeps `/data` at `0700` owned by `node` on
 every start, so the Vault, the dev vault key, uploads and CLI logins are closed
@@ -7714,7 +7714,7 @@ middleware cannot signal a process of another UID, and sudo cannot forward a
 SIGKILL it receives itself, so the shim starts the server in its own process
 group (`setsid`) and, on SIGTERM or when its parent sudo is gone, sends TERM to
 that group and KILL after `MCP_STDIO_STOP_GRACE_S` (3 s). A server that ignores
-stdin EOF and SIGTERM does not outlive `close()` as an orphan of `omadia-mcp`.
+stdin EOF and SIGTERM does not outlive `close()` as an orphan of `idaria-mcp`.
 `/home/node` is `0700` too. On Fly the entrypoint sets the Machines
 API socket `/.fly/api` to `0600` when it is present (open check: not verified
 live).
@@ -7757,9 +7757,9 @@ who wants stdio servers sets `true` in `middleware/.env` (ADR-0211).
   to an allowed address at check time and to a link-local one a moment later
   (DNS rebinding) is not covered. Unlike the Conductor webhook path (§7), there
   is no guarded `Agent` that re-checks the address the socket actually uses.
-- Redirects are not re-checked by omadia. Both MCP SDK transports follow only
+- Redirects are not re-checked by idaria. Both MCP SDK transports follow only
   same-origin redirects, so a 30x to the metadata address is not followed, but
-  that is the SDK's default, not an omadia control.
+  that is the SDK's default, not an idaria control.
 - A connection already in the pool is reused without a new check. The pool
   lives in one process, and changing the rule or `MCP_STDIO_ENABLED` needs a
   restart, which empties it.
@@ -7772,7 +7772,7 @@ who wants stdio servers sets `true` in `middleware/.env` (ADR-0211).
 - With stdio on and `MCP_STDIO_RUN_AS` unset (from-source, desktop), every
   stdio server (and every catalog package it pulls) can read the middleware's
   keys and so every stored secret (accepted, ADR-0211). The container image
-  runs stdio children as `omadia-mcp` instead (ADR-0270); they keep the
+  runs stdio children as `idaria-mcp` instead (ADR-0270); they keep the
   container's network and an unhidden `/proc`, and they share that one user,
   so stdio servers can read each other's config values.
 - Fly: whether `/.fly/api` (Machines API socket) is present and reachable by a
@@ -7787,7 +7787,7 @@ actor from `auditActorFromRequest(req)` (`auth/adminAuditLog.ts`): `actor_id`
 is the `users.id` the session was minted for (claim `uid`), `actor_email` the
 session's email. It is never the request body, never `sub` (an email for local
 accounts, which made the uuid column's INSERT fail, #775), and never
-`omadia_user_id` (the knowledge-graph cluster id, a different namespace). A
+`idaria_user_id` (the knowledge-graph cluster id, a different namespace). A
 `uid` that is not a uuid is dropped, not stored. Writers that only hold a
 free-form label (the conductor's ephemeral reaper, a channel binding) go
 through `auditActorFromLabel`: a uuid lands in `actor_id`, anything else in
@@ -7800,7 +7800,7 @@ recorded, so a password typed into the email field stays out of the trail. "Ever
 `actor_id = X`.
 
 **Read access.** `GET /api/v1/admin/audit` sits behind `requireAuth` like the
-user-admin routes. omadia has one role today and every user is an
+user-admin routes. idaria has one role today and every user is an
 administrator, so every signed-in user can read the trail. That is the same
 population that can already create users, mint API keys and use the danger
 zone; it widens nothing. The filters (`action`, `actor_id`) are validated
@@ -7850,9 +7850,9 @@ install until the wizard completes.
 A provider plugin's API key is not stored in the plugin's own vault namespace.
 The settings page and `POST /admin/providers/:id/verify` write
 `provider:<id>/api_key` and `provider:<id>/verified_at` (OAuth providers also
-`provider:<id>/oauth_*`) into the three LLM scopes `@omadia/orchestrator`,
-`@omadia/verifier` and `@omadia/orchestrator-extras`. Since ADR-0215 the API key
-itself is written to the kernel scope (`@omadia/orchestrator`) only (§8); the
+`provider:<id>/oauth_*`) into the three LLM scopes `@idaria/orchestrator`,
+`@idaria/verifier` and `@idaria/orchestrator-extras`. Since ADR-0215 the API key
+itself is written to the kernel scope (`@idaria/orchestrator`) only (§8); the
 purge still covers all three scopes for copies written before. Uninstall's
 `vault.purge(pluginId)` never reached them, so the key outlived the plugin and a
 reinstall under the same id inherited it without the operator entering one.
@@ -7938,7 +7938,7 @@ it.
 ## 10t. Decision model and MCP reads on the fast path (2026-11-03)
 
 **Decision model egress.** A `decisionModel@1` provider (TypeSafe Jev via
-`@omadia/decision-jev`) is an external service. The fast path sends it only
+`@idaria/decision-jev`) is an external service. The fast path sends it only
 the turn message AFTER the per-turn privacy run, plus fixed text (tool
 purposes, stored literal-stripped examples). It never sees rows or tool
 results and never runs a tool: it only chooses among options the kernel
@@ -7966,7 +7966,7 @@ to the user only, never to a model.
 
 ## 10u. Provider keys for the standalone canvas plugin
 
-`@omadia/ui-orchestrator` (the canvas Tier-2 orchestrator) makes its own
+`@idaria/ui-orchestrator` (the canvas Tier-2 orchestrator) makes its own
 `ctx.llm` calls but has no provider-key setup field, so the boot copies the
 orchestrator's provider keys into its vault scope
 (`mirrorProviderKeysToUiOrchestrator`, `src/plugins/bootstrap.ts`) — a
@@ -7975,25 +7975,25 @@ vault-to-vault copy, no plaintext leaves the kernel.
 While the plugin was bundled under `middleware/packages/`, an upload claiming
 its id was refused at ingest (`packageUploadService.ts`, bundled-id collision),
 so the scope the keys went into could only ever belong to the shipped code. The
-plugin now lives in its own repository (`byte5ai/omadia-ui-support`) and is
+plugin now lives in its own repository (`byte5ai/idaria-ui-support`) and is
 installed from the Hub or as a ZIP, so nothing reserves the id any more. The
 mirror therefore runs only when the installed registry holds the id: keys are
 never pre-seeded into the scope of a plugin the operator has not installed.
-The built-in `@omadia/fast-path` target is unchanged.
+The built-in `@idaria/fast-path` target is unchanged.
 
 Residual: the mirror runs at boot, so a freshly installed canvas plugin gets its
 keys on the next restart, and whoever the operator installs under that id
 receives them — the same trust any installed plugin gets for its own scope.
 Pinned by `middleware/test/uiOrchestratorKeyMirror.test.ts`.
 
-The canvas channel (`@omadia/ui-channel`) and the canvas protocol
-(`@omadia/canvas-core`) moved to the same repository, so their ids are not
+The canvas channel (`@idaria/ui-channel`) and the canvas protocol
+(`@idaria/canvas-core`) moved to the same repository, so their ids are not
 reserved either. Neither receives mirrored keys. The canvas WebSocket stays a
 kernel route: `WebSocketRegistry` authenticates every upgrade (session,
 whitelist, per-frame session check) before the channel's handler sees the
 socket, whoever installed the package under that id; without the channel the
-upgrade on `/omadia-ui/canvas` is a raw 404. Pairing discovery
-(`/.well-known/omadia-ui`) keeps advertising that path either way.
+upgrade on `/idaria-ui/canvas` is a raw 404. Pairing discovery
+(`/.well-known/idaria-ui`) keeps advertising that path either way.
 
 ## 10z. One agent speaks: routing, speaker, identity guard (spec 2042, #2045 #2046 #2055 #1880)
 
@@ -8145,7 +8145,7 @@ New surface: `POST /api/chat/uploads` and `DELETE /api/chat/uploads` (behind `re
 `middleware/src/routes/chatUploads.ts`), plus `attachments` on `/api/chat` and
 `/api/chat/stream`.
 
-- **Who:** a session with an omadia account (`omadia_user_id`, else 401), in a chat the caller
+- **Who:** a session with an idaria account (`idaria_user_id`, else 401), in a chat the caller
   may use (`chatSessionUse`, ADR-0180, else 404; a new chat whose id is not lower case answers
   400 `non_canonical_id`, ADR-0330). The delete route also needs a ledger row of this account
   and chat for the key, else 404 like a missing one.
@@ -8276,7 +8276,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
 - [ ] A new CLI spawn site resolves its binary through the kernel's
       `resolveCliBin()` rule and probes the version of THAT path, never a bare
       `'claude'` constant (#1085, §3a) — kernel-side via `resolveClaudeCliBin()`,
-      inside `@omadia/orchestrator` via an injected resolver. A new
+      inside `@idaria/orchestrator` via an injected resolver. A new
       `createCliSubAgent` call site must pass `resolveCliBinary`; a test in
       `test/cliBinaryResolverGrant.test.ts` fails if it does not. A bare name resolves through PATH, which
       on the shipped image is a different binary from the one the version badge,
@@ -8284,7 +8284,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       surfaces as a silently missing `--restricted`, not as an error.
 - [ ] A new CLI version has been run against the deny-list drift guard
       (`cliSpawnGate.test.ts`) **on a machine where that version is installed**,
-      and ideally the live probe (`OMADIA_CLI_LIVE_PROBE=1`), before the
+      and ideally the live probe (`IDARIA_CLI_LIVE_PROBE=1`), before the
       version is rolled out (§3a). The guard skips when no binary is present,
       so ticking this on a machine without the new CLI proves nothing — check
       the test reported the version you are rolling out.
@@ -8388,7 +8388,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       `pathPrefixes` on the same path fetch sends (`resolveWirePath`), not
       on a string-level normalisation of the caller's input (§10n).
 - [ ] An admin route takes the caller identity from
-      `req.session.omadia_user_id`, never from the body or the query string,
+      `req.session.idaria_user_id`, never from the body or the query string,
       and rejects a client-supplied identity field instead of ignoring it
       (§10c, #778).
 - [ ] A page or route that navigates to a caller-supplied `return`/`next`
@@ -8406,7 +8406,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       registry answers again. A PR merged while it was set has no dependency
       audit and needs one re-run afterwards.
 - [ ] A compose change keeps `/var/run/docker.sock` on `docker-socket-proxy`
-      only, attaches nothing but `updater` to `omadia-control`, and leaves
+      only, attaches nothing but `updater` to `idaria-control`, and leaves
       that network `internal` with `inhibit_ipv4` set. A proxy image bump
       re-audits the full flag list. `composeUpdateOverlay.test.ts` stays
       green (§10f).
@@ -8414,7 +8414,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       follow redirects from it, as the health probe does not
       (`health.test.mjs`, §10f).
 - [ ] A new `docker run` (or `docker update`) for agent code takes its limit
-      flags from `dockerResourceLimitArgs()` in `@omadia/sandbox`, never its
+      flags from `dockerResourceLimitArgs()` in `@idaria/sandbox`, never its
       own copy, and offers no way to switch a limit off. A new limit field
       gets a range in `SANDBOX_RESOURCE_LIMIT_BOUNDS` that excludes every
       value Docker would apply as no limit, checked on a real daemon (§3b).
@@ -8436,13 +8436,13 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       `embeddedDbEndpoint.ts`) never writes a `trust` rule
       or rewrites pg_hba.conf while the server runs (password repairs go through
       single-user mode), keeps the kernel's `DATABASE_URL` on the non-superuser
-      `omadia_kernel`, keeps the bootstrap password inside the shell, pins the
+      `idaria_kernel`, keeps the bootstrap password inside the shell, pins the
       shell's `search_path` (system catalogs first) on every maintenance
       connection and schema-qualifies the ownership transfer, and keeps the
       fail-closed verification (wrong password refused for both roles, the
       kernel role unprivileged and a member of no role) with its tests. The
       shell's connections stay SCRAM-only (`scramOnlyConnect.ts`), the kernel
-      keeps `OMADIA_DB_REQUIRE_SCRAM=1` and every new kernel pool takes
+      keeps `IDARIA_DB_REQUIRE_SCRAM=1` and every new kernel pool takes
       `scramOnlyPoolOptions()`, a database exit stops the kernel before a
       database starts again, readiness
       sends no credentials and never counts an authentication error as "up",
@@ -8523,7 +8523,7 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
       without the guard; a host that requires masking runs no handler without
       a handle (`requirePrivacyHandle`). A new `turnContext.run(...)` re-scope
       on that path carries `privacyHandle` over (§6c).
-- [ ] A new cell or value path in `@omadia/plugin-office` stores no
+- [ ] A new cell or value path in `@idaria/plugin-office` stores no
       caller-supplied formula result (formula cells are `{ formula }` only),
       passes no caller-supplied object to exceljs, header included (exceljs
       reads any object by its shape, §5a; a formula cell is rebuilt as
@@ -8650,4 +8650,4 @@ Before merging a PR that touches credentials, prompts, or proxy routes:
 
 ---
 
-*Last reviewed: 2026-10 (§10q: plugin registry changes are audited, never with the token, and an emptied registry list is not re-seeded (#1483, #1487); §10q added: the admin audit trail — one actor rule (`users.id` from the session's `uid` claim), a read route behind `requireAuth`, plugin grant changes recorded with before/after, and failed password sign-ins recorded per account and client per minute (§10m); §10p added: operator MCP registry URLs and manual `http`/`sse` endpoints refuse link-local and cloud-metadata targets on save and on every connect, private and loopback stay allowed, the DNS check is not pinned to the connection, and `MCP_STDIO_ENABLED` switches stdio servers off; §6c: a `ToolRefusalError` or a kernel `ctx.http` permission error reaches the model as a refusal notice through the returned-error redactor; §10o added: the request trust boundary — `trust proxy` is an operator-named list of proxy ADDRESSES, empty by default, and a hop count is refused at boot because Express counts the immediate peer as a trusted hop; `requestIsSecure` reads `req.secure` instead of a raw `X-Forwarded-Proto`, `PUBLIC_SCHEME` is the operator's one answer for a TLS proxy that sets no header — governing the cookie flags and the pairing descriptor's scheme alike, since a `ws://` URL on an HTTPS page is blocked as mixed content — and the web-ui proxy DECLARES its `X-Forwarded-Proto` rather than relaying or deriving it, a Route Handler having no way to observe its own TLS; §10m: the login-device cookie's `Secure` claim names its control and that control's default; §6f: the org clamp covers MCP-to-knowledge-graph ingestion, and intern-exempt tools' errors are redacted or withheld like any tool's; §6c: positional record dumps and personal `key=value` pairs are withheld whole; §6f: the memory jobs mask the stored text they send to their model whatever `mask_user_prompt` says, in a turn through its handle and outside one through `openStoredTextScope`, and masking embeddings stays open; §4a added: npm dependency audit scope and the desktop runtime; §7c: answer-verifier verdicts and badges are evidence-bound — a run that checked nothing is `skipped` or `unavailable`, never `approved`, and an answer checked only in part is never `approved`; `enforce` holds every content event until the verdict, withholds an answer with a refuted claim or one it could not check (the verifier could not run, every check failed, or Privacy Shield kept the answer from it), and releases one it could not fully confirm with a disclaimer; extraction, its verbatim guard and the trigger read the answer without its `[ref:…]` markers, and a marker's record handle pins the claims it cites; the evidence judge counts a verdict only with a citation its request printed, and an entity handle with an id resolves exactly its record; a verifier re-entry replays the first run's tool results through a per-request ledger and executes no write, no transport re-sends a call below the bound ledger and a result the shield cannot intern is withheld at every seam, reuses the first run's upload ingestion instead of importing the uploads again, and gets a correction hint that is masked like the user's message and carries no verifier evidence, the `enforce` stream retries a contradiction, a request has one receipt row and one session-log row — the delivered pass's, written once the verifier decided — a detached task runner keeps out of the request's ledger, and no loop repeats a call whose outcome is unknown; §10e added: same-origin return paths; §10f added: self-update control plane, #432; §10g added: the operator front's login gate and its public allowlist; §3b and §10h added: sandbox container limits, operator UI headers and the web-ui image user; §8a added: desktop secret custody; §8b added: embedded Postgres authentication, hardened so a kernel-owned database cannot redirect the shell's superuser sessions; §10i added: desktop renderer trust boundary; §10j added: desktop wizard switches; §10k added: server-side session revocation; §10l added: first-user setup; §10m added: password sign-in rate limiting, its device cookies and its account key; §6e added: the answer verifier's model requests run under the turn's privacy view, and the receipt is finalised after them — per pass, for every resample and retry, with one receipt row per request — owned by its earliest pass with a receipt — that also keeps the receipt of a pass that threw or was cut off (in a stream's prelude too), and a claim that does not map back onto the shown answer is a coverage gap; §6c rewritten: tool errors withheld or redacted at every dispatch seam; the MCP connect prompt passes on per-dispatch provenance, not on its prefix; the public MCP endpoint's privacy gate covers a domain tool's sub-agent, with the guarantee stated per entry point; typed web-search and Kroki errors keep upstream text off their messages, and the provider pairing names privacy guard 0.6.0; keyword-field, Go-style and Postgres detail-line record dumps are withheld whole, and a sub-agent refuses an identical repeat of a call that ended in an exception; §5a added: office formula cells; §4 rewritten: plugin integrity is SHA-256 pinning with no publisher signature, where omadia itself runs npm, and write confirmation is a connector feature; §11: a public security claim names its control and that control's default; §6f added: what reaches the model unmasked under `guarded` (intern-exempt tools, operator bypass, control flow, prompt text); §7b: appending a receipt is best-effort, and the chain cannot show one that was never written; §11: a claim names the limits the code puts on it; §4: registry downloads are pinned to host and port, not scheme, manifest permissions gate the `PluginContext` accessors and sandbox no Node API, unbundled dependencies resolve from the image, Builder previews run the npm-installed template in-process, and an idempotency key on the public MCP endpoint is process-local deduplication with a cache window; §6f: the per-MCP-server bypass, a failed interning withheld at every seam, and a channel's replayed history carrying rendered real values; §7b: a turn that throws or ends before `done` keeps its receipt; §7c: the verifier is named opt-in, with `shadow` as its default mode; §11: a run-once claim names its scope; §6f: images, the model calls plugins make through `ctx.llm` and the memory jobs' requests reach the provider unmasked, with prompt masking on or off; §7c: the trigger patterns decide whether an answer is checked, `enforce` delivers an answer none of them matched unchecked, and a contradiction gets at most one correction retry; §11: a shield or verifier claim names what passes outside it; §6f restructured: the requests the shield masks and the setting each needs, then every model call outside it, the inbound security screener, turn scoring and embeddings included, and the org clamp does not reach MCP-to-knowledge-graph ingestion; §7c: an input-card turn releases a rendered answer unchecked, the trigger patterns are regular-expression matches over the whole answer, and a re-entry runs a shielded sub-agent again with its calls replayed; §4: 1,000 records is the idempotency store's eviction target; §6f: tool errors are redacted or withheld only for tools that are neither intern-exempt nor bypassed, prompt masking blocks a request only when the C0 baseline fails, a failed C1 detector leaves the rest of the turn on C0, and restoring real values is best-effort; §6c: the bypass residual covers bypassed tools and MCP servers; §11: a tool-error or fail-closed claim names what it skips).*
+*Last reviewed: 2026-10 (§10q: plugin registry changes are audited, never with the token, and an emptied registry list is not re-seeded (#1483, #1487); §10q added: the admin audit trail — one actor rule (`users.id` from the session's `uid` claim), a read route behind `requireAuth`, plugin grant changes recorded with before/after, and failed password sign-ins recorded per account and client per minute (§10m); §10p added: operator MCP registry URLs and manual `http`/`sse` endpoints refuse link-local and cloud-metadata targets on save and on every connect, private and loopback stay allowed, the DNS check is not pinned to the connection, and `MCP_STDIO_ENABLED` switches stdio servers off; §6c: a `ToolRefusalError` or a kernel `ctx.http` permission error reaches the model as a refusal notice through the returned-error redactor; §10o added: the request trust boundary — `trust proxy` is an operator-named list of proxy ADDRESSES, empty by default, and a hop count is refused at boot because Express counts the immediate peer as a trusted hop; `requestIsSecure` reads `req.secure` instead of a raw `X-Forwarded-Proto`, `PUBLIC_SCHEME` is the operator's one answer for a TLS proxy that sets no header — governing the cookie flags and the pairing descriptor's scheme alike, since a `ws://` URL on an HTTPS page is blocked as mixed content — and the web-ui proxy DECLARES its `X-Forwarded-Proto` rather than relaying or deriving it, a Route Handler having no way to observe its own TLS; §10m: the login-device cookie's `Secure` claim names its control and that control's default; §6f: the org clamp covers MCP-to-knowledge-graph ingestion, and intern-exempt tools' errors are redacted or withheld like any tool's; §6c: positional record dumps and personal `key=value` pairs are withheld whole; §6f: the memory jobs mask the stored text they send to their model whatever `mask_user_prompt` says, in a turn through its handle and outside one through `openStoredTextScope`, and masking embeddings stays open; §4a added: npm dependency audit scope and the desktop runtime; §7c: answer-verifier verdicts and badges are evidence-bound — a run that checked nothing is `skipped` or `unavailable`, never `approved`, and an answer checked only in part is never `approved`; `enforce` holds every content event until the verdict, withholds an answer with a refuted claim or one it could not check (the verifier could not run, every check failed, or Privacy Shield kept the answer from it), and releases one it could not fully confirm with a disclaimer; extraction, its verbatim guard and the trigger read the answer without its `[ref:…]` markers, and a marker's record handle pins the claims it cites; the evidence judge counts a verdict only with a citation its request printed, and an entity handle with an id resolves exactly its record; a verifier re-entry replays the first run's tool results through a per-request ledger and executes no write, no transport re-sends a call below the bound ledger and a result the shield cannot intern is withheld at every seam, reuses the first run's upload ingestion instead of importing the uploads again, and gets a correction hint that is masked like the user's message and carries no verifier evidence, the `enforce` stream retries a contradiction, a request has one receipt row and one session-log row — the delivered pass's, written once the verifier decided — a detached task runner keeps out of the request's ledger, and no loop repeats a call whose outcome is unknown; §10e added: same-origin return paths; §10f added: self-update control plane, #432; §10g added: the operator front's login gate and its public allowlist; §3b and §10h added: sandbox container limits, operator UI headers and the web-ui image user; §8a added: desktop secret custody; §8b added: embedded Postgres authentication, hardened so a kernel-owned database cannot redirect the shell's superuser sessions; §10i added: desktop renderer trust boundary; §10j added: desktop wizard switches; §10k added: server-side session revocation; §10l added: first-user setup; §10m added: password sign-in rate limiting, its device cookies and its account key; §6e added: the answer verifier's model requests run under the turn's privacy view, and the receipt is finalised after them — per pass, for every resample and retry, with one receipt row per request — owned by its earliest pass with a receipt — that also keeps the receipt of a pass that threw or was cut off (in a stream's prelude too), and a claim that does not map back onto the shown answer is a coverage gap; §6c rewritten: tool errors withheld or redacted at every dispatch seam; the MCP connect prompt passes on per-dispatch provenance, not on its prefix; the public MCP endpoint's privacy gate covers a domain tool's sub-agent, with the guarantee stated per entry point; typed web-search and Kroki errors keep upstream text off their messages, and the provider pairing names privacy guard 0.6.0; keyword-field, Go-style and Postgres detail-line record dumps are withheld whole, and a sub-agent refuses an identical repeat of a call that ended in an exception; §5a added: office formula cells; §4 rewritten: plugin integrity is SHA-256 pinning with no publisher signature, where idaria itself runs npm, and write confirmation is a connector feature; §11: a public security claim names its control and that control's default; §6f added: what reaches the model unmasked under `guarded` (intern-exempt tools, operator bypass, control flow, prompt text); §7b: appending a receipt is best-effort, and the chain cannot show one that was never written; §11: a claim names the limits the code puts on it; §4: registry downloads are pinned to host and port, not scheme, manifest permissions gate the `PluginContext` accessors and sandbox no Node API, unbundled dependencies resolve from the image, Builder previews run the npm-installed template in-process, and an idempotency key on the public MCP endpoint is process-local deduplication with a cache window; §6f: the per-MCP-server bypass, a failed interning withheld at every seam, and a channel's replayed history carrying rendered real values; §7b: a turn that throws or ends before `done` keeps its receipt; §7c: the verifier is named opt-in, with `shadow` as its default mode; §11: a run-once claim names its scope; §6f: images, the model calls plugins make through `ctx.llm` and the memory jobs' requests reach the provider unmasked, with prompt masking on or off; §7c: the trigger patterns decide whether an answer is checked, `enforce` delivers an answer none of them matched unchecked, and a contradiction gets at most one correction retry; §11: a shield or verifier claim names what passes outside it; §6f restructured: the requests the shield masks and the setting each needs, then every model call outside it, the inbound security screener, turn scoring and embeddings included, and the org clamp does not reach MCP-to-knowledge-graph ingestion; §7c: an input-card turn releases a rendered answer unchecked, the trigger patterns are regular-expression matches over the whole answer, and a re-entry runs a shielded sub-agent again with its calls replayed; §4: 1,000 records is the idempotency store's eviction target; §6f: tool errors are redacted or withheld only for tools that are neither intern-exempt nor bypassed, prompt masking blocks a request only when the C0 baseline fails, a failed C1 detector leaves the rest of the turn on C0, and restoring real values is best-effort; §6c: the bypass residual covers bypassed tools and MCP servers; §11: a tool-error or fail-closed claim names what it skips).*

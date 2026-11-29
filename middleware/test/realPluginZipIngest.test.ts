@@ -9,7 +9,7 @@
  *
  * Opt-in, because the artifacts live in sibling repositories:
  *
- *   OMADIA_REAL_PLUGIN_ZIPS=/path/a.zip:/path/b.zip npm test -- test/realPluginZipIngest.test.ts
+ *   IDARIA_REAL_PLUGIN_ZIPS=/path/a.zip:/path/b.zip npm test -- test/realPluginZipIngest.test.ts
  *
  * Without the variable the suite is skipped. The release checklist of a
  * plugin repository and the facilitator smoke kit (`data/e2e-2043/fresh.sh`)
@@ -25,7 +25,7 @@ import { describe, it } from 'node:test';
 import { PackageUploadService } from '../src/plugins/packageUploadService.js';
 import { fakeCatalog, fakeStore } from './_helpers/pluginPackageZip.js';
 
-const ZIPS = (process.env['OMADIA_REAL_PLUGIN_ZIPS'] ?? '')
+const ZIPS = (process.env['IDARIA_REAL_PLUGIN_ZIPS'] ?? '')
   .split(':')
   .map((entry) => entry.trim())
   .filter((entry) => entry.length > 0);

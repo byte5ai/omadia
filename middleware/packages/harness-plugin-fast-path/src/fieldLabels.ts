@@ -83,7 +83,7 @@ export function catalogColumnLabel(opts: {
 
 /**
  * Detail field set per catalog model — the fields an LLM-free "Details
- * anzeigen" reads for ONE record (omadia-ui-orchestrator rowDetails.ts), in
+ * anzeigen" reads for ONE record (idaria-ui-orchestrator rowDetails.ts), in
  * display order. Only catalog fields (readable through odoo_query, labelled
  * above), none of the integration's HR red-line fields (wage, bank, private
  * contact/identity data). A model outside the catalog has none — the caller

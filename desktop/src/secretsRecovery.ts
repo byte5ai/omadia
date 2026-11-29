@@ -49,27 +49,27 @@ export function secretsRemedy(context: SecretsRecoveryContext, t: ShellTranslate
     case 'read':
       return t(
         'secrets.remedy.read',
-        'The file exists but could not be read. Check that your user account may read it and that its drive is connected, then start omadia again.',
+        'The file exists but could not be read. Check that your user account may read it and that its drive is connected, then start idaria again.',
       );
     case 'decrypt':
       return fillPlaceholders(
         t(
           'secrets.remedy.decrypt',
-          'The operating system keychain did not unlock it. The file itself is most likely intact, so do not delete it: start omadia again and allow keychain access when asked (macOS: "Always Allow"; Linux: unlock your keyring). If that keeps failing, the file may be damaged: quit omadia and replace it with the backup {backup} or with the newest *.secrets.enc copy in {snapshots}.',
+          'The operating system keychain did not unlock it. The file itself is most likely intact, so do not delete it: start idaria again and allow keychain access when asked (macOS: "Always Allow"; Linux: unlock your keyring). If that keeps failing, the file may be damaged: quit idaria and replace it with the backup {backup} or with the newest *.secrets.enc copy in {snapshots}.',
         ),
         copies,
       );
     case 'encryption-unavailable':
       return t(
         'secrets.remedy.noKeyring',
-        'OS-backed encryption (keychain/credential store) is unavailable, so omadia cannot decrypt it. The file itself is most likely intact, so do not delete it. On Linux, configure a Secret Service keyring (e.g. gnome-keyring/libsecret), then start omadia again.',
+        'OS-backed encryption (keychain/credential store) is unavailable, so idaria cannot decrypt it. The file itself is most likely intact, so do not delete it. On Linux, configure a Secret Service keyring (e.g. gnome-keyring/libsecret), then start idaria again.',
       );
     case 'parse':
     case 'shape':
       return fillPlaceholders(
         t(
           'secrets.remedy.damaged',
-          'The file is damaged. Quit omadia and replace it with the backup {backup} or with the newest *.secrets.enc copy in {snapshots}, then start omadia again.',
+          'The file is damaged. Quit idaria and replace it with the backup {backup} or with the newest *.secrets.enc copy in {snapshots}, then start idaria again.',
         ),
         copies,
       );
@@ -81,7 +81,7 @@ export function secretsStartOver(file: string, t: ShellTranslate = ENGLISH): str
   return fillPlaceholders(
     t(
       'secrets.startOver',
-      'Only if the keys cannot be recovered: quit omadia and move the data folder {dataDir} aside (keep it, do not delete it). omadia then runs first-time setup with new keys; the moved folder still holds your data and the old keys.',
+      'Only if the keys cannot be recovered: quit idaria and move the data folder {dataDir} aside (keep it, do not delete it). idaria then runs first-time setup with new keys; the moved folder still holds your data and the old keys.',
     ),
     { dataDir: path.dirname(file) },
   );
@@ -92,7 +92,7 @@ export function secretsUnreadableMessage(
   context: SecretsRecoveryContext & { readonly reason: string },
 ): string {
   return (
-    `omadia could not open its secrets file ${context.file} (${context.stage}: ${context.reason}). ` +
+    `idaria could not open its secrets file ${context.file} (${context.stage}: ${context.reason}). ` +
     'It was left untouched: new keys would make the local vault, stored credentials and provider keys unrecoverable. ' +
     `${secretsRemedy(context)} ${secretsStartOver(context.file)}`
   );

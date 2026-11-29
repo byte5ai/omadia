@@ -40,13 +40,13 @@ describe('SlotTypecheckPipeline', () => {
     mkdirSync(wsPkg, { recursive: true });
     writeFileSync(
       path.join(wsPkg, 'package.json'),
-      JSON.stringify({ name: '@omadia/plugin-api', version: '0.1.0' }),
+      JSON.stringify({ name: '@idaria/plugin-api', version: '0.1.0' }),
     );
 
     const result = await ensureBuildTemplate({
       templateRoot,
       npmDeps: {},
-      workspaceDeps: { '@omadia/plugin-api': wsPkg },
+      workspaceDeps: { '@idaria/plugin-api': wsPkg },
       skipNpmInstall: true,
     });
     assert.equal(result.ready, true);
@@ -257,7 +257,7 @@ describe('SlotTypecheckPipeline', () => {
       slots: {
         ...seedSlots,
         'toolkit-impl':
-          "import type { PluginContext } from '@omadia/plugin-api';\n" +
+          "import type { PluginContext } from '@idaria/plugin-api';\n" +
           'export const FORBIDDEN_REF: PluginContext | null = null;\n',
       },
     });
@@ -267,7 +267,7 @@ describe('SlotTypecheckPipeline', () => {
       draftStore,
       templateRoot,
       stagingBaseDir,
-      // Real lookup against the test build-template — `@omadia/
+      // Real lookup against the test build-template — `@idaria/
       // plugin-api` is symlinked in by the `before()` setup, but the
       // forbidden-list takes precedence so the gate still fires.
       runTypecheck: async (): Promise<TypecheckResult> => {
@@ -292,7 +292,7 @@ describe('SlotTypecheckPipeline', () => {
     const forbidden = result.errors.find((e) => e.code === 'IMPORT_FORBIDDEN');
     assert.ok(
       forbidden !== undefined,
-      'expected at least one IMPORT_FORBIDDEN issue for @omadia/plugin-api',
+      'expected at least one IMPORT_FORBIDDEN issue for @idaria/plugin-api',
     );
     assert.match(forbidden.message, /standalone/i);
     assert.match(forbidden.message, /types\.ts/);

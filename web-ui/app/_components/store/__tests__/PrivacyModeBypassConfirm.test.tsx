@@ -24,7 +24,7 @@ vi.mock('../../../_lib/api', () => ({
   ApiError: class ApiError extends Error {},
 }));
 
-const PLUGIN = '@omadia/agent-confluence';
+const PLUGIN = '@idaria/agent-confluence';
 const t = en.store.install;
 
 function installed(config: Record<string, unknown>): unknown {
@@ -51,7 +51,7 @@ beforeEach(() => {
   mockGetPosture.mockResolvedValue({
     shield_active: true,
     force_guarded: false,
-    provider_ids: ['@omadia/plugin-privacy-guard'],
+    provider_ids: ['@idaria/plugin-privacy-guard'],
   });
   mockUpdateConfig.mockResolvedValue({ updated: null });
 });

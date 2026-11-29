@@ -45,7 +45,7 @@ import {
   type Capability,
   type GrantStore,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** One stored direct grant, as the admin surface lists it. */
 export interface DirectGrantRow {

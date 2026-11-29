@@ -9,12 +9,12 @@ import {
 } from '../buildOrchestrator.js';
 import type { OrchestratorPersonaSkill } from '../orchestrator.js';
 import { DEFAULT_MODEL_POLICY, isModelRef, resolveModelPolicyRuntime } from './modelPolicy.js';
-import type { ModelPolicy, ModelRef } from '@omadia/plugin-api';
+import type { ModelPolicy, ModelRef } from '@idaria/plugin-api';
 import {
   isClassRef,
   resolveModelRef,
   UnresolvedModelRefError,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 /** #1033 W3 — the fallback as a concrete ref, or undefined for `none`. */
 function fallbackRefFor(

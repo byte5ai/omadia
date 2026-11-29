@@ -6,14 +6,14 @@ import {
   type PluginContext,
   type PrivacyFieldSampleService,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createC1HttpDetector, probeC1Health } from './c1Detector.js';
 import { C1_NEAR_MISS_THRESHOLD } from './fieldVetting.js';
 import { createPrivacyGuardServices } from './service.js';
 
 /**
- * @omadia/plugin-privacy-guard — plugin entry point (Privacy Shield v4).
+ * @idaria/plugin-privacy-guard — plugin entry point (Privacy Shield v4).
  *
  * Activation wiring:
  *   1. Build the v4 {@link PrivacyGuardService} via the pure factory.
@@ -23,7 +23,7 @@ import { createPrivacyGuardServices } from './service.js';
  *      separate `privacyFieldSamples` service. The kernel's service gate
  *      refuses that name to every plugin (`KERNEL_ONLY_SERVICE_NAMES`), so
  *      only the kernel's audited admin preview reads it — a plugin granted
- *      `privacyRedact` (e.g. `@omadia/plugin-office`) cannot.
+ *      `privacyRedact` (e.g. `@idaria/plugin-office`) cannot.
  *
  * The v4 Data-Plane Boundary is generic over JSON shape and value
  * statistics — there is no per-tenant policy, allowlist, or detector

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from `.github/workflows/ci.yml`,
+- **Deciders:** idaria maintainers (recorded retroactively from `.github/workflows/ci.yml`,
   `golden-eval.yml`, `adversarial-eval.yml` and the scripts they call; issues #565, #566,
   #573, #605, #640, #764, #1017, #129, #498)
 
@@ -52,7 +52,7 @@ Chosen option: **A**.
     PII-detector sidecar are named steps, because they sit outside the main glob.
   - Images: `build.yml` builds both Dockerfiles on PRs that touch them, without pushing.
 - **A check that could pass empty is made to fail.** The Postgres step fails on `skipped > 0`
-  or `ran < PG_TEST_FLOOR`. `OMADIA_EXPECT_LOOPBACK=1` turns a loopback skip into a failure.
+  or `ran < PG_TEST_FLOOR`. `IDARIA_EXPECT_LOOPBACK=1` turns a loopback skip into a failure.
   The prompt-PII eval fails on an empty evaluation. A package with a test script and no test
   files is left out of the step rather than run with `--passWithNoTests`.
   `desktop-apps.yml` takes `require_release` so a missing release fails instead of attaching

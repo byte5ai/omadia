@@ -1,4 +1,4 @@
-# Privacy Guard (`@omadia/plugin-privacy-guard`)
+# Privacy Guard (`@idaria/plugin-privacy-guard`)
 
 Privacy Shield **v4 — Data-Plane Boundary**. Publishes the
 `privacy.redact@1` capability the orchestrator's tool-dispatch hook calls on
@@ -29,7 +29,7 @@ later `v4_render_answer` could materialize as if the error were data. The
 decision lives at the dispatch seams (`Orchestrator.dispatchTool`,
 `Orchestrator.guardReplayResult`, `ToolDispatchService`,
 `LocalSubAgent.dispatch`), which use `isGuardedControlFlowResult` and
-`guardControlFlowResult` from `@omadia/orchestrator` (`toolErrorRedaction.ts`).
+`guardControlFlowResult` from `@idaria/orchestrator` (`toolErrorRedaction.ts`).
 The text behind `Error:` comes back to this package through
 `redactToolErrorText` (`src/toolErrorRedact.ts`): identity-type C0 spans (dates
 and amounts stay readable), the operator deny-list and C1, each replaced
@@ -107,7 +107,7 @@ replayed user messages still follow `mask_user_prompt`.
 
 ### Memory jobs (always on, from 0.8.0)
 
-The memory jobs of `@omadia/orchestrator-extras` send stored text, which holds
+The memory jobs of `@idaria/orchestrator-extras` send stored text, which holds
 real values, through that plugin's own provider. The jobs a turn awaits (the
 recall relevance judge, the session briefing) mask their request through the
 turn's handle, `maskReplayedAnswer`, so the spans count as the turn's own. A job

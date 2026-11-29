@@ -2,8 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import express from 'express';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
 import type { AdminAuditLog, AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createMemoryOwnerlessRouter } from '../src/routes/memoryOwnerless.js';
@@ -20,7 +20,7 @@ const SESSION = {
   sub: 'admin@example.com',
   email: 'admin@example.com',
   uid: '5d2e7a90-2222-4333-8444-a55566667777',
-  omadia_user_id: '0b6f2c1e-1111-4222-8333-944455556666',
+  idaria_user_id: '0b6f2c1e-1111-4222-8333-944455556666',
 };
 
 function harness(opts: { session?: boolean; auditFails?: boolean } = {}) {
@@ -55,7 +55,7 @@ async function seed(kg: InMemoryKnowledgeGraph): Promise<{ ownerless: string; ow
     kind: 'insight',
     summary: 'mine',
     createdBy: 'user',
-    aclOwners: [SESSION.omadia_user_id],
+    aclOwners: [SESSION.idaria_user_id],
   });
   return { ownerless: ownerless.memorableKnowledgeNodeId, owned: owned.memorableKnowledgeNodeId };
 }
@@ -81,7 +81,7 @@ describe('#1829 · owner-less memory admin route', () => {
     assert.deepEqual(h.audits[0]!.actor, { id: SESSION.uid, email: SESSION.email });
     assert.equal((await h.kg.listOwnerlessMemorableKnowledge()).length, 0);
     const trail = await h.kg.listMemoryAclAudit(ids.ownerless);
-    assert.equal(trail[0]?.actorOmadiaUserId, SESSION.omadia_user_id);
+    assert.equal(trail[0]?.actorIdariaUserId, SESSION.idaria_user_id);
     assert.equal(trail[0]?.reason, 'stale rule');
   });
 
@@ -89,7 +89,7 @@ describe('#1829 · owner-less memory admin route', () => {
     const h = harness();
     const ids = await seed(h.kg);
     assert.equal((await invoke(h.app, 'DELETE', `/o/${encodeURIComponent(ids.owned)}`)).status, 409);
-    assert.notEqual(await h.kg.getMemorableKnowledge(ids.owned, SESSION.omadia_user_id), null);
+    assert.notEqual(await h.kg.getMemorableKnowledge(ids.owned, SESSION.idaria_user_id), null);
     assert.equal((await invoke(h.app, 'DELETE', '/o/mk%3Anope')).status, 404);
   });
 

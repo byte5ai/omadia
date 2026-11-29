@@ -36,20 +36,20 @@ test('resolveScheme: plain HTTP request → ws + host', () => {
 });
 
 test('resolveScheme: direct TLS socket → wss', () => {
-  const s = resolveScheme(req({ host: 'omadia.local' }, { encrypted: true }));
+  const s = resolveScheme(req({ host: 'idaria.local' }, { encrypted: true }));
   assert.equal(s.secure, true);
   assert.equal(s.wsProto, 'wss');
 });
 
 test('resolveScheme: a trusted hop reporting https (req.secure) → wss', () => {
   const s = resolveScheme(
-    req({ host: 'internal:8080', 'x-forwarded-host': 'omadia.example.com' }, {
+    req({ host: 'internal:8080', 'x-forwarded-host': 'idaria.example.com' }, {
       secure: true,
     }),
   );
   assert.equal(s.httpProto, 'https');
   assert.equal(s.wsProto, 'wss');
-  assert.equal(s.host, 'omadia.example.com');
+  assert.equal(s.host, 'idaria.example.com');
 });
 
 test('resolveScheme: a raw x-forwarded-proto does NOT make the scheme https (#1310)', () => {
@@ -76,16 +76,16 @@ test('resolveScheme: takes first value of comma-joined x-forwarded-host', () => 
 
 test('resolveCanvasWsUrl: derives absolute URL from request origin', () => {
   const url = resolveCanvasWsUrl(
-    req({ host: 'omadia.example.com' }, { secure: true }),
+    req({ host: 'idaria.example.com' }, { secure: true }),
   );
-  assert.equal(url, `wss://omadia.example.com${CANVAS_WS_PATH}`);
+  assert.equal(url, `wss://idaria.example.com${CANVAS_WS_PATH}`);
 });
 
 test('resolveCanvasWsUrl: explicit override wins (split deployment)', () => {
   const url = resolveCanvasWsUrl(req({ host: 'operator.example.com' }), {
-    publicWsUrl: 'wss://middleware.example.com/omadia-ui/canvas',
+    publicWsUrl: 'wss://middleware.example.com/idaria-ui/canvas',
   });
-  assert.equal(url, 'wss://middleware.example.com/omadia-ui/canvas');
+  assert.equal(url, 'wss://middleware.example.com/idaria-ui/canvas');
 });
 
 test('resolveCanvasWsUrl: blank override is ignored, falls back to derived', () => {
@@ -107,14 +107,14 @@ test('buildPairingDescriptor: password provider → mode password + absolute log
     { id: 'local', displayName: 'Password', kind: 'password' },
   ];
   const d = buildPairingDescriptor(
-    req({ host: 'omadia.example.com' }, { secure: true }),
+    req({ host: 'idaria.example.com' }, { secure: true }),
     { providers },
   );
   assert.equal(d.auth.mode, 'password');
   assert.deepEqual(d.auth.providers, providers);
   assert.equal(
     d.auth.loginStartUrl,
-    'https://omadia.example.com/api/v1/auth',
+    'https://idaria.example.com/api/v1/auth',
   );
 });
 
@@ -129,14 +129,14 @@ test('buildPairingDescriptor: any oidc provider → mode oidc', () => {
 
 test('buildPairingDescriptor: instanceName overrides host label', () => {
   const d = buildPairingDescriptor(req({ host: 'h' }), {
-    instanceName: 'Acme Omadia',
+    instanceName: 'Acme idaria',
   });
-  assert.equal(d.name, 'Acme Omadia');
+  assert.equal(d.name, 'Acme idaria');
 });
 
 test('buildPairingDescriptor: publicWsUrl override flows through', () => {
   const d = buildPairingDescriptor(req({ host: 'operator.example.com' }), {
-    publicWsUrl: 'wss://mw.example.com/omadia-ui/canvas',
+    publicWsUrl: 'wss://mw.example.com/idaria-ui/canvas',
   });
-  assert.equal(d.wsUrl, 'wss://mw.example.com/omadia-ui/canvas');
+  assert.equal(d.wsUrl, 'wss://mw.example.com/idaria-ui/canvas');
 });

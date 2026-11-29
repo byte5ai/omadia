@@ -24,7 +24,7 @@ import {
   type SendProviderCapabilities,
   type TargetedDeliveryOutcome,
   type TargetedMessage,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { ConversationSendRegistry } from '../src/channels/conversationSendRegistry.js';
 import { createConversationSendService } from '../src/channels/conversationSendService.js';
@@ -87,7 +87,7 @@ describe('own-identity sends: the AI marking', () => {
       },
     };
     const conversations = new ConversationSendRegistry();
-    conversations.register('@omadia/channel-teams', {
+    conversations.register('@idaria/channel-teams', {
       channelType: 'teams',
       get supports() {
         return supports;
@@ -98,7 +98,7 @@ describe('own-identity sends: the AI marking', () => {
       },
     });
     const users = new TargetedSendRegistry();
-    users.register('@omadia/channel-teams', {
+    users.register('@idaria/channel-teams', {
       channelType: 'teams',
       get supports() {
         return supports;

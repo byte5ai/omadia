@@ -1,10 +1,10 @@
 import type { Pool } from 'pg';
-import type { EmbeddingClient, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import type { EmbeddingClient, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 import {
   DURABLE_RULES_PREFIX,
   syncDurableRules,
   type SyncDurableRulesResult,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 /**
  * #1831 (ADR-0185) — rule entries follow the seeded rule files. ADR-0033 makes

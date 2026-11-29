@@ -98,7 +98,7 @@ function agent(over: Partial<OperatorAgentDto>): OperatorAgentDto {
   };
 }
 
-const ENGINE = { id: '@omadia/agent-facilitator', name: 'Facilitation Engine' };
+const ENGINE = { id: '@idaria/agent-facilitator', name: 'Facilitation Engine' };
 const READY: FacilitationEngineStatus = { state: 'ready', pluginId: ENGINE.id };
 
 function list(...agents: OperatorAgentDto[]): OperatorAgentsListDto {

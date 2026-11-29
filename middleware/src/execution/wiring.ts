@@ -2,14 +2,14 @@
 // expired scopes swept, and hands the kernel the store's revocation and
 // reservation operations.
 
-import { archetypeOf, getArchetype, type OrchestratorRegistry } from '@omadia/orchestrator';
+import { archetypeOf, getArchetype, type OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   EXECUTION_AUTHORIZATION_SERVICE_NAME,
   EXECUTION_GRANTS_SERVICE_NAME,
   GRANT_VERIFICATION_SERVICE_NAME,
   perCallerService,
   type ExecutionAuthorizationService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 import { KERNEL_SERVICE_CALLER, type ServiceRegistry } from '../platform/serviceRegistry.js';

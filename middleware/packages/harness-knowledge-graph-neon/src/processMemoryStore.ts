@@ -10,18 +10,18 @@ import type {
   QueryProcessesInput,
   WriteProcessInput,
   WriteProcessResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   PROCESS_DEDUP_DEFAULT_THRESHOLD,
   PROCESS_TITLE_REGEX,
   newProcessId,
   buildRecallTsQuery,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { captureGateEpoch, type GateEpochReader } from './gateEpoch.js';
 
 /**
- * @omadia/knowledge-graph-neon — NeonProcessMemoryStore (Palaia
+ * @idaria/knowledge-graph-neon — NeonProcessMemoryStore (Palaia
  * Phase 7 / OB-76 Slice 2).
  *
  * Tenant-scoped pool-backed implementation of the `processMemory@1` capability.
@@ -286,7 +286,7 @@ export class NeonProcessMemoryStore implements ProcessMemoryService {
       `
       INSERT INTO processes
         (id, tenant_id, scope, title, steps, visibility, embedding, version, created_at, updated_at, unprotected,
-         created_by_omadia_user_id)
+         created_by_idaria_user_id)
       VALUES
         ($1, $2, $3, $4, $5::jsonb, $6, $7::vector, 1, NOW(), NOW(), $8, $9)
       RETURNING id, scope, title, steps, visibility, version, created_at, updated_at, unprotected, legacy_id
@@ -300,7 +300,7 @@ export class NeonProcessMemoryStore implements ProcessMemoryService {
         visibility,
         queryLit,
         input.unprotected === true,
-        input.createdByOmadiaUserId ?? null,
+        input.createdByIdariaUserId ?? null,
       ],
     );
     const row = inserted.rows[0];
@@ -687,11 +687,11 @@ export class NeonProcessMemoryStore implements ProcessMemoryService {
     return result.rowCount ?? 0;
   }
 
-  async countByCreator(omadiaUserId: string): Promise<{ count: number }> {
+  async countByCreator(idariaUserId: string): Promise<{ count: number }> {
     const result = await this.pool.query<{ count: string }>(
       `SELECT COUNT(*)::text AS count FROM processes
-        WHERE tenant_id = $1 AND created_by_omadia_user_id = $2`,
-      [this.tenantId, omadiaUserId],
+        WHERE tenant_id = $1 AND created_by_idaria_user_id = $2`,
+      [this.tenantId, idariaUserId],
     );
     return { count: Number(result.rows[0]?.count ?? '0') };
   }
@@ -702,15 +702,15 @@ export class NeonProcessMemoryStore implements ProcessMemoryService {
    * `process_history`: an erasure removes history too. The creator is the
    * first writer; later editors' versions go with the process (ADR-0186).
    */
-  async purgeByCreator(omadiaUserId: string): Promise<{ deleted: number }> {
+  async purgeByCreator(idariaUserId: string): Promise<{ deleted: number }> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
       const gone = await client.query<{ id: string }>(
         `DELETE FROM processes
-          WHERE tenant_id = $1 AND created_by_omadia_user_id = $2
+          WHERE tenant_id = $1 AND created_by_idaria_user_id = $2
           RETURNING id`,
-        [this.tenantId, omadiaUserId],
+        [this.tenantId, idariaUserId],
       );
       const ids = gone.rows.map((r) => r.id);
       if (ids.length > 0) {

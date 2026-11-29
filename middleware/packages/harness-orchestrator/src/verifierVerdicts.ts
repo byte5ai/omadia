@@ -2,14 +2,14 @@ import type {
   ClaimVerdict,
   VerifierBadge,
   VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 import {
   bindVerdictToClaims,
   contradictionBasis,
   hasVerificationEvidence,
   isEvidenceContradiction,
-} from '@omadia/verifier';
-import type { VerifierWithheldCause } from '@omadia/channel-sdk';
+} from '@idaria/verifier';
+import type { VerifierWithheldCause } from '@idaria/channel-sdk';
 import type { ChatTurnResult, VerifierResultSummary } from './orchestrator.js';
 
 /**

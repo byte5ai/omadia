@@ -20,8 +20,8 @@ import type {
   TargetedMention,
   TargetedMessage,
   TargetedPoll,
-} from '@omadia/channel-sdk';
-import { applyAiDisclosure, parsePrincipal, resolveAiDisclosure } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+import { applyAiDisclosure, parsePrincipal, resolveAiDisclosure } from '@idaria/channel-sdk';
 
 import type { ConversationMessageHub } from './conversationMessages/hub.js';
 import type { MessageSubscription } from './conversationMessages/store.js';

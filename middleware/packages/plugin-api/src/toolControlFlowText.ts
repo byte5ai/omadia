@@ -20,7 +20,7 @@
  * relay the connect prompt, and — because a 1×1 masked dataset is renderable —
  * a later `v4_render_answer` materializes the error as if it were data. That
  * is #1097. The dispatch seams decide with `isGuardedControlFlowResult`
- * (`@omadia/orchestrator`): the `Error:` carrier by its prefix, the connect
+ * (`@idaria/orchestrator`): the `Error:` carrier by its prefix, the connect
  * prompt only by provenance (see below).
  *
  * The predicate is deliberately NOT content sniffing: a match anywhere inside
@@ -36,7 +36,7 @@
  * server's own body with the prefix applied by `renderToolResult`. So every
  * seam that consults this predicate routes the `Error:` carrier through the
  * shield's free-text detectors before the model reads it
- * (`guardControlFlowResult` in `@omadia/orchestrator`; exception-shaped text —
+ * (`guardControlFlowResult` in `@idaria/orchestrator`; exception-shaped text —
  * a JSON row echo, a stack trace — is withheld whole), a message a handler
  * THREW is withheld from the model (`toolErrorNotice.ts`), and each handled
  * error writes a `toolErrors` entry into the turn's privacy receipt. That
@@ -50,7 +50,7 @@
  * The auth-prompt carrier passes byte-identical — its connect URL and
  * `<mcp-auth-required>` block must survive — and is receipted as well, but
  * only on provenance: a seam passes it when `McpManager` produced that exact
- * text in the same dispatch (`McpAuthPromptMint`, `@omadia/orchestrator`). The
+ * text in the same dispatch (`McpAuthPromptMint`, `@idaria/orchestrator`). The
  * prefix proves nothing on its own, since a remote server can write it at the
  * start of a text block; such text is interned like any tool result. So this
  * predicate classifies a shape, it grants no exemption.
@@ -72,7 +72,7 @@ export const MCP_AUTH_PROMPT_PREFIX = '🔒 The MCP server "';
  * True when a tool result has the shape of control flow rather than data.
  * Prefix-anchored on purpose — see the module comment. Not an exemption by
  * itself: a seam passes the connect prompt only when it was produced in the
- * same dispatch (`isGuardedControlFlowResult` in `@omadia/orchestrator`).
+ * same dispatch (`isGuardedControlFlowResult` in `@idaria/orchestrator`).
  */
 export function isControlFlowToolResult(result: string): boolean {
   return (

@@ -1,10 +1,10 @@
 /**
- * The permission gate for every `claude` CLI process omadia spawns (#1007).
+ * The permission gate for every `claude` CLI process idaria spawns (#1007).
  *
  * Two call sites spawn the official CLI on the operator's subscription:
  *
  *   1. `cliChatAgent.ts` — Shape 3, the CLI owns the agent loop and reaches
- *      omadia's tools over a loopback MCP server.
+ *      idaria's tools over a loopback MCP server.
  *   2. `platform/claudeCliAdapter.ts` — Shape 2, a single-shot completion
  *      endpoint for session summary, fact extraction, the classifier and the
  *      verifier-judge. It serves NO tools at all.
@@ -15,7 +15,7 @@
  * MCP servers — while its prompts are assembled from end-user chat text and
  * uploaded documents. Read-only built-ins never prompt for permission, so
  * injected text could read host files and return them inside a "summary"
- * omadia then persists. This module is the single definition of the gate so a
+ * idaria then persists. This module is the single definition of the gate so a
  * new spawn site cannot forget half of it.
  *
  * The flags, and what each one is actually for (all verified against
@@ -157,7 +157,7 @@ export const CLI_BUILTIN_TOOL_DENYLIST: readonly string[] = [
   'LS',
   'NotebookEdit',
   'NotebookRead',
-  // 2.1.286+: the CLI's own memory store, read and written outside omadia.
+  // 2.1.286+: the CLI's own memory store, read and written outside idaria.
   'memory_list',
   'memory_read',
   'memory_write',
@@ -195,7 +195,7 @@ export const CLI_BUILTIN_TOOL_DENYLIST: readonly string[] = [
   // 2.1.286+.
   'Poll',
   'WaitForMcpServers',
-  // Messaging: an omadia turn must not reach anyone outside its own channel.
+  // Messaging: an idaria turn must not reach anyone outside its own channel.
   'ListAgents',
   'ListPeers',
   'SendMessage',
@@ -222,7 +222,7 @@ export const CLI_BUILTIN_TOOL_DENYLIST: readonly string[] = [
   'Projects',
   'ConnectGitHub',
   // 2.1.291+: offers the user a Claude-in-Chrome setup — a browser integration
-  // nobody on an omadia channel can or should complete.
+  // nobody on an idaria channel can or should complete.
   'OfferChromeSetup',
   'StatusLine',
   // Session control and interactive prompts nobody is watching.
@@ -232,7 +232,7 @@ export const CLI_BUILTIN_TOOL_DENYLIST: readonly string[] = [
   'ExitWorktree',
   'ReportFindings',
   'EndConversation',
-  // 2.1.286+. omadia passes no `--json-schema`, so StructuredOutput has no
+  // 2.1.286+. idaria passes no `--json-schema`, so StructuredOutput has no
   // legitimate caller in a spawned turn.
   'ProposeGoal',
   'ShowOnboardingRolePicker',
@@ -264,10 +264,10 @@ export const CLI_BUILTIN_TOOL_DENYLIST: readonly string[] = [
 ];
 
 /** Name of the loopback MCP server in the CLI's `--mcp-config`. */
-export const OMADIA_MCP_SERVER_NAME = 'omadia';
+export const IDARIA_MCP_SERVER_NAME = 'idaria';
 
-/** Prefix of every tool omadia serves to the CLI over the loopback MCP server. */
-export const OMADIA_MCP_TOOL_PREFIX = `mcp__${OMADIA_MCP_SERVER_NAME}__`;
+/** Prefix of every tool idaria serves to the CLI over the loopback MCP server. */
+export const IDARIA_MCP_TOOL_PREFIX = `mcp__${IDARIA_MCP_SERVER_NAME}__`;
 
 /**
  * Windows-only environment variables a spawned CLI may keep.
@@ -409,7 +409,7 @@ export const CLI_RESTRICTED_ENV_KEY = 'CLAUDE_CODE_RESTRICTED';
  * #1581 — tool search off. Newer CLIs (seen on 2.1.312) defer MCP tools once
  * their definitions grow large and expect the model to load them through
  * `ToolSearch`, which {@link CLI_BUILTIN_TOOL_DENYLIST} denies, so a deferred
- * omadia tool could never be called. With search off every tool is sent with
+ * idaria tool could never be called. With search off every tool is sent with
  * its schema. An older CLI ignores the key.
  */
 export const CLI_TOOL_SEARCH_ENV_KEY = 'ENABLE_TOOL_SEARCH';
@@ -464,7 +464,7 @@ export interface CliToolGateOptions {
    */
   readonly mcpConfigPath: string;
   /**
-   * Tool pattern to pre-approve, e.g. `mcp__omadia__*`. Omit on a spawn that
+   * Tool pattern to pre-approve, e.g. `mcp__idaria__*`. Omit on a spawn that
    * serves no tools, so nothing is pre-approved.
    */
   readonly allowedTools?: string;
@@ -523,7 +523,7 @@ export interface CompletionCliArgvOptions {
  *
  * Lives here rather than in the adapter so the gate and the argv that carries
  * it are one unit, and so both are unit-testable from this package's source.
- * That matters in a git worktree, where `@omadia/orchestrator` resolves to a
+ * That matters in a git worktree, where `@idaria/orchestrator` resolves to a
  * prebuilt `dist` and an app-side test cannot see new package exports until
  * CI rebuilds.
  */
@@ -598,7 +598,7 @@ interface CliVersionCacheEntry {
 
 /**
  * How long a resolved version is trusted. Short on purpose: the CLI updates
- * itself independently of omadia (the OM-85 reporter ran `claude update` with
+ * itself independently of idaria (the OM-85 reporter ran `claude update` with
  * the kernel still running), and a stale "2.1.246" would keep the flag off
  * one turn longer — harmless — while a stale "2.1.259" after a downgrade
  * would break turns until restart, so we re-probe every few minutes.
@@ -684,7 +684,7 @@ const UNKNOWN_OPTION = /unknown option '([^']+)'/;
 
 /**
  * Raised when the spawned CLI rejected the gate's own argv — an installed CLI
- * older than the flags omadia passes. Carries a stable `code` so a route can
+ * older than the flags idaria passes. Carries a stable `code` so a route can
  * present it as a configuration problem (update the CLI) rather than as a
  * failed answer.
  */
@@ -721,7 +721,7 @@ export function classifyUnknownOptionFailure(
   const flag = match[1];
   const installed = cliVersion === undefined ? 'an unknown version' : `version ${cliVersion}`;
   return new CliIncompatibleError(
-    `The installed Claude CLI (${installed}) does not support ${flag}, which omadia's ` +
+    `The installed Claude CLI (${installed}) does not support ${flag}, which idaria's ` +
       `security gate requires. Update the CLI to ${RESTRICTED_FLAG_MIN_CLI_VERSION} or ` +
       `newer (\`claude update\`, or ADMIN → LLM access) and try again. CLI said: ${stderr.trim()}`,
     flag,

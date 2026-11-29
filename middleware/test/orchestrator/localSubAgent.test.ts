@@ -7,8 +7,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { LocalSubAgent } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { LocalSubAgent } from '@idaria/orchestrator';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyContent = any;

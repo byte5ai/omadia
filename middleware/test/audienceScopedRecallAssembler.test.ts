@@ -17,9 +17,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ContextRetriever } from '@omadia/orchestrator-extras';
-import type { KnowledgeGraph, TurnSearchHit } from '@omadia/plugin-api';
-import { turnNodeId } from '@omadia/plugin-api';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
+import type { KnowledgeGraph, TurnSearchHit } from '@idaria/plugin-api';
+import { turnNodeId } from '@idaria/plugin-api';
 
 const HERE = 'chat-here';
 const ELSEWHERE = 'chat-elsewhere';

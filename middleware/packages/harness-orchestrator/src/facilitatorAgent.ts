@@ -32,8 +32,8 @@ import {
   type ChatStreamObserver,
   type ChatTurnInput,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import type { NativeToolCallContext } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { NativeToolCallContext } from '@idaria/plugin-api';
 
 
 export interface EngineTurnScope {
@@ -61,7 +61,7 @@ export function processWideStore<T>(key: string): AsyncLocalStorage<T> {
   return created;
 }
 
-const engineTurns = processWideStore<EngineTurnScope>('omadia.facilitator.engineTurn');
+const engineTurns = processWideStore<EngineTurnScope>('idaria.facilitator.engineTurn');
 
 /**
  * Run `fn` as a turn of the facilitation engine. Kernel-only: the `agentTurn`

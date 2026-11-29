@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 /**
  * Issue #1095 — a REJECTED tool dispatch must settle its slot, not kill the turn.

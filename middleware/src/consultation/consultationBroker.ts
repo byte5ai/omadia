@@ -26,8 +26,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { AgentSpeaker, Contribution } from '@omadia/plugin-api';
-import { withoutFoldedAiDisclosure, type ChatTurnInput, type SemanticAnswer } from '@omadia/channel-sdk';
+import type { AgentSpeaker, Contribution } from '@idaria/plugin-api';
+import { withoutFoldedAiDisclosure, type ChatTurnInput, type SemanticAnswer } from '@idaria/channel-sdk';
 import {
   archetypeOmits,
   checkFlow,
@@ -48,7 +48,7 @@ import {
   type DiscretionAuditEntry,
   type LabelSet,
   today,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type {
   ActiveConsultationPair,

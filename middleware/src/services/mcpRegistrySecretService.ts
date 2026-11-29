@@ -3,8 +3,8 @@
  *
  * A catalog source (mcp_registries) may carry an optional bearer token. That
  * token is a secret-at-rest and must NEVER live on the DB row. It is stored
- * ONLY in the Vault (namespace `@omadia/mcp-registry`, key = registry id),
- * mirroring `McpConfigService` (server-config secrets, `@omadia/mcp-config`).
+ * ONLY in the Vault (namespace `@idaria/mcp-registry`, key = registry id),
+ * mirroring `McpConfigService` (server-config secrets, `@idaria/mcp-config`).
  *
  * The runtime `McpRegistryConfig` consumed by `McpRegistryClient` still carries
  * a `token` field — the caller resolves it from this service when assembling
@@ -17,7 +17,7 @@ interface Vault {
   deleteKey?(namespace: string, key: string): Promise<void>;
 }
 
-const VAULT_NS = '@omadia/mcp-registry';
+const VAULT_NS = '@idaria/mcp-registry';
 
 export interface McpRegistrySecretServiceDeps {
   readonly vault: Vault;

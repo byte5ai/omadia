@@ -100,7 +100,7 @@ export const DEFAULT_FAST_PATH_TOOLS: readonly string[] = ['odoo_query'];
  * Compact composer-facing input specs. `ToolsAccessor` exposes no spec
  * lookup, so a tool can be planned only when its spec is known here; an
  * allow-listed tool without one is ignored (logged at activation). Mirrors
- * `odooQueryToolSpec` in omadia-integration-odoo (odooReadTools.ts): the
+ * `odooQueryToolSpec` in idaria-integration-odoo (odooReadTools.ts): the
  * output envelope `{ model, scope, count, truncated, records }`, limit capped
  * at 100, many2one values as `[id, "Display Name"]`, empty values as false.
  *

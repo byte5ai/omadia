@@ -1,5 +1,5 @@
-import type { MemoryStore } from '@omadia/plugin-api';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 import { parseSessionTranscript } from './sessionTranscriptParser.js';
 
 export interface BackfillResult {

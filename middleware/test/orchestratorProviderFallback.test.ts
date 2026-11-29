@@ -10,11 +10,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { createProviderHealth } from '@omadia/llm-provider';
-import { buildSystemNotice, NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import type { TurnReceiptRecordInput } from '@omadia/plugin-api';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { createProviderHealth } from '@idaria/llm-provider';
+import { buildSystemNotice, NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import type { TurnReceiptRecordInput } from '@idaria/plugin-api';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 
 const CAPS = {
   tools: true,

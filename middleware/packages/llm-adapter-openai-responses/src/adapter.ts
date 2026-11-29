@@ -2,7 +2,7 @@
  * OpenAI Responses (SSE) wire-format adapter registration (#294, experimental).
  *
  * Wraps `createOpenAiResponsesProvider` in the neutral `LlmAdapter` contract so
- * the resolution seam in `@omadia/llm-provider` can build the ChatGPT/Codex-
+ * the resolution seam in `@idaria/llm-provider` can build the ChatGPT/Codex-
  * backend provider from a descriptor + an OAuth `bearerProvider` without any
  * vendor SDK.
  */
@@ -11,7 +11,7 @@ import type {
   LlmAdapterBuildOptions,
   LlmAdapterRegistry,
   LlmProvider,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 import { createOpenAiResponsesProvider } from './responsesProvider.js';
 

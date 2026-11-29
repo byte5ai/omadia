@@ -22,7 +22,7 @@
  *                                         # reserved, not enforced (#978)
  *       status: enabled                   # 'enabled' | 'disabled', default 'enabled'
  *       plugins:
- *         - id: '@omadia/agent-seo-analyst'
+ *         - id: '@idaria/agent-seo-analyst'
  *           config: { ... }               # optional
  *           enabled: true                 # default true
  *       channel_bindings:
@@ -49,7 +49,7 @@ import {
   type ChannelBindingInput,
   type PrivacyProfile,
   type AgentStatus,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 interface PluginYaml {
   id: string;

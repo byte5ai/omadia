@@ -14,10 +14,10 @@
  * turn goes to the agent's full loop, which answers under its boundaries.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import { getBoundaryPreset, type DataPlanVerdict, type ProfileQualityConfig } from '@omadia/plugin-api';
-import { recordUsage, usageTokensFromLlm } from '@omadia/usage-telemetry';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import { getBoundaryPreset, type DataPlanVerdict, type ProfileQualityConfig } from '@idaria/plugin-api';
+import { recordUsage, usageTokensFromLlm } from '@idaria/usage-telemetry';
 import { VERDICT_JUDGE_MAX_TOKENS, VERDICT_JUDGE_REASONING } from './classifierBudgets.js';
 import { parseJudgeVerdict } from './identityGuard/llmJudge.js';
 

@@ -5,14 +5,14 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); epic
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); epic
   #642 with #643 (carrier, PR #661), #644, #645, #646, #647, #648; frequency setting #2087.
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
 EU AI Act Art. 50 requires that people can tell they are talking to an AI and that
-generated artefacts are marked. omadia answers through channel plugins, and operators give
+generated artefacts are marked. idaria answers through channel plugins, and operators give
 agents human-sounding names and personas (ADR-0012). An instruction in the system prompt
 can be ignored by the model and is overridden by the persona configuration: an operator
 who names the assistant would have switched disclosure off without ever deciding to.

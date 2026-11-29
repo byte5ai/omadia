@@ -110,8 +110,8 @@ describe('/api/v1/profiles router', () => {
         'name: Production',
         'description: Full stack',
         'plugins:',
-        '  - "@omadia/memory"',
-        '  - "@omadia/embeddings"',
+        '  - "@idaria/memory"',
+        '  - "@idaria/embeddings"',
         '',
       ].join('\n'),
     );
@@ -124,7 +124,7 @@ describe('/api/v1/profiles router', () => {
         'name: Minimal',
         'description: Minimal stack',
         'plugins:',
-        '  - "@omadia/memory"',
+        '  - "@idaria/memory"',
         '',
       ].join('\n'),
     );
@@ -137,7 +137,7 @@ describe('/api/v1/profiles router', () => {
         'name: With Config',
         'description: Object-form entries',
         'plugins:',
-        '  - id: "@omadia/memory"',
+        '  - id: "@idaria/memory"',
         '    config:',
         '      retention_days: 30',
         '',
@@ -173,13 +173,13 @@ describe('/api/v1/profiles router', () => {
     registry = new InMemoryInstalledRegistry();
     const catalog = makeCatalog([
       {
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         provides: [{ name: 'memoryStore', major: 1 }],
         requires: [],
         depends_on: [],
       },
       {
-        id: '@omadia/embeddings',
+        id: '@idaria/embeddings',
         provides: [{ name: 'embeddingClient', major: 1 }],
         requires: [],
         depends_on: [],
@@ -247,7 +247,7 @@ describe('/api/v1/profiles router', () => {
       };
       assert.equal(body.id, 'production');
       assert.equal(body.plugins.length, 2);
-      assert.equal(body.plugins[0]?.id, '@omadia/memory');
+      assert.equal(body.plugins[0]?.id, '@idaria/memory');
     });
 
     it('returns 404 for unknown profile id', async () => {
@@ -278,8 +278,8 @@ describe('/api/v1/profiles router', () => {
       assert.equal(body.installed.length, 2);
       assert.equal(body.skipped.length, 0);
       assert.equal(body.errored.length, 0);
-      assert.ok(registry.has('@omadia/memory'));
-      assert.ok(registry.has('@omadia/embeddings'));
+      assert.ok(registry.has('@idaria/memory'));
+      assert.ok(registry.has('@idaria/embeddings'));
     });
 
     it('records the installs as operator-made (#1089)', async () => {
@@ -289,8 +289,8 @@ describe('/api/v1/profiles router', () => {
       await fetch(`${baseUrl}/api/v1/profiles/production/apply`, {
         method: 'POST',
       });
-      assert.equal(registry.get('@omadia/memory')?.origin, 'operator');
-      assert.equal(registry.get('@omadia/embeddings')?.origin, 'operator');
+      assert.equal(registry.get('@idaria/memory')?.origin, 'operator');
+      assert.equal(registry.get('@idaria/embeddings')?.origin, 'operator');
     });
 
     it('promotes an already-installed plugin to an operator install (#1089)', async () => {
@@ -299,7 +299,7 @@ describe('/api/v1/profiles router', () => {
       // operator count would stay at zero and the store's profile modal would
       // reopen over the profile the operator just applied.
       await registry.register({
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         installed_version: '0.1.0',
         installed_at: '2026-04-20T00:00:00Z',
         status: 'active',
@@ -317,20 +317,20 @@ describe('/api/v1/profiles router', () => {
 
       // The outcome still reports it as skipped — nothing was installed twice.
       assert.deepEqual(body.skipped, [
-        { id: '@omadia/memory', reason: 'already_installed' },
+        { id: '@idaria/memory', reason: 'already_installed' },
       ]);
       assert.equal(body.installed.length, 1);
-      assert.equal(registry.get('@omadia/memory')?.origin, 'operator');
+      assert.equal(registry.get('@idaria/memory')?.origin, 'operator');
       // The promotion is a field update, not a reinstall.
       assert.equal(
-        registry.get('@omadia/memory')?.installed_at,
+        registry.get('@idaria/memory')?.installed_at,
         '2026-04-20T00:00:00Z',
       );
     });
 
     it('reports a failed promotion per plugin instead of failing the apply (#1089)', async (t) => {
       await registry.register({
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         installed_version: '0.1.0',
         installed_at: '2026-04-20T00:00:00Z',
         status: 'active',
@@ -339,7 +339,7 @@ describe('/api/v1/profiles router', () => {
       });
       const realRegister = registry.register.bind(registry);
       t.mock.method(registry, 'register', async (e: InstalledAgent) => {
-        if (e.id === '@omadia/memory') throw new Error('disk full');
+        if (e.id === '@idaria/memory') throw new Error('disk full');
         await realRegister(e);
       });
 
@@ -354,14 +354,14 @@ describe('/api/v1/profiles router', () => {
       };
       assert.deepEqual(
         body.errored.map((e) => [e.id, e.reason]),
-        [['@omadia/memory', 'register_failed']],
+        [['@idaria/memory', 'register_failed']],
       );
       assert.match(body.errored[0]?.message ?? '', /disk full/);
       assert.deepEqual(body.skipped, []);
       // The rest of the profile still applied.
       assert.deepEqual(
         body.installed.map((p) => p.id),
-        ['@omadia/embeddings'],
+        ['@idaria/embeddings'],
       );
     });
 
@@ -419,7 +419,7 @@ describe('/api/v1/profiles router', () => {
         { method: 'POST' },
       );
       assert.equal(res.status, 200);
-      const entry = registry.get('@omadia/memory');
+      const entry = registry.get('@idaria/memory');
       assert.equal(entry?.config['retention_days'], 30);
     });
 
@@ -460,14 +460,14 @@ describe('/api/v1/profiles router', () => {
 
     it('emits string-form for empty config and object-form for non-empty config', async () => {
       await registry.register({
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         installed_version: '0.1.0',
         installed_at: new Date().toISOString(),
         status: 'active',
         config: {},
       });
       await registry.register({
-        id: '@omadia/embeddings',
+        id: '@idaria/embeddings',
         installed_version: '0.1.0',
         installed_at: new Date().toISOString(),
         status: 'active',
@@ -482,10 +482,10 @@ describe('/api/v1/profiles router', () => {
       // registry.list() sorts by id: 'embeddings' < 'memory' alphabetically.
       // embeddings has non-empty config → object-form; memory has empty config → string-form.
       assert.deepEqual(parsed.plugins[0], {
-        id: '@omadia/embeddings',
+        id: '@idaria/embeddings',
         config: { ollama_base_url: 'http://localhost:11434' },
       });
-      assert.equal(parsed.plugins[1], '@omadia/memory');
+      assert.equal(parsed.plugins[1], '@idaria/memory');
     });
 
     it('round-trip: apply → export → write → loadProfile → apply on second registry yields identical set', async () => {
@@ -495,7 +495,7 @@ describe('/api/v1/profiles router', () => {
       });
       // Mutate one entry's config so we exercise the object-form path.
       await registry.register({
-        id: '@omadia/embeddings',
+        id: '@idaria/embeddings',
         installed_version: '0.1.0',
         installed_at: new Date().toISOString(),
         status: 'active',
@@ -525,13 +525,13 @@ describe('/api/v1/profiles router', () => {
         const secondRegistry = new InMemoryInstalledRegistry();
         const secondCatalog = makeCatalog([
           {
-            id: '@omadia/memory',
+            id: '@idaria/memory',
             provides: [{ name: 'memoryStore', major: 1 }],
             requires: [],
             depends_on: [],
           },
           {
-            id: '@omadia/embeddings',
+            id: '@idaria/embeddings',
             provides: [{ name: 'embeddingClient', major: 1 }],
             requires: [],
             depends_on: [],
@@ -565,7 +565,7 @@ describe('/api/v1/profiles router', () => {
           const dstIds = new Set(secondRegistry.list().map((e) => e.id));
           assert.deepEqual([...sourceIds].sort(), [...dstIds].sort());
           const dstEmbeddings = secondRegistry.get(
-            '@omadia/embeddings',
+            '@idaria/embeddings',
           );
           assert.equal(
             dstEmbeddings?.config['ollama_base_url'],
@@ -583,7 +583,7 @@ describe('/api/v1/profiles router', () => {
 
     it('exported YAML re-validates against profileLoader (id format, schema_version, kebab-case)', async () => {
       await registry.register({
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         installed_version: '0.1.0',
         installed_at: new Date().toISOString(),
         status: 'active',
@@ -624,8 +624,8 @@ describe('/api/v1/profiles apply — boot-selected providers and built-in uninst
         'name: Stale',
         'description: Lists a second memory provider',
         'plugins:',
-        '  - "@omadia/memory"',
-        '  - "@omadia/embeddings"',
+        '  - "@idaria/memory"',
+        '  - "@idaria/embeddings"',
         '',
       ].join('\n'),
     );
@@ -633,19 +633,19 @@ describe('/api/v1/profiles apply — boot-selected providers and built-in uninst
     optOuts = new InMemoryBuiltInOptOutStore();
     const catalog = makeCatalog([
       {
-        id: '@omadia/memory',
+        id: '@idaria/memory',
         provides: ['memoryStore@1'],
         requires: [],
         depends_on: [],
       },
       {
-        id: '@omadia/memory-postgres',
+        id: '@idaria/memory-postgres',
         provides: ['memoryStore@1'],
         requires: [],
         depends_on: [],
       },
       {
-        id: '@omadia/embeddings',
+        id: '@idaria/embeddings',
         provides: ['embeddingClient@1'],
         requires: [],
         depends_on: [],
@@ -677,14 +677,14 @@ describe('/api/v1/profiles apply — boot-selected providers and built-in uninst
 
   it('skips a provider whose capability the boot-selected backend already provides', async () => {
     await registry.register({
-      id: '@omadia/memory-postgres',
+      id: '@idaria/memory-postgres',
       installed_version: '0.1.0',
       installed_at: new Date().toISOString(),
       status: 'active',
       origin: 'bundled',
       config: {},
     });
-    await optOuts.add('@omadia/embeddings');
+    await optOuts.add('@idaria/embeddings');
 
     const res = await fetch(`${baseUrl}/api/v1/profiles/stale/apply`, {
       method: 'POST',
@@ -696,16 +696,16 @@ describe('/api/v1/profiles apply — boot-selected providers and built-in uninst
     };
     assert.deepEqual(
       body.installed.map((p) => p.id),
-      ['@omadia/embeddings'],
+      ['@idaria/embeddings'],
     );
     assert.equal(body.skipped.length, 1);
-    assert.equal(body.skipped[0]?.id, '@omadia/memory');
+    assert.equal(body.skipped[0]?.id, '@idaria/memory');
     assert.equal(body.skipped[0]?.reason, 'capability_provided');
     // #1491 — the host is told what to attach to the default orchestrator.
-    assert.deepEqual(registered, [['@omadia/embeddings']]);
-    assert.match(body.skipped[0]?.message ?? '', /@omadia\/memory-postgres/);
-    assert.equal(registry.has('@omadia/memory'), false);
+    assert.deepEqual(registered, [['@idaria/embeddings']]);
+    assert.match(body.skipped[0]?.message ?? '', /@idaria\/memory-postgres/);
+    assert.equal(registry.has('@idaria/memory'), false);
     // The operator asked for embeddings by name — its uninstall mark is gone.
-    assert.equal(optOuts.has('@omadia/embeddings'), false);
+    assert.equal(optOuts.has('@idaria/embeddings'), false);
   });
 });

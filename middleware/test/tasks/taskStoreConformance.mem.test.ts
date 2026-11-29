@@ -1,4 +1,4 @@
-import { InMemoryTaskStore } from '@omadia/orchestrator';
+import { InMemoryTaskStore } from '@idaria/orchestrator';
 
 import { runTaskStoreConformance } from './taskStoreConformance.js';
 

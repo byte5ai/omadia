@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; implemented in #1267 (replay ledger, commit-on-delivery),
+- **Deciders:** idaria maintainers; implemented in #1267 (replay ledger, commit-on-delivery),
   hardened in #1613 and #1650; record gate for withheld answers in #2189
 - **Supersedes:** —
 

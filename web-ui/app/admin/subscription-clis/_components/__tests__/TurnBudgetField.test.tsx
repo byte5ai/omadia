@@ -56,7 +56,7 @@ describe('<TurnBudgetField />', () => {
   it('loads the configured budget of the orchestrator plugin', async () => {
     installed({ cli_turn_seconds: '240' });
     const input = await renderLoaded();
-    expect(mockGetInstalledPlugin).toHaveBeenCalledWith('@omadia/orchestrator');
+    expect(mockGetInstalledPlugin).toHaveBeenCalledWith('@idaria/orchestrator');
     expect(input.value).toBe('240');
   });
 
@@ -103,7 +103,7 @@ describe('<TurnBudgetField />', () => {
     const input = await renderLoaded();
     typeAndSave(input, '240');
     expect(await screen.findByText('Saved')).toBeInTheDocument();
-    expect(mockUpdateInstalledPluginConfig).toHaveBeenCalledWith('@omadia/orchestrator', {
+    expect(mockUpdateInstalledPluginConfig).toHaveBeenCalledWith('@idaria/orchestrator', {
       cli_turn_seconds: '240',
     });
   });
@@ -113,7 +113,7 @@ describe('<TurnBudgetField />', () => {
     const input = await renderLoaded();
     typeAndSave(input, '');
     expect(await screen.findByText('Saved')).toBeInTheDocument();
-    expect(mockUpdateInstalledPluginConfig).toHaveBeenCalledWith('@omadia/orchestrator', {
+    expect(mockUpdateInstalledPluginConfig).toHaveBeenCalledWith('@idaria/orchestrator', {
       cli_turn_seconds: null,
     });
   });

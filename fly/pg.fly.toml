@@ -1,4 +1,4 @@
-# Fly config — Postgres + pgvector for the omadia minimal core.
+# Fly config — Postgres + pgvector for the idaria minimal core.
 # Deployed by fly/deploy.sh (app name is passed via --app).
 #
 # Same image as docker-compose.yaml, so migrations behave identically.
@@ -23,12 +23,12 @@ primary_region = "fra"
   # initdb into a directory that already contains lost+found (which every
   # fresh Fly volume does).
   PGDATA = "/var/lib/postgresql/data/pgdata"
-  POSTGRES_USER = "omadia"
-  POSTGRES_DB = "omadia"
+  POSTGRES_USER = "idaria"
+  POSTGRES_DB = "idaria"
   # POSTGRES_PASSWORD comes in as a Fly secret (set by deploy.sh).
 
 [mounts]
-  source = "omadia_pgdata"
+  source = "idaria_pgdata"
   destination = "/var/lib/postgresql/data"
 
 [[vm]]

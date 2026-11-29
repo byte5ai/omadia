@@ -149,9 +149,9 @@ Conflating them will cause a real bug:
 
 **Correction 2 — identity clustering already exists, in the "wrong" package.** #568 / PR
 #691 (merged) shipped `resolveTurnOwnerIdentity.ts` in `harness-orchestrator`, which
-resolves a channel user → canonical omadia uuid (via
+resolves a channel user → canonical idaria uuid (via
 `KnowledgeGraph.resolveOrCreateChannelIdentity`) → the IdP subject of the caller's cluster,
-returning `{ omadiaUserId?, authSubjectKey? }`. **That is the working seed of #333's join
+returning `{ idariaUserId?, authSubjectKey? }`. **That is the working seed of #333's join
 layer**, and it lives in the knowledge-graph + orchestrator packages, not in an identity
 layer. #333 is therefore less greenfield than the issue implies — it is largely a
 *relocation and generalization* of code that already works.
@@ -161,7 +161,7 @@ layer. #333 is therefore less greenfield than the issue implies — it is largel
 (`harness-orchestrator/src/chatParticipants.ts:28`), installed per-channel (Telegram
 `rosterProvider`, Teams equivalent), reachable via `turnContext.chatParticipants?`. A
 `ChatParticipant` (`:9-20`) carries `channelUserId`, `aadObjectId`, `displayName`, `email`,
-`userPrincipalName` — i.e. **correlation keys, and no entitlements and no omadia user id**.
+`userPrincipalName` — i.e. **correlation keys, and no entitlements and no idaria user id**.
 Two consequences: (a) it is exactly the input #333's join layer converts into Principals;
 (b) it is **`?`-optional — HTTP and web turns have no participant list at all**, so an
 audience floor has nothing to intersect there (see §6.1).
@@ -179,7 +179,7 @@ contains **no scope concept**. #579 is the only real dependency in that pair.
 Testing #575's proposed union (`personal:` / `channel:` / `group:` / `team:` / `org:`)
 against the values measured in §2.2:
 
-| qm form | omadia value that maps to it | Verdict |
+| qm form | idaria value that maps to it | Verdict |
 |---|---|---|
 | `personal:<id>` | *none* — no producer emits a per-person scope today | **NEW** |
 | `channel:<ref>` | `` `${channelId}::${conversationId}` `` (CoreApi), `` `teams-${conversationId}` ``, `` `telegram:${chat.id}` `` | maps — but **three** incompatible spellings, see §2.2 |
@@ -191,7 +191,7 @@ against the values measured in §2.2:
 | — | `` `http-${scope}` ``, bare `sessionId` | ❌ do not map |
 | — | `routine:` `schedule:` `conductor:` `conductor-builder:` | ❌ do not map |
 
-**The proposed union is incomplete for omadia in two specific ways, and shipping it as-is
+**The proposed union is incomplete for idaria in two specific ways, and shipping it as-is
 would preserve the exact denylist it is meant to delete.**
 
 **(a) Machine scopes are a distinct kind, not a degenerate `personal:`.** `routine:`,
@@ -222,7 +222,7 @@ type ScopeId =
 
 Two deliberate departures from #575's text:
 
-- **`conversation`, not `channel`.** omadia already uses "channel" for the *plugin*
+- **`conversation`, not `channel`.** idaria already uses "channel" for the *plugin*
   (Teams/Telegram/API), and `channelId` is a **field inside this very variant**. Reusing the
   word as the variant name guarantees `channel.channelId` confusion in every review.
 - **`team` dropped.** No producer, no consumer, and #575 does not say what distinguishes it
@@ -287,7 +287,7 @@ limits, both measured:
    *"nobody present"* (fail open, intersection of nothing = everything). Getting this
    backwards is a silent full-permission grant.
 2. **It carries no entitlements.** `ChatParticipant` has correlation keys only — no roles,
-   no omadia user id. **The floor cannot be computed from it without #333's join layer.**
+   no idaria user id. **The floor cannot be computed from it without #333's join layer.**
    This is the concrete dependency between the two issues (§6).
 
 ### 5.2 Where is it evaluated? — three sites, not one
@@ -352,7 +352,7 @@ not a file list, or they will build the same thing twice.
 | "Who is present" → resolved Principals | **shared seam** | #575 needs it; #333 supplies it. §5.1 is the handoff. |
 
 **The overlap is real, and #568 already showed how it splits.** PR #691 (merged) returns
-`{ omadiaUserId?, authSubjectKey? }` — an *identity* answer with **no permission in it**.
+`{ idariaUserId?, authSubjectKey? }` — an *identity* answer with **no permission in it**.
 #333 widens that return shape (adds roles/attributes); #575 consumes it. Neither has to
 touch the other's call sites. That is the pattern to repeat.
 
@@ -374,7 +374,7 @@ sequential, not parallel, and the seam between them is the participant→Princip
 actually blocked.** This contradicts the premise that opened this wave, and it is the most
 consequential measurement in the document.
 
-Measured on the PR head (`sneumannb5/omadia` @ `716a1cf5`):
+Measured on the PR head (`sneumannb5/idaria` @ `716a1cf5`):
 
 - `tightenPosture(floor, requested)` (`harness-channel-sdk/src/securityPosture.ts:66-71`)
   takes **two postures and no scope id**. It is a pure two-argument max over

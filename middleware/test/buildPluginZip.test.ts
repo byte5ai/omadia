@@ -1,6 +1,6 @@
 /**
  * #1075 — `scripts/build-plugin-zip.mjs` is the only supported way to cut the
- * Hub ZIP of an in-tree plugin package. `@omadia/plugin-office` 0.1.2 was
+ * Hub ZIP of an in-tree plugin package. `@idaria/plugin-office` 0.1.2 was
  * zipped by hand from an uncommitted tree; these tests pin every guard that
  * would have refused it, plus the artifact shape the Hub has always received.
  *
@@ -74,7 +74,7 @@ function makeRepo(f: Fixture = {}): { repo: string; pkg: string; out: string } {
     [
       'schema_version: "1"',
       'identity:',
-      '  id: "@omadia/plugin-demo"',
+      '  id: "@idaria/plugin-demo"',
       `  version: "${f.manifestVersion ?? '1.2.3'}"`,
       'lifecycle:',
       `  entry: "${f.entry ?? 'dist/plugin.js'}"`,
@@ -85,7 +85,7 @@ function makeRepo(f: Fixture = {}): { repo: string; pkg: string; out: string } {
     join(pkg, 'package.json'),
     JSON.stringify(
       {
-        name: f.pkgName ?? '@omadia/plugin-demo',
+        name: f.pkgName ?? '@idaria/plugin-demo',
         version: f.pkgVersion ?? '1.2.3',
         private: true,
         scripts: { build: 'node build.cjs' },
@@ -131,7 +131,7 @@ function zipEntries(file: string): Promise<string[]> {
   });
 }
 
-const ZIP_NAME = 'omadia-plugin-demo-1.2.3.zip';
+const ZIP_NAME = 'idaria-plugin-demo-1.2.3.zip';
 
 describe('scripts/build-plugin-zip.mjs (#1075)', () => {
   before(() => {
@@ -179,7 +179,7 @@ describe('scripts/build-plugin-zip.mjs (#1075)', () => {
   });
 
   it('refuses a manifest id that differs from the package name', () => {
-    const { pkg, out } = makeRepo({ pkgName: '@omadia/plugin-other' });
+    const { pkg, out } = makeRepo({ pkgName: '@idaria/plugin-other' });
     const r = runScript(pkg, out);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /id drift/);

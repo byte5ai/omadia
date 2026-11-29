@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it, type TestContext } from 'node:test';
 
-import type { EntityIngest, KnowledgeGraph } from '@omadia/plugin-api';
+import type { EntityIngest, KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * Backend-agnostic contract for the exact-id lookup `findEntities({ id })`

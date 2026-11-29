@@ -20,7 +20,7 @@
  * texts (`triggers/routineTexts.ts`, `ai_disclosure_locale`).
  */
 
-import { SYSTEM_SPEAKER, type Speaker } from '@omadia/plugin-api';
+import { SYSTEM_SPEAKER, type Speaker } from '@idaria/plugin-api';
 
 import type { CredentialAsk } from './asks.js';
 
@@ -96,11 +96,11 @@ export function ownerNoticeText(
     const mode = ask.mode === 'once' ? 'einmalig' : 'dauerhaft';
     const where = link
       ? `Zweck ansehen, freigeben oder ablehnen: ${link}`
-      : 'Zweck ansehen, freigeben oder ablehnen in omadia unter Zugangsdaten → Anfragen.';
+      : 'Zweck ansehen, freigeben oder ablehnen in idaria unter Zugangsdaten → Anfragen.';
     return `${agent} bittet darum, deine Zugangsdaten „${name}“ ${mode} zu nutzen. ${where}`;
   }
   const mode = ask.mode === 'once' ? 'once' : 'on a standing basis';
-  const where = link ? `See the purpose, approve or deny: ${link}` : 'See the purpose, approve or deny in omadia under Credentials → Asks.';
+  const where = link ? `See the purpose, approve or deny: ${link}` : 'See the purpose, approve or deny in idaria under Credentials → Asks.';
   return `${agent} asks to use your credential "${name}" ${mode}. ${where}`;
 }
 

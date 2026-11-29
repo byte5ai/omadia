@@ -1,11 +1,11 @@
-import { planNodeId, PROCESS_MEMORY_SERVICE_NAME } from '@omadia/plugin-api';
+import { planNodeId, PROCESS_MEMORY_SERVICE_NAME } from '@idaria/plugin-api';
 import type {
   KnowledgeGraph,
   PluginContext,
   ProcessMemoryService,
-} from '@omadia/plugin-api';
-import type { TurnAnnotation, TurnHookRegistrar } from '@omadia/orchestrator';
-import { graphScopeFor, turnContext } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import type { TurnAnnotation, TurnHookRegistrar } from '@idaria/orchestrator';
+import { graphScopeFor, turnContext } from '@idaria/orchestrator';
 
 import { shouldPlan } from './gate.js';
 import { buildPlanSnapshot } from './snapshot.js';
@@ -32,7 +32,7 @@ import {
 import { remapPlanSteps, TRACE_RESULT_HEAD, type TraceEntry } from './stepMapper.js';
 
 /**
- * `@omadia/plugin-plan-runner` — #133 (plan-as-data) slices E2–E4.
+ * `@idaria/plugin-plan-runner` — #133 (plan-as-data) slices E2–E4.
  *
  * When enabled, subscribes to the orchestrator turn hooks (E0):
  *   - onBeforeTurn: Haiku gate (E2) → materialise a Plan + PlanStep DAG (E1)

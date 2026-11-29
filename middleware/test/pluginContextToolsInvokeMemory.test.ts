@@ -12,8 +12,8 @@
 import { strict as assert } from 'node:assert';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
-import { turnContext } from '@omadia/orchestrator';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
+import { turnContext } from '@idaria/orchestrator';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import type {
@@ -129,7 +129,7 @@ async function makeHarness(opts: {
 
   const serviceRegistry = new ServiceRegistry();
   if (opts.publishStore !== false) {
-    serviceRegistry.provide('memoryStore', rootStore, '@omadia/memory');
+    serviceRegistry.provide('memoryStore', rootStore, '@idaria/memory');
   }
 
   const ctx = createPluginContext({

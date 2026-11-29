@@ -7,8 +7,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { Step } from '@omadia/conductor-core';
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { Step } from '@idaria/conductor-core';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { DiscussionNotGrantedError, DiscussionPeerDisabledError } from '../src/conductor/discussionHere.js';
 import { ConductorDiscussionService, DISCUSSION_AUTHORIZATION } from '../src/conductor/discussionService.js';

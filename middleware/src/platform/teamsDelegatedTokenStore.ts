@@ -1,5 +1,5 @@
 /**
- * Custody of the tenant's delegated Teams token set (byte5ai/omadia#924).
+ * Custody of the tenant's delegated Teams token set (byte5ai/idaria#924).
  *
  * WHERE IT LIVES, AND WHY NOT A TABLE. `agent_teams_identities` was built with
  * "NO SECRET MATERIAL" written across its header: the bot's client secret is a
@@ -16,7 +16,7 @@
  *
  * ONE RECORD, BECAUSE ONE TENANT. The whole point of #924 is that an admin
  * signs in ONCE and every agent provisioned afterwards rides on that sign-in —
- * so the record is per TENANT, emphatically not per agent. And a given omadia
+ * so the record is per TENANT, emphatically not per agent. And a given idaria
  * install provisions into ONE customer tenant: every app registration it
  * creates is `AzureADMyOrg` single-tenant (`assertSingleTenantInput` in
  * `platform/teamsProvisionerService.ts` enforces it), and the connector
@@ -49,8 +49,8 @@ export interface DelegatedTokenVault {
   deleteKey(namespace: string, key: string): Promise<void>;
 }
 
-/** Vault namespace, mirroring `@omadia/mcp-registry`'s convention. */
-export const TEAMS_DELEGATED_VAULT_NAMESPACE = '@omadia/teams-delegated';
+/** Vault namespace, mirroring `@idaria/mcp-registry`'s convention. */
+export const TEAMS_DELEGATED_VAULT_NAMESPACE = '@idaria/teams-delegated';
 
 /** The single key inside that namespace — see the module header on why one. */
 export const TEAMS_DELEGATED_VAULT_KEY = 'tenant-token-set';

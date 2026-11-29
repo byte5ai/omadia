@@ -21,8 +21,8 @@
  *   - {@link INTERNAL_HELPER_CONTRACT} — what the helper's own model is told.
  */
 
-import { resolveModelRef, type ModelClass, type ModelInfo } from '@omadia/llm-provider';
-import type { ModelPolicy, ModelRef } from '@omadia/plugin-api';
+import { resolveModelRef, type ModelClass, type ModelInfo } from '@idaria/llm-provider';
+import type { ModelPolicy, ModelRef } from '@idaria/plugin-api';
 
 import { ConfigValidationError } from './configStore.js';
 import { isModelRef } from './modelPolicy.js';

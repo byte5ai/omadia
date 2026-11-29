@@ -1,5 +1,5 @@
 /**
- * omadia updater sidecar — HTTP control plane (#432, slice 4).
+ * idaria updater sidecar — HTTP control plane (#432, slice 4).
  *
  * Security posture (this is the component the security review is about):
  *   - never published to a host port; reachable only on the compose network
@@ -7,7 +7,7 @@
  *     in constant time
  *   - refuses to start without that token (see config.mjs)
  *   - talks to a docker-socket-proxy that only this sidecar can reach (the
- *     internal `omadia-control` network), never to `/var/run/docker.sock`;
+ *     internal `idaria-control` network), never to `/var/run/docker.sock`;
  *     the proxy's allowlist trims the surface, reachability is the boundary
  *   - target versions must be release tags; floating tags are rejected
  *

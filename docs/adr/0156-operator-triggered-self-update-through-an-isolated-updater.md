@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively; issue #432, Fly engine #696,
+- **Deciders:** idaria maintainers (recorded retroactively; issue #432, Fly engine #696,
   trust model in `docs/security-architecture.md` §10f)
 
 ## Context and Problem Statement
@@ -44,11 +44,11 @@ Chosen option: **A**.
   flagged; `middleware/src/update/releaseLookup.ts`), and platform. Without an updater,
   `POST` answers 409 and the page gives instructions.
 - **Opt-in executor.** `docker-compose.update.yaml` adds `updater`
-  (`ghcr.io/byte5ai/omadia-updater`, a zero-dependency `.mjs` service) and
-  `docker-socket-proxy`. Setting `OMADIA_UPDATER_URL` on the middleware is what switches the
+  (`ghcr.io/byte5ai/idaria-updater`, a zero-dependency `.mjs` service) and
+  `docker-socket-proxy`. Setting `IDARIA_UPDATER_URL` on the middleware is what switches the
   admin page to update-capable.
 - **Reachability is the boundary.** The socket is mounted into the proxy alone. The proxy
-  joins only the `internal` network `omadia-control`, whose only other member is the updater.
+  joins only the `internal` network `idaria-control`, whose only other member is the updater.
   The proxy's flags shrink what a compromised updater can do; they are not a sandbox.
 - **The updater's own guards.** A shared bearer token (at least 16 characters, refuses to
   start without one), release tags only (`vX.Y.Z`, floating tags rejected), and a hard-coded
@@ -58,13 +58,13 @@ Chosen option: **A**.
   refuses without an audit store, and answers `202` without waiting, because the update
   recreates the container that serves the request. The UI polls status.
 - **Sequence.** Resolve targets, pull every image before stopping anything, pin
-  `OMADIA_VERSION` in the project-root `.env`, recreate each service from its own inspect
+  `IDARIA_VERSION` in the project-root `.env`, recreate each service from its own inspect
   output with only `Image` changed, then gate on the middleware's `/health` *reporting the new
   version* (default window 300 s, redirects not followed). On any failure: restore the pin and
   recreate the replaced containers on the previous image, in reverse order.
 - **Engines.** Ordering, gate, rollback and the protected list live in `updateJob.mjs`. An
   engine owns only what differs: `docker` (default) and `fly` (Machines API, one app-scoped
-  deploy token per managed app, no public address, `OMADIA_WITH_UPDATER=1` in
+  deploy token per managed app, no public address, `IDARIA_WITH_UPDATER=1` in
   `fly/deploy.sh`).
 - **The desktop app is out of scope here.** It reports platform `desktop` and updates itself
   (see [ADR-0152](0152-desktop-installers-signing-and-auto-update.md)).

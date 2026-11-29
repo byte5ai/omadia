@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); issue
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); issue
   #579 (PR #681), screener visibility #749 (PR #750), after the fail-open defect fixed in
   PR #748.
 
@@ -16,7 +16,7 @@ This record is retroactive: it documents a decision that is implemented on main.
 The Privacy Shield minimises what goes toward the model. Nothing did the mirror job on the
 way in: content the human did not write (an uploaded file, later a tool result) can carry
 instructions aimed at the model. The competitive analysis behind #579 found a product with
-three named security postures. omadia needed an organisation-wide knob with a safe default,
+three named security postures. idaria needed an organisation-wide knob with a safe default,
 a rule for what narrower settings may do to it, and an answer to the awkward question of
 what happens to a turn when the screener itself is down. A model cannot be trusted to
 screen its own untrusted input.
@@ -39,7 +39,7 @@ screen its own untrusted input.
 
 ## Decision Outcome
 
-Chosen option: **A** (`@omadia/channel-sdk` `securityPosture.ts`, orchestrator
+Chosen option: **A** (`@idaria/channel-sdk` `securityPosture.ts`, orchestrator
 `securityScreener.ts`).
 
 - **Postures.** `dangerous`: no inbound screening. `auto` (shipping default,

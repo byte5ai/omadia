@@ -1,6 +1,6 @@
 /**
  * API key: mint / hash / verify. Introduced by issue #438 inside
- * `@omadia/channel-api`, moved here unchanged by issue #439 so the kernel and
+ * `@idaria/channel-api`, moved here unchanged by issue #439 so the kernel and
  * any plugin can share the SAME implementation (core must never import from a
  * channel plugin).
  *
@@ -18,7 +18,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** Every minted key carries this prefix so it is greppable in logs/incidents
- *  and visually distinct from the other prefixed token families omadia mints. */
+ *  and visually distinct from the other prefixed token families idaria mints. */
 export const API_KEY_PREFIX = 'omk_';
 
 /** 32 random bytes → 43 base64url chars; with the prefix, a 47-char key. */

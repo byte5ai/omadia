@@ -14,11 +14,11 @@ import { describe, it } from 'node:test';
 import { hkdfSync, randomBytes } from 'node:crypto';
 
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
-import { createVerbEngine } from '@omadia/plugin-privacy-guard/dist/v4/verbs/index.js';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
+import { createVerbEngine } from '@idaria/plugin-privacy-guard/dist/v4/verbs/index.js';
 
 import {
   LINK_KEY_LENGTH,
@@ -39,7 +39,7 @@ const SECRET = Buffer.from('0123456789abcdef0123456789abcdef', 'utf8');
 const TOKEN = new RegExp(`^[0-9a-f]{${String(LINK_KEY_LENGTH)}}$`);
 
 describe('createDatasetLinkKeyer', () => {
-  const key = createDatasetLinkKeyer({ secret: SECRET, ownerOmadiaUserId: 'user-1' });
+  const key = createDatasetLinkKeyer({ secret: SECRET, ownerIdariaUserId: 'user-1' });
 
   it('is stable: the same value keys identically every time', () => {
     assert.equal(key('Anna Schmidt'), key('Anna Schmidt'));
@@ -55,14 +55,14 @@ describe('createDatasetLinkKeyer', () => {
 
   it('separates different values and different users', () => {
     assert.notEqual(key('Anna Schmidt'), key('Anna Schmitt'));
-    const other = createDatasetLinkKeyer({ secret: SECRET, ownerOmadiaUserId: 'user-2' });
+    const other = createDatasetLinkKeyer({ secret: SECRET, ownerIdariaUserId: 'user-2' });
     assert.notEqual(key('Anna Schmidt'), other('Anna Schmidt'));
   });
 
   it('depends on the secret', () => {
     const other = createDatasetLinkKeyer({
       secret: Buffer.from('another-secret-another-secret!!', 'utf8'),
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
     });
     assert.notEqual(key('Anna Schmidt'), other('Anna Schmidt'));
   });
@@ -101,9 +101,9 @@ describe('createDatasetLinkKeyer', () => {
 
   it('rejects an empty secret or owner', () => {
     assert.throws(() =>
-      createDatasetLinkKeyer({ secret: Buffer.alloc(0), ownerOmadiaUserId: 'u' }),
+      createDatasetLinkKeyer({ secret: Buffer.alloc(0), ownerIdariaUserId: 'u' }),
     );
-    assert.throws(() => createDatasetLinkKeyer({ secret: SECRET, ownerOmadiaUserId: '' }));
+    assert.throws(() => createDatasetLinkKeyer({ secret: SECRET, ownerIdariaUserId: '' }));
   });
 });
 
@@ -157,7 +157,7 @@ describe('buildDatasetFromCsv — link-key columns', () => {
     'Anna Schmidt,anna@example.com,34,aktiv\n' +
     'anna  schmidt,ANNA@example.com,34,aktiv\n' +
     ',,,aktiv\n';
-  const linkKey = createDatasetLinkKeyer({ secret: SECRET, ownerOmadiaUserId: 'user-1' });
+  const linkKey = createDatasetLinkKeyer({ secret: SECRET, ownerIdariaUserId: 'user-1' });
 
   it('writes no key columns when no keyer is supplied (byte-identical legacy output)', async () => {
     const r = await buildDatasetFromCsv(Buffer.from(csv, 'utf8'));
@@ -231,7 +231,7 @@ describe('importTabularDataset — link keys end to end', () => {
 
   async function importBoth(secret: Buffer | null) {
     const graph = new InMemoryKnowledgeGraph();
-    const common = { graph, ownerOmadiaUserId: 'user-1', format: 'csv' as const, linkKeySecret: secret };
+    const common = { graph, ownerIdariaUserId: 'user-1', format: 'csv' as const, linkKeySecret: secret };
     const a = await importTabularDataset({
       ...common,
       bytes: Buffer.from(csvA, 'utf8'),

@@ -10,5 +10,5 @@ import { APP_VERSION } from '../_lib/appVersion';
 export const dynamic = 'force-dynamic';
 
 export function GET(): Response {
-  return Response.json({ status: 'ok', service: 'omadia-web-ui', version: APP_VERSION });
+  return Response.json({ status: 'ok', service: 'idaria-web-ui', version: APP_VERSION });
 }

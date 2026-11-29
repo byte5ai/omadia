@@ -17,8 +17,8 @@
 // receiver decides which one counts. A message that does not fit stays what it
 // was: an ordinary message the receiver sees as such.
 
-import { parseCardReply, renderCardAsText, type ConversationMessageEvent } from '@omadia/channel-sdk';
-import type { CardAnswerValue, QuestionCard } from '@omadia/plugin-api';
+import { parseCardReply, renderCardAsText, type ConversationMessageEvent } from '@idaria/channel-sdk';
+import type { CardAnswerValue, QuestionCard } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 /** A question stays open this long when the card names no close. */

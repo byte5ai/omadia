@@ -1,4 +1,4 @@
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 import { turnContext } from './turnContext.js';
 
 /**

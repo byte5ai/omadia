@@ -7,7 +7,7 @@ import {
   type Principal,
   type RoleLookup,
   type RoleSource,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import {
   parseSharedSkillCapability,

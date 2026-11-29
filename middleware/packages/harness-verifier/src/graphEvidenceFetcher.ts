@@ -2,7 +2,7 @@ import type {
   FindEntitiesOptions,
   GraphNode,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { SoftClaim } from './claimTypes.js';
 import {
   isRecordHandle,

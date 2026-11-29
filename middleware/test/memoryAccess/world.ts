@@ -18,7 +18,7 @@ export const TENANTS: Readonly<Record<TenantKey, string>> = {
 
 export type UserKey = 'alice' | 'bob' | 'carol';
 export const USER_KEYS: readonly UserKey[] = ['alice', 'bob', 'carol'];
-/** Canonical omadia user ids (cluster roots; `acl_owners` validates uuids). */
+/** Canonical idaria user ids (cluster roots; `acl_owners` validates uuids). */
 export const USERS: Readonly<Record<UserKey, string>> = {
   alice: 'a11ce000-0000-4000-8000-0000000a11ce',
   bob: 'b0b00000-0000-4000-8000-000000000b0b',

@@ -106,7 +106,7 @@ async function callRouter(
 describe('agent-reference / Store filter for is_reference_only', () => {
   it('list endpoint hides plugins flagged is_reference_only', async () => {
     const catalog = makeFakeCatalog([
-      makePlugin('@omadia/agent-reference-maximum', { is_reference_only: true }),
+      makePlugin('@idaria/agent-reference-maximum', { is_reference_only: true }),
       makePlugin('de.byte5.integration.foo'),
     ]);
     const registry = new InMemoryInstalledRegistry();
@@ -122,7 +122,7 @@ describe('agent-reference / Store filter for is_reference_only', () => {
 
   it('detail endpoint returns 404 for plugins flagged is_reference_only', async () => {
     const catalog = makeFakeCatalog([
-      makePlugin('@omadia/agent-reference-maximum', { is_reference_only: true }),
+      makePlugin('@idaria/agent-reference-maximum', { is_reference_only: true }),
     ]);
     const registry = new InMemoryInstalledRegistry();
     const router = createStoreRouter({ catalog, registry });
@@ -130,7 +130,7 @@ describe('agent-reference / Store filter for is_reference_only', () => {
     // npm-scoped plugin IDs contain `/`, which Express won't match in a
     // `/:id` segment unless URL-encoded. The production UI URL-encodes
     // before fetching; mirror that here.
-    const encodedId = encodeURIComponent('@omadia/agent-reference-maximum');
+    const encodedId = encodeURIComponent('@idaria/agent-reference-maximum');
     const { status, body } = await callRouter(router, `/${encodedId}`);
     assert.equal(status, 404);
     const payload = body as { code: string };

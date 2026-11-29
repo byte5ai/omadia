@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); renewal
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); renewal
   with an absolute cap in #965 (PR #1190), server-side revocation in PR #1262.
 
 ## Context and Problem Statement
@@ -15,7 +15,7 @@ This record is retroactive: it documents the session model that is implemented o
 An operator signs in to the admin UI through a login provider and from then on every `/api`
 request, every channel WebSocket and every plugin admin router has to decide whether that
 sign-in still stands. A session store would answer this with a table read and a row delete.
-omadia started with a stateless signed cookie, which no server can end early on its own, and
+idaria started with a stateless signed cookie, which no server can end early on its own, and
 which a renewal chain could keep alive forever. How does a stateless session stay bounded,
 revocable and identical for every consumer?
 
@@ -39,7 +39,7 @@ revocable and identical for every consumer?
 
 Chosen option: **A**.
 
-- **The token.** `omadia_session` is an HS512 JWT (`auth/sessionJwt.ts`, issuer `omadia`),
+- **The token.** `idaria_session` is an HS512 JWT (`auth/sessionJwt.ts`, issuer `idaria`),
   written by one helper (`auth/sessionCookie.ts`: `HttpOnly`, `SameSite=Lax`, `Path=/`,
   `Secure` from `requestIsSecure`, see [ADR-0111](0111-request-trust-boundary-named-proxies-and-declared-scheme.md)).
   One window is 4 h (`SESSION_WINDOW_S`). The signing key is 64 random bytes in the vault

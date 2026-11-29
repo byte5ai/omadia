@@ -21,11 +21,11 @@ import { SESSION_COOKIE, isJwtExpiredOrMalformed } from './app/_lib/sessionToken
  *     UI itself + the login/logout/callback endpoints must be reachable
  *     without a session).
  *   - `/_next/*`, static assets, and Next's own route handlers pass through.
- *   - The pairing-discovery descriptor (`/.well-known/omadia-ui` and its
+ *   - The pairing-discovery descriptor (`/.well-known/idaria-ui` and its
  *     rewrite target `/pairing-discovery`) passes through, exact match only.
  *     A desktop client reads it before it has a session, and it carries
  *     nothing the middleware does not already serve without one.
- *   - Everything else requires an `omadia_session` cookie carrying an
+ *   - Everything else requires an `idaria_session` cookie carrying an
  *     unexpired JWT. We decode-only (no signature verify — backend's
  *     `requireAuth` is the authoritative check), so a stale/expired or
  *     malformed cookie bounces to `/login?return=<encoded original path>`
@@ -86,7 +86,7 @@ function isPublicPath(pathname: string): boolean {
   if (pathname === PAIRING_DISCOVERY_WELL_KNOWN_PATH) return true;
   if (pathname === PAIRING_DISCOVERY_HANDLER_PATH) return true;
   // Plugin-served UI surfaces (Teams Tabs iframe these from the bot-app
-  // shell; there is no omadia_session cookie in that context, only a
+  // shell; there is no idaria_session cookie in that context, only a
   // Teams SSO token in the iframe runtime). The next.config rewrite
   // forwards `/p/:path*` to middleware, which enforces the session on
   // every `auth: 'session'` plugin route (#1596) and answers 401 JSON.

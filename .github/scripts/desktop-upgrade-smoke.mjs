@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Desktop upgrade smoke: installs a packaged omadia desktop build on a clean CI
+// Desktop upgrade smoke: installs a packaged idaria desktop build on a clean CI
 // runner and drives it the way a person would, without a person.
 //
 //   fresh    install the candidate, finish the first-run wizard with a real
@@ -98,7 +98,7 @@ function appEnv() {
   }
   // Shared runners can need more than the 90 s a shipped app allows for the
   // first boot; a slower boot is reported as a warning (see drive()).
-  env.OMADIA_BOOT_TIMEOUT_MS = '300000';
+  env.IDARIA_BOOT_TIMEOUT_MS = '300000';
   return env;
 }
 
@@ -211,7 +211,7 @@ async function checkReady(log, label, launchedAt) {
   ).catch(() => {});
   const failures = log.lines(FAILURE_RE);
   check(`${label}.no-boot-failure`, 'no boot failure or secret-store refusal in the desktop log', failures.length === 0, failures[0]?.trim().slice(0, 300));
-  if (!check(`${label}.ready`, 'the desktop log says omadia is ready', log.text().includes(READY_LINE))) {
+  if (!check(`${label}.ready`, 'the desktop log says idaria is ready', log.text().includes(READY_LINE))) {
     throw new Error('the app never became ready');
   }
   const seconds = Math.round((Date.now() - launchedAt) / 1000);
@@ -280,7 +280,7 @@ function checkSecrets(label, probe, phase, result, ctx) {
 async function checkShell(page, kernel, log, label) {
   const refusals = log.lines(/\[ipc\] \S+ refused/);
   check(`${label}.no-ipc-refusal`, 'no IPC call from the app was refused', refusals.length === 0, refusals[0]?.trim().slice(0, 200));
-  const bridge = await page.evaluate(() => Object.keys(window.omadia ?? {}).sort()).catch((err) => [`error: ${err.message}`]);
+  const bridge = await page.evaluate(() => Object.keys(window.idaria ?? {}).sort()).catch((err) => [`error: ${err.message}`]);
   check(`${label}.ui-bridge`, 'the web UI page sees only uiReady and setUiLocale', bridge.join(',') === 'setUiLocale,uiReady', bridge.join(', ') || 'none');
   const store = kernel.json?.attachments?.store;
   const honoured = log.text().includes('[boot] attachments: on, kept in the data folder');

@@ -39,7 +39,7 @@ import {
 
 const SIGNING_KEY = new Uint8Array(32).fill(7);
 const OPERATOR = 'operator@example.com';
-const PLUGIN = '@omadia/agent-hr-dash';
+const PLUGIN = '@idaria/agent-hr-dash';
 const SLUG = '/p/agent-hr-dash';
 const TEAMS_PREFIX = `${SLUG}/teams`;
 const DATA_PREFIX = `${TEAMS_PREFIX}/_data`;
@@ -110,7 +110,7 @@ function dataRouter(): Router {
 function shellRouter(): Router {
   const r = Router();
   r.get('/absences', (_req, res) => {
-    res.status(200).type('html').send('<p id="omadia-status">Loading…</p>');
+    res.status(200).type('html').send('<p id="idaria-status">Loading…</p>');
   });
   return r;
 }
@@ -406,7 +406,7 @@ describe('#1620 — the Builder topology around a teams-sso route', () => {
       const res = await fetch(`${h.baseUrl}${TEAMS_PREFIX}/absences`);
       assert.equal(res.status, 200);
       const text = await res.text();
-      assert.ok(text.includes('omadia-status'));
+      assert.ok(text.includes('idaria-status'));
       assert.ok(!text.includes(SECRET_ROW));
     } finally {
       h.server.close();

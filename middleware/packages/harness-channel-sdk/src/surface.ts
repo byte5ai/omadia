@@ -1,5 +1,5 @@
 /**
- * Omadia UI canvas surface contracts (omadia-canvas-protocol/1.0).
+ * idaria UI canvas surface contracts (idaria-canvas-protocol/1.0).
  *
  * These types are ADDITIVE to the channel SDK: the `SurfaceStreamEvent` family
  * is folded into `ChatStreamEvent` (chatAgent.ts) as new discriminated arms, and
@@ -10,7 +10,7 @@
  * Nothing here changes an existing type — it only adds new ones.
  */
 
-import type { TargetRef } from '@omadia/plugin-api';
+import type { TargetRef } from '@idaria/plugin-api';
 
 /**
  * Opaque revision identifier for a canvas tree. Compared by EQUALITY ONLY — never
@@ -33,7 +33,7 @@ export interface DataRef {
   signedToken: string;
   /** ISO 8601 timestamp */
   expiresAt: string;
-  /** protocol 1.1 (omadia-ui#5): true → the server can re-resolve this data
+  /** protocol 1.1 (idaria-ui#5): true → the server can re-resolve this data
    *  deterministically (a refresh recipe exists); the client may surface an
    *  instant-refresh affordance. Absent = unknown (agent-fallback refresh). */
   refreshable?: boolean;

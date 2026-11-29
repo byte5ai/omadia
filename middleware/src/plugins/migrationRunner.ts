@@ -7,7 +7,7 @@ import {
   MigrationTimeoutError,
   type MigrationContext,
   type MigrationResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { PluginCatalog, PluginCatalogEntry } from './manifestLoader.js';
 import { versionDirection } from './versionDirection.js';
@@ -17,7 +17,7 @@ import type { NotificationRouter } from '../platform/notificationRouter.js';
 import type { UiRouteCatalog } from '../platform/uiRouteCatalog.js';
 import type { ServiceRegistry } from '../platform/serviceRegistry.js';
 import type { SecretVault } from '../secrets/vault.js';
-import type { NativeToolRegistry } from '@omadia/orchestrator';
+import type { NativeToolRegistry } from '@idaria/orchestrator';
 import type { InstalledRegistry } from './installedRegistry.js';
 import type { JobScheduler } from './jobScheduler.js';
 

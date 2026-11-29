@@ -12,15 +12,15 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
-import { createPrivacyTurnHandle, turnContext } from '@omadia/orchestrator';
-import type { SearchTurnsOptions } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
+import { createPrivacyTurnHandle, turnContext } from '@idaria/orchestrator';
+import type { SearchTurnsOptions } from '@idaria/plugin-api';
 import { boundTurnSearch } from '../src/platform/pluginContext.js';
-import { ContextRetriever } from '@omadia/orchestrator-extras';
-import { createSessionBriefingService } from '@omadia/orchestrator-extras/dist/index.js';
-import { SESSION_SUMMARY_MARKER } from '@omadia/orchestrator-extras/dist/sessionSummaryGenerator.js';
-import type { PrivacyGuardService, TurnIngest } from '@omadia/plugin-api';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
+import { createSessionBriefingService } from '@idaria/orchestrator-extras/dist/index.js';
+import { SESSION_SUMMARY_MARKER } from '@idaria/orchestrator-extras/dist/sessionSummaryGenerator.js';
+import type { PrivacyGuardService, TurnIngest } from '@idaria/plugin-api';
 
 function turn(
   scope: string,
@@ -215,7 +215,7 @@ describe('#1507 privacy handle reports a bypass', () => {
       sessionId: 's',
       turnId: 't',
       resolveBypass: (name) =>
-        name === bypassTool ? { pluginId: '@omadia/agent-confluence' } : undefined,
+        name === bypassTool ? { pluginId: '@idaria/agent-confluence' } : undefined,
     });
   }
 

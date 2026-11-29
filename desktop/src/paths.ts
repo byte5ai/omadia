@@ -8,9 +8,9 @@ import { log } from './log';
 /**
  * Resolves every on-disk location the desktop app needs, transparently handling
  * the two layouts:
- *   - packaged:  omadia runtime lives under `process.resourcesPath/omadia/*`
+ *   - packaged:  idaria runtime lives under `process.resourcesPath/idaria/*`
  *                (placed there as extraResources by electron-builder).
- *   - dev:       omadia runtime is the sibling `middleware/` + `web-ui/` of this
+ *   - dev:       idaria runtime is the sibling `middleware/` + `web-ui/` of this
  *                workspace in the repo checkout.
  *
  * All mutable state (vault, embedded DB, secrets, plugin uploads) lives under
@@ -18,7 +18,7 @@ import { log } from './log';
  * written inside the read-only app bundle.
  */
 
-const isDev = process.env['OMADIA_DESKTOP_DEV'] === '1' || !app.isPackaged;
+const isDev = process.env['IDARIA_DESKTOP_DEV'] === '1' || !app.isPackaged;
 
 /** One notice per launch, not one per snapshot call. */
 let syncedSnapshotNoticeLogged = false;
@@ -28,7 +28,7 @@ function runtimeRoot(): string {
     // desktop/ is a sibling of middleware/ and web-ui/ in the repo.
     return path.resolve(__dirname, '..', '..');
   }
-  return path.join(process.resourcesPath, 'omadia');
+  return path.join(process.resourcesPath, 'idaria');
 }
 
 function devRuntimeRoot(): string {
@@ -105,7 +105,7 @@ export function dbSocketParentDir(): string {
  *
  * NOT under the middleware tree: the adapter's old default was
  * `<middleware>/var/embedding-models`, which in a packaged app is inside
- * `Resources/omadia/` — i.e. inside the SIGNED bundle. Writing ~129 MB of
+ * `Resources/idaria/` — i.e. inside the SIGNED bundle. Writing ~129 MB of
  * weights there invalidates the macOS code signature and Gatekeeper then
  * refuses the next launch, with a reinstall as the only recovery.
  *

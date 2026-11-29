@@ -5,7 +5,7 @@
  *
  * The canvas side (human column headers, deriving the recipe from the
  * Privacy Shield's `sort` / `top_n` verbs) is tested in the
- * @omadia/ui-orchestrator plugin repo.
+ * @idaria/ui-orchestrator plugin repo.
  */
 
 import { strict as assert } from 'node:assert';

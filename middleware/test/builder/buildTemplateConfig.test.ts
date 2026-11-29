@@ -53,10 +53,10 @@ describe('loadBuildTemplateConfig', () => {
     _resetServiceTypeRegistryForTests();
   });
 
-  it('partitions @omadia/* into workspaceDeps and the rest into npmDeps', async () => {
+  it('partitions @idaria/* into workspaceDeps and the rest into npmDeps', async () => {
     const s = setup({
       pkg: {
-        dependencies: { '@omadia/plugin-api': '^0.1.0' },
+        dependencies: { '@idaria/plugin-api': '^0.1.0' },
         peerDependencies: { zod: '^3.23.8', typescript: '5.x' },
       },
       workspacePackages: ['plugin-api'],
@@ -70,7 +70,7 @@ describe('loadBuildTemplateConfig', () => {
       // B.12-4 — BUILD_TIME_ONLY_DEPS now includes React peers for the
       // shared build-template. Plugins without react-ssr ui_routes don't
       // import them; library/free-form-html only declare them transitively
-      // via the optional peerDependenciesMeta on @omadia/plugin-ui-helpers.
+      // via the optional peerDependenciesMeta on @idaria/plugin-ui-helpers.
       assert.deepEqual(cfg.npmDeps, {
         zod: '^3.23.8',
         typescript: '5.x',
@@ -82,7 +82,7 @@ describe('loadBuildTemplateConfig', () => {
       });
       assert.equal(Object.keys(cfg.workspaceDeps).length, 1);
       assert.equal(
-        cfg.workspaceDeps['@omadia/plugin-api'],
+        cfg.workspaceDeps['@idaria/plugin-api'],
         path.join(s.workspacePackagesRoot, 'plugin-api'),
       );
     } finally {
@@ -144,7 +144,7 @@ describe('loadBuildTemplateConfig', () => {
 
   it('fails loud when a @byte5/* dep references a non-existent workspace dir', async () => {
     const s = setup({
-      pkg: { dependencies: { '@omadia/missing': '^0.1.0' } },
+      pkg: { dependencies: { '@idaria/missing': '^0.1.0' } },
     });
     try {
       await assert.rejects(
@@ -201,7 +201,7 @@ describe('loadBuildTemplateConfig', () => {
 
   it('merges integration packages from serviceTypeRegistry into workspaceDeps (Theme A)', async () => {
     // Phase 5B: the historical assertion checked that the three byte5
-    // integration packages (`@omadia/integration-{odoo,confluence,
+    // integration packages (`@idaria/integration-{odoo,confluence,
     // microsoft365}`) auto-merged into workspaceDeps because the registry
     // was hardcoded against them. With the OSS-decoupling those packages
     // live in a separate repo. Test the dynamic-registration contract

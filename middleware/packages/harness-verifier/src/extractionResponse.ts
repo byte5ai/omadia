@@ -1,5 +1,5 @@
-import type { LlmResponse } from '@omadia/llm-provider';
-import { toolCalls } from '@omadia/llm-provider';
+import type { LlmResponse } from '@idaria/llm-provider';
+import { toolCalls } from '@idaria/llm-provider';
 
 /**
  * Reading — and describing — the claim extractor's tool-call response.

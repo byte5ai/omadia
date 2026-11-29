@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId } from '@idaria/plugin-api';
 
 // #133 (E6/E7) — listPlansForScope: scope-keyed plan lookup powering the
 // graph-view plan overlay + verifier-replan.

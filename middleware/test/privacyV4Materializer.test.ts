@@ -9,10 +9,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
-import { createVerbEngine } from '@omadia/plugin-privacy-guard/dist/v4/verbs/index.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
+import { createVerbEngine } from '@idaria/plugin-privacy-guard/dist/v4/verbs/index.js';
 import {
   MAX_CHAT_ROWS,
   MAX_TEXT_CELL_CHARS,
@@ -20,7 +20,7 @@ import {
   UNRENDERABLE_CELL,
   htmlToPlainText,
   materialize,
-} from '@omadia/plugin-privacy-guard/dist/v4/materializer.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/materializer.js';
 
 const HR_LEAVE = [
   { employee: 'Marvin Vomberg', days: 24 },

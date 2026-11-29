@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, QueryResult } from 'pg';
 
-import { AccessTracker } from '@omadia/knowledge-graph-neon/dist/accessTracker.js';
+import { AccessTracker } from '@idaria/knowledge-graph-neon/dist/accessTracker.js';
 
 interface CapturedQuery {
   sql: string;

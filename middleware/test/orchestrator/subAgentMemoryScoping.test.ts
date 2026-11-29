@@ -24,15 +24,15 @@ import type {
   LlmProvider,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+} from '@idaria/llm-provider';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 import {
   buildSubAgentDomainTools,
   MemoryBinder,
   NativeToolRegistry,
   Orchestrator,
   type ContextMemoryMode,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { TurnOrigin } from '../../packages/harness-channel-sdk/src/turnOrigin.js';
 import type {
@@ -49,7 +49,7 @@ const AGENT_SLUG = 'w5-agent';
 const AGENT_ROOT = `/memories/orchestrators/${AGENT_SLUG}`;
 const MEMORY_PATH = '/memories/note.md';
 
-/** Same shape `omadia-channel-teams` builds beside its `sessionScope`. */
+/** Same shape `idaria-channel-teams` builds beside its `sessionScope`. */
 function teamsOrigin(conversationId = 'c-1', teamId = 't-alpha'): TurnOrigin {
   return {
     channelType: 'teams',
@@ -211,7 +211,7 @@ type MemoryRegistration = 'handler-only' | 'with-spec';
 /**
  * Builds the registry the way a memory provider plugin does.
  *
- * `handler-only` is what `@omadia/memory` / `@omadia/memory-postgres` ship
+ * `handler-only` is what `@idaria/memory` / `@idaria/memory-postgres` ship
  * (`ctx.tools.registerHandler('memory', …)`): the kernel emits the
  * `memory_20250818` wire-spec itself, so the entry carries no `spec`.
  * `with-spec` is the registry's other public registration path — same root

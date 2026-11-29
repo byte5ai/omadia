@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ChatStreamEvent, IncomingTurn } from '@omadia/channel-sdk';
-import type { RoutineTurnInput, RoutinesIntegration } from '@omadia/plugin-api';
+import type { ChatStreamEvent, IncomingTurn } from '@idaria/channel-sdk';
+import type { RoutineTurnInput, RoutinesIntegration } from '@idaria/plugin-api';
 
 import { createCoreApi } from '../src/channels/coreApi.js';
 import type { CreateCoreApiOptions, RoutineTurnInfo } from '../src/channels/coreApi.js';

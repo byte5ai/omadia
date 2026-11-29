@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); issue #440, PR #537; hardened in
+- **Deciders:** idaria maintainers (recorded retroactively); issue #440, PR #537; hardened in
   audit round 5 (OM-98).
 - **Supersedes:** —
 

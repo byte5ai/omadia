@@ -66,7 +66,7 @@ export interface DatabaseExit {
   readonly kernelStopped: boolean;
 }
 
-const DATABASE_LOST_DURING_BOOT = 'the embedded database stopped while omadia was starting';
+const DATABASE_LOST_DURING_BOOT = 'the embedded database stopped while idaria was starting';
 
 /**
  * A start() or restart() that is still running.
@@ -109,7 +109,7 @@ export interface SupervisorOptions {
 }
 
 /**
- * Owns the lifecycle of the local omadia stack: embedded DB → kernel → web-ui.
+ * Owns the lifecycle of the local idaria stack: embedded DB → kernel → web-ui.
  * Children are forked from Electron's own binary running in pure-Node mode
  * (ELECTRON_RUN_AS_NODE=1), so we ship no separate Node runtime.
  */
@@ -301,13 +301,13 @@ export class Supervisor extends EventEmitter {
             signal: AbortSignal.timeout(2_000),
           });
           const body = res.ok ? ((await res.json()) as { status?: string } | null) : null;
-          // Only claim it's omadia if the distinctive health shape matches, not
+          // Only claim it's idaria if the distinctive health shape matches, not
           // any process that happens to answer 200.
           if (body?.status === 'ok') {
-            hint = `omadia already appears to be running on port ${kernelPort}.`;
+            hint = `idaria already appears to be running on port ${kernelPort}.`;
           }
         } catch {
-          /* not an omadia health endpoint — keep the generic hint */
+          /* not an idaria health endpoint — keep the generic hint */
         }
         throw new Error(hint);
       }
@@ -315,7 +315,7 @@ export class Supervisor extends EventEmitter {
 
       this.assertLiveGeneration(gen);
       this.assertDatabaseUp(bootDb);
-      this.progress('starting-kernel', 'Starting omadia kernel…');
+      this.progress('starting-kernel', 'Starting idaria kernel…');
       // Read once per boot: the env the kernel gets and the check below must
       // describe the same selection.
       const capabilities = this.readCapabilities();
@@ -345,7 +345,7 @@ export class Supervisor extends EventEmitter {
       this.assertLiveGeneration(gen);
       this.assertDatabaseUp(bootDb);
       this.state = 'running';
-      this.progress('ready', 'omadia is ready.');
+      this.progress('ready', 'idaria is ready.');
       return this.uiUrl;
     } catch (err) {
       const superseded = gen !== this.generation;
@@ -421,7 +421,7 @@ export class Supervisor extends EventEmitter {
       if (!kernelStopped) {
         // The kernel may still be running, and a database started now would be
         // within its reach, so the restart is left to the user.
-        this.progress('error', 'The embedded database stopped and the kernel did not exit. omadia does not restart on its own.');
+        this.progress('error', 'The embedded database stopped and the kernel did not exit. idaria does not restart on its own.');
       }
       this.emit('database-exit', { reason, kernelStopped } satisfies DatabaseExit);
     });
@@ -537,7 +537,7 @@ export class Supervisor extends EventEmitter {
       // at the keyboard is the operator. Set after `...process.env` on
       // purpose: this is a fact about how the shell runs the kernel, not a
       // preference an inherited value may override.
-      OMADIA_DESKTOP_EMBEDDED: 'true',
+      IDARIA_DESKTOP_EMBEDDED: 'true',
       DATABASE_URL: this.db?.databaseUrl ?? '',
       // Signals the kernel that DATABASE_URL points at our embedded Postgres,
       // whose loopback port can change between launches (collision → new port).
@@ -548,14 +548,14 @@ export class Supervisor extends EventEmitter {
       // change between starts (password repair, temp-dir fallback), so the
       // vault copy must never win here. Cloud/server leave this unset and
       // keep vault precedence.
-      OMADIA_EMBEDDED_DB: '1',
+      IDARIA_EMBEDDED_DB: '1',
       // Every pool the kernel opens authenticates with SCRAM-SHA-256 or fails,
       // like the shell's own connections (`scramOnlyConnect.ts`). On Windows
       // the server listens on loopback TCP, and a stock pg client would answer
       // a cleartext, MD5 or no-authentication offer from whatever took the
       // port while the server was down. Set after `...process.env`: an
       // inherited value must not switch it off.
-      OMADIA_DB_REQUIRE_SCRAM: '1',
+      IDARIA_DB_REQUIRE_SCRAM: '1',
       VAULT_KEY: vaultKey(),
       // #578's credential keychain is a separate trust domain with its own
       // master key; the kernel fail-hards in production without it. Missing
@@ -575,7 +575,7 @@ export class Supervisor extends EventEmitter {
       // the signed app bundle and a download there breaks the code signature.
       // A location, not a switch: the kernel auto-installs that adapter, and
       // its weights are fetched from the admin UI's Embedding Provider page.
-      OMADIA_EMBEDDING_MODEL_DIR: embeddingModelsDir(),
+      IDARIA_EMBEDDING_MODEL_DIR: embeddingModelsDir(),
       // The browser opens signed diagram URLs against this host base. Also a
       // location only: diagrams need the Diagrams plugin with a Kroki server
       // and S3 storage, which a desktop install does not ship.
@@ -706,7 +706,7 @@ export class Supervisor extends EventEmitter {
     // Cold Windows boots / AV scanning / large migration sets can exceed the
     // default 90s; allow an override without a rebuild.
     const timeout =
-      Number(process.env['OMADIA_BOOT_TIMEOUT_MS']) || Supervisor.KERNEL_BOOT_TIMEOUT_MS;
+      Number(process.env['IDARIA_BOOT_TIMEOUT_MS']) || Supervisor.KERNEL_BOOT_TIMEOUT_MS;
     await this.waitForHttp(`http://127.0.0.1:${port}/health`, timeout, 'kernel', gen, child);
   }
 

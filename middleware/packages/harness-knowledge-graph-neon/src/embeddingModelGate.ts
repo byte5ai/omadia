@@ -1,4 +1,4 @@
-import type { EmbeddingProviderMetadata } from '@omadia/plugin-api';
+import type { EmbeddingProviderMetadata } from '@idaria/plugin-api';
 import type { Pool, PoolClient } from 'pg';
 
 import {

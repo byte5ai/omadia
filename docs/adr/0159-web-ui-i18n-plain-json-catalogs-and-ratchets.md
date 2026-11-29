@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from `web-ui/CLAUDE.md` and the
+- **Deciders:** idaria maintainers (recorded retroactively from `web-ui/CLAUDE.md` and the
   code on main; literal scan from #687, whole-app ceiling and manifest rule from #1401)
 
 ## Context and Problem Statement

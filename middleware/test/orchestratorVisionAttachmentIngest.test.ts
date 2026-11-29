@@ -10,20 +10,20 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 import type {
   ContentPart,
   LlmProvider,
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   type AttachmentReader,
   type ChatTurnAttachment,
   NativeToolRegistry,
   Orchestrator,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { statedUploads } from './_helpers/statedUploads.js';
 
 const providerCapabilities = {

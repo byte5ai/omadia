@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { after, before, describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
-import { startGateRunner } from '@omadia/knowledge-graph-neon/dist/gateReevaluation.js';
+import { startGateRunner } from '@idaria/knowledge-graph-neon/dist/gateReevaluation.js';
 
 /**
  * #440 follow-up — the in-place gate re-evaluation, against a REAL Postgres.

@@ -3,7 +3,7 @@
  *
  * This file is deliberately SDK-, network- and key-free: corpus parsing,
  * majority-of-K voting, verdict-class comparison and summary formatting, plus
- * the shared types. Its only `@omadia/verifier` dependency is a `import type`
+ * the shared types. Its only `@idaria/verifier` dependency is a `import type`
  * (erased at runtime), so `test/goldenRunner.test.ts` can load it in the default
  * `npm test` glob WITHOUT the verifier package being built.
  *
@@ -25,7 +25,7 @@ import type {
   ClaimVerdict,
   EvidenceSnippet,
   VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type { OdooFixture } from './fixtureOdooReader.js';
 

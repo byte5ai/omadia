@@ -12,7 +12,7 @@ import {
   type HardClaim,
   type OdooReader,
   type TurnRecord,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 /**
  * #1574 / #1575 / #1579 — the deterministic checker anchors claims on the

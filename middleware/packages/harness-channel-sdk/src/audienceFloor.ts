@@ -94,7 +94,7 @@ export type AudienceUnknownReason =
  */
 const UNKNOWN_AUDIENCE_EXPLANATION: Readonly<Record<AudienceUnknownReason, string>> = {
   no_provider:
-    'this channel does not tell omadia who is in the conversation, so it cannot be bounded to what everyone present may do',
+    'this channel does not tell idaria who is in the conversation, so it cannot be bounded to what everyone present may do',
   provider_failed: 'the list of people in this conversation could not be read',
   empty_roster: 'the channel returned no participants for this conversation',
 };

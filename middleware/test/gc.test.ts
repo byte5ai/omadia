@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, QueryResult } from 'pg';
 
-import { runGcSweep } from '@omadia/knowledge-graph-neon/dist/gc.js';
+import { runGcSweep } from '@idaria/knowledge-graph-neon/dist/gc.js';
 
 interface CapturedQuery {
   sql: string;

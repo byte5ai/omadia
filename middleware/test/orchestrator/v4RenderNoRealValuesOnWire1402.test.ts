@@ -14,10 +14,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator, today, turnContext } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator, today, turnContext } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const HR_ROWS = [
   { employee: 'Paul Williams', job_title: 'Experienced Developer', work_email: 'paul.williams59@example.com' },

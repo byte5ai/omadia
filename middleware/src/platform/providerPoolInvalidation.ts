@@ -21,8 +21,8 @@
  *   - a scope purge: drop every entry and clear every breaker.
  */
 
-import type { LlmProviderPool } from '@omadia/llm-provider';
-import { legacyProviderApiKeyVaultKey } from '@omadia/llm-provider';
+import type { LlmProviderPool } from '@idaria/llm-provider';
+import { legacyProviderApiKeyVaultKey } from '@idaria/llm-provider';
 
 import type { SecretVaultWriteEvent } from '../secrets/vaultWriteEvents.js';
 import { providerIdFromApiKeyVaultKey } from './providerCredentialVerifier.js';

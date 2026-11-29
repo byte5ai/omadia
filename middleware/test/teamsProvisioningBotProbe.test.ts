@@ -270,7 +270,7 @@ describe('probeBot of connector 0.9.2, as it really answers (#2043 D10)', () => 
 describe('createBot refuses a retired app id (connector 0.9.2 BotAppIdRetiredError)', () => {
   it('fails at once with its own code and keeps the connector sentence that says what to do', async () => {
     const message =
-      "bot_app_id_retired: app id 'e30baf34-9b82-40d5-8a6f-6536c52edc9b' already had an Azure bot resource, which was deleted at 2026-11-18T17:24:49Z. A bot re-created under the same app id is rejected by the Bot Connector (401) although Azure reports it healthy, so 'omadia-mara-test-e30baf34' was not created. Delete this identity completely, including its app registration, and provision it again: it gets a new app id";
+      "bot_app_id_retired: app id 'e30baf34-9b82-40d5-8a6f-6536c52edc9b' already had an Azure bot resource, which was deleted at 2026-11-18T17:24:49Z. A bot re-created under the same app id is rejected by the Bot Connector (401) although Azure reports it healthy, so 'idaria-mara-test-e30baf34' was not created. Delete this identity completely, including its app registration, and provision it again: it gets a new app id";
     assert.deepEqual(botAppIdRetiredFailure(message).errorCode, 'bot_app_id_retired');
     assert.equal(classifyTeamsProvisioningError(botAppIdRetiredFailure(message).lastError).code, 'bot_app_id_retired');
     assert.match(botAppIdRetiredFailure('something else').lastError, /^bot_app_id_retired: something else$/);
@@ -302,7 +302,7 @@ describe('the run, when createBot throws BotAppIdRetiredError', () => {
           new Error(
             "bot_app_id_retired: app id 'app-123' already had an Azure bot resource, which was deleted. Delete this identity completely, including its app registration, and provision it again: it gets a new app id",
           ),
-          { name: 'BotAppIdRetiredError', botName: 'omadia-mara-test-app-123', msaAppId: 'app-123' },
+          { name: 'BotAppIdRetiredError', botName: 'idaria-mara-test-app-123', msaAppId: 'app-123' },
         );
       },
     } as unknown as TeamsProvisionerPort;

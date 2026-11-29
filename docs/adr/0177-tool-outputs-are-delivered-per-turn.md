@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W00 security fast track; issue #1961)
+- **Deciders:** idaria maintainers (wave 5, W00 security fast track; issue #1961)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -37,11 +37,11 @@ may collect it?
 
 Chosen option: **A**.
 
-- **Per-turn buffer.** `PerTurnBuffer` (`@omadia/diagrams`) files each output under the id of the
+- **Per-turn buffer.** `PerTurnBuffer` (`@idaria/diagrams`) files each output under the id of the
   turn whose tool call produced it and returns only that turn's on drain. It is bounded
   (`MAX_PENDING_TURNS`, oldest turn dropped) so turns that never drain do not grow it.
 - **Turn id source.** The kernel's `turnContext` service (`currentTurnId()`). Office reads it
-  directly (`@omadia/orchestrator`), Diagrams through `ctx.services` with
+  directly (`@idaria/orchestrator`), Diagrams through `ctx.services` with
   `optional_requires: ["turnContext@1"]`.
 - **Contract, unchanged signature.** The kernel calls every sink inside the finishing turn's
   context; a sink returns only what that turn produced. Documented on

@@ -19,7 +19,7 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
-import { HttpForbiddenError } from '@omadia/plugin-api';
+import { HttpForbiddenError } from '@idaria/plugin-api';
 
 import {
   audienceFloor,

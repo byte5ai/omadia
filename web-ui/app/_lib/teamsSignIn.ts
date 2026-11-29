@@ -1,6 +1,6 @@
 /**
  * Client boundary for the TENANT Teams sign-in (`/api/v1/operator/teams/*`,
- * byte5ai/omadia#924).
+ * byte5ai/idaria#924).
  *
  * WHY IT IS NOT IN `teamsIdentity.ts`. That module is the view of ONE agent's
  * provisioning identity. This one is the view of something the whole

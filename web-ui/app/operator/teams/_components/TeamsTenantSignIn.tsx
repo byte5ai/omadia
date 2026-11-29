@@ -18,7 +18,7 @@ import {
 } from '@/app/_lib/teamsSignIn';
 
 /**
- * The TENANT Teams sign-in (byte5ai/omadia#924).
+ * The TENANT Teams sign-in (byte5ai/idaria#924).
  *
  * WHY THIS IS A PAGE OF ITS OWN, and not a block in the agent detail panel.
  * One admin signs in once for the whole directory; every agent provisioned

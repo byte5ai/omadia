@@ -25,7 +25,7 @@ export interface EntityRef {
    * `'read'` for every observed entity (the common case — proxy reads,
    * search hits, page fetches). `'write'` for entities a plugin created or
    * mutated, e.g. the gated Confluence write tools
-   * (`@omadia/integration-confluence` >= 0.3.0: create page / update page /
+   * (`@idaria/integration-confluence` >= 0.3.0: create page / update page /
    * add comment). Consumers that don't care about the distinction can ignore
    * the field; the EntityRefBus forwards refs without inspecting `op`.
    */

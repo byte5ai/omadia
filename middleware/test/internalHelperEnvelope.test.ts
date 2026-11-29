@@ -25,8 +25,8 @@ import {
   type LlmResponse,
   type LlmStreamEvent,
   type ModelInfo,
-} from '@omadia/llm-provider';
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 import {
   buildSubAgentDomainTools,
   helperDefaultModelRef,
@@ -36,7 +36,7 @@ import {
   type McpManager,
   type ToolGrantRow,
   type SubAgentRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import {
   parentHoldsGrant,

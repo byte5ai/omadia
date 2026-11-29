@@ -21,8 +21,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import { TOOL_ERROR_PREFIX, withheldToolErrorNotice } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { TOOL_ERROR_PREFIX, withheldToolErrorNotice } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import { createPrivacyTurnHandle } from '../../packages/harness-orchestrator/src/privacyHandle.js';
 import {
   guardControlFlowResult,

@@ -35,7 +35,7 @@ env:
 jobs:
   mutation:
     name: memory ACL mutation (Stryker)
-    if: github.repository == 'byte5ai/omadia'
+    if: github.repository == 'byte5ai/idaria'
     runs-on: ubuntu-latest
     # No measured run yet: 120 is a ceiling, not an estimate. Tighten it to
     # the measured time plus a margin after the first runs.

@@ -9,9 +9,9 @@
  * delivery target and limits; the model chooses purpose, time, actions.
  */
 
-import { checkFlow, fieldClassesFromList } from '@omadia/orchestrator';
+import { checkFlow, fieldClassesFromList } from '@idaria/orchestrator';
 
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 
 import { formatInTimeZone, UTC_ZONE } from '../scheduler/zonedCron.js';
 import { conversationIdOf, type RecipientGrant } from './recipientGrants.js';

@@ -5,7 +5,7 @@ but build it as a **declarative descriptor engine** rather than hardcoded
 provider classes — so any future "connect X" plugin acquires standard
 authorization-code credentials through pure manifest data, **without a bespoke
 core PR**. Validate it end-to-end with a real, refresh-rotating IdP: a new
-**`@omadia/integration-atlassian`** (Jira Cloud, read-only) + companion agent.
+**`@idaria/integration-atlassian`** (Jira Cloud, read-only) + companion agent.
 
 This is the broker analogue of what GitHub did for the flow toolkit: the
 toolkit (layers 1+2) shipped validated by a real published plugin; the broker
@@ -14,12 +14,12 @@ consumer** (spec 004, D11 + FR-C6). This spec closes that asymmetry.
 
 Two artifacts, shipped in lockstep:
 
-1. **Core (PR against `byte5ai/omadia`)** — the declarative OAuth engine,
+1. **Core (PR against `byte5ai/idaria`)** — the declarative OAuth engine,
    `/oauth/start` + `/oauth/callback` broker routes, `ctx.oauthTokens`
    lazy-refresh accessor, and the `type:oauth` Connect-button UI.
-2. **`byte5ai/omadia-atlassian` (new public repo, Hub-distributed)** —
-   `@omadia/integration-atlassian` (holds the connection, publishes
-   `atlassian.jira@1`) + `@omadia/agent-atlassian` (Jira read tools).
+2. **`byte5ai/idaria-atlassian` (new public repo, Hub-distributed)** —
+   `@idaria/integration-atlassian` (holds the connection, publishes
+   `atlassian.jira@1`) + `@idaria/agent-atlassian` (Jira read tools).
 
 ---
 
@@ -36,7 +36,7 @@ Two artifacts, shipped in lockstep:
 | E7 | v1 product scope | **Jira read-only**: `jira_search` (JQL), `jira_get_issue`, `jira_my_issues`, `jira_list_projects`. Scopes `read:jira-work read:jira-user offline_access` | Fully exercises the broker (auth-code + PKCE + rotating-refresh + `cloud_id` discovery + a real authenticated call) with zero side-effect risk and the fastest live smoke. Mirrors GitHub v1's read-only posture. Confluence + write = fast-follow. |
 | E8 | Plugin shape | **integration + agent**, mirroring GitHub. Integration publishes `atlassian.jira@1`; agent `requires` it and exposes the tools | Clean capability seam; swappable agent; known shape. |
 | E9 | Compat / fallback | The Atlassian plugin **requires** the broker (no manual-paste fallback exists for OAuth). `compat.core` floored at the broker-shipping core | Unlike GitHub (which had a paste path), an OAuth-only integration has no degraded mode — if the core lacks the broker, the Connect action simply isn't offered. Documented + gated. |
-| E10 | Repo home | New public repo **`byte5ai/omadia-atlassian`** | Org has standardized on one-repo-per-plugin (`omadia-google-workspace`, `omadia-channel-*`, `omadia-plugin-starter`). |
+| E10 | Repo home | New public repo **`byte5ai/idaria-atlassian`** | Org has standardized on one-repo-per-plugin (`idaria-google-workspace`, `idaria-channel-*`, `idaria-plugin-starter`). |
 | E11 | Sequencing | Broker-in-core **first** (with the dormant Microsoft descriptor as a regression fixture + a stub-IdP integration test, no network), THEN the Atlassian plugin against it, THEN ship together | The engine is validated hermetically; only the final real-Jira smoke needs an external site. |
 | E12 | MS descriptor | The dormant `MicrosoftGraphProvider` (spec 004 carry-over) collapses into a **descriptor fixture** proving the engine reproduces its exact authorize/token/refresh requests (incl. `{tenant_id}` URL interpolation) | Validates the engine covers a second real dialect for free; retires the bespoke class. No MS *consumer* ships here. |
 
@@ -68,7 +68,7 @@ type:oauth field  ──►  GET /api/v1/install/oauth/start   (operator-authed)
         └──────────────────────────────────┬───────────────────────────────────────┘
                                             │ validates the broker end-to-end
                        ┌────────────────────┴─────────────────────┐
-                       │  @omadia/integration-atlassian            │
+                       │  @idaria/integration-atlassian            │
                        │   setup: client_id, client_secret(secret),│
                        │          connection (type:oauth)          │
                        │   oauth_providers: [atlassian descriptor]  │
@@ -79,7 +79,7 @@ type:oauth field  ──►  GET /api/v1/install/oauth/start   (operator-authed)
                        └────────────────────┬─────────────────────┘
                                             │ requires atlassian.jira@1
                        ┌────────────────────┴─────────────────────┐
-                       │  @omadia/agent-atlassian                  │
+                       │  @idaria/agent-atlassian                  │
                        │   jira_search · jira_get_issue ·          │
                        │   jira_my_issues · jira_list_projects     │
                        └───────────────────────────────────────────┘
@@ -157,7 +157,7 @@ The engine parses standard token responses (`access_token`, `refresh_token`,
   the store-detail page (pluginId re-connect after revocation). Reuses the
   spec-004 `ctx.status` badge/banner for the "needs connection" hint.
 
-## Phase I — `@omadia/integration-atlassian` (new repo)
+## Phase I — `@idaria/integration-atlassian` (new repo)
 
 - **FR-I1** — Manifest: `kind: integration`; setup fields `client_id` (string),
   `client_secret` (secret), `connection` (`type:oauth`, `provider: atlassian`,
@@ -174,7 +174,7 @@ The engine parses standard token responses (`access_token`, `refresh_token`,
   + `cloud_id` + `ctx.http`, hitting `api.atlassian.com/ex/jira/{cloud_id}/rest/api/3/…`.
   Read methods only: `search(jql)`, `getIssue(key)`, `myIssues()`, `listProjects()`.
 
-## Phase J — `@omadia/agent-atlassian` (new repo)
+## Phase J — `@idaria/agent-atlassian` (new repo)
 
 - **FR-J1** — `kind: agent`; `requires: ["atlassian.jira@^1"]`; exposes
   `jira_search`, `jira_get_issue`, `jira_my_issues`, `jira_list_projects` as
@@ -192,8 +192,8 @@ The engine parses standard token responses (`access_token`, `refresh_token`,
   connect → callback persists tokens → `cloud_id` resolved → `jira_search`
   returns real issues → token transparently refreshes near expiry → re-connect
   from store-detail works.
-- **FR-K3** — Land the core PR; publish `@omadia/integration-atlassian` 0.1.0 +
-  `@omadia/agent-atlassian` 0.1.0 to the Hub in lockstep.
+- **FR-K3** — Land the core PR; publish `@idaria/integration-atlassian` 0.1.0 +
+  `@idaria/agent-atlassian` 0.1.0 to the Hub in lockstep.
 
 ---
 
@@ -267,8 +267,8 @@ badge. FR-H2.
 Engine units + stub-IdP broker integration tests (SC-F/G/H). Land core PR.
 FR-K1.
 
-### T28 — `byte5ai/omadia-atlassian` scaffold (new repo)
-From `omadia-plugin-starter`. Workspace for both packages; ZIP build.
+### T28 — `byte5ai/idaria-atlassian` scaffold (new repo)
+From `idaria-plugin-starter`. Workspace for both packages; ZIP build.
 
 ### T29 — integration-atlassian
 Manifest (descriptor + oauth field + perms), `cloud_id` resolution, status

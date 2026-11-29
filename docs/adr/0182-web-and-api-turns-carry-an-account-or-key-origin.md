@@ -39,9 +39,9 @@ from, and what does it map to?
 
 Chosen option: **A**.
 
-- **Web chat** (`POST /api/chat`, `/api/chat/stream`): `webAccountOrigin(omadiaUserId)` =
+- **Web chat** (`POST /api/chat`, `/api/chat/stream`): `webAccountOrigin(idariaUserId)` =
   `{ channelType: 'http', scope: { kind: 'personal', userId }, conversationType: 'direct' }`,
-  built only from `req.session.omadia_user_id` (`webTurnOrigin`, `routes/chat.ts`); without such
+  built only from `req.session.idaria_user_id` (`webTurnOrigin`, `routes/chat.ts`); without such
   a session the turn stays context-free. The scope, `sessionId` and `x-user-id` never feed it.
 - **Web routines** (`channel = 'web'`): the same origin from `routine.userId`, which the web
   chat stamped from the same session (`routineOrigin`, `routineRunner.ts`). Routines of other
@@ -70,7 +70,7 @@ Chosen option: **A**.
 - **Reserved origin types.** `readTurnOrigin` (`orchestratorDispatcher.ts`) drops an origin a
   channel plugin states with `channelType` `http` (the web account room counts its user id as
   canonical without an identity lookup), and accepts `api` only from the Public API channel
-  (`@omadia/channel-api`). The turn then runs context-free and a `[security-audit]` line is
+  (`@idaria/channel-api`). The turn then runs context-free and a `[security-audit]` line is
   logged.
 - ⚪ **Neutral:** The Public API channel plugin is trusted to name the key it authenticated,
   as every channel plugin is trusted for its own origin (ADR-0145).

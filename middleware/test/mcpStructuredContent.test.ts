@@ -39,7 +39,7 @@ import {
   type McpServerConfig,
   type McpSidecarPayload,
   type McpToolDescriptor,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 // ── 1. renderToolResult golden suite ────────────────────────────────────────
 

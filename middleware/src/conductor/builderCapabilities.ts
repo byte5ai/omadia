@@ -8,7 +8,7 @@
 // The source of truth is the same list `invokeAction` dispatches on
 // (`listActions`), so the signal and the runtime cannot disagree.
 
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 export interface MissingCapability {
   stepId: string;

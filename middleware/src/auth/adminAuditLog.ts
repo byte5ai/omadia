@@ -114,7 +114,7 @@ export type AuditAction =
   // its SQL grant. `before`/`after` carry the granted set, so the history
   // survives a revoke that DELETEs the grant row.
   // ADR-0225 — an operator linked a channel account (Telegram, …) to an
-  // omadia account, or removed that link. The actor is the operator who
+  // idaria account, or removed that link. The actor is the operator who
   // offered the link; `target` is `channel_identity:<kind>:<id>`,
   // `before`/`after` the linked `users.id`.
   | 'channel_identity.link'
@@ -252,7 +252,7 @@ export type AuditAction =
   | 'registry.create'
   | 'registry.update'
   | 'registry.delete'
-  // #1329 — public API-key lifecycle (`@omadia/channel-api` /admin/keys),
+  // #1329 — public API-key lifecycle (`@idaria/channel-api` /admin/keys),
   // written through `ctx.operatorAuth.recordAdminAction`. Never carries the
   // token or its hash.
   // #1336 — a Danger-Zone memory purge. Written before anything is deleted,
@@ -302,7 +302,7 @@ export type AuditAction =
  * event into the ledger an incident responder trusts.
  */
 const API_KEY_TARGET = /^api-key:[0-9a-f-]{36}$/;
-const API_KEY_PLUGINS: readonly string[] = ['@omadia/channel-api'];
+const API_KEY_PLUGINS: readonly string[] = ['@idaria/channel-api'];
 
 export const PLUGIN_AUDIT_POLICY: Readonly<
   Partial<Record<AuditAction, { readonly plugins: readonly string[]; readonly target: RegExp }>>
@@ -361,7 +361,7 @@ export function auditActorFromLabel(label: string | undefined): AuditActor {
  *
  * `id` is the `users.id` the session was minted for (claim `uid`) — the same
  * uuid `auth.session_renew` and `auth.first_admin_create` store. Not
- * `omadia_user_id` (the knowledge-graph cluster id, another namespace) and
+ * `idaria_user_id` (the knowledge-graph cluster id, another namespace) and
  * not `sub` (an email for local accounts — #775: an email in the uuid column
  * makes the INSERT fail). A token minted before `uid` existed yields no id,
  * never a guess. `email` is denormalised for reading the trail.
@@ -549,7 +549,7 @@ export type WebhookAuditChange = WebhookAuditEvent & {
 /** …plus who did it, which only the request can supply. */
 export type WebhookAuditEntryInput = WebhookAuditChange & {
   actor: string;
-  /** The session's omadia user uuid when there is one — see #775: `actor` is the SUB
+  /** The session's idaria user uuid when there is one — see #775: `actor` is the SUB
    *  (an email under local auth) and must never reach the uuid `admin_audit.actor_id`. */
   actorUserId?: string;
 };

@@ -12,7 +12,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 
 import { parseDocument } from 'yaml';
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import { CHAT_PEER_AGENTS_SERVICE } from '../packages/harness-orchestrator/src/plugin.js';
 

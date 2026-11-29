@@ -7,7 +7,7 @@ import express from 'express';
 import type { Express } from 'express';
 import type { Pool } from 'pg';
 
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { createConductorRouter } from '../src/conductor/routes.js';
 import type { ConductorRouterDeps } from '../src/conductor/routes.js';

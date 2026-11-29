@@ -7,7 +7,7 @@ import {
   NetRateLimitError,
   type NetAccessor,
   type NetConnectOptions,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Per-plugin raw-TCP egress accessor — the line-protocol sibling of

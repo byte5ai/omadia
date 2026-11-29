@@ -5,7 +5,7 @@ contract, and the automated guard. Implementation lands against these documents.
 
 **Goal.** Turn the Dev Platform from a hard-wired core subsystem into an installable,
 uninstallable plugin living in **its own repository** — its own backend, database schema,
-configuration, UI and menu entries — until the `omadia` repository contains no reference to
+configuration, UI and menu entries — until the `idaria` repository contains no reference to
 it at all.
 
 ---
@@ -66,7 +66,7 @@ it at all.
 
 ### Phase A — C1 shipped
 
-- **Golden `.d.ts` snapshot for `@omadia/plugin-api`.** The contract is now machine-checked:
+- **Golden `.d.ts` snapshot for `@idaria/plugin-api`.** The contract is now machine-checked:
   `packages/plugin-api/api-snapshot/plugin-api.d.ts.snap` holds every emitted declaration
   (comments stripped, whitespace normalized, files in sorted path order), and
   `packages/plugin-api/test/apiSnapshot.test.ts` fails the middleware suite on any drift. The
@@ -167,7 +167,7 @@ it at all.
   `crypto.timingSafeEqual` over `req.rawBody` — valid signature 200, tampered body 401, after
   deactivate 404 (from C4's terminating mount, not the authenticated stack), and a
   `body:'json'` sibling still gets parsed JSON.
-- `@omadia/plugin-api` gains `RouteAuthMode`, `RouteBodyMode`, `RouteRegisterOptions`;
+- `@idaria/plugin-api` gains `RouteAuthMode`, `RouteBodyMode`, `RouteRegisterOptions`;
   golden snapshot regenerated and the package bumped `1.0.0 → 1.1.0` per C1's rule.
   Decoupling ratchet unchanged — 3300, the baseline as it stands on `main` after
   C8 and the publish primitive; C6 adds no dev-platform reference.
@@ -243,7 +243,7 @@ replaces the separately-served `admin-ui.css`.
 ### C10 — the flip (this PR)
 
 **Shipped.** The Dev Platform is gone from core. It lives in
-`byte5ai/omadia-dev-platform` and installs via the Hub (or a ZIP upload).
+`byte5ai/idaria-dev-platform` and installs via the Hub (or a ZIP upload).
 
 - **~49k LOC / 213 files deleted in one PR**, because a partial delete leaves `tsc`
   red: the backend tree, its 58 test files, the runner shim, three sidecars, the
@@ -345,7 +345,7 @@ because nothing in the handoff writes to core's ledger:
 1. The donor rows in `_multi_orchestrator_migrations` are untouched — a test asserts
    the table is byte-for-byte identical after a seed. Revert C10 and core's migrator
    finds its ledger exactly as it left it, applies nothing, and boots.
-2. The plugin's ledger (`plg_omadia_dev_platform_migrations`) is a table only the
+2. The plugin's ledger (`plg_idaria_dev_platform_migrations`) is a table only the
    plugin reads. An uninstall may drop it or orphan it (D3: orphan by default); either
    way core never looks at it.
 3. The `dev_*` tables themselves are never dropped by the handoff. C10 kept the
@@ -407,7 +407,7 @@ Two facts outlive the guard:
   it is generic GitHub App auth. Moving it into the plugin repository would recreate the
   reverse dependency across a repo boundary.
 
-The plugin lives at `byte5ai/omadia-dev-platform`.
+The plugin lives at `byte5ai/idaria-dev-platform`.
 
 **Definition of done:** every row of `acceptance.md` §2 passes, and the install/uninstall
 criteria in `acceptance.md` §3 pass.

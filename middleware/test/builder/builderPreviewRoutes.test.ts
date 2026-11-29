@@ -820,7 +820,7 @@ describe('builder preview routes', () => {
       harness = await startHarness({
         tmpDir: tmp,
         fakeHandle: {
-          agentId: '@omadia/agent-weather',
+          agentId: '@idaria/agent-weather',
           routeCaptures: [{ prefix: '/p/agent-weather', router: pageRouter, disposed: false }],
         },
       });

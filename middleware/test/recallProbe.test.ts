@@ -1,22 +1,22 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { toSemanticAnswer } from '@omadia/channel-sdk';
-import type { ChatTurnResult } from '@omadia/channel-sdk';
-import type { EmbeddingClient } from '@omadia/embeddings';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { toSemanticAnswer } from '@idaria/channel-sdk';
+import type { ChatTurnResult } from '@idaria/channel-sdk';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   ContextRetriever,
   createRecallRelevanceJudge,
-} from '@omadia/orchestrator-extras';
-import type { RecallRelevanceJudge } from '@omadia/orchestrator-extras';
-import type { LlmProvider } from '@omadia/llm-provider';
+} from '@idaria/orchestrator-extras';
+import type { RecallRelevanceJudge } from '@idaria/orchestrator-extras';
+import type { LlmProvider } from '@idaria/llm-provider';
 import type {
   ProcessMemoryService,
   ProcessQueryHit,
   RecalledContext,
-} from '@omadia/plugin-api';
-import { turnNodeId } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { turnNodeId } from '@idaria/plugin-api';
 
 // Cross-session KG-recall probe — R0 (listRecentPlans), R1 (team-visibility
 // for curated-memory recall), R2 (ContextRetriever plan/process/insight legs).
@@ -151,7 +151,7 @@ describe('R1 · team-visibility for curated-memory recall', () => {
       kind: 'reference',
       summary: 'shared team knowledge',
       createdBy: 'web:bob',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: ['bob'], // owned by bob
       // #1823 — shared on purpose: defaults are private now.
       visibility: 'team',
@@ -165,7 +165,7 @@ describe('R1 · team-visibility for curated-memory recall', () => {
     await seedTeamMk(kg);
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: ALIGNED,
-      viewerOmadiaUserId: 'alice', // not in acl_owners
+      viewerIdariaUserId: 'alice', // not in acl_owners
     });
     assert.equal(hits.length, 0);
   });
@@ -175,7 +175,7 @@ describe('R1 · team-visibility for curated-memory recall', () => {
     const mkId = await seedTeamMk(kg);
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: ALIGNED,
-      viewerOmadiaUserId: 'alice',
+      viewerIdariaUserId: 'alice',
       teamVisibility: true,
     });
     assert.equal(hits.length, 1);
@@ -187,7 +187,7 @@ describe('R1 · team-visibility for curated-memory recall', () => {
     await seedTeamMk(kg);
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: ALIGNED,
-      viewerOmadiaUserId: 'bob',
+      viewerIdariaUserId: 'bob',
     });
     assert.equal(hits.length, 1);
   });
@@ -231,7 +231,7 @@ describe('R2 · ContextRetriever cross-session recall legs', () => {
       kind: 'reference',
       summary: 'staging DSN is in the vault under billing/staging',
       createdBy: 'web:bob',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: ['bob'],
     });
     kg.setEmbedding(mk.memorableKnowledgeNodeId, ALIGNED);
@@ -409,7 +409,7 @@ describe('R2 · ContextRetriever cross-session recall legs', () => {
         kind: 'reference',
         summary: `Insight ${String(i)}: ${'kontextreiche Erkenntnis. '.repeat(10)}`,
         createdBy: 'web:bob',
-        involvedOmadiaUserIds: [],
+        involvedIdariaUserIds: [],
         aclOwners: ['bob'],
       });
       kg.setEmbedding(mk.memorableKnowledgeNodeId, ALIGNED);
@@ -560,7 +560,7 @@ describe('R7 · turn-level recall gate (plans + processes + insights)', () => {
       kind: 'reference',
       summary: 'unrelated prior-session insight',
       createdBy: 'web:bob',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: ['bob'],
     });
     kg.setEmbedding(mk.memorableKnowledgeNodeId, ALIGNED);
@@ -640,7 +640,7 @@ describe('R7 · turn-level recall gate (plans + processes + insights)', () => {
       kind: 'reference',
       summary: 'aligned prior-session insight',
       createdBy: 'web:bob',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: ['bob'],
     });
     kg.setEmbedding(mk.memorableKnowledgeNodeId, ALIGNED);
@@ -947,7 +947,7 @@ describe('R9 · ContextRetriever applies the relevance judge to recalled', () =>
       kind: 'reference',
       summary: 'generic note about billing access',
       createdBy: 'web:bob',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: ['bob'],
     });
     kg.setEmbedding(mk.memorableKnowledgeNodeId, ALIGNED);

@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — public barrel.
+ * @idaria/orchestrator-extras — public barrel.
  *
  * Sub-Commit 2a: re-exports the four moved tool-set classes plus the
  * `sessionTranscriptParser` helper that `graphBackfill` consumes (no
@@ -64,14 +64,14 @@ export type {
   AssembledExclusion,
 } from './contextRetriever.js';
 // Cross-session recall payload types are canonically defined in
-// @omadia/plugin-api; re-exported here for back-compat with consumers that
+// @idaria/plugin-api; re-exported here for back-compat with consumers that
 // import them alongside `AssembledContext` from this package.
 export type {
   RecalledContext,
   RecalledPlan,
   RecalledProcess,
   RecalledInsight,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 // OB-75 — palaia Phase 6 Session-Continuity (Briefings + Summaries).
 export {
@@ -140,7 +140,7 @@ export { CaptureFilteringKnowledgeGraph } from './captureFilteringKnowledgeGraph
 export type { CaptureFilteringKnowledgeGraphOptions } from './captureFilteringKnowledgeGraph.js';
 
 // KG-ACL Slice 4a — Palaia-Excerpt-Extractor for the save-as-memory
-// suggestion. Capability contract lives in @omadia/plugin-api
+// suggestion. Capability contract lives in @idaria/plugin-api
 // (PalaiaExcerpt + PalaiaExcerptExtractor); this Haiku-backed
 // implementation is what the orchestrator wires into its `done`
 // stream-event spread and what Slice 4b's auto-promotion pipeline
@@ -161,7 +161,7 @@ export {
   syncDurableRules,
   isDurableRulePath,
   DURABLE_RULES_PREFIX,
-  SYSTEM_ACTOR_OMADIA_USER_ID,
+  SYSTEM_ACTOR_IDARIA_USER_ID,
 } from './promoteDurableRule.js';
 export type {
   PromoteRuleInput,

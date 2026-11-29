@@ -19,8 +19,8 @@
  * it after every boot; before this existed the wizard's switch was stored and
  * never read, and nothing could tell.
  */
-import { createTigrisStore } from '@omadia/diagrams';
-import type { TigrisStore } from '@omadia/diagrams';
+import { createTigrisStore } from '@idaria/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
 
 import type { Config } from '../config.js';
 import { createFilesystemObjectStore } from './filesystemObjectStore.js';

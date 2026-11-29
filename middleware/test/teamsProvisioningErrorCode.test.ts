@@ -26,7 +26,7 @@ import {
 } from '../src/routes/operatorAgents.js';
 
 /**
- * byte5ai/omadia#897 — the runner persists the STRUCTURED failure.
+ * byte5ai/idaria#897 — the runner persists the STRUCTURED failure.
  *
  * Until #897 the only thing the runner wrote was an English sentence, and the
  * operator route rebuilt `last_error_detail` by parsing it. Now every failure
@@ -174,7 +174,7 @@ const SCENARIOS: ReadonlyArray<{
   },
   {
     name: 'bot handle taken',
-    err: namedError('BotHandleUnavailableError', 'handle taken', { botName: 'omadia-hr-bot' }),
+    err: namedError('BotHandleUnavailableError', 'handle taken', { botName: 'idaria-hr-bot' }),
     maxAttempts: 3,
     code: 'bot_handle_unavailable',
     detail: null,

@@ -48,7 +48,7 @@ function agent(config: Record<string, unknown>): OperatorAgentDto {
     name: 'human-ressources',
     privacyProfile: 'default',
     enabled: true,
-    plugins: [{ id: '@omadia/integration-odoo', config, enabled: true }],
+    plugins: [{ id: '@idaria/integration-odoo', config, enabled: true }],
     bindings: [],
   } as unknown as OperatorAgentDto;
 }
@@ -56,7 +56,7 @@ function agent(config: Record<string, unknown>): OperatorAgentDto {
 function catalog(): PluginCatalogEntryDto[] {
   return [
     {
-      id: '@omadia/integration-odoo',
+      id: '@idaria/integration-odoo',
       name: 'Odoo Connector',
       kind: 'integration',
       version: '0.2.0',
@@ -173,7 +173,7 @@ describe('PluginConfigModal', () => {
 
     expect(onReplace).toHaveBeenCalledWith([
       {
-        id: '@omadia/integration-odoo',
+        id: '@idaria/integration-odoo',
         enabled: true,
         config: { odoo_page_size: '250' },
       },
@@ -198,7 +198,7 @@ describe('PluginConfigModal', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onReplace).toHaveBeenCalledWith([
-      { id: '@omadia/integration-odoo', enabled: true, config: {} },
+      { id: '@idaria/integration-odoo', enabled: true, config: {} },
     ]);
   });
 

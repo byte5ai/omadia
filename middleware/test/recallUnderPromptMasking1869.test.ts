@@ -17,8 +17,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { LlmRequest } from '@omadia/llm-provider';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { LlmRequest } from '@idaria/llm-provider';
 
 import type { ChatTurnInput } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -29,7 +29,7 @@ import {
 import {
   ContextRetriever,
   type AssembleForBudgetInput,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import { promptMaskingPrivacy, surrogate } from './_helpers/promptMaskingPrivacy.js';
 import { scriptedModel, text } from './_helpers/replayTurnFixture.js';
 

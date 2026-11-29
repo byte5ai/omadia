@@ -18,8 +18,8 @@
 //
 // Without the option the call is what it always was.
 
-import { perCallerService } from '@omadia/plugin-api';
-import { rosterStatusOf, type ConversationRoster } from '@omadia/channel-sdk';
+import { perCallerService } from '@idaria/plugin-api';
+import { rosterStatusOf, type ConversationRoster } from '@idaria/channel-sdk';
 
 import { KERNEL_SERVICE_CALLER, type ServiceRegistry } from '../platform/serviceRegistry.js';
 import type { ConversationRosterRegistry } from './rosterRegistry.js';

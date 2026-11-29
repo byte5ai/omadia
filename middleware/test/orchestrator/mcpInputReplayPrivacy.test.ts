@@ -25,7 +25,7 @@
  * store isolates the replay half — the code this file exists to pin — from it.
  * The full two-turn parking flow is covered by `mcpInputRequired.test.ts`.
  *
- * Imported from SOURCE, not from the `@omadia/orchestrator` barrel. The barrel
+ * Imported from SOURCE, not from the `@idaria/orchestrator` barrel. The barrel
  * resolves to `dist/`, so a mutation in `src/` would otherwise be invisible
  * without a rebuild and a mutation check could report GREEN over stale code.
  */
@@ -52,9 +52,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent, PendingMcpInputCard } from '@omadia/channel-sdk';
-import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent, PendingMcpInputCard } from '@idaria/channel-sdk';
+import type { PrivacyGuardService, PrivacyToolErrorRequest } from '@idaria/plugin-api';
 import {
   InMemoryPendingMcpInputStore,
   type McpInputReplayer,

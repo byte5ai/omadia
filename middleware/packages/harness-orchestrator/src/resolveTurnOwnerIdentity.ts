@@ -1,5 +1,5 @@
-import { makePrincipal, type ChatTurnInput, type Principal } from '@omadia/channel-sdk';
-import type { ChannelIdentityIngest, ChannelKind, KnowledgeGraph } from '@omadia/plugin-api';
+import { makePrincipal, type ChatTurnInput, type Principal } from '@idaria/channel-sdk';
+import type { ChannelIdentityIngest, ChannelKind, KnowledgeGraph } from '@idaria/plugin-api';
 
 import { isWebAccountTurn } from './webAccountOrigin.js';
 
@@ -60,7 +60,7 @@ export function originChannelIdentity(
 }
 
 /**
- * #430 fixup (reviewer round 5) — resolves the ONE canonical `omadiaUserId`
+ * #430 fixup (reviewer round 5) — resolves the ONE canonical `idariaUserId`
  * for a turn, once, so every turn-scoped consumer that needs the caller's
  * identity for a KnowledgeGraph ACL (dataset ownership on import, dataset
  * ownership on query, …) reads the SAME value instead of re-deriving it
@@ -81,10 +81,10 @@ export function originChannelIdentity(
  */
 export interface TurnOwnerIdentity {
   /**
-   * The canonical omadia user id — what KnowledgeGraph ACLs (dataset
+   * The canonical idaria user id — what KnowledgeGraph ACLs (dataset
    * ownership on import and on query) key on.
    */
-  omadiaUserId?: string;
+  idariaUserId?: string;
   /**
    * Issue #568 — the IdP subject of the cluster this turn's caller belongs
    * to, i.e. the session `sub` under which a `per_user` MCP OAuth token was
@@ -102,11 +102,11 @@ export interface TurnOwnerIdentity {
    * for: #691 answered identity as two loose optional strings, and #575 needs a
    * subject it can intersect entitlements over without re-deriving one.
    *
-   * Derived from {@link TurnOwnerIdentity.omadiaUserId} only, never from
+   * Derived from {@link TurnOwnerIdentity.idariaUserId} only, never from
    * `authSubjectKey`. An IdP subject names an account at a *provider*; a
-   * `Principal` names a subject in omadia's own id space. They are not
+   * `Principal` names a subject in idaria's own id space. They are not
    * interchangeable, and a turn whose cluster has a login but no canonical
-   * omadia id has no principal — the same fail-closed absence `omadiaUserId`
+   * idaria id has no principal — the same fail-closed absence `idariaUserId`
    * already expresses.
    *
    * Always the `user` kind. A `role:` principal is a late-bound indirection
@@ -116,7 +116,7 @@ export interface TurnOwnerIdentity {
   /**
    * ADR-0225 — the `users.id` an operator linked this turn's channel identity
    * to. Set only for a plugin channel turn (identity stated through `origin`)
-   * whose identity carries such a link; {@link omadiaUserId}, `principal` and
+   * whose identity carries such a link; {@link idariaUserId}, `principal` and
    * `authSubjectKey` then name that account's cluster, and the turn may key
    * `per_user` MCP tokens on it ({@link channelTurnMcpUserKey}).
    */
@@ -147,7 +147,7 @@ export interface TurnOwnerIdentity {
  * binding row can ever match.
  */
 function withPrincipal(identity: TurnOwnerIdentity): TurnOwnerIdentity {
-  const principal = identity.omadiaUserId ? makePrincipal('user', identity.omadiaUserId) : undefined;
+  const principal = identity.idariaUserId ? makePrincipal('user', identity.idariaUserId) : undefined;
   return principal ? { ...identity, principal } : identity;
 }
 
@@ -204,7 +204,7 @@ export async function resolveTurnOwnerIdentity(
     if (implicit && knowledgeGraph) return resolveOriginTurnOwner(knowledgeGraph, input, implicit, directory);
     // Non-channel turns carry no cluster to read a subject from; the HTTP
     // path produces its own `mcpUserKey` from the live session instead.
-    return input.userId ? withPrincipal({ omadiaUserId: input.userId }) : {};
+    return input.userId ? withPrincipal({ idariaUserId: input.userId }) : {};
   }
   // No KnowledgeGraph wired up ⇒ no way to resolve a channel identity into a
   // canonical uuid. Deliberately returns nothing rather than guessing with
@@ -212,7 +212,7 @@ export async function resolveTurnOwnerIdentity(
   // "no identity available" rather than silently using the wrong id.
   if (!knowledgeGraph) return {};
   try {
-    const { omadiaUserId, clusterAuthSubject, linkedUserId, linkedDirectoryPersonId } =
+    const { idariaUserId, clusterAuthSubject, linkedUserId, linkedDirectoryPersonId } =
       await knowledgeGraph.resolveOrCreateChannelIdentity({
         channelKind: input.channelIdentity.channelKind,
         channelUserId: input.channelIdentity.channelUserId,
@@ -227,16 +227,16 @@ export async function resolveTurnOwnerIdentity(
       );
       return {};
     }
-    if (linkedDirectoryPersonId && omadiaUserId) {
+    if (linkedDirectoryPersonId && idariaUserId) {
       const key = directory ? await personKeyOrNone(() => directory.activePersonKeyById(linkedDirectoryPersonId)) : undefined;
       if (!key) return {};
-      return withPrincipal({ omadiaUserId, directoryPersonKey: key, linkedDirectoryPersonId });
+      return withPrincipal({ idariaUserId, directoryPersonKey: key, linkedDirectoryPersonId });
     }
     return withPrincipal({
-      ...(omadiaUserId ? { omadiaUserId } : {}),
+      ...(idariaUserId ? { idariaUserId } : {}),
       // ADR-0225 — the minted identity sits in the account cluster an
       // operator linked it to; say so, like the origin path does.
-      ...(linkedUserId && omadiaUserId ? { linkedUserId } : {}),
+      ...(linkedUserId && idariaUserId ? { linkedUserId } : {}),
       ...(clusterAuthSubject
         ? { authSubjectKey: clusterAuthSubject.providerUserId }
         : {}),
@@ -286,7 +286,7 @@ async function withLinkedPerson(
   const key = directory ? await personKeyOrNone(() => directory.activePersonKeyById(personId)) : undefined;
   if (!key) return { ...legacy, ...originCluster };
   return withPrincipal({
-    omadiaUserId: clusterUserId,
+    idariaUserId: clusterUserId,
     directoryPersonKey: key,
     linkedDirectoryPersonId: personId,
     ...originCluster,
@@ -307,14 +307,14 @@ async function resolveOriginTurnOwner(
   implicit: ChannelIdentityIngest,
   directory: TurnIdentityDirectory | undefined,
 ): Promise<TurnOwnerIdentity> {
-  const legacy: TurnOwnerIdentity = input.userId ? withPrincipal({ omadiaUserId: input.userId }) : {};
+  const legacy: TurnOwnerIdentity = input.userId ? withPrincipal({ idariaUserId: input.userId }) : {};
   try {
     const resolved = await knowledgeGraph.resolveOrCreateChannelIdentity(implicit);
-    const originCluster = resolved.omadiaUserId ? { originClusterUserId: resolved.omadiaUserId } : {};
-    if (resolved.linkedDirectoryPersonId && resolved.omadiaUserId) {
-      return withLinkedPerson(resolved.omadiaUserId, resolved.linkedDirectoryPersonId, directory, legacy, originCluster);
+    const originCluster = resolved.idariaUserId ? { originClusterUserId: resolved.idariaUserId } : {};
+    if (resolved.linkedDirectoryPersonId && resolved.idariaUserId) {
+      return withLinkedPerson(resolved.idariaUserId, resolved.linkedDirectoryPersonId, directory, legacy, originCluster);
     }
-    if (!resolved.linkedUserId || !resolved.omadiaUserId) {
+    if (!resolved.linkedUserId || !resolved.idariaUserId) {
       return {
         ...legacy,
         ...originCluster,
@@ -330,7 +330,7 @@ async function resolveOriginTurnOwner(
       return { ...legacy, ...originCluster };
     }
     return withPrincipal({
-      omadiaUserId: resolved.omadiaUserId,
+      idariaUserId: resolved.idariaUserId,
       ...(resolved.clusterAuthSubject
         ? { authSubjectKey: resolved.clusterAuthSubject.providerUserId }
         : {}),
@@ -360,18 +360,18 @@ export function channelTurnMcpUserKey(
   owner: TurnOwnerIdentity,
 ): string | undefined {
   if (!input.channelIdentity && !owner.linkedUserId) return owner.directoryPersonKey || undefined;
-  return owner.authSubjectKey || owner.directoryPersonKey || owner.omadiaUserId || undefined;
+  return owner.authSubjectKey || owner.directoryPersonKey || owner.idariaUserId || undefined;
 }
 
 /**
  * The user a turn's run trace is filed under in the knowledge graph.
  *
- * `ingestRun` links the Run to an EXISTING User-Cluster (`user:<omadiaUserId>`)
+ * `ingestRun` links the Run to an EXISTING User-Cluster (`user:<idariaUserId>`)
  * and refuses to create one, so the id it gets has to be the cluster root. A
  * channel turn's `input.userId` is the raw channel-native id (`key:<uuid>` for
  * the API channel, an AAD oid for Teams), which names no cluster: every such
  * trace was dropped as `run-ingest-failed` while the stream reported success.
- * The canonical id was already resolved for the turn (`resolvedOmadiaUserId`
+ * The canonical id was already resolved for the turn (`resolvedIdariaUserId`
  * on the turn context), so a channel turn uses that, and a turn whose identity
  * could not be resolved files its trace without a user link rather than under
  * an id no cluster carries.
@@ -382,9 +382,9 @@ export function channelTurnMcpUserKey(
  */
 export function runTraceOwnerId(
   input: Pick<ChatTurnInput, 'userId' | 'channelIdentity'>,
-  resolvedOmadiaUserId: string | undefined,
+  resolvedIdariaUserId: string | undefined,
 ): string | undefined {
-  if (input.channelIdentity) return resolvedOmadiaUserId || undefined;
+  if (input.channelIdentity) return resolvedIdariaUserId || undefined;
   return input.userId || undefined;
 }
 
@@ -401,7 +401,7 @@ export function runTraceOwnerId(
  * same AAD merge `resolveTurnAudience` uses), which links a cluster to the
  * channel identity — `ingestRun` itself still never creates one.
  *
- * Only the trace owner. The turn's `resolvedOmadiaUserId` — dataset ACLs, MCP
+ * Only the trace owner. The turn's `resolvedIdariaUserId` — dataset ACLs, MCP
  * keys, the `Principal` — is untouched for these turns. Every participant of a
  * group chat resolves to their own cluster, so traces stay per person. No
  * knowledge graph, or a failed resolution: the trace is filed without a user
@@ -410,17 +410,17 @@ export function runTraceOwnerId(
 export async function resolveRunTraceOwner(
   knowledgeGraph: KnowledgeGraph | undefined,
   input: Pick<ChatTurnInput, 'userId' | 'channelIdentity' | 'origin'>,
-  resolvedOmadiaUserId: string | undefined,
+  resolvedIdariaUserId: string | undefined,
   originClusterUserId?: string,
 ): Promise<string | undefined> {
   const implicit = originChannelIdentity(input);
-  if (!implicit) return runTraceOwnerId(input, resolvedOmadiaUserId);
+  if (!implicit) return runTraceOwnerId(input, resolvedIdariaUserId);
   if (!knowledgeGraph) return undefined;
   // Already resolved for the turn owner (same identity, same graph).
   if (originClusterUserId) return originClusterUserId;
   try {
-    const { omadiaUserId } = await knowledgeGraph.resolveOrCreateChannelIdentity(implicit);
-    return omadiaUserId || undefined;
+    const { idariaUserId } = await knowledgeGraph.resolveOrCreateChannelIdentity(implicit);
+    return idariaUserId || undefined;
   } catch (err) {
     console.warn(
       `[harness-orchestrator] resolveRunTraceOwner: channel identity resolution failed — ${
@@ -432,8 +432,8 @@ export async function resolveRunTraceOwner(
 }
 
 /**
- * ADR-0290 / ADR-0355 — the omadia account a turn speaks for, as the
- * canonical omadia user id (the session's `omadia_user_id`, i.e. the account's
+ * ADR-0290 / ADR-0355 — the idaria account a turn speaks for, as the
+ * canonical idaria user id (the session's `idaria_user_id`, i.e. the account's
  * User-Cluster). A web account turn takes it from the session (chat route, web
  * routine runner); a channel turn only through an operator's link (ADR-0225).
  * Every other turn — an unlinked channel identity, a directory person without
@@ -442,9 +442,9 @@ export async function resolveRunTraceOwner(
  */
 export function turnAccountUserId(
   input: Pick<ChatTurnInput, 'userId' | 'channelIdentity' | 'origin'>,
-  owner: Pick<TurnOwnerIdentity, 'omadiaUserId' | 'linkedUserId'>,
+  owner: Pick<TurnOwnerIdentity, 'idariaUserId' | 'linkedUserId'>,
 ): string | undefined {
   if (isWebAccountTurn(input)) return input.userId.trim() || undefined;
-  if (owner.linkedUserId && owner.omadiaUserId) return owner.omadiaUserId;
+  if (owner.linkedUserId && owner.idariaUserId) return owner.idariaUserId;
   return undefined;
 }

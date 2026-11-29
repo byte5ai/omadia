@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 
-import type { LifecycleService } from '@omadia/knowledge-graph-neon/dist/lifecycleService.js';
+import type { LifecycleService } from '@idaria/knowledge-graph-neon/dist/lifecycleService.js';
 
 interface DevGraphLifecycleDeps {
   lifecycle: LifecycleService;

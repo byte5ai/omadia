@@ -3,7 +3,7 @@ import {
   type AgentEnvelope,
   type AgentEnvelopeResolver,
   type PerCallerFactory,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { effectiveKind, type PluginKind } from '../api/admin-v1.js';
 

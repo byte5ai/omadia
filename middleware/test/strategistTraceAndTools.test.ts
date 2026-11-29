@@ -11,9 +11,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { EntityRefBus, InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { EntityRefBus, InMemoryNudgeRegistry } from '@idaria/plugin-api';
 
 import type { ChatAgent, ChatStreamEvent } from '../packages/harness-channel-sdk/src/index.js';
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';

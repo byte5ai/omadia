@@ -5,8 +5,8 @@ import {
   LlmBudgetExceededError,
   LlmModelNotAllowedError,
   LlmServiceUnavailableError,
-} from '@omadia/plugin-api';
-import type { LlmProvider } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import type { LlmProvider } from '@idaria/plugin-api';
 
 import type { Plugin } from '../../src/api/admin-v1.js';
 import type {

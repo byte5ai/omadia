@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 
-import { providerApiKeyVaultKey } from '@omadia/llm-provider';
+import { providerApiKeyVaultKey } from '@idaria/llm-provider';
 import express from 'express';
 
 import { LocalPasswordProvider } from '../../src/auth/providers/LocalPasswordProvider.js';
@@ -243,9 +243,9 @@ async function startHarness(opts: {
         reactivateCalls.push(agentId);
       },
       anthropicKeyConsumers: [
-        '@omadia/orchestrator',
-        '@omadia/orchestrator-extras',
-        '@omadia/verifier',
+        '@idaria/orchestrator',
+        '@idaria/orchestrator-extras',
+        '@idaria/verifier',
       ],
     }),
   );
@@ -330,7 +330,7 @@ describe('POST /api/v1/auth/setup (OB-61)', () => {
     // #2313 (ADR-0215) — one write, into the kernel scope; module scopes stay empty.
     const writes = h.vault.writes;
     assert.equal(writes.length, 1, `expected 1 vault write, got ${writes.length}`);
-    assert.equal(writes[0]?.agentId, '@omadia/orchestrator');
+    assert.equal(writes[0]?.agentId, '@idaria/orchestrator');
     assert.equal(
       writes[0]?.entries[providerApiKeyVaultKey('anthropic')],
       'sk-ant-api03-validlooking-key',
@@ -338,11 +338,11 @@ describe('POST /api/v1/auth/setup (OB-61)', () => {
 
     // Reactivate fired once per consumer; the capturing orchestrator last (#1394).
     assert.equal(h.reactivateCalls.length, 3);
-    assert.equal(h.reactivateCalls.at(-1), '@omadia/orchestrator');
+    assert.equal(h.reactivateCalls.at(-1), '@idaria/orchestrator');
     assert.deepEqual([...h.reactivateCalls].sort(), [
-      '@omadia/orchestrator',
-      '@omadia/orchestrator-extras',
-      '@omadia/verifier',
+      '@idaria/orchestrator',
+      '@idaria/orchestrator-extras',
+      '@idaria/verifier',
     ]);
   });
 

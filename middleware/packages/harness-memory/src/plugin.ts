@@ -1,4 +1,4 @@
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import { createDevMemoryRouter } from './devMemoryRouter.js';
 import { InMemoryMemoryStore } from './inMemoryMemoryStore.js';
@@ -6,14 +6,14 @@ import { MemoryToolHandler } from './memoryTool.js';
 import { MemorySeeder, type MemorySeedMode } from './seeder.js';
 
 /**
- * @omadia/memory — plugin entry point for the memory infrastructure.
+ * @idaria/memory — plugin entry point for the memory infrastructure.
  *
  * `kind: extension`. Provides three things to the kernel on activate():
  *   1. The `memoryStore` service (root-level MemoryStore the kernel and
  *      cross-scope consumers read/write against — admin router, chat-session
  *      store, graph backfill, the Diagrams brand-logo auto-lookup, …). This
  *      is the DB-less, RAM-backed `InMemoryMemoryStore` — the default
- *      provider when no Postgres-backed store (@omadia/memory-postgres) is
+ *      provider when no Postgres-backed store (@idaria/memory-postgres) is
  *      installed.
  *   2. The Anthropic-native `memory` tool HANDLER — kernel keeps the
  *      `{type: 'memory_20250818', name: 'memory'}` wire-spec push itself

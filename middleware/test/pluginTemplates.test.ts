@@ -4,7 +4,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import type { TemplateManifest } from '@omadia/conductor-core';
+import type { TemplateManifest } from '@idaria/conductor-core';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import { InstallService } from '../src/plugins/installService.js';

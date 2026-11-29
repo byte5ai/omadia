@@ -41,9 +41,9 @@ import { LOADING_PAGE, WIZARD_PAGE } from './bridgeSurface';
 import { installNavigationGuards } from './navigationGuards';
 import { originOf, trustedTargetsFor, type TrustedTargets } from './navigationPolicy';
 
-// Stable app identity so userData resolves to ".../omadia" in both dev and
+// Stable app identity so userData resolves to ".../idaria" in both dev and
 // packaged builds (in dev the Electron CLI would otherwise name it "Electron").
-app.setName('omadia');
+app.setName('idaria');
 
 /** Marks a wizard load as following a crash, so the reset to step 0 is explained. */
 const RECOVERED_HASH = 'recovered';
@@ -122,7 +122,7 @@ function createWindow(): BrowserWindow {
     minWidth: 880,
     minHeight: 620,
     show: false,
-    title: 'omadia',
+    title: 'idaria',
     ...(icon === undefined ? {} : { icon }),
     backgroundColor: '#0b0d12',
     webPreferences: {
@@ -134,7 +134,7 @@ function createWindow(): BrowserWindow {
   });
   w.once('ready-to-show', () => w.show());
   w.on('close', (e) => {
-    // Closing the window hides omadia to the tray; the local stack keeps running.
+    // Closing the window hides idaria to the tray; the local stack keeps running.
     if (!quitting) {
       e.preventDefault();
       w.hide();
@@ -249,7 +249,7 @@ async function recoverRenderer(): Promise<void> {
         phase: 'error',
         message: t(
           'shell.loadFailed.uiGone',
-          'The connection to the interface was lost. You can restart omadia from the menu-bar icon.',
+          'The connection to the interface was lost. You can restart idaria from the menu-bar icon.',
         ),
       });
     }
@@ -538,7 +538,7 @@ if (!gotLock) {
   });
 
   app.on('window-all-closed', () => {
-    // Intentionally do nothing: omadia stays alive in the tray until the user
+    // Intentionally do nothing: idaria stays alive in the tray until the user
     // explicitly quits, so the local stack remains available.
   });
 

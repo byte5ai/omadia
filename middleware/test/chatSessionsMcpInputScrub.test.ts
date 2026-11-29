@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { formatMcpInputReply } from '@omadia/orchestrator';
+import { formatMcpInputReply } from '@idaria/orchestrator';
 
 import { scrubMcpInputEnvelopes } from '../src/routes/chatSessions.js';
 
@@ -41,8 +41,8 @@ describe('scrubMcpInputEnvelopes (#1953)', () => {
 
 describe('stored chats lose their input-card values on the first list (#2311)', () => {
   it('rewrites a stored envelope once and leaves other chats alone', async () => {
-    const { InMemoryMemoryStore } = await import('@omadia/memory');
-    const { ChatSessionStore } = await import('@omadia/orchestrator');
+    const { InMemoryMemoryStore } = await import('@idaria/memory');
+    const { ChatSessionStore } = await import('@idaria/orchestrator');
     const memory = new InMemoryMemoryStore();
     const store = new ChatSessionStore(memory);
     const envelope = formatMcpInputReply({

@@ -5,14 +5,14 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-Agents need current information from the web. omadia is multi-provider (ADR-0003), so a
+Agents need current information from the web. idaria is multi-provider (ADR-0003), so a
 search feature tied to one model vendor would not be available to every agent. Search APIs
-also differ in result shape, quota and error behaviour, and their error bodies are text omadia
+also differ in result shape, quota and error behaviour, and their error bodies are text idaria
 did not write. This record is retroactive.
 How does an agent search the web, and what do the model and other plugins see?
 

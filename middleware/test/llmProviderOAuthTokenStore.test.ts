@@ -13,7 +13,7 @@ import {
   __resetProviderOAuthTokenStore,
   type FetchLike,
   type OAuthTokens,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 const PROVIDER = 'openai-chatgpt';
 const CFG = { issuer: 'https://issuer', clientId: 'cid', userAgent: 'ua' };

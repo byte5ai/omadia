@@ -1,13 +1,13 @@
 // Publishes 'agentTurn@2' (#2043, #2090) as a per-caller service: the kernel
 // knows which plugin asks, and only the facilitation engine is answered.
 
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   AGENT_TURN_V2_SERVICE_NAME,
   perCallerService,
   type ExecutionAuthorizationService,
-} from '@omadia/plugin-api';
-import { meterModelCalls } from '@omadia/usage-telemetry';
+} from '@idaria/plugin-api';
+import { meterModelCalls } from '@idaria/usage-telemetry';
 
 import type { ConversationMessageHub } from '../channels/conversationMessages/hub.js';
 import {

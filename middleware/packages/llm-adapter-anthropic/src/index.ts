@@ -1,5 +1,5 @@
 /**
- * `@omadia/llm-adapter-anthropic` — the Anthropic Messages wire-format adapter.
+ * `@idaria/llm-adapter-anthropic` — the Anthropic Messages wire-format adapter.
  *
  * Confines all `@anthropic-ai/sdk` knowledge to this package. The app registers
  * it into the LLM adapter registry at boot (`registerAnthropicAdapter`); the

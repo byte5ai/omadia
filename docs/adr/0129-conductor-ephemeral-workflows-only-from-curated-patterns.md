@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #330 Workstream A (#818), restart-proof run state (#841,
+- **Deciders:** idaria maintainers; #330 Workstream A (#818), restart-proof run state (#841,
   migration 0012), per-caller capability (epic #470 §2.2), operator view #2067 (recorded
   retroactively from the code on main)
 

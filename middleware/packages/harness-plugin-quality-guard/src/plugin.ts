@@ -6,7 +6,7 @@ import {
   type ResponseGuardResult,
   type ResponseGuardService,
   type SycophancyLevel,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   BOUNDARY_SECTION_HEADING,
@@ -25,7 +25,7 @@ import {
 } from './sycophancyGuard.js';
 
 /**
- * @omadia/plugin-quality-guard — plugin entry point.
+ * @idaria/plugin-quality-guard — plugin entry point.
  *
  * Activation wiring:
  *   1. Read default sycophancy + boundaries from `ctx.config`.

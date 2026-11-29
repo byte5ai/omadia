@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers; Welle 5 cluster W11-12, issue #1937
+- **Deciders:** idaria maintainers; Welle 5 cluster W11-12, issue #1937
 - **Supersedes:** [ADR-0142](0142-public-mcp-endpoint-fails-closed-on-privacy.md) in part (the
   "returned `Error:` text" bullet of "Tool errors")
 

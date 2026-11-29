@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — Inconsistency Detection capability (Slice 9).
+ * @idaria/plugin-api — Inconsistency Detection capability (Slice 9).
  *
  * Two semantically-similar MemorableKnowledge nodes whose CONTENT
  * disagrees become an `Inconsistency` node with two
@@ -44,7 +44,7 @@ export interface InconsistencyNode {
 
 export interface ListInconsistenciesOptions {
   /** Cluster-root id of the viewer; ACL gate is non-bypassable. */
-  viewerOmadiaUserId: string;
+  viewerIdariaUserId: string;
   status?: InconsistencyStatus;
   /** Max hits, clamped to [1, 200]. Default 50. */
   limit?: number;

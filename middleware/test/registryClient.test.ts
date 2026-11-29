@@ -18,11 +18,11 @@ const ZIP_SHA = createHash('sha256').update(ZIP).digest('hex');
 function indexFixture(overrides: Partial<RegistryIndexV1> = {}): RegistryIndexV1 {
   return {
     schema_version: '1',
-    registry: { name: 'omadia-public', url: 'https://hub.test' },
+    registry: { name: 'idaria-public', url: 'https://hub.test' },
     generated_at: '2026-05-29T12:00:00Z',
     plugins: [
       {
-        id: '@omadia/plugin-office',
+        id: '@idaria/plugin-office',
         name: 'Headless Office',
         kind: 'tool',
         domain: 'productivity.office',
@@ -38,7 +38,7 @@ function indexFixture(overrides: Partial<RegistryIndexV1> = {}): RegistryIndexV1
             compat_core: '>=1.0 <2.0',
             sha256: ZIP_SHA,
             size_bytes: ZIP.byteLength,
-            download_url: 'https://hub.test/registry/@omadia/plugin-office/0.1.0/plugin.zip',
+            download_url: 'https://hub.test/registry/@idaria/plugin-office/0.1.0/plugin.zip',
             published_at: '2026-05-29T11:00:00Z',
             manifest_summary: { provides: ['office@1'] },
           },
@@ -76,7 +76,7 @@ function hasCode(code: string) {
 
 function client(deps: Partial<RegistryClientDeps>): RegistryClient {
   return new RegistryClient({
-    registries: [{ name: 'omadia-public', url: 'https://hub.test' }],
+    registries: [{ name: 'idaria-public', url: 'https://hub.test' }],
     log: silent,
     ...deps,
   });
@@ -124,7 +124,7 @@ describe('parseRegistries', () => {
 // --- fetchIndex ------------------------------------------------------------
 
 describe('RegistryClient.fetchIndex', () => {
-  const reg = { name: 'omadia-public', url: 'https://hub.test' };
+  const reg = { name: 'idaria-public', url: 'https://hub.test' };
 
   it('fetches and parses a well-formed index', async () => {
     const c = client({
@@ -136,7 +136,7 @@ describe('RegistryClient.fetchIndex', () => {
     const idx = await c.fetchIndex(reg);
     assert.equal(idx.schema_version, '1');
     assert.equal(idx.plugins.length, 1);
-    assert.equal(idx.plugins[0]!.id, '@omadia/plugin-office');
+    assert.equal(idx.plugins[0]!.id, '@idaria/plugin-office');
     assert.equal(idx.plugins[0]!.versions[0]!.sha256, ZIP_SHA);
   });
 
@@ -161,7 +161,7 @@ describe('RegistryClient.fetchIndex', () => {
     });
     const out = await c.fetchIndex(reg);
     assert.equal(out.plugins.length, 1, 'only the well-formed office plugin survives');
-    assert.equal(out.plugins[0]!.id, '@omadia/plugin-office');
+    assert.equal(out.plugins[0]!.id, '@idaria/plugin-office');
   });
 
   it('throws on non-2xx', async () => {
@@ -237,7 +237,7 @@ describe('RegistryClient.listAll', () => {
     const c = new RegistryClient({
       log: silent,
       registries: [
-        { name: 'omadia-public', url: 'https://hub.test' },
+        { name: 'idaria-public', url: 'https://hub.test' },
         { name: 'priv', url: 'https://priv.test', token: 'tk' },
         { name: 'down', url: 'https://down.test' },
       ],
@@ -253,10 +253,10 @@ describe('RegistryClient.listAll', () => {
 
     const { plugins, errors } = await c.listAll();
     const ids = plugins.map((p) => p.entry.id).sort();
-    assert.deepEqual(ids, ['@omadia/plugin-office', '@priv/secret']);
+    assert.deepEqual(ids, ['@idaria/plugin-office', '@priv/secret']);
     // office came from the public registry (first wins)
-    const office = plugins.find((p) => p.entry.id === '@omadia/plugin-office');
-    assert.equal(office!.registry, 'omadia-public');
+    const office = plugins.find((p) => p.entry.id === '@idaria/plugin-office');
+    assert.equal(office!.registry, 'idaria-public');
     // the unreachable registry is reported, not thrown
     assert.equal(errors.length, 1);
     assert.equal(errors[0]!.registry, 'down');
@@ -288,14 +288,14 @@ describe('RegistryClient.listAll', () => {
 
 describe('RegistryClient.fetchPackage', () => {
   const downloadUrl =
-    'https://hub.test/registry/@omadia/plugin-office/0.1.0/plugin.zip';
+    'https://hub.test/registry/@idaria/plugin-office/0.1.0/plugin.zip';
 
   it('downloads and verifies sha256', async () => {
     const c = client({
       fetchImpl: mockFetch({ [downloadUrl]: () => new Response(ZIP) }),
     });
     const out = await c.fetchPackage({
-      registry: 'omadia-public',
+      registry: 'idaria-public',
       downloadUrl,
       sha256: ZIP_SHA,
     });
@@ -310,7 +310,7 @@ describe('RegistryClient.fetchPackage', () => {
     await assert.rejects(
       () =>
         c.fetchPackage({
-          registry: 'omadia-public',
+          registry: 'idaria-public',
           downloadUrl,
           sha256: 'a'.repeat(64),
         }),
@@ -327,7 +327,7 @@ describe('RegistryClient.fetchPackage', () => {
     await assert.rejects(
       () =>
         c.fetchPackage({
-          registry: 'omadia-public',
+          registry: 'idaria-public',
           downloadUrl: 'https://evil.test/x.zip',
           sha256: ZIP_SHA,
         }),
@@ -351,7 +351,7 @@ describe('RegistryClient.fetchPackage', () => {
     });
     await assert.rejects(
       () =>
-        c.fetchPackage({ registry: 'omadia-public', downloadUrl, sha256: ZIP_SHA }),
+        c.fetchPackage({ registry: 'idaria-public', downloadUrl, sha256: ZIP_SHA }),
       hasCode('registry.too_large'),
     );
   });

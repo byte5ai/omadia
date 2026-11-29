@@ -9,7 +9,7 @@
 
 import { Router, type Request, type Response } from 'express';
 
-import { listArchetypes, STANDARD_ARCHETYPE, type ArchetypeDescriptor } from '@omadia/orchestrator';
+import { listArchetypes, STANDARD_ARCHETYPE, type ArchetypeDescriptor } from '@idaria/orchestrator';
 
 import {
   archetypeSettingFields,

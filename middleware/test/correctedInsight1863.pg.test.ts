@@ -10,9 +10,9 @@ import { after, before, describe, it } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { MEMORY_CORRECTED_AT_PROP } from '@omadia/plugin-api';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { MEMORY_CORRECTED_AT_PROP } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -51,19 +51,19 @@ describe('updateMemorableKnowledge stamps a user correction (#1863, real PG)', (
       kind: 'reference',
       summary: 'Projekt Storch startet am 7. Dezember.',
       createdBy: 'web:owner',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: [OWNER],
     });
     const id = created.memorableKnowledgeNodeId;
 
-    await kg().updateMemorableKnowledge(id, { significance: 0.7 }, { actorOmadiaUserId: OWNER });
+    await kg().updateMemorableKnowledge(id, { significance: 0.7 }, { actorIdariaUserId: OWNER });
     const rescored = await kg().getMemorableKnowledge(id, OWNER);
     assert.equal(rescored?.props[MEMORY_CORRECTED_AT_PROP], undefined);
 
     const updated = await kg().updateMemorableKnowledge(
       id,
       { summary: 'Projekt Storch startet am 14. Dezember.' },
-      { actorOmadiaUserId: OWNER },
+      { actorIdariaUserId: OWNER },
     );
     const stamp = updated.props[MEMORY_CORRECTED_AT_PROP];
     assert.equal(typeof stamp, 'string');

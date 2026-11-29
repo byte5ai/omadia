@@ -11,7 +11,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { EncryptedSecretMaterial } from '@omadia/channel-sdk';
+import type { EncryptedSecretMaterial } from '@idaria/channel-sdk';
 
 import type { BrokerFetch } from '../../src/credentials/broker.js';
 

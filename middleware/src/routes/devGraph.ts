@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { GraphNode, KnowledgeGraph } from '@omadia/plugin-api';
+import type { GraphNode, KnowledgeGraph } from '@idaria/plugin-api';
 
 import { PlanScopeCache } from './planScopeCache.js';
 

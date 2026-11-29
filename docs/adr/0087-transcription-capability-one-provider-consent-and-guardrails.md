@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; #584 workstreams T and I)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; #584 workstreams T and I)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -47,7 +47,7 @@ Chosen option: **A**.
 - **Exactly one provider is active**; a second `provide` throws. Consumers resolve the
   service per call and degrade when none is installed: the `transcribe_recording` tool
   returns a readable error and does not throw.
-- **Consent is the install.** The first provider, `@omadia/transcription-adapter-openai`
+- **Consent is the install.** The first provider, `@idaria/transcription-adapter-openai`
   (kind `model`), has a `secret` field, so the built-in bootstrap never installs it
   automatically. Without a key it activates and publishes nothing. The admin page
   `/api/v1/admin/transcription-provider` states before the switch that raw audio goes to

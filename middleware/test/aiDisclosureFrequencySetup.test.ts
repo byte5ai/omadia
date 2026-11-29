@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import {
   describeAiDisclosurePosture,
   formatDisclosureBootWarning,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { buildDisclosureHealth } from '../src/health/disclosureHealth.js';
 
 describe('AI disclosure frequency posture (#2087)', () => {

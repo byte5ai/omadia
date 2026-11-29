@@ -7,7 +7,7 @@
  *
  * - It answers exactly like the S3 store its consumers were written against:
  *   `exists` / `put` / `getStream`, the same default content type, and a
- *   missing key that `isNotFound()` from `@omadia/diagrams` recognises.
+ *   missing key that `isNotFound()` from `@idaria/diagrams` recognises.
  * - A key is caller data. `read_attachment` passes a storage key the model
  *   chose, and an S3 bucket answers a hostile key with a harmless 404. A
  *   directory joined with that key would read and write wherever the process
@@ -20,7 +20,7 @@ import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { afterEach, describe, it } from 'node:test';
 
-import { isNotFound } from '@omadia/diagrams';
+import { isNotFound } from '@idaria/diagrams';
 
 import { createFilesystemObjectStore } from '../src/platform/filesystemObjectStore.js';
 
@@ -50,7 +50,7 @@ const sandboxes: string[] = [];
 
 /** A private parent directory; the store lives in `<parent>/attachments`. */
 function sandbox(): { parent: string; root: string } {
-  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-fs-object-store-'));
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-fs-object-store-'));
   sandboxes.push(parent);
   return { parent, root: path.join(parent, 'attachments') };
 }

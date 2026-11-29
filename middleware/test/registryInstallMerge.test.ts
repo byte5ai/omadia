@@ -25,11 +25,11 @@ const ZIP_SHA = createHash('sha256').update(ZIP).digest('hex');
 function indexJson(extraPlugins: unknown[] = []): string {
   return JSON.stringify({
     schema_version: '1',
-    registry: { name: 'omadia-public', url: HUB },
+    registry: { name: 'idaria-public', url: HUB },
     generated_at: '2026-05-29T12:00:00Z',
     plugins: [
       {
-        id: '@omadia/plugin-office',
+        id: '@idaria/plugin-office',
         name: 'Headless Office',
         kind: 'tool',
         domain: 'productivity.office',
@@ -45,7 +45,7 @@ function indexJson(extraPlugins: unknown[] = []): string {
             compat_core: '>=1.0 <2.0',
             sha256: ZIP_SHA,
             size_bytes: ZIP.byteLength,
-            download_url: `${HUB}/registry/@omadia/plugin-office/0.1.0/plugin.zip`,
+            download_url: `${HUB}/registry/@idaria/plugin-office/0.1.0/plugin.zip`,
             published_at: '2026-05-29T11:00:00Z',
             manifest_summary: { provides: ['office@1'], requires: [] },
           },
@@ -130,7 +130,7 @@ describe('store router · remote registry merge (C3)', () => {
 
   before(async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () =>
@@ -199,10 +199,10 @@ describe('store router · remote registry merge (C3)', () => {
     assert.equal(byId.get('@x/dup')!.source, undefined);
 
     // remote-only office carries a source marker + available state
-    const office = byId.get('@omadia/plugin-office')!;
+    const office = byId.get('@idaria/plugin-office')!;
     assert.equal(office.install_state, 'available');
     assert.equal(office.signed, false);
-    assert.equal(office.source?.registry, 'omadia-public');
+    assert.equal(office.source?.registry, 'idaria-public');
     assert.equal(office.source?.sha256, ZIP_SHA);
     assert.deepEqual(office.provides, ['office@1']);
   });
@@ -211,7 +211,7 @@ describe('store router · remote registry merge (C3)', () => {
     const body = (await (await fetch(`${base}?search=headless`)).json()) as { items: Plugin[] };
     assert.deepEqual(
       body.items.map((p) => p.id),
-      ['@omadia/plugin-office'],
+      ['@idaria/plugin-office'],
     );
   });
 });
@@ -242,7 +242,7 @@ describe('store router · degrades when a registry is down', () => {
 describe('store router · detail resolves a remote-only plugin (C3)', () => {
   it('GET /:id returns the hub plugin with source; 404 for unknown', async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () => new Response(indexJson()),
@@ -253,11 +253,11 @@ describe('store router · detail resolves a remote-only plugin (C3)', () => {
     const server = await listenLoopback(app);
     const base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/store`;
     try {
-      const res = await fetch(`${base}/${encodeURIComponent('@omadia/plugin-office')}`);
+      const res = await fetch(`${base}/${encodeURIComponent('@idaria/plugin-office')}`);
       assert.equal(res.status, 200);
       const body = (await res.json()) as { plugin: Plugin; install_available: boolean };
-      assert.equal(body.plugin.id, '@omadia/plugin-office');
-      assert.equal(body.plugin.source?.registry, 'omadia-public');
+      assert.equal(body.plugin.id, '@idaria/plugin-office');
+      assert.equal(body.plugin.source?.registry, 'idaria-public');
       assert.equal(body.install_available, true);
 
       const miss = await fetch(`${base}/${encodeURIComponent('@x/ghost')}`);
@@ -277,11 +277,11 @@ describe('store router · setup_guide flows from the registry manifest_summary',
   function indexWithGuide(): string {
     return JSON.stringify({
       schema_version: '1',
-      registry: { name: 'omadia-public', url: HUB },
+      registry: { name: 'idaria-public', url: HUB },
       generated_at: '2026-06-03T12:00:00Z',
       plugins: [
         {
-          id: '@omadia/channel-discord',
+          id: '@idaria/channel-discord',
           name: 'Discord',
           kind: 'channel',
           domain: 'discord',
@@ -297,7 +297,7 @@ describe('store router · setup_guide flows from the registry manifest_summary',
               compat_core: '>=1.0 <2.0',
               sha256: ZIP_SHA,
               size_bytes: 1,
-              download_url: `${HUB}/registry/@omadia/channel-discord/0.1.0/plugin.zip`,
+              download_url: `${HUB}/registry/@idaria/channel-discord/0.1.0/plugin.zip`,
               published_at: '2026-06-03T11:00:00Z',
               manifest_summary: {
                 setup_fields: [
@@ -314,7 +314,7 @@ describe('store router · setup_guide flows from the registry manifest_summary',
 
   it('GET /:id surfaces plugin.setup_guide for a hub-only plugin', async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () => new Response(indexWithGuide()),
@@ -325,7 +325,7 @@ describe('store router · setup_guide flows from the registry manifest_summary',
     const server = await listenLoopback(app);
     const base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/store`;
     try {
-      const res = await fetch(`${base}/${encodeURIComponent('@omadia/channel-discord')}`);
+      const res = await fetch(`${base}/${encodeURIComponent('@idaria/channel-discord')}`);
       assert.equal(res.status, 200);
       const body = (await res.json()) as { plugin: Plugin };
       assert.deepEqual(body.plugin.setup_guide, GUIDE);
@@ -337,7 +337,7 @@ describe('store router · setup_guide flows from the registry manifest_summary',
 
   it('omits setup_guide when the registry advertises none', async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () => new Response(indexJson()),
@@ -348,7 +348,7 @@ describe('store router · setup_guide flows from the registry manifest_summary',
     const server = await listenLoopback(app);
     const base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/store`;
     try {
-      const res = await fetch(`${base}/${encodeURIComponent('@omadia/plugin-office')}`);
+      const res = await fetch(`${base}/${encodeURIComponent('@idaria/plugin-office')}`);
       assert.equal(res.status, 200);
       const body = (await res.json()) as { plugin: Plugin };
       assert.equal(body.plugin.setup_guide, undefined);
@@ -377,7 +377,7 @@ function fakeInstalled(map: Record<string, string>): InstalledRegistry {
 function indexWith(id: string, latest: string): string {
   return JSON.stringify({
     schema_version: '1',
-    registry: { name: 'omadia-public', url: HUB },
+    registry: { name: 'idaria-public', url: HUB },
     generated_at: '2026-05-29T12:00:00Z',
     plugins: [
       {
@@ -407,11 +407,11 @@ function indexWith(id: string, latest: string): string {
   });
 }
 
-const TEAMS = '@omadia/channel-teams';
+const TEAMS = '@idaria/channel-teams';
 
 async function storeServer(catalogPlugins: Plugin[], installed: Record<string, string>, hubLatest: string) {
   const client = new RegistryClient({
-    registries: [{ name: 'omadia-public', url: HUB }],
+    registries: [{ name: 'idaria-public', url: HUB }],
     log: () => {},
     fetchImpl: mockFetch({
       [`${HUB}/registry/index.json`]: () => new Response(indexWith(TEAMS, hubLatest)),
@@ -497,11 +497,11 @@ describe('registry install router (C2)', () => {
 
   const makeClient = () =>
     new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () => new Response(indexJson()),
-        [`${HUB}/registry/@omadia/plugin-office/0.1.0/plugin.zip`]: () => new Response(ZIP),
+        [`${HUB}/registry/@idaria/plugin-office/0.1.0/plugin.zip`]: () => new Response(ZIP),
       }),
     });
 
@@ -536,7 +536,7 @@ describe('registry install router (C2)', () => {
     ingestCalls = [];
     ingestResult = {
       ok: true,
-      plugin_id: '@omadia/plugin-office',
+      plugin_id: '@idaria/plugin-office',
       version: '0.1.0',
       // the router only reads ok/plugin_id/version; package shape is irrelevant
       package: {} as never,
@@ -548,26 +548,26 @@ describe('registry install router (C2)', () => {
 
   it('fetches, verifies sha256, ingests, returns the next step', async () => {
     reset();
-    const res = await post(encodeURIComponent('@omadia/plugin-office'));
+    const res = await post(encodeURIComponent('@idaria/plugin-office'));
     assert.equal(res.status, 201);
     const body = (await res.json()) as Record<string, unknown>;
-    assert.equal(body['plugin_id'], '@omadia/plugin-office');
+    assert.equal(body['plugin_id'], '@idaria/plugin-office');
     assert.equal(body['version'], '0.1.0');
-    assert.equal(body['registry'], 'omadia-public');
+    assert.equal(body['registry'], 'idaria-public');
     assert.match(String((body['next'] as Record<string, string>)['install']), /\/api\/v1\/install\/plugins\//);
 
     // ingest got the verified bytes + a registry-attributed uploadedBy
     assert.equal(ingestCalls.length, 1);
     assert.ok(ingestCalls[0]!.fileBuffer.equals(ZIP));
     assert.equal(ingestCalls[0]!.sha256, ZIP_SHA);
-    assert.equal(ingestCalls[0]!.uploadedBy, 'registry:omadia-public');
+    assert.equal(ingestCalls[0]!.uploadedBy, 'registry:idaria-public');
   });
 
   it('404 for an unknown plugin and an unknown version', async () => {
     reset();
     assert.equal((await post(encodeURIComponent('@x/ghost'))).status, 404);
     assert.equal(
-      (await fetch(`${base}/${encodeURIComponent('@omadia/plugin-office')}?version=9.9.9`, { method: 'POST' })).status,
+      (await fetch(`${base}/${encodeURIComponent('@idaria/plugin-office')}?version=9.9.9`, { method: 'POST' })).status,
       404,
     );
     assert.equal(ingestCalls.length, 0, 'no ingest on resolution failure');
@@ -585,7 +585,7 @@ describe('registry install router (C2)', () => {
       ...(ingestResult as Extract<IngestResult, { ok: true }>),
       activation_error: "called ctx.services.get('entityRefBus') without declaring it",
     };
-    const res = await post(encodeURIComponent('@omadia/plugin-office'));
+    const res = await post(encodeURIComponent('@idaria/plugin-office'));
     assert.equal(res.status, 201);
     const body = (await res.json()) as Record<string, unknown>;
     assert.equal(
@@ -596,7 +596,7 @@ describe('registry install router (C2)', () => {
 
   it('omits activation_error when the plugin came up', async () => {
     reset();
-    const res = await post(encodeURIComponent('@omadia/plugin-office'));
+    const res = await post(encodeURIComponent('@idaria/plugin-office'));
     const body = (await res.json()) as Record<string, unknown>;
     assert.equal('activation_error' in body, false);
   });
@@ -604,7 +604,7 @@ describe('registry install router (C2)', () => {
   it('422 when the ingest pipeline rejects the package', async () => {
     reset();
     ingestResult = { ok: false, code: 'package.id_conflict', message: 'collides with a built-in' };
-    const res = await post(encodeURIComponent('@omadia/plugin-office'));
+    const res = await post(encodeURIComponent('@idaria/plugin-office'));
     assert.equal(res.status, 422);
     assert.equal((await res.json() as Record<string, unknown>)['code'], 'package.id_conflict');
   });
@@ -618,17 +618,17 @@ describe('registry install router (C2)', () => {
       code: 'package.downgrade_blocked',
       message: 'älter als die installierte Version',
       params: {
-        pluginId: '@omadia/plugin-office',
+        pluginId: '@idaria/plugin-office',
         fromVersion: '0.2.0',
         toVersion: '0.1.0',
       },
     };
-    const res = await post(encodeURIComponent('@omadia/plugin-office'));
+    const res = await post(encodeURIComponent('@idaria/plugin-office'));
     assert.equal(res.status, 409);
     const body = (await res.json()) as Record<string, unknown>;
     assert.equal(body['code'], 'package.downgrade_blocked');
     assert.deepEqual(body['params'], {
-      pluginId: '@omadia/plugin-office',
+      pluginId: '@idaria/plugin-office',
       fromVersion: '0.2.0',
       toVersion: '0.1.0',
     });
@@ -640,13 +640,13 @@ describe('registry install router (C2)', () => {
     reset();
     ingestResult = {
       ok: true,
-      plugin_id: '@omadia/plugin-office',
+      plugin_id: '@idaria/plugin-office',
       version: '0.1.0',
       direction: 'downgrade',
       package: {} as never,
     };
     const res = await fetch(
-      `${base}/${encodeURIComponent('@omadia/plugin-office')}?version=0.1.0&allow_downgrade=1`,
+      `${base}/${encodeURIComponent('@idaria/plugin-office')}?version=0.1.0&allow_downgrade=1`,
       { method: 'POST' },
     );
     assert.equal(res.status, 201);
@@ -662,7 +662,7 @@ describe('registry install router (C2)', () => {
 // the real resolver: the target ingests, its parent is refused, and the parent
 // does not turn up in the catalog afterwards.
 describe('registry install router · a refused depends_on parent', () => {
-  const PARENT = '@omadia/integration-parent';
+  const PARENT = '@idaria/integration-parent';
   const PARENT_ZIP = Buffer.from('PK\x03\x04 parent plugin zip');
   const PARENT_SHA = createHash('sha256').update(PARENT_ZIP).digest('hex');
 
@@ -695,11 +695,11 @@ describe('registry install router · a refused depends_on parent', () => {
   it('answers 409 with the ingest code instead of 500', async () => {
     const ingested: string[] = [];
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: HUB }],
+      registries: [{ name: 'idaria-public', url: HUB }],
       log: () => {},
       fetchImpl: mockFetch({
         [`${HUB}/registry/index.json`]: () => new Response(indexJson([parentEntry()])),
-        [`${HUB}/registry/@omadia/plugin-office/0.1.0/plugin.zip`]: () => new Response(ZIP),
+        [`${HUB}/registry/@idaria/plugin-office/0.1.0/plugin.zip`]: () => new Response(ZIP),
         [`${HUB}/registry/parent/0.1.0/plugin.zip`]: () => new Response(PARENT_ZIP),
       }),
     });
@@ -712,7 +712,7 @@ describe('registry install router · a refused depends_on parent', () => {
           ingested.push('target');
           return {
             ok: true,
-            plugin_id: '@omadia/plugin-office',
+            plugin_id: '@idaria/plugin-office',
             version: '0.1.0',
             package: {} as never,
           };
@@ -737,7 +737,7 @@ describe('registry install router · a refused depends_on parent', () => {
         // The target is in the catalog with an unmet parent; the parent is not,
         // and a refused ingest never puts it there.
         catalog: fakeCatalog([
-          plugin('@omadia/plugin-office', { depends_on: [PARENT] }),
+          plugin('@idaria/plugin-office', { depends_on: [PARENT] }),
         ]),
         registry: fakeRegistry,
       }),
@@ -745,7 +745,7 @@ describe('registry install router · a refused depends_on parent', () => {
     const server = await listenLoopback(app);
     const base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/install/registry`;
     try {
-      const res = await fetch(`${base}/${encodeURIComponent('@omadia/plugin-office')}`, {
+      const res = await fetch(`${base}/${encodeURIComponent('@idaria/plugin-office')}`, {
         method: 'POST',
       });
       assert.deepEqual(ingested, ['target', 'parent']);
@@ -778,7 +778,7 @@ describe('registry install router · no registries configured', () => {
     const server = await listenLoopback(app);
     const base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/install/registry`;
     try {
-      const res = await fetch(`${base}/${encodeURIComponent('@omadia/plugin-office')}`, { method: 'POST' });
+      const res = await fetch(`${base}/${encodeURIComponent('@idaria/plugin-office')}`, { method: 'POST' });
       assert.equal(res.status, 409);
     } finally {
       await new Promise<void>((r) => server.close(() => r()));

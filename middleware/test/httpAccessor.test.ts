@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { HttpForbiddenError, HttpRateLimitError } from '@omadia/plugin-api';
+import { HttpForbiddenError, HttpRateLimitError } from '@idaria/plugin-api';
 
 import { createHttpAccessor } from '../src/platform/httpAccessor.js';
 import {

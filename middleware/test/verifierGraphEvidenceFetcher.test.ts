@@ -4,14 +4,14 @@ import type {
   FindEntitiesOptions,
   GraphNode,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   EvidenceJudge,
   GraphEvidenceFetcher,
   type EvidenceFetcher,
   type EvidenceSnippet,
   type SoftClaim,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 /**
  * The verifier's graph evidence is resolved by exact entity id.

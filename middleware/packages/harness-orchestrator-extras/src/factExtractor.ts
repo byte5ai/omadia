@@ -1,12 +1,12 @@
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
 import {
   factNodeId,
   type EntityRef,
   type FactIngest,
   type KnowledgeGraph,
   parseLlmJson,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Distills atomic subject-predicate-object facts out of a completed turn via

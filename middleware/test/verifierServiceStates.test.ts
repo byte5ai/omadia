@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { ClaimVerdict, VerifierPipeline, VerifierVerdict } from '@omadia/verifier';
+import type { ClaimVerdict, VerifierPipeline, VerifierVerdict } from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

@@ -79,14 +79,14 @@ describe('GithubIssueCache — getIssueStatus', () => {
     });
     await cache.open();
     try {
-      const first = await cache.getIssueStatus('byte5ai', 'omadia', 42);
+      const first = await cache.getIssueStatus('byte5ai', 'idaria', 42);
       assert.ok(first);
       assert.equal(first.state, 'open');
       assert.equal(first.fromCache, false);
       assert.equal(calls.length, 1);
 
       // Second call within TTL → cache hit, no fetch.
-      const second = await cache.getIssueStatus('byte5ai', 'omadia', 42);
+      const second = await cache.getIssueStatus('byte5ai', 'idaria', 42);
       assert.ok(second);
       assert.equal(second.fromCache, true);
       assert.equal(second.rateLimited, false);
@@ -113,9 +113,9 @@ describe('GithubIssueCache — getIssueStatus', () => {
     });
     await cache.open();
     try {
-      await cache.getIssueStatus('byte5ai', 'omadia', 7);
+      await cache.getIssueStatus('byte5ai', 'idaria', 7);
       now += 1000; // advance past TTL
-      const second = await cache.getIssueStatus('byte5ai', 'omadia', 7);
+      const second = await cache.getIssueStatus('byte5ai', 'idaria', 7);
       assert.ok(second);
       assert.equal(second.state, 'open');
       assert.equal(second.cachedAt, now); // bumped
@@ -148,15 +148,15 @@ describe('GithubIssueCache — getIssueStatus', () => {
     });
     await cache.open();
     try {
-      await cache.getIssueStatus('byte5ai', 'omadia', 9);
+      await cache.getIssueStatus('byte5ai', 'idaria', 9);
       now += 1000; // force stale
-      const limited = await cache.getIssueStatus('byte5ai', 'omadia', 9);
+      const limited = await cache.getIssueStatus('byte5ai', 'idaria', 9);
       assert.ok(limited);
       assert.equal(limited.rateLimited, true);
       assert.equal(limited.fromCache, true);
       // Third call still inside backoff window → no new fetch.
       now += 1000;
-      const stillLimited = await cache.getIssueStatus('byte5ai', 'omadia', 9);
+      const stillLimited = await cache.getIssueStatus('byte5ai', 'idaria', 9);
       assert.ok(stillLimited);
       assert.equal(stillLimited.rateLimited, true);
       assert.equal(calls.length, 2); // no third network call
@@ -176,7 +176,7 @@ describe('GithubIssueCache — getIssueStatus', () => {
     });
     await cache.open();
     try {
-      const r1 = await cache.getIssueStatus('byte5ai', 'omadia', 9999);
+      const r1 = await cache.getIssueStatus('byte5ai', 'idaria', 9999);
       assert.equal(r1, null);
       assert.equal(calls.length, 1);
     } finally {
@@ -200,7 +200,7 @@ describe('GithubIssueCache — getIssueStatus', () => {
     });
     await cache.open();
     try {
-      const r = await cache.getIssueStatus('byte5ai', 'omadia', 3);
+      const r = await cache.getIssueStatus('byte5ai', 'idaria', 3);
       assert.ok(r);
       assert.equal(r.state, 'closed');
       assert.equal(r.closedAt, Date.parse(closedAtIso));
@@ -242,7 +242,7 @@ describe('GithubIssueCache — searchByFingerprint', () => {
             {
               number: 123,
               state: 'open',
-              html_url: 'https://github.com/byte5ai/omadia/issues/123',
+              html_url: 'https://github.com/byte5ai/idaria/issues/123',
             },
           ],
         },
@@ -257,7 +257,7 @@ describe('GithubIssueCache — searchByFingerprint', () => {
     try {
       const hit = await cache.searchByFingerprint(
         'byte5ai',
-        'omadia',
+        'idaria',
         'deadbeef',
       );
       assert.ok(hit);
@@ -282,7 +282,7 @@ describe('GithubIssueCache — searchByFingerprint', () => {
     try {
       const hit = await cache.searchByFingerprint(
         'byte5ai',
-        'omadia',
+        'idaria',
         'no-such-hash',
       );
       assert.equal(hit, null);
@@ -304,7 +304,7 @@ describe('GithubIssueCache — searchByFingerprint', () => {
               {
                 number: 555,
                 state: 'open',
-                html_url: 'https://github.com/byte5ai/omadia/issues/555',
+                html_url: 'https://github.com/byte5ai/idaria/issues/555',
               },
             ],
           },
@@ -319,8 +319,8 @@ describe('GithubIssueCache — searchByFingerprint', () => {
     await cache.open();
     try {
       const [a, b] = await Promise.all([
-        cache.searchByFingerprint('byte5ai', 'omadia', 'race-hash'),
-        cache.searchByFingerprint('byte5ai', 'omadia', 'race-hash'),
+        cache.searchByFingerprint('byte5ai', 'idaria', 'race-hash'),
+        cache.searchByFingerprint('byte5ai', 'idaria', 'race-hash'),
       ]);
       assert.equal(calls, 1, 'in-memory inflight map should dedupe');
       assert.equal(a?.number, 555);
@@ -346,12 +346,12 @@ describe('GithubIssueCache — searchByFingerprint', () => {
     });
     await cache.open();
     try {
-      await cache.searchByFingerprint('byte5ai', 'omadia', 'cleanup-hash');
+      await cache.searchByFingerprint('byte5ai', 'idaria', 'cleanup-hash');
       // Sequential follow-up search → no in-memory inflight, must
       // succeed by acquiring a fresh lock.
       const hit = await cache.searchByFingerprint(
         'byte5ai',
-        'omadia',
+        'idaria',
         'cleanup-hash',
       );
       assert.equal(hit, null);

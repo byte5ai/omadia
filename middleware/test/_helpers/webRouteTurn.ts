@@ -5,7 +5,7 @@
  * `agent_unknown`, no slug and no default yields `no_agent` — both answered by
  * `system`, never by another agent.
  */
-import { buildSystemNotice, type ChatAgent } from '@omadia/orchestrator';
+import { buildSystemNotice, type ChatAgent } from '@idaria/orchestrator';
 
 import type { WebRouteRequest, WebRouteResult } from '../../src/routes/chat.js';
 

@@ -7,7 +7,7 @@ schema_version: "1"
 # operator turns into an agent in the Agent Builder. The id keeps its
 # historical `agent-` prefix because installed instances reference it.
 identity:
-  id: "@omadia/agent-seo-analyst"
+  id: "@idaria/agent-seo-analyst"
   kind: "tool"
   domain: "seo"
   name: "SEO Analyst"
@@ -17,8 +17,8 @@ identity:
     de: "Prüft eine Website auf ihre Sichtbarkeit in Suchmaschinen und berichtet über Seiteninhalte, Technik, strukturierte Daten und Probleme beim Crawlen."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   icon: "./assets/icon.svg"
   categories:
@@ -52,10 +52,10 @@ setup:
         en: "Target domain"
         de: "Ziel-Domain"
       help:
-        en: "Root URL of the website to analyze, e.g. https://omadia.ai"
-        de: "Root-URL der zu analysierenden Webseite, z.B. https://omadia.ai"
+        en: "Root URL of the website to analyze, e.g. https://idaria.ai"
+        de: "Root-URL der zu analysierenden Webseite, z.B. https://idaria.ai"
       required: true
-      default: "https://omadia.ai"
+      default: "https://idaria.ai"
       pattern: "^https?://.+"
 
     - key: "user_agent"
@@ -67,7 +67,7 @@ setup:
         en: "Identifier used for fetches. Checked against robots.txt."
         de: "Bezeichner für Fetches. Wird in robots.txt geprüft."
       required: false
-      default: "byte5-seo-bot/0.1 (+https://omadia.ai)"
+      default: "byte5-seo-bot/0.1 (+https://idaria.ai)"
 
     - key: "crawl_max_pages"
       type: "integer"
@@ -199,9 +199,9 @@ playbook:
     - "Content-Änderungen am CMS (read-only)"
 
   example_prompts:
-    - "Analysiere https://omadia.ai/leistungen und zeig mir die wichtigsten SEO-Issues."
+    - "Analysiere https://idaria.ai/leistungen und zeig mir die wichtigsten SEO-Issues."
     - "Check mal die technische SEO-Konfiguration der byte5-Domain."
-    - "Crawl omadia.ai bis Tiefe 2 und gib mir die Top-Fehler über alle Seiten."
+    - "Crawl idaria.ai bis Tiefe 2 und gib mir die Top-Fehler über alle Seiten."
     - "Haben wir JSON-LD auf der Startseite?"
 
 entities:
@@ -226,8 +226,8 @@ permissions:
     web_scanner: true
     audit_mode: "public-web"
     outbound:
-      - "omadia.ai"
-      - "*.omadia.ai"
+      - "idaria.ai"
+      - "*.idaria.ai"
 
   filesystem:
     scratch: false
@@ -306,7 +306,7 @@ agent_templates:
           - "Never ask for credentials; the SEO tools work on public pages only."
           - "When someone asks whether their SEO assumption is right, check it against measurable signals (crawl data, structured data) first; never confirm it just because they sound sure."
     capabilities:
-      - "@omadia/agent-seo-analyst"
+      - "@idaria/agent-seo-analyst"
 
   - id: "seo-analyst-de"
     name: "SEO-Analyst"
@@ -378,7 +378,7 @@ agent_templates:
           - "Frag nie nach Zugangsdaten; die SEO-Tools arbeiten nur auf öffentlichen Seiten."
           - "Fragt jemand, ob seine SEO-Annahme stimmt, prüfe sie zuerst gegen messbare Signale (Crawl-Daten, strukturierte Daten); bestätige nie nur auf Zuruf."
     capabilities:
-      - "@omadia/agent-seo-analyst"
+      - "@idaria/agent-seo-analyst"
 
 ui:
   commands:

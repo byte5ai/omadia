@@ -67,7 +67,7 @@ function buildContextStub(opts: {
     githubIssueCache: opts.githubIssueCache,
     upstreamIssueConfig: {
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       labels: ['from-builder-bot', 'needs-triage'],
     },
   };
@@ -119,7 +119,7 @@ describe('reportPlatformIssueTool', () => {
               {
                 number: 42,
                 state: 'open',
-                html_url: 'https://github.com/byte5ai/omadia/issues/42',
+                html_url: 'https://github.com/byte5ai/idaria/issues/42',
               },
             ],
           },
@@ -160,8 +160,8 @@ describe('reportPlatformIssueTool', () => {
     );
     assert.equal(result.mode, 'browser-submit');
     assert.ok(result.browserSubmit);
-    assert.match(result.browserSubmit?.githubNewUrl ?? '', /github\.com\/byte5ai\/omadia\/issues\/new\?/);
-    assert.match(result.browserSubmit?.fingerprintMarker ?? '', /omadia-fingerprint/);
+    assert.match(result.browserSubmit?.githubNewUrl ?? '', /github\.com\/byte5ai\/idaria\/issues\/new\?/);
+    assert.match(result.browserSubmit?.fingerprintMarker ?? '', /idaria-fingerprint/);
     assert.match(result.sanitizedBody ?? '', /\[REDACTED:email\]/);
     assert.match(result.sanitizedBody ?? '', /\[REDACTED:internal-url\]/);
   });
@@ -191,7 +191,7 @@ describe('reportPlatformIssueTool', () => {
   it('input schema accepts a summary longer than the old 280-char cap (regression)', () => {
     // The agent realistically generates a full-sentence summary. The
     // previous max(280) rejected anything longer with a Zod too_big,
-    // which crashed the report tool (see omadia_report_core_bug).
+    // which crashed the report tool (see idaria_report_core_bug).
     const longSummary = 'Builder-Surface: '.padEnd(300, 'x');
     assert.ok(longSummary.length > 280 && longSummary.length <= 500);
     const input = {
@@ -236,7 +236,7 @@ describe('reportPlatformIssueTool', () => {
     );
     assert.equal(result.mode, 'created-pending');
     assert.ok(result.directSubmit);
-    assert.match(result.directSubmit?.fingerprintMarker ?? '', /omadia-fingerprint/);
+    assert.match(result.directSubmit?.fingerprintMarker ?? '', /idaria-fingerprint/);
     // No GitHub tab is opened on the direct path.
     assert.equal(result.browserSubmit, undefined);
     // The operator still confirms a *sanitized* body.

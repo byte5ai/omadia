@@ -11,7 +11,7 @@ import {
   type SystemEmission,
   type SystemNotice,
   type SystemNoticeCode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export type NoticeLocale = 'de' | 'en';
 
