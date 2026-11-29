@@ -8,7 +8,9 @@
  * transaction, which works behind a transaction pooler: no session state,
  * only `SET LOCAL ROLE` to act as an object's owner.
  */
-import { looksDigestShortened, MAX_IDENTIFIER_LENGTH, newArchetypeDatabaseNames, oldArchetypeDatabaseNames } from './names.mjs';
+import {
+  IMPLICIT_LABELS, looksDigestShortened, makeObjectName, MAX_IDENTIFIER_LENGTH, newArchetypeDatabaseNames, oldArchetypeDatabaseNames,
+} from './names.mjs';
 import { PreconditionError } from './report.mjs';
 import { mapObjectName, q } from './rows.mjs';
 
@@ -136,6 +138,9 @@ export async function planPrefixedObjects(client, prefixPairs, schemaRenames) {
     constraints: constraints.rows.filter((r) => !r.via_index).map((r) => item(r)),
   };
   plan.problems = [];
+  await applyImplicitNames(client, plan, rel.rows, prefixPairs, renamedSchema);
+  plan.relations = plan.relations.filter((r) => r.to !== r.name);
+  plan.constraints = plan.constraints.filter((c) => c.to !== c.name);
   const relNames = new Set((await client.query(
     `SELECT n.nspname || '.' || c.relname AS k FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE ${SYSTEM_SCHEMA}`,
   )).rows.map((r) => r.k));
@@ -144,6 +149,75 @@ export async function planPrefixedObjects(client, prefixPairs, schemaRenames) {
     if (relNames.has(`${fromSchema}.${r.to}`)) plan.problems.push(`${r.schema}.${r.to} already exists; ${r.name} cannot be renamed onto it`);
   }
   return plan;
+}
+
+/**
+ * The new name of an IMPLICIT name (one Postgres generated from table,
+ * columns and a label), or undefined when `name` is not one. A fresh install
+ * of the renamed plugin gets `makeObjectName(<new table>, …)`, which is NOT
+ * the old name with its prefix swapped once the table part had to be
+ * shortened: Postgres cuts the table and column parts, not the end.
+ */
+export function implicitTarget(name, oldTable, newTable, columns) {
+  const joined = columns.length > 0 ? columns.join('_').slice(0, MAX_IDENTIFIER_LENGTH) : null;
+  const name2s = [...new Set([joined, columns[0] ?? null, null])];
+  for (const label of IMPLICIT_LABELS) {
+    for (const n of ['', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+      for (const name2 of name2s) {
+        if (makeObjectName(oldTable, name2, label + n) === name) return makeObjectName(newTable, name2, label + n);
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Indexes, constraints and owned sequences of every renamed table: an
+ * implicit name gets the name a fresh install would get; an explicit one
+ * keeps the prefix rule. A name that is neither (cut to 63 characters inside
+ * the old prefix) cannot be decided and stops the run for that plugin.
+ */
+async function applyImplicitNames(client, plan, relRows, prefixPairs, renamedSchema) {
+  const tables = relRows.filter((r) => r.kind === 'r' || r.kind === 'p');
+  for (const t of tables) {
+    const newTable = mapObjectName(t.name, prefixPairs);
+    const deps = await client.query(
+      `WITH t AS (SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = $1 AND c.relname = $2)
+       SELECT 'i' AS what, ic.relname::text AS name, ic.relkind::text AS kind, pg_get_userbyid(ic.relowner) AS owner,
+              ARRAY(SELECT CASE WHEN k.n = 0 THEN 'expr' ELSE a.attname::text END
+                      FROM unnest(i.indkey::int2[]) WITH ORDINALITY k(n, o)
+                      LEFT JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.n ORDER BY k.o) AS columns
+         FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid WHERE i.indrelid = (SELECT oid FROM t)
+       UNION ALL
+       SELECT 'c', k.conname::text, k.contype::text, pg_get_userbyid((SELECT relowner FROM pg_class WHERE oid = k.conrelid)),
+              ARRAY(SELECT a.attname::text FROM unnest(k.conkey) WITH ORDINALITY x(n, o)
+                      JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = x.n ORDER BY x.o)
+         FROM pg_constraint k WHERE k.conrelid = (SELECT oid FROM t) AND NOT (k.contype IN ('p', 'u', 'x') AND k.conindid <> 0)
+       UNION ALL
+       SELECT 's', s.relname::text, 'S', pg_get_userbyid(s.relowner), ARRAY[a.attname::text]
+         FROM pg_depend d JOIN pg_class s ON s.oid = d.objid AND s.relkind = 'S'
+         JOIN pg_attribute a ON a.attrelid = d.refobjid AND a.attnum = d.refobjsubid
+        WHERE d.classid = 'pg_class'::regclass AND d.refobjid = (SELECT oid FROM t) AND d.deptype IN ('a', 'i')`,
+      [t.schema, t.name],
+    );
+    const schema = renamedSchema(t.schema);
+    for (const d of deps.rows) {
+      const implicit = implicitTarget(d.name, t.name, newTable, d.columns);
+      const explicit = mapObjectName(d.name, prefixPairs);
+      if (implicit === undefined && explicit === undefined) {
+        if (d.name.length === MAX_IDENTIFIER_LENGTH && d.name.startsWith('plg_')) {
+          plan.problems.push(`${t.schema}.${d.name} (of table ${t.name}): a 63-character name that is neither Postgres' implicit name for its columns nor under the old prefix; cannot tell what a fresh install would call it. Rename it by hand (ALTER INDEX/TABLE … RENAME) and run again`);
+        }
+        continue;
+      }
+      const to = implicit ?? explicit;
+      const list = d.what === 'c' ? plan.constraints : plan.relations;
+      const existing = list.find((o) => o.name === d.name && o.schema === schema);
+      if (existing) existing.to = to;
+      else if (d.what === 'c') list.push({ schema, table: t.name, name: d.name, kind: d.kind, owner: d.owner, to });
+      else list.push({ schema, name: d.name, kind: d.kind, owner: d.owner, to });
+    }
+  }
 }
 
 /** Old -> new spellings for function bodies: exact schema names first, then prefixes. */

@@ -68,13 +68,17 @@ export interface RowContext {
 }
 export interface ColumnRule {
   name: string;
-  kind: 'id' | 'token' | 'idArray' | 'json' | 'path' | 'ledger' | 'exact';
+  kind: 'id' | 'token' | 'idArray' | 'json' | 'path' | 'ledger' | 'exact' | 'jsonKey';
   renameKeys?: Record<string, string>;
+  from?: string;
+  to?: string;
   pairs?: Record<string, string>;
 }
 export declare function mapMemoryPath(p: string, ctx: RowContext): string;
 export declare function mapObjectName(name: string, prefixPairs: { from: string; to: string }[]): string | undefined;
 export declare function transformValue(col: ColumnRule, value: unknown, ctx: RowContext): unknown;
+export declare function makeObjectName(name1: string, name2: string | null, label: string | null): string;
+export declare function implicitTarget(name: string, oldTable: string, newTable: string, columns: string[]): string | undefined;
 export declare function rewriteBody(text: string, replacements: { from: string; to: string }[]): string;
 export declare const ROW_LOCATIONS: readonly { table: string; columns: readonly ColumnRule[] }[];
 export declare const NEVER_WRITTEN_TABLES: readonly string[];
@@ -91,7 +95,7 @@ export interface Report {
   operatorActions: { area: string; message: string }[];
   changeCount: number;
   blockers: string[];
-  verification?: { responsibleLeft: number; left: string[]; residue: { schema: string; table: string; column: string; scopedIdRows: number; brandRows: number }[] };
+  verification?: { responsibleLeft: number; exactIdResidue: number; left: string[]; residue: { schema: string; table: string; column: string; scopedIdRows: number; brandRows: number; exactIdRows: number }[] };
 }
 export interface Reporter {
   readonly apply: boolean;
@@ -110,6 +114,7 @@ export interface MigrationOptions {
   mapPairs: Map<string, string>;
   pluginIds: string[];
   docker?: boolean;
+  strictResidue?: boolean;
   env?: Record<string, string | undefined>;
   out?: (line: string) => void;
 }

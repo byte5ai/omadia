@@ -60,3 +60,26 @@ export const OLD_OBJECT_PREFIX = 'plg_omadia_';
 export const NEW_OBJECT_PREFIX = 'plg_idaria_';
 export const OLD_ROLE_PREFIX = `${OLD_ROLE_STEM}omadia_`;
 export { MAX_IDENTIFIER_LENGTH };
+
+/**
+ * Postgres' `makeObjectName` (src/backend/commands/indexcmds.c): the name it
+ * generates for an implicit index, constraint or sequence, `name1_name2_label`,
+ * shortening the longer of name1/name2 one character at a time until the
+ * result fits 63 bytes. Object names here are ASCII, so bytes = characters.
+ */
+export function makeObjectName(name1, name2, label) {
+  let n1 = name1.length;
+  let n2 = name2 ? name2.length : 0;
+  let overhead = 0;
+  if (label) overhead += label.length + 1;
+  if (name2) overhead += 1;
+  const avail = MAX_IDENTIFIER_LENGTH - overhead;
+  while (n1 + n2 > avail) {
+    if (n1 > n2) n1 -= 1;
+    else n2 -= 1;
+  }
+  return `${name1.slice(0, n1)}${name2 ? `_${name2.slice(0, n2)}` : ''}${label ? `_${label}` : ''}`;
+}
+
+/** Labels Postgres appends to implicit names (index, constraint, sequence). */
+export const IMPLICIT_LABELS = Object.freeze(['pkey', 'key', 'fkey', 'check', 'excl', 'idx', 'seq']);
