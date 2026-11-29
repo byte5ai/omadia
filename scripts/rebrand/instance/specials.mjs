@@ -77,10 +77,12 @@ export async function planPluginTrees(client, idMap) {
 export async function applyPluginTrees(client, rows, reporter) {
   for (const row of rows) {
     reporter.change('db.memory_files', `plugin-tree owner record ${row.path}: pluginId renamed`);
-    await client.query(
-      'UPDATE memory_files SET content = $2, size_bytes = $3, updated_at = now() WHERE ctid = $1::tid',
-      [row.ctid, row.content, row.size],
+    // By path, not ctid: the row pass may already have updated this row.
+    const res = await client.query(
+      'UPDATE memory_files SET content = $2, size_bytes = $3, updated_at = now() WHERE virtual_path = $1',
+      [row.path, row.content, row.size],
     );
+    if (res.rowCount !== 1) throw new Error(`memory_files ${row.path}: expected one row, updated ${String(res.rowCount)}`);
   }
 }
 
