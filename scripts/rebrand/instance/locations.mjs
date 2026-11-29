@@ -12,7 +12,8 @@
  *  - `json`    jsonb: identifier-shaped keys and strings, see ids.mjs;
  *  - `path`    a memory virtual path: embedded ids plus the sanitised session
  *              scope segment (`/memories/sessions/omadia-channel-api-…`);
- *  - `ledger`  a plugin ledger table name (`plg_omadia_x_migrations`).
+ *  - `ledger`  a plugin ledger table name (`plg_omadia_x_migrations`);
+ *  - `jsonKey` a top-level JSON key renamed (value kept), nothing else.
  *
  * A table or column missing from the database is skipped and reported, so
  * the list also works on an instance that never ran a given migration.
@@ -104,6 +105,9 @@ export const ROW_LOCATIONS = Object.freeze([
   // key (harness-orchestrator/src/tasks/taskTypes.ts TASK_CONTEXT_KEY).
   { table: 'tasks', columns: [json('input', { __omadia_execution_context: '__idaria_execution_context' })] },
   { table: 'platform_settings', columns: [json('value')] },
+  // Teams conversation references (knowledge-graph 0031) carry a brand-named
+  // top-level key in the stored reference (channel-teams).
+  { table: 'teams_conversation_refs', columns: [{ name: 'ref', kind: 'jsonKey', from: 'omadiaTeamAadGroupId', to: 'idariaTeamAadGroupId' }] },
 ]);
 
 for (const loc of ROW_LOCATIONS) {

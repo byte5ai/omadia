@@ -4,6 +4,7 @@
  * client-metadata URL, and the rows this tool reports but never writes.
  */
 import { q, readAs } from './rows.mjs';
+import { isOldIdSql } from './pluginRows.mjs';
 
 export const OLD_REGISTRY_NAME = 'omadia-public';
 export const NEW_REGISTRY_NAME = 'idaria-public';
@@ -152,9 +153,10 @@ export async function reportOnlyRows(client) {
  * Read-only sweep over every text-like column of every non-system schema:
  * where does the old name still occur? One pass per table.
  */
-export async function residueScan(client) {
+export async function residueScan(client, extraOldIds = []) {
   const cols = await client.query(
-    `SELECT n.nspname AS schema, c.relname AS table, a.attname AS column
+    `SELECT n.nspname AS schema, c.relname AS table, a.attname AS column,
+            format_type(a.atttypid, NULL) IN ('text', 'character varying') AS scalar
        FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE c.relkind IN ('r', 'p') AND a.attnum > 0 AND NOT a.attisdropped
         AND n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_'
@@ -166,14 +168,16 @@ export async function residueScan(client) {
     const k = `${r.schema}.${r.table}`;
     if (!byTable.has(k)) byTable.set(k, { schema: r.schema, table: r.table, columns: [] });
     byTable.get(k).columns.push(r.column);
+    byTable.get(k).scalar = { ...(byTable.get(k).scalar ?? {}), [r.column]: r.scalar };
   }
   const hits = [];
   for (const t of byTable.values()) {
     const exprs = t.columns.flatMap((c, i) => [
       `count(*) FILTER (WHERE strpos(${q(c)}::text, '@omadia/') > 0)::int AS s${String(i)}`,
       `count(*) FILTER (WHERE strpos(lower(${q(c)}::text), 'omadia') > 0)::int AS b${String(i)}`,
+      t.scalar[c] ? `count(*) FILTER (WHERE ${isOldIdSql(q(c))})::int AS e${String(i)}` : `0 AS e${String(i)}`,
     ]);
-    const res = await readAs(client, t.schema, t.table, () => client.query(`SELECT ${exprs.join(', ')} FROM ${q(t.schema)}.${q(t.table)}`));
+    const res = await readAs(client, t.schema, t.table, () => client.query(`SELECT ${exprs.join(', ')} FROM ${q(t.schema)}.${q(t.table)}`, Object.values(t.scalar).some(Boolean) ? [extraOldIds] : []));
     if (!res) {
       hits.push({ schema: t.schema, table: t.table, column: '*', scopedIdRows: 0, brandRows: 0, unreadable: true });
       continue;
@@ -182,7 +186,8 @@ export async function residueScan(client) {
     t.columns.forEach((c, i) => {
       const scoped = row[`s${String(i)}`];
       const brand = row[`b${String(i)}`];
-      if (brand > 0) hits.push({ schema: t.schema, table: t.table, column: c, scopedIdRows: scoped, brandRows: brand });
+      const exact = row[`e${String(i)}`];
+      if (brand > 0 || exact > 0) hits.push({ schema: t.schema, table: t.table, column: c, scopedIdRows: scoped, brandRows: brand, exactIdRows: exact });
     });
   }
   return hits;

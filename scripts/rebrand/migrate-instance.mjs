@@ -31,9 +31,11 @@ const USAGE = `usage: node scripts/rebrand/migrate-instance.mjs [options]
   --middleware-dir <dir>        built idaria middleware to take the kernel functions from
                                 (default middleware/ of this checkout; /app inside the image)
   --docker                      also copy published-app volumes (compose host only)
+  --strict-residue              exit 2 when any text column of a non-forbidden table still holds a value
+                                that is exactly an old id (default: listed only)
   --report <file>               write the JSON report there
   The vault key is read from env VAULT_KEY (as the kernel does), never from the command line.
-Exit codes: 0 ok, 1 failed / refused, 2 old ids left after --apply, 3 dry run found blockers.`;
+Exit codes: 0 ok, 1 failed / refused, 2 old ids left after --apply (or exact-id residue with --strict-residue), 3 dry run found blockers.`;
 
 async function main() {
   const { values } = parseArgs({
@@ -51,6 +53,7 @@ async function main() {
       'plugin-id': { type: 'string', multiple: true, default: [] },
       docker: { type: 'boolean', default: false },
       'middleware-dir': { type: 'string' },
+      'strict-residue': { type: 'boolean', default: false },
       report: { type: 'string' },
       'vault-key': { type: 'string' },
       help: { type: 'boolean', default: false },
@@ -86,6 +89,7 @@ async function main() {
     mapPairs: parseMapPairs(values.map),
     pluginIds: values['plugin-id'],
     docker: values.docker,
+    strictResidue: values['strict-residue'],
     env: process.env,
   });
   if (values.report) writeFileSync(values.report, `${JSON.stringify(report, null, 2)}\n`, { mode: 0o600 });

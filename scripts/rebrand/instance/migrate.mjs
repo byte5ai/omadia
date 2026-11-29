@@ -23,6 +23,7 @@ import {
 } from './files.mjs';
 import { readJsonIfExists } from './fsutil.mjs';
 import { createIdMap, OLD_SCOPE, sanitizedSessionPrefix } from './ids.mjs';
+import { NEVER_WRITTEN_TABLES } from './locations.mjs';
 import { loadKernel, middlewareDependency } from './kernel.mjs';
 import { applyLedgers, findLedgers, ledgerBlocker, planLedgers, readBundledPackages, readPluginPackage } from './ledgers.mjs';
 import { newArchetypeDatabaseNames, NEW_OBJECT_PREFIX, OLD_OBJECT_PREFIX, tablePrefixPair } from './names.mjs';
@@ -105,7 +106,7 @@ async function planDatabase(client, kernel, ctx, opts, reporter, { allIds, packa
   const pluginRows = await planPluginRows(client, idMap);
   const schemaOfNewId = (newId) => newArchetypeDatabaseNames(kernel, newId).schema;
   const plan = { rows, registry, trees, cimd, schemas: sr.schemas, roles: sr.roles, objects, functions, ledgers, pluginRows, prefixPairs: ctx.prefixPairs, schemaOfNewId };
-  const problems = [...sr.problems, ...objects.problems];
+  const problems = [...sr.problems, ...objects.problems, ...pluginRows.flatMap((t) => t.collisions ?? [])];
   return { plan, problems };
 }
 
@@ -135,8 +136,8 @@ function reportDbPlan(plan, reporter) {
   if (n > 0) reporter.plan('db.object', `${String(n)} object(s) under the old prefix renamed (${String(o.relations.length)} relations, ${String(o.constraints.length)} constraints, ${String(o.triggers.length)} triggers, ${String(o.routines.length)} functions, ${String(o.types.length)} types)`);
   for (const t of plan.pluginRows) {
     const what = Object.entries(t.counts).map(([c, n]) => `${c} ${String(n)}`).join(', ');
-    if (t.appendOnly) reporter.warn('db.plugin_rows', `${t.schema}.${t.table}: ${what} old id value(s) in an append-only table stay as they are`);
-    else reporter.plan('db.plugin_rows', `${t.schema}.${t.table}: ${what}`);
+    if (t.appendOnly) reporter.warn('db.sweep', `${t.schema}.${t.table}: ${what} old id value(s) in an append-only table stay as they are`);
+    else reporter.plan('db.sweep', `${t.schema}.${t.table}: ${what}`);
   }
   for (const f of plan.functions) reporter.plan('db.function', `${f.schema}.${f.name}: body names an old object, recreated`);
   for (const l of plan.ledgers) {
@@ -304,7 +305,8 @@ export async function runMigration(opts) {
     // ── verify ──────────────────────────────────────────────────────────────
     const verification = await verify({ opts, kernel, ctx, dataDir, uploadedDir, vaultKey, installed, packages, pg, reporter, applied: opts.apply });
     result.verification = verification;
-    const exitCode = verification.responsibleLeft > 0 && (opts.apply || changeCount === 0)
+    const strictLeft = opts.strictResidue && verification.exactIdResidue > 0 && (opts.apply || changeCount === 0);
+    const exitCode = (verification.responsibleLeft > 0 && (opts.apply || changeCount === 0)) || strictLeft
       ? EXIT.RESIDUE
       : !opts.apply && blockers.length > 0 ? EXIT.BLOCKED : EXIT.OK;
     return { exitCode, report: reporter.toJSON({ ...result, changeCount, blockers }) };
@@ -340,8 +342,8 @@ async function verify({ opts, kernel, ctx, dataDir, uploadedDir, vaultKey, insta
       left.push(...[...o.relations, ...o.types, ...o.routines, ...o.triggers, ...o.constraints].map((x) => `db object ${x.name}`));
       left.push(...plan.functions.map((f) => `db function body ${f.schema}.${f.name}`));
       left.push(...plan.ledgers.filter((l) => l.status === 'ok' && l.updates.length > 0).map((l) => `db ledger ${l.name}`));
-      left.push(...plan.pluginRows.filter((t) => !t.appendOnly).map((t) => `db plugin table ${t.schema}.${t.table}`));
-      residue = await residueScan(client);
+      left.push(...plan.pluginRows.filter((t) => !t.appendOnly).map((t) => `db swept table ${t.schema}.${t.table}`));
+      residue = await residueScan(client, ctx.idMap.extraOldIds());
       await client.query('ROLLBACK');
     } finally {
       await client.end().catch(() => undefined);
@@ -351,8 +353,17 @@ async function verify({ opts, kernel, ctx, dataDir, uploadedDir, vaultKey, insta
     for (const l of left) reporter.warn('verify', `still old: ${l}`);
   }
   for (const r of residue) {
-    reporter.info('residue', `${r.schema}.${r.table}.${r.column}: ${String(r.brandRows)} row(s) mention the old name${r.scopedIdRows ? `, ${String(r.scopedIdRows)} with an ${OLD_SCOPE} id` : ''}`);
+    if (r.unreadable) {
+      reporter.info('residue', `${r.schema}.${r.table}: not readable, not scanned`);
+      continue;
+    }
+    reporter.info('residue', `${r.schema}.${r.table}.${r.column}: ${String(r.brandRows)} row(s) mention the old name${r.scopedIdRows ? `, ${String(r.scopedIdRows)} with an ${OLD_SCOPE} id` : ''}${r.exactIdRows ? `, ${String(r.exactIdRows)} ARE an old id` : ''}`);
+  }
+  const exactIds = residue.filter((r) => r.exactIdRows > 0 && !NEVER_WRITTEN_TABLES.includes(r.table));
+  for (const r of exactIds) {
+    const line = `${r.schema}.${r.table}.${r.column}: ${String(r.exactIdRows)} value(s) are exactly an old id`;
+    if (opts.strictResidue) reporter.warn('residue', `${line} (--strict-residue)`);
   }
   if (left.length === 0) reporter.info('verify', 'no old id left in any location this tool is responsible for');
-  return { responsibleLeft: left.length, left, residue };
+  return { responsibleLeft: left.length, left, residue, exactIdResidue: exactIds.length };
 }

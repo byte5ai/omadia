@@ -56,6 +56,14 @@ export function transformValue(col, value, ctx) {
     }
     case 'path':
       return mapMemoryPath(value, ctx);
+    case 'jsonKey': {
+      // Top-level key move, as `(v - from) || jsonb_build_object(to, v -> from)`:
+      // the old key's value wins, so a second run finds nothing to move.
+      const parsed = JSON.parse(value);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Object.prototype.hasOwnProperty.call(parsed, col.from)) return value;
+      const { [col.from]: moved, ...rest } = parsed;
+      return JSON.stringify({ ...rest, [col.to]: moved });
+    }
     case 'ledger':
       return mapObjectName(value, ctx.prefixPairs) ?? value;
     default:
@@ -96,6 +104,7 @@ function needlesFor(col, ctx) {
   const base = [OLD_SCOPE, ...ctx.idMap.extraOldIds()];
   if (col.kind === 'exact') return [...base, ...Object.keys(col.pairs)];
   if (col.kind === 'json' && col.renameKeys) return [...base, ...Object.keys(col.renameKeys)];
+  if (col.kind === 'jsonKey') return [col.from];
   if (col.kind === 'path') return [...base, ...ctx.sessionPrefixPairs.map((p) => SESSION_ROOT + p.from)];
   if (col.kind === 'ledger') return ctx.prefixPairs.map((p) => p.from);
   return base;
@@ -145,7 +154,7 @@ export async function planRows(client, ctx, { locations = ROW_LOCATIONS } = {}) 
     });
     if (cols.length === 0) continue;
     const select = cols
-      .map((c) => (c.kind === 'json' ? `${q(c.name)}::text AS ${q(c.name)}` : q(c.name)))
+      .map((c) => (c.kind === 'json' || c.kind === 'jsonKey' ? `${q(c.name)}::text AS ${q(c.name)}` : q(c.name)))
       .join(', ');
     const where = cols
       .map((c, i) => `EXISTS (SELECT 1 FROM unnest($${String(i + 1)}::text[]) n WHERE strpos(${q(c.name)}::text, n) > 0)`)
