@@ -63,6 +63,7 @@ export function stableTeamsAppExternalId(agentId: string): string {
   const ns = Buffer.from(namespace.replace(/-/g, ''), 'hex');
   const hash = createHash('sha1')
     .update(ns)
+    // legacy domain separator from before the rename to idaria; changing it invalidates stored data.
     .update(Buffer.from(`omadia-teams-app:${agentId}`, 'utf8'))
     .digest();
   const bytes = Buffer.from(hash.subarray(0, 16));

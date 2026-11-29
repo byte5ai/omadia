@@ -72,6 +72,7 @@ function entryHashHex(streamId, seq, prevHashHex, payload) {
 }
 
 function checkpointSigningInput(streamId, seq, headHashHex, signedAtIso) {
+  // legacy domain separator from before the rename to idaria; changing it invalidates stored data.
   return Buffer.from(
     `omadia-audit-checkpoint-v1\n${streamId}\n${String(seq)}\n${headHashHex}\n${signedAtIso}`,
     'utf-8',

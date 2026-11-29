@@ -50,6 +50,7 @@ export const UNAVAILABLE_CELL = '[verschlüsselt — Schlüssel nicht verfügbar
 
 /** HKDF `info` for the cell key. Domain-separated from the link-key label so
  *  the two derived keys are independent even though they share an IKM. */
+// legacy domain separator from before the rename to idaria; changing it invalidates stored data.
 const HKDF_INFO = 'omadia/dataset-cell-encryption/v1';
 
 const IV_BYTES = 12;

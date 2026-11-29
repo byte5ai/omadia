@@ -64,6 +64,7 @@ export const MIN_SECRET_CHARS = 16;
 
 /** HKDF `info` — domain-separates the derived key from every other use of
  *  the vault master key. Bump the suffix to rotate link keys deliberately. */
+// legacy domain separator from before the rename to idaria; changing it invalidates stored data.
 const HKDF_INFO = 'omadia/dataset-link-key/v1';
 
 /** Maps a raw cell value to its link key, or `null` for an empty cell. */
