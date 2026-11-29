@@ -10,7 +10,15 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-export const MIDDLEWARE_DIR = path.join(REPO_ROOT, 'middleware');
+/**
+ * The built middleware: `middleware/` of this checkout, or the directory in
+ * REBRAND_MIDDLEWARE_DIR (`/app` inside the idaria image, where the tool runs
+ * next to the volume). Read at import; the CLI sets it from --middleware-dir
+ * before it imports this module.
+ */
+export const MIDDLEWARE_DIR = process.env['REBRAND_MIDDLEWARE_DIR']
+  ? path.resolve(process.env['REBRAND_MIDDLEWARE_DIR'])
+  : path.join(REPO_ROOT, 'middleware');
 const DIST = path.join(MIDDLEWARE_DIR, 'dist');
 
 const requireFromMiddleware = createRequire(path.join(MIDDLEWARE_DIR, 'package.json'));
@@ -24,7 +32,7 @@ async function distModule(relative) {
   const file = path.join(DIST, relative);
   if (!existsSync(file)) {
     throw new Error(
-      `kernel module ${relative} not found under ${DIST}. Build the middleware of the idaria checkout first: cd middleware && npm install && npm run build`,
+      `kernel module ${relative} not found under ${DIST}. Build the middleware of the idaria checkout first (cd middleware && npm install && npm run build), or point --middleware-dir at an installed idaria middleware (/app in the image)`,
     );
   }
   return import(pathToFileURL(file).href);

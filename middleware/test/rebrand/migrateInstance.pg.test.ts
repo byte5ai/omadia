@@ -70,7 +70,8 @@ const q = (s: string): string => `"${s}"`;
 
 function migrationFile(fold: string): string {
   return `CREATE TABLE IF NOT EXISTS plg_${fold}_things (id serial PRIMARY KEY, label text NOT NULL UNIQUE);
-CREATE TABLE IF NOT EXISTS plg_${fold}_events (id bigserial PRIMARY KEY, kind text NOT NULL CONSTRAINT plg_${fold}_events_kind_check CHECK (kind <> ''));
+CREATE TABLE IF NOT EXISTS plg_${fold}_events (id bigserial PRIMARY KEY, kind text NOT NULL CONSTRAINT plg_${fold}_events_kind_check CHECK (kind <> ''), channel_type text);
+CREATE TABLE IF NOT EXISTS plg_${fold}_facilitations (id serial PRIMARY KEY, channel_type text NOT NULL, conversation_id text NOT NULL, UNIQUE (channel_type, conversation_id));
 CREATE OR REPLACE FUNCTION plg_${fold}_events_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   RAISE EXCEPTION 'plg_${fold}_events is append-only';
@@ -159,7 +160,8 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
       await c.query(migrationFile(fold));
       await c.query(`INSERT INTO plg_${fold}_migrations (filename, checksum) VALUES ('0001_init.sql', $1)`, [sha(migrationFile(fold))]);
       await c.query(`INSERT INTO plg_${fold}_things (label) VALUES ('kept-1'), ('kept-2')`);
-      await c.query(`INSERT INTO plg_${fold}_events (kind) VALUES ('created')`);
+      await c.query(`INSERT INTO plg_${fold}_events (kind, channel_type) VALUES ('created', '@omadia/channel-teams')`);
+      await c.query(`INSERT INTO plg_${fold}_facilitations (channel_type, conversation_id) VALUES ('@omadia/channel-teams', 'c1'), ('slack', 'c2')`);
       await c.query(`REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON plg_${fold}_migrations FROM ${q(rt)}`);
       await c.query('RESET ROLE');
       await c.query('COMMIT');
@@ -388,6 +390,12 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     const count = await handle.sql.query<{ n: string }>(`SELECT plg_${ARCH_FOLD_NEW}_thing_count() AS n`);
     assert.equal(count.rows[0]?.n, '2', 'the function body names the renamed table');
     await assert.rejects(() => handle.sql.query(`UPDATE plg_${ARCH_FOLD_NEW}_events SET kind = 'x'`), new RegExp(`plg_${ARCH_FOLD_NEW}_events is append-only`));
+    // Plugin-owned rows: id columns rewritten; the append-only log is left and reported.
+    const fac = await handle.sql.query<{ channel_type: string }>(`SELECT channel_type FROM plg_${ARCH_FOLD_NEW}_facilitations ORDER BY conversation_id`);
+    assert.deepEqual(fac.rows, [{ channel_type: '@idaria/channel-teams' }, { channel_type: 'slack' }]);
+    const ev = await handle.sql.query<{ channel_type: string }>(`SELECT channel_type FROM plg_${ARCH_FOLD_NEW}_events`);
+    assert.deepEqual(ev.rows, [{ channel_type: '@omadia/channel-teams' }]);
+    assert.ok(report.warnings.some((w) => w.message.includes('append-only')));
     const cons = await admin.query(`SELECT conname FROM pg_constraint WHERE conname LIKE 'plg_omadia_rbt${RUN}%'`);
     assert.equal(cons.rowCount, 0, 'no constraint keeps the old prefix');
     // The plugin's migration runner accepts the rewritten ledger: no drift, nothing to apply.

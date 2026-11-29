@@ -78,15 +78,17 @@ export function mapMemoryPath(p, ctx) {
   return out;
 }
 
-/** `plg_<old>_rest` -> `plg_<new>_rest` for the longest matching old prefix. */
+/**
+ * `plg_<old>_rest` -> `plg_<new>_rest` for the longest matching old prefix.
+ * A longer new prefix (an explicit --map pair) can push a name past 63
+ * characters; it is cut to 63, which is what Postgres does with the same
+ * identifier in the renamed plugin's own DDL. A clash this produces fails
+ * the transaction.
+ */
 export function mapObjectName(name, prefixPairs) {
   const pair = prefixPairs.find((p) => name.startsWith(p.from));
   if (!pair) return undefined;
-  const next = pair.to + name.slice(pair.from.length);
-  if (next.length > 63) {
-    throw new PreconditionError(`object name '${name}' would become '${next}', longer than Postgres' 63-character limit`);
-  }
-  return next;
+  return (pair.to + name.slice(pair.from.length)).slice(0, 63);
 }
 
 /** Substrings a candidate row must contain (a superset filter; JS decides). */

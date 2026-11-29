@@ -29,6 +29,7 @@ import { newArchetypeDatabaseNames, NEW_OBJECT_PREFIX, OLD_OBJECT_PREFIX, tableP
 import {
   applyObjects, assertObjectPrivileges, bodyReplacements, planFunctionBodies, planPrefixedObjects, planSchemasAndRoles,
 } from './objects.mjs';
+import { applyPluginRows, planPluginRows } from './pluginRows.mjs';
 import { createReporter, PreconditionError } from './report.mjs';
 import { applyRows, assertNoUniqueCollisions, describeRowPlan, mapObjectName, planRows } from './rows.mjs';
 import {
@@ -101,8 +102,9 @@ async function planDatabase(client, kernel, ctx, opts, reporter, { allIds, packa
       return undefined;
     },
   });
+  const pluginRows = await planPluginRows(client, idMap);
   const schemaOfNewId = (newId) => newArchetypeDatabaseNames(kernel, newId).schema;
-  const plan = { rows, registry, trees, cimd, schemas: sr.schemas, roles: sr.roles, objects, functions, ledgers, prefixPairs: ctx.prefixPairs, schemaOfNewId };
+  const plan = { rows, registry, trees, cimd, schemas: sr.schemas, roles: sr.roles, objects, functions, ledgers, pluginRows, prefixPairs: ctx.prefixPairs, schemaOfNewId };
   const problems = [...sr.problems, ...objects.problems];
   return { plan, problems };
 }
@@ -113,7 +115,7 @@ function countDbChanges(plan) {
     plan.rows.tables.length + (plan.registry ? 1 : 0) + plan.trees.length + plan.cimd.clients.length +
     plan.schemas.length + plan.roles.length + o.relations.length + o.types.length + o.routines.length +
     o.triggers.length + o.constraints.length + plan.functions.length +
-    plan.ledgers.reduce((n, l) => n + l.updates.length, 0)
+    plan.ledgers.reduce((n, l) => n + l.updates.length, 0) + plan.pluginRows.filter((t) => !t.appendOnly).length
   );
 }
 
@@ -131,6 +133,11 @@ function reportDbPlan(plan, reporter) {
   const o = plan.objects;
   const n = o.relations.length + o.types.length + o.routines.length + o.triggers.length + o.constraints.length;
   if (n > 0) reporter.plan('db.object', `${String(n)} object(s) under the old prefix renamed (${String(o.relations.length)} relations, ${String(o.constraints.length)} constraints, ${String(o.triggers.length)} triggers, ${String(o.routines.length)} functions, ${String(o.types.length)} types)`);
+  for (const t of plan.pluginRows) {
+    const what = Object.entries(t.counts).map(([c, n]) => `${c} ${String(n)}`).join(', ');
+    if (t.appendOnly) reporter.warn('db.plugin_rows', `${t.schema}.${t.table}: ${what} old id value(s) in an append-only table stay as they are`);
+    else reporter.plan('db.plugin_rows', `${t.schema}.${t.table}: ${what}`);
+  }
   for (const f of plan.functions) reporter.plan('db.function', `${f.schema}.${f.name}: body names an old object, recreated`);
   for (const l of plan.ledgers) {
     if (l.status === 'ok' && l.updates.length > 0) reporter.plan('db.ledger', `${l.newSchema}.${l.newName}: ${String(l.updates.length)} checksum(s) from ${l.package}${l.pending.length > 0 ? `; pending at boot: ${l.pending.join(', ')}` : ''}`);
@@ -257,6 +264,11 @@ export async function runMigration(opts) {
           await applyObjects(client, dbPlan, priv, reporter);
           const roleTo = (name) => dbPlan.roles.find((r) => r.from === name)?.to ?? name;
           await applyLedgers(client, dbPlan.ledgers, priv, reporter, roleTo);
+          const targetOf = (schema, table) => ({
+            schema: dbPlan.schemas.find((x) => x.from === schema)?.to ?? schema,
+            table: mapObjectName(table, ctx.prefixPairs) ?? table,
+          });
+          await applyPluginRows(client, dbPlan.pluginRows, idMap, priv, roleTo, targetOf, reporter);
           const again = await planDatabase(client, kernel, ctx, opts, reporter, { allIds: await knownPluginIds(client, installed, [...idMap.extra.keys(), ...opts.pluginIds]), packages });
           const left = countDbChanges(again.plan) - again.plan.ledgers.reduce((n, l) => n + l.updates.length, 0);
           if (left > 0) {
@@ -328,6 +340,7 @@ async function verify({ opts, kernel, ctx, dataDir, uploadedDir, vaultKey, insta
       left.push(...[...o.relations, ...o.types, ...o.routines, ...o.triggers, ...o.constraints].map((x) => `db object ${x.name}`));
       left.push(...plan.functions.map((f) => `db function body ${f.schema}.${f.name}`));
       left.push(...plan.ledgers.filter((l) => l.status === 'ok' && l.updates.length > 0).map((l) => `db ledger ${l.name}`));
+      left.push(...plan.pluginRows.filter((t) => !t.appendOnly).map((t) => `db plugin table ${t.schema}.${t.table}`));
       residue = await residueScan(client);
       await client.query('ROLLBACK');
     } finally {

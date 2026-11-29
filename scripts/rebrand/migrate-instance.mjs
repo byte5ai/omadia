@@ -13,9 +13,8 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { parseMapPairs } from './instance/ids.mjs';
-import { EXIT, runMigration } from './instance/migrate.mjs';
-import { PreconditionError } from './instance/report.mjs';
+// The tool modules load the kernel at import, so --middleware-dir must be
+// known first: everything else is imported dynamically in main().
 
 const USAGE = `usage: node scripts/rebrand/migrate-instance.mjs [options]
 
@@ -29,6 +28,8 @@ const USAGE = `usage: node scripts/rebrand/migrate-instance.mjs [options]
   --skip-ledger-checksums <id>  keep the stored checksums of this plugin's ledger (repeatable)
   --map <old>=<new>             extra id pair, e.g. de.byte5.agent.geo-analyst=@idaria/agent-geo-analyst (repeatable)
   --plugin-id <old id>          a plugin id the instance no longer lists anywhere (repeatable)
+  --middleware-dir <dir>        built idaria middleware to take the kernel functions from
+                                (default middleware/ of this checkout; /app inside the image)
   --docker                      also copy published-app volumes (compose host only)
   --report <file>               write the JSON report there
   The vault key is read from env VAULT_KEY (as the kernel does), never from the command line.
@@ -49,15 +50,20 @@ async function main() {
       map: { type: 'string', multiple: true, default: [] },
       'plugin-id': { type: 'string', multiple: true, default: [] },
       docker: { type: 'boolean', default: false },
+      'middleware-dir': { type: 'string' },
       report: { type: 'string' },
       'vault-key': { type: 'string' },
       help: { type: 'boolean', default: false },
     },
     strict: true,
   });
+  if (values['middleware-dir']) process.env.REBRAND_MIDDLEWARE_DIR = path.resolve(values['middleware-dir']);
+  const { parseMapPairs } = await import('./instance/ids.mjs');
+  const { EXIT, runMigration } = await import('./instance/migrate.mjs');
+  const { PreconditionError } = await import('./instance/report.mjs');
   if (values.help) {
     console.log(USAGE);
-    return EXIT.OK;
+    return 0;
   }
   if (values['vault-key'] !== undefined) {
     throw new PreconditionError('--vault-key is not accepted on the command line (it would land in the shell history and the process list); export VAULT_KEY instead');
@@ -91,7 +97,8 @@ main().then(
     process.exitCode = code;
   },
   (err) => {
-    console.error(err instanceof PreconditionError ? `refused: ${err.message}` : `failed: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
-    process.exitCode = EXIT.FAILED;
+    const refused = err instanceof Error && err.name === 'PreconditionError';
+    console.error(refused ? `refused: ${err.message}` : `failed: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+    process.exitCode = 1;
   },
 );
