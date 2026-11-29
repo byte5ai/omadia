@@ -112,6 +112,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # ADR-0362: the product was renamed as a hard cut, so the old name in a
+      # tracked file is a dangling env var, import or header, not a typo.
+      # Scans the whole repository (web-ui and desktop included); the
+      # allowlist with reasons is scripts/rebrand/rebrand-exceptions.json.
+      - name: Old product name stays gone (whole repo)
+        run: npm run check:old-brand
+
       - name: Typecheck
         run: npm run typecheck
 

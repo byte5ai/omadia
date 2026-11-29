@@ -35,6 +35,7 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\"",
     "check:integration-md": "node scripts/check-integration-md.mjs",
+    "check:old-brand": "node scripts/check-no-old-brand.mjs",
     "eval:golden": "node --import tsx test/golden/goldenSet.eval.ts",
     "eval:adversarial": "node --import tsx test/adversarial/adversarialSuite.eval.ts",
     "setup:tigris-lifecycle": "tsx scripts/setup-tigris-lifecycle.ts",
