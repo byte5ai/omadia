@@ -12,7 +12,7 @@ Ohne die Migration lässt der neue Kernel alle Zeilen unter `@omadia/<x>` verwai
 - **Dateien:** Original zuerst in das Backup-Verzeichnis (`--backup-dir`, Default `<data-dir>/rebrand-backup-<zeit>`), dann Schreiben über Temp-Datei + `rename`. Reihenfolge: erst die Datenbank, dann die Dateien. Scheitert ein Dateischritt nach dem `COMMIT`, beendet ein zweiter Lauf die Dateien (jeder Schritt ist idempotent).
 - **Idempotent.** Ein zweiter `--apply` findet nichts und sagt `nothing to do: this instance is already migrated`.
 - **Jede Schreibaktion hat vorher eine Report-Zeile** (`[apply] …`). Werte von Secrets erscheinen nie, nur Namespaces, Schlüsselnamen und Anzahlen. Der Vault-Key kommt nur aus der Umgebung (`VAULT_KEY`, wie beim Kernel; sonst `<data-dir>/.dev-vault.key`), `--vault-key` wird abgelehnt.
-- **Verifikation am Ende:** frischer Plan über alle Orte, für die das Skript zuständig ist, plus ein Scan jeder Text-/JSON-Spalte jedes Schemas nach dem alten Namen (informativ). Exit-Codes: `0` ok, `1` Fehler/abgelehnt, `2` nach `--apply` ist noch eine alte Id an einem zuständigen Ort, `3` Dry run mit Blockern.
+- **Verifikation am Ende:** frischer Plan über alle Orte, für die das Skript zuständig ist, plus ein Scan jeder Text-/JSON-Spalte jedes Schemas nach dem alten Namen, mit `table.column` und Anzahl der Werte, die **exakt** eine alte Id sind (informativ; mit `--strict-residue` ein Fehler). Exit-Codes: `0` ok, `1` Fehler/abgelehnt, `2` nach `--apply` ist noch eine alte Id an einem zuständigen Ort (oder exakter Rest mit `--strict-residue`), `3` Dry run mit Blockern.
 
 **Nicht prüfbar:** dass kein Kernel mehr läuft. Hinter einem Pooler sieht das Skript nur Pooler-Sessions (es meldet die Zahl fremder Sessions als Warnung). Den Kernel stoppen ist Sache des Operators, siehe Abläufe unten.
 
@@ -31,6 +31,7 @@ Ohne die Migration lässt der neue Kernel alle Zeilen unter `@omadia/<x>` verwai
 | `--plugin-id <alte id>` | Plugin-Id, die nirgends mehr gelistet ist, deren Rollen/Schema aber existieren |
 | `--middleware-dir <dir>` | gebaute idaria-Middleware, aus der die Kernel-Funktionen kommen (Default `middleware/` des Checkouts, im Image `/app`) |
 | `--docker` | auf einem Compose-Host: Volumes veröffentlichter Apps kopieren |
+| `--strict-residue` | Exit `2`, wenn irgendeine Text-Spalte einer nicht ausgenommenen Tabelle noch einen Wert hat, der exakt eine alte Id ist (sonst nur gelistet) |
 | `--report <file>` | JSON-Report (ohne Secret-Werte) |
 
 Namen leitet das Skript mit den Funktionen des neuen Kernels ab (`sanitizedPluginPrefix`, `archetypeDatabaseNames`, `migrationChecksum`, `listMigrationFiles`, `extractZipToDir` aus `middleware/dist`). Die **alte** Regel für Schema- und Rollennamen (Rollen-Stamm `omadia_plg_`, HMAC-Schlüssel `omadia-identifier` für Namen über 63 Zeichen) ist in `scripts/rebrand/instance/names.mjs` ausgeschrieben, weil sie im Kernel nicht mehr existiert; die Tests prüfen sie gegen Werte des Kernels vor der Umbenennung (Commit `f35435669`).
@@ -59,9 +60,11 @@ Id-Regel: jede `@omadia/<name>` wird `@idaria/<name>`, dazu die `--map`-Paare. E
 | `mcp_oauth_clients` mit `registered_via='cimd'` und Client-Id-URL `/.well-known/omadia-mcp-client`: Client, seine Tokens (`mcp_oauth_tokens` gleicher Issuer) und deren Vault-Refs werden **gelöscht**; der Report nennt die Server zum Neu-Autorisieren. Manuelle Clients bleiben. | löschen | pg-Test |
 | Archetyp-Plugin mit eigener Datenbank: Schema `plg_omadia_<x>` → `plg_idaria_<x>`, Rollen `omadia_plg_<x>_rt/_mig` → `idaria_plg_<x>_rt/_mig` (auch für Ids, die bleiben: der Rollen-Stamm änderte sich für **jedes** Plugin), `search_path` der Rollen | umbenennen | pg-Test, danach `createArchetypeDatabase().ensure(<neue id>)` findet Schema und Zeilen |
 | Objekte `plg_<alt>_*` in `public` und in Plugin-Schemas: Tabellen, Indizes, Sequenzen, Views, Constraints, Trigger, Funktionen, Typen | umbenennen, als Eigentümer (`SET LOCAL ROLE`) | pg-Test |
+| Implizite Namen (Index, Constraint, Sequenz einer umbenannten Tabelle, von Postgres aus Tabelle, Spalten und Label erzeugt): neuer Name nach Postgres' `makeObjectName` aus dem **neuen** Tabellennamen, nicht Präfix-Tausch. Ein 63-Zeichen-Name, der weder implizit noch unter dem alten Präfix ist, stoppt den Lauf mit Objektnamen | Postgres-Regel | pg-Test: Namen gleich einer frischen Installation, auch bei `--map`-Paar mit ungleich langem Präfix und gekürzten Namen |
 | Funktionsrümpfe, die alte Namen nennen (z. B. `plg_omadia_agent_facilitator_events_append_only()`, dessen Rumpf den Tabellennamen in der Fehlermeldung trägt; eine SQL-Funktion, die eine Tabelle liest) | per `pg_get_functiondef` neu angelegt | pg-Test (Trigger feuert mit neuem Namen, SQL-Funktion liest umbenannte Tabelle) |
 | Plugin-Ledger `plg_<x>_migrations`: Checksums aus dem neuen Paket | neu berechnet | pg-Test, danach `runPluginMigrations` ohne Drift |
-| Plugin-eigene Tabellen `plg_*`: Spalten `channel_type`, `plugin_id`, `channel_plugin_id`, `owner_plugin_id` mit exakt alter Id (z. B. `facilitations.channel_type`) | Id, als Eigentümer; Tabellen mit `BEFORE UPDATE`-Trigger (append-only) bleiben und werden gemeldet | pg-Test |
+| Sweep über alle übrigen Tabellen jedes Schemas (Plugin-Tabellen `plg_*`, die Kernel-Tabellen aus `PLUGIN_OWNED_KERNEL_RELATIONS`, und Tabellen, die ein Plugin ohne Präfix in `public` anlegt, z. B. `notion_pages`, `notion_chunks`, `notion_index_meta` von `@omadia/integration-notion`): Text-Spalten `agent_id`, `plugin_id`, `*_plugin_id`, `channel_type`, deren Wert **exakt** eine alte Id ist (nie Teilstring), z. B. `facilitations.channel_type`, `notion_*.agent_id` (Teil des Primärschlüssels) | Id, als Eigentümer; vorher Kollisionsprüfung über jeden Unique-Index; Tabellen mit `BEFORE UPDATE`-Trigger (append-only) bleiben und werden gemeldet | pg-Test (inkl. Kollision in `notion_index_meta`) |
+| `teams_conversation_refs.ref` (Knowledge-Graph 0031): Top-Level-Schlüssel `omadiaTeamAadGroupId` → `idariaTeamAadGroupId`, Wert bleibt (wie `(ref - 'omadiaTeamAadGroupId') \|\| jsonb_build_object('idariaTeamAadGroupId', ref -> 'omadiaTeamAadGroupId')`) | JSON-Schlüssel | Unit- und pg-Test |
 | `installed.json` (Schlüssel, `.id`, Ids in `config`), `builtin-uninstalls.json`, `self-extensions.json` (`byPlugin`) | Schlüssel | Unit-Test |
 | `scratch/_omadia_<x>/` → `_idaria_<x>/` | `rename` | Unit-Test |
 | `vault.enc.json`: Namespaces `@omadia/<x>` (auch die kernelweiten: `orchestrator`, `verifier`, `orchestrator-extras`, `channel-api`, `teams-delegated`, `mcp-config`, `mcp-oauth`, `mcp-registry`), Schlüssel in `__registries__` | entschlüsseln, umbenennen, mit demselben Schlüssel neu verschlüsseln | Unit- und pg-Test mit `FileSecretVault` |
@@ -78,7 +81,8 @@ Brand-Spalten und der JSON-Schlüssel `omadiaUserId` gehören den regulären Mig
 - Verschlüsselte Dataset-Zellen (`dataset_rows`).
 - `dev_repos.trigger_label = 'omadia-dev'`: ist zugleich das GitHub-Label des Repos; nur gemeldet.
 - Freitext (Chat-Transkripte, Memory-Inhalte außer `_plugin-trees`, Beschreibungen).
-- Inhalte plugin-eigener Tabellen außer den oben genannten Id-Spalten. Was der Abschluss-Scan dort noch findet, steht im Report (`[info] residue: …`).
+- Inhalte plugin-eigener Tabellen außer den oben genannten Id-Spalten des Sweeps.
+- `dev_jobs.branch` und Labels laufender Dev-Platform-Container (`ai.omadia.dev.*`): vorher auslaufen lassen. Was der Abschluss-Scan dort noch findet, steht im Report (`[info] residue: …`).
 - Es gibt kein Dateisystem-Memory-Backend mehr (`MEMORY_BACKEND` kennt nur `postgres` und `inmemory`); ein altes `.memory/` auf dem Volume ist tote Daten.
 
 ## Ledger und `--plugin-package`
@@ -99,6 +103,16 @@ Danach je Plugin den Ingest-Weg nehmen: `POST /api/v1/install/registry/<id url-k
 **Nie deinstallieren.** `DELETE /api/v1/install/installed/<id>` löscht Bindungen, Vault-Namespace und Grants (`installService.ts:985–1014`). Die Fehlermeldung empfiehlt genau das.
 
 Voraussetzung: `.uploaded-packages/index.json` hat **keinen** Eintrag unter der neuen Id (ein veralteter Eintrag verhindert die Wiederherstellung); das Skript bricht in dem Fall ab. Pakete, deren Id bleibt, die aber gegen `@omadia/*` gebaut sind, meldet der Report ebenfalls. `installed_version` bleibt auf der alten Nummer, bis zum ersten Update im Store.
+
+## Vor dem Umstieg
+
+- **Dev-Platform-Jobs auslaufen lassen.** Laufende Job-Container und Fly-Maschinen tragen Labels `ai.omadia.dev.*`, die das umbenannte Plugin nicht mehr erkennt. Keine neuen Jobs starten, bis alle laufenden fertig sind; `dev_jobs.branch` wird nicht umgeschrieben (Owner-Entscheidung: auslaufen lassen statt umschreiben).
+- **Pakete bereitlegen** (umbenannte Plugins mit Ledger), Stand 2026-11-29:
+  - Facilitator: `--plugin-package idaria-agent-facilitator-1.9.0.zip`
+  - Dev Platform: `--plugin-package idaria-dev-platform-0.5.0.zip` (Checksums bleiben gleich, nur der Name der Ledger-Tabelle ändert sich)
+  - Channel Teams: `--plugin-package idaria-channel-teams-0.49.0.zip`
+- **Id-Paar** für den Geo-Analysten (alte Id außerhalb des Scopes): `--map de.byte5.agent.geo-analyst=@idaria/agent-geo-analyst`.
+- **Erwartete Logzeile beim ersten Boot:** für jede umbenannte Plugin-Rolle `[archetype-db] <id>: password of <rolle> refused, setting the derived one again`. Das ist die Selbstheilung, kein Fehler.
 
 ## Ablauf Fly (Neon hinter dem Pooler, Volume `/data`)
 
@@ -132,14 +146,18 @@ fly ssh console -a odoo-bot-middleware -C "tar xzf /tmp/rebrand.tgz -C /tmp"
 # 5. Dry run, dann apply (DATABASE_URL, VAULT_KEY und PLATFORM_DATA_DIR stehen in der Maschinen-Env).
 fly ssh console -a odoo-bot-middleware -C "node /tmp/scripts/rebrand/migrate-instance.mjs \
   --middleware-dir /app --data-dir /data \
-  --plugin-package /tmp/idaria-agent-facilitator-<version>.zip \
+  --plugin-package /tmp/idaria-agent-facilitator-1.9.0.zip \
+  --plugin-package /tmp/idaria-dev-platform-0.5.0.zip \
+  --plugin-package /tmp/idaria-channel-teams-0.49.0.zip \
   --map de.byte5.agent.geo-analyst=@idaria/agent-geo-analyst \
   --report /data/rebrand-report-dry.json"
 fly ssh console -a odoo-bot-middleware -C "node /tmp/scripts/rebrand/migrate-instance.mjs \
   --middleware-dir /app --data-dir /data \
-  --plugin-package /tmp/idaria-agent-facilitator-<version>.zip \
+  --plugin-package /tmp/idaria-agent-facilitator-1.9.0.zip \
+  --plugin-package /tmp/idaria-dev-platform-0.5.0.zip \
+  --plugin-package /tmp/idaria-channel-teams-0.49.0.zip \
   --map de.byte5.agent.geo-analyst=@idaria/agent-geo-analyst \
-  --apply --report /data/rebrand-report.json"
+  --apply --strict-residue --report /data/rebrand-report.json"
 # Zweiter Lauf muss "already migrated" melden:
 fly ssh console -a odoo-bot-middleware -C "node /tmp/scripts/rebrand/migrate-instance.mjs --middleware-dir /app --data-dir /data"
 

@@ -406,9 +406,9 @@ jobs:
           # on a fresh database: tests 874, pass 874, todo 0. Re-pinned after
           # merging main (train 7, ran=876): 876 + 2 = 878. Lander: main
           # measured ran=880 after train 8 (#2366 on 51f485d8) → 880 + 2 = 882.
-          # 882 → 887 with the one-time instance migration of ADR-0362
-          # (rebrand/migrateInstance.pg, 5 tests).
-          PG_TEST_FLOOR: '887'
+          # 882 → 890 with the one-time instance migration of ADR-0362
+          # (rebrand/migrateInstance.pg, 8 tests).
+          PG_TEST_FLOOR: '890'
         run: |
           set -eo pipefail
           npm run test:pg 2>&1 | tee pg-test.out
