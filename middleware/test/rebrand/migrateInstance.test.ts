@@ -21,6 +21,8 @@ import {
   decryptVault,
   EXIT,
   fitIdentifierOld,
+  implicitTarget,
+  makeObjectName,
   loadKernel,
   mapMemoryPath,
   mapObjectName,
@@ -167,6 +169,25 @@ describe('rebrand database names (old rule vs the kernel rule)', () => {
   it('keeps the short rule identical to a prefix swap and fits 63 chars', () => {
     assert.equal(fitIdentifierOld('plg_omadia_x', ''), 'plg_omadia_x');
     assert.equal(fitIdentifierOld('a'.repeat(70), '_rt').length, 63);
+  });
+
+  it('derives implicit names like Postgres makeObjectName, and the new one for a renamed table', () => {
+    assert.equal(makeObjectName('plg_x_things', null, 'pkey'), 'plg_x_things_pkey');
+    const table = 'plg_de_byte5_agent_geo_analyst_a_rather_long_table_name_x';
+    const col = 'a_very_long_column_name_number_one';
+    const old = makeObjectName(table, col, 'key');
+    assert.equal(old.length, 63);
+    assert.ok(!old.startsWith(table), 'Postgres cut the table part');
+    const renamed = 'plg_idaria_agent_geo_analyst_a_rather_long_table_name_x';
+    assert.equal(implicitTarget(old, table, renamed, [col]), makeObjectName(renamed, col, 'key'));
+    assert.equal(implicitTarget(`${makeObjectName(table, col, 'key1')}`, table, renamed, [col]), makeObjectName(renamed, col, 'key1'));
+    assert.equal(implicitTarget('plg_de_byte5_agent_geo_analyst_custom', table, renamed, [col]), undefined, 'an explicit name is not implicit');
+  });
+
+  it('moves a top-level JSON key and keeps its value (teams_conversation_refs)', () => {
+    const rule = { name: 'ref', kind: 'jsonKey' as const, from: 'omadiaTeamAadGroupId', to: 'idariaTeamAadGroupId' };
+    assert.equal(transformValue(rule, '{"a":1,"omadiaTeamAadGroupId":"g"}', ctx()), '{"a":1,"idariaTeamAadGroupId":"g"}');
+    assert.equal(transformValue(rule, '{"a":{"omadiaTeamAadGroupId":"g"}}', ctx()), '{"a":{"omadiaTeamAadGroupId":"g"}}', 'only top level');
   });
 
   it('rewrites function bodies: exact schema names first, then prefixes', () => {

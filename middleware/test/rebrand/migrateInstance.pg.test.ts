@@ -79,6 +79,13 @@ END;
 $$;
 CREATE TRIGGER plg_${fold}_events_no_update BEFORE UPDATE ON plg_${fold}_events FOR EACH ROW EXECUTE FUNCTION plg_${fold}_events_append_only();
 CREATE OR REPLACE FUNCTION plg_${fold}_thing_count() RETURNS bigint LANGUAGE sql AS 'SELECT count(*) FROM plg_${fold}_things';
+CREATE TABLE IF NOT EXISTS plg_${fold}_a_rather_long_table_name_for_truncation (
+  id serial PRIMARY KEY,
+  a_very_long_column_name_number_one text UNIQUE,
+  a_very_long_column_name_number_two text CHECK (a_very_long_column_name_number_two <> ''),
+  thing_id int REFERENCES plg_${fold}_things (id)
+);
+CREATE INDEX IF NOT EXISTS plg_${fold}_long_by_thing ON plg_${fold}_a_rather_long_table_name_for_truncation (thing_id);
 `;
 }
 
@@ -173,6 +180,11 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     }
   }
 
+  /** Catalog queries need no table rights. */
+  async function readAsOwner(schema: string, sql: string): Promise<string[]> {
+    return (await admin.query<{ n: string }>(sql, [schema])).rows.map((r) => r.n);
+  }
+
   async function snapshotReceipts(): Promise<string> {
     const r = await admin.query<{ h: string }>(
       `SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY seq), '')) || ':' ||
@@ -227,6 +239,14 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
        INSERT INTO mcp_oauth_clients (issuer, client_id, registered_via, client_metadata_url) VALUES
          ('https://as.example', 'https://kernel.example/.well-known/omadia-mcp-client', 'cimd', 'https://kernel.example/.well-known/omadia-mcp-client'),
          ('https://entra.example', 'manual-client', 'manual', NULL);
+       CREATE TABLE notion_pages (agent_id text NOT NULL, page_id text NOT NULL, title text, PRIMARY KEY (agent_id, page_id));
+       CREATE TABLE notion_chunks (agent_id text NOT NULL, page_id text NOT NULL, chunk_no int NOT NULL, body text, PRIMARY KEY (agent_id, page_id, chunk_no));
+       CREATE TABLE notion_index_meta (agent_id text PRIMARY KEY, last_sync text);
+       INSERT INTO notion_pages VALUES ('@omadia/integration-notion', 'p1', 'about @omadia/integration-notion');
+       INSERT INTO notion_chunks VALUES ('@omadia/integration-notion', 'p1', 0, 'b');
+       INSERT INTO notion_index_meta VALUES ('@omadia/integration-notion', 't');
+       INSERT INTO teams_conversation_refs (conversation_id, bot_app_id, ref) VALUES
+         ('19:c1', 'bot', '{"conversation":{"id":"19:c1"},"omadiaTeamAadGroupId":"g-1"}');
        INSERT INTO mcp_oauth_tokens (server_id, user_key, access_token_ref, refresh_token_ref, issuer) VALUES
          ('${server}', 'u1', 'token/crm/u1/access', 'token/crm/u1/refresh', 'https://as.example');`,
     );
@@ -310,6 +330,16 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
       assert.ok(JSON.parse(await readFile(join(dataDir, 'installed.json'), 'utf8')).agents['@omadia/x']);
     } finally {
       await admin.query(`DELETE FROM agent_plugins WHERE plugin_id = '@idaria/x'`);
+    }
+  });
+
+  it('aborts on a collision in a swept plugin table (no prefix, id in the primary key)', async () => {
+    await admin.query(`INSERT INTO notion_index_meta VALUES ('@idaria/integration-notion', 'fresh')`);
+    try {
+      await assert.rejects(() => runMigration(options(true)), /notion_index_meta/);
+      assert.deepEqual((await admin.query(`SELECT agent_id FROM notion_pages`)).rows, [{ agent_id: '@omadia/integration-notion' }]);
+    } finally {
+      await admin.query(`DELETE FROM notion_index_meta WHERE agent_id = '@idaria/integration-notion'`);
     }
   });
 
@@ -415,6 +445,41 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     assert.equal((await sqlGrants.get(GEO_NEW))?.ledger, `plg_${GEO_FOLD_NEW}_migrations`);
     assert.equal((await admin.query(`SELECT 1 FROM pg_namespace WHERE nspname = $1`, [`plg_${GEO_FOLD_OLD}`])).rowCount, 0);
 
+    // Swept tables without the plg_ prefix: exact ids only, never free text.
+    assert.deepEqual((await admin.query(`SELECT agent_id, title FROM notion_pages`)).rows, [{ agent_id: '@idaria/integration-notion', title: 'about @omadia/integration-notion' }]);
+    assert.deepEqual((await admin.query(`SELECT agent_id FROM notion_chunks`)).rows, [{ agent_id: '@idaria/integration-notion' }]);
+    assert.deepEqual((await admin.query(`SELECT agent_id FROM notion_index_meta`)).rows, [{ agent_id: '@idaria/integration-notion' }]);
+    assert.deepEqual(await one(`SELECT ref FROM teams_conversation_refs`), { ref: { conversation: { id: '19:c1' }, idariaTeamAadGroupId: 'g-1' } });
+
+    // Object names equal those of a fresh install of the renamed plugin, also where the
+    // folded prefixes differ in length and Postgres cut the implicit names (geo).
+    for (const [fold, schema] of [[GEO_FOLD_NEW, `plg_${GEO_FOLD_NEW}`], [ARCH_FOLD_NEW, `plg_${ARCH_FOLD_NEW}`]] as const) {
+      const fresh = `rbt_fresh_${fold}`;
+      await admin.query(`CREATE SCHEMA ${q(fresh)}`);
+      const c = await admin.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query(`SET LOCAL search_path = ${q(fresh)}`);
+        await c.query(migrationFile(fold));
+        await c.query('COMMIT');
+      } finally {
+        c.release();
+      }
+      const names = async (nsp: string): Promise<string[]> => (await readAsOwner(nsp,
+        `SELECT c.relkind::text || ':' || c.relname AS n FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname = $1 AND c.relname NOT LIKE '%_migrations%'
+         UNION ALL SELECT 'con:' || k.conname FROM pg_constraint k JOIN pg_namespace n ON n.oid = k.connamespace
+          WHERE n.nspname = $1 AND k.conname NOT LIKE '%_migrations%'
+         UNION ALL SELECT 'trg:' || t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname = $1 AND NOT t.tgisinternal
+         UNION ALL SELECT 'fn:' || p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = $1`,
+      )).sort();
+      const migrated = await names(schema);
+      assert.ok(migrated.some((n) => n.length > 60), 'the fixture reaches the 63-character limit');
+      assert.deepEqual(migrated, await names(fresh), `object names of ${schema} vs a fresh install`);
+      await admin.query(`DROP SCHEMA ${q(fresh)} CASCADE`);
+    }
+
     // Files.
     const installed = JSON.parse(await readFile(join(dataDir, 'installed.json'), 'utf8'));
     assert.deepEqual(Object.keys(installed.agents).sort(), [ARCH_NEW, '@idaria/x'].sort());
@@ -432,5 +497,29 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     assert.equal(report.changeCount, 0, lines.join('\n'));
     assert.ok(lines.some((l) => l.includes('already migrated')));
     assert.equal(await snapshotReceipts(), receiptsBefore);
+  });
+
+  it('--strict-residue turns an exact old id left in a non-forbidden table into exit 2', async () => {
+    lines.length = 0;
+    const { exitCode, report } = await runMigration(options(true, { strictResidue: true }));
+    assert.equal(exitCode, EXIT.RESIDUE, lines.join('\n'));
+    const exact = report.verification?.residue.filter((r) => r.exactIdRows > 0).map((r) => `${r.table}.${r.column}`) ?? [];
+    assert.ok(exact.includes(`plg_${ARCH_FOLD_NEW}_events.channel_type`), exact.join(', '));
+    assert.ok(lines.some((l) => l.includes('--strict-residue') && l.includes('events.channel_type')));
+    assert.ok(!lines.some((l) => l.includes('--strict-residue') && l.includes('turn_receipts')), 'forbidden tables do not count');
+  });
+
+  it('stops for a 63-character name of a renamed table it cannot attribute, naming the object', async () => {
+    const odd = `plg_de_rbt${RUN}_odd_t`;
+    const index = `plg_${'z'.repeat(59)}`;
+    await admin.query(`CREATE TABLE ${odd} (v text); CREATE INDEX ${index} ON ${odd} (v)`);
+    try {
+      lines.length = 0;
+      const { exitCode, report } = await runMigration(options(false, { mapPairs: new Map([[GEO_OLD, GEO_NEW], [`de.rbt${RUN}.odd`, `@idaria/rbt${RUN}-odd`]]) }));
+      assert.equal(exitCode, EXIT.BLOCKED, lines.join('\n'));
+      assert.ok(report.blockers.some((b) => b.includes(index) && b.includes(odd)), report.blockers.join('\n'));
+    } finally {
+      await admin.query(`DROP TABLE ${odd}`);
+    }
   });
 });
