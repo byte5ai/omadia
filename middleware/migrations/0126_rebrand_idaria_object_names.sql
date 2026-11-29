@@ -18,6 +18,10 @@
 --
 -- Idempotent: each rename runs only while the old column exists and the new
 -- one does not; a missing table (a deployment that never ran 0027) is skipped.
+--
+-- Machine-readable for scripts/migration-reapply-skips.mjs (an earlier file
+-- that names a renamed column cannot be re-applied after this one):
+-- renames-column: generated_objects.owner_omadia_user_id owner_idaria_user_id
 
 DO $$
 BEGIN

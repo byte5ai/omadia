@@ -4,9 +4,11 @@
  * without one): records per (key, producer, person, chat), refcounted release.
  */
 import { strict as assert } from 'node:assert';
-import { readFile } from 'node:fs/promises';
-import { after, describe, it } from 'node:test';
+import { dirname, resolve } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
+import { runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 import { Pool } from 'pg';
 
 import {
@@ -20,19 +22,31 @@ const { url: PG_URL, reachable: pgUp } = await probePgTest({
   label: 'generatedObjects1986',
   vars: ['GRAPH_PG_TEST_URL', 'MEMORY_PG_TEST_URL'],
 });
-const pool = pgUp ? new Pool({ connectionString: PG_URL }) : undefined;
+const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
+// A schema of its own, built by the real runner and its ledger. Applying
+// migration files by hand into the shared schema left `generated_objects`
+// ahead of the shared ledger, so the next suite's runner re-applied 0119 onto
+// the renamed column (ADR-0362) and failed for every later suite.
+const SCHEMA = `gen_obj_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+let pool: Pool | undefined;
+
+before(async () => {
+  if (!pgUp) return;
+  const bootstrap = new Pool({ connectionString: PG_URL, max: 1 });
+  await bootstrap.query(`CREATE SCHEMA ${SCHEMA}`);
+  await bootstrap.end();
+  pool = new Pool({ connectionString: PG_URL, max: 2, options: `-c search_path=${SCHEMA},public` });
+  await runMultiOrchestratorMigrations(pool, () => undefined, MIGRATIONS_DIR);
+});
 
 after(async () => {
+  await pool?.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
   await pool?.end();
 });
 
 describe('#1986 · PostgresGeneratedObjectStore (real PG)', () => {
   it('records, counts and releases by chat, person and all', async (t) => {
     if (!pool) return t.skip('no test database');
-    await pool.query('DROP TABLE IF EXISTS generated_objects');
-    await pool.query(await readFile(new URL('../migrations/0119_generated_objects.sql', import.meta.url), 'utf8'));
-    // 0126 (ADR-0362) renames the owner column the store writes.
-    await pool.query(await readFile(new URL('../migrations/0126_rebrand_idaria_object_names.sql', import.meta.url), 'utf8'));
     const store = new PostgresGeneratedObjectStore(pool);
     let turn: GeneratedObjectTurn | undefined;
     const registry = createGeneratedObjectsRegistry({ store: () => store, currentTurn: () => turn, log: () => {} });

@@ -18,6 +18,12 @@
 -- Idempotent: each rename runs only while the old column exists and the new
 -- one does not; the JSON key is moved only on rows that still carry it, and a
 -- row that already has the new key keeps its value.
+--
+-- Machine-readable for middleware/scripts/migration-reapply-skips.mjs (an
+-- earlier file that names a renamed column cannot be re-applied after this one):
+-- renames-column: memory_acl_audit.actor_omadia_user_id actor_idaria_user_id
+-- renames-column: datasets.owner_omadia_user_id owner_idaria_user_id
+-- renames-column: processes.created_by_omadia_user_id created_by_idaria_user_id
 
 DO $$
 DECLARE
