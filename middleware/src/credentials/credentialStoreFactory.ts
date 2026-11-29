@@ -32,7 +32,7 @@ import {
   fingerprintSecret,
   InMemoryCredentialStore,
   type CredentialStore,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { sealSecret, unsealSecret } from './crypto.js';
 import { PostgresCredentialStore } from './postgresCredentialStore.js';

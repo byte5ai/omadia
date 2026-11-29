@@ -3,10 +3,10 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { createScratchPromotionReaper } from '@omadia/orchestrator-extras/dist/scratchPromotionReaper.js';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import { createScratchPromotionReaper } from '@idaria/orchestrator-extras/dist/scratchPromotionReaper.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 import { makeFakeKg, makeFakeScorer } from './_helpers/scratchPromotionFakes.js';
@@ -109,7 +109,7 @@ if (pgUp) {
       assert.equal(mk.originAgent, 'a');
       assert.equal(mk.createdBy, 'scratch-reaper');
       assert.deepEqual(mk.aclOwners, []);
-      assert.deepEqual(mk.involvedOmadiaUserIds, []);
+      assert.deepEqual(mk.involvedIdariaUserIds, []);
       // #2082 — promoted scratch stays the agent's own, never team knowledge.
       assert.equal(mk.visibility, 'private');
       assert.ok(mk.summary.includes('SIGNIFICANT'));

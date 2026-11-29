@@ -23,7 +23,7 @@ import {
   isUnknownOutcomeToolErrorNotice,
   isWriteCapableTool,
   nativeToolDispatchText,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { repeatRefusedNotice } from './subAgentUnknownOutcome.js';
 import { replayMissNotice, runHandlerAtMostOnce } from './toolReplayLedger.js';
 import { McpAuthPromptMint, notePendingMcpConnect, runWithMcpAuthPromptMint } from './mcp/mcpAuthPromptMint.js';
@@ -33,7 +33,7 @@ import {
   isGuardedControlFlowResult,
   withholdThrownToolError,
 } from './toolErrorRedaction.js';
-import type { NativeToolHandler, NativeToolOutput, WriteCapability } from '@omadia/plugin-api';
+import type { NativeToolHandler, NativeToolOutput, WriteCapability } from '@idaria/plugin-api';
 import type { PrivacyTurnHandle } from './privacyHandle.js';
 import type { DomainTool } from './tools/domainQueryTool.js';
 import { isOfferedThisTurn, type NativeToolRegistry } from './nativeToolRegistry.js';

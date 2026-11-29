@@ -5,13 +5,13 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issues #438 (public API channel) and #439 (shared key
+- **Deciders:** idaria maintainers; issues #438 (public API channel) and #439 (shared key
   authentication), implemented in #549; binding per key in #1106
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-External systems (a CRM, a back office job) should be able to ask an omadia agent a question
+External systems (a CRM, a back office job) should be able to ask an idaria agent a question
 without the operator UI and without writing a channel adapter. That needs a public,
 documented route that is not behind the operator session, and an identity for callers who are
 programs, not people. This record is retroactive. How is that route built, and what is an API

@@ -5,7 +5,7 @@
  * team's resource-specific consent check rejected the app's permission set.
  * The runner retried it four times as "the catalog entry is still
  * replicating", stored the connector's message cut before the one informative
- * part, and the UI said "a reason omadia cannot classify". It is a permanent
+ * part, and the UI said "a reason idaria cannot classify". It is a permanent
  * refusal with its own code, the full text is kept, and nothing is retried.
  */
 

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { detectFailureReplay } from '@omadia/verifier';
+import { detectFailureReplay } from '@idaria/verifier';
 
 function input(
   overrides: Partial<{

@@ -22,7 +22,7 @@ import { publicPaths } from '../../src/auth/publicPaths.js';
  * coverage. This file only proves the (necessary, not sufficient) publicPaths
  * half of the story.
  */
-describe('publicPaths — @omadia/channel-api exemption', () => {
+describe('publicPaths — @idaria/channel-api exemption', () => {
   const paths = publicPaths();
   const isPublic = (path: string): boolean => paths.some((re) => re.test(path));
 

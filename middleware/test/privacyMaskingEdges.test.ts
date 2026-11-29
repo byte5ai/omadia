@@ -16,25 +16,25 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   countUnresolvedForms,
   findResidualRealValues,
   isReservedSurrogateShape,
   resolvePromptPseudonyms,
-} from '@omadia/plugin-privacy-guard/dist/promptSurrogates.js';
+} from '@idaria/plugin-privacy-guard/dist/promptSurrogates.js';
 import {
   CUSTOM_PATTERNS_CONFIG_KEY,
   CUSTOM_TERMS_CONFIG_KEY,
   MASK_USER_PROMPT_CONFIG_KEY,
-} from '@omadia/plugin-privacy-guard/dist/service.js';
+} from '@idaria/plugin-privacy-guard/dist/service.js';
 import {
   createBaselineDetector,
   createCustomTermsDetector,
   maskPrompt,
-} from '@omadia/plugin-privacy-guard/dist/promptMask.js';
-import { createPromptPseudonymMap } from '@omadia/plugin-privacy-guard/dist/v4/pseudonym.js';
-import type { PseudonymMap } from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/promptMask.js';
+import { createPromptPseudonymMap } from '@idaria/plugin-privacy-guard/dist/v4/pseudonym.js';
+import type { PseudonymMap } from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 import { loadManifestFromPath } from '../src/plugins/manifestLoader.js';
 

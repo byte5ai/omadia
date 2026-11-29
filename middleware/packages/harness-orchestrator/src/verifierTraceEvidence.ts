@@ -1,4 +1,4 @@
-import { toTurnRecords, type TurnRecord } from '@omadia/verifier';
+import { toTurnRecords, type TurnRecord } from '@idaria/verifier';
 import {
   knowledgeGraphRefsOf,
   turnEvidenceOf,

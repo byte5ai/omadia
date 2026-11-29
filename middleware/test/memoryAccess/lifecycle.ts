@@ -19,7 +19,7 @@ import { after, before } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { runMemoryMigrations } from '@omadia/memory-postgres/dist/migrator.js';
+import { runMemoryMigrations } from '@idaria/memory-postgres/dist/migrator.js';
 
 import { probePgTest } from '../_helpers/pgTestDb.js';
 import { MIN_SIMILARITY, admittedIn, canariesIn, contractViewers, turnSearchOptions } from './aclContract.js';

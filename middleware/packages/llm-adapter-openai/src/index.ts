@@ -1,5 +1,5 @@
 /**
- * `@omadia/llm-adapter-openai` — the OpenAI Chat Completions wire-format adapter
+ * `@idaria/llm-adapter-openai` — the OpenAI Chat Completions wire-format adapter
  * (also serves the OpenAI-compatible family: Mistral/Ollama/vLLM/Azure/MiniMax).
  *
  * Confines all `openai` SDK knowledge to this package. The app registers it into

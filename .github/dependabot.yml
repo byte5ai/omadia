@@ -33,7 +33,7 @@ updates:
         update-types: ['patch']
     ignore:
       # react/react-dom are pinned to 18.3.1 — react-dom's peer range and the
-      # workspace UI packages (@omadia/plugin-ui-helpers, agent-reference-maximum)
+      # workspace UI packages (@idaria/plugin-ui-helpers, agent-reference-maximum)
       # all require react@18.3.1, so a react major bump alone fails to resolve
       # (ERESOLVE). Treat React majors as a coordinated upgrade, not a weekly bot PR.
       - dependency-name: 'react'

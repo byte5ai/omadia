@@ -15,9 +15,9 @@ import { manifestExists, parseChallenge, splitRepoRef } from '../src/registry.mj
 
 describe('splitRepoRef', () => {
   it('splits a registry host from the repository', () => {
-    assert.deepEqual(splitRepoRef('ghcr.io/byte5ai/omadia-middleware'), {
+    assert.deepEqual(splitRepoRef('ghcr.io/byte5ai/idaria-middleware'), {
       host: 'ghcr.io',
-      repository: 'byte5ai/omadia-middleware',
+      repository: 'byte5ai/idaria-middleware',
     });
   });
 
@@ -36,9 +36,9 @@ describe('splitRepoRef', () => {
   });
 
   it('handles a registry with a port', () => {
-    assert.deepEqual(splitRepoRef('registry.local:5000/omadia/middleware'), {
+    assert.deepEqual(splitRepoRef('registry.local:5000/idaria/middleware'), {
       host: 'registry.local:5000',
-      repository: 'omadia/middleware',
+      repository: 'idaria/middleware',
     });
   });
 });
@@ -85,19 +85,19 @@ describe('manifestExists', () => {
       return response(401, {
         headers: {
           'www-authenticate':
-            'Bearer realm="https://ghcr.io/token",service="ghcr.io",scope="repository:byte5ai/omadia-middleware:pull"',
+            'Bearer realm="https://ghcr.io/token",service="ghcr.io",scope="repository:byte5ai/idaria-middleware:pull"',
         },
       });
     };
 
     const result = await manifestExists(
-      'ghcr.io/byte5ai/omadia-middleware',
+      'ghcr.io/byte5ai/idaria-middleware',
       'v0.75.0',
       { fetchImpl },
     );
 
     assert.deepEqual(result, { exists: true });
-    assert.match(seen[0], /^https:\/\/ghcr\.io\/v2\/byte5ai\/omadia-middleware\/manifests\/v0\.75\.0$/);
+    assert.match(seen[0], /^https:\/\/ghcr\.io\/v2\/byte5ai\/idaria-middleware\/manifests\/v0\.75\.0$/);
     assert.match(seen[1], /scope=repository/);
   });
 

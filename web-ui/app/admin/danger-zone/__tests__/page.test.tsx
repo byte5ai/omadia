@@ -117,8 +117,8 @@ describe('<DangerZonePage />', () => {
         kgExcerptCount: 2,
         datasetCount: 1,
         identityCount: 2,
-        resolvedUser: { omadiaUserId: 'om-1', via: 'account_id' },
-        warnings: [{ code: 'user_selector_resolved', params: { via: 'account_id', omadiaUserId: 'om-1' } }],
+        resolvedUser: { idariaUserId: 'om-1', via: 'account_id' },
+        warnings: [{ code: 'user_selector_resolved', params: { via: 'account_id', idariaUserId: 'om-1' } }],
       }),
     );
     renderWithIntl(<DangerZonePage />);
@@ -129,7 +129,7 @@ describe('<DangerZonePage />', () => {
     expect(await screen.findByText(/Shared facts: only this person is removed as owner/)).toBeInTheDocument();
     expect(screen.getByText('Datasets')).toBeInTheDocument();
     expect(screen.getByText(/Identity nodes/)).toBeInTheDocument();
-    expect(screen.getByText(/Selected person: omadia user id om-1/)).toBeInTheDocument();
+    expect(screen.getByText(/Selected person: idaria user id om-1/)).toBeInTheDocument();
     expect(screen.getByText(/The selector is an account id/)).toBeInTheDocument();
     expect(screen.queryByText('Stored processes')).toBeNull();
   });

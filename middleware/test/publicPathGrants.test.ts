@@ -139,16 +139,16 @@ describe('#470 C4/H1 — public-path declaration validation', () => {
   it('rejects a prefix that is already a static core public path', () => {
     // The CIMD document is a live entry in STATIC_PUBLIC_PATHS. Two mechanisms
     // claiming the same URL is exactly the ambiguity this rejects.
-    const result = validateDeclaredPublicPath('/.well-known/omadia-mcp-client', {
+    const result = validateDeclaredPublicPath('/.well-known/idaria-mcp-client', {
       corePublicPaths: publicPaths(),
-      ownRoutePrefixes: ['/.well-known/omadia-mcp-client'],
+      ownRoutePrefixes: ['/.well-known/idaria-mcp-client'],
     });
     assert.equal(result.ok, false);
     assert.ok(!result.ok && result.reason.includes('static core public path'));
   });
 
   it('accepts a /p/<plugin> prefix the plugin serves, now that core no longer exempts /p/ (#1596)', () => {
-    // The handover: a Teams-tab route that must work without an omadia
+    // The handover: a Teams-tab route that must work without an idaria
     // session is declared and operator-granted, not statically exempt.
     const result = validateDeclaredPublicPath('/p/acme/tab', {
       corePublicPaths: publicPaths(),

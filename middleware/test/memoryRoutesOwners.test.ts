@@ -13,7 +13,7 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { createMemoryRouter } from '../src/routes/memory.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
@@ -40,7 +40,7 @@ describe('#1821 / #1852 — memory owners', () => {
           aadObjectId: `aad-${name}`,
           displayName: name,
         })
-      ).omadiaUserId;
+      ).idariaUserId;
     anna = await user('anna');
     ben = await user('ben');
     const turnOf = async (userId: string, scope: string): Promise<string> => {
@@ -75,7 +75,7 @@ describe('#1821 / #1852 — memory owners', () => {
     app.use(express.json());
     app.use((req, _res, next) => {
       const id = req.header('x-test-user');
-      (req as unknown as { session: unknown }).session = id ? { omadia_user_id: id } : undefined;
+      (req as unknown as { session: unknown }).session = id ? { idaria_user_id: id } : undefined;
       next();
     });
     app.use('/api/v1/memory', createMemoryRouter({ graph }));
@@ -106,7 +106,7 @@ describe('#1821 / #1852 — memory owners', () => {
     call(userId, 'POST', '', { kind: 'reference', summary: 'Ab jetzt gilt Preisliste Z.', ...extra });
 
   it('#1852: refuses another person as owner or involved user on create', async () => {
-    for (const extra of [{ aclOwners: [anna] }, { involvedOmadiaUserIds: [anna] }]) {
+    for (const extra of [{ aclOwners: [anna] }, { involvedIdariaUserIds: [anna] }]) {
       const res = await create(ben, extra);
       assert.equal(res.status, 400);
       assert.equal(res.body['code'], 'memory.foreign_owner');
@@ -115,7 +115,7 @@ describe('#1821 / #1852 — memory owners', () => {
   });
 
   it('#1852: naming only yourself still works; the saver is the only owner', async () => {
-    const res = await create(ben, { aclOwners: [ben], involvedOmadiaUserIds: [ben] });
+    const res = await create(ben, { aclOwners: [ben], involvedIdariaUserIds: [ben] });
     assert.equal(res.status, 201);
     const id = String(res.body['memorableKnowledgeNodeId']);
     const node = (await graph.getMemorableKnowledge(id))!;
@@ -137,13 +137,13 @@ describe('#1821 / #1852 — memory owners', () => {
     const id = String(created.body['memorableKnowledgeNodeId']);
     const e = encodeURIComponent(id);
 
-    const unknown = await call(anna, 'POST', `/${e}/owners`, { omadiaUserId: UNKNOWN });
+    const unknown = await call(anna, 'POST', `/${e}/owners`, { idariaUserId: UNKNOWN });
     assert.equal(unknown.status, 400);
     assert.equal(unknown.body['code'], 'memory.unknown_user');
     assert.deepEqual((await graph.getMemorableKnowledge(id))!.props['acl_owners'], [anna]);
 
     assert.ok(!(await listIds(ben)).includes(id));
-    const added = await call(anna, 'POST', `/${e}/owners`, { omadiaUserId: ben });
+    const added = await call(anna, 'POST', `/${e}/owners`, { idariaUserId: ben });
     assert.equal(added.status, 200);
     assert.ok((await listIds(ben)).includes(id), 'the new owner lists it');
 

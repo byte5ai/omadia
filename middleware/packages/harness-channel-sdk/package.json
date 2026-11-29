@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/channel-sdk",
+  "name": "@idaria/channel-sdk",
   "version": "0.3.23",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*",
+    "@idaria/plugin-api": "*",
     "express": "^5.0.0"
   },
   "engines": {

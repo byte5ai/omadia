@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/plugin-web-search",
+  "name": "@idaria/plugin-web-search",
   "version": "0.2.2",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "package": "node ../../scripts/build-plugin-zip.mjs"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*",
+    "@idaria/plugin-api": "*",
     "zod": "^4.0.0"
   },
   "engines": {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   PLUGIN_DOMAIN_REGEX,
   validatePluginDomain,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * OB-77 (Palaia Phase 8) — Plugin Domain Naming-Convention.

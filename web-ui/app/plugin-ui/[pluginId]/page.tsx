@@ -70,7 +70,7 @@ export default async function PluginUiPage({
   // resolve to a package, and refusing it keeps a malformed value out of the
   // iframe URL entirely.
   //
-  // Next 16 passes the segment still percent-encoded (`%40omadia%2Fexample-ui`),
+  // Next 16 passes the segment still percent-encoded (`%40idaria%2Fexample-ui`),
   // not decoded — see `decodePluginIdSegment` for the evidence. The helper
   // decodes first and runs the charset gate (pinned by test to the middleware
   // definition) on the decoded value; `PluginUiFrame` re-encodes it for the

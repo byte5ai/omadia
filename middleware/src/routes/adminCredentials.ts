@@ -20,7 +20,7 @@
  * an admin included". So a `personal` credential and the grants against it
  * are revoked by its owner only (`403 credential.forbidden` for anyone else),
  * the same session identity rule the asks router uses
- * (`user:<omadia_user_id>`, nothing from the body). A `service` credential
+ * (`user:<idaria_user_id>`, nothing from the body). A `service` credential
  * has no single owner; any signed-in operator administers it (ADR-0113: one
  * admin role).
  *
@@ -37,7 +37,7 @@ import {
   type CredentialGrant,
   type CredentialStore,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { recordOperatorAudit, type AdminAuditLog } from '../auth/adminAuditLog.js';
 
@@ -140,9 +140,9 @@ interface SessionCaller {
   readonly principal: Principal;
 }
 
-/** `omadia_user_id` only — the identity rule of `credentialAsks.ts`. */
+/** `idaria_user_id` only — the identity rule of `credentialAsks.ts`. */
 function requireSessionCaller(req: Request, res: Response): SessionCaller | null {
-  const raw = req.session?.omadia_user_id;
+  const raw = req.session?.idaria_user_id;
   const userId = typeof raw === 'string' ? raw.trim() : '';
   const principal = userId ? makePrincipal('user', userId) : undefined;
   if (!principal) {

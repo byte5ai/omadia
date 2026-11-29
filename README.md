@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/omadia-wordmark.png" alt="omadia" width="820">
+<img src="docs/media/idaria-wordmark.png" alt="idaria" width="820">
 
 ### An Agentic OS for professionals
 
@@ -9,39 +9,39 @@
 [![Self-hosted](https://img.shields.io/badge/self--hosted-docker%20compose-2496ED.svg?logo=docker&logoColor=white)](#quickstart)
 [![TypeScript](https://img.shields.io/badge/built%20with-TypeScript-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![GitHub stars](https://img.shields.io/github/stars/byte5ai/omadia?style=social)](https://github.com/byte5ai/omadia/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/byte5ai/idaria?style=social)](https://github.com/byte5ai/idaria/stargazers)
 
-[**Website**](https://omadia.ai) | [**Quickstart**](#quickstart) | [**Why omadia?**](#why-omadia) | [**Docs**](#documentation) | [**Book a pilot**](https://omadia.ai/contact)
+[**Website**](https://idaria.ai) | [**Quickstart**](#quickstart) | [**Why idaria?**](#why-idaria) | [**Docs**](#documentation) | [**Book a pilot**](https://idaria.ai/contact)
 
 </div>
 
-**omadia is a self-hostable, multiplayer agentic OS that makes AI dependable
+**idaria is a self-hostable, multiplayer agentic OS that makes AI dependable
 enough for real work.** Teams of agents run on infrastructure you own and work
 with your people in shared channels. You steer, audit and prove what they do,
 with the LLM of your choice.
 
 <div align="center">
 
-<img src="docs/media/omadia-demo.gif" alt="omadia no-code builder: describe an agent in plain words, the builder generates it, then try it out" width="820">
+<img src="docs/media/idaria-demo.gif" alt="idaria no-code builder: describe an agent in plain words, the builder generates it, then try it out" width="820">
 
 <sub>Describe an agent in plain words → the builder generates it → try it out.</sub>
 
 </div>
 
-## Why omadia?
+## Why idaria?
 
 Built for the moment agents meet real work: real data, your own
 infrastructure, and answers you have to stand behind.
 
 - 🛡️ **[Privacy Shield](docs/trust-and-privacy.md#controls-and-defaults)**: Let agents work on real customer data. The shield keeps the raw results of data-source tools on your server and hands the model an identity-free digest.
-- ✅ **[Answer verification](docs/trust-and-privacy.md#controls-and-defaults)**: Switch it on, and omadia checks euro amounts, dates and invoice references against the run's own sources. `enforce` holds back answers with a refuted claim.
+- ✅ **[Answer verification](docs/trust-and-privacy.md#controls-and-defaults)**: Switch it on, and idaria checks euro amounts, dates and invoice references against the run's own sources. `enforce` holds back answers with a refuted claim.
 - 🧮 **[Excel from real rows](docs/trust-and-privacy.md#trust--privacy-architecture)**: Get workbooks filled server-side with the real rows, straight from the data source into the file. Sums and pivots stay live Excel formulas.
 - 🧾 **[Traces and receipts](docs/trust-and-privacy.md#controls-and-defaults)**: Follow a run step by step in the call-stack viewer. Hash-chained receipts record where the Privacy Shield stepped in.
 - 👥 **[Multiplayer by design](docs/teams-multi-agent-identities.md)**: Work with the same agents as a team in web chat, Teams, Slack, Telegram, Discord or WhatsApp, in one shared context.
 - 🤖 **[Agent teams](docs/architecture.md)**: Ask once, and an orchestrator hands the turn to the specialist agent that fits it.
 - 🧭 **[Conductor workflows](docs/architecture.md#component-map)**: Chain agent, action and human steps into deterministic workflows, with durable approvals, crash-safe resume and a visual designer.
 - 🧩 **[No-code builder](docs/creating-plugins.md)**: Describe an agent in plain words, and the Builder generates, typechecks and smoke-tests it. Install it as a hash-pinned ZIP.
-- 🔌 **[30 plugins in the hub](https://hub.omadia.ai)**: Connect Microsoft 365, Google Workspace, Odoo, Confluence, GitHub, Dynamics CRM and bexio, and run on Anthropic, OpenAI, Mistral, MiniMax or a local Ollama.
+- 🔌 **[30 plugins in the hub](https://hub.idaria.ai)**: Connect Microsoft 365, Google Workspace, Odoo, Confluence, GitHub, Dynamics CRM and bexio, and run on Anthropic, OpenAI, Mistral, MiniMax or a local Ollama.
 - 🔒 **[Self-hosted and yours](docs/getting-started.md)**: Run it on your own machine with one `docker compose up`: your Postgres, your LLM key, your infrastructure. GDPR-aware, made in the EU.
 
 Every control has a default and a scope. [Trust & privacy](docs/trust-and-privacy.md)
@@ -56,7 +56,7 @@ https://github.com/user-attachments/assets/644f9dae-c8a9-44af-a47f-183d2fcdcf34
 Three containers, one command. You need Docker 24+ with Compose v2.
 
 ```bash
-git clone https://github.com/byte5ai/omadia.git && cd omadia
+git clone https://github.com/byte5ai/idaria.git && cd idaria
 docker compose up -d                                  # postgres, middleware, admin UI
 docker compose logs middleware | grep "setup token"   # one-time token for the first admin
 ```
@@ -70,32 +70,32 @@ connect your LLM under **Admin → LLM access**.
   troubleshooting are in [Getting started](docs/getting-started.md).
 - **Production:** [Deployment](docs/deployment.md) covers Render, Fly.io and your
   own host, plus the two secrets production needs.
-- **For your company:** [book a pilot](https://omadia.ai/contact) and run omadia
+- **For your company:** [book a pilot](https://idaria.ai/contact) and run idaria
   on your own data with the team behind it.
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/byte5ai/omadia)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/byte5ai/idaria)
 
 ## How it works
 
 <div align="center">
 
-<img src="docs/media/omadia-architecture.svg" alt="omadia architecture: channels feed the orchestrator on your infrastructure, which dispatches plugins backed by the knowledge graph, the vault and hash-chained receipts; model requests pass the Privacy Shield to the LLM provider of your choice" width="820">
+<img src="docs/media/idaria-architecture.svg" alt="idaria architecture: channels feed the orchestrator on your infrastructure, which dispatches plugins backed by the knowledge graph, the vault and hash-chained receipts; model requests pass the Privacy Shield to the LLM provider of your choice" width="820">
 
 </div>
 
 Channels hand each turn to the orchestrator, which routes it to specialist
 agents and dispatches their tools. Everything below it is a plugin behind
-[`@omadia/plugin-api`](middleware/packages/plugin-api), and model requests
+[`@idaria/plugin-api`](middleware/packages/plugin-api), and model requests
 pass the Privacy Shield on their way to your LLM provider. The
 [architecture overview](docs/architecture.md) walks through the component map
 and request flow.
 
 ## Build your own agent
 
-Fork [`omadia-plugin-starter`](https://github.com/byte5ai/omadia-plugin-starter),
+Fork [`idaria-plugin-starter`](https://github.com/byte5ai/idaria-plugin-starter),
 fill in your logic, and upload the ZIP in the admin UI. Or describe the agent in
 the Builder and let it write the code. The [plugin guide](docs/creating-plugins.md)
-covers manifest, packaging and publishing to the [hub](https://hub.omadia.ai).
+covers manifest, packaging and publishing to the [hub](https://hub.idaria.ai).
 
 ## Documentation
 
@@ -110,7 +110,7 @@ covers manifest, packaging and publishing to the [hub](https://hub.omadia.ai).
 
 ## Status and roadmap
 
-omadia is a **public preview**. Until `1.0.0`, APIs and database schemas may
+idaria is a **public preview**. Until `1.0.0`, APIs and database schemas may
 change between minor versions, and stability is promised for the documented
 plugin API. Production use is supported; upgrades follow the
 [upgrade guide](docs/upgrading.md) until an automated migration runner lands
@@ -124,7 +124,7 @@ Next on the roadmap:
 
 ## Community
 
-- **Questions and ideas:** [GitHub Discussions](https://github.com/byte5ai/omadia/discussions)
+- **Questions and ideas:** [GitHub Discussions](https://github.com/byte5ai/idaria/discussions)
 - **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the dev setup,
   commit convention and pull-request workflow. The
   [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere.
@@ -133,6 +133,6 @@ Next on the roadmap:
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 byte5 GmbH, maintainer of omadia under the
+[MIT](LICENSE). Copyright (c) 2026 byte5 GmbH, maintainer of idaria under the
 [`byte5ai`](https://github.com/byte5ai) organisation. The dependency tree is
 free of GPL, AGPL and SSPL packages; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

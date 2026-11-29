@@ -8,7 +8,7 @@
  * answer.
  */
 
-import type { PrivacyRenderedAnswer } from '@omadia/plugin-api';
+import type { PrivacyRenderedAnswer } from '@idaria/plugin-api';
 
 import { personalFieldsWithheld } from './discretion/fieldRights.js';
 

@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { NativeToolCallContext } from '@omadia/plugin-api';
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { NativeToolCallContext } from '@idaria/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
 import type { AudienceFloorProvider } from './audienceFloorGuard.js';
 import type { CommandPolicyProvider } from './commandPolicyGuard.js';
 import type { ChatParticipantsProvider } from './chatParticipants.js';
@@ -116,7 +116,7 @@ export interface TurnContextValue {
    */
   agentSlug?: string;
   /**
-   * Omadia user id of the human driving this turn (= turn input `userId`).
+   * idaria user id of the human driving this turn (= turn input `userId`).
    * Set by the orchestrator at turn start. Used by dispatch-time consumers
    * that must attribute per-user data — e.g. MCP→KG ingestion writes the
    * observation with `aclOwners: [userId]` so it is recallable only by its
@@ -124,7 +124,7 @@ export interface TurnContextValue {
    */
   userId?: string;
   /**
-   * #430 fixup (reviewer round 5) — the turn caller's CANONICAL `omadiaUserId`
+   * #430 fixup (reviewer round 5) — the turn caller's CANONICAL `idariaUserId`
    * uuid, resolved ONCE by `resolveTurnOwnerIdentity` at turn start (see
    * `orchestrator.ts`'s `runTurn`/`chatStream`) and reused by every
    * turn-scoped consumer that needs it for a KnowledgeGraph dataset ACL
@@ -138,13 +138,13 @@ export interface TurnContextValue {
    * failed) — callers must treat that as "no identity available", never fall
    * back to the raw `userId` for an ACL decision.
    */
-  resolvedOmadiaUserId?: string;
+  resolvedIdariaUserId?: string;
   /**
-   * ADR-0290 / ADR-0355 — the omadia account this turn speaks for
+   * ADR-0290 / ADR-0355 — the idaria account this turn speaks for
    * (`turnAccountUserId`): the session's account on a web turn, the linked
    * account on a channel turn (ADR-0225). Absent for every other turn. The
    * credential broker tools run as `user:<accountUserId>` and refuse without
-   * it; never fall back to `userId` or `resolvedOmadiaUserId`.
+   * it; never fall back to `userId` or `resolvedIdariaUserId`.
    */
   accountUserId?: string;
   /**
@@ -234,7 +234,7 @@ export interface TurnContextValue {
    */
   userTimeZone?: string;
   /**
-   * Canvas sentinel tap (Omadia UI). Set by the ui-orchestrator around a
+   * Canvas sentinel tap (idaria UI). Set by the ui-orchestrator around a
    * canvas turn: every dispatch site hands a sentinel-bearing RAW tool
    * result (`_pending*` canvas directives) here BEFORE the privacy guard
    * interns it. The surface synthesis then composes patches from ground
@@ -281,7 +281,7 @@ export interface TurnContextValue {
    * the sub-agent's tool loop runs. Read by the privacy bypass resolver
    * inside `LocalSubAgent.dispatchToolToTool` to look up the operator's
    * `_privacy_mode` on the OWNING agent — so a single bypass setting
-   * on (e.g.) `@omadia/agent-confluence` applies to every
+   * on (e.g.) `@idaria/agent-confluence` applies to every
    * `confluence_search` / `confluence_get_page` call the sub-agent
    * makes, regardless of which integration plugin contributed the
    * underlying tool. Undefined outside a domain-tool dispatch.
@@ -504,7 +504,7 @@ export interface OrchestratorExecution {
 }
 
 /**
- * Structural view of `MemoryToolHandler` (`@omadia/memory`). Declared here
+ * Structural view of `MemoryToolHandler` (`@idaria/memory`). Declared here
  * rather than imported so `turnContext` — which every layer imports — keeps its
  * dependency-free shape.
  */
@@ -685,7 +685,7 @@ export const turnContext = {
  * without turn attribution.
  *
  * Structural return type so this module keeps its dependency-free shape; it is
- * assignable to `@omadia/usage-telemetry`'s `UsageContext`.
+ * assignable to `@idaria/usage-telemetry`'s `UsageContext`.
  */
 export function usageContextFromTurn(
   ctx: TurnContextValue | undefined,

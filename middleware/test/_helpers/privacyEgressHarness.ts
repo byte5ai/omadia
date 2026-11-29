@@ -10,17 +10,17 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   NativeToolRegistry,
   Orchestrator,
   type ChatStreamEvent,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   PrivacyGuardService,
   TurnReceiptRecordInput,
-} from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const providerCapabilities = {
   tools: true,

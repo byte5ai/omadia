@@ -31,7 +31,7 @@ import {
   getInstallPackage,
   __resetCliBackendCache,
 } from '../src/platform/cliBackendDetector.js';
-import { resolveCliVersion } from '@omadia/orchestrator';
+import { resolveCliVersion } from '@idaria/orchestrator';
 import { createAdminCliBackendsRouter } from '../src/routes/adminCliBackends.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 

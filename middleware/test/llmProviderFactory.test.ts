@@ -6,13 +6,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { registerAnthropicAdapter } from '@omadia/llm-adapter-anthropic';
-import { registerOpenAiAdapter } from '@omadia/llm-adapter-openai';
+import { registerAnthropicAdapter } from '@idaria/llm-adapter-anthropic';
+import { registerOpenAiAdapter } from '@idaria/llm-adapter-openai';
 import {
   defaultLlmAdapters,
   knownProviderBaseUrl,
   resolveLlmProvider,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 // resolveLlmProvider resolves via the wire-format adapter registry; the app
 // registers the bundled adapters at boot. Tests run without boot, so register

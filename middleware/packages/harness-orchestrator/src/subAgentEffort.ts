@@ -1,4 +1,4 @@
-import { resolveModelRef, type EffortLevel } from '@omadia/llm-provider';
+import { resolveModelRef, type EffortLevel } from '@idaria/llm-provider';
 
 /**
  * Reasoning effort for a sub-agent's model calls (`SUB_AGENT_EFFORT`).

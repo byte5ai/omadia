@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in PR #1410 for #1326, #1318 and #1349.
 
 ## Context and Problem Statement

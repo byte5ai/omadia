@@ -41,7 +41,7 @@ describe('agent tombstones (pg, migration 0072)', { skip: !pgAvailable }, () => 
   /** An agent with a row in every kind of child the delete used to cascade to. */
   async function agentWithChildren(slug: string) {
     const agent = await store.createAgent({ slug, name: slug.toUpperCase() });
-    await store.upsertAgentPlugin(agent.id, { pluginId: '@omadia/integration-odoo' });
+    await store.upsertAgentPlugin(agent.id, { pluginId: '@idaria/integration-odoo' });
     await pool.query(`INSERT INTO channel_bindings (channel_type, channel_key, agent_id) VALUES ('teams', $1, $2)`, [
       `19:${slug}@thread.v2`,
       agent.id,

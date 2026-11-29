@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { TeamsTenantSignIn } from './_components/TeamsTenantSignIn';
 
 /**
- * The tenant-wide Teams sign-in (byte5ai/omadia#924).
+ * The tenant-wide Teams sign-in (byte5ai/idaria#924).
  *
  * A page rather than a panel inside an agent, because the thing it manages is
  * shared: `POST /appCatalogs/teamsApps` is delegated-only at Microsoft, so one

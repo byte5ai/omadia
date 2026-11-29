@@ -5,7 +5,7 @@
  * shipped in epic #459 W9. It is not a replacement for either:
  *
  *   stored  an OAuth client already persisted for this issuer.
- *   cimd    the `client_id` IS an https URL. omadia serves a small JSON
+ *   cimd    the `client_id` IS an https URL. idaria serves a small JSON
  *           document there; the authorization server DEREFERENCES that URL to
  *           learn `redirect_uris` / `client_name`. Replaces RFC 7591 Dynamic
  *           Client Registration at MCP-native brokers (Smithery-class).
@@ -15,9 +15,9 @@
  *           supports CIMD — and permanently supported.
  *
  * ⚠️ The load-bearing operational fact: CIMD inverts the network direction.
- * Every other mode only needs omadia to reach OUT (a redirect the browser
+ * Every other mode only needs idaria to reach OUT (a redirect the browser
  * follows, an outbound POST). CIMD needs the IdP to reach IN and GET a URL on
- * omadia's own host. Behind a corporate firewall, on an air-gapped install, or
+ * idaria's own host. Behind a corporate firewall, on an air-gapped install, or
  * on any deployment whose public origin is not actually inbound-routable, that
  * is impossible. Such installs must degrade cleanly to the manual path — never
  * break — which is why every entry point here returns a reason string rather
@@ -34,11 +34,11 @@ import { assertPublicHttpsUrl } from './ssrfGuard.js';
  * authorization server is handed. A copy-pasted literal in any one of them is
  * the exact drift class `publicPaths.ts`'s module doc was written about.
  */
-export const CIMD_METADATA_PATH = '/.well-known/omadia-mcp-client';
+export const CIMD_METADATA_PATH = '/.well-known/idaria-mcp-client';
 
 /** `client_name` advertised in the document and on the DCR path, so the two
- *  modes present omadia identically in a provider's consent screen. */
-export const CIMD_CLIENT_NAME = 'omadia MCP';
+ *  modes present idaria identically in a provider's consent screen. */
+export const CIMD_CLIENT_NAME = 'idaria MCP';
 
 /** How long a reachability verdict is trusted before re-probing. */
 const REACHABILITY_TTL_MS = 5 * 60 * 1000;

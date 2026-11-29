@@ -1,6 +1,6 @@
 # Trust & privacy
 
-What omadia's trust controls cover, their defaults, and their limits. The
+What idaria's trust controls cover, their defaults, and their limits. The
 [README](../README.md) gives the short version. The enforcing code paths are in
 the [security architecture](security-architecture.md), and
 `middleware/test/docsClaimsGuard.test.ts` keeps the statements on this page
@@ -47,11 +47,11 @@ without a receipt.
 
 | Capability | What you get |
 |---|---|
-| 🛡️&nbsp;**Privacy&nbsp;Shield** | Raw results of data-source tools stay behind a data-plane boundary. The shield acts in a turn's own model requests, from the agent's loop and its sub-agents to the verifier's checks, and in the memory jobs' requests. In a turn's requests the LLM works from an identity-free digest of each tool result and gets tool errors redacted or withheld, and a result the shield cannot intern is withheld. `guarded` by default, with `bypass`, `per_tool` and a per-MCP-server bypass as opt-ins and an org-wide clamp (`OMADIA_PRIVACY_FORCE_GUARDED`) that also covers knowledge-graph ingestion of MCP results. `read_attachment` (uploaded documents; it refuses tables and points the model to `query_dataset`) and a short allowlist of the agent's own tools return their results in clear, while their errors are redacted or withheld like any tool's; the errors a bypassed tool returns reach the model as they are. The answers a channel replays as chat history and recalled context are masked there whatever the settings, because an answer the shield rendered carries real values. Your messages and the user messages a channel replays are masked there only while prompt masking (`mask_user_prompt`, off by default) is on, so by default they reach the model as typed. The inbound security screener and turn scoring get the turn's text as the turn's model saw and wrote it. The stored text the memory jobs send to their own model (the recall judge, the session briefing, cluster naming, the inconsistency and topic detectors, the significance scorer) is masked whatever the settings, and a job that cannot mask skips its model call; the canvas composer's request is masked the same way while a privacy guard runs. Every other model call sends its text as it is, with masking on or off, from the embedding of stored memories to plugin calls through `ctx.llm` such as the plan runner. Attached images go to an image-capable model unmasked. The Claude subscription CLI (`claude-cli`) runs under the same shield since ADR-0195: prompt, recalled context and history masked before the spawn, tool results interned, the stream and the answer restored; its Builder and preview-chat sub-agents are operator jobs outside the shield (ADR-0196). |
+| 🛡️&nbsp;**Privacy&nbsp;Shield** | Raw results of data-source tools stay behind a data-plane boundary. The shield acts in a turn's own model requests, from the agent's loop and its sub-agents to the verifier's checks, and in the memory jobs' requests. In a turn's requests the LLM works from an identity-free digest of each tool result and gets tool errors redacted or withheld, and a result the shield cannot intern is withheld. `guarded` by default, with `bypass`, `per_tool` and a per-MCP-server bypass as opt-ins and an org-wide clamp (`IDARIA_PRIVACY_FORCE_GUARDED`) that also covers knowledge-graph ingestion of MCP results. `read_attachment` (uploaded documents; it refuses tables and points the model to `query_dataset`) and a short allowlist of the agent's own tools return their results in clear, while their errors are redacted or withheld like any tool's; the errors a bypassed tool returns reach the model as they are. The answers a channel replays as chat history and recalled context are masked there whatever the settings, because an answer the shield rendered carries real values. Your messages and the user messages a channel replays are masked there only while prompt masking (`mask_user_prompt`, off by default) is on, so by default they reach the model as typed. The inbound security screener and turn scoring get the turn's text as the turn's model saw and wrote it. The stored text the memory jobs send to their own model (the recall judge, the session briefing, cluster naming, the inconsistency and topic detectors, the significance scorer) is masked whatever the settings, and a job that cannot mask skips its model call; the canvas composer's request is masked the same way while a privacy guard runs. Every other model call sends its text as it is, with masking on or off, from the embedding of stored memories to plugin calls through `ctx.llm` such as the plan runner. Attached images go to an image-capable model unmasked. The Claude subscription CLI (`claude-cli`) runs under the same shield since ADR-0195: prompt, recalled context and history masked before the spawn, tool results interned, the stream and the answer restored; its Builder and preview-chat sub-agents are operator jobs outside the shield (ADR-0196). |
 | ✅&nbsp;**Answer&nbsp;verification** | Optional and off by default (`verifier_enabled`). Once switched on, it checks an answer against the run's own sources only if one of its trigger patterns matches, such as a euro amount, an accounting reference like `INV/2026/0042` or a date written as `2026-10-02`, and records a verdict. Figures in other formats, such as other currencies or English-format dates, match no trigger pattern unless the answer also holds an aggregate keyword such as `total` and a number of three or more digits. An answer in which the verifier finds nothing to check is `skipped`, a verifier that could not run is `unavailable`, and `approved` means that every claim the verifier extracted was checked and confirmed. The default mode, `shadow`, only records. `enforce` holds each answer until its verdict and delivers an answer the verifier confirmed. It withholds an answer with a refuted claim, a missing or invented source citation or data the run never fetched, and an answer the verifier could not check because it could not run, every check failed or the Privacy Shield kept the answer from it. An answer whose claims it could not all confirm, with none of them refuted, goes out with a note that its statements could not be confirmed automatically. An answer that no trigger pattern matched, or in which the extraction found no claim, goes out unchecked in `enforce` too, and so does a turn that carries an input card. |
-| 🧮&nbsp;**Excel&nbsp;from&nbsp;real&nbsp;rows** | `create_xlsx` writes the real rows behind a `datasetId` into the workbook server-side, so they never pass through the model, and adds sums and pivots as Excel formulas. omadia runs no spreadsheet engine of its own: the workbook asks the spreadsheet application to recalculate when it opens the file, and that application computes every formula result. |
+| 🧮&nbsp;**Excel&nbsp;from&nbsp;real&nbsp;rows** | `create_xlsx` writes the real rows behind a `datasetId` into the workbook server-side, so they never pass through the model, and adds sums and pivots as Excel formulas. idaria runs no spreadsheet engine of its own: the workbook asks the spreadsheet application to recalculate when it opens the file, and that application computes every formula result. |
 | 🧾&nbsp;**Traces&nbsp;and&nbsp;receipts** | The call-stack viewer shows a run step by step, with each tool call and decision. That trace is best-effort telemetry, so a run can lack one. Privacy receipts (`/operator/receipts`, Postgres backend) are hash-chained and written best-effort, one for each turn in which the privacy shield acted. A failed write is logged and not retried, and a receipt that was never written leaves no gap in the chain. |
-| 🧩&nbsp;**Hash-pinned&nbsp;plugins** | Plugins are ZIP files. Their dependencies are bundled in the ZIP or come from the omadia image. A registry download must match the SHA-256 listed in that registry's index. There is no publisher signature yet, so trust rests on the registries you configure and the ZIPs you upload. Installed plugin code never comes from npm at runtime. §4 of the [security architecture](security-architecture.md) lists where omadia itself runs npm, including the Builder template that previews load. |
+| 🧩&nbsp;**Hash-pinned&nbsp;plugins** | Plugins are ZIP files. Their dependencies are bundled in the ZIP or come from the idaria image. A registry download must match the SHA-256 listed in that registry's index. There is no publisher signature yet, so trust rests on the registries you configure and the ZIPs you upload. Installed plugin code never comes from npm at runtime. §4 of the [security architecture](security-architecture.md) lists where idaria itself runs npm, including the Builder template that previews load. |
 
 ## Where the code lives
 
@@ -75,7 +75,7 @@ without a receipt.
 
 ## Trust & privacy architecture
 
-Three subsystems let omadia put real data in front of an LLM and stand behind the
+Three subsystems let idaria put real data in front of an LLM and stand behind the
 answer:
 
 - **Privacy Shield (data-plane boundary)**: the raw results of data-source tools
@@ -83,7 +83,7 @@ answer:
   digest of them. A result the shield cannot intern is withheld, and the model
   gets a notice in its place. `guarded` is the default. Setting a plugin to
   `bypass` or `per_tool`, or flagging an MCP server for privacy bypass, is an
-  explicit opt-in, and `OMADIA_PRIVACY_FORCE_GUARDED` clamps each of them back
+  explicit opt-in, and `IDARIA_PRIVACY_FORCE_GUARDED` clamps each of them back
   to `guarded` org-wide for the results the model gets. The clamp covers the
   knowledge-graph ingestion of MCP results too: while it is set, an MCP server
   flagged for both ingestion and privacy bypass stores a value-free note of
@@ -99,7 +99,7 @@ answer:
   it replaces each tool result in a turn's requests with the
   digest. It redacts the `Error:` text a tool returns, or withholds it whole,
   and it withholds the message of a tool that throws. The one exception is a
-  refusal (`ToolRefusalError`, or omadia's own `ctx.http` block): the tool did
+  refusal (`ToolRefusalError`, or idaria's own `ctx.http` block): the tool did
   not carry out the call and wrote the message for the model, so the shield
   redacts that message like a returned `Error:` text. It masks prompt text
   only while an operator has switched on prompt masking (`mask_user_prompt`,
@@ -188,7 +188,7 @@ answer:
   shield since ADR-0195: the message, the recalled context and the replayed
   history are masked before the CLI starts, tool results are interned, and the
   streamed text and the answer are restored. A turn that must be guarded
-  (a privacy guard installed, or `OMADIA_PRIVACY_FORCE_GUARDED` set) but gets
+  (a privacy guard installed, or `IDARIA_PRIVACY_FORCE_GUARDED` set) but gets
   no privacy handle is refused before the CLI starts, so nothing reaches the
   model (fail closed). The user gets an answer in the turn's language (English
   for an `en*` locale, German otherwise, as for every notice) saying that the
@@ -258,7 +258,7 @@ answer:
 - **Office files from real rows**: when a specialist agent returns a
   `datasetId`, `create_xlsx` resolves the rows server-side and writes them into
   the workbook without passing them through the model. Sums and pivots go in as
-  Excel formulas, and omadia does not evaluate them. A formula cell carries no
+  Excel formulas, and idaria does not evaluate them. A formula cell carries no
   cached result, and the workbook asks the spreadsheet application to
   recalculate on open, so the application that opens the file computes every
   figure. A formula that would reach outside the workbook is refused. `.docx`

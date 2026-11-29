@@ -1,6 +1,6 @@
-# Feature Specification: Omadia Conductor — Deterministic Workflow Engine, Designer & Human-in-the-Loop
+# Feature Specification: idaria Conductor — Deterministic Workflow Engine, Designer & Human-in-the-Loop
 
-**Feature Branch**: `005-omadia-conductor`
+**Feature Branch**: `005-idaria-conductor`
 **Created**: 2026-06-16
 **Status**: Draft
 **Input**: An operator wants to build real, auditable processes that combine
@@ -20,14 +20,14 @@ with the Conductor.
 
 ## Overview
 
-Today omadia runs Agents as single-agent orchestrator loops (`@omadia/orchestrator`,
+Today idaria runs Agents as single-agent orchestrator loops (`@idaria/orchestrator`,
 `buildOrchestratorForAgent`). Multi-agent coordination is **LLM-decided**: an Agent
 may call a domain sub-agent as a tool, or a plugin may call `ctx.subAgent.ask(...)`,
 but **nothing in the runtime owns the order of steps or enforces a hand-off**. The
-canvas Agent Graph (`@omadia/plugin-api` `agentGraph.ts`) is structural wiring, not
+canvas Agent Graph (`@idaria/plugin-api` `agentGraph.ts`) is structural wiring, not
 an executed sequence. The platform already ships the *atoms* of a deterministic
 harness — tool **postconditions** + the verifier (`dynamicAgentRuntime.ts`,
-`@omadia/verifier`), the OB-31 tool-obligation / repeat-failure loop guards
+`@idaria/verifier`), the OB-31 tool-obligation / repeat-failure loop guards
 (`localSubAgent.ts`), and the `deterministic_action` fast-path
 (`deterministicActionRegistry.ts`) — but only **per tool / per turn**, never across
 a multi-step process or a hand-off.
@@ -54,7 +54,7 @@ plugins**, declared in the connector's manifest (a self-describing "Conductor
 Surface") so the Designer can surface them automatically.
 
 Architecture placement (see Assumptions): Conductor ships **in this repo, modular** —
-a pure `@omadia/conductor-core` engine package (sibling of `@omadia/canvas-core`),
+a pure `@idaria/conductor-core` engine package (sibling of `@idaria/canvas-core`),
 kernel wiring in `middleware/src/` via the existing `serviceRegistry`, and a Designer
 under `web-ui/app/admin/conductor/` that mirrors the Agent Builder. No separate repo.
 
@@ -82,9 +82,9 @@ Out of scope (handled elsewhere, deferred, or owned by the live instance):
 ### Session 2026-06-16
 
 - Q: Conductor as a separate repo or in this monorepo? → A: **In-repo, modular** —
-  `@omadia/conductor-core` (pure engine) + kernel wiring via `serviceRegistry` +
+  `@idaria/conductor-core` (pure engine) + kernel wiring via `serviceRegistry` +
   Designer under `web-ui/app/admin/conductor/`. A separate repo would force
-  publishing internal `@omadia/*` packages and a cross-repo version matrix for
+  publishing internal `@idaria/*` packages and a cross-repo version matrix for
   something that ships as one Docker image. Only an HR/ERP role resolver belongs in
   a separate, swappable plugin.
 - Q: When a human step's deadline passes, branch within the same workflow or call a
@@ -99,7 +99,7 @@ Out of scope (handled elsewhere, deferred, or owned by the live instance):
   connectors themselves are out of scope.
 - Q: How is a role resolved to a person? → A: **Late binding** — resolved at step
   dispatch and re-resolved on every reminder, via a pluggable `RoleResolver` seam
-  (registered like `LlmProvider`/channels). A default resolver reads omadia's own
+  (registered like `LlmProvider`/channels). A default resolver reads idaria's own
   manual assignment table; an integration may register a resolver that consults
   external availability. Access to a pending await is granted to whoever holds the
   role **at access time**, never frozen to a user id.
@@ -117,7 +117,7 @@ ambiguously.
 
 **Why this priority**: This is the harness — the headline capability. Every other
 story builds on a runtime that owns advancement. It is pure and unit-testable in
-isolation, exactly like `@omadia/canvas-core`.
+isolation, exactly like `@idaria/canvas-core`.
 
 **Independent Test**: Construct a three-step workflow with a postcondition on step 1
 and two outgoing guarded transitions; feed synthetic step results; confirm the engine
@@ -243,7 +243,7 @@ uninstalling the connector removes the event from the catalog.
 
 A workflow step addresses a human for a decision, approval, or input. The step
 notifies the addressed principal on a configured channel and creates a **durable
-pending await**. If the human does not respond within the reminder interval, omadia
+pending await**. If the human does not respond within the reminder interval, idaria
 re-sends a reminder; if an optional deadline passes with no response, the Conductor
 fires the step's in-graph fallback transition. When the human responds, the run
 resumes. For a role with multiple holders the step's `quorum` decides whether one
@@ -285,9 +285,9 @@ modes for a multi-holder role.
 ### User Story 6 - Principals & the Role Resolver Seam (the "baton") (Priority: P1)
 
 A workflow step addresses a **principal**: either `user:<id>` (a specific person, who
-may be any omadia user of the instance, not only the workflow's creator) or
+may be any idaria user of the instance, not only the workflow's creator) or
 `role:<key>` (a named seat). A role is resolved to its current holder(s) **at dispatch
-time and re-resolved on every reminder**, through a pluggable `RoleResolver`. omadia
+time and re-resolved on every reminder**, through a pluggable `RoleResolver`. idaria
 ships a default resolver backed by a manual assignment store (the baton can be moved
 by an API/Designer action); an integration may register a resolver that reports the
 current holder and unavailability from an external source. Access to a pending await
@@ -307,7 +307,7 @@ fallback transition.
 **Acceptance Scenarios**:
 
 1. **Given** a step addressing `user:<id>`, **When** the run reaches it, **Then** that
-   specific omadia user is the addressed principal regardless of who started the run.
+   specific idaria user is the addressed principal regardless of who started the run.
 2. **Given** a step addressing `role:<key>`, **When** the step dispatches, **Then** the
    holder is resolved live via the `RoleResolver`; the registered resolver (default:
    manual store) determines the result and Conductor hard-codes no role semantics.
@@ -396,9 +396,9 @@ and the simulated path matches the engine's deterministic decisions.
 Every run produces an auditable trace: which trigger started it, each step with its
 actor (Agent or resolved human principal), each postcondition outcome, each transition
 taken (including fallbacks), every reminder sent, and every baton resolution. This
-plugs into omadia's existing per-run trace / call-stack viewer.
+plugs into idaria's existing per-run trace / call-stack viewer.
 
-**Why this priority**: Auditability is a core omadia promise and a selling point over
+**Why this priority**: Auditability is a core idaria promise and a selling point over
 prompt-only frameworks, but the run is functional without the viewer; this is the
 observability layer on top.
 
@@ -467,7 +467,7 @@ all present and ordered.
 **Engine & runs**
 
 - **FR-001**: The system MUST provide a pure, I/O-free engine package
-  (`@omadia/conductor-core`) that models a Workflow as steps + guarded transitions and,
+  (`@idaria/conductor-core`) that models a Workflow as steps + guarded transitions and,
   given a completed step's result, deterministically selects the next step or the
   step's declared fallback.
 - **FR-002**: The engine MUST evaluate a completed step's **exit postcondition** and
@@ -549,7 +549,7 @@ all present and ordered.
 **Principals & roles**
 
 - **FR-020**: A human step MUST address a **principal** that is either `user:<id>` (any
-  omadia user of the instance, not only the run's initiator) or `role:<key>`.
+  idaria user of the instance, not only the run's initiator) or `role:<key>`.
 - **FR-021**: A `role:<key>` MUST be resolved to its current holder(s) via a pluggable
   `RoleResolver` registered through `serviceRegistry` (the same seam pattern as
   `LlmProvider`/channels); Conductor MUST hard-code no role semantics. A default
@@ -589,7 +589,7 @@ all present and ordered.
 - **FR-030**: Every run MUST emit a structured, auditable trace — trigger, ordered step
   path, each actor (Agent or resolved human holder), each postcondition outcome, each
   transition (including fallbacks), reminders, and baton resolutions — integrating with
-  omadia's existing per-run trace viewer and respecting existing redaction.
+  idaria's existing per-run trace viewer and respecting existing redaction.
 
 **Architecture & reuse**
 
@@ -598,7 +598,7 @@ all present and ordered.
   `scheduleWorker` for time-driven signals, the channel registry + proactive sender for
   notifications, the user store for principals, and the verifier — extended, not
   replaced.
-- **FR-032**: The engine (`@omadia/conductor-core`) MUST be pure and I/O-free; all
+- **FR-032**: The engine (`@idaria/conductor-core`) MUST be pure and I/O-free; all
   persistence, scheduling, notification, and LLM I/O MUST live in kernel wiring outside
   the engine package, so the engine is unit-testable in isolation.
 
@@ -661,14 +661,14 @@ all present and ordered.
   on the prior version completes unchanged — verified by an automated test.
 - **SC-009**: The deterministic engine produces an identical step path for identical
   inputs across repeated runs — verified by a property/fixture test in
-  `@omadia/conductor-core` with no I/O.
+  `@idaria/conductor-core` with no I/O.
 - **SC-010**: A completed run's trace contains the trigger, every step with its actor,
   every postcondition outcome, every transition (including fallbacks), reminders, and
   baton resolutions.
 
 ## Assumptions
 
-- Conductor ships **in this repo, modular**: `@omadia/conductor-core` (pure engine) +
+- Conductor ships **in this repo, modular**: `@idaria/conductor-core` (pure engine) +
   kernel wiring in `middleware/src/` via the existing `serviceRegistry` + a Designer
   under `web-ui/app/admin/conductor/`. No separate repository; only an HR/ERP role
   resolver is expected to live in a separate, swappable connector plugin.

@@ -1,7 +1,7 @@
 /**
  * #1983 — a transcript chunk re-enters later turns as quoted recording
- * content, never as `Nutzer:`. The marker is written by `@omadia/orchestrator`
- * and read by `@omadia/orchestrator-extras`; both keep a copy, held together
+ * content, never as `Nutzer:`. The marker is written by `@idaria/orchestrator`
+ * and read by `@idaria/orchestrator-extras`; both keep a copy, held together
  * here.
  */
 
@@ -14,14 +14,14 @@ import {
   chunkTranscriptText,
   markRecordingText,
   replayUserLine,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   ContextRetriever,
   RECORDING_TRANSCRIPT_MARKER as READ,
   parseRecordingTranscript,
   renderUserLine,
-} from '@omadia/orchestrator-extras';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+} from '@idaria/orchestrator-extras';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 describe('#1983 — recording transcript marker', () => {
   it('writer and reader agree on the marker', () => {

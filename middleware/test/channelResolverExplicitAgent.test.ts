@@ -8,14 +8,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import type { ChatAgent } from '@omadia/channel-sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
+import type { ChatAgent } from '@idaria/channel-sdk';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';

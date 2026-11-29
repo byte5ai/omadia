@@ -1,11 +1,11 @@
 /**
- * `teams_bots[]` config sync — epic byte5ai/omadia#860, issue #910.
+ * `teams_bots[]` config sync — epic byte5ai/idaria#860, issue #910.
  *
  * Closes the last manual step of the agent factory. Provisioning creates an
  * Entra app, an Azure bot, a Teams app package, a tenant-catalog entry and a
  * team install without an operator touching anything — and then, until this
  * module existed, asked them to copy a JSON block from the operator UI into
- * the `teams_bots` setup field of `@omadia/channel-teams` by hand. Until that
+ * the `teams_bots` setup field of `@idaria/channel-teams` by hand. Until that
  * paste happened the bot existed everywhere except in the middleware, which
  * had neither an adapter nor a route for it, so it stayed silent.
  *
@@ -343,7 +343,7 @@ export interface TeamsBotsConfigSyncDeps {
    * config write alone would only take effect on the next boot.
    */
   readonly reactivate?: (pluginId: string) => Promise<unknown>;
-  /** Override for tests; defaults to `@omadia/channel-teams`. */
+  /** Override for tests; defaults to `@idaria/channel-teams`. */
   readonly pluginId?: string;
   readonly clientSecretRef?: (record: TeamsBotIdentitySource) => string;
 }

@@ -13,8 +13,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PromptPiiDetector } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { PromptPiiDetector } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const ROWS = [
   { employee: 'Marvin Vomberg', employee_id: 7, birthday: '1990-01-04' },

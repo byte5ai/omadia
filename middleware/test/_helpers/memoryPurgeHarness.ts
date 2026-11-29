@@ -4,9 +4,9 @@ import type { AddressInfo } from 'node:net';
 
 import express from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { memoryContextKey } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { memoryContextKey } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { createMemoryPurgeRouter, type MemoryPurgeDeps } from '../../src/routes/memoryPurge.js';
 import { seedConversationTurn, seedTeamsIdentity } from './conversationFixture.js';
@@ -30,7 +30,7 @@ export const ADMIN_SESSION = {
   /** `users.id` — what `admin_audit.actor_id` records (C07). */
   uid: '5d2e7a90-2222-4333-8444-a55566667777',
   /** KG cluster id — another namespace, never the audit actor. */
-  omadia_user_id: '0b6f2c1e-1111-4222-8333-944455556666',
+  idaria_user_id: '0b6f2c1e-1111-4222-8333-944455556666',
 };
 
 /** A real-shaped Teams team id (`:` + `@`) and the two spellings an operator
@@ -39,7 +39,7 @@ export const TEAM_NATIVE_ID = '19:team-alpha@thread.tacv2';
 export const TEAM_SELECTOR = `teams~${TEAM_NATIVE_ID}`;
 export const TEAM_KEY = memoryContextKey('teams', TEAM_NATIVE_ID);
 
-/** Two people, as omadia user ids — the spelling the KG `user_id` carries. */
+/** Two people, as idaria user ids — the spelling the KG `user_id` carries. */
 export const ALICE = '7f1b8a52-0000-4000-8000-00000000a11c';
 export const BOB = '7f1b8a52-0000-4000-8000-000000000b0b';
 
@@ -67,7 +67,7 @@ export async function seedKg(kg: InMemoryKnowledgeGraph): Promise<void> {
     originAgent: 'a',
     aclOwners: [ALICE],
     createdBy: 'test',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
   });
   await kg.createMemorableKnowledge({
     kind: 'insight',
@@ -75,7 +75,7 @@ export async function seedKg(kg: InMemoryKnowledgeGraph): Promise<void> {
     originAgent: 'b',
     aclOwners: [BOB],
     createdBy: 'test',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
   });
   // Conversation history (#1334): agent a holds a group chat Alice and Bob
   // both spoke in, agent b one turn of Bob's.

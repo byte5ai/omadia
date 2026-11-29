@@ -51,10 +51,10 @@ Chosen option: **A**, because it needs no privileged middleware process, passes 
   `packages/harness-orchestrator/src/mcp/stdioIsolation.ts`). This holds on every install.
 - **OS user, where configured.** `MCP_STDIO_RUN_AS=<user>` (a plain POSIX name) starts every
   stdio child through `sudo -n -E -H -u <user> -- <command> <args…>`. The image creates the
-  system user `omadia-mcp` (own group, home `/home/omadia-mcp`, mode `0700`, shell `nologin`),
-  installs `sudo` with the rule `node ALL=(omadia-mcp) NOPASSWD:SETENV: ALL` plus
-  `Defaults:node !use_pty, !lecture, runcwd=~`, and sets `ENV MCP_STDIO_RUN_AS=omadia-mcp`.
-  `node` can start commands as `omadia-mcp` only, never as root. `SETENV` lets `-E` keep the
+  system user `idaria-mcp` (own group, home `/home/idaria-mcp`, mode `0700`, shell `nologin`),
+  installs `sudo` with the rule `node ALL=(idaria-mcp) NOPASSWD:SETENV: ALL` plus
+  `Defaults:node !use_pty, !lecture, runcwd=~`, and sets `ENV MCP_STDIO_RUN_AS=idaria-mcp`.
+  `node` can start commands as `idaria-mcp` only, never as root. `SETENV` lets `-E` keep the
   env handed over through `execve`; `-H`, `runcwd=~` and sudo's `secure_path` give the child
   its own HOME, working directory and PATH. Between sudo and the server a `/bin/sh` shim
   (`MCP_STDIO_CHILD_SHIM`) sets `umask 077` and gives each server its own npm cache,

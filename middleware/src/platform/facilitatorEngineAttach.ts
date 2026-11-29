@@ -11,8 +11,8 @@
 // operator's (a disabled engine grant stays disabled). No engine, or more
 // than one, attaches nothing.
 
-import type { ConfigStore } from '@omadia/orchestrator';
-import { FACILITATOR_ARCHETYPE, archetypeOf, isArchetype, type ArchetypeBearer } from '@omadia/orchestrator';
+import type { ConfigStore } from '@idaria/orchestrator';
+import { FACILITATOR_ARCHETYPE, archetypeOf, isArchetype, type ArchetypeBearer } from '@idaria/orchestrator';
 
 import {
   foreignArchetypeGrants,

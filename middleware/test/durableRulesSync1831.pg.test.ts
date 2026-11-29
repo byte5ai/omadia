@@ -3,13 +3,13 @@ import { after, before, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import {
-  SYSTEM_ACTOR_OMADIA_USER_ID,
+  SYSTEM_ACTOR_IDARIA_USER_ID,
   promoteRuleFileToDurable,
   syncDurableRules,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
@@ -92,11 +92,11 @@ if (pgUp) {
       assert.equal(a.summary, 'Regnerisch');
 
       const audit = await pool.query<{ actor: string; action: string }>(
-        `SELECT actor_omadia_user_id::text AS actor, action FROM memory_acl_audit WHERE tenant_id = $1 AND action = 'delete'`,
+        `SELECT actor_idaria_user_id::text AS actor, action FROM memory_acl_audit WHERE tenant_id = $1 AND action = 'delete'`,
         [TENANT],
       );
       assert.equal(audit.rows.length, 2);
-      assert.ok(audit.rows.every((r) => r.actor === SYSTEM_ACTOR_OMADIA_USER_ID && r.action === 'delete'));
+      assert.ok(audit.rows.every((r) => r.actor === SYSTEM_ACTOR_IDARIA_USER_ID && r.action === 'delete'));
     });
 
     it('no rule files at all keeps the entries (missing seed, not "no rules")', async () => {
@@ -141,19 +141,19 @@ if (pgUp) {
       assert.ok(!listed.includes(owned.memorableKnowledgeNodeId));
 
       await assert.rejects(
-        () => kg.deleteOwnerlessMemory(owned.memorableKnowledgeNodeId, { actorOmadiaUserId: OPERATOR }),
+        () => kg.deleteOwnerlessMemory(owned.memorableKnowledgeNodeId, { actorIdariaUserId: OPERATOR }),
         { code: 'has_owners' },
       );
       await kg.deleteOwnerlessMemory(ownerless.memorableKnowledgeNodeId, {
-        actorOmadiaUserId: OPERATOR,
+        actorIdariaUserId: OPERATOR,
         reason: 'cleanup',
       });
       assert.equal(await kg.getMemorableKnowledge(ownerless.memorableKnowledgeNodeId), null);
       const trail = await kg.listMemoryAclAudit(ownerless.memorableKnowledgeNodeId);
       assert.equal(trail[0]?.action, 'delete');
-      assert.equal(trail[0]?.actorOmadiaUserId, OPERATOR);
+      assert.equal(trail[0]?.actorIdariaUserId, OPERATOR);
       await assert.rejects(
-        () => kg.deleteOwnerlessMemory(ownerless.memorableKnowledgeNodeId, { actorOmadiaUserId: OPERATOR }),
+        () => kg.deleteOwnerlessMemory(ownerless.memorableKnowledgeNodeId, { actorIdariaUserId: OPERATOR }),
         { code: 'memory_not_found' },
       );
     });

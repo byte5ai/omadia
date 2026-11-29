@@ -5,7 +5,7 @@
  * the loopback web UI after boot, and whatever a server redirect lands it on.
  * Every handler used to answer whichever document was there, so the recovery-key
  * export handed the vault master key to the web UI, to any same-origin plugin
- * iframe in it (calls through `window.parent.omadia` arrive from the MAIN frame
+ * iframe in it (calls through `window.parent.idaria` arrive from the MAIN frame
  * with the web UI's origin), and to a foreign page reached by a redirect.
  *
  * Every channel is now registered for one surface, and each call is decided

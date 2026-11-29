@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * #761 — offline verifier for an omadia audit export (JSONL from
+ * #761 — offline verifier for an idaria audit export (JSONL from
  * `GET /api/v1/operator/provenance/export`).
  *
  * ZERO dependencies beyond node:crypto/node:fs — deliberately: verification
  * that only works while trusting the exporting server proves nothing. Run
  * this against the export file plus the public key you received OUT-OF-BAND:
  *
- *   node verify-audit-export.mjs export.jsonl --pubkey omadia-audit.pub.pem \
+ *   node verify-audit-export.mjs export.jsonl --pubkey idaria-audit.pub.pem \
  *     [--anchor audit-anchors.jsonl]
  *
  * Without --pubkey the key embedded in the export header is used — that
@@ -118,8 +118,8 @@ for (const [i, line] of lines.entries()) {
   else if (obj.kind === 'checkpoint') checkpoints.push(obj);
   else if (obj.kind === 'trailer') trailer = obj;
 }
-if (!header || header.format !== 'omadia-audit-export-v1') {
-  console.error('missing or unknown export header (expected format omadia-audit-export-v1)');
+if (!header || header.format !== 'idaria-audit-export-v1') {
+  console.error('missing or unknown export header (expected format idaria-audit-export-v1)');
   process.exit(2);
 }
 // A file cut at a line boundary looks internally consistent — the trailer's

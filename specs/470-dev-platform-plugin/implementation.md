@@ -107,8 +107,8 @@ core's is the live one.
 | # | PR | Exit condition |
 |---|---|---|
 | **B-fix** | The three live bugs that stand alone: `ServiceRegistry` owner tracking + `disposeBySource` + the `deactivate` call (B2); advisory lock in all five migrators (B3); `.sql` in the allowlist (B4) | Independently valuable, zero contract change |
-| **C1** | **Add a `.d.ts` golden-snapshot test** to `@omadia/plugin-api`. **No publishing** — the plugin repo consumes it by `file:`/vendored `.d.ts`/git tag (D1). The package stays `private: true` | The contract becomes machine-checked. Today nothing stops a breaking change to `PluginContext` landing silently — and after the split that silence is an incident in another repo |
-| **C2** | **G8**: `DevJob*` types → `@omadia/dev-platform-plugin-api`; delete `PluginContext.devJobs` and the `admin-v1` DTO fields; grant-gate `services.get` + per-caller factory (**closes B1**) | Break taken once, deliberately, before any publish |
+| **C1** | **Add a `.d.ts` golden-snapshot test** to `@idaria/plugin-api`. **No publishing** — the plugin repo consumes it by `file:`/vendored `.d.ts`/git tag (D1). The package stays `private: true` | The contract becomes machine-checked. Today nothing stops a breaking change to `PluginContext` landing silently — and after the split that silence is an incident in another repo |
+| **C2** | **G8**: `DevJob*` types → `@idaria/dev-platform-plugin-api`; delete `PluginContext.devJobs` and the `admin-v1` DTO fields; grant-gate `services.get` + per-caller factory (**closes B1**) | Break taken once, deliberately, before any publish |
 | **C3** | Mechanical decoupling: break the `wireDevPlatform ↔ routes` cycle; collapse the 41 config keys | `index.ts` reduced to one `assembleDevPlatform(cfg)` |
 | **C4** | **H1**: manifest-declared, operator-consented public-path grants + **exclusive prefix ownership** + the terminating early mount. The two static exemptions **stay** | Belt and braces, zero risk |
 | **C5** | **H2 — scope-corrected**: DELETE the dead conductor dev-job code (`devJobStepEffect.ts`, the `runExecutor` branches, the `awaitStore` literal). No generic registry is built — nothing needs one. See `dormant-capabilities.md` §1 | 73 refs and ~600 LOC leave core; no unexercised interface is frozen |
@@ -124,7 +124,7 @@ debt.
 
 | # | Repo | PR | Exit condition |
 |---|---|---|---|
-| **P0–P1** | plugin | Stand up the repo; publish `@omadia/dev-platform-plugin-api`. **Verify GHCR cross-repo package write access here, where it costs nothing** | Empty repo, green CI |
+| **P0–P1** | plugin | Stand up the repo; publish `@idaria/dev-platform-plugin-api`. **Verify GHCR cross-repo package write access here, where it costs nothing** | Empty repo, green CI |
 | **P2** | plugin | **SPA port** — 26 files → Vite/React, `next-intl` → local i18n, Tailwind constrained to the C8 vocabulary | Biggest single risk, isolated. web-ui untouched |
 | **P3** | plugin | Middleware plugin package. Migrations codegen'd to JS (filenames preserved). **Delete `devJobConductorBridge.ts`** — dead code, don't carry it into a published package | Compiles, unit tests green, core still live |
 | **P4** | plugin | Sidecars + shim + supply chain. **Land the cosign regexp support first, then publish** | Dual-sign window open |
@@ -162,7 +162,7 @@ Ordered by what they hold up.
 
 | # | Decision | Blocks | Recommendation |
 |---|---|---|---|
-| **D1** | **How does the plugin repo get `@omadia/plugin-api` types at build time?** | P3 typecheck only — **not a blocker** | `file:` sibling dependency (proven), vendored `.d.ts`, or a git tag. **Not public npm** — see the correction below |
+| **D1** | **How does the plugin repo get `@idaria/plugin-api` types at build time?** | P3 typecheck only — **not a blocker** | `file:` sibling dependency (proven), vendored `.d.ts`, or a git tag. **Not public npm** — see the correction below |
 | **D2** | **H3 chat card** — closed card contract, or accepted `ToolRow` degradation? | C13 | The closed contract. The card's value is the *gate*; degrading it makes the platform's principal safety mechanism annoying, and annoying safety mechanisms get bypassed |
 | **D3** | **Uninstall data lifecycle** — 9 tables of rows | P4 | Orphan by default, never drop. Reinstall must be lossless. Ship a separate type-to-confirm purge route |
 | **D4** | **Secret re-key** — one-time migration or operator re-entry? | P4 | Operator re-entry. Visible, honest, and it avoids a core hook that becomes dead code |
@@ -171,18 +171,18 @@ Ordered by what they hold up.
 
 ### Correction to D1 — publishing was never required
 
-An earlier revision listed "publish `@omadia/plugin-api` to public npm" as the blocker for
+An earlier revision listed "publish `@idaria/plugin-api` to public npm" as the blocker for
 everything downstream. That was wrong, and the evidence was two directories away:
 
 - **`omadia-byte5-plugins` already solves this**, in production, for six private plugins:
-  `package.json` declares `"@omadia/plugin-api": "file:../odoo-bot/middleware/packages/plugin-api"`,
+  `package.json` declares `"@idaria/plugin-api": "file:../odoo-bot/middleware/packages/plugin-api"`,
   and the sub-packages carry `"*"` as a peer resolved by the workspace root. No registry, no
   publish, nothing public.
 - **The boilerplate contract mandates the opposite.** Point 1: *"KEIN Cross-Import … Das Package
   muss standalone kompilieren (Zip-Upload-Flow). Die Interface-Definition wird bewusst in
-  `./types.ts` dupliziert … Absicht nicht Bug."* `omadia-plugin-starter` ships vendored
-  `types/omadia-plugin-api.d.ts` for exactly this.
-- **There is no runtime dependency at all.** Every `@omadia/plugin-api` import in the
+  `./types.ts` dupliziert … Absicht nicht Bug."* `idaria-plugin-starter` ships vendored
+  `types/idaria-plugin-api.d.ts` for exactly this.
+- **There is no runtime dependency at all.** Every `@idaria/plugin-api` import in the
   dev-platform tree is `import type` and vanishes from the emitted JS. Even a value import
   would resolve at runtime against the host's own `node_modules`, which the uploaded-package
   store symlinks in.

@@ -26,13 +26,13 @@ function setup() {
   let turn: GeneratedObjectTurn | undefined;
   const registry = createGeneratedObjectsRegistry({ store: () => store, currentTurn: () => turn, log: () => {} });
   const deleted: string[] = [];
-  registry.registerDeleter('@omadia/plugin-office', (key) => {
+  registry.registerDeleter('@idaria/plugin-office', (key) => {
     deleted.push(key);
     return Promise.resolve();
   });
   const as = async (t: GeneratedObjectTurn, key: string): Promise<void> => {
     turn = t;
-    await registry.record('@omadia/plugin-office', key);
+    await registry.record('@idaria/plugin-office', key);
     turn = undefined;
   };
   return { store, registry, deleted, as };
@@ -41,17 +41,17 @@ function setup() {
 describe('#1986 · generated-object registry', () => {
   it('deletes a file once no chat or person references it', async () => {
     const { registry, deleted, as } = setup();
-    await as({ ownerOmadiaUserId: BEA, scope: 'chat-1' }, 'documents/t/aaa/weg.xlsx');
+    await as({ ownerIdariaUserId: BEA, scope: 'chat-1' }, 'documents/t/aaa/weg.xlsx');
     // The same bytes in Ali's chat: one object, two records.
-    await as({ ownerOmadiaUserId: ALI, scope: 'chat-2' }, 'documents/t/aaa/weg.xlsx');
-    await as({ ownerOmadiaUserId: BEA, scope: 'chat-1' }, 'documents/t/bbb/only-bea.docx');
+    await as({ ownerIdariaUserId: ALI, scope: 'chat-2' }, 'documents/t/aaa/weg.xlsx');
+    await as({ ownerIdariaUserId: BEA, scope: 'chat-1' }, 'documents/t/bbb/only-bea.docx');
 
-    assert.deepEqual(await registry.count({ scope: 'chat-1', ownerOmadiaUserId: BEA }), { objects: 1, shared: 1 });
-    const first = await registry.release({ scope: 'chat-1', ownerOmadiaUserId: BEA });
+    assert.deepEqual(await registry.count({ scope: 'chat-1', ownerIdariaUserId: BEA }), { objects: 1, shared: 1 });
+    const first = await registry.release({ scope: 'chat-1', ownerIdariaUserId: BEA });
     assert.deepEqual(first, { deleted: 1, unreferenced: 1, pending: 0 });
     assert.deepEqual(deleted, ['documents/t/bbb/only-bea.docx']);
 
-    const second = await registry.release({ ownerOmadiaUserId: ALI });
+    const second = await registry.release({ ownerIdariaUserId: ALI });
     assert.deepEqual(second, { deleted: 1, unreferenced: 0, pending: 0 });
     assert.deepEqual(deleted, ['documents/t/bbb/only-bea.docx', 'documents/t/aaa/weg.xlsx']);
   });
@@ -60,28 +60,28 @@ describe('#1986 · generated-object registry', () => {
     const store = new InMemoryGeneratedObjectStore();
     const registry = createGeneratedObjectsRegistry({
       store: () => store,
-      currentTurn: () => ({ ownerOmadiaUserId: BEA, scope: 'c' }),
+      currentTurn: () => ({ ownerIdariaUserId: BEA, scope: 'c' }),
       log: () => {},
     });
-    await registry.record('@omadia/diagrams', 't/abc.png');
+    await registry.record('@idaria/diagrams', 't/abc.png');
     assert.deepEqual(await registry.release({ all: true }), { deleted: 0, unreferenced: 0, pending: 1 });
-    const off = registry.registerDeleter('@omadia/diagrams', () => Promise.reject(new Error('bucket says no')));
+    const off = registry.registerDeleter('@idaria/diagrams', () => Promise.reject(new Error('bucket says no')));
     assert.deepEqual(await registry.release({ all: true }), { deleted: 0, unreferenced: 0, pending: 1 });
     off();
-    registry.registerDeleter('@omadia/diagrams', () => Promise.resolve());
+    registry.registerDeleter('@idaria/diagrams', () => Promise.resolve());
     assert.deepEqual(await registry.release({ all: true }), { deleted: 1, unreferenced: 0, pending: 0 });
     assert.deepEqual(await store.select({ all: true }), []);
   });
 
   it('refuses a second deleter for the same producer', () => {
     const { registry } = setup();
-    assert.throws(() => registry.registerDeleter('@omadia/plugin-office', () => Promise.resolve()));
+    assert.throws(() => registry.registerDeleter('@idaria/plugin-office', () => Promise.resolve()));
   });
 
   it('records outside a turn without person or chat; only a full purge reaches them', async () => {
     const { registry, deleted } = setup();
-    await registry.record('@omadia/plugin-office', 'documents/t/ccc/x.xlsx');
-    assert.equal((await registry.release({ ownerOmadiaUserId: BEA })).deleted, 0);
+    await registry.record('@idaria/plugin-office', 'documents/t/ccc/x.xlsx');
+    assert.equal((await registry.release({ ownerIdariaUserId: BEA })).deleted, 0);
     assert.equal((await registry.release({ all: true })).deleted, 1);
     assert.deepEqual(deleted, ['documents/t/ccc/x.xlsx']);
   });
@@ -92,7 +92,7 @@ describe('#1986 · chat deletion releases its generated files', () => {
     const calls: Array<[string, string | undefined]> = [];
     const app = express();
     app.use((req, _res, next) => {
-      (req as unknown as { session: unknown }).session = { omadia_user_id: BEA };
+      (req as unknown as { session: unknown }).session = { idaria_user_id: BEA };
       next();
     });
     // A chat the store no longer has: the delete is idempotent (W01 ownership check passes).
@@ -118,12 +118,12 @@ describe('#1986 · memory purge releases generated files', () => {
     const { registry, deleted, as } = setup();
     const h = await makeHarness({ generatedObjects: registry });
     try {
-      const { omadiaUserId } = await h.kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'acc-bea' });
-      await as({ ownerOmadiaUserId: omadiaUserId, scope: 'chat-1' }, 'documents/t/aaa/weg.xlsx');
-      await as({ ownerOmadiaUserId: ALI, scope: 'chat-2' }, 'documents/t/ddd/ali.xlsx');
-      const p = await preview(h, { axis: 'user', selector: omadiaUserId });
+      const { idariaUserId } = await h.kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'acc-bea' });
+      await as({ ownerIdariaUserId: idariaUserId, scope: 'chat-1' }, 'documents/t/aaa/weg.xlsx');
+      await as({ ownerIdariaUserId: ALI, scope: 'chat-2' }, 'documents/t/ddd/ali.xlsx');
+      const p = await preview(h, { axis: 'user', selector: idariaUserId });
       assert.equal(p.body['generatedFileCount'], 1);
-      const r = await previewAndPurge(h, { axis: 'user', selector: omadiaUserId });
+      const r = await previewAndPurge(h, { axis: 'user', selector: idariaUserId });
       assert.equal(r.body['generatedFilesDeleted'], 1);
       assert.deepEqual(deleted, ['documents/t/aaa/weg.xlsx']);
     } finally {
@@ -134,7 +134,7 @@ describe('#1986 · memory purge releases generated files', () => {
   it('axis all deletes every file and warns about pending ones', async () => {
     const store = new InMemoryGeneratedObjectStore();
     const registry = createGeneratedObjectsRegistry({ store: () => store, currentTurn: () => undefined, log: () => {} });
-    await registry.record('@omadia/diagrams', 't/abc.png');
+    await registry.record('@idaria/diagrams', 't/abc.png');
     const h = await makeHarness({ generatedObjects: registry });
     try {
       const r = await previewAndPurge(h, { axis: 'all' });

@@ -15,9 +15,9 @@
 import {
   createAnthropicProvider,
   type AnthropicClient,
-} from '@omadia/llm-adapter-anthropic';
-import type { EffortLevel } from '@omadia/llm-provider';
-import { nativeToolResultText, type LocalSubAgentTool, type ModelPolicy } from '@omadia/plugin-api';
+} from '@idaria/llm-adapter-anthropic';
+import type { EffortLevel } from '@idaria/llm-provider';
+import { nativeToolResultText, type LocalSubAgentTool, type ModelPolicy } from '@idaria/plugin-api';
 import { resolveClaudeCliBin } from '../platform/cliBinary.js';
 import {
   buildSubAgentDomainTools,
@@ -44,7 +44,7 @@ import {
   type SkillToolBindingRow,
   type SubAgentRow,
   type ToolGrantRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** Minimal structural view of a BuiltOrchestrator's domain-tool surface. */
 interface DomainToolHost {
@@ -613,8 +613,8 @@ export function registerDbSubAgentTools(
               // unbounded `!bound` branches of the plugin graph accessors.
               ...(current.graphReadScope ? { graphReadScope: current.graphReadScope } : {}),
               ...(current.userId ? { userId: current.userId } : {}),
-              ...(current.resolvedOmadiaUserId
-                ? { resolvedOmadiaUserId: current.resolvedOmadiaUserId }
+              ...(current.resolvedIdariaUserId
+                ? { resolvedIdariaUserId: current.resolvedIdariaUserId }
                 : {}),
               ...(current.sessionScope ? { sessionScope: current.sessionScope } : {}),
               activeWorkingModeSkillId: skillId,

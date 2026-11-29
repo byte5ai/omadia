@@ -3,7 +3,7 @@
  * its id, slug, the name it wears and, when it has one, its avatar.
  */
 
-import type { AgentSpeaker } from '@omadia/plugin-api';
+import type { AgentSpeaker } from '@idaria/plugin-api';
 
 import type { AgentRow } from '../registry/configStore.js';
 

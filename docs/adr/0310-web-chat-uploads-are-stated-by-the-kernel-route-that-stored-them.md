@@ -61,7 +61,7 @@ Chosen option: **A**.
   the kernel's for the extension, never the browser's.
 - **Key and binding.** The key is `web-chat/<sessionId>/<uuid>/<sanitized file name>`. The
   route binds it to the chat's conversation scope (`attachmentBindings.bindIfAbsent`) and files
-  it in the `generated_objects` ledger as producer `web-chat-upload` under the account's omadia
+  it in the `generated_objects` ledger as producer `web-chat-upload` under the account's idaria
   user id and the chat. If either write fails, the object is deleted again. The web chat is a
   one-account room, so no audience-floor check runs at upload; reads keep it.
 - **Turn.** `POST /api/chat` and `/api/chat/stream` take `attachments: [{ storageKey }]`

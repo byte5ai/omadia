@@ -13,9 +13,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { applyAiDisclosure, InMemoryDisclosureSeenStore, resolveAiDisclosure } from '@omadia/channel-sdk';
-import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
-import { runAsEngineTurn, wrapFacilitatorAgent } from '@omadia/orchestrator';
+import { applyAiDisclosure, InMemoryDisclosureSeenStore, resolveAiDisclosure } from '@idaria/channel-sdk';
+import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
+import { runAsEngineTurn, wrapFacilitatorAgent } from '@idaria/orchestrator';
 
 import { ConversationSendRegistry } from '../src/channels/conversationSendRegistry.js';
 import { createConversationSendService } from '../src/channels/conversationSendService.js';
@@ -114,7 +114,7 @@ describe('facilitator turn answer vs. the engine posting in the same turn', () =
       messageId: 'm1',
     };
     const providers = new ConversationSendRegistry();
-    providers.register('@omadia/channel-teams', {
+    providers.register('@idaria/channel-teams', {
       channelType: 'teams',
       supports: { asChannelKey: true },
       sendToConversation: () => Promise.resolve(outcome as never),

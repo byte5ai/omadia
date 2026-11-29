@@ -1,12 +1,12 @@
 /* Onboarding wizard renderer. Talks to the main process only through the
-   `window.omadia` bridge exposed by preload.ts. No Node access here. */
+   `window.idaria` bridge exposed by preload.ts. No Node access here. */
 'use strict';
 
-// NB: do NOT name this `omadia`. contextBridge exposes `window.omadia` as a
-// NON-CONFIGURABLE global property, and a top-level `const omadia` collides with
-// it → "Identifier 'omadia' has already been declared", which aborts the whole
+// NB: do NOT name this `idaria`. contextBridge exposes `window.idaria` as a
+// NON-CONFIGURABLE global property, and a top-level `const idaria` collides with
+// it → "Identifier 'idaria' has already been declared", which aborts the whole
 // script so no handlers bind and the wizard freezes. Use a distinct name.
-const bridge = window.omadia;
+const bridge = window.idaria;
 // Locale overlay (wizard-i18n.js, loaded first). `wt(key, fallback)` returns
 // the German string when the OS locale is German, else the fallback — so every
 // call site keeps its English text readable inline.
@@ -15,7 +15,7 @@ if (window.applyWizardLocale) window.applyWizardLocale();
 // Appends the log-file pointer (wizard-i18n.js, OM-63). Guarded like `wt`: if
 // that script failed to load, the bare message still beats a TypeError that
 // leaves the user with no message at all.
-const withLogHint = (msg) => (window.omadiaLogHint ? msg + ' ' + window.omadiaLogHint(wt) : msg);
+const withLogHint = (msg) => (window.idariaLogHint ? msg + ' ' + window.idariaLogHint(wt) : msg);
 const LAST_STEP = 4;
 
 const state = {
@@ -40,7 +40,7 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 const stepSections = () => Array.from(document.querySelectorAll('.step[data-step]'));
 
-/* If the preload bridge failed to load, `window.omadia` is undefined and every
+/* If the preload bridge failed to load, `window.idaria` is undefined and every
    action would silently do nothing. Surface it loudly instead of hanging. */
 function bridgeOk() {
   if (bridge) return true;
@@ -82,7 +82,7 @@ function renderRail() {
 
 function renderNav() {
   $('#back').disabled = state.step === 0;
-  $('#next').textContent = state.step === LAST_STEP ? wt('nav.finish', 'Finish & start omadia') : wt('nav.continue', 'Continue');
+  $('#next').textContent = state.step === LAST_STEP ? wt('nav.finish', 'Finish & start idaria') : wt('nav.continue', 'Continue');
 }
 
 function renderProviderMode() {
@@ -287,7 +287,7 @@ $('#chooseDir').addEventListener('click', async () => {
       if (dir !== state.dataDir) hideRecoveryKey();
       state.dataDir = dir;
       $('#dataDir').value = dir;
-      $('#dataDirHint').textContent = 'omadia will store everything in this folder.';
+      $('#dataDirHint').textContent = 'idaria will store everything in this folder.';
     }
   } catch (err) {
     $('#dataDirHint').textContent =

@@ -1,4 +1,4 @@
-import type { FileLinkRenewer } from '@omadia/plugin-api';
+import type { FileLinkRenewer } from '@idaria/plugin-api';
 
 import { isDocumentKey } from './documentsRouter.js';
 import { signDocumentUrl, verifyDocumentSigIgnoringExpiry } from './signing.js';

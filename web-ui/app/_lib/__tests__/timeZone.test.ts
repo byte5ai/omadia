@@ -25,7 +25,7 @@ import {
  */
 describe('#1091 — time-zone cookie contract', () => {
   it('names a non-secret cookie the client can write', () => {
-    expect(TIME_ZONE_COOKIE).toBe('omadia-tz');
+    expect(TIME_ZONE_COOKIE).toBe('idaria-tz');
   });
 
   it('ends the fallback chain (valid container TZ, else this) at a fixed literal', () => {

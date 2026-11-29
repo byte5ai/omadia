@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
-import { isTransientDbError, scramOnlyPoolOptions } from '@omadia/knowledge-graph-neon';
-import { runMultiOrchestratorMigrations } from '@omadia/orchestrator';
+import { isTransientDbError, scramOnlyPoolOptions } from '@idaria/knowledge-graph-neon';
+import { runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 
 /**
  * Core's own base schema, applied by core (#796, epic #470 C9 / G3).

@@ -13,7 +13,7 @@ multi-orchestrator-ready from the start.
 
 ## Overview
 
-Today the platform runs a single `Orchestrator`: the `@omadia/orchestrator`
+Today the platform runs a single `Orchestrator`: the `@idaria/orchestrator`
 plugin builds it once at boot and publishes it as the `chatAgent` service; every
 other plugin is activated against one shared, process-global service registry.
 This feature turns the orchestrator into a **multi-tenant runtime**: N named
@@ -118,7 +118,7 @@ generated manifest passes `manifestLinter`.
 
 ### User Story 3 - Orchestrator Construction Is Per-Agent Parameterizable (Priority: P1)
 
-Today the `@omadia/orchestrator` plugin's `activate()` builds exactly one
+Today the `@idaria/orchestrator` plugin's `activate()` builds exactly one
 process-global `Orchestrator` and publishes it as the `chatAgent` service. To
 run N Agents, an `Orchestrator` must be constructible for a *named Agent* with a
 given plugin/tool set — not just once for the whole process.

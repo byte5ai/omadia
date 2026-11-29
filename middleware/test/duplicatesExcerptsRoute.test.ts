@@ -30,7 +30,7 @@ describe('GET /duplicates route order', () => {
     };
     const app: Express = express();
     app.use((req, _res, next) => {
-      (req as unknown as { session: unknown }).session = { omadia_user_id: 'user-1' };
+      (req as unknown as { session: unknown }).session = { idaria_user_id: 'user-1' };
       next();
     });
     app.use('/duplicates', createDuplicatesRouter({ graph: graph as never }));
@@ -49,7 +49,7 @@ describe('GET /duplicates route order', () => {
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { items: [] });
     assert.deepEqual(excerptListCalls, [
-      { viewerOmadiaUserId: 'user-1', status: 'open', limit: 5 },
+      { viewerIdariaUserId: 'user-1', status: 'open', limit: 5 },
     ]);
     assert.deepEqual(candidateLookups, []);
   });

@@ -15,7 +15,7 @@ import {
   validateArchetypeAgentSettings,
   type ArchetypeAgentSetting,
   type ArchetypeText,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { AgentArchetypeSettingsStore } from '../platform/agentArchetypeSettingsStore.js';

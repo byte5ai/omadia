@@ -8,11 +8,11 @@ import type { AddressInfo } from 'node:net';
 import type {
   ChannelKeyDirectory,
   ChannelKeyEntry,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type {
   ConfigStore,
   OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { ChannelDirectoryRegistry } from '../src/channels/channelDirectoryRegistry.js';
 import { createOperatorChannelsRouter } from '../src/routes/operatorChannels.js';
@@ -34,7 +34,7 @@ function fakeDirectory(
 ): ChannelKeyDirectory {
   return {
     channelType,
-    originPluginId: `@omadia/channel-${channelType}`,
+    originPluginId: `@idaria/channel-${channelType}`,
     listKeys: async () => entries,
   };
 }

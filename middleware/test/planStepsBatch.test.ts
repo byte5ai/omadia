@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { planNodeId, planStepNodeId } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { planNodeId, planStepNodeId } from '@idaria/plugin-api';
 
 // #133 — getPlanStepsForPlans: batched variant of getPlanSteps that collapses
 // the per-plan N+1 on the plan-recall and graph-overlay hot paths.

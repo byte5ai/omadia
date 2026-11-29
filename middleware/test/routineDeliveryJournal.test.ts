@@ -6,10 +6,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, SessionLogger } from '@omadia/orchestrator';
-import type { ChatSession } from '@omadia/orchestrator';
-import { appendToMemoryFile, type MemoryStore } from '@omadia/plugin-api';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, SessionLogger } from '@idaria/orchestrator';
+import type { ChatSession } from '@idaria/orchestrator';
+import { appendToMemoryFile, type MemoryStore } from '@idaria/plugin-api';
 
 const T0 = 1_700_000_000_000;
 const DOC = '/memories/chat-sessions/c1.json';

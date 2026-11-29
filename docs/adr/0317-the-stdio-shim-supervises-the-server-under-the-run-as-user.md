@@ -11,25 +11,25 @@ Accepted
 ## Context and Problem Statement
 
 With `MCP_STDIO_RUN_AS` set (ADR-0270), a stdio MCP child runs as
-`sudo -n -E -H -u omadia-mcp -- /bin/sh -c <shim> …`, and the shim `exec`ed the server. To close
+`sudo -n -E -H -u idaria-mcp -- /bin/sh -c <shim> …`, and the shim `exec`ed the server. To close
 it, the MCP SDK ends stdin, sends SIGTERM to its direct child (`sudo`) and then SIGKILL. sudo
 forwards SIGTERM, but a SIGKILL cannot be forwarded. A server that ignores stdin EOF and SIGTERM
-then lives on as an orphan of `omadia-mcp`, and the middleware user cannot signal it. Who ends
+then lives on as an orphan of `idaria-mcp`, and the middleware user cannot signal it. Who ends
 such a server?
 
 ## Decision Drivers
 
-- `node` must not gain more sudo rights than "run a command as `omadia-mcp`".
+- `node` must not gain more sudo rights than "run a command as `idaria-mcp`".
 - A retired child (#2307) must be gone within the retire grace, whatever the server does.
 - Children of a server (`npx` → `node`) must go too.
 
 ## Considered Options
 
-- **A — Supervisor shim:** the shim runs as `omadia-mcp`, starts the server in its own process
+- **A — Supervisor shim:** the shim runs as `idaria-mcp`, starts the server in its own process
   group, and escalates TERM → KILL on that group. It does this on SIGTERM, and when its parent
   sudo is gone.
 - **B — Group kill through sudo:** start the child in its own process group and kill it with
-  `sudo -u omadia-mcp kill -TERM/-KILL -<pgid>`. This needs the middleware to know the group,
+  `sudo -u idaria-mcp kill -TERM/-KILL -<pgid>`. This needs the middleware to know the group,
   and the operator to keep a working rule for `kill`.
 
 ## Decision Outcome

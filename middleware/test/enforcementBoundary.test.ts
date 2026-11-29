@@ -16,9 +16,9 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { admitModelCall, isModelCallNotCovered } from '@omadia/llm-provider';
-import { LlmScopeRequiredError, RawModelServiceRefusedError, ServiceNotDeclaredError } from '@omadia/plugin-api';
-import type { LlmCompleteRequest, LlmCompleteResult } from '@omadia/plugin-api';
+import { admitModelCall, isModelCallNotCovered } from '@idaria/llm-provider';
+import { LlmScopeRequiredError, RawModelServiceRefusedError, ServiceNotDeclaredError } from '@idaria/plugin-api';
+import type { LlmCompleteRequest, LlmCompleteResult } from '@idaria/plugin-api';
 import {
   currentExecutionContext,
   meterModelCalls,
@@ -27,7 +27,7 @@ import {
   setModelCallHalts,
   setModelGatewayMode,
   type ModelExecutionContext,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import type { PluginCatalog } from '../src/plugins/manifestLoader.js';

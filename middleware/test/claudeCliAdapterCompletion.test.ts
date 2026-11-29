@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import type { LlmRequest } from '@omadia/llm-provider';
+import type { LlmRequest } from '@idaria/llm-provider';
 import {
   CliIncompatibleError,
   CliProfileNotCleanError,
   clearCliVersionCache,
   setCliProfileDir,
-} from '@omadia/orchestrator';
-import { flushUsageRecorder, initUsageRecorder } from '@omadia/usage-telemetry';
+} from '@idaria/orchestrator';
+import { flushUsageRecorder, initUsageRecorder } from '@idaria/usage-telemetry';
 import type { Pool } from 'pg';
 
 import { claudeCliAdapter } from '../src/platform/claudeCliAdapter.js';

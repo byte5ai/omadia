@@ -14,7 +14,7 @@
  * not), so a cached and an uncached pass produce identical results.
  */
 
-import type { PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiSpan } from '@idaria/plugin-api';
 
 import { isRoleNounOnly } from './roleNouns.js';
 

@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   isEvidencedPlanStepDone,
   PLAN_STEP_ANSWER_EVIDENCE,
   planNodeId,
   planStepNodeId,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   abandonPlan,
   advanceStep,
@@ -15,7 +15,7 @@ import {
   NOT_REACHED_SUMMARY,
   startFirstStep,
   type TurnPlanState,
-} from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-plan-runner';
 
 // #133 (plan-as-data) slice E3 — in-turn progress tracking. Exercises the KG
 // setPlanStepStatus patch + the cursor-based progress helpers against the

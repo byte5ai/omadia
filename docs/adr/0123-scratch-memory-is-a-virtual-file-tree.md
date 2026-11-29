@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); Postgres
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); Postgres
   store in #269.
 - **Supersedes:** —
 

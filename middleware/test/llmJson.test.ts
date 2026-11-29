@@ -7,7 +7,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { parseLlmJson } from '@omadia/orchestrator-extras/dist/llmJson.js';
+import { parseLlmJson } from '@idaria/orchestrator-extras/dist/llmJson.js';
 
 describe('#1527 parseLlmJson', () => {
   it('parses a bare JSON object or array', () => {

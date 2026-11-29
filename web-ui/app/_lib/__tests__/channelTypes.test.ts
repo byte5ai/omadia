@@ -22,17 +22,17 @@ const entry = (over: Partial<PluginCatalogEntryDto>): PluginCatalogEntryDto =>
 describe('channelTypesOfCatalog', () => {
   it('offers the channel types the server names, never a plugin id', () => {
     const types = channelTypesOfCatalog([
-      entry({ id: '@omadia/channel-discord', kind: 'channel', channel_types: ['discord'] }),
-      entry({ id: '@omadia/channel-teams', kind: 'channel', channel_types: ['teams'] }),
-      entry({ id: '@omadia/channel-api', kind: 'channel', channel_types: ['@omadia/channel-api'] }),
-      entry({ id: '@omadia/odoo', kind: 'tool' }),
+      entry({ id: '@idaria/channel-discord', kind: 'channel', channel_types: ['discord'] }),
+      entry({ id: '@idaria/channel-teams', kind: 'channel', channel_types: ['teams'] }),
+      entry({ id: '@idaria/channel-api', kind: 'channel', channel_types: ['@idaria/channel-api'] }),
+      entry({ id: '@idaria/odoo', kind: 'tool' }),
     ]);
-    expect(types).toEqual(['@omadia/channel-api', 'discord', 'teams']);
+    expect(types).toEqual(['@idaria/channel-api', 'discord', 'teams']);
     expect(types).not.toContain('channel-discord');
   });
 
   it('offers nothing for a channel the server named no type for, and survives no catalog', () => {
-    expect(channelTypesOfCatalog([entry({ id: '@omadia/channel-slack', kind: 'channel' })])).toEqual([]);
+    expect(channelTypesOfCatalog([entry({ id: '@idaria/channel-slack', kind: 'channel' })])).toEqual([]);
     expect(channelTypesOfCatalog(null)).toEqual([]);
   });
 });

@@ -6,8 +6,8 @@ import { describe, it } from 'node:test';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import type { MemoryStore } from '@omadia/plugin-api';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 import { PROMOTION_AUDIT_PATH } from '../src/services/memoryPromote.js';
 import { createMemoryPromoteRouter } from '../src/routes/memoryPromote.js';
@@ -88,7 +88,7 @@ async function makeHarness(options: {
   if (actor !== null) {
     app.use((req: Request, _res: Response, next: NextFunction) => {
       (req as unknown as { session: Record<string, string> }).session = {
-        omadia_user_id: actor,
+        idaria_user_id: actor,
       };
       next();
     });

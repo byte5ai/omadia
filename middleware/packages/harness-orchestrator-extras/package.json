@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/orchestrator-extras",
+  "name": "@idaria/orchestrator-extras",
   "version": "0.3.1",
   "private": true,
   "type": "module",
@@ -12,10 +12,10 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/embeddings": "*",
-    "@omadia/llm-provider": "*",
-    "@omadia/plugin-api": "*",
-    "@omadia/usage-telemetry": "*",
+    "@idaria/embeddings": "*",
+    "@idaria/llm-provider": "*",
+    "@idaria/plugin-api": "*",
+    "@idaria/usage-telemetry": "*",
     "pg": "^8.13.0"
   },
   "engines": {

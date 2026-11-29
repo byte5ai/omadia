@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/memory-postgres"
+  id: "@idaria/memory-postgres"
   name: "Memory (Postgres)"
   version: "0.1.0"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Speichert das Gedächtnis der Agenten in Postgres, damit es einen Neustart übersteht. Es teilt die Datenbankverbindung mit dem Wissensgraphen, legt seine Tabellen aber getrennt davon ab. Nutze es alternativ zu Memory, aktiv sein darf immer nur eines von beiden."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"
@@ -64,9 +64,9 @@ playbook:
   when_to_use: |
     Produktions-Setup, in dem /memories durable in Postgres statt auf dem
     lokalen Dateisystem leben soll (z. B. mehrere Instanzen / ephemeral
-    Containers). Setzt @omadia/knowledge-graph-neon mit gesetztem database_url
+    Containers). Setzt @idaria/knowledge-graph-neon mit gesetztem database_url
     voraus, da der geteilte graphPool-Service konsumiert wird. Mutual exclusion
-    mit @omadia/memory — nur einer der beiden memoryStore@1-Provider darf
+    mit @idaria/memory — nur einer der beiden memoryStore@1-Provider darf
     gleichzeitig installiert sein.
 
 permissions:
@@ -89,7 +89,7 @@ permissions:
   # part of this hotfix: it is a data migration on live deployments and has no
   # business riding along with a boot fix.
   sql:
-    ledger: "plg_omadia_memory_postgres_migrations"
+    ledger: "plg_idaria_memory_postgres_migrations"
   memory:
     reads: []
     writes: []

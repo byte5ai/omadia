@@ -30,7 +30,7 @@ import {
   type DockerExec,
   type SandboxRegistry,
   type SandboxRegistryEntry,
-} from '@omadia/sandbox';
+} from '@idaria/sandbox';
 
 import { recordOperatorAudit, type AdminAuditLog } from '../auth/adminAuditLog.js';
 

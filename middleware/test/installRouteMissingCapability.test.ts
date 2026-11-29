@@ -55,7 +55,7 @@ describe('#1463 — POST /install/plugins/:id enriches a missing capability', ()
           capability: 'odoo.client@^1',
           providers: [
             {
-              id: '@omadia/integration-odoo',
+              id: '@idaria/integration-odoo',
               name: 'Odoo Connector',
               kind: 'integration',
               version: '0.2.1',

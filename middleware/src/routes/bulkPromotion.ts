@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
-import type { BulkPromotionService } from '@omadia/plugin-api';
+import type { BulkPromotionService } from '@idaria/plugin-api';
 
 import { auditActorFromRequest, type AdminAuditLog } from '../auth/adminAuditLog.js';
 
@@ -39,7 +39,7 @@ const UnretireBodySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;

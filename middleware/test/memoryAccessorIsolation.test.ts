@@ -11,9 +11,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
-import { MemoryPathError } from '@omadia/plugin-api';
+import { MemoryPathError } from '@idaria/plugin-api';
 
 import {
   createMemoryAccessor,

@@ -10,9 +10,9 @@ import {
   type ChatTurnInput,
   type FastPathDecision,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import type { ChatTriageOutcome, ChatTriageRequest } from '@omadia/fast-path';
-import type { CaptureDisclosure, DataPayload, DataPlanGuard } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { ChatTriageOutcome, ChatTriageRequest } from '@idaria/fast-path';
+import type { CaptureDisclosure, DataPayload, DataPlanGuard } from '@idaria/plugin-api';
 
 import { isValidSessionId } from './chatSessionStore.js';
 import { fastLaneCallOf } from './fastLaneHandoff.js';
@@ -23,7 +23,7 @@ import type { SummaryBoundaryGuard } from './summaryBoundaryGuard.js';
  * Deterministic fast path for every NON-canvas channel (web chat, HTTP API,
  * Teams, Telegram, Slack, …) — a `ChatAgent` decorator around the bundle's
  * agent (outside the verifier). Per human text turn it asks the `fastPath@1`
- * service (`@omadia/fast-path`) for ONE fast-model triage:
+ * service (`@idaria/fast-path`) for ONE fast-model triage:
  *
  *   - deterministic → the service ran the ONE read query and rendered the
  *     templated summary + a markdown table; the wrapper streams it as

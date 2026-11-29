@@ -1,5 +1,5 @@
 /**
- * WP-10 — the memory jobs of `@omadia/orchestrator-extras` send stored text,
+ * WP-10 — the memory jobs of `@idaria/orchestrator-extras` send stored text,
  * which holds real values, through the extras' own provider. With a privacy
  * guard installed that text is masked whatever `mask_user_prompt` says:
  *
@@ -17,20 +17,20 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@omadia/plugin-api';
+import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@idaria/plugin-api';
 import {
   createHaikuSessionSummaryGenerator,
   createRecallRelevanceJudge,
-} from '@omadia/orchestrator-extras';
-import type { RecallCandidate } from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
+import type { RecallCandidate } from '@idaria/orchestrator-extras';
 import {
   createInTurnJobPrivacy,
   createJobPrivacy,
-} from '@omadia/orchestrator-extras/dist/jobPrivacy.js';
-import type { TurnPrivacyContext } from '@omadia/orchestrator-extras/dist/jobPrivacy.js';
-import { createPrivacyTurnHandle } from '@omadia/orchestrator/dist/privacyHandle.js';
-import type { PrivacyTurnHandle } from '@omadia/orchestrator/dist/privacyHandle.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/orchestrator-extras/dist/jobPrivacy.js';
+import type { TurnPrivacyContext } from '@idaria/orchestrator-extras/dist/jobPrivacy.js';
+import { createPrivacyTurnHandle } from '@idaria/orchestrator/dist/privacyHandle.js';
+import type { PrivacyTurnHandle } from '@idaria/orchestrator/dist/privacyHandle.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const MAIL = 'jana.beispiel@firma.example';
 const NAME = 'Jana Beispielfrau';

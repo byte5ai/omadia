@@ -21,7 +21,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmRequest } from '@omadia/llm-provider';
+import type { LlmRequest } from '@idaria/llm-provider';
 
 import {
   ClaimExtractor,

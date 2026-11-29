@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryGrantStore, RoleSourceRegistry, makePrincipal } from '@omadia/channel-sdk';
+import { InMemoryGrantStore, RoleSourceRegistry, makePrincipal } from '@idaria/channel-sdk';
 import { InMemoryPublishStore } from '../../packages/harness-publish/src/publishStore.js';
 import {
   checkPublishAccess,

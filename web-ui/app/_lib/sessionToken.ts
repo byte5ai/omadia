@@ -1,5 +1,5 @@
 /**
- * The `omadia_session` cookie and its decode-only freshness check.
+ * The `idaria_session` cookie and its decode-only freshness check.
  *
  * Shared by the edge proxy (which bounces a stale cookie to /login) and the
  * root layout (which renders the minimal signed-out header when there is no
@@ -9,7 +9,7 @@
  * session", which is all either caller needs.
  */
 
-export const SESSION_COOKIE = 'omadia_session';
+export const SESSION_COOKIE = 'idaria_session';
 
 /**
  * Decode the JWT payload (no signature verification) and check the `exp`

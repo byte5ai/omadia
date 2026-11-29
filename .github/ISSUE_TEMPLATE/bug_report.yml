@@ -22,8 +22,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: omadia version
-      description: From the admin UI footer, or the OMADIA_VERSION you pinned.
+      label: idaria version
+      description: From the admin UI footer, or the IDARIA_VERSION you pinned.
       placeholder: v0.41.0
     validations:
       required: true

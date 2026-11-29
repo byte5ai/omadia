@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { DatasetQueryValidationError, type EntityRef } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { DatasetQueryValidationError, type EntityRef } from '@idaria/plugin-api';
 
 const ref = (system: 'odoo' | 'confluence', model: string, id: number | string, name?: string): EntityRef => ({
   system,
@@ -146,7 +146,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('ingests a dataset, creates exactly one Dataset graph node, and is listable/gettable by owner', async () => {
     const g = new InMemoryKnowledgeGraph();
     const result = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'People',
       sourceFileName: 'people.csv',
       columns: [
@@ -163,7 +163,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
     const stats = await g.stats();
     assert.equal(stats.byNodeType.PluginEntity, 1);
 
-    const listed = await g.listDatasets({ ownerOmadiaUserId: 'user-1' });
+    const listed = await g.listDatasets({ ownerIdariaUserId: 'user-1' });
     assert.equal(listed.length, 1);
     assert.equal(listed[0]?.id, result.datasetId);
 
@@ -176,7 +176,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
     const g = new InMemoryKnowledgeGraph();
     for (let i = 0; i < 5; i++) {
       await g.ingestDataset({
-        ownerOmadiaUserId: 'user-1',
+        ownerIdariaUserId: 'user-1',
         name: `ds-${String(i)}`,
         sourceFileName: `ds-${String(i)}.csv`,
         columns: [{ name: 'v', type: 'number' }],
@@ -184,47 +184,47 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
       });
     }
     await g.ingestDataset({
-      ownerOmadiaUserId: 'user-2',
+      ownerIdariaUserId: 'user-2',
       name: 'other',
       sourceFileName: 'other.csv',
       columns: [{ name: 'v', type: 'number' }],
       rows: [{ v: 0 }],
     });
 
-    const firstPage = await g.listDatasets({ ownerOmadiaUserId: 'user-1', limit: 2 });
+    const firstPage = await g.listDatasets({ ownerIdariaUserId: 'user-1', limit: 2 });
     assert.equal(firstPage.length, 2);
-    const lastPage = await g.listDatasets({ ownerOmadiaUserId: 'user-1', limit: 2, offset: 4 });
+    const lastPage = await g.listDatasets({ ownerIdariaUserId: 'user-1', limit: 2, offset: 4 });
     assert.equal(lastPage.length, 1);
     // Pages are disjoint slices of the same ordering.
-    const all = await g.listDatasets({ ownerOmadiaUserId: 'user-1' });
+    const all = await g.listDatasets({ ownerIdariaUserId: 'user-1' });
     assert.deepEqual(
-      [...firstPage, ...(await g.listDatasets({ ownerOmadiaUserId: 'user-1', limit: 2, offset: 2 })), ...lastPage].map((d) => d.id),
+      [...firstPage, ...(await g.listDatasets({ ownerIdariaUserId: 'user-1', limit: 2, offset: 2 })), ...lastPage].map((d) => d.id),
       all.map((d) => d.id),
     );
 
-    assert.equal(await g.countDatasets({ ownerOmadiaUserId: 'user-1' }), 5);
-    assert.equal(await g.countDatasets({ ownerOmadiaUserId: 'user-2' }), 1);
-    assert.equal(await g.countDatasets({ ownerOmadiaUserId: 'nobody' }), 0);
+    assert.equal(await g.countDatasets({ ownerIdariaUserId: 'user-1' }), 5);
+    assert.equal(await g.countDatasets({ ownerIdariaUserId: 'user-2' }), 1);
+    assert.equal(await g.countDatasets({ ownerIdariaUserId: 'nobody' }), 0);
   });
 
   it('hides a dataset from a non-owner (getDataset/listDatasets/queryDatasetRows all return null/empty)', async () => {
     const g = new InMemoryKnowledgeGraph();
     const result = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Secret',
       sourceFileName: 's.csv',
       columns: [{ name: 'v', type: 'number' }],
       rows: [{ v: 1 }],
     });
     assert.equal(await g.getDataset(result.datasetId, 'user-2'), null);
-    assert.deepEqual(await g.listDatasets({ ownerOmadiaUserId: 'user-2' }), []);
+    assert.deepEqual(await g.listDatasets({ ownerIdariaUserId: 'user-2' }), []);
     assert.equal(await g.queryDatasetRows(result.datasetId, 'user-2'), null);
   });
 
   it('filters rows via the constrained DSL (eq / contains / numeric comparisons)', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [
@@ -267,7 +267,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('coerces a string filter value against a number column for eq (backend parity, #430 fixup)', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [
@@ -310,7 +310,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('clamps an explicit limit:0 to 1 row instead of silently falling back to the default (#430 fixup)', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [{ name: 'region', type: 'string' }],
@@ -325,7 +325,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('aggregates with and without groupBy', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [
@@ -365,7 +365,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
       amount: i % 10, // ties, so the key must break them for stable pages
     }));
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'ManyGroups',
       sourceFileName: 'many.csv',
       columns: [
@@ -403,7 +403,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('#1844 — refuses group_by without an aggregate instead of dropping it', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [{ name: 'region', type: 'string' }],
@@ -419,7 +419,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('#1849 — refuses filters and group_by on a column holding encrypted cells', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Customers',
       sourceFileName: 'customers.csv',
       columns: [
@@ -457,7 +457,7 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('rejects an unknown filter column and an aggregate on a non-number column', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [{ name: 'name', type: 'string' }],
@@ -478,18 +478,18 @@ describe('InMemoryKnowledgeGraph — datasets (#430)', () => {
   it('deletes a dataset (owner-only) and drops its graph node', async () => {
     const g = new InMemoryKnowledgeGraph();
     const { datasetId } = await g.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [{ name: 'v', type: 'number' }],
       rows: [{ v: 1 }],
     });
     assert.equal(
-      await g.deleteDataset(datasetId, { actorOmadiaUserId: 'user-2' }),
+      await g.deleteDataset(datasetId, { actorIdariaUserId: 'user-2' }),
       false,
       'non-owner delete is a no-op',
     );
-    assert.equal(await g.deleteDataset(datasetId, { actorOmadiaUserId: 'user-1' }), true);
+    assert.equal(await g.deleteDataset(datasetId, { actorIdariaUserId: 'user-1' }), true);
     assert.equal(await g.getDataset(datasetId, 'user-1'), null);
     const stats = await g.stats();
     assert.equal(stats.byNodeType.PluginEntity ?? 0, 0);

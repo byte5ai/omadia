@@ -10,7 +10,7 @@ import {
 import type { AddressInfo } from 'node:net';
 
 // IMPORTANT: every symbol here comes from `packages/.../src`, never from the
-// built `@omadia/orchestrator` entry point. The idempotency scope is carried by
+// built `@idaria/orchestrator` entry point. The idempotency scope is carried by
 // an `AsyncLocalStorage` instance that lives in a module — importing `McpManager`
 // from `dist` while importing `ToolDispatchService` from `src` gives two separate
 // module graphs, hence two separate ALS instances, and the scope silently never
@@ -72,7 +72,7 @@ function forwardableHeaders(headers: IncomingHttpHeaders): Record<string, string
 }
 
 // #1024 — the local `isSandboxListenError` this replaces ignored
-// `OMADIA_EXPECT_LOOPBACK`, so a listener-denied runner skipped the
+// `IDARIA_EXPECT_LOOPBACK`, so a listener-denied runner skipped the
 // duplicate-write protection proof and still reported success.
 
 function serverConfig(url: string): McpServerConfig {
@@ -388,8 +388,8 @@ describe('write-capable MCP tool — duplicate-write protection (#542 prerequisi
     // start. The CONTROL test above proves this same proxy produces TWO attempts
     // when the budget allows it, so a green result here is the budget doing the
     // work — not the retry having quietly disappeared.
-    const previousCeiling = process.env['OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'];
-    process.env['OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'] = '900';
+    const previousCeiling = process.env['IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'];
+    process.env['IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'] = '900';
     try {
       const writes: string[] = [];
       const first = await startWriteServer(t, writes);
@@ -414,9 +414,9 @@ describe('write-capable MCP tool — duplicate-write protection (#542 prerequisi
       assert.match(result.content, /Error:/, 'the failure must still be reported');
     } finally {
       if (previousCeiling === undefined) {
-        delete process.env['OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'];
+        delete process.env['IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'];
       } else {
-        process.env['OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'] = previousCeiling;
+        process.env['IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS'] = previousCeiling;
       }
     }
   });

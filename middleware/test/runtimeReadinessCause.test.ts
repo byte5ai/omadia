@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { providerApiKeyVaultKey } from '@omadia/llm-provider';
+import { providerApiKeyVaultKey } from '@idaria/llm-provider';
 
 import {
   computeRuntimeReadinessCause,
@@ -174,7 +174,7 @@ test('resolveRuntimeReadinessCause: a stored anthropic key on the default assign
   __clearVerificationCache();
   const vault = new InMemorySecretVault();
   await vault.set(
-    '@omadia/orchestrator',
+    '@idaria/orchestrator',
     providerApiKeyVaultKey('anthropic'),
     'sk-ant-test',
   );

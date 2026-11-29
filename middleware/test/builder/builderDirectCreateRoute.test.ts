@@ -88,7 +88,7 @@ async function createHarness(opts: {
         ...(issueCreator ? { issueCreator } : {}),
         upstream: {
           owner: 'byte5ai',
-          repo: 'omadia',
+          repo: 'idaria',
           requiredLabels: ['from-builder-bot', 'needs-triage'],
         },
       },
@@ -147,7 +147,7 @@ describe('builderIssueReporting — create-issue (direct GitHub App path)', () =
           json: () =>
             Promise.resolve({
               number: 555,
-              html_url: 'https://github.com/byte5ai/omadia/issues/555',
+              html_url: 'https://github.com/byte5ai/idaria/issues/555',
             }),
         }),
     });
@@ -182,7 +182,7 @@ describe('builderIssueReporting — create-issue (direct GitHub App path)', () =
             {
               number: 42,
               state: 'open',
-              html_url: 'https://github.com/byte5ai/omadia/issues/42',
+              html_url: 'https://github.com/byte5ai/idaria/issues/42',
             },
           ],
         }),

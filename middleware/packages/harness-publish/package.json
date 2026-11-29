@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/publish",
+  "name": "@idaria/publish",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "clean": "rm -rf dist"
   },
   "peerDependencies": {
-    "@omadia/sandbox": "*",
+    "@idaria/sandbox": "*",
     "pg": "^8.13.0"
   },
   "engines": {

@@ -17,8 +17,8 @@
  * answer must carry the data the first pass delivered.
  */
 
-import { withoutDataText, type ChatTurnResult } from '@omadia/channel-sdk';
-import type { DataPayload } from '@omadia/plugin-api';
+import { withoutDataText, type ChatTurnResult } from '@idaria/channel-sdk';
+import type { DataPayload } from '@idaria/plugin-api';
 
 /** Payloads one turn may deliver. */
 export const MAX_DATA_PAYLOADS_PER_TURN = 5;

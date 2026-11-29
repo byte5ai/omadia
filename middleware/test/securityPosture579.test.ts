@@ -8,8 +8,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 import {
   LlmScreener,
   HttpProxyScreener,
@@ -23,16 +23,16 @@ import {
   type SecurityAuditEvent,
   type AiDisclosureSetup,
   type FetchLike,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   UNSCREENED_MARKER,
   bundleProvenance,
   type ChatStreamEvent,
   type ChatTurnInput,
   type ChatTurnAttachment,
-} from '@omadia/channel-sdk';
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/channel-sdk';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 // Internal refusal notices — imported from source for an exact read-back (they
 // are module-scoped in orchestrator.ts, not part of the built barrel).
 import {

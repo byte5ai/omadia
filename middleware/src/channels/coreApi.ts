@@ -23,8 +23,8 @@ import type {
   PlatformIdentity,
   TargetedSendProvider,
   AttachmentReadResult,
-} from '@omadia/channel-sdk';
-import { channelUserPrincipal } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+import { channelUserPrincipal } from '@idaria/channel-sdk';
 import { deriveChannelType } from './channelType.js';
 import type { ExpressRouteRegistry } from './routeRegistry.js';
 import type { WebSocketRegistry } from './webSocketRegistry.js';
@@ -32,7 +32,7 @@ import type { ConversationRosterRegistry } from './rosterRegistry.js';
 import type { PeopleDirectoryRegistry } from './peopleDirectoryRegistry.js';
 import type { ConversationEventHub } from './conversationEventHub.js';
 import type { TargetedSendRegistry } from './targetedSendRegistry.js';
-import type { SessionCapabilitySnapshot } from '@omadia/plugin-api';
+import type { SessionCapabilitySnapshot } from '@idaria/plugin-api';
 
 import type { ConversationMessageHub } from './conversationMessages/hub.js';
 import type { SessionCapabilityHub } from './sessionCapabilities/hub.js';
@@ -50,7 +50,7 @@ export interface TurnDispatcher {
     /**
      * Originating channel id (= the channel plugin's catalog id). The
      * dispatcher uses it to resolve the channel's configured `dispatch_service`
-     * (Omadia UI); absent-from-manifest falls back to the shared 'chatAgent'.
+     * (idaria UI); absent-from-manifest falls back to the shared 'chatAgent'.
      */
     channelId: string;
     /**
@@ -68,7 +68,7 @@ export interface TurnDispatcher {
     text: string;
     metadata?: Record<string, unknown>;
     /**
-     * Omadia UI: the TargetRef of the element a structured UI action
+     * idaria UI: the TargetRef of the element a structured UI action
      * originated from (protocol 1.0 §5.1). Untyped at this layer; the
      * canvas-aware orchestrator narrows it. Classic channels never set it.
      */

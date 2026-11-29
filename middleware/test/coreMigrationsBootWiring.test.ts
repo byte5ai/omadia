@@ -265,7 +265,7 @@ describe('#1386 boot waits for a Postgres that is not reachable yet', () => {
   it('does not retry a permanent connection failure such as bad credentials', async () => {
     let attempts = 0;
     const badPassword = Object.assign(
-      new Error('password authentication failed for user "omadia"'),
+      new Error('password authentication failed for user "idaria"'),
       { code: '28P01' },
     );
     await assert.rejects(

@@ -6,7 +6,7 @@ import {
   type GraphNode,
   type KgWalkPayload,
   type KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { graphViewAccess, type KnowledgeGraphToolView } from './knowledgeGraphTool.js';
 import { graphScopeFor } from './sessionLogger.js';
 import { turnContext, type GraphReadScope } from './turnContext.js';
@@ -40,7 +40,7 @@ export interface GraphNodeViewer {
   readonly bound: GraphReadScope;
   /** This agent's slug: memories of another agent stay out. */
   readonly agentSlug: string;
-  /** Every id the viewer owns memory under (channel id, omadia user id). */
+  /** Every id the viewer owns memory under (channel id, idaria user id). */
   readonly viewerIds: readonly string[];
   /** `off` / `enforce`: admit shared (`team`/`public`) memories. Default off. */
   readonly teamVisibility?: boolean;
@@ -238,7 +238,7 @@ export function currentGraphNodeViewer(
   const ctx = turnContext.current();
   const bound = ctx?.graphReadScope?.value;
   if (!ctx || !bound) return undefined;
-  const ids = [ctx.userId, ctx.resolvedOmadiaUserId, bound.kind === 'user' ? bound.userId : undefined];
+  const ids = [ctx.userId, ctx.resolvedIdariaUserId, bound.kind === 'user' ? bound.userId : undefined];
   const agentSlug = ctx.agentSlug ?? 'default';
   return {
     bound,

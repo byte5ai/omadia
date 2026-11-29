@@ -13,25 +13,25 @@
 import type { Express, RequestHandler } from 'express';
 import type { Pool } from 'pg';
 
-import type { ApiKeySecretStorage, ApiKeyStore, AuditLog, RateLimiter } from '@omadia/api-key-auth';
+import type { ApiKeySecretStorage, ApiKeyStore, AuditLog, RateLimiter } from '@idaria/api-key-auth';
 import {
   createApiKeyStore,
   createAuditLog,
   createRateLimiter,
   USAGE_LOG_VAULT_KEY,
-} from '@omadia/api-key-auth';
+} from '@idaria/api-key-auth';
 import {
   AgentGraphStore,
   createPrivacyTurnHandle,
   ToolDispatchService,
   ToolIdempotencyStore,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   NativeToolRegistry,
   OrchestratorRegistry,
   PrivacyTurnHandle,
-} from '@omadia/orchestrator';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 
 import type { SecretVault } from '../secrets/vault.js';
 import {
@@ -49,21 +49,21 @@ import type { PublicMcpAuditEntry, PublicMcpDispatcher } from './publicMcpServer
 /**
  * The vault namespace holding API-key records.
  *
- * Deliberately the SAME namespace `@omadia/channel-api` writes to (a plugin's
+ * Deliberately the SAME namespace `@idaria/channel-api` writes to (a plugin's
  * `ctx.secrets` is its own manifest id), so there is ONE key list and ONE place
  * to revoke. A key's SCOPES decide what it can reach: `chat:write` gets the
  * chat ingress, `mcp:list`/`mcp:invoke`/`mcp:write:<tool>` get this endpoint,
  * and a key holding only the former reaches nothing here. A second key store
  * would have meant a second revoke an operator can forget.
  */
-export const API_KEY_VAULT_NAMESPACE = '@omadia/channel-api';
+export const API_KEY_VAULT_NAMESPACE = '@idaria/channel-api';
 
 /**
  * Adapts the kernel's namespaced vault to the flat `ApiKeySecretStorage` shape.
  *
  * Read/list ONLY — no `set`, no `delete`. `createApiKeyStore` requires a
  * write-capable accessor and throws without one, which is the point: minting
- * and revoking keys stays with `@omadia/channel-api`'s operator-session-gated
+ * and revoking keys stays with `@idaria/channel-api`'s operator-session-gated
  * `/admin/keys` routes. This module builds a store for VERIFICATION, and giving
  * an internet-facing route the ability to write its own credentials is not a
  * capability it has any use for.
@@ -93,12 +93,12 @@ export function createVerifyOnlyApiKeyStore(vault: SecretVault): ApiKeyStore {
     ...storage,
     set: () => {
       throw new Error(
-        'public MCP endpoint must not mint API keys — use @omadia/channel-api /admin/keys',
+        'public MCP endpoint must not mint API keys — use @idaria/channel-api /admin/keys',
       );
     },
     delete: () => {
       throw new Error(
-        'public MCP endpoint must not revoke API keys — use @omadia/channel-api /admin/keys',
+        'public MCP endpoint must not revoke API keys — use @idaria/channel-api /admin/keys',
       );
     },
   });
@@ -108,7 +108,7 @@ export function createVerifyOnlyApiKeyStore(vault: SecretVault): ApiKeyStore {
  * #1329 — the per-key usage log, so MCP requests show up in a key's "last
  * used" and recent activity on `/admin/api-keys` exactly like chat requests.
  *
- * Same vault entry `@omadia/channel-api` writes (`createAuditLog`'s writes go
+ * Same vault entry `@idaria/channel-api` writes (`createAuditLog`'s writes go
  * through one process-wide queue, so the two writers cannot drop each other's
  * appends). The writer may touch that ONE entry and nothing else in the key
  * namespace — minting and revoking stay with the admin routes.
@@ -191,7 +191,7 @@ export interface WirePublicMcpDeps {
  * Mirrors the `ToolDispatchService` construction in `buildOrchestrator.ts`'s
  * claude-cli branch, with ONE difference that carries all the isolation:
  * `domainToolsProvider` reads THIS agent's orchestrator. Native tools come from
- * the process-wide registry (there is no per-agent native registry in omadia),
+ * the process-wide registry (there is no per-agent native registry in idaria),
  * so a shared native tool is reachable by any agent — and is kept out of reach
  * of a given KEY by the binding allowlist, which is checked before dispatch is
  * ever consulted.
@@ -302,8 +302,8 @@ function makePrivacyProvider(
 /**
  * Maps a public MCP call onto an `mcp_call_log` row.
  *
- * `serverId` is NULL and `serverName` is the `omadia-public-mcp` literal:
- * omadia IS the server here, so there is no `mcp_servers` row to point at (0009
+ * `serverId` is NULL and `serverName` is the `idaria-public-mcp` literal:
+ * idaria IS the server here, so there is no `mcp_servers` row to point at (0009
  * made the FK nullable for exactly this "no server row" case). `callerKind` is
  * the `api_key` member migration 0033 added, and `actingIdentity` reuses 0031's
  * vocabulary — `apikey:<keyId>`, or the literal `unresolved`.

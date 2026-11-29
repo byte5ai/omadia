@@ -3,7 +3,7 @@
  * calls — the security judge, the working-mode classifier (#1208, #2051),
  * the PASS/BLOCK judges of the identity guard and the boundary guards
  * (spec 2042 §5.5, #2085, criterion 33) and the topic detector's classifier.
- * Lives here, in `@omadia/orchestrator-extras`, because the orchestrator
+ * Lives here, in `@idaria/orchestrator-extras`, because the orchestrator
  * depends on this package and both use it; the orchestrator's
  * `classifierBudgets.ts` re-exports it.
  *

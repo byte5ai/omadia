@@ -3,14 +3,14 @@ import { strict as assert } from 'node:assert';
 import type { AddressInfo } from 'node:net';
 
 import express from 'express';
-import type { LlmAdapter, LlmProvider } from '@omadia/llm-provider';
+import type { LlmAdapter, LlmProvider } from '@idaria/llm-provider';
 import {
   clearExternalModels,
   defaultLlmAdapters,
   LlmProviderCatalog,
   modelForClass,
   providerApiKeyVaultKey,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { InMemorySecretVault } from '../../src/secrets/vault.js';
 import { InMemoryInstalledRegistry } from '../../src/plugins/installedRegistry.js';
@@ -85,7 +85,7 @@ async function boot(overrides: Partial<IssuesRouterDeps> = {}): Promise<Harness>
         Promise.resolve({
           ok: true as const,
           number: 42,
-          url: 'https://github.com/byte5ai/omadia/issues/42',
+          url: 'https://github.com/byte5ai/idaria/issues/42',
         }),
     }),
     resolveLlm: () =>
@@ -290,7 +290,7 @@ describe('issuesRouter (device flow)', () => {
           return Promise.resolve({
             ok: true as const,
             number: 7,
-            url: 'https://github.com/byte5ai/omadia/issues/7',
+            url: 'https://github.com/byte5ai/idaria/issues/7',
           });
         },
       }),
@@ -455,7 +455,7 @@ describe('issuesRouter (device flow)', () => {
           return Promise.resolve({
             ok: true as const,
             number: 9,
-            url: 'https://github.com/byte5ai/omadia/issues/9',
+            url: 'https://github.com/byte5ai/idaria/issues/9',
           });
         },
       }),
@@ -502,7 +502,7 @@ describe('issuesRouter (device flow)', () => {
           return Promise.resolve({
             ok: true as const,
             number: 10,
-            url: 'https://github.com/byte5ai/omadia/issues/10',
+            url: 'https://github.com/byte5ai/idaria/issues/10',
           });
         },
       }),
@@ -551,7 +551,7 @@ describe('issuesRouter (device flow)', () => {
           return Promise.resolve({
             ok: true as const,
             number: 1,
-            url: 'https://github.com/byte5ai/omadia/issues/1',
+            url: 'https://github.com/byte5ai/idaria/issues/1',
           });
         },
       }),
@@ -633,10 +633,10 @@ describe('issuesRouter (default LLM resolution)', () => {
     defaultLlmAdapters.register(adapter);
 
     const vault = new InMemorySecretVault();
-    await vault.set('@omadia/orchestrator', providerApiKeyVaultKey('anthropic'), 'sk-test');
+    await vault.set('@idaria/orchestrator', providerApiKeyVaultKey('anthropic'), 'sk-test');
     const installedRegistry = new InMemoryInstalledRegistry();
     await installedRegistry.register({
-      id: '@omadia/orchestrator',
+      id: '@idaria/orchestrator',
       installed_version: '0.1.0',
       installed_at: new Date().toISOString(),
       status: 'active',

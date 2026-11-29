@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import {
   composeVerifierBlockedText,
   type VerifierWithheldCause,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 const contradicted = (n: number) => ({
   badge: 'failed' as const,

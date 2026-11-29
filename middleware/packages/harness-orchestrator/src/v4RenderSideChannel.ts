@@ -11,7 +11,7 @@
  * is installed. Verb results (digests) pass through untouched.
  */
 
-import type { PrivacyV4ToolResult } from '@omadia/plugin-api';
+import type { PrivacyV4ToolResult } from '@idaria/plugin-api';
 
 export const V4_RENDER_TOOL_NAME = 'v4_render_answer';
 

@@ -32,7 +32,7 @@ describe('#1396 — usage route request handling', () => {
     const { createUsageRouter } = await import('../src/routes/usage.js');
     const app = express();
     app.use((req, _res, next) => {
-      (req as unknown as { session: unknown }).session = { omadia_user_id: 'u1' };
+      (req as unknown as { session: unknown }).session = { idaria_user_id: 'u1' };
       next();
     });
     app.use('/api/usage', createUsageRouter({ pool: pool as never, eurRate: eurRate as never }));

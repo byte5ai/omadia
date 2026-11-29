@@ -26,7 +26,7 @@ import {
   type LlmProviderCatalog,
   type LlmProviderDescriptor,
   type ProviderOAuthDeps,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 export type ModelCatalogSyncStatus =
   | 'discovered'

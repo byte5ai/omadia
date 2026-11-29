@@ -18,7 +18,7 @@
  * other status (`disabled`, `draft`, anything added later) is not.
  */
 
-import type { NoticeAgentRef, SystemNoticeCode } from '@omadia/plugin-api';
+import type { NoticeAgentRef, SystemNoticeCode } from '@idaria/plugin-api';
 
 import type { DefaultAgentEntryRow } from '../registry/routingTables.js';
 
@@ -99,7 +99,7 @@ export type RoleMembership = (principal: string, roleKey: string) => boolean;
  * dist), and both copies must see the one the kernel installed. Before it is
  * installed nobody holds any role (fail closed).
  */
-const ROLE_MEMBERSHIP_KEY = Symbol.for('omadia.routing.roleMembership');
+const ROLE_MEMBERSHIP_KEY = Symbol.for('idaria.routing.roleMembership');
 
 type RoleMembershipHolder = Record<symbol, RoleMembership | undefined>;
 

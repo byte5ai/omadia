@@ -6,7 +6,7 @@ import {
   JobValidationError,
   type JobHandler,
   type JobSpec,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { admitModelCall } from '../packages/llm-provider-api/src/index.js';
 import { JobScheduler, MAX_BACKOFF_MS, type TimerSeam } from '../src/plugins/jobScheduler.js';

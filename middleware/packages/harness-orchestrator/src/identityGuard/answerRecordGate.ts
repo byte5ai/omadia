@@ -20,7 +20,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import type { TurnIdentityGuardVerdict } from '@omadia/plugin-api';
+import type { TurnIdentityGuardVerdict } from '@idaria/plugin-api';
 
 import type { SessionLogEntry } from '../sessionLogger.js';
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChatSessions, type ChatSession, type Message } from '../chatSessions';
 
 /**
- * #1071 — every omadia tab mounts the chat-sessions provider, so a tab loaded
+ * #1071 — every idaria tab mounts the chat-sessions provider, so a tab loaded
  * long ago folds a routine delivery the moment it regains focus. That fold
  * must persist ONLY the delivery, into the one stored chat it belongs to: a
  * stale tab writing its whole in-memory array would roll back what other tabs

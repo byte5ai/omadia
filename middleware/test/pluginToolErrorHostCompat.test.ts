@@ -5,25 +5,25 @@ import path from 'node:path';
 import { describe, it, mock } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import * as pluginApi from '@omadia/plugin-api';
-import { DiagramRenderError, DiagramTool, type DiagramService } from '@omadia/diagrams';
-import * as diagramsCompat from '@omadia/diagrams/dist/toolErrorCompat.js';
+import * as pluginApi from '@idaria/plugin-api';
+import { DiagramRenderError, DiagramTool, type DiagramService } from '@idaria/diagrams';
+import * as diagramsCompat from '@idaria/diagrams/dist/toolErrorCompat.js';
 import {
   createDiscussionPartnersHandler,
   createDiscussionStartHandler,
   type DiscussionsCapability,
-} from '@omadia/plugin-discussion';
-import * as discussionCompat from '@omadia/plugin-discussion/dist/toolErrorCompat.js';
+} from '@idaria/plugin-discussion';
+import * as discussionCompat from '@idaria/plugin-discussion/dist/toolErrorCompat.js';
 import {
   WebSearchError,
   WebSearchProviderError,
   type WebSearchService,
-} from '@omadia/plugin-web-search';
-import { createWebSearchToolHandler } from '@omadia/plugin-web-search/dist/searchTool.js';
-import * as webSearchCompat from '@omadia/plugin-web-search/dist/toolErrorCompat.js';
+} from '@idaria/plugin-web-search';
+import { createWebSearchToolHandler } from '@idaria/plugin-web-search/dist/searchTool.js';
+import * as webSearchCompat from '@idaria/plugin-web-search/dist/toolErrorCompat.js';
 
 /**
- * A plugin's `@omadia/plugin-api` is the HOST's copy. `newToolErrorRef` and
+ * A plugin's `@idaria/plugin-api` is the HOST's copy. `newToolErrorRef` and
  * `toolErrorFromException` exist from plugin-api 1.20.0 on, while the
  * manifests of web-search, diagrams and discussion admit older hosts. A named
  * import of either helper is an ESM link error there: the plugin does not load
@@ -42,9 +42,9 @@ const pre120Api: Readonly<Record<string, unknown>> = Object.fromEntries(
 );
 
 const COMPAT_MODULES = [
-  { pkg: '@omadia/plugin-web-search', compat: webSearchCompat, uses: HELPERS },
-  { pkg: '@omadia/diagrams', compat: diagramsCompat, uses: HELPERS },
-  { pkg: '@omadia/plugin-discussion', compat: discussionCompat, uses: ['toolErrorFromException'] },
+  { pkg: '@idaria/plugin-web-search', compat: webSearchCompat, uses: HELPERS },
+  { pkg: '@idaria/diagrams', compat: diagramsCompat, uses: HELPERS },
+  { pkg: '@idaria/plugin-discussion', compat: discussionCompat, uses: ['toolErrorFromException'] },
 ] as const;
 
 function failingSearch(err: unknown): WebSearchService {
@@ -227,27 +227,27 @@ describe('discussion tools on a host before plugin-api 1.20.0', () => {
 // ---------------------------------------------------------------------------
 // The real thing: the built dist/, linked against an older host's plugin-api.
 // With named imports of the helpers, importing dist/plugin.js here throws
-// "SyntaxError: The requested module '@omadia/plugin-api' does not provide an
+// "SyntaxError: The requested module '@idaria/plugin-api' does not provide an
 // export named 'newToolErrorRef'" (or 'toolErrorFromException').
 // ---------------------------------------------------------------------------
 
 const MIDDLEWARE = fileURLToPath(new URL('..', import.meta.url));
 const HOST_MODULES = path.join(MIDDLEWARE, 'node_modules');
-const HOST_PLUGIN_API = path.join(HOST_MODULES, '@omadia', 'plugin-api', 'dist', 'index.js');
+const HOST_PLUGIN_API = path.join(HOST_MODULES, '@idaria', 'plugin-api', 'dist', 'index.js');
 
 /**
  * Installs a plugin package's built `dist/` beside a host whose
- * `@omadia/plugin-api` predates 1.20.0. Every other package links to this
+ * `@idaria/plugin-api` predates 1.20.0. Every other package links to this
  * host's copy, the way an uploaded package resolves the host's node_modules.
  * Returns the plugin directory.
  */
 async function installOnPre120Host(root: string, packageDir: string): Promise<string> {
   const modules = path.join(root, 'node_modules');
-  const api = path.join(modules, '@omadia', 'plugin-api');
+  const api = path.join(modules, '@idaria', 'plugin-api');
   await fs.mkdir(api, { recursive: true });
-  for (const scope of ['', '@omadia']) {
+  for (const scope of ['', '@idaria']) {
     for (const name of await fs.readdir(path.join(HOST_MODULES, scope))) {
-      if (name.startsWith('.') || name === '@omadia' || (scope !== '' && name === 'plugin-api')) {
+      if (name.startsWith('.') || name === '@idaria' || (scope !== '' && name === 'plugin-api')) {
         continue;
       }
       await fs.symlink(path.join(HOST_MODULES, scope, name), path.join(modules, scope, name));
@@ -256,7 +256,7 @@ async function installOnPre120Host(root: string, packageDir: string): Promise<st
   await fs.writeFile(
     path.join(api, 'package.json'),
     JSON.stringify({
-      name: '@omadia/plugin-api',
+      name: '@idaria/plugin-api',
       version: '1.19.2',
       type: 'module',
       exports: './index.js',
@@ -281,7 +281,7 @@ const LOAD_CASES: ReadonlyArray<{
     answersWithFixedText: async (moduleUrl) => {
       const mod = (await import(
         moduleUrl('searchTool.js')
-      )) as typeof import('@omadia/plugin-web-search/dist/searchTool.js');
+      )) as typeof import('@idaria/plugin-web-search/dist/searchTool.js');
       const handler = mod.createWebSearchToolHandler(failingSearch(new TypeError('socket hang up')));
       const { result } = await capturingConsoleError(() => handler({ query: 'q' }));
       assertLegacyAnswer(result, 'web_search', ['socket hang up']);
@@ -292,7 +292,7 @@ const LOAD_CASES: ReadonlyArray<{
     answersWithFixedText: async (moduleUrl) => {
       const mod = (await import(
         moduleUrl('diagramTool.js')
-      )) as typeof import('@omadia/diagrams/dist/diagramTool.js');
+      )) as typeof import('@idaria/diagrams/dist/diagramTool.js');
       const tool = new mod.DiagramTool(failingRender(new Error('bucket unavailable')), undefined, quiet);
       assertLegacyAnswer(await tool.handle(DIAGRAM), 'render_diagram', ['bucket unavailable']);
     },
@@ -302,7 +302,7 @@ const LOAD_CASES: ReadonlyArray<{
     answersWithFixedText: async (moduleUrl) => {
       const mod = (await import(
         moduleUrl('discussionTool.js')
-      )) as typeof import('@omadia/plugin-discussion/dist/discussionTool.js');
+      )) as typeof import('@idaria/plugin-discussion/dist/discussionTool.js');
       const start = mod.createDiscussionStartHandler({
         resolveDiscussions: () => failingDiscussions(new Error('connection refused')),
       });
@@ -315,7 +315,7 @@ const LOAD_CASES: ReadonlyArray<{
 describe('built plugin on a host before plugin-api 1.20.0', () => {
   for (const { dir, answersWithFixedText } of LOAD_CASES) {
     it(`${dir}: dist/plugin.js links and its tools answer with the fixed text`, async () => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-pre120-host-'));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-pre120-host-'));
       try {
         const plugin = await installOnPre120Host(root, path.join(MIDDLEWARE, 'packages', dir));
         const moduleUrl = (file: string): string =>

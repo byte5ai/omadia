@@ -11,8 +11,8 @@
 
 import type { Pool, PoolClient } from 'pg';
 
-import { checkTemplateManifest } from '@omadia/conductor-core';
-import type { TemplateManifest, ValidationError } from '@omadia/conductor-core';
+import { checkTemplateManifest } from '@idaria/conductor-core';
+import type { TemplateManifest, ValidationError } from '@idaria/conductor-core';
 
 /** Review-gate status of a user template. Growable — no DB CHECK (#470 lesson). */
 export type TemplateStatus = 'private' | 'pending' | 'shared';

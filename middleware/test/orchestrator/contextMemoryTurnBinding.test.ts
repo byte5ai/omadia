@@ -32,14 +32,14 @@ import type {
   LlmProvider,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
+} from '@idaria/llm-provider';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
 import {
   MemoryBinder,
   NativeToolRegistry,
   Orchestrator,
   type ContextMemoryMode,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type { TurnOrigin } from '../../packages/harness-channel-sdk/src/turnOrigin.js';
 
 const AGENT_SLUG = 'w5-agent';
@@ -47,7 +47,7 @@ const AGENT_ROOT = `/memories/orchestrators/${AGENT_SLUG}`;
 
 /**
  * A Teams turn in a channel of team `teamId` — the shape
- * `omadia-channel-teams` builds beside its `sessionScope`.
+ * `idaria-channel-teams` builds beside its `sessionScope`.
  * `memoryAxesForOrigin` resolves it to a channel tier with a team tier above.
  *
  * Built structurally, with no cast: a cast here would let a malformed origin

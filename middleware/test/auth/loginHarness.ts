@@ -258,7 +258,7 @@ export async function harness(opts: HarnessOptions = {}): Promise<Harness> {
       registry,
       userStore: store as unknown as UserStore,
       signingKey: SIGNING_KEY,
-      publicBaseUrl: 'https://omadia.example',
+      publicBaseUrl: 'https://idaria.example',
       defaultReturnPath: '/',
       setupAllowed: opts.emptyStore === true,
       ...(opts.unwired

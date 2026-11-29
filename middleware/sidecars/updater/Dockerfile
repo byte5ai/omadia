@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# omadia updater sidecar (#432) — operator-triggered rolling self-update.
+# idaria updater sidecar (#432) — operator-triggered rolling self-update.
 #
 # ZERO npm dependencies: node builtins only (`node:http` for both the control
 # plane and the Docker Engine API client). This is the one container in the
@@ -25,8 +25,8 @@ ENV UPDATER_PORT=8090
 # publish-images.yml. Not read by any logic here — the updater gates on the
 # MIDDLEWARE's reported version, never its own — but it makes `docker inspect`
 # on a running sidecar answer "which build is this?" during support.
-ARG OMADIA_VERSION=
-ENV OMADIA_VERSION=${OMADIA_VERSION}
+ARG IDARIA_VERSION=
+ENV IDARIA_VERSION=${IDARIA_VERSION}
 
 # node:22-alpine ships a `node` user (uid 1000); run unprivileged. The bind
 # mount of the project .env must be writable by this uid — see the overlay.

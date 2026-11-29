@@ -11,7 +11,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmRequest } from '@omadia/llm-provider';
+import type { LlmRequest } from '@idaria/llm-provider';
 
 import type { ChatTurnInput } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';

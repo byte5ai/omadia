@@ -7,7 +7,7 @@
  * mapping, `cache_control`, stop_reason normalisation, and the retryable
  * error taxonomy that `streaming.ts` historically owned.
  */
-import { admitModelCall } from '@omadia/llm-provider-api';
+import { admitModelCall } from '@idaria/llm-provider-api';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import type {
@@ -24,7 +24,7 @@ import type {
   TextPart,
   ToolChoice,
   ToolSpec,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 export interface AnthropicProviderOptions {
   readonly client: Anthropic;

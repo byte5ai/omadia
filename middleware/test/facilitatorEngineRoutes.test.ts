@@ -138,7 +138,7 @@ describe('facilitation engine: operator routes', () => {
   it('create attaches the engine to a facilitator, and only to a facilitator', async () => {
     await h.call('POST', '/agents', { slug: 'nora', name: 'Nora', archetype: 'facilitator' });
     assert.equal(h.writes.length, 1);
-    assert.match(h.writes[0]!, /^upsertAgentPlugin\(\["id-nora",\{"pluginId":"@omadia\/agent-facilitator","enabled":true\}/);
+    assert.match(h.writes[0]!, /^upsertAgentPlugin\(\["id-nora",\{"pluginId":"@idaria\/agent-facilitator","enabled":true\}/);
     h.writes = [];
     await h.call('POST', '/agents', { slug: 'sales', name: 'Sales' });
     assert.deepEqual(h.writes, []);

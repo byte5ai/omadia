@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { after, describe, it } from 'node:test';
 
-import { shutdownUsageRecorder } from '@omadia/usage-telemetry';
+import { shutdownUsageRecorder } from '@idaria/usage-telemetry';
 import { Pool } from 'pg';
 
 import { activate } from '../../packages/harness-orchestrator/src/plugin.js';

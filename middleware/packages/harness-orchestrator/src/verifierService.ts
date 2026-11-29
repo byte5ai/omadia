@@ -8,13 +8,13 @@ import type {
 } from './orchestrator.js';
 import { toSemanticAnswer } from './orchestrator.js';
 import { randomUUID } from 'node:crypto';
-import type { ChatStreamObserver, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatStreamObserver, SemanticAnswer } from '@idaria/channel-sdk';
 import type {
   VerifierPipeline,
   VerifierStore,
   VerifierVerdict,
-} from '@omadia/verifier';
-import { isBorderlineVerdict } from '@omadia/verifier';
+} from '@idaria/verifier';
+import { isBorderlineVerdict } from '@idaria/verifier';
 import type { ToolReplayLedger } from './toolReplayLedger.js';
 import type { TurnHookRunner } from './turnHooks.js';
 import { fireVerifierBlockedHook } from './verifierBlockedHook.js';

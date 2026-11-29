@@ -15,7 +15,7 @@ import {
   defineLongRunningTool,
   longRunningToolNames,
   type LongRunningToolHandle,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const EMAIL = 'erika.mustermann@example.com';
 

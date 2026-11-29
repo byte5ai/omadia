@@ -37,7 +37,7 @@ function status(overrides: Record<string, unknown> = {}) {
     current: { version: 'v0.74.0', source: 'release' },
     latest: {
       tag: 'v0.75.0',
-      url: 'https://github.com/byte5ai/omadia/releases/tag/v0.75.0',
+      url: 'https://github.com/byte5ai/idaria/releases/tag/v0.75.0',
       publishedAt: '2026-08-13T13:00:41Z',
       prerelease: false,
     },
@@ -64,7 +64,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-const INFLIGHT_KEY = 'omadia.adminUpdate.inflight';
+const INFLIGHT_KEY = 'idaria.adminUpdate.inflight';
 
 describe('/admin/update', () => {
   it('reports the running version and that a newer release exists', async () => {
@@ -77,7 +77,7 @@ describe('/admin/update', () => {
     // it is not confused with the confirm placeholder or the button label.
     expect(screen.getByRole('link', { name: 'v0.75.0' })).toHaveAttribute(
       'href',
-      'https://github.com/byte5ai/omadia/releases/tag/v0.75.0',
+      'https://github.com/byte5ai/idaria/releases/tag/v0.75.0',
     );
     expect(screen.getByText(/v0\.75\.0 is available/i)).toBeInTheDocument();
   });
@@ -107,7 +107,7 @@ describe('/admin/update', () => {
     });
     expect(
       screen.getByText(
-        /OMADIA_VERSION=v0\.75\.0 docker compose -f docker-compose\.yaml \[-f docker-compose\.OVERLAY\.yaml …\] up -d/,
+        /IDARIA_VERSION=v0\.75\.0 docker compose -f docker-compose\.yaml \[-f docker-compose\.OVERLAY\.yaml …\] up -d/,
       ),
     ).toBeInTheDocument();
     // #1380 — a bare `up -d` drops every overlay's env from the middleware.
@@ -131,7 +131,7 @@ describe('/admin/update', () => {
     });
     expect(screen.getByText('Fly.io')).toBeInTheDocument();
     expect(
-      screen.getByText(/ghcr\.io\/byte5ai\/omadia-middleware:v0\.75\.0/),
+      screen.getByText(/ghcr\.io\/byte5ai\/idaria-middleware:v0\.75\.0/),
     ).toBeInTheDocument();
     expect(screen.getByText(/docs\/upgrading\.md/)).toBeInTheDocument();
   });
@@ -142,22 +142,22 @@ describe('/admin/update', () => {
         executor: { configured: false, reachable: false },
         platform: {
           kind: 'fly',
-          appName: 'omadia-middleware-a1b2c3',
+          appName: 'idaria-middleware-a1b2c3',
           machineId: '148e392a7e1234',
         },
       }),
     );
-    renderWithIntl(<UpdateClient webUiApp="omadia-web-ui-a1b2c3" />);
+    renderWithIntl(<UpdateClient webUiApp="idaria-web-ui-a1b2c3" />);
 
-    const block = await screen.findByText(/fly deploy --app omadia-middleware-a1b2c3/);
+    const block = await screen.findByText(/fly deploy --app idaria-middleware-a1b2c3/);
     const command = block.textContent ?? '';
 
-    expect(command).toContain('--app omadia-web-ui-a1b2c3');
+    expect(command).toContain('--app idaria-web-ui-a1b2c3');
     expect(command).not.toContain('<middleware-app>');
     expect(command).not.toContain('<web-ui-app>');
     // Middleware before web-ui: it applies the schema migrations at boot.
-    expect(command.indexOf('omadia-middleware-a1b2c3')).toBeLessThan(
-      command.indexOf('omadia-web-ui-a1b2c3'),
+    expect(command.indexOf('idaria-middleware-a1b2c3')).toBeLessThan(
+      command.indexOf('idaria-web-ui-a1b2c3'),
     );
     expect(screen.getByText(/in order/i)).toBeInTheDocument();
     expect(screen.getByText(/image line in your fly\.toml/i)).toBeInTheDocument();
@@ -196,11 +196,11 @@ describe('/admin/update', () => {
     mockGetUpdateStatus.mockResolvedValue(
       status({ executor: { configured: false, reachable: false }, platform: undefined }),
     );
-    renderWithIntl(<UpdateClient webUiApp="omadia-web-ui-a1b2c3" />);
+    renderWithIntl(<UpdateClient webUiApp="idaria-web-ui-a1b2c3" />);
 
     const block = await screen.findByText(/fly deploy --app <middleware-app>/);
     // The half we DO know is still filled in.
-    expect(block.textContent ?? '').toContain('--app omadia-web-ui-a1b2c3');
+    expect(block.textContent ?? '').toContain('--app idaria-web-ui-a1b2c3');
   });
 
   it('says so when the updater is configured but unreachable', async () => {

@@ -12,8 +12,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent } from '@omadia/channel-sdk';
-import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@omadia/plugin-api';
+import type { ChatAgent } from '@idaria/channel-sdk';
+import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@idaria/plugin-api';
 
 import { wrapChatAgentWithFastPath, type FastPathTriagePort } from '../packages/harness-orchestrator/src/fastPathAgent.js';
 import {

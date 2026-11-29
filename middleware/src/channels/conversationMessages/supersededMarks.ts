@@ -4,7 +4,7 @@
 // and the latest revision, so a consumer can refuse it as a contribution or
 // confirmation instead of counting outdated text.
 
-import type { ConversationMessageRecord } from '@omadia/plugin-api';
+import type { ConversationMessageRecord } from '@idaria/plugin-api';
 
 import { revisionFamilyKey, type ConversationMessageStore, type MessageSubscription } from './store.js';
 

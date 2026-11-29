@@ -32,7 +32,7 @@ const HANNA = {
   language: 'de',
   verbosity: 'brief',
   persona: { axes: { warmth: 80, formality: 40 } },
-  capabilities: ['@omadia/integration-odoo', '@omadia/integration-odoo', '@omadia/unknown'],
+  capabilities: ['@idaria/integration-odoo', '@idaria/integration-odoo', '@idaria/unknown'],
 };
 
 function manifest(kind: PluginKind, templates?: unknown): Record<string, unknown> {
@@ -51,7 +51,7 @@ describe('agent_templates: manifest block', () => {
     assert.equal(t?.id, 'hr-assistant');
     assert.equal(t?.archetype, 'standard');
     assert.equal(t?.name, 'Hanna');
-    assert.deepEqual(t?.capabilities, ['@omadia/integration-odoo', '@omadia/unknown']);
+    assert.deepEqual(t?.capabilities, ['@idaria/integration-odoo', '@idaria/unknown']);
     assert.deepEqual(t?.persona, { axes: { warmth: 80, formality: 40 } });
   });
 
@@ -105,7 +105,7 @@ describe('agent_templates: manifest block', () => {
 describe('GET /api/v1/admin/agent-templates', () => {
   const hr = adaptManifestV1(manifest('agent-template', [HANNA, { id: 'moderator', name: 'Mo', archetype: 'facilitator' }]), () => undefined);
   const odoo = adaptManifestV1(
-    { schema_version: '1', identity: { id: '@omadia/integration-odoo', name: 'Odoo', version: '1.0.0', kind: 'integration' } },
+    { schema_version: '1', identity: { id: '@idaria/integration-odoo', name: 'Odoo', version: '1.0.0', kind: 'integration' } },
     () => undefined,
   );
   const notInstalled = adaptManifestV1(
@@ -113,7 +113,7 @@ describe('GET /api/v1/admin/agent-templates', () => {
     () => undefined,
   );
   const plugins = [hr, odoo, notInstalled].filter((p): p is Plugin => p !== null);
-  const installed = new Set(['@acme/hr', '@omadia/integration-odoo']);
+  const installed = new Set(['@acme/hr', '@idaria/integration-odoo']);
   let server: Server;
   let base = '';
 
@@ -146,8 +146,8 @@ describe('GET /api/v1/admin/agent-templates', () => {
     assert.equal(hanna?.['archetype_available'], true);
     assert.equal(mo?.['archetype_available'], false);
     assert.deepEqual(hanna?.['suggested_capabilities'], [
-      { plugin_id: '@omadia/integration-odoo', installed: true, grantable: true },
-      { plugin_id: '@omadia/unknown', installed: false, grantable: false },
+      { plugin_id: '@idaria/integration-odoo', installed: true, grantable: true },
+      { plugin_id: '@idaria/unknown', installed: false, grantable: false },
     ]);
   });
 

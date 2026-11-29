@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { isNotFound, sendFileLinkError, type TigrisStore } from '@omadia/diagrams';
+import { isNotFound, sendFileLinkError, type TigrisStore } from '@idaria/diagrams';
 import { attachmentDisposition } from './filename.js';
 import { verifyDocumentSig } from './signing.js';
 
@@ -28,7 +28,7 @@ export function isDocumentKey(key: string): boolean {
  * return 403; unknown keys return 404; everything else returns 200 with the
  * raw bytes streamed from object-storage.
  *
- * Mirrors `@omadia/diagrams`' `createDiagramsRouter`, with two differences:
+ * Mirrors `@idaria/diagrams`' `createDiagramsRouter`, with two differences:
  *   1. `Content-Disposition: attachment` so browsers download rather than
  *      try to render the binary inline.
  *   2. The Content-Type is taken from the stored object (set at `put` time)

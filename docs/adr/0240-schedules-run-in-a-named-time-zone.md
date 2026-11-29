@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W22-23; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 5, W22-23; decision after recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement

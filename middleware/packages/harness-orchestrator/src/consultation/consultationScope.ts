@@ -64,7 +64,7 @@ export interface ConsultationRunResult {
   expired?: boolean;
 }
 
-const consultationRuns = processWideStore<ConsultationRunScope>('omadia.consultation.run');
+const consultationRuns = processWideStore<ConsultationRunScope>('idaria.consultation.run');
 
 /** Kernel-only: the consultation broker is the single caller. */
 export function runAsConsultation<T>(scope: ConsultationRunScope, fn: () => T): T {

@@ -4,7 +4,7 @@
  * A transcript is foreign text (ADR-0087): what anyone in the recording said,
  * not a message of the user who asked for it. Each stored entry therefore
  * opens with a fixed marker line, and the context builder
- * (`@omadia/orchestrator-extras`, `contextRetriever.ts`, which keeps its own
+ * (`@idaria/orchestrator-extras`, `contextRetriever.ts`, which keeps its own
  * copy of the marker — the packages share no code) renders such turns as
  * quoted recording content instead of `Nutzer:`. The marker lives in the
  * stored text because the graph keeps no other field for it.

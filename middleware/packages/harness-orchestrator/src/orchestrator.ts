@@ -53,7 +53,7 @@ import {
   DEFAULT_SECURITY_POSTURE_POLICY,
   withDataText,
   stripKnownAiDisclosureLines,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import {
   TurnDataCollector,
   withSideChannelData,
@@ -69,20 +69,20 @@ import {
   type ScreenOutcome,
 } from './securityScreener.js';
 import { recordScreenOutcome } from './securityScreenMetrics.js';
-import type { EmbeddingClientSource } from '@omadia/embeddings';
-import type { EffortLevel, LlmProvider } from '@omadia/llm-provider';
+import type { EmbeddingClientSource } from '@idaria/embeddings';
+import type { EffortLevel, LlmProvider } from '@idaria/llm-provider';
 import type {
   ContextRetriever,
   FactExtractor,
   RecalledContext,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import {
   RECALL_HEADINGS,
   USER_CORRECTED_MARKER,
   buildKgInsertPayload,
   buildKgWalkPayload,
   promoteTurnIfSignificant,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import type { AskObserver, DomainTool } from './tools/domainQueryTool.js';
 import type {
   TurnAnnotation,
@@ -96,7 +96,7 @@ import {
   knowledgeGraphToolSpec,
 } from './knowledgeGraphTool.js';
 import { boundKgWalk, currentGraphNodeViewer, graphNodeFilter } from './graphNodeAccess.js';
-import type { MemoryToolHandler } from '@omadia/memory';
+import type { MemoryToolHandler } from '@idaria/memory';
 import type { BoundTurnMemory, MemoryBinder } from './memoryBinder.js';
 import { memoryIndexHint, prefetchMemoryIndex } from './memoryIndexPrefetch.js';
 import { buildToolCallContext, currentToolCallContext } from './toolCallContext.js';
@@ -195,7 +195,7 @@ import type {
   TurnReceiptStore,
   DataPayload,
   NativeToolOutput,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { responseGuardProfileFor } from './agentQuality.js';
 import {
   agentScopePrefix,
@@ -205,7 +205,7 @@ import {
   normalizeNativeToolResult,
   unreadableToolResultNotice,
   resolveEffectivePrivacyMode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { repeatRefusedNotice } from './subAgentUnknownOutcome.js';
 import {
   REENTRY_ABANDONED,
@@ -356,10 +356,10 @@ import type {
   SeamMessage,
 } from './llmProviderSeam.js';
 import { completeWithFallback, streamMessageEvents } from './streaming.js';
-import type { KgWalkPayload, ModelRef, SystemNotice } from '@omadia/plugin-api';
-import { SYSTEM_SPEAKER } from '@omadia/plugin-api';
+import type { KgWalkPayload, ModelRef, SystemNotice } from '@idaria/plugin-api';
+import { SYSTEM_SPEAKER } from '@idaria/plugin-api';
 import { buildSystemNotice } from './management/systemNotices.js';
-import type { LlmProviderPool } from '@omadia/llm-provider';
+import type { LlmProviderPool } from '@idaria/llm-provider';
 
 /**
  * #1033 W3 — where a turn runs. Resolved once per turn by
@@ -463,7 +463,7 @@ function runTraceUserSpread(
   const ctx = turnContext.current();
   const userId = ctx?.runTraceOwner
     ? ctx.runTraceOwner.userId
-    : runTraceOwnerId(input, ctx?.resolvedOmadiaUserId);
+    : runTraceOwnerId(input, ctx?.resolvedIdariaUserId);
   return userId ? { userId } : {};
 }
 
@@ -487,7 +487,7 @@ function turnOwnersField(turnMemory: TurnMemoryBinding | undefined): {
 // `import { … } from './orchestrator.js'` (verifierService.ts, routes/chat.ts,
 // services/sessionLogger.ts and a few others)
 // keep working unchanged. Sub-Commit S+10-3 flips those import paths to
-// `@omadia/channel-sdk` and these re-exports go away.
+// `@idaria/channel-sdk` and these re-exports go away.
 export type {
   ChatAgent,
   ChatStreamEvent,
@@ -497,11 +497,11 @@ export type {
   DiagramAttachment,
   RunTracePayload,
   VerifierResultSummary,
-} from '@omadia/channel-sdk';
-export { toSemanticAnswer } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+export { toSemanticAnswer } from '@idaria/channel-sdk';
 // #575 — the audience floor's inputs, supplied by the deployment.
-import type { GrantStore, RoleSourceRegistry } from '@omadia/channel-sdk';
-import { RoleSourceRegistry as RoleSourceRegistryImpl } from '@omadia/channel-sdk';
+import type { GrantStore, RoleSourceRegistry } from '@idaria/channel-sdk';
+import { RoleSourceRegistry as RoleSourceRegistryImpl } from '@idaria/channel-sdk';
 
 /**
  * Kernel-owned native-tool names. Registered into the Orchestrator's
@@ -663,7 +663,7 @@ export function registerKernelNativeTools(
   }
 }
 
-// `DiagramAttachment` was moved to `@omadia/channel-sdk` in S+10-2; see
+// `DiagramAttachment` was moved to `@idaria/channel-sdk` in S+10-2; see
 // the import block at the top. Re-exported below from this module's barrel
 // for back-compat with kernel-side callers that still import it from
 // `services/orchestrator.js`.
@@ -760,9 +760,9 @@ export interface OrchestratorOptions {
   /**
    * #504/#505 (round-6 codex review) — the ACTIVE model's vision capability
    * (the registry's per-model `ModelInfo.vision`, e.g. from
-   * `@omadia/llm-provider-api`), resolved by the caller the same way it
+   * `@idaria/llm-provider-api`), resolved by the caller the same way it
    * already resolves `maxTokens` for the model. harness-orchestrator has no
-   * dependency on `@omadia/llm-provider` / `@omadia/llm-provider-api` (by
+   * dependency on `@idaria/llm-provider` / `@idaria/llm-provider-api` (by
    * design — it never imports the model registry itself, exactly like
    * `maxTokens` above arrives pre-resolved instead of being looked up
    * internally), so this cannot be derived in here; the caller must pass it.
@@ -1259,13 +1259,13 @@ export interface OrchestratorPersonaSkill extends WorkingModeCandidate {
 }
 
 // `ChatTurnInput` and `ChatTurnAttachment` were lifted to
-// `@omadia/channel-sdk` in S+10-2 (see top-of-file import block).
+// `@idaria/channel-sdk` in S+10-2 (see top-of-file import block).
 // `ChatTurnAttachment` mirrors the SDK's `IncomingAttachment` by structure;
 // the channel-side shape flows in via the channel-plugin DI, not by
 // importing the SDK into the kernel runtime.
 
 // `ChatTurnResult`, `ChatAgent`, `VerifierResultSummary` and `ChatStreamEvent`
-// were lifted to `@omadia/channel-sdk` in S+10-2 (see top-of-file
+// were lifted to `@idaria/channel-sdk` in S+10-2 (see top-of-file
 // import block). Re-exported below from this module's barrel for
 // back-compat with kernel-side callers that still import them from
 // `services/orchestrator.js`.
@@ -1525,7 +1525,7 @@ export const PROMPT_MASK_BLOCKED_AFTER_HOOKS_ANSWER = `${PROMPT_MASK_BLOCKED_AFT
 export const PROMPT_MASK_BLOCKED_ANSWER = `${PROMPT_MASK_BLOCKED_ANSWER_DE} / ${PROMPT_MASK_BLOCKED_ANSWER_EN}`;
 
 /**
- * #1535 — the org policy `OMADIA_PRIVACY_FORCE_GUARDED` requires the Privacy
+ * #1535 — the org policy `IDARIA_PRIVACY_FORCE_GUARDED` requires the Privacy
  * Shield, but no `privacy.redact@1` provider is running. Failure-closed like a
  * blocked mask: the turn is refused before the screener or the model see
  * anything. A subclass, so every seam that already
@@ -1533,7 +1533,7 @@ export const PROMPT_MASK_BLOCKED_ANSWER = `${PROMPT_MASK_BLOCKED_ANSWER_DE} / ${
  */
 export class PrivacyShieldRequiredError extends PromptMaskBlockedError {
   constructor() {
-    super('no privacy.redact@1 provider is running and OMADIA_PRIVACY_FORCE_GUARDED=true');
+    super('no privacy.redact@1 provider is running and IDARIA_PRIVACY_FORCE_GUARDED=true');
     this.name = 'PrivacyShieldRequiredError';
   }
 }
@@ -2339,7 +2339,7 @@ Der Grund für diesen Modus: der User vermutet, dass dich ein früherer Memory-E
 /**
  * Prefix `MemoryToolHandler.formatFileContents` puts on a delivered file — the
  * directory listing (`formatDirectoryListing`) and every error take a different
- * shape. Both shipped memory plugins (`@omadia/memory`, its Postgres sibling)
+ * shape. Both shipped memory plugins (`@idaria/memory`, its Postgres sibling)
  * construct that SAME handler, so this recognises a real read across both.
  */
 const MEMORY_FILE_CONTENT_PREFIX = "Here's the content of ";
@@ -2663,7 +2663,7 @@ const MEMORY_PROMPT_BLOCKS: Readonly<Record<MemoryPromptKind, string>> = {
   'members-unknown': MEMBERS_UNKNOWN_MEMORY_PROMPT_BLOCK,
 };
 
-/** #1559 — the spreadsheet export tool (`@omadia/plugin-office`). Optional:
+/** #1559 — the spreadsheet export tool (`@idaria/plugin-office`). Optional:
  *  a file is only offered on a turn that actually carries it. */
 const FILE_EXPORT_TOOL_NAME = 'create_xlsx';
 
@@ -3087,7 +3087,7 @@ export function mcpObservationDigest(raw: string): string {
  * Whether an MCP server's operator `privacy_bypass` is in force for this tool.
  * The flag is read LIVE by server id (a reload is additive and won't update a
  * baked marker), then routed through `resolveEffectivePrivacyMode`, so the org
- * clamp `OMADIA_PRIVACY_FORCE_GUARDED` holds it back to guarded at every seam
+ * clamp `IDARIA_PRIVACY_FORCE_GUARDED` holds it back to guarded at every seam
  * that reads it: masking, the input replay and Knowledge-Graph ingestion.
  */
 function isMcpServerBypassInForce(serverId: string | undefined, toolName: string): boolean {
@@ -3111,11 +3111,11 @@ function isMcpServerBypassInForce(serverId: string | undefined, toolName: string
  * 240s is deliberately generous: a domain sub-agent runs its own multi-iteration
  * LLM loop with its own tool calls, so p99 legitimately reaches tens of seconds.
  * Operators whose Odoo/Confluence sub-agents run longer raise it via
- * `OMADIA_TOOL_DISPATCH_TIMEOUT_MS`; `0` disables the deadline entirely.
+ * `IDARIA_TOOL_DISPATCH_TIMEOUT_MS`; `0` disables the deadline entirely.
  *
  * ── ORDERING INVARIANT (W3-A) ───────────────────────────────────────────────
  * This is the OUTER bound. It must stay strictly LOOSER than the innermost MCP
- * bound — `OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` (default 180 s, see
+ * bound — `IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` (default 180 s, see
  * `DEFAULT_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` in `mcp/mcpClient.ts`), which itself
  * sits above the 60 s per-request idle budget.
  *
@@ -3129,7 +3129,7 @@ function isMcpServerBypassInForce(serverId: string | undefined, toolName: string
  * The invariant is enforced in PRODUCTION, not only in a test.
  * {@link assertTimeoutHierarchy} used to exist ONLY as a local helper inside
  * `test/orchestrator/timeoutHierarchy.test.ts` that nothing shipped ever
- * called — so `OMADIA_TOOL_DISPATCH_TIMEOUT_MS=90000` re-created the exact
+ * called — so `IDARIA_TOOL_DISPATCH_TIMEOUT_MS=90000` re-created the exact
  * inversion W3-A removed, with fully green CI, and the symptom surfaced much
  * later as MCP calls dying on a generic dispatch-deadline error. It now lives
  * here and runs at boot, so an incoherent deployment refuses to start.
@@ -3144,7 +3144,7 @@ function isMcpServerBypassInForce(serverId: string | undefined, toolName: string
  * boot check is where an incoherent pair is refused.
  */
 const DEFAULT_TOOL_DISPATCH_TIMEOUT_MS = 240_000;
-const TOOL_DISPATCH_TIMEOUT_ENV = 'OMADIA_TOOL_DISPATCH_TIMEOUT_MS';
+const TOOL_DISPATCH_TIMEOUT_ENV = 'IDARIA_TOOL_DISPATCH_TIMEOUT_MS';
 
 /** Resolved per dispatch (not cached at module load) so an operator env change
  *  applies to the next turn without a restart. Exported so the timeout-hierarchy
@@ -3178,8 +3178,8 @@ export function assertTimeoutHierarchy(): void {
   if (maxTotalTimeoutMs <= timeoutMs) {
     throw new Error(
       `[orchestrator] timeout hierarchy is incoherent: the absolute MCP ceiling ` +
-        `(OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS=${String(maxTotalTimeoutMs)}ms) must be looser than the ` +
-        `per-request idle budget (OMADIA_MCP_CALL_TIMEOUT_MS=${String(timeoutMs)}ms).`,
+        `(IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS=${String(maxTotalTimeoutMs)}ms) must be looser than the ` +
+        `per-request idle budget (IDARIA_MCP_CALL_TIMEOUT_MS=${String(timeoutMs)}ms).`,
     );
   }
   // `0` means "no dispatch deadline", which is looser than any finite ceiling.
@@ -3191,7 +3191,7 @@ export function assertTimeoutHierarchy(): void {
         `worst-case call budget (${String(worstCaseTotalMs)}ms, retries included) — otherwise an MCP call that ` +
         `legitimately uses its full allowance is killed by the outer bound first and the model gets a generic ` +
         `dispatch-deadline error instead of the MCP layer's own diagnosis. Raise ${TOOL_DISPATCH_TIMEOUT_ENV} ` +
-        `above ${String(worstCaseTotalMs)}ms, or lower OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS.`,
+        `above ${String(worstCaseTotalMs)}ms, or lower IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS.`,
     );
   }
 }
@@ -3205,7 +3205,7 @@ function toolDeadlineError(name: string, timeoutMs: number): string {
 
 /** Returned by the abandoned dispatch when it finally settles. Never reaches
  *  the model — the turn already took {@link toolDeadlineError} for this slot. */
-const TOOL_DISPATCH_DISCARDED = '__omadia_tool_dispatch_discarded__';
+const TOOL_DISPATCH_DISCARDED = '__idaria_tool_dispatch_discarded__';
 
 /**
  * Per-dispatch provenance for a refusal `dispatchToolInner` authored itself
@@ -3960,7 +3960,7 @@ export class Orchestrator {
     // undefined return is the common case and cheap. The sink can only be
     // drained ONCE per turn (it clears on read), so we partition by kind in
     // this single pass: `diagram` → inline image (render_diagram), `file` →
-    // downloadable document (@omadia/plugin-office).
+    // downloadable document (@idaria/plugin-office).
     //
     // A verifier re-entry replays the first run's calls without running
     // them, so their sinks stay empty: the ledger keeps what each tool
@@ -4569,11 +4569,11 @@ export class Orchestrator {
     const runTraceUserId = await resolveRunTraceOwner(
       this.knowledgeGraph,
       input,
-      turnOwner.omadiaUserId,
+      turnOwner.idariaUserId,
       turnOwner.originClusterUserId,
     );
     const floorFields = this.audienceFloorFor(input, parent, runTraceUserId);
-    const { discretion } = this.discretionTurnFields(input, parent, turnOwner.omadiaUserId, floorFields.audienceFloor);
+    const { discretion } = this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor);
     return { ...floorFields, discretion };
   }
 
@@ -5572,7 +5572,7 @@ export class Orchestrator {
   }
 
   /** {@link turnLocale} for a runtime outside this loop: the subscription
-   *  CLI's refusal under `OMADIA_PRIVACY_FORCE_GUARDED` (#1535). */
+   *  CLI's refusal under `IDARIA_PRIVACY_FORCE_GUARDED` (#1535). */
   public noticeLocale(input: ChatTurnInput): string | undefined {
     return this.turnLocale(input);
   }
@@ -6198,20 +6198,20 @@ export class Orchestrator {
     // explicitly or the tool handlers would see them as undefined.
     const parent = turnContext.current();
 
-    // #430 fixup (reviewer round 5) — resolve the canonical omadiaUserId ONCE
+    // #430 fixup (reviewer round 5) — resolve the canonical idariaUserId ONCE
     // for the whole turn; see `resolveTurnOwnerIdentity` for the fallback
     // rules. Read by `QueryDatasetTool` and `ingestAttachments` via
-    // `turnContext.current()?.resolvedOmadiaUserId` instead of each
+    // `turnContext.current()?.resolvedIdariaUserId` instead of each
     // re-deriving it independently.
     const turnOwner = await resolveTurnOwnerIdentity(this.identityGraph, input, this.identityDirectory?.());
-    const resolvedOmadiaUserId = turnOwner.omadiaUserId;
+    const resolvedIdariaUserId = turnOwner.idariaUserId;
     const accountUserId = turnAccountUserId(input, turnOwner);
     // The run trace's User-Cluster, resolved before anything ingests it — a
     // Teams turn names its sender only through `origin` (`resolveRunTraceOwner`).
     const runTraceUserId = await resolveRunTraceOwner(
       this.knowledgeGraph,
       input,
-      resolvedOmadiaUserId,
+      resolvedIdariaUserId,
       turnOwner.originClusterUserId,
     );
     const runTraceOwner = runTraceUserId ? { userId: runTraceUserId } : {};
@@ -6219,7 +6219,7 @@ export class Orchestrator {
     // ── W4-1 — the missing `mcpUserKey` producer for CHANNEL turns ──────────
     // HTTP routes establish the identity in an outer scope (see
     // `middleware/src/routes/chat.ts`) and that ALWAYS wins. A channel turn
-    // (Teams/Telegram/Slack) has no session to read, so the canonical omadia
+    // (Teams/Telegram/Slack) has no session to read, so the canonical idaria
     // user id resolved just above IS the caller identity — without this, every
     // `per_user` MCP server audits the call as `unresolved` and fails closed on
     // every channel turn.
@@ -6288,7 +6288,7 @@ export class Orchestrator {
         // Human user id — dispatch-time consumers (MCP→KG ingestion) attribute
         // per-user data with it.
         ...(input.userId ? { userId: input.userId } : {}),
-        ...(resolvedOmadiaUserId ? { resolvedOmadiaUserId } : {}),
+        ...(resolvedIdariaUserId ? { resolvedIdariaUserId } : {}),
         ...(accountUserId ? { accountUserId } : {}),
         runTraceOwner,
         // W2-1 (#544) — one component of the MCP pending-input store key. Never
@@ -6334,7 +6334,7 @@ export class Orchestrator {
           ? { canvasSentinelSink: parent.canvasSentinelSink }
           : {}),
         toolReplayLedger,
-        ...this.discretionTurnFields(input, parent, resolvedOmadiaUserId, floorFields.audienceFloor),
+        ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor),
       },
       () => this.closePassOnThrow(undeliveredPass, async () => {
         // W2-1 (#544) — forced replay of the parked MCP tool call, before the
@@ -8192,14 +8192,14 @@ export class Orchestrator {
     // without this the resolved identity would never reach a channel turn's
     // tool dispatch at all — see `resolveTurnOwnerIdentity`.
     const turnOwner = await resolveTurnOwnerIdentity(this.identityGraph, input, this.identityDirectory?.());
-    const resolvedOmadiaUserId = turnOwner.omadiaUserId;
+    const resolvedIdariaUserId = turnOwner.idariaUserId;
     const accountUserId = turnAccountUserId(input, turnOwner);
     // The run trace's User-Cluster, resolved before anything ingests it — a
     // Teams turn names its sender only through `origin` (`resolveRunTraceOwner`).
     const runTraceUserId = await resolveRunTraceOwner(
       this.knowledgeGraph,
       input,
-      resolvedOmadiaUserId,
+      resolvedIdariaUserId,
       turnOwner.originClusterUserId,
     );
     const runTraceOwner = runTraceUserId ? { userId: runTraceUserId } : {};
@@ -8207,7 +8207,7 @@ export class Orchestrator {
     // ── W4-1 — the missing `mcpUserKey` producer for CHANNEL turns ──────────
     // HTTP routes establish the identity in an outer scope (see
     // `middleware/src/routes/chat.ts`) and that ALWAYS wins. A channel turn
-    // (Teams/Telegram/Slack) has no session to read, so the canonical omadia
+    // (Teams/Telegram/Slack) has no session to read, so the canonical idaria
     // user id resolved just above IS the caller identity — without this, every
     // `per_user` MCP server audits the call as `unresolved` and fails closed on
     // every channel turn.
@@ -8267,7 +8267,7 @@ export class Orchestrator {
       // pending-input key must bind a parked record to the human who will
       // answer the card, and channel turns (Teams/Telegram) come through here.
       ...(input.userId ? { userId: input.userId } : {}),
-      ...(resolvedOmadiaUserId ? { resolvedOmadiaUserId } : {}),
+      ...(resolvedIdariaUserId ? { resolvedIdariaUserId } : {}),
       ...(accountUserId ? { accountUserId } : {}),
       runTraceOwner,
       // W2-1 (#544) — see the matching `turnContext.run` above.
@@ -8303,7 +8303,7 @@ export class Orchestrator {
         ? { canvasSentinelSink: parent.canvasSentinelSink }
         : {}),
       toolReplayLedger,
-      ...this.discretionTurnFields(input, parent, resolvedOmadiaUserId, streamFloorFields.audienceFloor),
+      ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor),
     };
     // `input` is re-bound above (envelope normalisation); capture the final
     // value so the body cannot observe the pre-normalisation message.
@@ -9742,8 +9742,8 @@ export class Orchestrator {
         // #1094 — the trace is the one record that outlives the turn (it is
         // persisted on the KG Run node), so it must not claim `'success'` for
         // a turn that threw. `RunStatus` is deliberately left binary
-        // (`'success' | 'error'`, declared in both @omadia/channel-sdk and
-        // @omadia/plugin-api and written to the graph); the degraded nuance
+        // (`'success' | 'error'`, declared in both @idaria/channel-sdk and
+        // @idaria/plugin-api and written to the graph); the degraded nuance
         // lives on the event, not in a third status value.
         const runTrace = traceCollector?.finish({
           iterations,
@@ -10418,7 +10418,7 @@ export class Orchestrator {
     //     abort (the local `subAgentSink` array is discarded with the slot, but
     //     the registration is not — the privacy contract exposes no per-dataset
     //     drop, only `finalizeTurn`, so unwinding it needs a new API on the
-    //     published `@omadia/plugin-api` surface, not a change here).
+    //     published `@idaria/plugin-api` surface, not a change here).
     // So a `knowledge_graph` write that took 241 s IS in the graph, while the
     // model was told the call was aborted and its result discarded. What is
     // guaranteed is narrower and worth stating exactly: the late result never
@@ -10470,7 +10470,7 @@ export class Orchestrator {
     }
     if (privacy !== undefined && typeof result === 'string') {
       // #570 — MRTR provenance exemption. This dispatch parked an MCP call and
-      // the result IS the sentinel omadia minted for it. Interning it would
+      // the result IS the sentinel idaria minted for it. Interning it would
       // replace the correlation id with a digest, `parseMcpInputSentinel` (
       // prefix-anchored) would miss, `drainPendingMcpInput` would find nothing
       // and the input card would never render — i.e. the entire #544 feature is
@@ -10542,7 +10542,7 @@ export class Orchestrator {
       // affects the tool call. Stores a value-free structural digest by default
       // and the raw result only when the server's privacy bypass is in force —
       // decided like masking (`isMcpServerBypassInForce`), so under the org
-      // clamp `OMADIA_PRIVACY_FORCE_GUARDED` only the digest is stored; always
+      // clamp `IDARIA_PRIVACY_FORCE_GUARDED` only the digest is stored; always
       // ACL-gated to the turn's user.
       const kgTool = this.domainToolsByName.get(name);
       // A replayed result was ingested by the run that produced it.
@@ -10581,7 +10581,7 @@ export class Orchestrator {
               summary: `MCP ${kgTool.mcpServerName ?? kgTool.mcpServerId} · ${name}`.slice(0, 2000),
               rationale: detail.slice(0, 10000),
               createdBy: `auto:${userId}`,
-              involvedOmadiaUserIds: [...owners],
+              involvedIdariaUserIds: [...owners],
               aclOwners: [...owners],
               ...(tc?.agentSlug ? { originAgent: tc.agentSlug } : {}),
               ...(tc?.turnId ? { derivedFromTurnIds: [tc.turnId] } : {}),
@@ -10612,7 +10612,7 @@ export class Orchestrator {
       // plugin's `_privacy_mode` is `bypass` (or per-tool whitelist hits
       // this name), pass the raw result through unmasked AND record an
       // entry on the receipt for transparency. Org-policy override
-      // (`OMADIA_PRIVACY_FORCE_GUARDED=true`) clamps every plugin back
+      // (`IDARIA_PRIVACY_FORCE_GUARDED=true`) clamps every plugin back
       // to `guarded` inside the resolver.
       // Criterion 18 — mask at entry: no bypass in a room where someone may
       // not know personal fields.
@@ -10770,7 +10770,7 @@ export class Orchestrator {
     const resolveBypass = createPrivacyBypassResolver({
       mcpBypassInForce: (toolName) => {
         // Path 0 — per-MCP-server operator bypass (epic #459), clamped by
-        // `OMADIA_PRIVACY_FORCE_GUARDED` inside `isMcpServerBypassInForce`.
+        // `IDARIA_PRIVACY_FORCE_GUARDED` inside `isMcpServerBypassInForce`.
         const tool = domainTools.get(toolName);
         return isMcpServerBypassInForce(tool?.mcpServerId, toolName)
           ? { pluginId: tool?.domain ?? toolName }
@@ -11543,7 +11543,7 @@ export class Orchestrator {
           // either.
           //
           // #430 fixup (reviewer round 2) — dataset ownership needs the
-          // canonical `omadiaUserId` uuid, NOT the raw channel-native id
+          // canonical `idariaUserId` uuid, NOT the raw channel-native id
           // `input.userId` carries for channel turns (Teams AAD oid, …; see
           // `ChatTurnInput.userId`'s doc comment).
           //
@@ -11555,7 +11555,7 @@ export class Orchestrator {
           // channel user just imported could never be found again by that
           // same user. Now reads the ONE per-turn resolution both the
           // import and query paths share — see
-          // `resolveTurnOwnerIdentity`/`TurnContextValue.resolvedOmadiaUserId`
+          // `resolveTurnOwnerIdentity`/`TurnContextValue.resolvedIdariaUserId`
           // for the resolution + fallback rules (still idempotent, still
           // degrades to the plain-text path below when unresolved).
           // Tabular uploads (CSV, XLSX) route through the structured dataset
@@ -11691,8 +11691,8 @@ export class Orchestrator {
       );
 
     if (!this.knowledgeGraph) return refuse('no knowledge graph available');
-    const ownerOmadiaUserId = turnContext.current()?.resolvedOmadiaUserId;
-    if (!ownerOmadiaUserId) {
+    const ownerIdariaUserId = turnContext.current()?.resolvedIdariaUserId;
+    if (!ownerIdariaUserId) {
       return refuse('could not resolve the uploading user');
     }
 
@@ -11703,7 +11703,7 @@ export class Orchestrator {
         bytes: args.bytes,
         datasetName: args.fileName,
         sourceFileName: args.fileName,
-        ownerOmadiaUserId,
+        ownerIdariaUserId,
         format,
         ...(args.storageKey ? { sourceStorageKey: args.storageKey } : {}),
       });
@@ -12598,7 +12598,7 @@ function collectTextBlocks(content: ContentBlock[]): string[] {
   return parts;
 }
 
-// `toSemanticAnswer` was lifted to `@omadia/channel-sdk` in S+10-2.
+// `toSemanticAnswer` was lifted to `@idaria/channel-sdk` in S+10-2.
 // It's imported at the top of this file and re-exported via the back-compat
 // barrel so `import { toSemanticAnswer } from '../orchestrator.js'` callers
 // (verifier wrapper today, channel adapters until S+11) keep working.

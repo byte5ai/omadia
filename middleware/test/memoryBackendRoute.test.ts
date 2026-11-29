@@ -62,7 +62,7 @@ async function seed(
 describe('memory backend route — running vs saved backend (#1834)', () => {
   it('a saved but not applied switch keeps `current` on the running backend', async () => {
     const reg = new InMemoryInstalledRegistry();
-    await seed(reg, '@omadia/memory-postgres', { memory_backend: 'inmemory' });
+    await seed(reg, '@idaria/memory-postgres', { memory_backend: 'inmemory' });
     const s = await getState(reg, { DATABASE_URL: 'postgres://x' });
     assert.equal(s.current, 'postgres', 'Postgres is still running');
     assert.equal(s.desired, 'inmemory');
@@ -72,17 +72,17 @@ describe('memory backend route — running vs saved backend (#1834)', () => {
   it('after the restart applied the switch, nothing is pending', async () => {
     const reg = new InMemoryInstalledRegistry();
     // The boot carried the choice over onto the provider it installed.
-    await seed(reg, '@omadia/memory', { memory_backend: 'inmemory' });
+    await seed(reg, '@idaria/memory', { memory_backend: 'inmemory' });
     const s = await getState(reg, { DATABASE_URL: 'postgres://x' });
     assert.equal(s.current, 'inmemory');
     assert.equal(s.desired, 'inmemory');
-    assert.equal(s.activeProviderId, '@omadia/memory');
+    assert.equal(s.activeProviderId, '@idaria/memory');
     assert.equal(s.restartRequiredToApply, false);
   });
 
   it('without a saved choice, the environment decides `desired`', async () => {
     const reg = new InMemoryInstalledRegistry();
-    await seed(reg, '@omadia/memory', {});
+    await seed(reg, '@idaria/memory', {});
     const s = await getState(reg, { DATABASE_URL: 'postgres://x' });
     assert.equal(s.current, 'inmemory');
     assert.equal(s.desired, 'postgres', 'derived default with DATABASE_URL');

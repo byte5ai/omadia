@@ -5,11 +5,11 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for #582 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
+- **Deciders:** idaria maintainers. Design record for #582 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
 
 ## Context and Problem Statement
 
-An omadia deployment today is a compose file plus overlays
+An idaria deployment today is a compose file plus overlays
 ([ADR-0150](0150-compose-minimal-core-with-opt-in-overlays-and-prebuilt-images.md)), the
 setup wizard, `fly/deploy.sh`, `render.yaml`, and for our own instance
 `scripts/fly-deploy.sh`. None of these is a committed, diffable description of *one*
@@ -20,7 +20,7 @@ contract file, one CLI that interprets it, gates `check → doctor → plan → 
 check`, pinned images, and a materialised deploy skill so an agent performs and verifies
 the deployment.
 
-The question has two parts. Should omadia have such a contract? And may an agent run the
+The question has two parts. Should idaria have such a contract? And may an agent run the
 deployment?
 
 ## Decision Drivers
@@ -31,16 +31,16 @@ deployment?
 - An agent acts only within its envelope and its grants
   ([ADR-0016](0016-least-privilege-and-the-agent-envelope.md)); admin work an operator
   starts is an operator job ([ADR-0017](0017-model-gateway-and-execution-contexts.md)).
-  Infrastructure changes are the highest-impact action omadia could take.
+  Infrastructure changes are the highest-impact action idaria could take.
 - Writes need two-phase confirmation ([ADR-0005](0005-two-phase-confirmation-for-writes.md)).
 - The existing targets (compose, Fly, Render, Azure VM) must keep working.
 
 ## Considered Options
 
 - **A — Contract and read-only gates first.** A deployment directory with
-  `omadia.deploy.jsonc` (`contract: 1`): public URL, enabled overlays, image pins, secret
+  `idaria.deploy.jsonc` (`contract: 1`): public URL, enabled overlays, image pins, secret
   catalogue (names and source, never values), target (`compose`, `fly`, `azure-vm`). A CLI
-  `omadia deploy check | plan` validates the contract and prints the diff against the live
+  `idaria deploy check | plan` validates the contract and prints the diff against the live
   target. `apply` calls the existing target scripts. Agent-run deployment is a later step.
 - **B — Full adoption.** Contract, CLI with `apply` and rollback, and a materialised deploy
   skill an agent runs, all in v1.
@@ -69,7 +69,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 ### Consequences
 
 - 🟢 **Good:** A reviewable, diffable deployment; drift becomes visible before an update.
-- 🟢 **Good:** The agent story ("omadia deployed by omadia agents") stays possible without
+- 🟢 **Good:** The agent story ("idaria deployed by idaria agents") stays possible without
   giving any agent standing infrastructure rights.
 - 🔴 **Bad:** A new CLI and schema to maintain next to compose and the setup wizard.
 - 🔴 **Bad:** Per-target `plan` needs read access to the target (Fly API, Docker), which the
@@ -98,6 +98,6 @@ Chosen option: **A** (owner decision 2026-11-27).
 
 ## More Information
 
-- Issue: [#582](https://github.com/byte5ai/omadia/issues/582); analysis in
+- Issue: [#582](https://github.com/byte5ai/idaria/issues/582); analysis in
   `docs/competitive/qm-2026-08.md`.
 - Related: ADR-0150 (compose core and overlays), ADR-0016, ADR-0017, ADR-0005, ADR-0054.

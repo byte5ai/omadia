@@ -10,9 +10,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput } from '@omadia/channel-sdk';
-import { runAsEngineTurn, wrapFacilitatorAgent } from '@omadia/orchestrator';
-import type { AddressedMessageRequest, ProcessConversationMessageRecord } from '@omadia/plugin-api';
+import type { ChatAgent, ChatTurnInput } from '@idaria/channel-sdk';
+import { runAsEngineTurn, wrapFacilitatorAgent } from '@idaria/orchestrator';
+import type { AddressedMessageRequest, ProcessConversationMessageRecord } from '@idaria/plugin-api';
 
 import { AddressedMessageRouter, type AddressedListener } from '../src/channels/addressedMessageRouter.js';
 import { ConversationMessageHub, type ProcessAccess } from '../src/channels/conversationMessages/hub.js';

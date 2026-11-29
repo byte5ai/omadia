@@ -4,8 +4,8 @@ import { describe, it, before, after } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -111,7 +111,7 @@ describe('#568 · Neon cluster auth subject', () => {
       emailVerified: true,
     });
 
-    assert.equal(teams.omadiaUserId, web.omadiaUserId, 'the merge itself did not happen');
+    assert.equal(teams.idariaUserId, web.idariaUserId, 'the merge itself did not happen');
     assert.deepEqual(
       teams.clusterAuthSubject,
       { provider: 'entra', providerUserId: oid },

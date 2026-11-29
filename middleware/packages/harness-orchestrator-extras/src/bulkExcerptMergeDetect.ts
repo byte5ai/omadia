@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Bulk Excerpt Merge Detect (KG-ACL Slice 12).
+ * @idaria/orchestrator-extras — Bulk Excerpt Merge Detect (KG-ACL Slice 12).
  *
  * Operator-triggered pass over PalaiaExcerpt rows that
  *   (a) have an embedding (cosine candidate-search can find neighbours)
@@ -22,7 +22,7 @@ import type {
   BulkExcerptMergeDetectService,
   KnowledgeGraph,
   MergeCandidateDetectorService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface BulkExcerptMergeDetectDeps {
   kg: KnowledgeGraph;

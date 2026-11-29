@@ -1,14 +1,14 @@
 {
   "$comment": [
     "W0 unit manifest for epic #470 (integrated dev platform).",
-    "Derived from the W0 spec: https://github.com/byte5ai/omadia/issues/470#issuecomment-4922824260",
+    "Derived from the W0 spec: https://github.com/byte5ai/idaria/issues/470#issuecomment-4922824260",
     "Feed to scripts/wave-implement.workflow.mjs. Regenerate with scripts/wave-decompose.workflow.mjs",
     "if the spec changes. `touches` drives conflict detection; hub files (index.ts, config.ts,",
     "messages/*.json) are subtracted from that signal and owned by the w0-wire unit instead.",
     "VERIFY THE MIGRATION TIP before implementing — the spec's number was wrong once already."
   ],
   "wave": "W0",
-  "specUrl": "https://github.com/byte5ai/omadia/issues/470#issuecomment-4922824260",
+  "specUrl": "https://github.com/byte5ai/idaria/issues/470#issuecomment-4922824260",
   "epic": 470,
   "verifyCommand": "npm run build --workspace middleware && node --import tsx --test middleware/test/devplatform/*.test.ts",
   "hubFiles": [
@@ -228,7 +228,7 @@
       ],
       "verifiedBy": "web-ui i18n:check + Interceptor session",
       "securitySensitive": false,
-      "notes": "UI spec: https://github.com/byte5ai/omadia/issues/470#issuecomment-4922825984 . Interceptor (real Chrome) is the only accepted evidence for a UI verification claim — agent-browser is not."
+      "notes": "UI spec: https://github.com/byte5ai/idaria/issues/470#issuecomment-4922825984 . Interceptor (real Chrome) is the only accepted evidence for a UI verification claim — agent-browser is not."
     },
     {
       "id": "w0-wire",

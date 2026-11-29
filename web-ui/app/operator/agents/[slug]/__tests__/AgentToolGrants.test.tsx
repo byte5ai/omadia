@@ -58,7 +58,7 @@ function grantsDto(overrides: Partial<AgentGrantsDto> = {}): AgentGrantsDto {
     ],
     plugin_mcp_grants: [
       {
-        plugin_id: '@omadia/odoo',
+        plugin_id: '@idaria/odoo',
         mcp_server_id: 'srv-odoo',
         server_name: 'odoo-mcp',
         granted_by: 'operator',
@@ -125,7 +125,7 @@ describe('AgentToolGrants (#861)', () => {
   it('lists plugin MCP grants with server and attribution', async () => {
     await renderGrants();
 
-    const pluginRow = rowOf('@omadia/odoo');
+    const pluginRow = rowOf('@idaria/odoo');
     expect(within(pluginRow).getByText('odoo-mcp')).toBeTruthy();
     expect(within(pluginRow).getByText(/granted by operator/)).toBeTruthy();
   });

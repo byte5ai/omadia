@@ -1,5 +1,5 @@
 /**
- * Public surface of `@omadia/fast-path`. The kernel loads `./plugin.js`
+ * Public surface of `@idaria/fast-path`. The kernel loads `./plugin.js`
  * (`activate`) via `manifest.lifecycle.entry`; the re-exports are the shared
  * building blocks the canvas orchestrator imports and the `fastPath@1`
  * service contract its consumers type against.

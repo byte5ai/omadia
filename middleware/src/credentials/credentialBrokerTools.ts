@@ -20,9 +20,9 @@
  * non-idempotent request is not repeated blindly.
  */
 
-import { formatPrincipal, makePrincipal, type CredentialStore, type Principal } from '@omadia/channel-sdk';
-import { currentDispatchCaller, turnContext } from '@omadia/orchestrator';
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import { formatPrincipal, makePrincipal, type CredentialStore, type Principal } from '@idaria/channel-sdk';
+import { currentDispatchCaller, turnContext } from '@idaria/orchestrator';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 
 import { CredentialAskRejectedError, isAskActionable, type CredentialAsk, type CredentialAskStore } from './asks.js';
 import type { AgentCredentialGrantSnapshot, AgentCredentialGrantStore, CredentialAskDeliveryStore } from './agentCredentialGrants.js';
@@ -148,7 +148,7 @@ function openCall(deps: CredentialBrokerToolDeps, rawInput: unknown): CallFrame 
   if (!principal) {
     return refuse(
       'account_not_linked',
-      'this account is not linked to an omadia user, so no credential can be used for it. Tell the user plainly; an operator can link their channel account.',
+      'this account is not linked to an idaria user, so no credential can be used for it. Tell the user plainly; an operator can link their channel account.',
     );
   }
   return { agent, principal, input };

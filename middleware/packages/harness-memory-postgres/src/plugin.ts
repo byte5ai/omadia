@@ -3,26 +3,26 @@ import {
   MemoryToolHandler,
   createDevMemoryRouter,
   type MemorySeedMode,
-} from '@omadia/memory';
-import type { PluginContext } from '@omadia/plugin-api';
+} from '@idaria/memory';
+import type { PluginContext } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 import { runMemoryMigrations } from './migrator.js';
 import { PostgresMemoryStore } from './postgresMemoryStore.js';
 
 /**
- * @omadia/memory-postgres — plugin entry point for the Postgres-backed memory
- * infrastructure. A drop-in alternative to @omadia/memory: it provides the
+ * @idaria/memory-postgres — plugin entry point for the Postgres-backed memory
+ * infrastructure. A drop-in alternative to @idaria/memory: it provides the
  * same `memoryStore` service + Anthropic-native `memory` tool handler + startup
  * seeder, but persists `/memories` into a Postgres `memory_files` table instead
  * of the local filesystem.
  *
  * Pool reuse: this plugin does NOT open its own Pool. It consumes the shared
- * `graphPool` service published by @omadia/knowledge-graph-neon (declared via
+ * `graphPool` service published by @idaria/knowledge-graph-neon (declared via
  * `requires: ["graphPool@^1"]`). If the pool is absent, activate() logs and
  * returns a no-op handle so the plugin stays installable.
  *
- * Optional config (mirrors @omadia/memory):
+ * Optional config (mirrors @idaria/memory):
  *   - seed_dir   default `memory-seed` relative to cwd
  *   - seed_mode  'missing' | 'overwrite' | 'skip' (default 'missing')
  */
@@ -43,7 +43,7 @@ export async function activate(
   const pool = ctx.services.get<Pool>(GRAPH_POOL_SERVICE);
   if (!pool) {
     ctx.log(
-      '[memory-postgres] no graphPool service — capabilities NOT published; install @omadia/knowledge-graph-neon (set database_url) or use @omadia/memory',
+      '[memory-postgres] no graphPool service — capabilities NOT published; install @idaria/knowledge-graph-neon (set database_url) or use @idaria/memory',
     );
     return {
       async close(): Promise<void> {
@@ -84,7 +84,7 @@ export async function activate(
 
   // Read-only dev memory browser (`/api/dev/memory`), gated by
   // `dev_memory_endpoints_enabled`. Mounted HERE too (not only in
-  // @omadia/memory) so the dev browser works when Postgres is the active
+  // @idaria/memory) so the dev browser works when Postgres is the active
   // backend — otherwise the router lives in the inactive in-memory provider
   // and the browser 404s even with DEV_ENDPOINTS_ENABLED set. The router is
   // backend-agnostic (reads via the MemoryStore). Session-gated by the kernel;

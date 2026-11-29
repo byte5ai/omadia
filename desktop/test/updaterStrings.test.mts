@@ -3,7 +3,7 @@
  *
  * OM-59 localized the shell's dialogs, but it reached only `shellDialogs.ts`.
  * `updater.ts` builds its `MessageBoxOptions` inline, so it kept its English
- * literals — a German beta tester was told "omadia X is ready to install" and,
+ * literals — a German beta tester was told "idaria X is ready to install" and,
  * worse, was handed English recovery instructions at the one moment an update
  * had failed and the app was sitting in a half-stopped state.
  *
@@ -108,7 +108,7 @@ describe('updater dialog copy (OM-91)', () => {
     assert.equal(de('updater.ready.title', MISS), 'Update bereit');
     assert.equal(
       fillPlaceholders(de('updater.ready.message', MISS), { version: '0.159.0' }),
-      'omadia 0.159.0 kann installiert werden.',
+      'idaria 0.159.0 kann installiert werden.',
     );
     assert.equal(de('updater.ready.restartNow', MISS), 'Jetzt neu starten');
     assert.equal(de('updater.ready.later', MISS), 'Später');
@@ -122,7 +122,7 @@ describe('updater dialog copy (OM-91)', () => {
       attempts: '3',
       current: '0.158.0',
       version: '0.159.0',
-      logFile: '/tmp/omadia.log',
+      logFile: '/tmp/idaria.log',
     });
     assert.ok(detail.includes('0.159.0 manuell'), detail);
     assert.ok(!detail.includes('{'), `unfilled placeholder left in: ${detail}`);

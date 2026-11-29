@@ -20,7 +20,7 @@ describe('reapOrphanedSandboxes', () => {
     await registry.upsert({
       scopeKey: 'personal:persistent-user',
       backend: 'docker',
-      sandboxRef: 'omadia-sbx-abc',
+      sandboxRef: 'idaria-sbx-abc',
       profile: resolveAgentComputerProfile({ persistent: true }),
       now: longAgo,
     });
@@ -44,7 +44,7 @@ describe('reapOrphanedSandboxes', () => {
     await registry.upsert({
       scopeKey: 'personal:idle-user',
       backend: 'docker',
-      sandboxRef: 'omadia-sbx-idle',
+      sandboxRef: 'idaria-sbx-idle',
       profile: resolveAgentComputerProfile({ persistent: false }),
       now: longAgo,
     });
@@ -58,7 +58,7 @@ describe('reapOrphanedSandboxes', () => {
       idleThresholdMs: HOUR_MS,
     });
     assert.deepEqual(result.reapedScopeKeys, ['personal:idle-user']);
-    assert.deepEqual(teardownCalls, ['omadia-sbx-idle']);
+    assert.deepEqual(teardownCalls, ['idaria-sbx-idle']);
     assert.equal(await registry.get('personal:idle-user'), undefined, 'entry must be removed after reaping');
   });
 
@@ -68,7 +68,7 @@ describe('reapOrphanedSandboxes', () => {
     await registry.upsert({
       scopeKey: 'personal:active-user',
       backend: 'docker',
-      sandboxRef: 'omadia-sbx-active',
+      sandboxRef: 'idaria-sbx-active',
       profile: resolveAgentComputerProfile({ persistent: false }),
       now: recentlyUsed,
     });
@@ -93,7 +93,7 @@ describe('reapOrphanedSandboxes', () => {
     await registry.upsert({
       scopeKey: 'personal:solo-user',
       backend: 'docker',
-      sandboxRef: 'omadia-sbx-solo',
+      sandboxRef: 'idaria-sbx-solo',
       profile: resolveAgentComputerProfile({ persistent: false }),
       now: justNow,
     });
@@ -113,7 +113,7 @@ describe('reapOrphanedSandboxes', () => {
     await registry.upsert({
       scopeKey: 'personal:flaky-teardown',
       backend: 'docker',
-      sandboxRef: 'omadia-sbx-flaky',
+      sandboxRef: 'idaria-sbx-flaky',
       profile: resolveAgentComputerProfile({ persistent: false }),
       now: longAgo,
     });

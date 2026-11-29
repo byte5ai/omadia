@@ -1,5 +1,5 @@
 /**
- * The root README is omadia's landing page: a pitch with a quickstart, the way
+ * The root README is idaria's landing page: a pitch with a quickstart, the way
  * the benchmark open-source projects write theirs. Defaults, limits, guides and
  * troubleshooting live in `docs/`. This guard keeps the README in that shape,
  * so a detail that belongs in a sub-document fails here instead of growing the

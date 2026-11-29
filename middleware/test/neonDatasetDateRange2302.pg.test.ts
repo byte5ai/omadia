@@ -3,8 +3,8 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
@@ -35,7 +35,7 @@ async function seed(p: Pool): Promise<{ kg: NeonKnowledgeGraph; datasetId: strin
   await runGraphMigrations(p);
   const kg = new NeonKnowledgeGraph({ pool: p, tenantId: TENANT });
   const { datasetId } = await kg.ingestDataset({
-    ownerOmadiaUserId: OWNER,
+    ownerIdariaUserId: OWNER,
     name: 'invoices',
     sourceFileName: 'invoices.csv',
     columns: [
@@ -67,7 +67,7 @@ function fixture(): Promise<{ kg: NeonKnowledgeGraph; datasetId: string }> | und
 after(async () => {
   if (!pool) return;
   const f = await seeded?.catch(() => undefined);
-  if (f) await f.kg.deleteDataset(f.datasetId, { actorOmadiaUserId: OWNER });
+  if (f) await f.kg.deleteDataset(f.datasetId, { actorIdariaUserId: OWNER });
   await pool.end();
 });
 

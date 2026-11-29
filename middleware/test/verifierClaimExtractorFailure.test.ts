@@ -15,7 +15,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { ClaimExtractor } from '@omadia/verifier';
+import { ClaimExtractor } from '@idaria/verifier';
 
 function extractorOver(
   complete: () => Promise<unknown>,

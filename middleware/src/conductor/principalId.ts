@@ -1,4 +1,4 @@
-import { canonicalizePrincipalRef } from '@omadia/channel-sdk';
+import { canonicalizePrincipalRef } from '@idaria/channel-sdk';
 
 // Canonical id space for Conductor principals (US5 reminder/approval delivery).
 //

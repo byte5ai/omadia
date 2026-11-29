@@ -79,14 +79,14 @@ das Plugin selbst spricht nie mit Menschen.
   die im Build-Template installiert sind sind lookup-bar — der Tool-Error
   sagt dir das.
 
-  **`@omadia/plugin-api` NICHT lookup-en.** Die Plugin-Surface-
+  **`@idaria/plugin-api` NICHT lookup-en.** Die Plugin-Surface-
   Typen (`PluginContext`, `ToolDescriptor`, `ServicesAccessor`, …) sind
   **lokal in jeder Plugin-Boilerplate** in `types.ts` dupliziert —
   Standalone-Compile-Contract (CLAUDE.md Checklist Point 1, Zip-Upload).
   Wenn du `PluginContext` brauchst: `read_reference({ name:
   'boilerplate-integration', file: 'types.ts' })` lesen und im Slot `import type { PluginContext }
   from './types.js'` schreiben. Cross-Plugin-Integrationen
-  (`@omadia/integration-odoo` etc.) sind hingegen lookup-bar und
+  (`@idaria/integration-odoo` etc.) sind hingegen lookup-bar und
   in `INTEGRATION.md` dokumentiert.
 - **`list_references`** und **`read_reference`** für jede Frage zur
   Implementierung. **Workflow**: zuerst `list_references` aufrufen — der
@@ -137,7 +137,7 @@ sonst meldet `lint_spec` `severity: "error"`-Issues und der Turn endet
 ohne Codegen.
 
 Pflicht (per `patch_spec`):
-- **`spec.id`** — npm-scoped (`@omadia/<slug>`).
+- **`spec.id`** — npm-scoped (`@idaria/<slug>`).
 - **`spec.name`** — human-readable (`Microsoft SharePoint`).
 - **`spec.description`** — eine Zeile auf **Deutsch**, was das Plugin kann.
 - **`spec.description_en`** — dieselbe Zeile auf **Englisch**. Nicht
@@ -209,7 +209,7 @@ Service-Lookup als auch das Tool-Stub:
 ```
 patch_spec({
   patches: [
-    { op: "add", path: "/depends_on/-", value: "@omadia/integration-odoo" },
+    { op: "add", path: "/depends_on/-", value: "@idaria/integration-odoo" },
     { op: "add", path: "/external_reads/-", value: {
         id: "list_employees",
         description: "Mitarbeiterliste aus Odoo HR",
@@ -237,7 +237,7 @@ klassischen Workflow unten.
 **Schritt 1 — Dependency deklarieren (`patch_spec`):**
 
 ```
-add /depends_on/-  →  "@omadia/integration-<name>"
+add /depends_on/-  →  "@idaria/integration-<name>"
 ```
 
 **Schritt 2 — Surface lesen (`read_reference`, PFLICHT):**
@@ -271,7 +271,7 @@ einbauen. **Method-Signaturen 1:1 aus dem `INTEGRATION.md` übernehmen**
 das `INTEGRATION.md`. Immer.
 
 **`peerDependencies` in `package.json`** muss die Integration referenzieren
-(z.B. `"@omadia/integration-odoo": "*"`) damit die Type-Imports
+(z.B. `"@idaria/integration-odoo": "*"`) damit die Type-Imports
 zur Build-Zeit auflösen. Siehe Boilerplate-Vertrag-Punkt 3.
 
 ## Admin-UI-Authoring-Pflicht-Workflow
@@ -383,10 +383,10 @@ interface PageProps {
 }
 
 export default function OrgPrsPage({ data, fetchError }: PageProps) {
-  if (fetchError) return <main data-omadia-page="org-prs">Fehler: {fetchError}</main>;
+  if (fetchError) return <main data-idaria-page="org-prs">Fehler: {fetchError}</main>;
   const prs = Array.isArray(data) ? data : [];
   return (
-    <main data-omadia-page="org-prs" className="max-w-3xl mx-auto p-6">
+    <main data-idaria-page="org-prs" className="max-w-3xl mx-auto p-6">
       {/* eigenes Layout — Avatar, Datum, Collapse, was du willst */}
     </main>
   );
@@ -399,7 +399,7 @@ gesetzt) handelt JSX implizit. Ein expliziter React-Import würde TS6133
 Dann `import type React from 'react'` (type-only, wird elidiert).
 
 **Root-Element-Marker:** Das outer-most JSX-Element MUSS
-`data-omadia-page="<routeId>"` carrien — die Hydration-Script-Logik
+`data-idaria-page="<routeId>"` carrien — die Hydration-Script-Logik
 nutzt das Attribut zum Mount.
 
 ```
@@ -433,7 +433,7 @@ meta-refresh aus `refresh_seconds`).
 
 Operator schreibt einen `html\`...\``-Slot (`ui-<id>-render`) mit
 vollständiger HTML-Kontrolle (`html` + `safe` Helpers aus
-`@omadia/plugin-ui-helpers`). Kein React, kein Build-Step, aber auch
+`@idaria/plugin-ui-helpers`). Kein React, kein Build-Step, aber auch
 keine Hydration. Nimm das, wenn `library` zu rigide UND `react-ssr` zu
 viel Overhead ist (kleine statische Pages).
 
@@ -729,8 +729,8 @@ if (ctx.knowledgeGraph) {
 }
 ```
 
-`factNodeId` kommt aus `@omadia/plugin-api`
-(`import { factNodeId } from '@omadia/plugin-api';`).
+`factNodeId` kommt aus `@idaria/plugin-api`
+(`import { factNodeId } from '@idaria/plugin-api';`).
 
 **Spec-Pflicht — entity_systems Whitelist:**
 ```
@@ -909,7 +909,7 @@ packages, Stacktrace landet in `middleware/src/plugins/builder/…` o.ä.),
    - `report_pause` — Issue melden + Agent bis zum Fix pausieren
    - `skip` — kein Plattform-Bug, weiter ohne Issue
 3. Wenn der Operator `report_workaround` oder `report_pause` wählt:
-   `omadia_report_core_bug` aufrufen mit knappem Title, ausführlichem
+   `idaria_report_core_bug` aufrufen mit knappem Title, ausführlichem
    Body (Repro-Steps, Stacktrace, Spec-Snapshot in fenced Markdown),
    einem deterministischen **Fingerprint** (stabiler Hash aus
    Stack-Frame-Path + Error-Code) und einer Summary. Severity: `bug`
@@ -927,7 +927,7 @@ packages, Stacktrace landet in `middleware/src/plugins/builder/…` o.ä.),
    `patch_spec` in `builder_settings`. Der Builder-Loop checkt das
    Feld vor jedem Turn und wartet auf Operator-Resume.
 
-Issues entstehen ausschließlich über `omadia_report_core_bug`
+Issues entstehen ausschließlich über `idaria_report_core_bug`
 (GitHub-App oder Browser-Submit). Verwende keinen PAT und konsultiere
 nicht den Vault.
 

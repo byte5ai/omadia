@@ -6,10 +6,10 @@ import {
   formatSessionScope,
   parseSessionScope,
   type CommandPolicy,
-} from '@omadia/channel-sdk';
-import type { NativeTextToolHandler, NativeToolSpec } from '@omadia/plugin-api';
-import { resolveAgentComputerProfile, type AgentComputerProfile, type SandboxBackend } from '@omadia/sandbox';
-import { publish, type PublishRuntime, type PublishStore } from '@omadia/publish';
+} from '@idaria/channel-sdk';
+import type { NativeTextToolHandler, NativeToolSpec } from '@idaria/plugin-api';
+import { resolveAgentComputerProfile, type AgentComputerProfile, type SandboxBackend } from '@idaria/sandbox';
+import { publish, type PublishRuntime, type PublishStore } from '@idaria/publish';
 
 import { recordCommandPolicyOutcome } from '../commandPolicyMetrics.js';
 import { turnContext } from '../turnContext.js';

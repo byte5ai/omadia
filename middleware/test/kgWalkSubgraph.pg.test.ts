@@ -3,14 +3,14 @@ import { after, before, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { buildKgWalkPayload } from '@omadia/orchestrator-extras/dist/kgWalkPayload.js';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { buildKgWalkPayload } from '@idaria/orchestrator-extras/dist/kgWalkPayload.js';
 import type {
   KgWalkEdge,
   KnowledgeGraph,
   RecalledContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 

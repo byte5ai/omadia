@@ -123,7 +123,7 @@ describe('store "Lokal" vs "Installiert" bucketing (OM-27)', () => {
   });
 
   it('an installed plugin the hub also offers counts once, under Installiert (#1469)', () => {
-    const hub = { registry: 'omadia-public', download_url: 'https://h/x.zip', sha256: 'a' };
+    const hub = { registry: 'idaria-public', download_url: 'https://h/x.zip', sha256: 'a' };
     const installedFromHub = p('installed', undefined, hub);
     const updatable = p('update-available', undefined, hub);
     const offered = p('available', undefined, hub);

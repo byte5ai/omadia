@@ -1,7 +1,7 @@
-# omadia Desktop (native installer)
+# idaria Desktop (native installer)
 
-A native, no-Docker way to run the full omadia stack locally on macOS and Windows.
-The app bundles and supervises the existing omadia kernel and admin UI, and ships
+A native, no-Docker way to run the full idaria stack locally on macOS and Windows.
+The app bundles and supervises the existing idaria kernel and admin UI, and ships
 a **bundled PostgreSQL 17 + pgvector** engine so there is no database to
 install. An onboarding wizard collects your AI provider key on first run.
 
@@ -18,7 +18,7 @@ install. An onboarding wizard collects your AI provider key on first run.
 ```
 Electron main
  ├─ embedded PostgreSQL 17 + pgvector on a private Unix socket (Windows: loopback TCP), SCRAM for every connection
- ├─ kernel        ← forked from Electron-as-Node, DATABASE_URL → embedded engine as omadia_kernel
+ ├─ kernel        ← forked from Electron-as-Node, DATABASE_URL → embedded engine as idaria_kernel
  ├─ web-ui (Next) ← forked from Electron-as-Node, MIDDLEWARE_URL → kernel port
  ├─ vault key + keychain key + provider keys + DB passwords ← secrets.enc, OS keychain via Electron safeStorage
  └─ tray · auto-update · onboarding wizard
@@ -113,14 +113,14 @@ an electron-builder bump that copies differently fails in PR CI already.
 Signing is **fail-soft** — without secrets it still ships installers (ad-hoc on
 macOS):
 
-- **macOS** (the process already proven for `byte5ai/omadia-ui`; same `_HIGH5`
+- **macOS** (the process already proven for `byte5ai/idaria-ui`; same `_HIGH5`
   secret names so the existing values drop straight in):
   `APPLE_CERTIFICATE_P12_BASE64_HIGH5`, `APPLE_CERTIFICATE_PASSWORD_HIGH5`,
   `APPLE_ASC_KEY_ID_HIGH5`, `APPLE_ASC_ISSUER_ID_HIGH5`,
   `APPLE_ASC_KEY_P8_BASE64_HIGH5`, `APPLE_TEAM_ID_HIGH5`. The workflow imports the
   Developer ID cert, notarizes the `.app` via electron-builder, then
   `notarytool submit --wait` + `stapler staple` the DMG and verifies (rejects
-  ad-hoc) — identical to the omadia-ui flow.
+  ad-hoc) — identical to the idaria-ui flow.
 - **Windows — Azure Trusted Signing** (preferred): `AZURE_TENANT_ID`,
   `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGN_ENDPOINT`,
   `AZURE_SIGN_ACCOUNT`, `AZURE_SIGN_CERT_PROFILE`. electron-builder drives this
@@ -138,8 +138,8 @@ macOS):
   EAL4+ HSM, so a newly issued certificate cannot be exported to a file at all.
   Used only when the Azure secrets are absent.
 
-> Add the secrets under **byte5ai/omadia → Settings → Secrets → Actions**. The
-> Apple values are the same ones already in the omadia-ui repo (one Developer ID
+> Add the secrets under **byte5ai/idaria → Settings → Secrets → Actions**. The
+> Apple values are the same ones already in the idaria-ui repo (one Developer ID
 > per Apple account). Until the Windows secrets exist, Windows installers ship
 > unsigned — the installer still runs, but SmartScreen shows an "unknown
 > publisher" warning.
@@ -258,7 +258,7 @@ Accepted v1 limitations (tracked for a follow-up):
 ## macOS: two architectures
 
 macOS ships **arm64 and x64 separately**, each built on a runner of its own
-architecture. That is forced by the design, not a preference: the omadia runtime
+architecture. That is forced by the design, not a preference: the idaria runtime
 rides along as unpacked `extraResources` (native node modules plus the embedded
 Postgres engine), which electron-builder copies verbatim and cannot arch-split.
 An x64 bundle produced on an arm64 host would contain arm64 binaries and crash on
@@ -356,7 +356,7 @@ not in the page:
 - **The preload hands out only the document's own surface**
   (`src/bridgeSurface.ts`): the wizard gets the setup methods and the boot
   stream, the loading screen the boot stream, the web UI `uiReady` and
-  `setUiLocale`, anything else no `window.omadia` at all. Plugin iframes reach
+  `setUiLocale`, anything else no `window.idaria` at all. Plugin iframes reach
   the web UI's bridge through `window.parent`, so never add a method to the
   `app` surface that returns or writes a secret. `bridgeSurface.ts` is inlined
   into the sandboxed preload and must stay import-free.
@@ -396,7 +396,7 @@ app treats the file as irreplaceable:
 
 - **New keys only for a missing file.** If `secrets.enc` exists but cannot be
   read, decrypted or parsed, the app leaves it untouched. Boot stops at a dialog
-  ("omadia cannot open its secrets file") with advice for the step that failed,
+  ("idaria cannot open its secrets file") with advice for the step that failed,
   a *Show file* button and *Quit*. There is deliberately no *Re-run setup* and
   no "start over" button: the dialog also appears when a keychain prompt was
   merely denied.
@@ -472,7 +472,7 @@ and before the kernel gets its `DATABASE_URL`, the shell checks again that the
 server it started still runs and still holds its endpoint.
 
 The kernel connects the same way. The shell starts it with
-`OMADIA_DB_REQUIRE_SCRAM=1`, and every pool the kernel opens then refuses a
+`IDARIA_DB_REQUIRE_SCRAM=1`, and every pool the kernel opens then refuses a
 cleartext or MD5 request, a missing SCRAM offer and a login or ready report
 without an exchange before its password or any query is sent
 (`middleware/packages/harness-knowledge-graph-neon/src/scramOnlyClient.ts`, the
@@ -485,8 +485,8 @@ the tray shows an error and the shell leaves the restart to the user.
 
 | Role | Used by | May |
 |---|---|---|
-| `omadia` | the shell only (provisioning, extensions) | everything: it is the bootstrap superuser |
-| `omadia_kernel` | the kernel, via `DATABASE_URL` | own and change the `omadia` database and all it holds; no superuser, so no `COPY ... TO PROGRAM`, no server file access, no new roles or databases |
+| `idaria` | the shell only (provisioning, extensions) | everything: it is the bootstrap superuser |
+| `idaria_kernel` | the kernel, via `DATABASE_URL` | own and change the `idaria` database and all it holds; no superuser, so no `COPY ... TO PROGRAM`, no server file access, no new roles or databases |
 
 Both passwords are random, stored in `secrets.enc`, and written and read back
 before a cluster is created or its authentication touched. The kernel gets only
@@ -494,7 +494,7 @@ its own. The shell creates the `vector` and `pg_trgm` extensions itself,
 because pgvector is not a trusted extension and a non-superuser cannot create
 it.
 
-`omadia_kernel` owns its database, so the shell treats that database as
+`idaria_kernel` owns its database, so the shell treats that database as
 untrusted when it connects there as the superuser: every maintenance connection
 pins a fixed `search_path` (system catalogs first) and the ownership transfer
 schema-qualifies its calls, so a statement the shell runs cannot be redirected
@@ -514,7 +514,7 @@ What a start does:
   the server starts, the superuser gets its password in PostgreSQL's
   single-user mode (`postgres --single`, which opens no port), then
   `pg_hba.conf` switches to passwords. Only then does the server listen, and
-  `omadia_kernel` is created and takes over the database and every object the
+  `idaria_kernel` is created and takes over the database and every object the
   kernel had created. Logged at warn (`migrating a trust-authenticated
   cluster`).
 - **Stored password refused** (a lost or regenerated `secrets.enc`, a `pgdata`
@@ -568,7 +568,7 @@ every choice booted the same stack.
 - **Not switches:** semantic memory and diagrams. Nothing the shell can set
   turns them on. The embedding weights are fetched from Admin → Embedding
   Provider, and diagrams need the Diagrams plugin, a Kroki server and S3
-  storage, none of which a desktop install ships. `OMADIA_EMBEDDING_MODEL_DIR`
+  storage, none of which a desktop install ships. `IDARIA_EMBEDDING_MODEL_DIR`
   and `DIAGRAM_PUBLIC_BASE_URL` in the kernel env are locations those features
   use once set up, not switches.
 

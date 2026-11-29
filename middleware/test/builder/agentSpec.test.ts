@@ -41,12 +41,12 @@ describe('agentSpec', () => {
       assert.throws(() => parseAgentSpec({ ...validBase, id: '1foo' }));
     });
 
-    it('accepts an npm-scoped agent id (`@omadia/agent-<slug>`)', () => {
+    it('accepts an npm-scoped agent id (`@idaria/agent-<slug>`)', () => {
       // Builder now emits npm-scoped ids by default, analogous to the
-      // hand-coded `@omadia/agent-seo-analyst`. The legacy reverse-FQDN
+      // hand-coded `@idaria/agent-seo-analyst`. The legacy reverse-FQDN
       // form stays accepted (see `validBase` above).
-      const spec = parseAgentSpec({ ...validBase, id: '@omadia/agent-weather' });
-      assert.equal(spec.id, '@omadia/agent-weather');
+      const spec = parseAgentSpec({ ...validBase, id: '@idaria/agent-weather' });
+      assert.equal(spec.id, '@idaria/agent-weather');
     });
 
     it('rejects unknown top-level keys via strict()', () => {
@@ -233,15 +233,15 @@ describe('agentSpec', () => {
       // Catch-22 regression for the platform-ID-bifurcation: AgentIdSchema
       // (reverse-FQDN only) was previously also gating depends_on, so
       // Builder-emitted plugins literally could not reference any of the
-      // legacy `@omadia/*`-namespaced plugins (`@omadia/memory`,
-      // `@omadia/agent-seo-analyst`, etc.) — Zod failed before the
+      // legacy `@idaria/*`-namespaced plugins (`@idaria/memory`,
+      // `@idaria/agent-seo-analyst`, etc.) — Zod failed before the
       // manifestLinter even got a chance to check the installed catalog.
       const spec = parseAgentSpec({
         ...validBase,
-        depends_on: ['@omadia/agent-seo-analyst', 'de.byte5.integration.odoo'],
+        depends_on: ['@idaria/agent-seo-analyst', 'de.byte5.integration.odoo'],
       });
       assert.deepEqual(spec.depends_on, [
-        '@omadia/agent-seo-analyst',
+        '@idaria/agent-seo-analyst',
         'de.byte5.integration.odoo',
       ]);
     });
@@ -291,7 +291,7 @@ describe('agentSpec', () => {
             writes: [],
           },
           subAgents: {
-            calls: ['@omadia/agent-seo-analyst', 'de.byte5.agent.compliance'],
+            calls: ['@idaria/agent-seo-analyst', 'de.byte5.agent.compliance'],
             calls_per_invocation: 3,
           },
           llm: {
@@ -326,7 +326,7 @@ describe('agentSpec', () => {
         ...validBase,
         permissions: {
           subAgents: {
-            calls: ['@omadia/agent-x', 'de.byte5.agent.y'],
+            calls: ['@idaria/agent-x', 'de.byte5.agent.y'],
           },
         },
       });
@@ -459,7 +459,7 @@ describe('agentSpec', () => {
       // With additionalSlots → no error (mirrors what codegen.ts:646 now does)
       const withAdditional = validateSpecForCodegen(spec, {
         'ui-inbox-component':
-          'export default function Page() { return <main data-omadia-page="inbox" />; }',
+          'export default function Page() { return <main data-idaria-page="inbox" />; }',
       });
       assert.ok(
         !withAdditional.some((i) => i.code === 'ui_route_react_ssr_missing_component_slot'),
@@ -578,7 +578,7 @@ describe('agentSpec — capability plugin kind and retired persona fields', () =
     const base = parseAgentSpec(validBase);
     assert.equal(effectivePluginKind(base), 'tool');
     assert.equal(effectivePluginKind(parseAgentSpec({ ...validBase, network: { outbound: ['example.com'] } })), 'tool');
-    assert.equal(effectivePluginKind({ ...base, depends_on: ['@omadia/integration-odoo'] }), 'integration');
+    assert.equal(effectivePluginKind({ ...base, depends_on: ['@idaria/integration-odoo'] }), 'integration');
     assert.equal(
       effectivePluginKind({ ...base, setup_fields: [{ key: 'api_key', type: 'secret' }] }),
       'integration',
@@ -588,7 +588,7 @@ describe('agentSpec — capability plugin kind and retired persona fields', () =
       'tool',
     );
     assert.equal(
-      effectivePluginKind({ ...base, kind: 'tool', depends_on: ['@omadia/integration-odoo'] }),
+      effectivePluginKind({ ...base, kind: 'tool', depends_on: ['@idaria/integration-odoo'] }),
       'tool',
     );
   });

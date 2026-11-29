@@ -1,4 +1,4 @@
-import { providerApiKeyVaultKey } from '@omadia/llm-provider';
+import { providerApiKeyVaultKey } from '@idaria/llm-provider';
 import type { Request, RequestHandler, Response } from 'express';
 
 import { credentialEpoch } from '../auth/loginDevices.js';

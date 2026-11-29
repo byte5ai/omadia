@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 7, W40; issue #2324). Closes the two risks [ADR-0280](0280-channel-account-link-is-an-operator-offer-redeemed-by-the-channel.md) accepted on purpose; decided after the wave 7 recommendation and can be reversed.
+- **Deciders:** idaria maintainers (wave 7, W40; issue #2324). Closes the two risks [ADR-0280](0280-channel-account-link-is-an-operator-offer-redeemed-by-the-channel.md) accepted on purpose; decided after the wave 7 recommendation and can be reversed.
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -47,7 +47,7 @@ Chosen option: **A**.
   runs (`turnOriginGuard.ts`). A plugin gets only the guarded `agent` of the bundle (the part
   `ChatAgentBundle` types); the raw orchestrator and the stores stay the kernel's. "Holds" is what the plugin claimed, else
   what its manifest derives (`channelTypesOfPlugin`). `http` is never allowed, `api` only for
-  `@omadia/channel-api`. The kernel's own reads are not wrapped; the dispatcher already checks.
+  `@idaria/channel-api`. The kernel's own reads are not wrapped; the dispatcher already checks.
   A dropped origin is a `[security-audit]` log line; the turn runs context-free.
 - **`CoreApi.handleTurnStream`.** The plugin's scoped CoreApi stamps `channelId` with the
   plugin's own id, drops an origin of another plugin's channel type, and refuses a turn whose
@@ -95,5 +95,5 @@ Chosen option: **A**.
 - Code: `middleware/src/channels/turnOriginGuard.ts`, `middleware/src/channels/scopedCoreApi.ts`,
   `middleware/packages/harness-orchestrator/src/resolveTurnOwnerIdentity.ts`
   (`TurnIdentityDirectory`), `middleware/src/directory/directoryService.ts`.
-- Related: [ADR-0145](0145-turn-origin-states-where-a-turn-came-from.md), [ADR-0053](0053-service-access-by-declaration-one-provider-per-capability.md), [ADR-0225](0225-channel-account-links-to-an-omadia-user-only-through-the-kernel.md).
+- Related: [ADR-0145](0145-turn-origin-states-where-a-turn-came-from.md), [ADR-0053](0053-service-access-by-declaration-one-provider-per-capability.md), [ADR-0225](0225-channel-account-links-to-an-idaria-user-only-through-the-kernel.md).
 - Border: channels / identity.

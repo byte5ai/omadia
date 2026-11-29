@@ -1,7 +1,7 @@
 import { describe, it, before } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { KnowledgeGraphTool } from '@omadia/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { KnowledgeGraphTool } from '@idaria/orchestrator';
 
 async function seed(): Promise<InMemoryKnowledgeGraph> {
   const g = new InMemoryKnowledgeGraph();

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); kind
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); kind
   split `integration` / `tool` from #2143 (epic #2042, S2)
 - **Supersedes:** —
 
@@ -72,7 +72,7 @@ Chosen option: **A**.
   platform feature for generated plugins costs a spec field, a codegen branch and a template
   change (see the growth of `codegenUiRoute.ts` and the `external_reads` regions).
 - 🔴 **Bad:** Historical names stay in the contract (`AgentSpec`, `registerAgentTemplate`,
-  package ids `@omadia/agent-<slug>`, the legacy reverse-FQDN id form), because stored drafts
+  package ids `@idaria/agent-<slug>`, the legacy reverse-FQDN id form), because stored drafts
   and installed packages reference them.
 - ⚪ **Neutral:** The boilerplate `CLAUDE.md` is appended to the builder system prompt
   (`builderAgent.ts`, `prompts/builder-system.md`), so template and instructions ship together.

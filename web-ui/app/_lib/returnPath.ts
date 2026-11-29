@@ -55,7 +55,7 @@ export const MAX_RETURN_PATH_LENGTH = 2048;
  * keeps working under a stubbed or opaque (`"null"`) `window.location`, where
  * parsing against the origin would throw.
  */
-const PARSE_BASE = new URL('http://omadia.invalid');
+const PARSE_BASE = new URL('http://idaria.invalid');
 
 /**
  * The auth pages themselves. Returning to them after a login would show the

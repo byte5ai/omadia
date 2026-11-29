@@ -11,12 +11,12 @@ import { detectComposeProject, runUpdate } from '../src/updateJob.mjs';
 import { createFakeDocker, ops } from './_fakeDocker.mjs';
 
 const SERVICES = {
-  middleware: 'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
-  'web-ui': 'ghcr.io/byte5ai/omadia-web-ui:v0.74.0',
+  middleware: 'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
+  'web-ui': 'ghcr.io/byte5ai/idaria-web-ui:v0.74.0',
 };
 
-async function makeEnvFile(initial = 'VAULT_KEY=abc\nOMADIA_VERSION=v0.74.0\n') {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-job-'));
+async function makeEnvFile(initial = 'VAULT_KEY=abc\nIDARIA_VERSION=v0.74.0\n') {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-job-'));
   const file = path.join(dir, '.env');
   await fs.writeFile(file, initial, 'utf8');
   return file;
@@ -46,10 +46,10 @@ describe('runUpdate (#432)', () => {
     const envFile = await makeEnvFile();
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
-      project: 'omadia',
+      project: 'idaria',
       log,
       healthWaiter: async () => ({ ok: true, reason: 'version_match', observedVersion: 'v0.75.0' }),
     });
@@ -71,10 +71,10 @@ describe('runUpdate (#432)', () => {
 
     await assert.rejects(
       runUpdate({
-        engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+        engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
         config: makeConfig(envFile),
         targetVersion: 'v9.9.9',
-        project: 'omadia',
+        project: 'idaria',
         log,
       }),
       /manifest unknown/,
@@ -93,10 +93,10 @@ describe('runUpdate (#432)', () => {
     const envFile = await makeEnvFile();
 
     await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
-      project: 'omadia',
+      project: 'idaria',
       log,
       healthWaiter: async () => ({ ok: true, reason: 'version_match', observedVersion: 'v0.75.0' }),
     });
@@ -109,10 +109,10 @@ describe('runUpdate (#432)', () => {
     const envFile = await makeEnvFile();
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
-      project: 'omadia',
+      project: 'idaria',
       log,
       healthWaiter: async () => ({
         ok: false,
@@ -134,27 +134,27 @@ describe('runUpdate (#432)', () => {
     const running = [...docker.containers.values()];
     const images = running.map((c) => c.Config.Image).sort();
     assert.deepEqual(images, [
-      'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
-      'ghcr.io/byte5ai/omadia-web-ui:v0.74.0',
+      'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
+      'ghcr.io/byte5ai/idaria-web-ui:v0.74.0',
     ]);
     assert.deepEqual(
       running.map((c) => c.Name).sort(),
-      ['/omadia-middleware-1', '/omadia-web-ui-1'],
+      ['/idaria-middleware-1', '/idaria-web-ui-1'],
     );
   });
 
   it('rolls back when a container fails to be recreated mid-flight', async () => {
     const docker = createFakeDocker({
       services: SERVICES,
-      failCreateFor: 'omadia-web-ui:v0.75.0',
+      failCreateFor: 'idaria-web-ui:v0.75.0',
     });
     const envFile = await makeEnvFile();
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
-      project: 'omadia',
+      project: 'idaria',
       log,
       healthWaiter: async () => {
         throw new Error('health gate must not be reached');
@@ -168,7 +168,7 @@ describe('runUpdate (#432)', () => {
     const middleware = [...docker.containers.values()].find((c) =>
       c.Name.includes('middleware'),
     );
-    assert.equal(middleware.Config.Image, 'ghcr.io/byte5ai/omadia-middleware:v0.74.0');
+    assert.equal(middleware.Config.Image, 'ghcr.io/byte5ai/idaria-middleware:v0.74.0');
   });
 
   it('reports every phase in order and ends on `done` when the gate passes', async () => {
@@ -177,7 +177,7 @@ describe('runUpdate (#432)', () => {
     const phases = [];
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
       log,
@@ -196,7 +196,7 @@ describe('runUpdate (#432)', () => {
     const phases = [];
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
       log,
@@ -220,13 +220,13 @@ describe('runUpdate (#432)', () => {
   it('names the service that could not be replaced in the failure', async () => {
     const docker = createFakeDocker({
       services: SERVICES,
-      failCreateFor: 'omadia-web-ui:v0.75.0',
+      failCreateFor: 'idaria-web-ui:v0.75.0',
     });
     const envFile = await makeEnvFile();
     const phases = [];
 
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
       log,
@@ -244,7 +244,7 @@ describe('runUpdate (#432)', () => {
     const docker = createFakeDocker({ services: SERVICES });
     const envFile = await makeEnvFile();
     const result = await runUpdate({
-      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'omadia' }),
+      engine: createDockerEngine({ docker, config: makeConfig(envFile), project: 'idaria' }),
       config: makeConfig(envFile),
       targetVersion: 'v0.75.0',
       log,
@@ -259,10 +259,10 @@ describe('runUpdate (#432)', () => {
 
     await assert.rejects(
       runUpdate({
-        engine: createDockerEngine({ docker, config: makeConfig(envFile, { services: ['postgres'] }), project: 'omadia' }),
+        engine: createDockerEngine({ docker, config: makeConfig(envFile, { services: ['postgres'] }), project: 'idaria' }),
         config: makeConfig(envFile, { services: ['postgres'] }),
         targetVersion: 'v0.75.0',
-        project: 'omadia',
+        project: 'idaria',
         log,
       }),
       /protected service "postgres"/,
@@ -275,12 +275,12 @@ describe('runUpdate (#432)', () => {
     // Two containers claiming the same compose service.
     docker.containers.set('dup', {
       Id: 'dup',
-      Name: '/omadia-middleware-2',
+      Name: '/idaria-middleware-2',
       Config: {
         Image: SERVICES.middleware,
         Env: [],
         Labels: {
-          'com.docker.compose.project': 'omadia',
+          'com.docker.compose.project': 'idaria',
           'com.docker.compose.service': 'middleware',
         },
       },
@@ -291,10 +291,10 @@ describe('runUpdate (#432)', () => {
 
     await assert.rejects(
       runUpdate({
-        engine: createDockerEngine({ docker, config: makeConfig(envFile, { services: ['middleware'] }), project: 'omadia' }),
+        engine: createDockerEngine({ docker, config: makeConfig(envFile, { services: ['middleware'] }), project: 'idaria' }),
         config: makeConfig(envFile, { services: ['middleware'] }),
         targetVersion: 'v0.75.0',
-        project: 'omadia',
+        project: 'idaria',
         log,
       }),
       /scaled services are not supported/,
@@ -306,10 +306,10 @@ describe('runUpdate (#432)', () => {
 
     await assert.rejects(
       runUpdate({
-        engine: createDockerEngine({ docker, config: makeConfig('/nonexistent-dir/.env'), project: 'omadia' }),
+        engine: createDockerEngine({ docker, config: makeConfig('/nonexistent-dir/.env'), project: 'idaria' }),
         config: makeConfig('/nonexistent-dir/.env'),
         targetVersion: 'v0.75.0',
-        project: 'omadia',
+        project: 'idaria',
         log,
       }),
       /refusing to update/,
@@ -323,10 +323,10 @@ describe('runUpdate (#432)', () => {
 
 describe('detectComposeProject', () => {
   it('reads the project from the updater own container labels', async () => {
-    const docker = createFakeDocker({ services: { updater: 'omadia-updater:dev' } });
+    const docker = createFakeDocker({ services: { updater: 'idaria-updater:dev' } });
     const self = [...docker.containers.values()][0];
     const project = await detectComposeProject(docker, self.Id);
-    assert.equal(project, 'omadia');
+    assert.equal(project, 'idaria');
   });
 
   it('asks for explicit config when the label is missing', async () => {

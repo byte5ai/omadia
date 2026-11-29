@@ -49,7 +49,7 @@
  * unchecked. See `manifestLoader.ts` / `installService.ts`.
  *
  * WHY NOT RE2? A linear-time matcher would remove the need for (a) entirely,
- * but every Node binding for it is a native addon. omadia ships an Electron
+ * but every Node binding for it is a native addon. idaria ships an Electron
  * desktop build, where a native addon has to be rebuilt per Electron ABI and
  * per platform (and would have to survive the code-signing/notarisation path
  * that already cost this repo several releases). A worker thread is pure

@@ -22,7 +22,7 @@ import {
   readStoredTokens,
 } from '../../src/plugins/oauth/index.js';
 
-const PLUGIN_ID = '@omadia/integration-atlassian';
+const PLUGIN_ID = '@idaria/integration-atlassian';
 
 const plugin = adaptManifestV1({
   schema_version: '1',

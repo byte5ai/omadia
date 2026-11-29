@@ -3,7 +3,7 @@ import {
   type SkillInput,
   type SkillResourceInput,
   type SkillRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { parseSkillMarkdown, type ParsedSkillMarkdown } from './skillLoader.js';
 import { scanSkillForRisks, type SkillRisk } from './skillGuard.js';
@@ -48,7 +48,7 @@ export interface SkillImportResult {
   /** Number of bundled resource files carried by this import. */
   readonly resourceCount: number;
   /**
-   * Frontmatter lines dropped because omadia's frontmatter is flat `key: scalar`
+   * Frontmatter lines dropped because idaria's frontmatter is flat `key: scalar`
    * (see `parseSkillMarkdown`). Non-empty means the imported skill lost data —
    * surfaced in the preview so the user can fix the source rather than
    * discovering the truncation after the skill misbehaves.

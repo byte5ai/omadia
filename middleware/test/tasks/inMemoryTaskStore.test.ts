@@ -7,7 +7,7 @@ import {
   TaskLeaseLostError,
   runTaskReaperOnce,
   startTaskReaper,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * W2-2 — the seam's claim/lease + terminal-transition + orphan-reaper

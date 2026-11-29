@@ -19,7 +19,7 @@ import { foreignArchetypeGrants } from '../src/platform/facilitatorGuard.js';
 import { ENGINE, ODOO, routesHarness } from './_helpers/facilitatorRoutesHarness.js';
 
 const X = 'de.byte5.agent.x';
-const TRACKER = '@omadia/agent-github-issue-tracker';
+const TRACKER = '@idaria/agent-github-issue-tracker';
 
 const catalog = {
   get: (id: string) =>
@@ -69,7 +69,7 @@ describe('foreign archetype grants: boot reconcile', () => {
       rows.map((r) => `${r.agentId}:${r.pluginId}`),
       [`a-fallback:${ODOO}`, `a-mara:${ENGINE}`, `a-broken:${ENGINE}`],
     );
-    assert.ok(logs.some((m) => /removed the grant of '@omadia\/agent-facilitator' from agent 'fallback'/.test(m)));
+    assert.ok(logs.some((m) => /removed the grant of '@idaria\/agent-facilitator' from agent 'fallback'/.test(m)));
     assert.ok(logs.some((m) => /'broken'.*connection reset/.test(m)), 'a failing agent is logged, not thrown');
   });
 });

@@ -111,7 +111,7 @@ export {
 export { runRoutineMigrations } from './migrator.js';
 
 // Phase 5B: factory that wraps a RoutinesHandle into the cross-package
-// `routinesIntegration` service contract (defined in `@omadia/plugin-api`).
+// `routinesIntegration` service contract (defined in `@idaria/plugin-api`).
 // The kernel publishes the result; channel plugins consume via
 // `ctx.services.get<RoutinesIntegration>(...)` instead of constructor deps.
 export { createRoutinesIntegration } from './integration.js';

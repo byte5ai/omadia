@@ -1,8 +1,8 @@
 /**
- * @omadia/embedding-adapter-local — public barrel.
+ * @idaria/embedding-adapter-local — public barrel.
  *
  * Third `embeddingClient@1` adapter, and the only keyless one (OM-84 /
- * byte5ai/omadia#1003). The contract lives in `@omadia/plugin-api`; this
+ * byte5ai/idaria#1003). The contract lives in `@idaria/plugin-api`; this
  * package ships the in-process onnxruntime transport plus its plugin
  * lifecycle.
  */

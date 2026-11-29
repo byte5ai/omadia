@@ -129,7 +129,7 @@ const HIDDEN_CONTENT_RE = new RegExp(
 );
 
 const PATTERNS: readonly Pattern[] = [
-  // Patterns cover English + German (omadia is German-facing), so a German
+  // Patterns cover English + German (idaria is German-facing), so a German
   // injection like "ignoriere alle vorherigen Anweisungen" is caught too. All
   // quantifiers stay upper-bounded — no catastrophic backtracking.
   //

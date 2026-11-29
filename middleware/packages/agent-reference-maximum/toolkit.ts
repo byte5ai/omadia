@@ -4,7 +4,7 @@ import type {
   KnowledgeGraphAccessor,
   LlmAccessor,
   NativeToolAttachment,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { buildNoteCardAttachment } from './attachments.js';
 import { extractFromNote, extractWithLlm } from './extractor.js';

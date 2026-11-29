@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { memoryContextKey } from '@omadia/channel-sdk';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { memoryContextKey } from '@idaria/channel-sdk';
 
 import {
   bundledSeedEntries,

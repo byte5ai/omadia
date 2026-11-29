@@ -34,7 +34,7 @@ const {
   mockSubmitCliLoginCode: vi.fn(),
 }));
 
-const CLI_TOOLS_DIR = '/var/lib/omadia/cli-tools';
+const CLI_TOOLS_DIR = '/var/lib/idaria/cli-tools';
 
 vi.mock('../../../../_lib/api', () => ({
   getCliBackends: mockGetCliBackends,

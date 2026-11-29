@@ -6,7 +6,7 @@ import {
   isNoReply,
   resolveAiDisclosure,
   toSemanticAnswer,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 const DE_STANDARD = 'Diese Antwort wurde von einem KI-System erzeugt.';
 

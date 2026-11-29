@@ -11,7 +11,7 @@
  * skip this or scan headers/sample-only").
  *
  * Scanning uses the SAME `createBaselineDetector()` (C0 regex) pass that
- * protects free-text user prompts today (`@omadia/plugin-privacy-guard`).
+ * protects free-text user prompts today (`@idaria/plugin-privacy-guard`).
  * Only `string`-typed columns are scanned. A `number`/`boolean`/`date`
  * column is, by construction, a cell that parsed cleanly as a
  * number/bool/date for EVERY row — there is no free-text surface left for
@@ -54,13 +54,13 @@ import { parse as parseCsvSync } from 'csv-parse/sync';
 import {
   createBaselineDetector,
   maskTableCells,
-} from '@omadia/plugin-privacy-guard';
+} from '@idaria/plugin-privacy-guard';
 import type {
   DatasetColumnSchema,
   DatasetColumnType,
   DatasetIngestResult,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { encryptCell, type DatasetCellKey } from './datasetCellCrypto.js';
 import {
@@ -523,7 +523,7 @@ export interface ImportCsvDatasetInput {
   bytes: Buffer;
   datasetName: string;
   sourceFileName: string;
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   sourceStorageKey?: string;
 }
 
@@ -546,7 +546,7 @@ export async function importCsvDataset(
   const built = await buildDatasetFromCsv(input.bytes);
   if (!built.ok) return built;
   const result = await input.graph.ingestDataset({
-    ownerOmadiaUserId: input.ownerOmadiaUserId,
+    ownerIdariaUserId: input.ownerIdariaUserId,
     name: input.datasetName,
     sourceFileName: input.sourceFileName,
     ...(input.sourceStorageKey

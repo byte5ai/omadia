@@ -1,11 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 // Imported from the SAME relative source path `queryDatasetTool.ts` itself
-// uses (not the built `@omadia/orchestrator` package) — tsx loads test files
+// uses (not the built `@idaria/orchestrator` package) — tsx loads test files
 // straight from source, so importing the compiled package here would create
 // a SECOND module instance with its own AsyncLocalStorage, and turnContext
 // set in the test would never be visible inside the tool.
@@ -14,14 +14,14 @@ import { resolveTurnOwnerIdentity } from '../packages/harness-orchestrator/src/r
 import { QueryDatasetTool } from '../packages/harness-orchestrator/src/tools/queryDatasetTool.js';
 
 // #430 fixup (reviewer round 5) — `QueryDatasetTool` now reads
-// `resolvedOmadiaUserId`, not the raw `userId`. These existing tests treat
+// `resolvedIdariaUserId`, not the raw `userId`. These existing tests treat
 // the two as equal (HTTP/CLI-turn shape: no `channelIdentity`, so
-// `resolvedOmadiaUserId` === `userId` by `resolveTurnOwnerIdentity`'s
+// `resolvedIdariaUserId` === `userId` by `resolveTurnOwnerIdentity`'s
 // fallback rule) — see the dedicated channel-turn test below for the case
 // where they diverge.
 function asUser(userId: string, fn: () => Promise<string>): Promise<string> {
   return turnContext.run(
-    { turnId: 't', turnDate: '2026-01-01', userId, resolvedOmadiaUserId: userId },
+    { turnId: 't', turnDate: '2026-01-01', userId, resolvedIdariaUserId: userId },
     fn,
   );
 }
@@ -37,7 +37,7 @@ describe('QueryDatasetTool', () => {
   it('list_datasets, get_schema, and query_rows round-trip for the owning user', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Sales',
       sourceFileName: 'sales.csv',
       columns: [
@@ -79,7 +79,7 @@ describe('QueryDatasetTool', () => {
   it('never leaks existence of another user\'s dataset', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'Secret',
       sourceFileName: 's.csv',
       columns: [{ name: 'v', type: 'number' }],
@@ -94,19 +94,19 @@ describe('QueryDatasetTool', () => {
 
   // #430 fixup (reviewer round 5) — the bug this closes: a channel turn
   // (Teams/Slack/Telegram) imports a dataset under the CANONICAL
-  // `omadiaUserId`, but `query_dataset` used to read the RAW channel-native
+  // `idariaUserId`, but `query_dataset` used to read the RAW channel-native
   // id from `turnContext.current()?.userId` — those never match, so the
   // exact user/channel that just imported a dataset could never find it
   // again. Uses the SAME production resolution helper
   // (`resolveTurnOwnerIdentity`) the orchestrator now calls once per turn,
   // and builds the turnContext the same shape a real channel turn gets
-  // (`userId` = raw channel-native id, `resolvedOmadiaUserId` = the
+  // (`userId` = raw channel-native id, `resolvedIdariaUserId` = the
   // resolved canonical uuid) — not a hand-picked value that would pass even
   // if the real wiring were broken. Imports directly via
   // `KnowledgeGraph.ingestDataset` (full CSV-attachment wiring is covered
   // by `orchestratorCsvDatasetIdentity.test.ts`) since `resolveOrCreate
   // ChannelIdentity` is documented idempotent — a real import turn through
-  // `ingestAttachments` would resolve to the exact same `omadiaUserId`.
+  // `ingestAttachments` would resolve to the exact same `idariaUserId`.
   it('finds a dataset imported by a channel turn when queried by the SAME channel turn', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const rawChannelUserId = 'aad-oid-channel-1';
@@ -114,16 +114,16 @@ describe('QueryDatasetTool', () => {
 
     // What the orchestrator's per-turn resolution computes at turn start —
     // this is the identical call `runTurn`/`chatStream` make.
-    // #568 widened the return to `{ omadiaUserId, authSubjectKey }` so the one
+    // #568 widened the return to `{ idariaUserId, authSubjectKey }` so the one
     // round-trip also carries the IdP subject the MCP token is keyed on. The
     // dataset-ACL half this test covers still reads only the canonical id.
-    const { omadiaUserId: resolvedOmadiaUserId } = await resolveTurnOwnerIdentity(
+    const { idariaUserId: resolvedIdariaUserId } = await resolveTurnOwnerIdentity(
       graph,
       { userId: rawChannelUserId, channelIdentity },
     );
-    assert.ok(resolvedOmadiaUserId, 'channel identity must resolve to a canonical id');
+    assert.ok(resolvedIdariaUserId, 'channel identity must resolve to a canonical id');
     assert.notEqual(
-      resolvedOmadiaUserId,
+      resolvedIdariaUserId,
       rawChannelUserId,
       'the resolved id must NOT be the raw channel-native id',
     );
@@ -131,7 +131,7 @@ describe('QueryDatasetTool', () => {
     // The import path: writes ownership under the CANONICAL id (mirrors
     // `ingestAttachments` after the #430 fixup).
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: resolvedOmadiaUserId as string,
+      ownerIdariaUserId: resolvedIdariaUserId as string,
       name: 'Channel import',
       sourceFileName: 'data.csv',
       columns: [{ name: 'v', type: 'number' }],
@@ -141,14 +141,14 @@ describe('QueryDatasetTool', () => {
     const tool = new QueryDatasetTool(graph);
 
     // The query path, from the SAME channel turn: turnContext carries both
-    // the raw `userId` AND the resolved `resolvedOmadiaUserId`, exactly as
+    // the raw `userId` AND the resolved `resolvedIdariaUserId`, exactly as
     // `runTurn`/`chatStream` now populate it.
     const listed = await turnContext.run(
       {
         turnId: 't-channel',
         turnDate: '2026-01-01',
         userId: rawChannelUserId,
-        resolvedOmadiaUserId,
+        resolvedIdariaUserId,
       },
       () => tool.handle({ query: 'list_datasets' }),
     );
@@ -165,7 +165,7 @@ describe('QueryDatasetTool', () => {
         turnId: 't-channel',
         turnDate: '2026-01-01',
         userId: rawChannelUserId,
-        resolvedOmadiaUserId,
+        resolvedIdariaUserId,
       },
       () => tool.handle({ query: 'get_schema', dataset_id: datasetId }),
     );
@@ -175,14 +175,14 @@ describe('QueryDatasetTool', () => {
     // still reading the raw `userId` (pre-fixup behaviour), it would list
     // the dataset under the WRONG (raw) id. Prove ownership is keyed to the
     // canonical id only — the raw id owns nothing in the graph directly.
-    const ownedByRawId = await graph.listDatasets({ ownerOmadiaUserId: rawChannelUserId });
+    const ownedByRawId = await graph.listDatasets({ ownerIdariaUserId: rawChannelUserId });
     assert.equal(
       ownedByRawId.length,
       0,
       'the raw channel-native id must never itself own the dataset',
     );
 
-    // And a turn that only has the raw id (no `resolvedOmadiaUserId` —
+    // And a turn that only has the raw id (no `resolvedIdariaUserId` —
     // resolution failed/unavailable) is correctly treated as "no identity",
     // not silently allowed through with the wrong id.
     const noResolvedId = await turnContext.run(
@@ -195,7 +195,7 @@ describe('QueryDatasetTool', () => {
   it('surfaces a validation error for an unknown column without throwing', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [{ name: 'v', type: 'number' }],
@@ -215,7 +215,7 @@ describe('QueryDatasetTool', () => {
   it('#1849 — refuses a filter on an encrypted column with a precise error and no ciphertext', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [{ name: 'email', type: 'string' }],
@@ -237,7 +237,7 @@ describe('QueryDatasetTool', () => {
   it('refuses a filter on a __k_ link-key column before touching the graph', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [
@@ -351,7 +351,7 @@ describe('QueryDatasetTool — dataset_id validation (#1093)', () => {
   it('still resolves a real dataset by its uuid id', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: 'user-1',
+      ownerIdariaUserId: 'user-1',
       name: 'D',
       sourceFileName: 'd.csv',
       columns: [{ name: 'v', type: 'number' }],

@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-discussion"
+  id: "@idaria/plugin-discussion"
   name: "Agent Discussion"
   version: "0.3.0"
   kind: "tool"
@@ -11,15 +11,15 @@ identity:
     de: "Lässt diesen Agenten in dem Chat, in dem er gerade angesprochen wurde, eine begrenzte, sichtbare Themenkonversation mit einem anderen Agenten eröffnen. Jeder Agent postet unter seinem eigenen Bot."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "collaboration"
     - "agents"
 
 compat:
-  # ctx.services.getOptional arrived in @omadia/plugin-api 1.3.0.
+  # ctx.services.getOptional arrived in @idaria/plugin-api 1.3.0.
   core: ">=1.3 <2.0"
   node: ">=20"
 

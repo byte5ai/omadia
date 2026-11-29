@@ -21,7 +21,7 @@ describe('parseAgentCommand', () => {
     assert.deepEqual(parseAgentCommand('/agent "Mira"'), { kind: 'select', name: 'Mira' });
     assert.deepEqual(parseAgentCommand('/agent'), { kind: 'clear' });
     assert.deepEqual(parseAgentCommand('/agents'), { kind: 'list' });
-    assert.deepEqual(parseAgentCommand('/AGENT@omadia_bot Mira'), { kind: 'select', name: 'Mira' });
+    assert.deepEqual(parseAgentCommand('/AGENT@idaria_bot Mira'), { kind: 'select', name: 'Mira' });
   });
 
   it('ordinary text is not a command', () => {
@@ -126,7 +126,7 @@ describe('KernelAgentSelectionService', () => {
 });
 
 describe('managementChatAgent — the ChatAgent a channel gets from routing', () => {
-  async function stream(agent: import('@omadia/channel-sdk').ChatAgent, text: string) {
+  async function stream(agent: import('@idaria/channel-sdk').ChatAgent, text: string) {
     const events = [];
     for await (const e of agent.chatStream({ userMessage: text })) events.push(e);
     return events;

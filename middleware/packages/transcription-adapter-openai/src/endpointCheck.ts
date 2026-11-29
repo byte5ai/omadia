@@ -1,4 +1,4 @@
-import type { PluginConnectionVerdict } from '@omadia/plugin-api';
+import type { PluginConnectionVerdict } from '@idaria/plugin-api';
 import { fetch as undiciFetch } from 'undici';
 
 /**

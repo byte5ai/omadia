@@ -6,7 +6,7 @@
  * pinned by `778RouteMounts.wiring.test.ts`; this file mounts the router
  * itself behind a session stub standing in for `requireAuth`.
  *
- * #778 S1: every caller identity comes from `req.session.omadia_user_id`.
+ * #778 S1: every caller identity comes from `req.session.idaria_user_id`.
  * The stub sets that claim from the `x-test-user` header, and sets NO
  * session at all when the header is absent, so each case can exercise the
  * 401 path without a second app instance.
@@ -17,7 +17,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 
-import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@idaria/channel-sdk';
 import express, { type Express } from 'express';
 
 import { InMemoryCredentialAskStore, type CredentialAskStore } from '../src/credentials/asks.js';
@@ -45,12 +45,12 @@ async function startApp(store: CredentialAskStore): Promise<Running> {
     const user = req.header('x-test-user');
     const subOnly = req.header('x-test-sub-only');
     if (subOnly !== undefined) {
-      // A real session whose login did not resolve an omadia_user_id.
+      // A real session whose login did not resolve an idaria_user_id.
       (req as unknown as { session?: Record<string, string> }).session = { sub: subOnly, email: subOnly };
     } else if (user !== undefined) {
       // Only the claim the router reads — the rest of `SessionClaims` is
       // deliberately absent, so a `sub`/`email` fallback would find nothing.
-      (req as unknown as { session?: { omadia_user_id?: string } }).session = { omadia_user_id: user };
+      (req as unknown as { session?: { idaria_user_id?: string } }).session = { idaria_user_id: user };
     }
     next();
   });
@@ -140,12 +140,12 @@ describe('#578 / #778 S1 credential ask routes — identity comes from the sessi
     }
   });
 
-  it('a whitespace-only omadia_user_id is no identity either — 401', async () => {
+  it('a whitespace-only idaria_user_id is no identity either — 401', async () => {
     const r = await get('/mine', '   ');
     assert.equal(r.status, 401);
   });
 
-  it('no sub/email fallback: a session without omadia_user_id is 401 even when sub/email name the owner', async () => {
+  it('no sub/email fallback: a session without idaria_user_id is 401 even when sub/email name the owner', async () => {
     const res = await fetch(`${running.baseUrl}/pending`, { headers: { 'x-test-sub-only': OWNER_ID } });
     assert.equal(res.status, 401);
     assert.equal(((await res.json()) as Record<string, unknown>).code, 'auth.required');

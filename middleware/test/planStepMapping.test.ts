@@ -1,16 +1,16 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   PLAN_STEP_ANSWER_EVIDENCE,
   isEvidencedPlanStepDone,
   planNodeId,
   type LlmCompleteResult,
   type PluginContext,
-} from '@omadia/plugin-api';
-import type { TurnAnnotation, TurnHook, TurnHookPayload, TurnHookPoint } from '@omadia/orchestrator';
-import { activate } from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-api';
+import type { TurnAnnotation, TurnHook, TurnHookPayload, TurnHookPoint } from '@idaria/orchestrator';
+import { activate } from '@idaria/plugin-plan-runner';
 
 import { parseStepMapping } from '../packages/harness-plugin-plan-runner/src/stepMapper.js';
 

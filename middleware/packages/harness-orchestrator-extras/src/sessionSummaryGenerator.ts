@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — SessionSummaryGenerator (palaia / OB-75).
+ * @idaria/orchestrator-extras — SessionSummaryGenerator (palaia / OB-75).
  *
  * Haiku-backed bullet-list summary for a session. Called lazy-on-demand
  * by the `BriefingService` when, during a `loadSessionBriefing` call,
@@ -19,8 +19,8 @@
  * attempted.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
 import { renderUserLine } from './recordingTranscriptRender.js';
 
 import type { OpenJobPrivacy } from './jobPrivacy.js';

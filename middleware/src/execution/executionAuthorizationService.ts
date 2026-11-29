@@ -20,7 +20,7 @@ import {
   type ExecutionTarget,
   type OpenExecutionScopeRequest,
   type SessionConversationState,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { ExecutionScopeStore, ReservationRow, ScopeRow } from './scopeStore.js';
 import type { SessionConversationStore } from './sessionConversationStore.js';

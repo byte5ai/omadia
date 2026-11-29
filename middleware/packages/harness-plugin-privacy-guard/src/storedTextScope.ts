@@ -22,7 +22,7 @@ import type {
   PrivacyStoredTextScope,
   PromptMaskedSpanInfo,
   PromptPiiDetector,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { withC1Priority, type C1Priority } from './c1Detector.js';
 import { resolveOwnNames } from './ownNames.js';

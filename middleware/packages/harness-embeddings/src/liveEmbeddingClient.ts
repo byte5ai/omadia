@@ -1,4 +1,4 @@
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 
 /**
  * #1815 / ADR-0194 — where a consumer gets its embedding client from.

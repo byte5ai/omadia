@@ -13,7 +13,7 @@ services:
   middleware:
     environment:
       # In-network DNS name — the middleware reaches Ollama over the shared
-      # `omadia` network, not the host's localhost.
+      # `idaria` network, not the host's localhost.
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_EMBEDDING_MODEL: nomic-embed-text
     depends_on:
@@ -30,7 +30,7 @@ services:
       - '127.0.0.1:11434:11434'
     volumes:
       - ollama-data:/root/.ollama
-    networks: [omadia]
+    networks: [idaria]
 
   # One-shot: pulls the embedding model into the Ollama volume on first run.
   # Re-running is cheap — the pull short-circuits if the model is present.
@@ -38,7 +38,7 @@ services:
     image: ollama/ollama:latest
     depends_on:
       - ollama
-    networks: [omadia]
+    networks: [idaria]
     entrypoint:
       - sh
       - -c

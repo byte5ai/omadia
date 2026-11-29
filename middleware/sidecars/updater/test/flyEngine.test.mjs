@@ -22,10 +22,10 @@ const CONFIG = {
   services: ['middleware', 'web-ui'],
   selfService: 'updater',
   flyApps: {
-    middleware: 'omadia-middleware-x',
-    'web-ui': 'omadia-web-ui-x',
+    middleware: 'idaria-middleware-x',
+    'web-ui': 'idaria-web-ui-x',
   },
-  healthUrl: 'https://omadia-middleware-x.fly.dev/health',
+  healthUrl: 'https://idaria-middleware-x.fly.dev/health',
   healthTimeoutMs: 1_000,
 };
 
@@ -39,9 +39,9 @@ describe('fly engine — resolving targets', () => {
     const target = await engine.resolveTarget('middleware');
 
     assert.equal(target.service, 'middleware');
-    assert.equal(target.currentImage, 'ghcr.io/byte5ai/omadia-middleware:v0.74.0');
-    assert.equal(target.repo, 'ghcr.io/byte5ai/omadia-middleware');
-    assert.equal(target.handle.app, 'omadia-middleware-x');
+    assert.equal(target.currentImage, 'ghcr.io/byte5ai/idaria-middleware:v0.74.0');
+    assert.equal(target.repo, 'ghcr.io/byte5ai/idaria-middleware');
+    assert.equal(target.handle.app, 'idaria-middleware-x');
   });
 
   it('refuses a service with no Fly app configured', async () => {
@@ -56,7 +56,7 @@ describe('fly engine — resolving targets', () => {
 
   it('refuses a scaled app rather than replacing one machine of several', async () => {
     const api = createFakeFlyApi();
-    const app = 'omadia-middleware-x';
+    const app = 'idaria-middleware-x';
     const original = api.machines.get(app);
     api.listMachines = async () => [original, { ...original, id: 'm99' }];
     const engine = createFlyEngine({ config: CONFIG, api, manifestCheck: ok });
@@ -66,7 +66,7 @@ describe('fly engine — resolving targets', () => {
 
   it('ignores destroyed machines when counting', async () => {
     const api = createFakeFlyApi();
-    const original = api.machines.get('omadia-middleware-x');
+    const original = api.machines.get('idaria-middleware-x');
     api.listMachines = async () => [{ ...original, id: 'm-old', state: 'destroyed' }, original];
     const engine = createFlyEngine({ config: CONFIG, api, manifestCheck: ok });
 
@@ -88,12 +88,12 @@ describe('fly engine — replacing a machine', () => {
 
   it('changes ONLY the image and preserves everything else', async () => {
     const target = await engine.resolveTarget('middleware');
-    const before = JSON.parse(JSON.stringify(api.machines.get('omadia-middleware-x').config));
+    const before = JSON.parse(JSON.stringify(api.machines.get('idaria-middleware-x').config));
 
-    await engine.replace(target, 'ghcr.io/byte5ai/omadia-middleware:v0.75.0', (m) => logs.push(m));
+    await engine.replace(target, 'ghcr.io/byte5ai/idaria-middleware:v0.75.0', (m) => logs.push(m));
 
     const sent = api.calls.find((c) => c.op === 'update').config;
-    assert.equal(sent.image, 'ghcr.io/byte5ai/omadia-middleware:v0.75.0');
+    assert.equal(sent.image, 'ghcr.io/byte5ai/idaria-middleware:v0.75.0');
     // The fields a hand-built request body would have dropped.
     assert.deepEqual(sent.mounts, before.mounts, 'the volume mount must survive');
     assert.deepEqual(sent.checks, before.checks, 'health checks must survive');
@@ -128,7 +128,7 @@ describe('fly engine — replacing a machine', () => {
     // The lease must be handed back last, not abandoned: it would keep
     // blocking writes for the rest of its TTL otherwise.
     assert.equal(sequence[sequence.length - 1], 'release');
-    assert.equal(api.leaseHeld('omadia-middleware-x'), null);
+    assert.equal(api.leaseHeld('idaria-middleware-x'), null);
   });
 
   it('sends the lease nonce with the update, or Fly rejects its own lease', async () => {
@@ -153,7 +153,7 @@ describe('fly engine — replacing a machine', () => {
     // Without this the rollback that follows a failed update hits 409 too,
     // and the machine stays locked against `fly deploy` for the full TTL.
     assert.ok(flyOps(failing).includes('release'));
-    assert.equal(failing.leaseHeld('omadia-middleware-x'), null);
+    assert.equal(failing.leaseHeld('idaria-middleware-x'), null);
   });
 
   it('continues without a lease rather than refusing to update', async () => {
@@ -194,12 +194,12 @@ describe('fly engine — end to end through runUpdate', () => {
 
     assert.equal(result.ok, true);
     assert.equal(
-      api.machines.get('omadia-middleware-x').config.image,
-      'ghcr.io/byte5ai/omadia-middleware:v0.75.0',
+      api.machines.get('idaria-middleware-x').config.image,
+      'ghcr.io/byte5ai/idaria-middleware:v0.75.0',
     );
     assert.equal(
-      api.machines.get('omadia-web-ui-x').config.image,
-      'ghcr.io/byte5ai/omadia-web-ui:v0.75.0',
+      api.machines.get('idaria-web-ui-x').config.image,
+      'ghcr.io/byte5ai/idaria-web-ui:v0.75.0',
     );
   });
 
@@ -229,7 +229,7 @@ describe('fly engine — end to end through runUpdate', () => {
     // while the machine was serving the new build.
     const api = createFakeFlyApi({ waitThrows: true });
     const engine = createFlyEngine({ config: CONFIG, api, manifestCheck: ok });
-    const before = api.machines.get('omadia-middleware-x').config.image;
+    const before = api.machines.get('idaria-middleware-x').config.image;
 
     const result = await runUpdate({
       engine,
@@ -242,7 +242,7 @@ describe('fly engine — end to end through runUpdate', () => {
     assert.equal(result.ok, false);
     assert.equal(result.rolledBack, true);
     assert.equal(
-      api.machines.get('omadia-middleware-x').config.image,
+      api.machines.get('idaria-middleware-x').config.image,
       before,
       'a "rolled back" job must actually leave the previous image running',
     );
@@ -266,17 +266,17 @@ describe('fly engine — end to end through runUpdate', () => {
 
     assert.equal(result.rolledBack, true);
     assert.equal(
-      api.machines.get('omadia-middleware-x').config.image,
-      'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
+      api.machines.get('idaria-middleware-x').config.image,
+      'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
     );
     assert.equal(
-      api.machines.get('omadia-web-ui-x').config.image,
-      'ghcr.io/byte5ai/omadia-web-ui:v0.74.0',
+      api.machines.get('idaria-web-ui-x').config.image,
+      'ghcr.io/byte5ai/idaria-web-ui:v0.74.0',
     );
   });
 
   it('rolls back the app it already moved when the second update fails', async () => {
-    const api = createFakeFlyApi({ failUpdateFor: 'omadia-web-ui:v0.75.0' });
+    const api = createFakeFlyApi({ failUpdateFor: 'idaria-web-ui:v0.75.0' });
     const engine = createFlyEngine({ config: CONFIG, api, manifestCheck: ok });
 
     const result = await runUpdate({
@@ -292,8 +292,8 @@ describe('fly engine — end to end through runUpdate', () => {
     assert.equal(result.ok, false);
     assert.equal(result.rolledBack, true);
     assert.equal(
-      api.machines.get('omadia-middleware-x').config.image,
-      'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
+      api.machines.get('idaria-middleware-x').config.image,
+      'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
     );
   });
 

@@ -32,15 +32,15 @@ import { createServer, type Server } from 'node:http';
 import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 
-import { NoopAgentPrioritiesStore } from '@omadia/plugin-api';
-import type { AgentPrioritiesStore } from '@omadia/plugin-api';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { createDevMemoryRouter, InMemoryMemoryStore } from '@omadia/memory';
+import { NoopAgentPrioritiesStore } from '@idaria/plugin-api';
+import type { AgentPrioritiesStore } from '@idaria/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { createDevMemoryRouter, InMemoryMemoryStore } from '@idaria/memory';
 import type {
   LastSweep,
   LifecycleService,
   LifecycleStats,
-} from '@omadia/knowledge-graph-neon/dist/lifecycleService.js';
+} from '@idaria/knowledge-graph-neon/dist/lifecycleService.js';
 
 // The three sweep-stat shapes live in sibling modules (`decayJob`, `gc`,
 // `accessTracker`) and are not re-exported from `lifecycleService`. Derived
@@ -67,7 +67,7 @@ import {
   mountKnowledgeGraphAdmin,
 } from '../../src/routes/graphRouterMounts.js';
 
-/** Where `@omadia/memory` and `@omadia/memory-postgres` register their browser. */
+/** Where `@idaria/memory` and `@idaria/memory-postgres` register their browser. */
 export const DEV_MEMORY_PATH = `${DEV_PATH_PREFIX}/memory`;
 
 /** The allowlist entry #669 deleted, restored verbatim for the negative case. */
@@ -79,7 +79,7 @@ const OPERATOR_EMAIL = 'operator@example.com';
 /**
  * Re-exported so `devEndpointsAuth.e2e`'s six call sites keep their import,
  * while the behaviour lives in ONE place (#1024). The local copy this replaces
- * ignored `OMADIA_EXPECT_LOOPBACK`, so on a listener-denied runner the whole
+ * ignored `IDARIA_EXPECT_LOOPBACK`, so on a listener-denied runner the whole
  * auth e2e passed green without asserting a single 401.
  */
 export { isSandboxListenDenied } from '../_helpers/listenLoopback.js';
@@ -167,7 +167,7 @@ export interface DevEndpointsHarnessOptions {
   /**
    * #1350 — register the real `createDevMemoryRouter` at `/api/dev/memory`
    * through a real `PluginRouteRegistry`, flushed AFTER the dev mounts, the
-   * way `@omadia/memory` reaches production via `pluginRouteRegistry.mountAll`.
+   * way `@idaria/memory` reaches production via `pluginRouteRegistry.mountAll`.
    */
   readonly withDevMemoryPluginRoute?: boolean;
   /**
@@ -262,7 +262,7 @@ export async function startDevEndpointsHarness(
     const store = new InMemoryMemoryStore();
     await store.writeFile('/memories/chat-sessions/s1.json', '{"turns":[]}');
     const registry = new PluginRouteRegistry({ sessionAuth: () => requireAuth });
-    registry.register(DEV_MEMORY_PATH, createDevMemoryRouter({ store }), '@omadia/memory');
+    registry.register(DEV_MEMORY_PATH, createDevMemoryRouter({ store }), '@idaria/memory');
     registry.mountAll(app);
   }
 

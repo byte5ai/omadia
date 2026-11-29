@@ -17,7 +17,7 @@ import type { DiscretionPort } from '../../packages/harness-orchestrator/src/dis
 import { createDiscretionTurnState } from '../../packages/harness-orchestrator/src/discretion/turnLabels.js';
 import { guardIntegrationEgress } from '../../packages/harness-orchestrator/src/discretion/toolFlow.js';
 
-const hrRecord: DiscretionLabel = { kind: 'source', system: '@omadia/odoo-hr', restricted: true };
+const hrRecord: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
 const otherRoom: DiscretionLabel = { kind: 'context', key: 'teams:dm-ab', readers: readersOf(['a', 'b']) };
 
 const EFFECTS: Record<string, 'read' | 'write' | 'none'> = {
@@ -31,8 +31,8 @@ const port: DiscretionPort = {
   labelsOf: async () => new Map(),
   persistLabels: async () => undefined,
   audit: () => undefined,
-  toolEffectOf: (system, toolName) => (system === '@omadia/crm' ? (EFFECTS[toolName] ?? 'unknown') : 'unknown'),
-  pluginEffectOf: (system) => (system === '@omadia/crm' ? 'write' : 'unknown'),
+  toolEffectOf: (system, toolName) => (system === '@idaria/crm' ? (EFFECTS[toolName] ?? 'unknown') : 'unknown'),
+  pluginEffectOf: (system) => (system === '@idaria/crm' ? 'write' : 'unknown'),
 };
 
 function call(toolName: string, labels: LabelSet) {
@@ -42,7 +42,7 @@ function call(toolName: string, labels: LabelSet) {
     initial: labels,
   });
   return turnContext.run({ turnId: 't', turnDate: '2026-11-20', discretion }, () =>
-    guardIntegrationEgress(port, toolName, { system: '@omadia/crm', effect: 'unknown' }),
+    guardIntegrationEgress(port, toolName, { system: '@idaria/crm', effect: 'unknown' }),
   );
 }
 
@@ -73,7 +73,7 @@ describe('declared tool effects at the integration egress (criterion 17)', () =>
       turnContext.run({ turnId: 't', turnDate: '2026-11-20', discretion }, () =>
         guardIntegrationEgress(port, `query_${system}`, { system, effect: 'unknown', subAgent: true }),
       );
-    assert.ok(await run('@omadia/crm'), 'a declared write in the plugin: checked against every label');
-    assert.ok(await run('@omadia/wiki'), 'nothing declared: like a write');
+    assert.ok(await run('@idaria/crm'), 'a declared write in the plugin: checked against every label');
+    assert.ok(await run('@idaria/wiki'), 'nothing declared: like a write');
   });
 });

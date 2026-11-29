@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in #361 / #481, refined in #1528, #1529, #1541, #1544, #1547.
 - **Supersedes:** —
 

@@ -51,7 +51,7 @@
  * form can survive the cut.
  */
 
-import type { CredentialInjectionScheme } from '@omadia/channel-sdk';
+import type { CredentialInjectionScheme } from '@idaria/channel-sdk';
 
 /** Shorter secrets are not scrubbed — see the module header. */
 export const MIN_SCRUBBABLE_SECRET_LENGTH = 8;

@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
 import {
   CONTEXTS_ROOT,
@@ -87,7 +87,7 @@ async function makeHarness(
   if (actor !== null) {
     app.use((req: Request, _res: Response, next: NextFunction) => {
       (req as unknown as { session: Record<string, string> }).session = {
-        omadia_user_id: actor,
+        idaria_user_id: actor,
       };
       next();
     });

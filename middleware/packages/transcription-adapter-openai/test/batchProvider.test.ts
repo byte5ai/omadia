@@ -73,14 +73,14 @@ describe('createOpenAiBatchTranscriber', () => {
     await transcriber.transcribeFile(
       { bytes: new Uint8Array([1]) },
       {
-        context: 'Standup zum Projekt Omadia',
-        keywordHints: ['Omadia', 'Facilitator'],
+        context: 'Standup zum Projekt idaria',
+        keywordHints: ['idaria', 'Facilitator'],
         languageHints: ['de', 'en'],
       },
     );
     const form = calls[0]?.init['body'] as FormData;
-    assert.equal(form.get('prompt'), 'Standup zum Projekt Omadia');
-    assert.deepEqual(form.getAll('keywords[]'), ['Omadia', 'Facilitator']);
+    assert.equal(form.get('prompt'), 'Standup zum Projekt idaria');
+    assert.deepEqual(form.getAll('keywords[]'), ['idaria', 'Facilitator']);
     assert.deepEqual(form.getAll('languages[]'), ['de', 'en']);
     // The legacy singular field must not appear for the new models.
     assert.equal(form.get('language'), null);

@@ -37,7 +37,7 @@ vi.mock('../../../_lib/api', async (importOriginal) => ({
 
 function plugin(over: Partial<Plugin> = {}): Plugin {
   return {
-    id: '@omadia/memory',
+    id: '@idaria/memory',
     kind: 'tool',
     name: 'Memory',
     version: '1.0.0',
@@ -61,10 +61,10 @@ const PROFILES: ProfileSummary[] = [
 
 /** The 16 packages a fresh Compose boot auto-installs, in miniature. */
 const BUILT_INS = [
-  plugin({ id: '@omadia/memory', install_origin: 'bundled' }),
-  plugin({ id: '@omadia/embeddings', install_origin: 'bundled' }),
-  plugin({ id: '@omadia/orchestrator', install_origin: 'bundled' }),
-  plugin({ id: '@omadia/verifier', install_origin: 'bundled' }),
+  plugin({ id: '@idaria/memory', install_origin: 'bundled' }),
+  plugin({ id: '@idaria/embeddings', install_origin: 'bundled' }),
+  plugin({ id: '@idaria/orchestrator', install_origin: 'bundled' }),
+  plugin({ id: '@idaria/verifier', install_origin: 'bundled' }),
 ];
 
 function renderModal(plugins: Plugin[]): void {
@@ -99,7 +99,7 @@ describe('OnboardingModal (#1089)', () => {
     // Version skew: the field is absent, so every installed plugin counts.
     // Deliberately NOT the pre-#1089 behaviour — the old `< 3` gate showed the
     // modal for a single install, `=== 0` hides it.
-    renderModal([plugin({ id: '@omadia/memory' })]);
+    renderModal([plugin({ id: '@idaria/memory' })]);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -116,7 +116,7 @@ describe('OnboardingModal (#1089)', () => {
     // errored entries — must survive that re-render until the operator closes.
     mockApplyProfile.mockResolvedValue({
       profile_id: 'minimal-dev',
-      installed: [{ id: '@omadia/embeddings', version: '1.0.0' }],
+      installed: [{ id: '@idaria/embeddings', version: '1.0.0' }],
       skipped: [],
       errored: [
         {

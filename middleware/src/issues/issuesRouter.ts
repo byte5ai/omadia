@@ -1,11 +1,11 @@
 /**
  * In-app issue reporting: the operator writes a free-form note, the
  * primary connected LLM reformulates it into a clean English GitHub
- * issue, the operator reviews it, and it is filed to byte5ai/omadia as
+ * issue, the operator reviews it, and it is filed to byte5ai/idaria as
  * the operator's OWN GitHub account.
  *
  * GitHub auth uses the **device flow** (only a public client id, no
- * secret), so omadia can ship with byte5's OAuth App baked in. Every
+ * secret), so idaria can ship with byte5's OAuth App baked in. Every
  * route is behind requireAuth — there is no public OAuth callback (the
  * device flow has no browser redirect).
  *
@@ -41,7 +41,7 @@ import {
   resolveLlmProvider,
   type LlmProvider,
   type LlmProviderCatalog,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { SecretVault } from '../secrets/vault.js';
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
@@ -67,7 +67,7 @@ import {
   type IssueCategory,
 } from './issueReformulator.js';
 
-const ORCHESTRATOR_ID = '@omadia/orchestrator';
+const ORCHESTRATOR_ID = '@idaria/orchestrator';
 const DEFAULT_PROVIDER_ID = 'anthropic';
 const MAX_TEXT_LEN = 5000;
 const MAX_TITLE_LEN = 120;
@@ -385,7 +385,7 @@ export function createIssuesRouter(deps: IssuesRouterDeps): Router {
       const diagnosticsBlock = diagnostics.value
         ? buildDiagnosticsBlock(diagnostics.value)
         : '';
-      const footer = `\n\n<sub>Filed via the omadia in-app issue reporter${
+      const footer = `\n\n<sub>Filed via the idaria in-app issue reporter${
         conn.login ? ` by @${conn.login}` : ''
       }.</sub>`;
       const fullBody = `**Type:** ${CATEGORY_LABEL[category]}\n\n${safeBody}${diagnosticsBlock}${footer}`;

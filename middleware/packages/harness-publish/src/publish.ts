@@ -1,5 +1,5 @@
-import type { Sandbox } from '@omadia/sandbox';
-import { computeContentHash } from '@omadia/sandbox';
+import type { Sandbox } from '@idaria/sandbox';
+import { computeContentHash } from '@idaria/sandbox';
 
 import {
   PublishEntrypointNotFoundError,
@@ -12,7 +12,7 @@ import { collectTree, type CollectTreeOptions } from './treeCollector.js';
 
 /** What a runtime backend (Docker in v1) must provide for `publish()`/
  *  `rollbackTo()` to drive it. Modelled on `SandboxBackend` from
- *  `@omadia/sandbox`: a narrow required surface, backend-agnostic. */
+ *  `@idaria/sandbox`: a narrow required surface, backend-agnostic. */
 export interface PublishRuntime {
   /** Materializes `files` as a NEW, independently-running instance of this
    *  exact version and starts it. Called exactly once per version, right

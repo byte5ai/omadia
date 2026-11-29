@@ -18,7 +18,7 @@
  *
  * ## Why in-process and not the usage recorder
  *
- * `@omadia/usage-telemetry` is the obvious host and is the wrong one: it
+ * `@idaria/usage-telemetry` is the obvious host and is the wrong one: it
  * buffers into Postgres and, by its own contract, "no-ops until wired — in
  * in-memory-KG mode where no pool exists, `recordUsage` silently drops". A
  * security counter that disappears in exactly the deployments nobody is

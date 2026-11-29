@@ -6,7 +6,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { Pool, type PoolClient } from 'pg';
 
-import { AgentGraphStore, runMultiOrchestratorMigrations } from '@omadia/orchestrator';
+import { AgentGraphStore, runMultiOrchestratorMigrations } from '@idaria/orchestrator';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 

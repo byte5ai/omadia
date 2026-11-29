@@ -5,7 +5,7 @@
  * which the Hub and the kernel read) and `package.json` (which npm, the
  * lockfile and the Hub's own publish check read). When they disagree, the
  * artifact that ships carries a different version than the repository thinks
- * it cut. `@omadia/plugin-office` 0.1.2 on the Hub came from a tree the repo
+ * it cut. `@idaria/plugin-office` 0.1.2 on the Hub came from a tree the repo
  * never had; this suite and `scripts/build-plugin-zip.mjs` are the guards that
  * keep the two files — and the lockfile's workspace entry — in step.
  */
@@ -22,7 +22,7 @@ const MIDDLEWARE = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const PACKAGES = join(MIDDLEWARE, 'packages');
 
 /** The only packages that ship to the Hub from this repository today. */
-const HUB_PUBLISHED = ['@omadia/plugin-office', '@omadia/plugin-web-search'];
+const HUB_PUBLISHED = ['@idaria/plugin-office', '@idaria/plugin-web-search'];
 const PACKAGE_SCRIPT = 'node ../../scripts/build-plugin-zip.mjs';
 
 interface PluginPackage {

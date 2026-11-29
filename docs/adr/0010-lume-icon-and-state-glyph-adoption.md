@@ -10,8 +10,8 @@ Accepted
 
 ## Context and Problem Statement
 
-The Lume specs in `byte5ai/omadia-ui` were updated (omadia-ui#41 iconography,
-omadia-ui#42 state-as-glyph) and merged to `omadia-ui:main`. They propose, as an
+The Lume specs in `byte5ai/idaria-ui` were updated (idaria-ui#41 iconography,
+idaria-ui#42 state-as-glyph) and merged to `idaria-ui:main`. They propose, as an
 *additive* canvas-protocol §12 v1.1 change: an `icon` trait carrying a namespaced
 `IconRef` (`app:` / `lib:` / `gen:`), an `iconResolver@1` renderer feature, a
 deferred `iconGenerator@1`, and a compact "spark" chart variant, plus the authoring
@@ -28,7 +28,7 @@ props wholesale?**
 
 - The canvas tree is validated by a **strict whitelist** (`unevaluatedProperties:false`).
   A half-shipped prop is not degraded gracefully — the whole surface is rejected.
-- The Tier-1 renderer that consumes icons lives in `byte5ai/omadia-ui`, not this
+- The Tier-1 renderer that consumes icons lives in `byte5ai/idaria-ui`, not this
   repo's `web-ui/`. Core cannot assume it supports icons yet.
 - The upstream specs are still RFC; we want to move without committing to churn
   (naming, versioning) we would have to unwind.
@@ -107,15 +107,15 @@ sweep of every cross-schema `$ref` for no behavioural gain. Documented in the
 
 ## More Information
 
-- Upstream specs: `byte5ai/omadia-ui` → `docs/iconography.md`, `docs/data-glyphs.md`,
-  `docs/protocol/1.0.md` §12 (omadia-ui#41, omadia-ui#42).
+- Upstream specs: `byte5ai/idaria-ui` → `docs/iconography.md`, `docs/data-glyphs.md`,
+  `docs/protocol/1.0.md` §12 (idaria-ui#41, idaria-ui#42).
 - Implementation: `middleware/packages/canvas-core/schema/canvas-tree.schema.json`
   (`icon`/`iconState` on `commonTraits`, `variant` on `p_chart`),
   `capability-manifest.schema.json` (`generateAsset {kind:"icon"}` note),
   `test/validator.test.ts`, `fixtures/_gallery.json`, and the state-as-glyph rule in
-  `omadia-ui-orchestrator/src/composition.ts`.
+  `idaria-ui-orchestrator/src/composition.ts`.
 - Tracking issue: #343.
 
 ## Errata
 
-- 2026-11-25: the canvas packages moved to `byte5ai/omadia-ui-support` (#1682): `@omadia/canvas-core` (schemas, validator tests, gallery fixtures) and `@omadia/ui-orchestrator` (`packages/ui-orchestrator`, `composition.ts`). The `middleware/packages/canvas-core/…` and `omadia-ui-orchestrator/…` paths above no longer exist in this repo.
+- 2026-11-25: the canvas packages moved to `byte5ai/idaria-ui-support` (#1682): `@idaria/canvas-core` (schemas, validator tests, gallery fixtures) and `@idaria/ui-orchestrator` (`packages/ui-orchestrator`, `composition.ts`). The `middleware/packages/canvas-core/…` and `idaria-ui-orchestrator/…` paths above no longer exist in this repo.

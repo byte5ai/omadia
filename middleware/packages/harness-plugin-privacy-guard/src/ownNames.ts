@@ -13,7 +13,7 @@
  *    is never exempt, and a deny-list span is never exempt.
  */
 
-import type { PromptPiiDetector } from '@omadia/plugin-api';
+import type { PromptPiiDetector } from '@idaria/plugin-api';
 
 /** Detector id of the operator deny-list (`resolveCustomDetector`). */
 export const DENY_LIST_DETECTOR_ID = 'custom-terms';

@@ -156,7 +156,7 @@ export default async function StorePage({
         />
       )}
 
-      {/* Hero — omadia brand cadence (Days One headline + magenta colon lead) */}
+      {/* Hero — idaria brand cadence (Days One headline + magenta colon lead) */}
       <header className="b5-hero-bg relative -mx-6 rounded-lg border border-[color:var(--divider)] px-6 py-8 lg:-mx-8 lg:px-8 lg:py-12">
         <div className="flex items-baseline gap-3 text-[12px] font-semibold uppercase tracking-[0.24em] text-[color:var(--accent)]">
           <span className="font-mono-num text-[color:var(--fg-subtle)]">
@@ -333,7 +333,7 @@ export default async function StorePage({
         </span>
         {/* #1383 — the running build, as on /help; this used to be a literal `v1`. */}
         <span className="font-mono-num normal-case text-[color:var(--fg-muted)]">
-          omadia · {APP_VERSION}
+          idaria · {APP_VERSION}
         </span>
       </footer>
     </main>

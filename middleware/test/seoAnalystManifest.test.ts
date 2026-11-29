@@ -20,7 +20,7 @@ describe('agent-seo-analyst manifest — network audit policy', () => {
     );
     const entry = await loadManifestFromPath(manifestPath);
     assert.ok(entry, 'manifest loads as a valid schema-v1 document');
-    assert.equal(entry.plugin.id, '@omadia/agent-seo-analyst');
+    assert.equal(entry.plugin.id, '@idaria/agent-seo-analyst');
     assert.equal(entry.plugin.permissions_summary.network_web_scanner, true);
     assert.equal(
       entry.plugin.permissions_summary.network_default_audit_mode,

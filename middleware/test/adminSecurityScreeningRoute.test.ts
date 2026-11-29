@@ -9,7 +9,7 @@ import {
   recordScreenOutcome,
   resetSecurityScreenMetrics,
   UNSCREENABLE_STREAK_ALERT,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { createAdminRouter } from '../src/routes/admin.js';
 
 /**

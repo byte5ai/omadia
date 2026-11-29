@@ -3,10 +3,10 @@ import {
   withoutFoldedAiDisclosure,
   composeVerifierBlockedText,
   NO_REPLY_SENTINEL,
-} from '@omadia/channel-sdk';
-import type { AiDisclosure, AnswerSource } from '@omadia/channel-sdk';
-import { bindVerdictToClaims } from '@omadia/verifier';
-import type { VerifierSkipReason, VerifierVerdict } from '@omadia/verifier';
+} from '@idaria/channel-sdk';
+import type { AiDisclosure, AnswerSource } from '@idaria/channel-sdk';
+import { bindVerdictToClaims } from '@idaria/verifier';
+import type { VerifierSkipReason, VerifierVerdict } from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

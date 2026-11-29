@@ -136,7 +136,7 @@ describe('registerIpc — what is registered', () => {
       CH.testLlmKey,
     ].sort());
     assert.deepEqual([...listeners.keys()].sort(), [CH.uiLocale, CH.uiReady].sort());
-    assert.equal(handlers.has('omadia:getState'), false);
+    assert.equal(handlers.has('idaria:getState'), false);
   });
 });
 
@@ -184,7 +184,7 @@ describe('registerIpc — the recovery key and setup stay with the wizard', () =
   it('refuses the wizard the key of a folder the picker did not return', async () => {
     view = 'wizard';
     // Another folder's secrets: the channel must not become a way to read them.
-    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ipc-elsewhere-'));
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ipc-elsewhere-'));
     const blob = { vaultKey: Buffer.alloc(32, 5).toString('base64'), providerKeys: {} };
     const bytes = Buffer.from(JSON.stringify(blob), 'utf8');
     fs.writeFileSync(path.join(elsewhere, 'secrets.enc'), bytes, { mode: 0o600 });
@@ -201,7 +201,7 @@ describe('registerIpc — the recovery key and setup stay with the wizard', () =
 
   it('refuses setup completion to the web UI without writing or booting anything', async () => {
     view = 'app';
-    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ipc-elsewhere-'));
+    const elsewhere = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ipc-elsewhere-'));
     await assert.rejects(invoke(CH.complete, WEB_UI, { ...SETUP, dataDir: elsewhere }), REFUSED);
     assertNothingWritten();
     assert.equal(fs.existsSync(path.join(app.getPath('userData'), 'datadir.txt')), false, 'data dir unchanged');
@@ -332,7 +332,7 @@ describe('registerIpc — the legitimate wizard flow still works', () => {
   it('reveals the key of a picked folder with an earlier install, the key setup then keeps', async () => {
     view = 'wizard';
     appOrigin = null;
-    const picked = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ipc-picked-'));
+    const picked = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ipc-picked-'));
     const pickedFile = path.join(picked, 'secrets.enc');
     const earlier = {
       vaultKey: Buffer.alloc(32, 7).toString('base64'),

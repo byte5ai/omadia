@@ -11,7 +11,7 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'kg-local-smoke';
 
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
       email: 'smoke-alice@example.com',
       emailVerified: true,
     });
-    if (teamsAgain.omadiaUserId !== teams.omadiaUserId) {
+    if (teamsAgain.idariaUserId !== teams.idariaUserId) {
       failures.push('idempotency broke: second teams call produced different cluster');
     }
     if (teamsAgain.isNewIdentity || teamsAgain.isNewCluster) {
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
       email: 'smoke-alice@example.com',
       emailVerified: true,
     });
-    if (slack.omadiaUserId !== teams.omadiaUserId) {
+    if (slack.idariaUserId !== teams.idariaUserId) {
       failures.push('hybrid-merge broke: slack should join teams cluster on verified email match');
     }
     if (!slack.isNewIdentity || slack.isNewCluster) {
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
       channelKind: 'telegram',
       channelUserId: '5551112222',
     });
-    if (telegram.omadiaUserId === teams.omadiaUserId) {
+    if (telegram.idariaUserId === teams.idariaUserId) {
       failures.push('telegram (no email) should NOT join teams cluster');
     }
     if (!telegram.isNewCluster) {
@@ -80,9 +80,9 @@ async function main(): Promise<void> {
     }
 
     console.log('clusters created (tenant=kg-local-smoke):');
-    console.log(`  teams cluster:  ${teams.omadiaUserId}`);
-    console.log(`  slack joined:   ${slack.omadiaUserId} (should equal teams)`);
-    console.log(`  telegram:       ${telegram.omadiaUserId} (should differ)`);
+    console.log(`  teams cluster:  ${teams.idariaUserId}`);
+    console.log(`  slack joined:   ${slack.idariaUserId} (should equal teams)`);
+    console.log(`  telegram:       ${telegram.idariaUserId} (should differ)`);
   } finally {
     await pool.query(`DELETE FROM graph_edges WHERE tenant_id = $1`, [TENANT]);
     await pool.query(`DELETE FROM graph_nodes WHERE tenant_id = $1`, [TENANT]);

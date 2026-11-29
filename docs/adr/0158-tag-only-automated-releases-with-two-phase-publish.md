@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from
+- **Deciders:** idaria maintainers (recorded retroactively from
   `.github/workflows/auto-release.yml`, `release.yml`, `publish-images.yml` and
   `CONTRIBUTING.md`; two-phase publish from #928 / OM-69)
 
@@ -13,7 +13,7 @@ Accepted
 
 This record is retroactive: it documents a release process that is implemented on main.
 
-omadia releases often from a protected `main` (144 releases between 2026-07-06 and #928, five on
+idaria releases often from a protected `main` (144 releases between 2026-07-06 and #928, five on
 one day, per the comment in `auto-release.yml`). Each release has three channels that
 must agree: the GitHub Release with its notes, the container images on GHCR, and the desktop
 installers with their update feed. The organisation does not allow GitHub Actions to open
@@ -64,7 +64,7 @@ Chosen option: **A**.
   appears, the release stays a draft and the job fails red; the previous release keeps the
   latest flag.
 - **npm publishing is gated off** (`if: false` in `release.yml`) until the npm scope is
-  decided; `@omadia/plugin-api` is not on npm.
+  decided; `@idaria/plugin-api` is not on npm.
 
 ### Consequences
 

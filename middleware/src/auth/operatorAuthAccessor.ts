@@ -3,7 +3,7 @@ import type {
   OperatorAdminAuditEntry,
   OperatorAuthAccessor,
   OperatorPrincipal,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { isPluginAuditAllowed, type AuditAction, type AuditEntryInput } from './adminAuditLog.js';
 import {
@@ -73,7 +73,7 @@ export interface OperatorAuthAccessorDeps extends SessionEvaluationDeps {
  * `ctx.operatorAuth` accessor. Wraps `evaluateSessionToken`, the EXACT SAME
  * session-verification logic `requireAuth` runs for every gated
  * `/api/v1/*` route, so a plugin that needs an operator-only admin surface
- * (e.g. `@omadia/channel-api`'s `/admin/keys`) can reuse it instead of
+ * (e.g. `@idaria/channel-api`'s `/admin/keys`) can reuse it instead of
  * re-implementing — and risking drifting from — the kernel's own session
  * rules. There is exactly one code path that decides session validity; this
  * is a thin adapter from "raw Cookie header" to that path, not a second one —
@@ -104,7 +104,7 @@ export function createOperatorAuthAccessor(
       // unverifiable session is not valid.
       if (!result.ok) return null;
       // `uid` is `users.id`; `sub` is provider-internal (an email for local
-      // users) and `omadia_user_id` is the KG cluster id — neither belongs in
+      // users) and `idaria_user_id` is the KG cluster id — neither belongs in
       // `admin_audit.actor_id`, which is a uuid column.
       return {
         ...(result.claims.uid ? { userId: result.claims.uid } : {}),

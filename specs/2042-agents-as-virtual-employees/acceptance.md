@@ -10,8 +10,8 @@ was read, not matched by name. Paths are relative to `middleware/` unless they s
 `web-ui/` or name a channel repository. `*.pg.test.ts` needs Postgres and skips without
 one, so the gate must run `npm run test:pg` against a database.
 
-**Result: 40 of 40 green.** Criterion 12 turned green once omadia-ui-support #3 was merged and
-the Hub shows `@omadia/ui-orchestrator` 0.3.0 as "Omadia UI Presentation Helper"; the channel
+**Result: 40 of 40 green.** Criterion 12 turned green once idaria-ui-support #3 was merged and
+the Hub shows `@idaria/ui-orchestrator` 0.3.0 as "idaria UI Presentation Helper"; the channel
 plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 
 ## Summary
@@ -83,7 +83,7 @@ plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 - Trace shows the agent id: `test/strategistTraceAndTools.test.ts` (run trace and speaker carry the Strategist's id; `criterion 1: the second agent answers with its own id, never the Strategist’s`).
 - Never a hidden tool: `test/strategistTraceAndTools.test.ts` :: `criterion 1: no tool offered to the second agent reaches the Strategist`; `test/orchestrator/hashNameIsOrdinaryText.test.ts`.
 - Teams: `test/channelIdentityRouting.test.ts` :: `two provisioned bots in one chat route to two different agents`; Teams `tests/agentForTurn.test.ts`.
-- Desktop: kernel `test/dispatcherAgentAddressing.test.ts` :: `two canvases, two agents: each turn reaches its own agent and no model sits in front`. omadia-ui (byte5ai/omadia-ui#68, merged dbc7f0c3): `app/test/renderer/turnAgentId.test.ts` :: `a text turn carries the agentId of its canvas`, `a canvas without an agent (or an unknown canvas) sends no turn`; `app/test/node/canvasSocket.test.ts` :: `puts the turn on the wire with its agentId unchanged`; mobile `wireTap.test.ts` :: `sends the agentId with the turn`.
+- Desktop: kernel `test/dispatcherAgentAddressing.test.ts` :: `two canvases, two agents: each turn reaches its own agent and no model sits in front`. idaria-ui (byte5ai/idaria-ui#68, merged dbc7f0c3): `app/test/renderer/turnAgentId.test.ts` :: `a text turn carries the agentId of its canvas`, `a canvas without an agent (or an unknown canvas) sends no turn`; `app/test/node/canvasSocket.test.ts` :: `puts the turn on the wire with its agentId unchanged`; mobile `wireTap.test.ts` :: `sends the agentId with the turn`.
 
 ### 2. Identity guard — green
 - `test/identityGuard.test.ts`: `blocks: …` for self-rename, quote, invented statement and human claim, DE and EN; `blocks with random chunk boundaries: …` (5 seeds); `catches a claim split across chunks before any of it is visible`; `fails closed when the judge times out`; `blocks the rest when the model layer times out mid-stream`.
@@ -102,8 +102,8 @@ plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 ### 5. Speaker everywhere — green
 - Kernel enumeration: `test/speakerEmission.test.ts` :: `no file produces an answer without being accounted for` and `criterion 5: every proactive post path (say, conversation send, DM, trigger and routine delivery, reminders) is enumerated and carries a speaker`, `criterion 5: a DM through the shared bot reaches the channel with the system speaker`.
 - Web: `web-ui/app/_lib/__tests__/chatStreamSpeaker.test.ts`; public API: `test/channelApi/apiChannelBindingRouting.test.ts` (agent and `system` speaker).
-- Channels: Telegram `tests/telegramEmitterPaths.test.ts`; Slack `tests/outbox.test.ts`, `tests/turn.test.ts` :: `every output of every emitter path carries a speaker (criterion 5)`; Discord `test/emitters.test.ts`; WhatsApp `tests/emitter.test.ts`; Teams `tests/teamsManagementLayer.test.ts`; omadia-ui `agentsStore.test.ts`; mobile `agentView.test.ts`.
-- iMessage (`tests/plugin.integration.test.ts` :: `criterion 5: every emitter path names its speaker`: agent answer, kernel notice, resolver-named speaker, failed turn, pace acknowledgement, refusal, DM through the shared line; `tests/emitters.test.ts`); Teams (`tests/teamsEmitterPaths.test.ts` :: `posts into a conversation from exactly the places this table lists`, `an agent's answer leaves through one function: sendAnswer`) — omadia-channel-imessage#4, omadia-channel-teams#69.
+- Channels: Telegram `tests/telegramEmitterPaths.test.ts`; Slack `tests/outbox.test.ts`, `tests/turn.test.ts` :: `every output of every emitter path carries a speaker (criterion 5)`; Discord `test/emitters.test.ts`; WhatsApp `tests/emitter.test.ts`; Teams `tests/teamsManagementLayer.test.ts`; idaria-ui `agentsStore.test.ts`; mobile `agentView.test.ts`.
+- iMessage (`tests/plugin.integration.test.ts` :: `criterion 5: every emitter path names its speaker`: agent answer, kernel notice, resolver-named speaker, failed turn, pace acknowledgement, refusal, DM through the shared line; `tests/emitters.test.ts`); Teams (`tests/teamsEmitterPaths.test.ts` :: `posts into a conversation from exactly the places this table lists`, `an agent's answer leaves through one function: sendAnswer`) — idaria-channel-imessage#4, idaria-channel-teams#69.
 - Note: the desktop and mobile tests check consumers, not emitters.
 
 ### 6. Envelope — green
@@ -124,7 +124,7 @@ plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 ### 10. Pace — green
 - SDK: `test/channelPace.test.ts` :: `acknowledges once after the threshold, in the agent locale, without a model`, `marks work that outlives the reply window as a follow-up`.
 - Channels: Teams `tests/teamsAnswerDelivery.test.ts`; Telegram `tests/telegramPace.test.ts`; Slack `tests/turn.test.ts` (ack and `response_url` follow-up); Discord `test/pace.test.ts`; WhatsApp `tests/pace.test.ts`.
-- Reply window decided (omadia-channel-teams#42 → #69): 15 s, a longer message turn is answered as a proactive follow-up (`tests/teamsReplyWindow.test.ts`: window, no window, failing follow-up).
+- Reply window decided (idaria-channel-teams#42 → #69): 15 s, a longer message turn is answered as a proactive follow-up (`tests/teamsReplyWindow.test.ts`: window, no window, failing follow-up).
 - A failing turn ends in a notice: Teams `tests/teamsReplyWindow.test.ts` :: `the agent call throwing is answered with a visible error line…`; Slack `tests/turn.test.ts` :: `a failing slow turn ends in a system notice after the acknowledgement…`, `a failing slash command answers with the notice…`; Discord `test/failedTurn.test.ts` (message with and without acknowledgement, slash command).
 
 ### 11. Helper envelope — green
@@ -133,7 +133,7 @@ plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 ### 12. Language — green
 - web-ui: `web-ui/app/_lib/noOrchestratorTerm.test.ts`; middleware: `test/noOrchestratorTerm.test.ts` (bundled manifests' user-facing fields, LLM readiness labels).
 - Channel repos (PRs, text only plus tests): Slack #13, Discord #13, Telegram #15, WhatsApp #7, iMessage #4, llm-ollama #3 — manifests, package descriptions, READMEs, admin UI and runtime error texts.
-- Hub: omadia-ui-support #3 merged; `@omadia/ui-orchestrator` 0.3.0 is listed as "Omadia UI Presentation Helper". All channel plugins and `plugin-llm-ollama` 0.2.1 are published with the fixed texts.
+- Hub: idaria-ui-support #3 merged; `@idaria/ui-orchestrator` 0.3.0 is listed as "idaria UI Presentation Helper". All channel plugins and `plugin-llm-ollama` 0.2.1 are published with the fixed texts.
 
 ### 13. No access through a colleague — green
 - `test/consultation/consultationEnvelope.test.ts` :: `the colleague is not offered and cannot run a system outside the envelope`; `test/consultation/consultationBroker.test.ts` :: `criterion 13: the colleague runs with grant ∩ its grants ∩ the asker's grants, no session, no memory`, `criterion 13: inside the run the HR system and memory are refused to the colleague`, `criterion 13: switches off are refused, facilitators are out, channel scope holds`.
@@ -208,7 +208,7 @@ plugins and `plugin-llm-ollama` 0.2.1 are on the Hub with the fixed texts.
 - `assignment` goes out as text where a typed reply can name the assignee: `test/typedCardReplies.test.ts` :: `criterion 30: an assignment goes out as text and "2" / "ich" come back as the typed assignee`; a member list without `allowVolunteer` is still refused (nothing is posted).
 
 ### 31. Justified decorations — green
-- `test/decorationRegistry.test.ts` :: `refuses undeclared, removed and foreign-channel decorations` plus the new source scan with its self-test; channel tests in Teams, Telegram, Slack, Discord, WhatsApp; web `web-ui/app/chat/__tests__/answerDecorations.test.tsx`. omadia-ui and omadia-ui-mobile have no registry test.
+- `test/decorationRegistry.test.ts` :: `refuses undeclared, removed and foreign-channel decorations` plus the new source scan with its self-test; channel tests in Teams, Telegram, Slack, Discord, WhatsApp; web `web-ui/app/chat/__tests__/answerDecorations.test.tsx`. idaria-ui and idaria-ui-mobile have no registry test.
 
 ### 32. Waiting is not failing — green
 - `test/agentTriggers.pg.test.ts` :: `five empty checks, then an overdue invoice on the sixth: it still acts`.
@@ -287,7 +287,7 @@ main as well); web-ui lint, `tsc --noEmit` and vitest 2 507/2 507 pass.
 ## Live confirmations, 2026-11-23
 
 - **Consultation in Teams (#2180, #2183):** Karen's consultation in a Teams test chat was delivered complete: the consulting turn's readers answer it, and the PASS/BLOCK judges no longer withhold on an always-thinking model.
-- **Canvas, Dark Clippy (`sha-29060932`, harness canvas over `wss://odoo-bot-harness.fly.dev/omadia-ui/canvas`):** model gateway `enforce`, `calls_outside_context` empty after the canvas turns; "wer bist du" answered in 7 of 8 runs, no `identity judge gave no verdict` since #2183, judge under 1.5 s; one run was blocked by the guard (its draft corrected its own name: the case the follow-up "a withheld answer stays out of the agent's memory" closes); "Welche Rechnungen sind diese Woche fällig?" answered (no replay withhold, Odoo named as out of reach).
+- **Canvas, Dark Clippy (`sha-29060932`, harness canvas over `wss://odoo-bot-harness.fly.dev/idaria-ui/canvas`):** model gateway `enforce`, `calls_outside_context` empty after the canvas turns; "wer bist du" answered in 7 of 8 runs, no `identity judge gave no verdict` since #2183, judge under 1.5 s; one run was blocked by the guard (its draft corrected its own name: the case the follow-up "a withheld answer stays out of the agent's memory" closes); "Welche Rechnungen sind diese Woche fällig?" answered (no replay withhold, Odoo named as out of reach).
 
 ## Live acceptance on Fly (`sha-9dddd0be`, read-only and test contexts)
 

@@ -41,8 +41,8 @@ Chosen option: **A** (spec 336 §4, "Decision: Adopt Option A").
 
 - **Core.** `docker-compose.yaml` starts `middleware`, `web-ui` and `postgres`
   (`pgvector/pgvector:pg17`) and nothing else.
-- **Prebuilt images.** `ghcr.io/byte5ai/omadia-middleware` and `omadia-web-ui`, tagged
-  `${OMADIA_VERSION:-latest}`, multi-arch (amd64, arm64). Building from source is itself an
+- **Prebuilt images.** `ghcr.io/byte5ai/idaria-middleware` and `idaria-web-ui`, tagged
+  `${IDARIA_VERSION:-latest}`, multi-arch (amd64, arm64). Building from source is itself an
   overlay (`docker-compose.build.yaml`).
 - **One overlay per feature**, each adding its sidecar and the env that activates the plugin:
   `storage` (SeaweedFS), `diagrams` (Kroki, needs storage), `embeddings` (Ollama),

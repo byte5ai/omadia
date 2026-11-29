@@ -1,8 +1,8 @@
-# omadia terminology
+# idaria terminology
 
-**Binding for the whole omadia project:** code comments and identifiers of new code, docs,
+**Binding for the whole idaria project:** code comments and identifiers of new code, docs,
 specs, UI texts, API descriptions, issues, pull requests, plugin manifests and marketing in
-`byte5ai/omadia` and every `omadia-*` sister repo use these terms with these meanings.
+`byte5ai/idaria` and every `idaria-*` sister repo use these terms with these meanings.
 Where an older text uses a term differently, the older text is wrong and gets corrected.
 The German column is the term shown to German-speaking users.
 
@@ -19,9 +19,9 @@ in the same pull request, and the other way round.
 | **Capability** | Fähigkeit | What an agent is given: access to a system, a tool, or know-how (skill). | Odoo access, Jira, web search, skill "write offers" |
 | **Channel** | Kanal | Where people reach agents. | Teams, Slack, Telegram, web chat |
 | **Model** | Modell | The AI an agent thinks with. | Claude, GPT, Mistral, Ollama |
-| **System module** | Systemmodul | Infrastructure of omadia itself that serves all agents and operators. | Conductor, memory system, omadia Proof, omadia UI |
+| **System module** | Systemmodul | Infrastructure of idaria itself that serves all agents and operators. | Conductor, memory system, idaria Proof, idaria UI |
 | **Builder** | Builder | Admin tools for setting things up. | Agent Builder, Plugin Builder |
-| **Plugin** | Plugin | Only the delivery form: an installable package from the hub. | `omadia-integration-odoo`, `omadia-channel-teams`, `omadia-llm-mistral` |
+| **Plugin** | Plugin | Only the delivery form: an installable package from the hub. | `idaria-integration-odoo`, `idaria-channel-teams`, `idaria-llm-mistral` |
 
 In one breath: agents are virtual colleagues; they are given capabilities, people reach
 them through channels, a model makes them think; system modules are the infrastructure
@@ -36,10 +36,10 @@ is no orchestrator agent.
 |---|---|---|---|
 | **Agent** | Agent (pl. Agenten) | A virtual colleague: one configured entity with its own identity, personality, capabilities, permissions, memory, model policy and channel identities. The only thing that speaks to people in conversations (besides `system` notices). Created by an operator. | Not a plugin, not a tool, not a "bot" (a bot is one channel identity of an agent), not an "assistant" in the sense of one entity serving everyone. |
 | **Archetype** | Archetyp | The job profile of an agent (in German product texts explained as "Berufsbild"), fixed when the agent is created; an agent never switches it. `standard` is the built-in archetype; further archetypes come from archetype plugins (today `facilitator`). The archetype defines what an agent of that class inherits, adds and deliberately omits. | Not an agent template (a preset of one agent), not a working mode, not a role ("Mira, sales"). Never "agent type". |
-| **Standard agent** | Standard-Agent | An agent of the built-in archetype `standard`, omadia's normal agent: works for people and teams and may pursue their interests. | Not the default agent. |
+| **Standard agent** | Standard-Agent | An agent of the built-in archetype `standard`, idaria's normal agent: works for people and teams and may pursue their interests. | Not the default agent. |
 | **Facilitator** | Facilitator | An agent of the archetype `facilitator`: an impartial moderator of group processes. Serves no particular person, holds no business capabilities and no general memory. | Not a moderation mode of a standard agent, not a capability. |
 | **Default agent** | Standard-Ansprechpartner | The agent that answers a message nobody explicitly addressed, configured per human user and channel, per user, per channel or for the instance; any entry can be `off`. | Not a special super-agent, not the standard archetype. Formerly "fallback agent" / "Standard Orchestrator". |
-| **Operator** | Administrator | The person who runs an omadia instance and configures agents, plugins, permissions and defaults. | Not byte5 (byte5 maintains the software, the operator runs the instance). |
+| **Operator** | Administrator | The person who runs an idaria instance and configures agents, plugins, permissions and defaults. | Not byte5 (byte5 maintains the software, the operator runs the instance). |
 | **User** | Nutzer | A human who works with agents through a channel. | Not an agent. |
 | **Initiator** | Initiator | The person who starts a facilitation in a group. | Not the facilitator's owner; the group owns the process. |
 | **Participant**, **stakeholder** | Teilnehmer, Stakeholder | In a facilitation: the people who take part; confirmed recipients outside the process who receive the final protocol and next steps and, where agreed, invitations to follow-up meetings, with no participant or read rights in the running facilitation. A participant has a scope: **home participant** (the facilitation's home conversation, sees the whole facilitation) or **session participant** (only a linked session; sees that session's agenda, posts and summary). | A session participant is not a home participant. |
@@ -73,13 +73,13 @@ is no orchestrator agent.
 
 | Term | German | Definition | Not to be confused with |
 |---|---|---|---|
-| **omadia** | omadia | The team-first agentic OS. | |
-| **Instance** | Instanz | One installation of omadia, run by an operator. | |
-| **Kernel** | Kern | The core software of omadia (`byte5ai/omadia`), including the management layer and the agent runtime. | |
+| **idaria** | idaria | The team-first agentic OS. | |
+| **Instance** | Instanz | One installation of idaria, run by an operator. | |
+| **Kernel** | Kern | The core software of idaria (`byte5ai/idaria`), including the management layer and the agent runtime. | |
 | **Management layer** | Verwaltungsebene | The deterministic part of the kernel below the agents: routing, identity, permissions, discretion, privacy shield, memory scoping, scheduling, audit, Conductor. Never answers, never uses a model to choose who answers. | Not an agent. Formerly "orchestrator" in the product sense. |
 | **Agent runtime** | Agentenlaufzeit | The code that runs one agent's turns. Its package is still named `harness-orchestrator` for historical reasons. | |
-| **Orchestrator** | (not used) | **Retired as a product term.** Only a code name of the agent runtime package. Never in UI texts, docs for users or operators, specs or marketing. omadia has no orchestrator agent. | |
-| **System module** | Systemmodul | Infrastructure of omadia itself that provides platform functions to all agents and operators: built into the kernel or delivered as a plugin of kind `system-module` (formerly `extension`). For example Conductor, the memory system, omadia Proof, omadia UI, the dev platform, the agent runtime, the verifier, the fast lane. No identity; agents use it through kernel services and their grants. | Not an agent, not a capability; being delivered as a plugin does not make it a capability. |
+| **Orchestrator** | (not used) | **Retired as a product term.** Only a code name of the agent runtime package. Never in UI texts, docs for users or operators, specs or marketing. idaria has no orchestrator agent. | |
+| **System module** | Systemmodul | Infrastructure of idaria itself that provides platform functions to all agents and operators: built into the kernel or delivered as a plugin of kind `system-module` (formerly `extension`). For example Conductor, the memory system, idaria Proof, idaria UI, the dev platform, the agent runtime, the verifier, the fast lane. No identity; agents use it through kernel services and their grants. | Not an agent, not a capability; being delivered as a plugin does not make it a capability. |
 | **Conductor** | Conductor | The system module for operator-designed processes (workflows with triggers, steps, human steps). | Not the management layer as a whole; not a plugin. |
 | **Privacy shield** | Privacy Shield | The kernel component that masks personal and classified data before a model sees it and restores it for permitted readers. | |
 | **Harness** | Harness | The kernel's deterministic machinery around models: routing, permissions, guards, budgets, scheduling and emission. Used in code and developer docs; in product texts say management layer. | Not an agent, not a model. |
@@ -95,8 +95,8 @@ is no orchestrator agent.
 | **Plugin** | Plugin | Only the delivery form: an installable package from the hub. Delivers exactly one of: capabilities, a channel, a model, an archetype, a system module, agent templates; its manifest `kind` says which. Never an actor: no identity, never speaks to people. | Not an agent. "Plugin" says how something is delivered, never what it does. |
 | **Capability plugin** | Fähigkeits-Plugin | A plugin that delivers capabilities (kinds `integration`, `tool`, `skill`). Installing it attaches it to no agent. | Formerly "agent plugin"; kind `agent` is retired. |
 | **Channel plugin** | Kanal-Plugin | A plugin that delivers a channel (kind `channel`). | |
-| **Model plugin** | Modell-Plugin | A plugin that delivers a model, embeddings or transcription (kind `model`, today `extension`, for example `omadia-llm-anthropic`). Only the model gateway calls it. | |
-| **Archetype plugin** | Archetyp-Plugin | A plugin that delivers an archetype (kind `archetype`), for example `omadia-agent-facilitator`. The operator then creates agents of that archetype; the kernel runs them under all agent rules. Installing it needs an explicit confirmation. | Not a plugin that is attached to an agent. |
+| **Model plugin** | Modell-Plugin | A plugin that delivers a model, embeddings or transcription (kind `model`, today `extension`, for example `idaria-llm-anthropic`). Only the model gateway calls it. | |
+| **Archetype plugin** | Archetyp-Plugin | A plugin that delivers an archetype (kind `archetype`), for example `idaria-agent-facilitator`. The operator then creates agents of that archetype; the kernel runs them under all agent rules. Installing it needs an explicit confirmation. | Not a plugin that is attached to an agent. |
 | **Capability** | Fähigkeit | Something an agent may be granted: a tool, an integration scope (read or write), a skill. | |
 | **Grant** | Freigabe | The permission that gives one agent one capability (or one consultation). | |
 | **Model gateway** | Modell-Gateway | The kernel service through which every model call runs (operations `complete`, `embed`, `transcribe`, `run_loop`); only it calls model plugins, and every call needs an execution context (agent turn, execution scope, inbound processing, operator job or maintenance run). | Not a model plugin. |
@@ -136,7 +136,7 @@ is no orchestrator agent.
 
 | Term | German | Definition | Not to be confused with |
 |---|---|---|---|
-| **Trigger** | Auslöser | What lets an agent act unasked: a **hook** on an event, a one-shot **wakeup** or a short-lived **timer**. Always with a deadline, limits and a budget enforced by the management layer. | Not a heartbeat; omadia has none. |
+| **Trigger** | Auslöser | What lets an agent act unasked: a **hook** on an event, a one-shot **wakeup** or a short-lived **timer**. Always with a deadline, limits and a budget enforced by the management layer. | Not a heartbeat; idaria has none. |
 | **Routine** | Routine | A trigger a user asked an agent to run on a schedule; the user stays its owner. | |
 | **Plugin job** | Plugin-Job | Technical maintenance of a plugin (for example a sync). Never calls a generative model; a job that keeps an index current may use embeddings as a maintenance run. | Not a trigger. |
 | **Maintenance run** | Wartungslauf | The execution context of a kernel or plugin job that keeps an index current: only embeddings, charged to the instance's maintenance budget, deadline per run, never posts to people. | Not an agent turn. |

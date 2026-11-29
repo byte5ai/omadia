@@ -2,7 +2,7 @@ import type {
   KgWalkPayload,
   KnowledgeGraph,
   RecalledContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * KG-walk chat visualization — turn the per-turn cross-session recall into a

@@ -17,16 +17,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PromptPiiDetector, PrivacyReceipt } from '@omadia/plugin-api';
-import { createPrivacyTurnHandle } from '@omadia/orchestrator/dist/privacyHandle.js';
-import { mergePrivacyReceipts } from '@omadia/orchestrator/dist/requestReceipts.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { PromptPiiDetector, PrivacyReceipt } from '@idaria/plugin-api';
+import { createPrivacyTurnHandle } from '@idaria/orchestrator/dist/privacyHandle.js';
+import { mergePrivacyReceipts } from '@idaria/orchestrator/dist/requestReceipts.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   countIdentityValuesNamed,
   isPersonIdentifierValue,
   namesValue,
-} from '@omadia/plugin-privacy-guard/dist/identityOnWire.js';
-import { probeC1Health } from '@omadia/plugin-privacy-guard/dist/c1Detector.js';
+} from '@idaria/plugin-privacy-guard/dist/identityOnWire.js';
+import { probeC1Health } from '@idaria/plugin-privacy-guard/dist/c1Detector.js';
 
 const MAIL = 'jana.beispiel@firma.example';
 const OTHER_MAIL = 'tom.muster@firma.example';
@@ -158,12 +158,12 @@ describe('#1557 — a bypassed turn is marked unprotected', () => {
       service: svc,
       sessionId: 's',
       turnId: 't-bypass',
-      resolveBypass: () => ({ pluginId: '@omadia/agent-x' }),
+      resolveBypass: () => ({ pluginId: '@idaria/agent-x' }),
     });
     assert.ok(handle.checkBypass('x_tool'));
     await handle.recordBypassedTool({
       toolName: 'x_tool',
-      pluginId: '@omadia/agent-x',
+      pluginId: '@idaria/agent-x',
       reason: 'operator_setting',
       bytes: 10,
     });

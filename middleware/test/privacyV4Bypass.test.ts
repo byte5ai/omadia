@@ -18,7 +18,7 @@ import {
   PRIVACY_FORCE_GUARDED_ENV_VAR,
   parseScopes,
   resolveEffectivePrivacyMode,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 // Imported from SOURCE, not the `dist/` barrel: a mutation applied to
 // `service.ts` src is then visible without a rebuild, so a mutation check
 // cannot report GREEN over stale compiled code (same discipline as
@@ -106,7 +106,7 @@ describe('resolveEffectivePrivacyMode', () => {
     );
   });
 
-  it('OMADIA_PRIVACY_FORCE_GUARDED overrides bypass back to guarded', () => {
+  it('IDARIA_PRIVACY_FORCE_GUARDED overrides bypass back to guarded', () => {
     assert.equal(
       resolveEffectivePrivacyMode({
         storedMode: 'bypass',
@@ -188,14 +188,14 @@ describe('PrivacyGuardService.recordBypassedTool', () => {
     await svc.recordBypassedTool({
       turnId,
       toolName: 'confluence_get_page',
-      pluginId: '@omadia/integration-confluence',
+      pluginId: '@idaria/integration-confluence',
       reason: 'operator_setting',
       bytes: 1024,
     });
     await svc.recordBypassedTool({
       turnId,
       toolName: 'confluence_get_page_by_title',
-      pluginId: '@omadia/integration-confluence',
+      pluginId: '@idaria/integration-confluence',
       reason: 'operator_setting',
       bytes: 2048,
     });
@@ -249,7 +249,7 @@ describe('PrivacyGuardService.recordBypassedTool', () => {
     await svc.recordBypassedTool({
       turnId,
       toolName: 'confluence_get_page',
-      pluginId: '@omadia/integration-confluence',
+      pluginId: '@idaria/integration-confluence',
       reason: 'operator_setting',
       bytes: 8192,
     });
@@ -364,7 +364,7 @@ describe('PrivacyGuardService.recordStructuredPayload', () => {
     await svc.recordBypassedTool({
       turnId,
       toolName: 'confluence_get_page',
-      pluginId: '@omadia/integration-confluence',
+      pluginId: '@idaria/integration-confluence',
       reason: 'operator_setting',
       bytes: 8192,
     });

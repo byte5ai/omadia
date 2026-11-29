@@ -49,7 +49,7 @@ German default for German users.
 - **The rule lives in the kernel prompt** (`buildAnswerLanguageRule`,
   `harness-orchestrator/src/answerLanguage.ts`), fixed text per fallback language, so one
   installation has one system prompt as before.
-- **Fallback setting** `answer_language` on `@omadia/orchestrator` (enum `de`, `en`, `fr`, `es`,
+- **Fallback setting** `answer_language` on `@idaria/orchestrator` (enum `de`, `en`, `fr`, `es`,
   `it`, `nl`, `pl`; default `de`), passed through `OrchestratorDeps.answerLanguage` like
   `answer_verbosity`. Unknown or empty values fall back to German.
 - **`ChatTurnInput.locale` stays a hint** for what the kernel itself writes (notices, the

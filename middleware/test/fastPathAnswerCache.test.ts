@@ -1,5 +1,5 @@
 /**
- * Zero-LLM answer cache (@omadia/fast-path answerCache.ts,
+ * Zero-LLM answer cache (@idaria/fast-path answerCache.ts,
  * answerCacheShape.ts, triageTurn.ts, service.ts): a turn that repeats a
  * question shape the fast path already answered skips BOTH triage calls
  * (router + planner); slots are filled from the new question; any doubt
@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@omadia/plugin-api';
+import type { PrivacyGuardService, PrivacyPromptMaskResult } from '@idaria/plugin-api';
 
 import {
   ANSWER_CACHE_PATH,

@@ -5,7 +5,7 @@
  * `permissions.network.outbound`). A Base URL on any other host is refused at
  * activation, so a custom endpoint is an explicit, visible allow-list entry.
  *
- * Same rule as `@omadia/transcription-adapter-openai` (`endpointCheck.ts`);
+ * Same rule as `@idaria/transcription-adapter-openai` (`endpointCheck.ts`);
  * the adapters are separate packages and share no runtime code.
  */
 export const DEFAULT_DECLARED_HOST = 'api.openai.com';

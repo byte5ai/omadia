@@ -7,7 +7,7 @@
  * settings, so the plugin's `agent_overrides` and the agent's own level were
  * ignored and every agent got the plugin default.
  */
-import type { ProfileQualityConfig, SycophancyLevel } from '@omadia/plugin-api';
+import type { ProfileQualityConfig, SycophancyLevel } from '@idaria/plugin-api';
 
 const SYCOPHANCY_LEVELS: ReadonlySet<string> = new Set(['off', 'low', 'medium', 'high']);
 

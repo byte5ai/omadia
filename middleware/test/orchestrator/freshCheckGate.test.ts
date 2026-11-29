@@ -7,8 +7,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 /**
  * Fresh-Check gate (`ChatTurnResult.memoryUsed`) — what the Teams card renders

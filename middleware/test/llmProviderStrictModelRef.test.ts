@@ -17,8 +17,8 @@ import {
   resolveModelRefStrict,
   UnresolvedModelRefError,
   type LlmProviderDescriptor,
-} from '@omadia/llm-provider';
-import { resolveConfiguredModel as orchestratorResolveConfiguredModel } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { resolveConfiguredModel as orchestratorResolveConfiguredModel } from '@idaria/orchestrator';
 
 const fixture: LlmProviderDescriptor[] = [
   {

@@ -24,7 +24,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { parseDocument } from 'yaml';
 
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import { ROUTINE_TURN_OWNER_GUARD_SERVICE } from '../packages/harness-orchestrator/src/plugin.js';
 import { ROUTINE_TURN_OWNER_GUARD_SERVICE_NAME } from '../src/plugins/routines/index.js';

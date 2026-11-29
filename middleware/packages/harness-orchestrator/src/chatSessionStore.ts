@@ -1,4 +1,4 @@
-import { appendToMemoryFile, type MemoryStore, type PrivacyReceipt } from '@omadia/plugin-api';
+import { appendToMemoryFile, type MemoryStore, type PrivacyReceipt } from '@idaria/plugin-api';
 
 import { withSessionLock } from './chatSessionLock.js';
 import { mcpInputReplyLabel, parseMcpInputReply } from './mcp/pendingMcpInput.js';
@@ -217,7 +217,7 @@ const SERVER_MESSAGE_ID_PREFIX = 'srv-';
 
 /**
  * A session document the SessionLogger mirror CREATED for a turn that never
- * came from the web chat — a canvas (`@omadia/ui-channel::<user>::<id>`),
+ * came from the web chat — a canvas (`@idaria/ui-channel::<user>::<id>`),
  * routine (`routine:<id>`) or other channel scope that passed the id regex
  * once sanitized. Before this check, `appendTurnFromServer` created such a
  * document, and the WebUI listed it as a chat.

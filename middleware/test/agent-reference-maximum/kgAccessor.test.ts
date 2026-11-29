@@ -4,8 +4,8 @@ import { describe, it, beforeEach } from 'node:test';
 import {
   KgEntityNamespaceError,
   KgServiceUnavailableError,
-} from '@omadia/plugin-api';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { Plugin } from '../../src/api/admin-v1.js';
 import type {
@@ -150,7 +150,7 @@ function makeFakeKg(calls: FakeKgCalls): KnowledgeGraph {
     resolveOrCreateChannelIdentity: async () => ({
       channelIdentityNodeId: 'stub:stub',
       userNodeId: 'user:stub',
-      omadiaUserId: 'stub',
+      idariaUserId: 'stub',
       isNewIdentity: false,
       isNewCluster: false,
     }),

@@ -16,8 +16,8 @@ import type {
   VerifierPipeline,
   VerifierPrivacy,
   VerifierVerdict,
-} from '@omadia/verifier';
-import type { PrivacyReceipt } from '@omadia/plugin-api';
+} from '@idaria/verifier';
+import type { PrivacyReceipt } from '@idaria/plugin-api';
 import type {
   ChatStreamEvent,
   ChatTurnInput,

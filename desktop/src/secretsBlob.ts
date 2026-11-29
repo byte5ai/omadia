@@ -40,9 +40,9 @@ const TEMP_MARKER = '.tmp-';
  * DATABASE_URL, and never the bootstrap superuser's.
  */
 export interface EmbeddedDbCredentials {
-  /** The bootstrap superuser `omadia`: provisioning and migrations of the cluster itself. */
+  /** The bootstrap superuser `idaria`: provisioning and migrations of the cluster itself. */
   readonly superuserPassword: string;
-  /** The restricted runtime role `omadia_kernel` the kernel connects as. */
+  /** The restricted runtime role `idaria_kernel` the kernel connects as. */
   readonly kernelPassword: string;
 }
 
@@ -166,8 +166,8 @@ export class SecretsConflictError extends Error {
 
   constructor(file: string) {
     super(
-      `A secrets file appeared at ${file} while omadia was creating one. ` +
-        'It was left untouched; start omadia again to use it.',
+      `A secrets file appeared at ${file} while idaria was creating one. ` +
+        'It was left untouched; start idaria again to use it.',
     );
     this.name = 'SecretsConflictError';
     this.file = file;
@@ -372,7 +372,7 @@ export interface SecretsWriteOptions {
 
 const FAIL_CLOSED_MESSAGE =
   'OS-backed encryption (keychain/credential store) is unavailable, so ' +
-  'omadia will not store your secrets in plaintext. On Linux, configure ' +
+  'idaria will not store your secrets in plaintext. On Linux, configure ' +
   'a Secret Service keyring (e.g. gnome-keyring/libsecret) and retry.';
 
 /** Backup, temp file, rename, in that order; see the module doc. */

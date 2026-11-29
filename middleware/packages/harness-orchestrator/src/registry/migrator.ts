@@ -25,7 +25,7 @@ function defaultMigrationsDir(): string {
   const here = dirname(fileURLToPath(import.meta.url));
   // Two real layouts (v0.115.0 fresh-install regression):
   //   monorepo/Docker  …/packages/harness-orchestrator/dist/registry → 4 up
-  //   installed dep    …/node_modules/@omadia/harness-orchestrator/dist/registry → 5 up
+  //   installed dep    …/node_modules/@idaria/harness-orchestrator/dist/registry → 5 up
   // The 4-up guess lands in `node_modules/migrations` on the second layout and
   // scandir throws at boot. Probe both and take the first that EXISTS; keep the
   // 4-up path as the final fallback so the error message still names the

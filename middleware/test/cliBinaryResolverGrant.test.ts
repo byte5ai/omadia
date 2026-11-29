@@ -28,7 +28,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { parseDocument } from 'yaml';
 
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import { CLI_BINARY_RESOLVER_SERVICE } from '../packages/harness-orchestrator/src/plugin.js';
 import { CLI_BINARY_RESOLVER_SERVICE_NAME } from '../src/platform/cliBackendDetector.js';

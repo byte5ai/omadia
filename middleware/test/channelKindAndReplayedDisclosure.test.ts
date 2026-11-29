@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { composeDisclosureText, stripKnownAiDisclosureLines } from '@omadia/channel-sdk';
-import { turnChannelKind } from '@omadia/orchestrator';
+import { composeDisclosureText, stripKnownAiDisclosureLines } from '@idaria/channel-sdk';
+import { turnChannelKind } from '@idaria/orchestrator';
 
 /**
  * W16 — plugin channel turns carry their channel kind (#1994), and replayed

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from
+- **Deciders:** idaria maintainers (recorded retroactively from
   `.github/workflows/desktop-apps.yml`, `desktop/electron-builder.yml`, `desktop/README.md`;
   unopenable macOS builds #558, snapshot fixes #926 and #934, read-only archive entries OM-86)
 

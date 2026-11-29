@@ -7,7 +7,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryCredentialStore } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore } from '@idaria/channel-sdk';
 import type { Pool } from 'pg';
 
 import { createCredentialStore } from '../src/credentials/credentialStoreFactory.js';

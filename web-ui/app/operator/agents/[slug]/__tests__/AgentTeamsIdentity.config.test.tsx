@@ -76,7 +76,7 @@ function statusDto(
       app_id: APP_ID,
       tenant_id: TENANT_ID,
       teams_app_id: '99999999-8888-7777-6666-555555555555',
-      teams_app_external_id: 'com.byte5.omadia.sales-bot',
+      teams_app_external_id: 'com.byte5.idaria.sales-bot',
       team_id: '19:team-a',
       last_error: null,
       created_at: '2026-08-27T08:00:00.000Z',
@@ -88,7 +88,7 @@ function statusDto(
     // block-rendering assertions below want.
     teams_bots_sync: {
       state: 'missing',
-      plugin_id: '@omadia/channel-teams',
+      plugin_id: '@idaria/channel-teams',
       config_key: 'teams_bots',
     },
     ...overrides,
@@ -163,7 +163,7 @@ describe('AgentTeamsIdentity — teams_bots config block (#860 W2a)', () => {
       statusDto({
         teams_bots_sync: {
           state: 'synced',
-          plugin_id: '@omadia/channel-teams',
+          plugin_id: '@idaria/channel-teams',
           config_key: 'teams_bots',
         },
       }),
@@ -172,7 +172,7 @@ describe('AgentTeamsIdentity — teams_bots config block (#860 W2a)', () => {
 
     const headline = await screen.findByTestId('teams-bot-sync-headline');
     expect(headline.textContent).toContain('Already applied');
-    expect(headline.textContent).toContain('@omadia/channel-teams');
+    expect(headline.textContent).toContain('@idaria/channel-teams');
     // The instruction to paste is gone — but the block itself is not: an
     // operator diffing against what is live still needs to see it.
     expect(
@@ -188,7 +188,7 @@ describe('AgentTeamsIdentity — teams_bots config block (#860 W2a)', () => {
       statusDto({
         teams_bots_sync: {
           state: 'out_of_sync',
-          plugin_id: '@omadia/channel-teams',
+          plugin_id: '@idaria/channel-teams',
           config_key: 'teams_bots',
         },
       }),

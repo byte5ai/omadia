@@ -64,7 +64,7 @@ const DATASET = {
   id: 'ds-1',
   name: 'Q3 orders',
   sourceFileName: 'orders-q3.csv',
-  ownerOmadiaUserId: 'user-1',
+  ownerIdariaUserId: 'user-1',
   rowCount: 4213,
   columns: [
     { name: 'order_ref', type: 'string' as const, sample: 'SO-1001' },

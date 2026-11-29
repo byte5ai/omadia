@@ -52,7 +52,7 @@ export interface CliProfileDecision {
   readonly reason: string;
 }
 
-const PROFILE_SLOT = Symbol.for('omadia.cli.profileDir');
+const PROFILE_SLOT = Symbol.for('idaria.cli.profileDir');
 type Slots = Record<symbol, unknown>;
 
 /** The profile every spawn uses. Set once by the kernel at boot. */
@@ -83,7 +83,7 @@ export function decideCliProfile(input: {
   /** The kernel's data directory. */
   readonly dataDir: string;
 }): CliProfileDecision {
-  if (input.mode === 'inherit') return { dir: undefined, reason: 'CLI profile inherited (OMADIA_CLI_PROFILE=inherit)' };
+  if (input.mode === 'inherit') return { dir: undefined, reason: 'CLI profile inherited (IDARIA_CLI_PROFILE=inherit)' };
   const configured = input.configuredDir?.trim();
   if (configured) {
     return { dir: path.resolve(configured), reason: `CLI profile is the deployment's login directory ${configured}` };
@@ -103,7 +103,7 @@ export function decideCliProfile(input: {
     dir: undefined,
     reason:
       'CLI profile NOT isolated: the CLI keeps its login outside a file (macOS keychain), so an isolated profile would be signed out. ' +
-      'Set OMADIA_CLI_PROFILE=isolated and sign in once more to isolate it; until then an instruction file in ~/.claude can reach the model',
+      'Set IDARIA_CLI_PROFILE=isolated and sign in once more to isolate it; until then an instruction file in ~/.claude can reach the model',
   };
 }
 

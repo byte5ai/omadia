@@ -35,7 +35,7 @@
  * are the grouped column's VALUES, not a column).
  */
 
-import type { FieldKey, FieldObservation, FieldValueShape } from '@omadia/plugin-api';
+import type { FieldKey, FieldObservation, FieldValueShape } from '@idaria/plugin-api';
 
 import { DATASET_TOOL, formatScopedEntry } from './nonPersonalFields.js';
 import { isValueLikeFieldName } from './valueLikeFieldName.js';

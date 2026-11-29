@@ -20,7 +20,7 @@
  * in the middle) names no column and is ignored.
  */
 
-import type { ToolPIIField } from '@omadia/plugin-api';
+import type { ToolPIIField } from '@idaria/plugin-api';
 
 import type { DatasetSchema } from './types.js';
 

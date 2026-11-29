@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 /**
  * Live-Neon integration test for the #430 fixup — round-2 review finding 3
@@ -28,7 +28,7 @@ describeIf('NeonKnowledgeGraph — dataset contains-filter wildcard escaping (#4
     const graph = new NeonKnowledgeGraph({ pool, tenantId: `test-${String(Date.now())}` });
     try {
       const { datasetId } = await graph.ingestDataset({
-        ownerOmadiaUserId: 'user-1',
+        ownerIdariaUserId: 'user-1',
         name: 'Discounts',
         sourceFileName: 'discounts.csv',
         columns: [{ name: 'label', type: 'string' }],

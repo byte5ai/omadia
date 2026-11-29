@@ -12,7 +12,7 @@
  * guard still checks every call. The caller reports the skip.
  */
 
-import type { AgentGraphStore, McpServerRow, McpToolDescriptor } from '@omadia/orchestrator';
+import type { AgentGraphStore, McpServerRow, McpToolDescriptor } from '@idaria/orchestrator';
 
 import { scanDiscoveredTools } from './mcpToolGuard.js';
 

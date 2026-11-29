@@ -56,7 +56,7 @@ import type {
   FieldSampleC1Verdict,
   FieldValueShape,
   ModelPersonalVerdict,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   DATASET_SOURCE,
   NO_SCOPE,
@@ -65,7 +65,7 @@ import {
   parseNonPersonalFields,
   type FieldSource,
   type NonPersonalFieldEntry,
-} from '@omadia/plugin-privacy-guard/dist/nonPersonalFields.js';
+} from '@idaria/plugin-privacy-guard/dist/nonPersonalFields.js';
 
 import { catalogVerdictOf, isPersonModel } from './modelCatalog.js';
 

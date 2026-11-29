@@ -347,13 +347,13 @@ describe('retryErroredPlugins — transient-error path', () => {
     const reg = new InMemoryInstalledRegistry();
     await reg.register(
       erroredWithMessage(
-        '@omadia/knowledge-graph-neon',
+        '@idaria/knowledge-graph-neon',
         'getaddrinfo ENOTFOUND postgres',
       ),
     );
     const cat = makeCatalog([
       {
-        id: '@omadia/knowledge-graph-neon',
+        id: '@idaria/knowledge-graph-neon',
         provides: [],
         requires: [],
         depends_on: [],
@@ -362,7 +362,7 @@ describe('retryErroredPlugins — transient-error path', () => {
 
     await retryErroredPlugins({ catalog: cat, registry: reg, log: () => {} });
 
-    const got = reg.get('@omadia/knowledge-graph-neon');
+    const got = reg.get('@idaria/knowledge-graph-neon');
     assert.equal(got?.status, 'active');
     assert.equal(got?.last_activation_error, undefined);
     assert.equal(got?.activation_failure_count, undefined);
@@ -389,17 +389,17 @@ describe('retryErroredPlugins — transient-error path', () => {
     const reg = new InMemoryInstalledRegistry();
     await reg.register(
       erroredWithMessage(
-        '@omadia/knowledge-graph-neon',
+        '@idaria/knowledge-graph-neon',
         "ServiceRegistry: duplicate provider for 'knowledgeGraph' — uninstall the existing provider first",
       ),
     );
     const cat = makeCatalog([
-      { id: '@omadia/knowledge-graph-neon', provides: [], requires: [], depends_on: [] },
+      { id: '@idaria/knowledge-graph-neon', provides: [], requires: [], depends_on: [] },
     ]);
 
     await retryErroredPlugins({ catalog: cat, registry: reg, log: () => {} });
 
-    assert.equal(reg.get('@omadia/knowledge-graph-neon')?.status, 'active');
+    assert.equal(reg.get('@idaria/knowledge-graph-neon')?.status, 'active');
   });
 
   it('does NOT reset a non-transient (code/config) error', async () => {
@@ -419,14 +419,14 @@ describe('retryErroredPlugins — transient-error path', () => {
 
 describe('bootstrapMemoryFromEnv — env→config reconcile', () => {
   // The `bootstrap` flow originally wrote `dev_memory_endpoints_enabled`
-  // into the @omadia/memory plugin's config exactly once (on first ever
+  // into the @idaria/memory plugin's config exactly once (on first ever
   // boot). Subsequent boots returned early on `registry.has(MEMORY_TOOL_ID)`
   // — so operators who flipped `DEV_ENDPOINTS_ENABLED=true` in `.env`
   // after first boot saw no effect and the local Next-UI's `/api/dev/memory`
   // route stayed dark. This suite pins the reconcile path so the env
   // var stays authoritative on every boot.
 
-  const MEMORY_ID = '@omadia/memory';
+  const MEMORY_ID = '@idaria/memory';
 
   function makeConfig(devEnabled: boolean): Config {
     return {
@@ -638,8 +638,8 @@ describe('retryErroredPlugins — guards', () => {
 });
 
 describe('memoryStore provider selection', () => {
-  const MEMORY_ID = '@omadia/memory';
-  const MEMORY_PG_ID = '@omadia/memory-postgres';
+  const MEMORY_ID = '@idaria/memory';
+  const MEMORY_PG_ID = '@idaria/memory-postgres';
 
   const stubVault = {
     get: async () => undefined,
@@ -704,14 +704,14 @@ describe('memoryStore provider selection', () => {
     });
   }
 
-  it('inmemory (explicit) installs @omadia/memory, not the Postgres provider', async () => {
+  it('inmemory (explicit) installs @idaria/memory, not the Postgres provider', async () => {
     const reg = new InMemoryInstalledRegistry();
     await bootstrapMemoryFromEnv(memDeps(reg, memCfg({ backend: 'inmemory' })));
     assert.equal(reg.get(MEMORY_ID)?.status, 'active');
     assert.equal(reg.get(MEMORY_PG_ID), undefined);
   });
 
-  it('unset MEMORY_BACKEND + no DATABASE_URL → installs @omadia/memory (inmemory derived default)', async () => {
+  it('unset MEMORY_BACKEND + no DATABASE_URL → installs @idaria/memory (inmemory derived default)', async () => {
     const reg = new InMemoryInstalledRegistry();
     await bootstrapMemoryFromEnv(memDeps(reg, memCfg({})));
     assert.equal(
@@ -722,7 +722,7 @@ describe('memoryStore provider selection', () => {
     assert.equal(reg.get(MEMORY_PG_ID), undefined);
   });
 
-  it('unset MEMORY_BACKEND + DATABASE_URL set → installs @omadia/memory-postgres (postgres is the sharp default)', async () => {
+  it('unset MEMORY_BACKEND + DATABASE_URL set → installs @idaria/memory-postgres (postgres is the sharp default)', async () => {
     const reg = new InMemoryInstalledRegistry();
     await bootstrapMemoryFromEnv(
       memDeps(reg, memCfg({ databaseUrl: 'postgres://x' })),
@@ -865,8 +865,8 @@ describe('memoryStore provider selection', () => {
     // KG reads/writes non-deterministically between the two backends — the
     // "KG doesn't work between sessions" symptom. Bootstrap must self-heal by
     // removing the non-selected sibling and keeping the env-selected one.
-    const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-    const KG_NEON = '@omadia/knowledge-graph-neon';
+    const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+    const KG_NEON = '@idaria/knowledge-graph-neon';
     const kgCatalog = makeCatalog([
       { id: KG_INMEMORY, kind: 'extension', provides: ['knowledgeGraph@1'], requires: [], depends_on: [] },
       { id: KG_NEON, kind: 'extension', provides: ['knowledgeGraph@1'], requires: ['graphPool@^1'], depends_on: [] },
@@ -896,8 +896,8 @@ describe('memoryStore provider selection', () => {
   });
 
   it('knowledge-graph dual-active conflict self-heals to inmemory when DATABASE_URL is unset', async () => {
-    const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-    const KG_NEON = '@omadia/knowledge-graph-neon';
+    const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+    const KG_NEON = '@idaria/knowledge-graph-neon';
     const kgCatalog = makeCatalog([
       { id: KG_INMEMORY, kind: 'extension', provides: ['knowledgeGraph@1'], requires: [], depends_on: [] },
       { id: KG_NEON, kind: 'extension', provides: ['knowledgeGraph@1'], requires: ['graphPool@^1'], depends_on: [] },
@@ -927,8 +927,8 @@ describe('memoryStore provider selection', () => {
     // heal must NOT remove neon there (that would drop the durable KG and keep
     // volatile inmemory — the production incident). Direction is decided by who
     // holds a usable DSN, not by env alone.
-    const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-    const KG_NEON = '@omadia/knowledge-graph-neon';
+    const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+    const KG_NEON = '@idaria/knowledge-graph-neon';
     const kgCatalog = makeCatalog([
       { id: KG_INMEMORY, kind: 'extension', provides: ['knowledgeGraph@1'], requires: [], depends_on: [] },
       { id: KG_NEON, kind: 'extension', provides: ['knowledgeGraph@1'], requires: ['graphPool@^1'], depends_on: [] },
@@ -958,8 +958,8 @@ describe('memoryStore provider selection', () => {
     // Operator-Switch-Story: only ONE provider installed at a time. When only
     // the sibling (inmemory) is present while DATABASE_URL is set, that is a
     // deliberate operator choice — bootstrap must NOT auto-flip to neon.
-    const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-    const KG_NEON = '@omadia/knowledge-graph-neon';
+    const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+    const KG_NEON = '@idaria/knowledge-graph-neon';
     const kgCatalog = makeCatalog([
       { id: KG_INMEMORY, kind: 'extension', provides: ['knowledgeGraph@1'], requires: [], depends_on: [] },
       { id: KG_NEON, kind: 'extension', provides: ['knowledgeGraph@1'], requires: ['graphPool@^1'], depends_on: [] },
@@ -984,7 +984,7 @@ describe('memoryStore provider selection', () => {
 
   it('postgres backend: full boot order leaves ONLY memory-postgres (catch-all does not re-install the removed filesystem provider)', async () => {
     // Reproduces the boot crash: bootstrapMemoryFromEnv removes
-    // @omadia/memory for the postgres backend, then the built-in catch-all
+    // @idaria/memory for the postgres backend, then the built-in catch-all
     // must NOT re-install it (or capability resolution throws "memoryStore@1
     // provided by both").
     const reg = new InMemoryInstalledRegistry();
@@ -1017,7 +1017,7 @@ describe('memoryStore provider selection', () => {
 });
 
 describe('bootstrapEmbeddingsFromEnv — env→config reconcile (overlay-on-existing fix)', () => {
-  const EMB_ID = '@omadia/embeddings';
+  const EMB_ID = '@idaria/embeddings';
   const embCatalog = makeCatalog([
     { id: EMB_ID, kind: 'extension', provides: ['embeddingClient@1'], requires: [], depends_on: [] },
   ]);
@@ -1185,10 +1185,10 @@ describe('bootstrapBuiltInPackages — generic capability collision policy (OM-8
   it('keeps the KG and memory opt-in lists effective even without an active provider', async () => {
     const policyIds = [
       'de.byte5.tool.knowledge-graph',
-      '@omadia/knowledge-graph-inmemory',
-      '@omadia/knowledge-graph-neon',
-      '@omadia/memory',
-      '@omadia/memory-postgres',
+      '@idaria/knowledge-graph-inmemory',
+      '@idaria/knowledge-graph-neon',
+      '@idaria/memory',
+      '@idaria/memory-postgres',
     ];
     const registry = new InMemoryInstalledRegistry();
     const logs: string[] = [];
@@ -1223,8 +1223,8 @@ describe('bootstrapBuiltInPackages — generic capability collision policy (OM-8
 // ---------------------------------------------------------------------------
 
 describe('embeddingClient@1 mutual exclusion — Ollama vs keyless local adapter', () => {
-  const EMB_ID = '@omadia/embeddings';
-  const LOCAL_ID = '@omadia/embedding-adapter-local';
+  const EMB_ID = '@idaria/embeddings';
+  const LOCAL_ID = '@idaria/embedding-adapter-local';
   const twoCatalog = makeCatalog([
     { id: EMB_ID, kind: 'extension', provides: ['embeddingClient@1'], requires: [], depends_on: [] },
     { id: LOCAL_ID, kind: 'extension', provides: ['embeddingClient@1'], requires: [], depends_on: [] },
@@ -1296,7 +1296,7 @@ describe('embeddingClient@1 mutual exclusion — Ollama vs keyless local adapter
     assert.equal(reg.get(LOCAL_ID)?.status, 'active');
     // and Ollama is then installed alongside? No — the catch-all's collision
     // guard is what keeps it out; bootstrapEmbeddingsFromEnv itself installs
-    // Ollama only when nothing named `@omadia/embeddings` exists, which would
+    // Ollama only when nothing named `@idaria/embeddings` exists, which would
     // now collide. Pin that the explicit installer also respects the rule.
     assert.equal(reg.get(EMB_ID), undefined);
   });
@@ -1307,13 +1307,13 @@ describe('embeddingClient@1 mutual exclusion — Ollama vs keyless local adapter
 // `agent_plugins` bindings once the orchestrator's store exists. Before this
 // hook the four `registry.remove` sites left those rows behind as orphans.
 describe('onPluginRemoved — bootstrap auto-removals report the removed id (#1070)', () => {
-  const MEMORY_ID = '@omadia/memory';
-  const MEMORY_PG_ID = '@omadia/memory-postgres';
-  const EMB_ID = '@omadia/embeddings';
-  const LOCAL_ID = '@omadia/embedding-adapter-local';
+  const MEMORY_ID = '@idaria/memory';
+  const MEMORY_PG_ID = '@idaria/memory-postgres';
+  const EMB_ID = '@idaria/embeddings';
+  const LOCAL_ID = '@idaria/embedding-adapter-local';
   const KG_LEGACY = 'de.byte5.tool.knowledge-graph';
-  const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-  const KG_NEON = '@omadia/knowledge-graph-neon';
+  const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+  const KG_NEON = '@idaria/knowledge-graph-neon';
   const MEMORY_CFG = {
     DEV_ENDPOINTS_ENABLED: false,
     MEMORY_BACKEND: 'inmemory',

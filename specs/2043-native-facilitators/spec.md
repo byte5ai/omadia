@@ -2,28 +2,28 @@
 
 > **Status: DRAFT for owner sign-off.** This document implements nothing. It defines the
 > facilitator as an agent archetype, added to the system by the archetype plugin
-> `@omadia/agent-facilitator` (rewritten as 1.0.0, §0), and cuts the work into issues. It builds on
+> `@idaria/agent-facilitator` (rewritten as 1.0.0, §0), and cuts the work into issues. It builds on
 > [`agents-as-virtual-employees`](../2042-agents-as-virtual-employees/spec.md) (cited as
 > AVE, invariants INV-1 to INV-11). Terms as defined in
 > [`docs/terminology.md`](../../docs/terminology.md).
 >
-> **Measured against** kernel `origin/main` @ `f727a83c`, `omadia-agent-facilitator`
-> 0.6.0 @ `a7c93a1`, `omadia-channel-teams` 0.35.0 @ `e1aacfc`. Reviewed adversarially by
+> **Measured against** kernel `origin/main` @ `f727a83c`, `idaria-agent-facilitator`
+> 0.6.0 @ `a7c93a1`, `idaria-channel-teams` 0.35.0 @ `e1aacfc`. Reviewed adversarially by
 > a second model family (Codex) on 2026-11-18; its findings are incorporated. §12 lists
 > what is unverified.
 >
 > **State on 2026-11-19:** the sister repos moved on since that measurement:
-> `omadia-channel-teams` 0.36.5 @ `7b7c1e5` delivers every human message of a conversation
+> `idaria-channel-teams` 0.36.5 @ `7b7c1e5` delivers every human message of a conversation
 > its bot holds a message subscription for (F1 fixed), sends as the facilitator's own bot
 > with first-contact DMs and reports `app_not_installed` or `blocked` (F8's DM part fixed),
 > and has readiness with consent repair, a simulated-transport scenario suite and a manual
-> checklist; `omadia-agent-facilitator` 1.0.3 replaced the 0.6.0 files cited in §4;
-> `omadia-m365-connector` 0.9.2 implements free/busy, invitations and mail for follow-up
+> checklist; `idaria-agent-facilitator` 1.0.3 replaced the 0.6.0 files cited in §4;
+> `idaria-m365-connector` 0.9.2 implements free/busy, invitations and mail for follow-up
 > (`facilitation.followup@1`). §4 stays as the record of the failure; the issues carry the
 > current open work.
 >
 > **Amended by the owner on 2026-11-18** (§0): the facilitator archetype is delivered by
-> the archetype plugin `@omadia/agent-facilitator` (repo `omadia-agent-facilitator`), with
+> the archetype plugin `@idaria/agent-facilitator` (repo `idaria-agent-facilitator`), with
 > the engine in the plugin. The decisions of §11 are taken. Where §0 and a later section
 > disagree, §0 holds. §0.1 records what #2092 has already built and where it still
 > differs from this spec.
@@ -31,7 +31,7 @@
 ## 0. Owner amendment: an archetype plugin (2026-11-18)
 
 The facilitator is its own agent archetype (AVE §5.10). The archetype is added to the
-system by an **archetype plugin**, `omadia-agent-facilitator`, rewritten as 1.0.0. This is
+system by an **archetype plugin**, `idaria-agent-facilitator`, rewritten as 1.0.0. This is
 not the old model: the old plugin was a capability attached to a normal agent; the
 archetype plugin adds a class of agent whose agents the operator creates and the kernel
 runs. As much logic as possible lives in the plugin; the kernel keeps what a plugin
@@ -46,11 +46,11 @@ cannot safely own.
 | Every model turn of a facilitator (privacy shield, model policy, discretion, receipts, budgets, deadlines, kill switch) | Kernel, `agentTurn` service |
 | Readiness and session capability registries (#2091) | Kernel, pass-through |
 | Tables, lifecycle, contributions, decision methods, scheduler and outbox, transparency, process, visibility, retention, quotas (#2061 to #2065, #2070) | Plugin |
-| Sessions, media-adaptive playbook, scoped capabilities (#2076 to #2078) | Plugin, with `omadia-m365-connector` |
+| Sessions, media-adaptive playbook, scoped capabilities (#2076 to #2078) | Plugin, with `idaria-m365-connector` |
 | Facilitations view | Plugin UI |
 | Facilitators in the agent directory (#2066) | Kernel web-ui |
 
-- Contract: `@omadia/plugin-api` 1.55.0 and `@omadia/channel-sdk` 0.3.0.
+- Contract: `@idaria/plugin-api` 1.55.0 and `@idaria/channel-sdk` 0.3.0.
 - **Bounded timing from the first version:** the plugin runs its own leased scheduler for
   the facilitator's triggers (agent triggers in the sense of AVE §5.12, not plugin jobs).
   Every action needs the kernel's execution authorization (#2090), which carries one of
@@ -75,7 +75,7 @@ cannot safely own.
   plus a manual checklist on a real instance whose results are recorded in the release
   issue (§6.2, §9).
 - The data model of §5.1 lives in plugin migrations, except the kernel parts above.
-- **Kernel contracts** (versioned in `@omadia/plugin-api`), each with its own issue:
+- **Kernel contracts** (versioned in `@idaria/plugin-api`), each with its own issue:
   - `conversationMessages` (#2089): stored inbound events (author, tenant, channel, message id,
     revision, timestamp, platform-stated). An archetype plugin reads and subscribes only to
     conversations its agents hold a reservation or follow-up permission for, plus private
@@ -123,17 +123,17 @@ that switches into a "facilitator mode" may moderate neutrally by construction, 
 people know no such thing from working with humans. They distrust it, and a distrusted
 moderator cannot fill the role.
 
-omadia therefore has **native facilitators**: a special kind of agent that never serves
+idaria therefore has **native facilitators**: a special kind of agent that never serves
 one or more users the way a standard agent does. It only moderates, so it never gets into
 a conflict of interest, and it is committed to one goal only: a successful moderation.
-Like every omadia agent it should feel like an ideal human colleague, here one with a
+Like every idaria agent it should feel like an ideal human colleague, here one with a
 moderator role (AVE §1).
 
 Two things are broken today, and both must be fixed for the next release:
 
 1. **Facilitators are not entities of their own.** From the user's view they are a
    sub-role: a plugin of kind `agent` that the kernel attaches to an agent as the tool
-   `query_facilitation`, auto-provisioned as one fixed agent named "omadia Facilitator",
+   `query_facilitation`, auto-provisioned as one fixed agent named "idaria Facilitator",
    speaking through the instance's default Teams bot. An operator can configure standard
    agents with their own name and personality and attach the facilitation plugin to them
    (the manifest allows several instances), but they stay standard agents with a
@@ -241,7 +241,7 @@ the contract at save time (for example "favour the sales team" is refused).
 ## 4. Measured ground truth: why it does not work
 
 Kernel paths relative to the kernel repo; plugin paths relative to
-`omadia-agent-facilitator`; Teams paths relative to `omadia-channel-teams`.
+`idaria-agent-facilitator`; Teams paths relative to `idaria-channel-teams`.
 
 | # | Defect | Effect in the field test | Evidence |
 |---|---|---|---|
@@ -627,9 +627,9 @@ decisions need a complete, current participant list from one of two sources, fix
   adapter never asks for a fresher one) and returning `complete`, `partial` or `unknown`
   with its time (#2091). Today Teams discards already read pages and returns an empty list
   on a read error (`src/teamsRoster.ts:113-126`), and its SDK adapter marks any empty list
-  `partial` (`src/teamsGroupPrimitives.ts:501` in `omadia-channel-teams`); that counts as
+  `partial` (`src/teamsGroupPrimitives.ts:501` in `idaria-channel-teams`); that counts as
   `partial` or `unknown`. Telegram already proves completeness against the member count
-  for groups up to 50 members (`omadia-channel-telegram` `src/telegramRoster.ts:127`). Before every automatic
+  for groups up to 50 members (`idaria-channel-telegram` `src/telegramRoster.ts:127`). Before every automatic
   completeness or consent decision the engine queries it fresh; if the answer is not
   `complete`, no automatic decision is taken, the facilitator says so once and retries at
   the next contribution or reminder.
@@ -699,7 +699,7 @@ participant.
   confused.
 - **Delivery classes:** channels give no exactly-once guarantee (the Teams adapter
   reports `delivered` once `sendActivity` returns, `src/teamsGroupPrimitives.ts:835-858`
-  in `omadia-channel-teams`). Every send is recorded in `facilitation_outbox` before the
+  in `idaria-channel-teams`). Every send is recorded in `facilitation_outbox` before the
   call. *Droppable* messages (reminders, nudges) are at-most-once: an attempt with unknown
   outcome after a crash is never retried. *Essential* messages (handshake, result, abort
   report) are at-least-once: retried until confirmed, accepting a rare duplicate.
@@ -945,9 +945,9 @@ chat what it cannot do.
 There are no customer installations yet (owner, 2026-11-18), so nothing is migrated or
 kept compatible.
 
-- The plugin `@omadia/agent-facilitator` (repo `omadia-agent-facilitator`) stays and is
+- The plugin `@idaria/agent-facilitator` (repo `idaria-agent-facilitator`) stays and is
   rewritten as the archetype plugin with the engine, 1.0.0 (§0); it is not archived, and
-  byte5ai/omadia-agent-facilitator#17 changes accordingly. Versions up to 0.7.x stop
+  byte5ai/idaria-agent-facilitator#17 changes accordingly. Versions up to 0.7.x stop
   working once the kernel release ships and are replaced in the same rollout.
 - Everything only the old plugin needed goes: the `facilitation` Conductor pattern (v6
   since #2071), `facilitationAdmin`, the old panel, the facilitator use of
@@ -955,7 +955,7 @@ kept compatible.
   features use (ephemeral runs, discussions, `say`) stay.
 - Internal test instances drop their auto-provisioned facilitator agent and create
   facilitators through the new flow.
-- Issues #8 to #16 in `omadia-agent-facilitator` are closed as superseded.
+- Issues #8 to #16 in `idaria-agent-facilitator` are closed as superseded.
 
 ## 9. Acceptance criteria
 
@@ -1256,18 +1256,18 @@ given in §0.
 8. Operator UI for facilitators and the facilitations view (§7).
 9. Removal of the plugin path: Conductor pattern, provisioning, roles (§8).
 10. End-to-end and race acceptance suite (§9).
-11. `omadia-channel-teams`: all messages for an active facilitator, readiness check,
+11. `idaria-channel-teams`: all messages for an active facilitator, readiness check,
     proactive posts as own bot with mentions, per-bot DM references, contract tests against
     a simulated transport plus a recorded manual checklist (§6.2).
-12. `omadia-agent-facilitator`: rewrite as the archetype plugin with the engine, 1.0.0
+12. `idaria-agent-facilitator`: rewrite as the archetype plugin with the engine, 1.0.0
     (§0, §8). Items 2 to 7, 13, 14 and 15 are built there; item 9 shrinks to the old
     Conductor path.
 13. Meetings: sessions, preparation, live moderation, binding close (§6.3).
 14. Media-adaptive moderation: capability snapshot contract and playbook mapping (§6.1,
     with #584 for audio).
 15. Facilitation-scoped capabilities: protocol dispatch and follow-up scheduling (§5.11);
-    M365 connector scopes in `omadia-m365-connector`.
-16. `omadia-channel-teams`: Teams meetings for facilitators (meeting chat, cards and live
+    M365 connector scopes in `idaria-m365-connector`.
+16. `idaria-channel-teams`: Teams meetings for facilitators (meeting chat, cards and live
     polls, presence, later audio) (§6.3).
 
 ## 11. Owner decisions (taken)
@@ -1291,4 +1291,4 @@ given in §0.
 
 #330 (original facilitator epic, plugin model, `MeetingSource` abstraction), #584 (audio meetings and transcription, part of this epic), #860
 (per-agent Teams identity), #1018 (agent-to-agent in chats), #1035 (communication
-profile), `discussionService` (native precedent), `omadia-agent-facilitator` #8 to #16.
+profile), `discussionService` (native precedent), `idaria-agent-facilitator` #8 to #16.

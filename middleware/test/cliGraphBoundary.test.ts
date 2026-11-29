@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PassThrough } from 'node:stream';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { ChatTurnInput } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import { CliChatAgent, type CliChatAgentDeps } from '../packages/harness-orchestrator/src/cliChatAgent.js';
@@ -26,7 +26,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },

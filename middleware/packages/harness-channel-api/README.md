@@ -1,6 +1,6 @@
-# Public API Channel (`@omadia/channel-api`)
+# Public API Channel (`@idaria/channel-api`)
 
-Built-in channel plugin that exposes omadia's chat flow over a documented,
+Built-in channel plugin that exposes idaria's chat flow over a documented,
 public HTTP API (issue #438) so external systems can integrate without
 building a channel adapter or driving the operator UI. This document is for
 **external API consumers** — if you are looking for how the plugin itself is
@@ -15,18 +15,18 @@ built, see the source under `src/`.
 
 ## Getting an API key
 
-API keys are issued and managed by the omadia operator, not by external
+API keys are issued and managed by the idaria operator, not by external
 callers. The `/api/public/v1/admin/keys` endpoints that create, list, and
 revoke keys stay behind the same **operator session cookie** as every other
 admin surface in this app — they are not reachable with a bearer token and
 are out of scope for an external integrator. If you need a key, ask the
-operator running the omadia instance to create one for you from the admin
+operator running the idaria instance to create one for you from the admin
 UI/API and hand you the plaintext token; it is shown to the operator exactly
 once, at creation time, and is never recoverable afterwards (only its hash is
 stored).
 
 Mechanically, that session check is enforced by `adminKeysRouter.ts` itself
-via the kernel-published `ctx.operatorAuth` accessor (`@omadia/plugin-api`),
+via the kernel-published `ctx.operatorAuth` accessor (`@idaria/plugin-api`),
 not by an absence from `publicPaths.ts` — see `docs/security-architecture.md`
 § 9 for why that distinction matters and the full mechanism.
 
@@ -83,8 +83,8 @@ session, no cookie, and no user consent step — the key is the whole identity.
 The credential is a plain bearer token, so any HTTP client works. curl:
 
 ```bash
-curl -sS -N -X POST https://<your-omadia-host>/api/public/v1/chat \
-  -H "Authorization: Bearer $OMADIA_API_KEY" \
+curl -sS -N -X POST https://<your-idaria-host>/api/public/v1/chat \
+  -H "Authorization: Bearer $IDARIA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"message": "What is our current MRR?", "conversationId": "crm-42"}'
 ```
@@ -94,16 +94,16 @@ PHP (Laravel's HTTP client, streaming the NDJSON line by line):
 ```php
 use Illuminate\Support\Facades\Http;
 
-$response = Http::withToken(config('services.omadia.api_key'))
+$response = Http::withToken(config('services.idaria.api_key'))
     ->withOptions(['stream' => true])
-    ->post(config('services.omadia.url').'/api/public/v1/chat', [
+    ->post(config('services.idaria.url').'/api/public/v1/chat', [
         'message'        => 'What is our current MRR?',
         'conversationId' => 'crm-'.$customer->id,
     ]);
 
 if ($response->status() === 401 || $response->status() === 403) {
     // 401: unknown or revoked key. 403: the key lacks the `chat:write` scope.
-    // Neither is retryable — ask the omadia operator for a new key.
+    // Neither is retryable — ask the idaria operator for a new key.
     throw new RuntimeException($response->json('message'));
 }
 
@@ -193,7 +193,7 @@ follow-up; this is a deliberate v1 design decision, not a gap. Integrators
 should read the body as a stream and parse it line by line rather than
 buffering the whole response and calling `JSON.parse` once.
 
-The events on the stream are the same event vocabulary every other omadia
+The events on the stream are the same event vocabulary every other idaria
 channel (Teams, Telegram, the operator UI) consumes internally. The ones
 relevant to a plain chat integration:
 
@@ -204,7 +204,7 @@ relevant to a plain chat integration:
 | `done` | Terminal event on success, and the **authoritative** answer. Carries the full `answer` string plus `toolCalls` / `iterations` counters. If you only need the final text, read `done.answer` and ignore the deltas. When `done.answerSource` is present and not `"model"` (`"privacy-render"` or `"verifier-blocked"`), the answer was materialized server-side and the earlier `text_delta` chunks are superseded — render `done.answer`, not the accumulated deltas; `answerIsError: true` then marks the answer as a failure or a notice rather than a result. May also carry `receiptId` — see **Correlating a turn with its privacy receipt** below. |
 | `done` with `degraded: true` | Terminal event for a **degraded** turn: one or more tool calls committed real side effects and the turn then threw before an answer existed. Deliberately not an `error` — the committed work must not be reported as failed — but it is **not a successful answer either**: the user's question is unanswered. Carries `committedTools` (distinct tool names that ran, in commit order — not a call count) and `correlationId` (the token in the server's `[orchestrator] turn failed (correlationId=…)` log line). `answer` is a localized notice stating that the turn did not finish, which tools already ran and the support token — never a claim of success — unless `answerSource` is `"privacy-render"`, in which case it is the answer the server had already rendered, or `"verifier-blocked"`, in which case the answer verifier withheld that rendered answer and `answer` is its notice. `runTrace.status` is `"error"`. See **Degraded turns** below. |
 | `error` | Terminal event when the turn failed mid-stream (the orchestrator threw, or the orchestrator/verifier yielded an in-band error event without throwing). Carries a `message`. |
-| `verifier` | **Informational, safe to ignore.** Only appears when the omadia instance has the answer verifier enabled — one extra event **after** `done`, carrying a `summary` of the fact-check. In `shadow` mode the fact-check only observes: the caller already has the answer by the time this arrives. In `enforce` mode the stream holds the answer until the verdict and `done` carries the same summary as `done.verifier`. An answer with a refuted claim, a missing or invented citation or data the run never fetched, and one the verifier could not check (it could not run, every check failed, or Privacy Shield kept the answer from it) never reaches the stream — `done.answerSource` is then `"verifier-blocked"` and `done.answer` a notice saying so. An answer whose claims it could not all confirm, none refuted, is delivered with a disclaimer paragraph after the answer text in `done.answer` (before the AI-disclosure paragraph and before a trailing `NO_REPLY` line) (`summary.status` `approved_with_disclaimer`, or `skipped` with `no_checkable_claims` / `incomplete_coverage`). A contradiction buys one correction retry first (`VERIFIER_MAX_RETRIES`, default 1): the server generates the answer once more over the first run's tool results — none of the first run's calls runs again — and judges it by the same rule, and only the final verdict's answer or notice goes out. While the retry runs, only liveness events reach the stream, so a second `iteration_start` arrives and a contradicted turn takes up to twice as long. `summary.status` is `approved`, `approved_with_disclaimer` or `blocked` when claims were checked, `skipped` when the answer held nothing checkable, and `unavailable` when the verifier could not run; `summary.badge` is then `unverified` or `unavailable`, and `summary.reason` gives a short code (never an error message). The badge is also `unverified` / `unavailable` when claims were checked but none was confirmed, so key on the badge rather than the status; `summary.uncheckedCount` counts claims the verifier did not check, which keep the badge at `partial` at best; `summary.uncoveredCount` counts, among them, parts of the answer the verifier did not cover (a long answer, more claims than it lists, claims its extraction could not find in the answer, or claims too long to check whole). `verified` and `corrected` mean every claim was confirmed — every claim the verifier's extraction found; a claim the extraction never lists is not seen. Show a result as checked only for `badge` `verified` / `partial` / `corrected` / `failed` with `claimCount > 0`. |
+| `verifier` | **Informational, safe to ignore.** Only appears when the idaria instance has the answer verifier enabled — one extra event **after** `done`, carrying a `summary` of the fact-check. In `shadow` mode the fact-check only observes: the caller already has the answer by the time this arrives. In `enforce` mode the stream holds the answer until the verdict and `done` carries the same summary as `done.verifier`. An answer with a refuted claim, a missing or invented citation or data the run never fetched, and one the verifier could not check (it could not run, every check failed, or Privacy Shield kept the answer from it) never reaches the stream — `done.answerSource` is then `"verifier-blocked"` and `done.answer` a notice saying so. An answer whose claims it could not all confirm, none refuted, is delivered with a disclaimer paragraph after the answer text in `done.answer` (before the AI-disclosure paragraph and before a trailing `NO_REPLY` line) (`summary.status` `approved_with_disclaimer`, or `skipped` with `no_checkable_claims` / `incomplete_coverage`). A contradiction buys one correction retry first (`VERIFIER_MAX_RETRIES`, default 1): the server generates the answer once more over the first run's tool results — none of the first run's calls runs again — and judges it by the same rule, and only the final verdict's answer or notice goes out. While the retry runs, only liveness events reach the stream, so a second `iteration_start` arrives and a contradicted turn takes up to twice as long. `summary.status` is `approved`, `approved_with_disclaimer` or `blocked` when claims were checked, `skipped` when the answer held nothing checkable, and `unavailable` when the verifier could not run; `summary.badge` is then `unverified` or `unavailable`, and `summary.reason` gives a short code (never an error message). The badge is also `unverified` / `unavailable` when claims were checked but none was confirmed, so key on the badge rather than the status; `summary.uncheckedCount` counts claims the verifier did not check, which keep the badge at `partial` at best; `summary.uncoveredCount` counts, among them, parts of the answer the verifier did not cover (a long answer, more claims than it lists, claims its extraction could not find in the answer, or claims too long to check whole). `verified` and `corrected` mean every claim was confirmed — every claim the verifier's extraction found; a claim the extraction never lists is not seen. Show a result as checked only for `badge` `verified` / `partial` / `corrected` / `failed` with `claimCount > 0`. |
 
 ### `text_delta` vs `done.answer` — which one wins
 
@@ -259,7 +259,7 @@ fact-check — and for a contradicted answer, for two turns and two
 fact-checks, because of the correction retry above. Give the client a read
 timeout that covers that.
 
-Note: `agent_bound` — an event some other omadia channel routes emit — is
+Note: `agent_bound` — an event some other idaria channel routes emit — is
 **not** emitted on this route. `CoreApi.handleTurnStream` (what this plugin
 calls directly) never yields it; it's synthesized by the kernel's own
 `/api/chat/stream` HTTP route handler, which this plugin doesn't go through.
@@ -381,7 +381,7 @@ How to handle it:
 
 ## Correlating a turn with its privacy receipt
 
-When the omadia instance runs on the Postgres backend and the privacy shield
+When the idaria instance runs on the Postgres backend and the privacy shield
 recorded activity during a turn, the turn's `done` event carries a `receiptId`:
 
 ```
@@ -392,8 +392,8 @@ recorded activity during a turn, the turn's `done` event carries a `receiptId`:
 (`turn_receipts.turn_id`). An operator can resolve it directly:
 
 ```bash
-curl -H "cookie: omadia_session=<operator-token>" \
-  https://<your-omadia-host>/api/v1/operator/receipts/<receiptId>
+curl -H "cookie: idaria_session=<operator-token>" \
+  https://<your-idaria-host>/api/v1/operator/receipts/<receiptId>
 ```
 
 Notes:
@@ -462,7 +462,7 @@ replica count`. This is a known, accepted v1 trade-off (see
 ## Minimal curl example
 
 ```bash
-curl -N -X POST https://<your-omadia-host>/api/public/v1/chat \
+curl -N -X POST https://<your-idaria-host>/api/public/v1/chat \
   -H "Authorization: Bearer omk_<your-key>" \
   -H "Content-Type: application/json" \
   -d '{"message": "What is our current MRR?"}'
@@ -493,7 +493,7 @@ Standard channel-plugin shape: `src/plugin.ts` wires the routes at
 The credential itself is **not** implemented here. Minting, hashing (sha256,
 constant-time verified), vault-backed storage, scopes, the per-key rate limit,
 the usage audit trail, and the `requireApiKey` middleware this route mounts
-all live in `@omadia/api-key-auth`
+all live in `@idaria/api-key-auth`
 (`middleware/packages/harness-api-key-auth/`, issue #439) so the kernel and
 other plugins can reuse the same implementation. See
 `docs/security-architecture.md` § 9 for the full security posture (threat
@@ -504,7 +504,7 @@ model, storage design, verification details) and
 
 Central suite: `middleware/test/channelApi/` (router, key store, token,
 rate limiter, audit log, manifest, plugin wiring, public-path exemption,
-the reuse seam against `@omadia/api-key-auth`, and privacy-guard integration
+the reuse seam against `@idaria/api-key-auth`, and privacy-guard integration
 tests). The auth middleware and the scope model are covered separately in
 `middleware/test/auth/requireApiKey.test.ts` and
 `middleware/test/auth/apiKeyScopes.test.ts`.

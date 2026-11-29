@@ -25,7 +25,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { clearCliVersionCache } from '@omadia/orchestrator';
+import { clearCliVersionCache } from '@idaria/orchestrator';
 
 import {
   cliToolsDir,

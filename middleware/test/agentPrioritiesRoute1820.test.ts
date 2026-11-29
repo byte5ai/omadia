@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { AgentPrioritiesStore, AgentPriorityUpsert } from '@omadia/plugin-api';
+import type { AgentPrioritiesStore, AgentPriorityUpsert } from '@idaria/plugin-api';
 
 async function post(entryId: string): Promise<{ status: number; upserts: AgentPriorityUpsert[] }> {
   const { default: express } = await import('express');

@@ -20,7 +20,7 @@
  * pieces that need no orchestrator state.
  */
 
-import type { PrivacyReceipt } from '@omadia/plugin-api';
+import type { PrivacyReceipt } from '@idaria/plugin-api';
 
 import type { LoopbackDispatch } from './cliMemoryTool.js';
 import type { PrivacyTurnHandle } from './privacyHandle.js';

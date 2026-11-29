@@ -6,7 +6,7 @@ import type { TeamsIdentityStatusDto } from '../../../../_lib/agents';
 import { AgentTeamsIdentity } from '../_components/AgentTeamsIdentity';
 
 /**
- * The agent panel's half of byte5ai/omadia#924.
+ * The agent panel's half of byte5ai/idaria#924.
  *
  * The tenant sign-in lives on its own page; what the AGENT panel owes is
  * two things, and they are what these pin:

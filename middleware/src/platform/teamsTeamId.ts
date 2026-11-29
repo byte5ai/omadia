@@ -1,6 +1,6 @@
 /**
  * Teams team (group) ids, in the shape Microsoft Graph insists on
- * (byte5ai/omadia#860).
+ * (byte5ai/idaria#860).
  *
  * Teams shows a team's group id WITHOUT dashes in several places an operator
  * naturally copies from — the "get link to team" deep link

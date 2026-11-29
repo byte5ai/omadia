@@ -4,7 +4,7 @@
  * Builds the byte source the orchestrator uses for attachment auto-ingest +
  * the `read_attachment` tool, over the shared S3/Tigris bucket. The store is
  * duck-typed to just the `getStream` shape so this package never has to
- * import `@aws-sdk` or depend on `@omadia/diagrams` at type level — the
+ * import `@aws-sdk` or depend on `@idaria/diagrams` at type level — the
  * kernel passes whatever `tigrisStore` service it has.
  *
  * `readByStorageKey` drains the store's Readable into a Buffer.

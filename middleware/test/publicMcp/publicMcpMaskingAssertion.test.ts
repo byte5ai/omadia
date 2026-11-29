@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
-import { NativeToolRegistry, ToolDispatchService } from '@omadia/orchestrator';
-import type { PrivacyTurnHandle, ToolDispatchResult } from '@omadia/orchestrator';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
+import { NativeToolRegistry, ToolDispatchService } from '@idaria/orchestrator';
+import type { PrivacyTurnHandle, ToolDispatchResult } from '@idaria/orchestrator';
 
 import type {
   PublicMcpAuditEntry,
@@ -45,7 +45,7 @@ import {
  */
 
 const TOOL = 'query_crm';
-const KEY_TOKEN = 'omadia_ak_masking_assert_eeeeeeeeeeee';
+const KEY_TOKEN = 'idaria_ak_masking_assert_eeeeeeeeeeee';
 const KEY_ID = 'key-masking-assert';
 
 const RAW_EMAIL = 'sensitive.person@customer.example';
@@ -347,7 +347,7 @@ describe('public MCP endpoint — the masking boundary must be CROSSED (W4)', ()
       options({
         dispatchers: {
           sales: boundarySkippingDispatcher({
-            content: 'Error: tool `query_crm` is unavailable — plugin `@omadia/crm` …',
+            content: 'Error: tool `query_crm` is unavailable — plugin `@idaria/crm` …',
             isError: true,
             origin: 'dispatcher',
           }),

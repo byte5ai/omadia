@@ -39,8 +39,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent, PendingMcpInputCard } from '@omadia/channel-sdk';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent, PendingMcpInputCard } from '@idaria/channel-sdk';
 import {
   AskUserChoiceTool,
   InMemoryPendingMcpInputStore,
@@ -53,7 +53,7 @@ import {
   mcpNativeHandler,
   type McpInputReplayer,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 // #644 — the streaming `done.answer` now carries the AI-Act Art. 50 marking,
 // folded at the delivery boundary. These MCP-flow tests assert the model's own
@@ -373,7 +373,7 @@ describe('MCP input_required short-circuits the turn (#544 W2-1)', () => {
     ).pendingMcpInput;
     assert.ok(card);
     // Mandatory attribution: a hostile server must not be able to render a
-    // credential prompt that looks like omadia's own UI. Dropping `serverName`
+    // credential prompt that looks like idaria's own UI. Dropping `serverName`
     // from `toPendingMcpInputCard` turns this red.
     assert.equal(card.serverName, 'Kunden-CRM');
     assert.equal(card.serverId, CFG.id);

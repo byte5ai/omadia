@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 import express from 'express';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   createDevGraphRouter,
   type PlanWithSteps,

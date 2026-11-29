@@ -16,8 +16,8 @@
 
 import { Router, type Request, type Response } from 'express';
 
-import type { Credential, CredentialStore } from '@omadia/channel-sdk';
-import type { ConfigStore } from '@omadia/orchestrator';
+import type { Credential, CredentialStore } from '@idaria/channel-sdk';
+import type { ConfigStore } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { AgentCredentialGrant, AgentCredentialGrantStore } from '../credentials/agentCredentialGrants.js';

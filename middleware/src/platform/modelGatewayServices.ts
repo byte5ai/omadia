@@ -1,6 +1,6 @@
-import { admitModelCall, type ModelOperation } from '@omadia/llm-provider';
-import { isPerCallerService, perCallerService, resolvePerCallerService } from '@omadia/plugin-api';
-import { currentExecutionContext, runInExecutionContext } from '@omadia/usage-telemetry';
+import { admitModelCall, type ModelOperation } from '@idaria/llm-provider';
+import { isPerCallerService, perCallerService, resolvePerCallerService } from '@idaria/plugin-api';
+import { currentExecutionContext, runInExecutionContext } from '@idaria/usage-telemetry';
 
 /**
  * Spec 2042 §5.10 — embedding and transcription models go through the model
@@ -39,7 +39,7 @@ const GATED_SERVICES: ReadonlyMap<string, ReadonlyMap<PropertyKey, ModelOperatio
   ],
 ]);
 
-const GATED = Symbol.for('omadia.modelGateway.gated');
+const GATED = Symbol.for('idaria.modelGateway.gated');
 
 /**
  * #1817 / ADR-0194 — gated wrappers whose registration was disposed. A

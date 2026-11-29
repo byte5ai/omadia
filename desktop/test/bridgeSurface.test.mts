@@ -6,7 +6,7 @@
  * whatever a server redirect lands the window on. The preload used to expose
  * the full setup bridge — the recovery-key export and the setup `complete`
  * included — to every one of them, so the web UI, and any same-origin plugin
- * iframe in it through `window.parent.omadia`, could read the vault master key.
+ * iframe in it through `window.parent.idaria`, could read the vault master key.
  *
  * These pin the classification, what the preload really exposes per surface,
  * and that the preload bundle stays loadable in the sandbox. Main's sender
@@ -29,7 +29,7 @@ const SRC = path.join(here, '..', 'src');
 /** A packaged macOS install: the pages sit inside the asar archive. */
 const PACKAGED_RENDERER = path.join(
   '/Applications',
-  'omadia.app',
+  'idaria.app',
   'Contents',
   'Resources',
   'app.asar',
@@ -44,23 +44,23 @@ function bundled(page: string, dir = PACKAGED_RENDERER): string {
 describe('bridgeSurfaceFor', () => {
   it('gives the bundled wizard the wizard surface, whatever its query and hash', () => {
     assert.equal(bridgeSurfaceFor(bundled(WIZARD_PAGE)), 'wizard');
-    assert.equal(bridgeSurfaceFor(`${bundled(WIZARD_PAGE)}?log=/tmp/omadia.log#recovered`), 'wizard');
+    assert.equal(bridgeSurfaceFor(`${bundled(WIZARD_PAGE)}?log=/tmp/idaria.log#recovered`), 'wizard');
   });
 
   it('matches the wizard under a path with spaces and on a Windows drive', () => {
-    const spaced = bundled(WIZARD_PAGE, path.join('/Users', 'Jane Doe', 'omadia dev', 'dist', 'renderer'));
+    const spaced = bundled(WIZARD_PAGE, path.join('/Users', 'Jane Doe', 'idaria dev', 'dist', 'renderer'));
     assert.match(spaced, /%20/, 'the fixture must carry percent-encoding');
     assert.equal(bridgeSurfaceFor(spaced), 'wizard');
     assert.equal(
       bridgeSurfaceFor(
-        'file:///C:/Program%20Files/omadia/resources/app.asar/dist/renderer/wizard.html?log=C%3A%5Clog',
+        'file:///C:/Program%20Files/idaria/resources/app.asar/dist/renderer/wizard.html?log=C%3A%5Clog',
       ),
       'wizard',
     );
   });
 
   it('gives the loading screen the boot surface', () => {
-    assert.equal(bridgeSurfaceFor(`${bundled(LOADING_PAGE)}?log=/tmp/omadia.log`), 'boot');
+    assert.equal(bridgeSurfaceFor(`${bundled(LOADING_PAGE)}?log=/tmp/idaria.log`), 'boot');
   });
 
   it('gives the loopback web UI the app surface', () => {
@@ -133,14 +133,14 @@ describe('preload — each document gets only its own surface', () => {
     const calls = await exposedFor('http://127.0.0.1:4567/chat');
     assert.equal(calls.length, 1);
     const [bridge] = calls;
-    assert.equal(bridge?.key, 'omadia');
+    assert.equal(bridge?.key, 'idaria');
     assert.deepEqual(Object.keys(bridge?.api ?? {}).sort(), ['setUiLocale', 'uiReady']);
     assert.equal('exportRecoveryKey' in (bridge?.api ?? {}), false);
     assert.equal('complete' in (bridge?.api ?? {}), false);
   });
 
   it('gives the wizard its setup methods and the boot stream', async () => {
-    const calls = await exposedFor(`${bundled(WIZARD_PAGE)}?log=/tmp/omadia.log`);
+    const calls = await exposedFor(`${bundled(WIZARD_PAGE)}?log=/tmp/idaria.log`);
     assert.equal(calls.length, 1);
     assert.deepEqual(Object.keys(calls[0]?.api ?? {}).sort(), [
       'chooseDataDir',
@@ -153,7 +153,7 @@ describe('preload — each document gets only its own surface', () => {
   });
 
   it('gives the loading screen the boot stream only', async () => {
-    const calls = await exposedFor(`${bundled(LOADING_PAGE)}?log=/tmp/omadia.log`);
+    const calls = await exposedFor(`${bundled(LOADING_PAGE)}?log=/tmp/idaria.log`);
     assert.equal(calls.length, 1);
     assert.deepEqual(Object.keys(calls[0]?.api ?? {}).sort(), ['onBootLog', 'onBootProgress']);
   });

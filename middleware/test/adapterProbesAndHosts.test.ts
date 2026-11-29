@@ -10,18 +10,18 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 
-import type { PluginActionStatus, PluginContext } from '@omadia/plugin-api';
-import { activate as activateEmbeddings } from '@omadia/embedding-adapter-openai/dist/plugin.js';
+import type { PluginActionStatus, PluginContext } from '@idaria/plugin-api';
+import { activate as activateEmbeddings } from '@idaria/embedding-adapter-openai/dist/plugin.js';
 import {
   activate as activateWebSearch,
   verifyConnection as verifyWebSearch,
-} from '@omadia/plugin-web-search';
+} from '@idaria/plugin-web-search';
 import {
   activate as activateTranscription,
   parseAllowedHosts,
   probeOpenAiKey,
   undeclaredHost,
-} from '@omadia/transcription-adapter-openai';
+} from '@idaria/transcription-adapter-openai';
 
 interface FakeCtx {
   readonly ctx: PluginContext;

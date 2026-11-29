@@ -1,5 +1,5 @@
-import { isTemplateExpression, validate } from '@omadia/conductor-core';
-import type { KnownRefs, ValidationError, ValidationResult, WorkflowGraph } from '@omadia/conductor-core';
+import { isTemplateExpression, validate } from '@idaria/conductor-core';
+import type { KnownRefs, ValidationError, ValidationResult, WorkflowGraph } from '@idaria/conductor-core';
 import type { PoolClient } from 'pg';
 
 import { isUuid } from '../http/uuidParam.js';

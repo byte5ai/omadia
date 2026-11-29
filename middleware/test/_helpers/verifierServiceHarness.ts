@@ -14,7 +14,7 @@ import type {
   VerifierPipeline,
   VerifierStore,
   VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import type {
   ChatStreamEvent,

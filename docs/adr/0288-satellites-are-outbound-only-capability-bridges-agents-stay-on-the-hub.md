@@ -5,11 +5,11 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for epic #746 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
+- **Deciders:** idaria maintainers. Design record for epic #746 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
 
 ## Context and Problem Statement
 
-Epic #746 proposes Satellites: a small omadia runtime (`omadia-satellite`, Raspberry Pi
+Epic #746 proposes Satellites: a small idaria runtime (`idaria-satellite`, Raspberry Pi
 class) that pairs with a hub by URL and one-time device code, holds one outbound TLS
 connection, and bridges systems that are reachable only inside a customer network.
 
@@ -104,6 +104,6 @@ Chosen option: **A** (owner decision 2026-11-27).
 
 ## More Information
 
-- Epic: [#746](https://github.com/byte5ai/omadia/issues/746) (technical design v1 in its first
+- Epic: [#746](https://github.com/byte5ai/idaria/issues/746) (technical design v1 in its first
   comment).
 - Related: ADR-0012, ADR-0014, ADR-0016, ADR-0017, ADR-0101, ADR-0136, ADR-0205, ADR-0206.

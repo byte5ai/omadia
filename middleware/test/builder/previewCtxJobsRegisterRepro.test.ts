@@ -56,7 +56,7 @@ describe('REGRESSION: preview ctx provides jobs/status accessors', () => {
         writeFileSync(
           path.join(destDir, 'package.json'),
           JSON.stringify({
-            name: '@omadia/agent-repro',
+            name: '@idaria/agent-repro',
             version: '0.1.0',
             main: 'dist/index.js',
           }),

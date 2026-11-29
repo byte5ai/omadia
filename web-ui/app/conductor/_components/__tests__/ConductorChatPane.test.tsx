@@ -302,7 +302,7 @@ describe('ConductorChatPane draft persistence', () => {
     await sendMessage();
     await userEvent.click(await screen.findByRole('button', { name: /Teresita Biel/ }));
     expect(screen.getByText('Applied: Teresita Biel')).toBeInTheDocument();
-    expect(window.localStorage.getItem('omadia.conductor.chatDraft.v1')).toContain('teresita.biel@byte5.de');
+    expect(window.localStorage.getItem('idaria.conductor.chatDraft.v1')).toContain('teresita.biel@byte5.de');
     first.unmount();
 
     const onShow = vi.fn();
@@ -314,6 +314,6 @@ describe('ConductorChatPane draft persistence', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'New draft' }));
     expect(screen.queryByText('Here is a first draft.')).not.toBeInTheDocument();
-    expect(window.localStorage.getItem('omadia.conductor.chatDraft.v1')).toBeNull();
+    expect(window.localStorage.getItem('idaria.conductor.chatDraft.v1')).toBeNull();
   });
 });

@@ -1,11 +1,11 @@
-# 0355 — The credential broker tools run as the turn's omadia account; the agent grant only narrows
+# 0355 — The credential broker tools run as the turn's idaria account; the agent grant only narrows
 
 ## Status
 
 Accepted
 
 - **Date:** 2026-11-28
-- **Deciders:** omadia maintainers; decided while implementing #2319 (wave 9, W51), following
+- **Deciders:** idaria maintainers; decided while implementing #2319 (wave 9, W51), following
   the recommendation and confirmed by the wave lead. Reversible.
 - **Supersedes:** in part [ADR-0290](0290-credential-broker-reaches-agents-only-as-a-granted-capability.md),
   its bullet "No link, no personal credential … service credentials, which need no owner,
@@ -15,7 +15,7 @@ Accepted
 
 ADR-0290 made the credential broker an agent capability (`credentialBroker@1`, tools
 `credential_request` and `credential_ask`), granted per agent and narrowable to named
-credentials. It says the caller is the turn's omadia user and that, without a channel-account
+credentials. It says the caller is the turn's idaria user and that, without a channel-account
 link, service credentials "still work under the agent's grant".
 
 The broker of [ADR-0102](0102-credential-broker-stamps-secrets-and-owner-only-asks.md)
@@ -23,11 +23,11 @@ checks a `CredentialGrant` for a **principal** on every call, and a principal is
 role ([ADR-0110](0110-principal-is-a-typed-user-or-role.md)). An agent is neither. "Works
 under the agent's grant" therefore has no principal to check against. Since ADR-0290 was
 written, the channel-account link of
-[ADR-0225](0225-channel-account-links-to-an-omadia-user-only-through-the-kernel.md) has been
+[ADR-0225](0225-channel-account-links-to-an-idaria-user-only-through-the-kernel.md) has been
 built (`channelIdentityLinks.ts`, `resolveTurnOwnerIdentity`).
 
 Who is the broker's principal on an agent's call, and what happens on a turn that speaks for
-no omadia account?
+no idaria account?
 
 ## Decision Drivers
 
@@ -51,7 +51,7 @@ no omadia account?
 
 Chosen option: **A**.
 
-- **Principal.** Every broker call runs as `user:<omadia_user_id>` of the account the turn
+- **Principal.** Every broker call runs as `user:<idaria_user_id>` of the account the turn
   speaks for (`turnAccountUserId`, `TurnContextValue.accountUserId`): on a web account turn
   the session's account (`isWebAccountTurn`); on a channel turn only the account an operator
   linked the channel identity to (ADR-0225). An unlinked channel identity, a directory
@@ -66,7 +66,7 @@ Chosen option: **A**.
   (ADR-0102) decides whether this call may use the credential. Neither replaces the other.
 - **Not the conversation form.** `NativeToolCallContext.callerPrincipalId`
   ([ADR-0032](0032-tool-caller-principal-is-the-conversation-form.md)) names the person in the
-  channel (`user:<channel-user-id>`), not an omadia account, and owners and grants of
+  channel (`user:<channel-user-id>`), not an idaria account, and owners and grants of
   ADR-0102 are accounts. The tools read the kernel-resolved account from the turn context
   instead; both are kernel-stated, neither comes from the model.
 - **A principal in the tool input is refused** (`identity_from_turn`), as the asks route
@@ -82,7 +82,7 @@ Chosen option: **A**.
   the stores match the principal exactly and the broker passes only `user:<id>`.
 - 🔴 **Bad:** An approved ask for a `personal` credential records a grant the broker cannot
   redeem yet, because the broker serves only `service` credentials (ADR-0102); tracked in
-  [#2383](https://github.com/byte5ai/omadia/issues/2383).
+  [#2383](https://github.com/byte5ai/idaria/issues/2383).
 - 🔴 **Bad:** Unlinked channel accounts cannot use any credential until an operator links them.
 - ⚪ **Neutral:** Reversible: option B can be added later without changing the tool contract.
 
@@ -107,8 +107,8 @@ Chosen option: **A**.
 
 ## More Information
 
-- Issue: [#2319](https://github.com/byte5ai/omadia/issues/2319); epic
-  [#778](https://github.com/byte5ai/omadia/issues/778).
+- Issue: [#2319](https://github.com/byte5ai/idaria/issues/2319); epic
+  [#778](https://github.com/byte5ai/idaria/issues/778).
 - Code: `middleware/src/credentials/credentialBrokerTools.ts`, `credentialBrokerWiring.ts`,
   `agentCredentialGrants.ts`, `middleware/migrations/0125_agent_credential_grants.sql`,
   `middleware/packages/harness-orchestrator/src/resolveTurnOwnerIdentity.ts`

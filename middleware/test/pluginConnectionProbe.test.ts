@@ -12,7 +12,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PluginActionStatus } from '@omadia/plugin-api';
+import type { PluginActionStatus } from '@idaria/plugin-api';
 
 import {
   CONNECTION_PROBE_CACHE_TTL_MS,
@@ -48,7 +48,7 @@ describe('runConnectionProbe', () => {
     const rec = recordingStatus();
 
     const outcome = await runConnectionProbe({
-      pluginId: '@omadia/integration-odoo',
+      pluginId: '@idaria/integration-odoo',
       status: rec.status,
       verify: () => ({
         status: 'rejected' as const,

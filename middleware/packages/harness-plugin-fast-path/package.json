@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/fast-path",
+  "name": "@idaria/fast-path",
   "version": "0.7.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/channel-sdk": "*",
-    "@omadia/plugin-api": "*"
+    "@idaria/channel-sdk": "*",
+    "@idaria/plugin-api": "*"
   },
   "engines": {
     "node": ">=20"

@@ -1,7 +1,7 @@
 /**
  * #2090, spec 2042 §5.10 — the host half of the model gateway's gate.
  *
- * Every provider calls `admitModelCall(operation)` (`@omadia/llm-provider-api`)
+ * Every provider calls `admitModelCall(operation)` (`@idaria/llm-provider-api`)
  * before it reaches its backend, and this module decides what that does:
  *
  *   1. **Execution context.** Every model call runs in exactly one execution
@@ -34,7 +34,7 @@ import {
   ModelCallNotCoveredError,
   ModelCallRefusedError,
   type ModelOperation,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 /** Spec 2042 §5.10 — whose model call this is. */
 export type ExecutionContextKind =
@@ -95,8 +95,8 @@ export interface UncoveredModelCall {
   readonly site: string;
 }
 
-const STORE_SLOT = Symbol.for('omadia.llm.modelCallMeter');
-const STATE_SLOT = Symbol.for('omadia.llm.modelGatewayState');
+const STORE_SLOT = Symbol.for('idaria.llm.modelCallMeter');
+const STATE_SLOT = Symbol.for('idaria.llm.modelGatewayState');
 type Slots = Record<symbol, unknown>;
 
 function store(): AsyncLocalStorage<Meter> {

@@ -15,7 +15,7 @@
 /** Canonical public path. Must equal the middleware's `WELL_KNOWN_PATH`
  *  (`middleware/src/pairing/discovery.ts`), so a client finds the descriptor
  *  at the same path on either origin. */
-export const PAIRING_DISCOVERY_WELL_KNOWN_PATH = '/.well-known/omadia-ui';
+export const PAIRING_DISCOVERY_WELL_KNOWN_PATH = '/.well-known/idaria-ui';
 
 /** The route handler that serves it (`app/pairing-discovery/route.ts`),
  *  reached through the `next.config.ts` rewrite. */

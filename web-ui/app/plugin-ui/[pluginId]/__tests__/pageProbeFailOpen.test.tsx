@@ -111,11 +111,11 @@ describe('/plugin-ui/[pluginId] with the real bundle probe (#1454)', () => {
   it('asks for the bundle entry of the decoded id, scope encoded as one segment', async () => {
     const spy = stubFetch(async () => new Response(null, { status: 200 }));
     const html = await renderToHtml(
-      await PluginUiPage({ params: params('%40omadia%2Fexample-ui') }),
+      await PluginUiPage({ params: params('%40idaria%2Fexample-ui') }),
     );
     expect(spy.mock.calls[0]?.[0]).toBe(
-      'http://middleware:8080/p/%40omadia%2Fexample-ui/ui/index.html',
+      'http://middleware:8080/p/%40idaria%2Fexample-ui/ui/index.html',
     );
-    expect(html).toContain('data-plugin-id="@omadia/example-ui"');
+    expect(html).toContain('data-plugin-id="@idaria/example-ui"');
   });
 });

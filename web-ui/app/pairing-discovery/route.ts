@@ -4,18 +4,18 @@ import { publicScheme, publicWsScheme, type PublicScheme } from '../_lib/publicS
 /**
  * Friction-free pairing discovery on the OPERATOR origin (#293).
  *
- * Public path: `/.well-known/omadia-ui` (rewritten to this handler in
+ * Public path: `/.well-known/idaria-ui` (rewritten to this handler in
  * `next.config.ts`). A desktop client GETs the one URL the user already
  * knows — the operator/browser URL — and gets back a connect-ready descriptor.
  * This closes the split-deployment gap: the canvas WebSocket lives on the
  * separate middleware service, so without this endpoint the desktop app has
  * no in-product way to discover the transport URL. The image's entry point
- * relays `/omadia-ui/canvas` upgrades on this origin to the middleware
+ * relays `/idaria-ui/canvas` upgrades on this origin to the middleware
  * (`scripts/runtime/canvasWsProxy.mjs`), so the derived URL below is
  * reachable and carries the session cookie of this host.
  *
  * The server owns the mapping "human URL → transport URL":
- *   - `wsUrl`        absolute canvas WS URL. Set `OMADIA_UI_PUBLIC_WS_URL` to
+ *   - `wsUrl`        absolute canvas WS URL. Set `IDARIA_UI_PUBLIC_WS_URL` to
  *                    the publicly reachable transport (operator-proxied path or
  *                    the middleware's public host). Falls back to deriving the
  *                    same operator origin when unset.
@@ -37,7 +37,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const PROTOCOL_VERSION = '1.0';
-const CANVAS_WS_PATH = '/omadia-ui/canvas';
+const CANVAS_WS_PATH = '/idaria-ui/canvas';
 
 /**
  * Deadline for the provider read, body included. A healthy middleware answers
@@ -80,7 +80,7 @@ function operatorOrigin(req: Request): { httpProto: PublicScheme; host: string }
   //
   // The host is a different question and stays as it was: a split deployment
   // cannot advertise a reachable host otherwise, and an operator who needs it
-  // pinned sets OMADIA_UI_PUBLIC_WS_URL, which wins outright below.
+  // pinned sets IDARIA_UI_PUBLIC_WS_URL, which wins outright below.
   const httpProto = publicScheme();
   const host =
     headers.get('x-forwarded-host')?.split(',')[0]?.trim() ??
@@ -136,7 +136,7 @@ export async function GET(req: Request): Promise<NextResponse> {
   const { httpProto, host } = operatorOrigin(req);
   const origin = `${httpProto}://${host}`;
 
-  const override = process.env.OMADIA_UI_PUBLIC_WS_URL?.trim();
+  const override = process.env.IDARIA_UI_PUBLIC_WS_URL?.trim();
   const wsUrl = override || `${publicWsScheme()}://${host}${CANVAS_WS_PATH}`;
 
   // `none` only for a list the middleware returned empty, which is how its own
@@ -152,7 +152,7 @@ export async function GET(req: Request): Promise<NextResponse> {
 
   return NextResponse.json(
     {
-      name: process.env.OMADIA_UI_INSTANCE_NAME?.trim() || host,
+      name: process.env.IDARIA_UI_INSTANCE_NAME?.trim() || host,
       protocolVersion: PROTOCOL_VERSION,
       protocolVersions: [PROTOCOL_VERSION],
       wsUrl,

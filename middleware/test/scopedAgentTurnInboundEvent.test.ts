@@ -12,8 +12,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput } from '@omadia/channel-sdk';
-import type { ExecutionAuthorizationService, ScopedAgentTurnRequest } from '@omadia/plugin-api';
+import type { ChatAgent, ChatTurnInput } from '@idaria/channel-sdk';
+import type { ExecutionAuthorizationService, ScopedAgentTurnRequest } from '@idaria/plugin-api';
 
 import { meterModelCalls } from '../packages/harness-usage-telemetry/src/index.js';
 import { admitModelCall } from '../packages/llm-provider-api/src/index.js';

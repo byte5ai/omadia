@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Scratchpad-Promotion Reaper (WS5).
+ * @idaria/orchestrator-extras — Scratchpad-Promotion Reaper (WS5).
  *
  * Consolidates significant, AGED agent-scratch memory (the
  * PostgresMemoryStore `memory_files` table, physical layout
@@ -36,7 +36,7 @@
  * own — `visibility: 'private'`, `originAgent` = the agent, origin labels
  * (`unprotected`) kept. Nothing is published as team knowledge by default.
  * `aclOwners` stays `[]`: scratch memory is not user-attributed (it is the
- * orchestrator's own scratchpad), so there are no `involvedOmadiaUserIds`.
+ * orchestrator's own scratchpad), so there are no `involvedIdariaUserIds`.
  * `defaultVisibility` (the dep) is carried for telemetry/log parity with
  * the capture-filter.
  *
@@ -46,7 +46,7 @@
  */
 
 import type { Pool } from 'pg';
-import type { BatchJob, KnowledgeGraph, MemorableKind, Visibility } from '@omadia/plugin-api';
+import type { BatchJob, KnowledgeGraph, MemorableKind, Visibility } from '@idaria/plugin-api';
 
 import type { SignificanceScorer } from './captureFilter.js';
 import { isUnprotectedNote, stripUnprotectedNoteMarker } from './noteProvenance.js';
@@ -309,7 +309,7 @@ export function createScratchPromotionReaper(
           summary: deriveSummary(content),
           significance: score,
           createdBy: 'scratch-reaper',
-          involvedOmadiaUserIds: [],
+          involvedIdariaUserIds: [],
           aclOwners: [],
           visibility: 'private',
           ...(slug ? { originAgent: slug } : {}),

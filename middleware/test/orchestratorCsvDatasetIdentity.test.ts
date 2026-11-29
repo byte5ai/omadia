@@ -1,9 +1,9 @@
 /**
  * #430 fixup (reviewer round 2, finding 1) — orchestrator-level coverage for
  * the chat-attachment CSV auto-ingest path's dataset ownership. Before the
- * fix, `ingestAttachments` wrote `ownerOmadiaUserId: input.userId` directly —
+ * fix, `ingestAttachments` wrote `ownerIdariaUserId: input.userId` directly —
  * for a channel turn that's the RAW channel-native id (Teams AAD oid, …),
- * NOT the canonical `omadiaUserId` uuid the KG's ACL routes filter on. This
+ * NOT the canonical `idariaUserId` uuid the KG's ACL routes filter on. This
  * verifies the resolved identity (via `input.channelIdentity` +
  * `KnowledgeGraph.resolveOrCreateChannelIdentity`) is what actually gets
  * used as the dataset owner.
@@ -12,13 +12,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
 import {
   type AttachmentReader,
   NativeToolRegistry,
   Orchestrator,
-} from '@omadia/orchestrator';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+} from '@idaria/orchestrator';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import { statedUploads } from './_helpers/statedUploads.js';
 
 const providerCapabilities = {
@@ -92,7 +92,7 @@ function options(
 }
 
 describe('#430 fixup — CSV dataset-import ACL identity resolution', () => {
-  it('resolves a channel turn (channelIdentity present) to the canonical omadiaUserId, NOT the raw channel-native id', async () => {
+  it('resolves a channel turn (channelIdentity present) to the canonical idariaUserId, NOT the raw channel-native id', async () => {
     const requests: LlmRequest[] = [];
     const graph = new InMemoryKnowledgeGraph();
     const orch = new Orchestrator(options(requests, graph));
@@ -111,10 +111,10 @@ describe('#430 fixup — CSV dataset-import ACL identity resolution', () => {
       channelIdentity: { channelKind: 'teams', channelUserId: 'aad-oid-123' },
     });
 
-    const owned = await graph.listDatasets({ ownerOmadiaUserId: expected.omadiaUserId });
-    assert.equal(owned.length, 1, 'the dataset must be owned by the RESOLVED omadiaUserId');
+    const owned = await graph.listDatasets({ ownerIdariaUserId: expected.idariaUserId });
+    assert.equal(owned.length, 1, 'the dataset must be owned by the RESOLVED idariaUserId');
 
-    const wronglyOwned = await graph.listDatasets({ ownerOmadiaUserId: 'aad-oid-123' });
+    const wronglyOwned = await graph.listDatasets({ ownerIdariaUserId: 'aad-oid-123' });
     assert.equal(
       wronglyOwned.length,
       0,
@@ -130,11 +130,11 @@ describe('#430 fixup — CSV dataset-import ACL identity resolution', () => {
     await orch.runTurn({
       userMessage: CSV_MANIFEST, storedAttachments: statedUploads(CSV_MANIFEST),
       sessionScope: 'sess-1',
-      userId: 'a1b2c3d4-0000-0000-0000-000000000001', // already-canonical uuid, e.g. from req.session.omadia_user_id
+      userId: 'a1b2c3d4-0000-0000-0000-000000000001', // already-canonical uuid, e.g. from req.session.idaria_user_id
     });
 
     const owned = await graph.listDatasets({
-      ownerOmadiaUserId: 'a1b2c3d4-0000-0000-0000-000000000001',
+      ownerIdariaUserId: 'a1b2c3d4-0000-0000-0000-000000000001',
     });
     assert.equal(owned.length, 1);
   });

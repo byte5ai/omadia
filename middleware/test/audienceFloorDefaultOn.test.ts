@@ -28,8 +28,8 @@ import {
   type AudienceFloor,
   type Principal,
   type ConversationRoster,
-} from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+} from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { ConfigSchema } from '../src/config.js';
 import { guardToolEgress } from '../packages/harness-orchestrator/src/audienceFloorGuard.js';
@@ -162,7 +162,7 @@ describe('#2048 — acceptance: a member lacking a right withholds that tool fro
     });
     assert.match(
       (await guardIn(floor, 'crm_lookup')) ?? '',
-      /does not tell omadia who is in the conversation/,
+      /does not tell idaria who is in the conversation/,
     );
   });
 

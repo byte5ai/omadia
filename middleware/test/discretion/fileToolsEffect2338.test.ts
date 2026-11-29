@@ -21,7 +21,7 @@ import { turnContext } from '../../packages/harness-orchestrator/src/turnContext
 import { loadManifestFromPath } from '../../src/plugins/manifestLoader.js';
 import { declaredToolEffect } from '../../src/plugins/toolSideEffects.js';
 
-const OFFICE = '@omadia/plugin-office';
+const OFFICE = '@idaria/plugin-office';
 
 async function manifest(pkg: string) {
   const path = fileURLToPath(new URL(`../../packages/${pkg}/manifest.yaml`, import.meta.url));

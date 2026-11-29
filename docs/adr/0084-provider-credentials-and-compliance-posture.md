@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; OAuth login from #294, disclosure default after field test OM-10)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; OAuth login from #294, disclosure default after field test OM-10)
 - **Supersedes:** —
 
 ## Context and Problem Statement

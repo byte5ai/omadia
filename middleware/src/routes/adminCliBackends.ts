@@ -41,7 +41,7 @@ import {
 export interface AdminCliBackendsRouterOptions {
   /**
    * Runs on the operator's re-check: a CLI signed in from a terminal while
-   * omadia runs reaches the app this way. A failure here must not hide the
+   * idaria runs reaches the app this way. A failure here must not hide the
    * detection result the operator asked for.
    */
   readonly onRecheck?: () => Promise<unknown>;

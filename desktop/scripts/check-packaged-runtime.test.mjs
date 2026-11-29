@@ -12,7 +12,7 @@ import path from 'node:path';
 import { RUNTIME_SENTINELS, assertRuntimeComplete, missingRuntimeEntries } from './check-packaged-runtime.mjs';
 
 function tempDir(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-runtime-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-runtime-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
@@ -33,7 +33,7 @@ test('a complete package passes', (t) => {
 });
 
 test('a package without the kernel node_modules fails', (t) => {
-  const kernel = RUNTIME_SENTINELS.filter((rel) => rel.startsWith('omadia/middleware/node_modules/'));
+  const kernel = RUNTIME_SENTINELS.filter((rel) => rel.startsWith('idaria/middleware/node_modules/'));
   const root = tempDir(t);
   writeFiles(root, RUNTIME_SENTINELS.filter((rel) => !kernel.includes(rel)));
   assert.deepEqual(missingRuntimeEntries(root), kernel);
@@ -42,8 +42,8 @@ test('a package without the kernel node_modules fails', (t) => {
 
 test('a package without the web UI node_modules fails', (t) => {
   const root = tempDir(t);
-  writeFiles(root, RUNTIME_SENTINELS.filter((rel) => !rel.startsWith('omadia/web-ui/node_modules/')));
-  assert.throws(() => assertRuntimeComplete(root), /omadia\/web-ui\/node_modules\/next\/package\.json/);
+  writeFiles(root, RUNTIME_SENTINELS.filter((rel) => !rel.startsWith('idaria/web-ui/node_modules/')));
+  assert.throws(() => assertRuntimeComplete(root), /idaria\/web-ui\/node_modules\/next\/package\.json/);
 });
 
 test('electron-builder copies the whole staged runtime with this repo\'s extraResources block', async (t) => {
@@ -58,13 +58,13 @@ test('electron-builder copies the whole staged runtime with this repo\'s extraRe
   const project = tempDir(t);
   const staged = [
     ...RUNTIME_SENTINELS,
-    'omadia/middleware/node_modules/express/node_modules/debug/package.json',
-    'omadia/middleware/packages/conductor-core/node_modules/@jridgewell/trace-mapping/package.json',
-    'omadia/middleware/migrations/0001_init.sql',
+    'idaria/middleware/node_modules/express/node_modules/debug/package.json',
+    'idaria/middleware/packages/conductor-core/node_modules/@jridgewell/trace-mapping/package.json',
+    'idaria/middleware/migrations/0001_init.sql',
   ];
   writeFiles(
     project,
-    [...staged.map((rel) => rel.replace(/^omadia\//, 'runtime/')), 'runtime/omadia-pg/bin/postgres'],
+    [...staged.map((rel) => rel.replace(/^idaria\//, 'runtime/')), 'runtime/idaria-pg/bin/postgres'],
   );
   const resources = path.join(project, 'resources');
   const matchers = getFileMatchers(config, 'extraResources', resources, {
@@ -76,7 +76,7 @@ test('electron-builder copies the whole staged runtime with this repo\'s extraRe
   await copyFiles(matchers);
 
   assert.deepEqual(missingRuntimeEntries(resources), []);
-  for (const rel of [...staged, 'omadia-pg/bin/postgres']) {
+  for (const rel of [...staged, 'idaria-pg/bin/postgres']) {
     assert.ok(fs.existsSync(path.join(resources, ...rel.split('/'))), `${rel} is in the package`);
   }
 });

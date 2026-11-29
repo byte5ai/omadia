@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { channelUserPrincipal } from '@omadia/channel-sdk';
+import { channelUserPrincipal } from '@idaria/channel-sdk';
 
 import { conductorPrincipalRef } from '../src/channels/coreApi.js';
 

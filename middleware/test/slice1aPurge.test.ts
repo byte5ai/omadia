@@ -8,7 +8,7 @@ import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 /**
  * Slice 1a — NorthData/OpenRegister domain purge.

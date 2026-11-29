@@ -16,7 +16,7 @@ consultation. #2092 modelled this as `agents.kind` with hard-coded omissions in 
 15 files, and bound the engine through an `extension` plugin with a SQL grant on the
 shared core pool. More archetypes will follow.
 
-How does omadia add a new kind of agent without forking the kernel, while the kernel
+How does idaria add a new kind of agent without forking the kernel, while the kernel
 stays responsible for every agent?
 
 ## Decision Drivers

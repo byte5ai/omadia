@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { JsonObject, JsonValue } from '@omadia/conductor-core';
+import type { JsonObject, JsonValue } from '@idaria/conductor-core';
 
 import { renderAwaitMessage } from './runInterpolation.js';
 

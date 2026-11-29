@@ -29,7 +29,7 @@ vi.mock('../../../../_lib/api', () => ({
 }));
 
 function installed(config: Record<string, unknown>): unknown {
-  return { id: '@omadia/orchestrator', config };
+  return { id: '@idaria/orchestrator', config };
 }
 
 function input(): HTMLInputElement {
@@ -172,14 +172,14 @@ describe('<TurnBudgetField /> hardening (#1077)', () => {
 
       fireEvent.click(saveButton());
       await screen.findByText('Saved');
-      expect(mockUpdateConfig).toHaveBeenLastCalledWith('@omadia/orchestrator', {
+      expect(mockUpdateConfig).toHaveBeenLastCalledWith('@idaria/orchestrator', {
         cli_turn_seconds: '240',
       });
 
       fireEvent.change(input(), { target: { value: '' } });
       fireEvent.click(saveButton());
       await screen.findByText('Saved');
-      expect(mockUpdateConfig).toHaveBeenLastCalledWith('@omadia/orchestrator', {
+      expect(mockUpdateConfig).toHaveBeenLastCalledWith('@idaria/orchestrator', {
         cli_turn_seconds: null,
       });
     });

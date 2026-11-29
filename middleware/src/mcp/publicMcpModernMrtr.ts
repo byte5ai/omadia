@@ -3,7 +3,7 @@
  *
  * ─── Why there are two dialects at all ──────────────────────────────────────
  *
- * omadia's MRTR (#544) predates the revision that standardised it. It puts a
+ * idaria's MRTR (#544) predates the revision that standardised it. It puts a
  * flat ARRAY of fields in `inputRequests` and has the caller retry with a flat
  * `arguments.inputResponses` object. The 2026-07-28 revision instead sends a
  * MAP of whole `elicitation/create` requests and takes the answers back as
@@ -26,19 +26,19 @@
 
 import { inputRequired } from '@modelcontextprotocol/server';
 
-import type { McpInputField } from '@omadia/orchestrator';
+import type { McpInputField } from '@idaria/orchestrator';
 
 import type { ToolEmittedInputRequest } from './publicMcpInputRequired.js';
 
 /**
  * The key the single embedded elicitation is filed under.
  *
- * One request, not one per field: omadia's card IS one form that a human fills
+ * One request, not one per field: idaria's card IS one form that a human fills
  * in and submits once, and splitting it into N embedded elicitations would ask
  * a conforming client to render N dialogs for what the tool asked as a single
  * question. The key is stable so the retry leg can find the answers again.
  */
-export const MODERN_INPUT_REQUEST_KEY = 'omadiaInputRequest';
+export const MODERN_INPUT_REQUEST_KEY = 'idariaInputRequest';
 
 /** The elicitation schema's own property map, and one entry in it. Derived
  *  from the builder rather than restated, so a change in the SDK's accepted
@@ -76,7 +76,7 @@ function fieldSchema(field: McpInputField): ElicitFieldSchema {
  * Server-authored sentence naming the fields the tool marked secret.
  *
  * Deliberately appended to the message rather than mixed into each field's
- * tool-authored `description`: this text is omadia's, not the tool's, and
+ * tool-authored `description`: this text is idaria's, not the tool's, and
  * keeping the two apart is what lets a reader tell who is speaking on a
  * surface where the tool's strings are untrusted.
  */
@@ -103,7 +103,7 @@ export function toEmbeddedInputRequests(
   const required: string[] = [];
   for (const field of request.inputRequests) {
     properties[field.name] = fieldSchema(field);
-    // Absent `required` means required on omadia's dialect (a server that
+    // Absent `required` means required on idaria's dialect (a server that
     // bothered to block on a field is asking for it); the spec is explicit
     // instead, so the implicit rule is made explicit here rather than lost.
     if (field.required !== false) required.push(field.name);

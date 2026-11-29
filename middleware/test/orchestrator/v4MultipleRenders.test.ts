@@ -9,16 +9,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 import type {
   LlmProvider,
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator, today, turnContext } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator, today, turnContext } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const usage = { inputTokens: 10, outputTokens: 2, cacheReadTokens: 0, cacheWriteTokens: 0 } as const;
 

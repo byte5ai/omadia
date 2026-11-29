@@ -21,7 +21,7 @@ import {
   type ArchetypeOmission,
   type ArchetypeRequirement,
   type ArchetypeText,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /** The descriptor as a manifest states it; the kernel adds `source`. */
 export type ArchetypeManifestDescriptor = Omit<ArchetypeDescriptor, 'source'>;

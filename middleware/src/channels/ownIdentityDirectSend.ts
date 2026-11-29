@@ -17,8 +17,8 @@ import type {
   TargetedDeliveryOutcome,
   TargetedMessage,
   TargetedSendReport,
-} from '@omadia/channel-sdk';
-import { parsePrincipal } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+import { parsePrincipal } from '@idaria/channel-sdk';
 
 import {
   markOwnIdentityMessage,

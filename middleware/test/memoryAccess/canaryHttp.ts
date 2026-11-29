@@ -12,8 +12,8 @@
  */
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 
-import { ChatSessionStore } from '@omadia/orchestrator';
-import { createTopicClusteringService } from '@omadia/orchestrator-extras';
+import { ChatSessionStore } from '@idaria/orchestrator';
+import { createTopicClusteringService } from '@idaria/orchestrator-extras';
 
 import { createChatSessionsRouter } from '../../src/routes/chatSessions.js';
 import { createDatasetsRouter } from '../../src/routes/datasets.js';
@@ -92,14 +92,14 @@ export async function seedDuplicates(
 }
 
 /** The routers as `index.ts` mounts them, behind a fixed session. */
-function appFor(seeded: Seeded, tenant: TenantKey, omadiaUserId: string): Express {
+function appFor(seeded: Seeded, tenant: TenantKey, idariaUserId: string): Express {
   const { graph, memory } = seeded.stores[tenant];
   const app = express();
   app.use(express.json());
   // What `requireAuth` leaves behind: a verified session naming the user.
   app.use((req: Request, _res: Response, next: NextFunction) => {
-    // The account id (`sub`) is the chat owner key (#1762); the graph routes read `omadia_user_id`.
-    (req as unknown as { session: unknown }).session = { sub: omadiaUserId, omadia_user_id: omadiaUserId };
+    // The account id (`sub`) is the chat owner key (#1762); the graph routes read `idaria_user_id`.
+    (req as unknown as { session: unknown }).session = { sub: idariaUserId, idaria_user_id: idariaUserId };
     next();
   });
   app.use('/api/v1/memory', createMemoryRouter({ graph }));

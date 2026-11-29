@@ -8,7 +8,7 @@ import {
  * boot-time bootstrap removed on its own (`BootstrapDeps.onPluginRemoved`).
  *
  * Bootstrap runs before `toolPluginRuntime.activateAllInstalled()`, and the
- * binding store (`configStore`) is only provided by `@omadia/orchestrator`
+ * binding store (`configStore`) is only provided by `@idaria/orchestrator`
  * inside its `activate()`. So at every bootstrap removal the store is absent:
  * the id is queued here and purged at the host's flush points (after the tool
  * runtime has activated, and again whenever the orchestrator is (re)activated,
@@ -83,7 +83,7 @@ function reportMissingStore(ids: readonly string[], hasDatabase: boolean): void 
     // Expected before /setup: the orchestrator skips providing `configStore`
     // without an LLM key. Not an error, but the ids must stay visible.
     console.warn(
-      `[bootstrap] agent-plugin binding purge DEFERRED for ${list} — no configStore yet; retries when @omadia/orchestrator activates`,
+      `[bootstrap] agent-plugin binding purge DEFERRED for ${list} — no configStore yet; retries when @idaria/orchestrator activates`,
     );
     return;
   }
@@ -91,6 +91,6 @@ function reportMissingStore(ids: readonly string[], hasDatabase: boolean): void 
   // still kept, because the KG can publish a graphPool from a vault-stored
   // DSN, in which case the orchestrator store appears later on this host.
   console.log(
-    `[bootstrap] agent-plugin binding purge pending for ${list} — no configStore (no DATABASE_URL); retries if @omadia/orchestrator provides one`,
+    `[bootstrap] agent-plugin binding purge pending for ${list} — no configStore (no DATABASE_URL); retries if @idaria/orchestrator provides one`,
   );
 }

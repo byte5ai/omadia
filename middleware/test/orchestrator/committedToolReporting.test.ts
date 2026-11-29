@@ -6,8 +6,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { PrivacyGuardService, PrivacyRenderedAnswer } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { PrivacyGuardService, PrivacyRenderedAnswer } from '@idaria/plugin-api';
 import type { ChatStreamEvent } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { Orchestrator } from '../../packages/harness-orchestrator/src/orchestrator.js';
@@ -36,7 +36,7 @@ function withoutDisclosure(text: string): string {
  * the catch block's outcome to a `done` event; a genuine failure with no
  * prior committed tool result is unaffected.
  *
- * Imported from SOURCE, not the `@omadia/orchestrator` barrel — the barrel
+ * Imported from SOURCE, not the `@idaria/orchestrator` barrel — the barrel
  * resolves to `dist/`, so a mutation in `src/` would otherwise be invisible
  * without a rebuild and a mutation check could report GREEN over stale code
  * (same reasoning as turnErrorCorrelation.test.ts).

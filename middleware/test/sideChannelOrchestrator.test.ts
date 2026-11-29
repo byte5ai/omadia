@@ -11,9 +11,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry, type KnowledgeGraph } from '@omadia/plugin-api';
+import type { ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry, type KnowledgeGraph } from '@idaria/plugin-api';
 import {
   addTurnLabels,
   buildForAgent,
@@ -26,7 +26,7 @@ import {
   type DiscretionPort,
   type OrchestratorDeps,
   type OrchestratorOptions,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createDataActionRunner } from '../src/triggers/dataActions.js';
 import { createDeliverDataHandler, DELIVER_DATA_TOOL_NAME, deliverDataToolSpec } from '../src/triggers/deliverDataTool.js';
@@ -103,7 +103,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },

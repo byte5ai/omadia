@@ -14,7 +14,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
-import { formatPrincipal, makePrincipal, parsePrincipal } from '@omadia/channel-sdk';
+import { formatPrincipal, makePrincipal, parsePrincipal } from '@idaria/channel-sdk';
 import {
   ADDRESSABLE_STATUS,
   assertArchetypeAllows,
@@ -24,7 +24,7 @@ import {
   type DefaultAgentEntryRow,
   type OrchestratorRegistry,
   type RoutingAgentRecord,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { requireBroadReachConfirmation } from '../agents/broadReachGate.js';

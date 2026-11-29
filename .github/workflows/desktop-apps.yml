@@ -1,4 +1,4 @@
-# Desktop apps — builds the native omadia installer (the "demo apps") for
+# Desktop apps — builds the native idaria installer (the "demo apps") for
 # macOS, Windows and Linux and attaches the signed installers to the GitHub
 # Release that triggered the run.
 #
@@ -12,7 +12,7 @@
 #
 # Signing is FAIL-SOFT — without the secrets below the build still produces
 # installers, just unsigned (ad-hoc on macOS):
-#   macOS (proven for omadia-ui, same _HIGH5 secret names so the values drop in):
+#   macOS (proven for idaria-ui, same _HIGH5 secret names so the values drop in):
 #     APPLE_CERTIFICATE_P12_BASE64_HIGH5, APPLE_CERTIFICATE_PASSWORD_HIGH5,
 #     APPLE_ASC_KEY_ID_HIGH5, APPLE_ASC_ISSUER_ID_HIGH5,
 #     APPLE_ASC_KEY_P8_BASE64_HIGH5, APPLE_TEAM_ID_HIGH5
@@ -97,7 +97,7 @@ jobs:
       matrix:
         include:
           # macOS ships BOTH architectures, each built on a runner of its own
-          # architecture. That is mandatory, not a preference: the omadia runtime
+          # architecture. That is mandatory, not a preference: the idaria runtime
           # rides along as unpacked extraResources (native node modules + the
           # embedded Postgres engine) which electron-builder copies verbatim and
           # cannot arch-split, so an x64 bundle produced on an arm64 host would
@@ -198,7 +198,7 @@ jobs:
           git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
           git config --global url."https://github.com/".insteadOf "git@github.com:"
 
-      # --- build the omadia runtime the installer bundles -------------------
+      # --- build the idaria runtime the installer bundles -------------------
       # `--ignore-scripts` is load-bearing, not hardening theatre — the same
       # reason it is load-bearing in the root Dockerfile. better-sqlite3 v13
       # ships N-API prebuilds for every platform (including win32-x64) inside
@@ -242,7 +242,7 @@ jobs:
       # Belt and braces. The step above used to be able to do NOTHING and still
       # report success: its entry-point guard compared a URL against a raw
       # `process.argv[1]`, which is never equal on Windows, so every Windows
-      # installer up to v0.149.2 shipped as `omadia.Setup.0.1.0.exe` while the
+      # installer up to v0.149.2 shipped as `idaria.Setup.0.1.0.exe` while the
       # macOS and Linux artifacts of the same release carried the real version.
       # The guard is fixed and tested, but a version this pipeline stamps into
       # three release-facing surfaces (Info.plist, artifact filenames, the
@@ -395,7 +395,7 @@ jobs:
       # kernel's first migration. This runs that on the engine about to ship,
       # with the pgvector files just staged: fresh install, trust-era
       # migration, credential repair, and the kernel's real
-      # 0001_graph_init.sql as the kernel role. OMADIA_EMBEDDED_PG_IT=require
+      # 0001_graph_init.sql as the kernel role. IDARIA_EMBEDDED_PG_IT=require
       # turns a missing engine or pgvector into a failure instead of a skip.
       # Not on Windows: GitHub's Windows runners are elevated administrators,
       # and postgres.exe refuses to start under an administrative account.
@@ -403,14 +403,14 @@ jobs:
         if: matrix.os != 'windows-latest'
         working-directory: desktop
         env:
-          OMADIA_EMBEDDED_PG_IT: require
+          IDARIA_EMBEDDED_PG_IT: require
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/helpers/stub-electron.mjs --test test/embeddedDb.integration.test.mts
 
       - name: Stage runtime (middleware + web-ui + Postgres → desktop/runtime)
         working-directory: desktop
         run: npm run stage
 
-      # --- macOS signing + notarization (proven for omadia-ui) --------------
+      # --- macOS signing + notarization (proven for idaria-ui) --------------
       - name: Prepare Apple signing (optional — needs _HIGH5 secrets)
         if: ${{ startsWith(matrix.os, 'macos') && env.APPLE_P12_BASE64 != '' }}
         run: |
@@ -422,7 +422,7 @@ jobs:
           # its own. It must exist before afterPack, which signs the nested
           # extraResources binaries and runs ahead of electron-builder's own sign
           # step. Put it on the search list so both find the key.
-          KEYCHAIN="$RUNNER_TEMP/omadia-signing.keychain-db"
+          KEYCHAIN="$RUNNER_TEMP/idaria-signing.keychain-db"
           KCPASS="$(openssl rand -base64 24)"
           security create-keychain -p "$KCPASS" "$KEYCHAIN"
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
@@ -679,7 +679,7 @@ jobs:
             # third character is the owner-write bit. Header/trailer lines do
             # not start with a mode string and are skipped by the regex. The
             # path is everything from the 9th field on, so names with spaces
-            # ("Omadia Helper (GPU).app/…") are printed whole.
+            # ("idaria Helper (GPU).app/…") are printed whole.
             offenders="$(zipinfo "$z" | awk '$1 ~ /^[-dl][-r][-w]/ && substr($1,3,1) != "w" { mode=$1; $1=$2=$3=$4=$5=$6=$7=$8=""; sub(/^ +/, ""); print $0 " (" mode ")" }')"
             if [ -n "$offenders" ]; then
               echo "FAIL: $z carries entries without owner-write — Squirrel cannot install it:" >&2
@@ -729,7 +729,7 @@ jobs:
 
       # ALWAYS runs on macOS — signed or not. Without it, a build whose signature
       # macOS considers corrupt sails through CI green and ships an app that
-      # cannot be opened at all ("omadia is damaged and can't be opened"), which
+      # cannot be opened at all ("idaria is damaged and can't be opened"), which
       # is exactly what happened to v0.56.0 and v0.57.0. The stricter Developer ID
       # assertions (not-adhoc, notarized, stapled) stay in the gate below; this one
       # only asserts the bundle is STRUCTURALLY valid, which must hold either way.
@@ -890,7 +890,7 @@ jobs:
               if codesign -dv "$bin" 2>&1 | grep -q 'Signature=adhoc'; then
                 echo "FAIL: nested binary is ad-hoc signed, not Developer ID: $bin" >&2; exit 1
               fi
-            done < <(find "$app/Contents/Resources/omadia" "$app/Contents/Resources/omadia-pg" -type f)
+            done < <(find "$app/Contents/Resources/idaria" "$app/Contents/Resources/idaria-pg" -type f)
             apple_net xcrun stapler validate "$app"
             apple_net spctl --assess --type execute -vvv "$app"
           done
@@ -915,7 +915,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: omadia-installers-${{ matrix.os }}
+          name: idaria-installers-${{ matrix.os }}
           # Artifact names are unique per run, not per attempt. Without this, the
           # documented stuck-draft recovery ("re-run the failed jobs") 409s here,
           # skips the release upload below, and wedges the draft a second time.
@@ -1029,13 +1029,13 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: artifacts
-          pattern: omadia-installers-macos-*
+          pattern: idaria-installers-macos-*
 
       - name: Merge the per-architecture update feeds
         run: |
           set -e
-          ARM="artifacts/omadia-installers-macos-latest/latest-mac.yml"
-          INTEL="artifacts/omadia-installers-macos-26-intel/latest-mac.yml"
+          ARM="artifacts/idaria-installers-macos-latest/latest-mac.yml"
+          INTEL="artifacts/idaria-installers-macos-26-intel/latest-mac.yml"
           for f in "$ARM" "$INTEL"; do
             if [ ! -f "$f" ]; then
               echo "FAIL: missing $f — one macOS architecture did not produce an" >&2

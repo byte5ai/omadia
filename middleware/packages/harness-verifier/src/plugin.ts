@@ -5,14 +5,14 @@ import {
   UnresolvedModelRefError,
   type LlmProvider,
   type LlmProviderPool,
-} from '@omadia/llm-provider';
-import type { DecisionModelService, KnowledgeGraph } from '@omadia/plugin-api';
-import type { PluginContext } from '@omadia/plugin-api';
-import { DECISION_MODEL_SERVICE_NAME } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { DecisionModelService, KnowledgeGraph } from '@idaria/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
+import { DECISION_MODEL_SERVICE_NAME } from '@idaria/plugin-api';
 import {
   initUsageRecorder,
   withProviderUsageTracking,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { ClaimExtractor } from './claimExtractor.js';
 import { DeterministicChecker, type OdooReader } from './deterministicChecker.js';
@@ -22,7 +22,7 @@ import { VerifierPipeline } from './verifierPipeline.js';
 import { VerifierStore } from './verifierStore.js';
 
 /**
- * @omadia/verifier — plugin entry point.
+ * @idaria/verifier — plugin entry point.
  *
  * **S+9.3 Sub-Commit 2b: capability lifetime flipped from kernel-bridge
  * to plugin-owned.** activate() reads its setup-fields, late-resolves
@@ -50,7 +50,7 @@ import { VerifierStore } from './verifierStore.js';
  * class consumes seven kernel-internal symbols (Orchestrator,
  * ChatAgent, ChatStreamEvent, ChatTurnInput, ChatTurnResult,
  * VerifierResultSummary, toSemanticAnswer) plus RunTracePayload. A
- * full Orchestrator-Surface-Type-Lift to `@omadia/plugin-api`
+ * full Orchestrator-Surface-Type-Lift to `@idaria/plugin-api`
  * is S+10+ scope (the Orchestrator class itself is ~1k LOC and not
  * yet plugin-extractable). For S+9.3 we keep the wrapper kernel-side
  * and let the plugin own everything below it.

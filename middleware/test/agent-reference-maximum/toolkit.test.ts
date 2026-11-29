@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it, beforeEach } from 'node:test';
 
-import type { NativeToolSpec, PluginContext } from '@omadia/plugin-api';
+import type { NativeToolSpec, PluginContext } from '@idaria/plugin-api';
 
 import type { NotesStore } from '../../packages/agent-reference-maximum/notesStore.js';
 import { registerToolkit } from '../../packages/agent-reference-maximum/registerTools.js';

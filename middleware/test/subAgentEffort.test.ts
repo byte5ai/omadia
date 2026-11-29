@@ -13,7 +13,7 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { LocalSubAgent } from '../packages/harness-orchestrator/src/localSubAgent.js';
 import {

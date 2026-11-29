@@ -84,7 +84,7 @@ async function spawnFixture(
   source: string,
   label = 'kernel',
 ): Promise<ChildProcess> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'omadia-health-wait-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'idaria-health-wait-'));
   const entry = path.join(dir, 'child.mjs');
   await writeFile(entry, source);
   const child = internals(sup).forkNode(entry, dir, process.env, label, internals(sup).generation);

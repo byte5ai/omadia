@@ -14,7 +14,7 @@ import { isSandboxListenDenied, loopbackRequired } from './_helpers/listenLoopba
  * Seven places had grown their own version of "the sandbox refused a loopback
  * listener, so skip". Three were named `isSandboxListenDenied`, two
  * `isSandboxListenError`, two were written inline — and they did not agree.
- * #1017 taught only the `cliBridge` copy to respect `OMADIA_EXPECT_LOOPBACK`,
+ * #1017 taught only the `cliBridge` copy to respect `IDARIA_EXPECT_LOOPBACK`,
  * so on a runner where `bind(127.0.0.1:0)` returns `EPERM`
  * `publicMcpPrivacy.e2e`, `publicMcpMaskingAssertion` and
  * `devEndpointsAuth.e2e` still deleted themselves and reported success. A
@@ -94,14 +94,14 @@ describe('sandbox loopback guard (#1024)', () => {
   const eperm = (): Error => Object.assign(new Error('listen EPERM'), { code: 'EPERM' });
 
   it('skips on EPERM when the environment tolerates a denied listener', () => {
-    const saved = { flag: process.env.OMADIA_EXPECT_LOOPBACK, ci: process.env.CI };
-    delete process.env.OMADIA_EXPECT_LOOPBACK;
+    const saved = { flag: process.env.IDARIA_EXPECT_LOOPBACK, ci: process.env.CI };
+    delete process.env.IDARIA_EXPECT_LOOPBACK;
     delete process.env.CI;
     try {
       assert.equal(loopbackRequired(), false);
       assert.equal(isSandboxListenDenied(eperm()), true);
     } finally {
-      if (saved.flag !== undefined) process.env.OMADIA_EXPECT_LOOPBACK = saved.flag;
+      if (saved.flag !== undefined) process.env.IDARIA_EXPECT_LOOPBACK = saved.flag;
       if (saved.ci !== undefined) process.env.CI = saved.ci;
     }
   });
@@ -110,38 +110,38 @@ describe('sandbox loopback guard (#1024)', () => {
    * The load-bearing case. Before #1017/#1024 this returned `true` at six of
    * the seven sites, which turned a bind failure into a green suite.
    */
-  it('refuses to skip on EPERM when OMADIA_EXPECT_LOOPBACK is set', () => {
-    const saved = { flag: process.env.OMADIA_EXPECT_LOOPBACK, ci: process.env.CI };
-    process.env.OMADIA_EXPECT_LOOPBACK = '1';
+  it('refuses to skip on EPERM when IDARIA_EXPECT_LOOPBACK is set', () => {
+    const saved = { flag: process.env.IDARIA_EXPECT_LOOPBACK, ci: process.env.CI };
+    process.env.IDARIA_EXPECT_LOOPBACK = '1';
     delete process.env.CI;
     try {
       assert.equal(loopbackRequired(), true);
       assert.equal(isSandboxListenDenied(eperm()), false);
     } finally {
-      delete process.env.OMADIA_EXPECT_LOOPBACK;
-      if (saved.flag !== undefined) process.env.OMADIA_EXPECT_LOOPBACK = saved.flag;
+      delete process.env.IDARIA_EXPECT_LOOPBACK;
+      if (saved.flag !== undefined) process.env.IDARIA_EXPECT_LOOPBACK = saved.flag;
       if (saved.ci !== undefined) process.env.CI = saved.ci;
     }
   });
 
   /** `CI` is the signal the two `test/auth/**` suites already used. */
   it('refuses to skip on EPERM when CI is set', () => {
-    const saved = { flag: process.env.OMADIA_EXPECT_LOOPBACK, ci: process.env.CI };
-    delete process.env.OMADIA_EXPECT_LOOPBACK;
+    const saved = { flag: process.env.IDARIA_EXPECT_LOOPBACK, ci: process.env.CI };
+    delete process.env.IDARIA_EXPECT_LOOPBACK;
     process.env.CI = 'true';
     try {
       assert.equal(loopbackRequired(), true);
       assert.equal(isSandboxListenDenied(eperm()), false);
     } finally {
       delete process.env.CI;
-      if (saved.flag !== undefined) process.env.OMADIA_EXPECT_LOOPBACK = saved.flag;
+      if (saved.flag !== undefined) process.env.IDARIA_EXPECT_LOOPBACK = saved.flag;
       if (saved.ci !== undefined) process.env.CI = saved.ci;
     }
   });
 
   it('never swallows an error that is not a denied listener', () => {
-    const saved = { flag: process.env.OMADIA_EXPECT_LOOPBACK, ci: process.env.CI };
-    delete process.env.OMADIA_EXPECT_LOOPBACK;
+    const saved = { flag: process.env.IDARIA_EXPECT_LOOPBACK, ci: process.env.CI };
+    delete process.env.IDARIA_EXPECT_LOOPBACK;
     delete process.env.CI;
     try {
       const inUse = Object.assign(new Error('listen EADDRINUSE'), { code: 'EADDRINUSE' });
@@ -150,7 +150,7 @@ describe('sandbox loopback guard (#1024)', () => {
       assert.equal(isSandboxListenDenied('EPERM'), false);
       assert.equal(isSandboxListenDenied(undefined), false);
     } finally {
-      if (saved.flag !== undefined) process.env.OMADIA_EXPECT_LOOPBACK = saved.flag;
+      if (saved.flag !== undefined) process.env.IDARIA_EXPECT_LOOPBACK = saved.flag;
       if (saved.ci !== undefined) process.env.CI = saved.ci;
     }
   });
@@ -171,7 +171,7 @@ describe('sandbox loopback guard (#1024)', () => {
       [],
       `These files define their own sandbox-listen guard instead of importing ` +
         `the shared one from test/_helpers/listenLoopback.ts: ${offenders.join(', ')}. ` +
-        `A local copy will not honour OMADIA_EXPECT_LOOPBACK, so the suite ` +
+        `A local copy will not honour IDARIA_EXPECT_LOOPBACK, so the suite ` +
         `silently deletes itself on a listener-denied runner (#1024).`,
     );
   });
@@ -222,7 +222,7 @@ describe('sandbox loopback guard (#1024)', () => {
       `These files decide for themselves whether a refused listener is ` +
         `tolerable, instead of calling isSandboxListenDenied / ` +
         `loopbackRequired: ${offenders.join(', ')}. Such a check cannot ` +
-        `honour OMADIA_EXPECT_LOOPBACK, so the suite self-skips on a runner ` +
+        `honour IDARIA_EXPECT_LOOPBACK, so the suite self-skips on a runner ` +
         `where the listener is genuinely broken (#1024).`,
     );
   });
@@ -277,8 +277,8 @@ describe('sandbox loopback guard (#1024)', () => {
   it('documents the flag in .env.example', () => {
     const env = readFileSync(join(TEST_ROOT, '..', '.env.example'), 'utf8');
     assert.ok(
-      env.includes('OMADIA_EXPECT_LOOPBACK'),
-      '.env.example must document OMADIA_EXPECT_LOOPBACK so the guard is discoverable',
+      env.includes('IDARIA_EXPECT_LOOPBACK'),
+      '.env.example must document IDARIA_EXPECT_LOOPBACK so the guard is discoverable',
     );
   });
 });

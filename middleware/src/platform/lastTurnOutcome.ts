@@ -1,4 +1,4 @@
-import { CliIncompatibleError, RESTRICTED_FLAG_MIN_CLI_VERSION } from '@omadia/orchestrator';
+import { CliIncompatibleError, RESTRICTED_FLAG_MIN_CLI_VERSION } from '@idaria/orchestrator';
 
 /**
  * OM-100b — the one fact the dashboard could not see: whether the last chat
@@ -19,7 +19,7 @@ import { CliIncompatibleError, RESTRICTED_FLAG_MIN_CLI_VERSION } from '@omadia/o
 
 /** Error classes the status card can explain rather than just echo. */
 export type TurnErrorCode =
-  /** The installed `claude` CLI rejects a flag omadia's security gate needs. */
+  /** The installed `claude` CLI rejects a flag idaria's security gate needs. */
   | 'cli_incompatible'
   /** The CLI-owned turn exceeded its wall-clock budget (OM-104). */
   | 'cli_timeout'

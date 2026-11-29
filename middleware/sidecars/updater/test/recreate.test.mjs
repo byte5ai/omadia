@@ -9,16 +9,16 @@ import {
 
 describe('splitImageRef', () => {
   it('splits a normal repo:tag', () => {
-    assert.deepEqual(splitImageRef('ghcr.io/byte5ai/omadia-middleware:v0.74.0'), {
-      repo: 'ghcr.io/byte5ai/omadia-middleware',
+    assert.deepEqual(splitImageRef('ghcr.io/byte5ai/idaria-middleware:v0.74.0'), {
+      repo: 'ghcr.io/byte5ai/idaria-middleware',
       tag: 'v0.74.0',
       digest: null,
     });
   });
 
   it('does not mistake a registry port for a tag', () => {
-    assert.deepEqual(splitImageRef('registry.local:5000/omadia/middleware'), {
-      repo: 'registry.local:5000/omadia/middleware',
+    assert.deepEqual(splitImageRef('registry.local:5000/idaria/middleware'), {
+      repo: 'registry.local:5000/idaria/middleware',
       tag: null,
       digest: null,
     });
@@ -44,10 +44,10 @@ describe('splitImageRef', () => {
 describe('buildCreateConfig', () => {
   const inspect = {
     Id: 'c1',
-    Name: '/omadia-middleware-1',
+    Name: '/idaria-middleware-1',
     Config: {
-      Image: 'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
-      Env: ['NODE_ENV=production', 'OMADIA_VERSION=v0.74.0', 'VAULT_KEY=s3cret'],
+      Image: 'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
+      Env: ['NODE_ENV=production', 'IDARIA_VERSION=v0.74.0', 'VAULT_KEY=s3cret'],
       Labels: { 'com.docker.compose.service': 'middleware' },
       Hostname: 'middleware',
       ExposedPorts: { '8080/tcp': {} },
@@ -58,17 +58,17 @@ describe('buildCreateConfig', () => {
     },
     NetworkSettings: {
       Networks: {
-        omadia_omadia: { Aliases: ['middleware'], IPAMConfig: null },
+        idaria_idaria: { Aliases: ['middleware'], IPAMConfig: null },
         extra_net: { Aliases: ['mw'] },
       },
     },
   };
 
-  it('drops the stale OMADIA_VERSION so the new image stamp wins', () => {
-    const { config } = buildCreateConfig(inspect, 'ghcr.io/byte5ai/omadia-middleware:v0.75.0');
+  it('drops the stale IDARIA_VERSION so the new image stamp wins', () => {
+    const { config } = buildCreateConfig(inspect, 'ghcr.io/byte5ai/idaria-middleware:v0.75.0');
 
     assert.ok(
-      !config.Env.some((entry) => entry.startsWith('OMADIA_VERSION=')),
+      !config.Env.some((entry) => entry.startsWith('IDARIA_VERSION=')),
       'the old build stamp must not be carried into the new container — the health gate reads it',
     );
     // Everything else survives untouched.
@@ -77,9 +77,9 @@ describe('buildCreateConfig', () => {
   });
 
   it('retargets only the image and preserves compose identity', () => {
-    const { config } = buildCreateConfig(inspect, 'ghcr.io/byte5ai/omadia-middleware:v0.75.0');
+    const { config } = buildCreateConfig(inspect, 'ghcr.io/byte5ai/idaria-middleware:v0.75.0');
 
-    assert.equal(config.Image, 'ghcr.io/byte5ai/omadia-middleware:v0.75.0');
+    assert.equal(config.Image, 'ghcr.io/byte5ai/idaria-middleware:v0.75.0');
     assert.deepEqual(config.Labels, { 'com.docker.compose.service': 'middleware' });
     assert.deepEqual(config.HostConfig, inspect.HostConfig);
     assert.deepEqual(config.ExposedPorts, { '8080/tcp': {} });
@@ -90,10 +90,10 @@ describe('buildCreateConfig', () => {
 
     assert.deepEqual(
       Object.keys(config.NetworkingConfig.EndpointsConfig),
-      ['omadia_omadia'],
+      ['idaria_idaria'],
       'the Engine API accepts a single endpoint at create time',
     );
-    assert.deepEqual(config.NetworkingConfig.EndpointsConfig.omadia_omadia.Aliases, [
+    assert.deepEqual(config.NetworkingConfig.EndpointsConfig.idaria_idaria.Aliases, [
       'middleware',
     ]);
     assert.deepEqual(extraNetworks, [
@@ -113,7 +113,7 @@ describe('buildCreateConfig', () => {
 
 describe('containerName', () => {
   it('strips the leading slash docker reports', () => {
-    assert.equal(containerName({ Name: '/omadia-middleware-1' }), 'omadia-middleware-1');
+    assert.equal(containerName({ Name: '/idaria-middleware-1' }), 'idaria-middleware-1');
     assert.equal(containerName({}), '');
   });
 });

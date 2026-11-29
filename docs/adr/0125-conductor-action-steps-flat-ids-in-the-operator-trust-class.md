@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; spec 005 (#388), `webhook.post` from #437 (#534), its
+- **Deciders:** idaria maintainers; spec 005 (#388), `webhook.post` from #437 (#534), its
   failure semantics from #1703, MCP tools as actions (`mcpActionId.ts`,
   `mcpActionInvoker.ts`) (recorded retroactively from the code on main)
 

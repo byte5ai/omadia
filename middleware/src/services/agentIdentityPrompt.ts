@@ -37,8 +37,8 @@ import {
   isModelRef,
   applyArchetypeContract,
   type ArchetypeId,
-} from '@omadia/orchestrator';
-import type { ModelPolicy } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { ModelPolicy } from '@idaria/plugin-api';
 
 import { compileBoundariesSection } from '../plugins/builder/boundaryPresets.js';
 import type {

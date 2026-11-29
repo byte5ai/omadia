@@ -17,9 +17,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph } from '@omadia/plugin-api';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import { ChatSessionStore } from '../packages/harness-orchestrator/src/chatSessionStore.js';
@@ -89,9 +89,9 @@ function plugin(agentId: string, pluginId: string, enabled = true): AgentPluginR
 }
 
 const PLUGIN_SCOPES: Record<string, readonly string[]> = {
-  '@omadia/agent-confluence': ['agent:@omadia/agent-confluence:*'],
-  '@omadia/agent-odoo-hr': ['agent:@omadia/agent-odoo-hr:*'],
-  '@omadia/agent-shared': ['agent:@omadia/agent-shared:*'],
+  '@idaria/agent-confluence': ['agent:@idaria/agent-confluence:*'],
+  '@idaria/agent-odoo-hr': ['agent:@idaria/agent-odoo-hr:*'],
+  '@idaria/agent-shared': ['agent:@idaria/agent-shared:*'],
 };
 
 const lookup: PluginCapabilityLookup = {
@@ -145,38 +145,38 @@ test('SC-003: a Public Agent reads Confluence memory but NOT Odoo-HR memory', as
   const inner = new InMemoryMemoryStore();
   // Seed memory for both plugins.
   await inner.writeFile(
-    '/memories/agents/@omadia/agent-confluence/notes.md',
+    '/memories/agents/@idaria/agent-confluence/notes.md',
     'confluence',
   );
   await inner.writeFile(
-    '/memories/agents/@omadia/agent-odoo-hr/notes.md',
+    '/memories/agents/@idaria/agent-odoo-hr/notes.md',
     'odoo-hr',
   );
 
   const scoped = new ScopedMemoryStore({
     agentSlug: 'public',
-    scope: ['agent:@omadia/agent-confluence:*', 'core'],
+    scope: ['agent:@idaria/agent-confluence:*', 'core'],
     inner,
   });
 
   assert.equal(
-    await scoped.readFile('/memories/agents/@omadia/agent-confluence/notes.md'),
+    await scoped.readFile('/memories/agents/@idaria/agent-confluence/notes.md'),
     'confluence',
   );
 
   assert.equal(
-    await scoped.fileExists('/memories/agents/@omadia/agent-odoo-hr/notes.md'),
+    await scoped.fileExists('/memories/agents/@idaria/agent-odoo-hr/notes.md'),
     false,
     'Odoo-HR file invisible to the Public Agent',
   );
   await assert.rejects(
-    () => scoped.readFile('/memories/agents/@omadia/agent-odoo-hr/notes.md'),
+    () => scoped.readFile('/memories/agents/@idaria/agent-odoo-hr/notes.md'),
     MemoryScopeViolation,
   );
   await assert.rejects(
     () =>
       scoped.writeFile(
-        '/memories/agents/@omadia/agent-odoo-hr/leak.md',
+        '/memories/agents/@idaria/agent-odoo-hr/leak.md',
         'nope',
       ),
     MemoryScopeViolation,
@@ -186,27 +186,27 @@ test('SC-003: a Public Agent reads Confluence memory but NOT Odoo-HR memory', as
 test('SC-003: shared plugin → both Agents see the plugin\'s memory', async () => {
   const inner = new InMemoryMemoryStore();
   await inner.writeFile(
-    '/memories/agents/@omadia/agent-shared/notes.md',
+    '/memories/agents/@idaria/agent-shared/notes.md',
     'shared',
   );
 
   const pub = new ScopedMemoryStore({
     agentSlug: 'public',
-    scope: ['agent:@omadia/agent-shared:*', 'core'],
+    scope: ['agent:@idaria/agent-shared:*', 'core'],
     inner,
   });
   const gen = new ScopedMemoryStore({
     agentSlug: 'general',
-    scope: ['agent:@omadia/agent-shared:*', 'core'],
+    scope: ['agent:@idaria/agent-shared:*', 'core'],
     inner,
   });
 
   assert.equal(
-    await pub.readFile('/memories/agents/@omadia/agent-shared/notes.md'),
+    await pub.readFile('/memories/agents/@idaria/agent-shared/notes.md'),
     'shared',
   );
   assert.equal(
-    await gen.readFile('/memories/agents/@omadia/agent-shared/notes.md'),
+    await gen.readFile('/memories/agents/@idaria/agent-shared/notes.md'),
     'shared',
   );
 });
@@ -214,17 +214,17 @@ test('SC-003: shared plugin → both Agents see the plugin\'s memory', async () 
 test('SC-003: removing a plugin makes its memory entry invisible (persists in storage)', async () => {
   const inner = new InMemoryMemoryStore();
   await inner.writeFile(
-    '/memories/agents/@omadia/agent-confluence/notes.md',
+    '/memories/agents/@idaria/agent-confluence/notes.md',
     'persists',
   );
 
   const before = new ScopedMemoryStore({
     agentSlug: 'public',
-    scope: ['agent:@omadia/agent-confluence:*', 'core'],
+    scope: ['agent:@idaria/agent-confluence:*', 'core'],
     inner,
   });
   assert.equal(
-    await before.readFile('/memories/agents/@omadia/agent-confluence/notes.md'),
+    await before.readFile('/memories/agents/@idaria/agent-confluence/notes.md'),
     'persists',
   );
 
@@ -236,14 +236,14 @@ test('SC-003: removing a plugin makes its memory entry invisible (persists in st
     inner,
   });
   assert.equal(
-    await after.fileExists('/memories/agents/@omadia/agent-confluence/notes.md'),
+    await after.fileExists('/memories/agents/@idaria/agent-confluence/notes.md'),
     false,
     'invisible to the Agent after the plugin is removed',
   );
 
   // The underlying file is still there for a future re-enable.
   assert.equal(
-    await inner.readFile('/memories/agents/@omadia/agent-confluence/notes.md'),
+    await inner.readFile('/memories/agents/@idaria/agent-confluence/notes.md'),
     'persists',
   );
 });
@@ -271,7 +271,7 @@ test('T035: SessionConfigSnapshot.memoryScope matches the Agent\'s computed scop
   const snap: ConfigSnapshot = {
     agents: [agent('public', '00000000-0000-0000-0000-000000000001')],
     agentPlugins: [
-      plugin('00000000-0000-0000-0000-000000000001', '@omadia/agent-confluence'),
+      plugin('00000000-0000-0000-0000-000000000001', '@idaria/agent-confluence'),
     ],
     channelBindings: [],
   };

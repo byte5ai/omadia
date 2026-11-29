@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 
 import { createPluginMcpAccessor } from '../src/platform/pluginContext.js';
 
-import { turnContext } from '@omadia/orchestrator';
+import { turnContext } from '@idaria/orchestrator';
 
 const SERVER_ID = '00000000-0000-4000-8000-0000000000aa';
 const OTHER_ID = '00000000-0000-4000-8000-0000000000ff';
@@ -57,13 +57,13 @@ describe('createPluginMcpAccessor (#458)', () => {
   it('calls a granted server with plugin attribution', async () => {
     const recorded: Recorded[] = [];
     const accessor = createPluginMcpAccessor(
-      '@omadia/integration-example',
+      '@idaria/integration-example',
       makeRegistry([SERVER_ID], recorded),
     );
     const result = await accessor.callTool(SERVER_ID, 'sum', { a: 1 });
     assert.equal(result, 'result');
     assert.equal(recorded[0]?.callerKind, 'plugin');
-    assert.equal(recorded[0]?.callerId, '@omadia/integration-example');
+    assert.equal(recorded[0]?.callerId, '@idaria/integration-example');
   });
 
   it('denies ungranted servers fail-closed', async () => {

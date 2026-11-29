@@ -41,10 +41,10 @@ describe('profileLoader / built-in profiles', () => {
     assert.deepEqual(
       profile.plugins.map((p) => p.id),
       [
-        '@omadia/embeddings',
-        '@omadia/orchestrator-extras',
-        '@omadia/verifier',
-        '@omadia/orchestrator',
+        '@idaria/embeddings',
+        '@idaria/orchestrator-extras',
+        '@idaria/verifier',
+        '@idaria/orchestrator',
       ],
     );
     // string-shorthand entries normalize to empty config object
@@ -58,10 +58,10 @@ describe('profileLoader / built-in profiles', () => {
     assert.equal(profile.id, 'minimal-dev');
     const ids = new Set(profile.plugins.map((p) => p.id));
     assert.ok(
-      ids.has('@omadia/embeddings'),
+      ids.has('@idaria/embeddings'),
       'minimal-dev must include embeddings — orchestrator-extras requires embeddingClient@^1',
     );
-    assert.ok(!ids.has('@omadia/verifier'));
+    assert.ok(!ids.has('@idaria/verifier'));
   });
 
   it('loads blank.yaml as empty plugin list', async () => {
@@ -100,8 +100,8 @@ describe('profileLoader / object-form entries with config', () => {
           'name: With Config',
           'description: Mixed string and object plugin entries',
           'plugins:',
-          '  - "@omadia/memory"',
-          '  - id: "@omadia/knowledge-graph-neon"',
+          '  - "@idaria/memory"',
+          '  - id: "@idaria/knowledge-graph-neon"',
           '    config:',
           '      graph_tenant_id: my-tenant',
           '',
@@ -109,9 +109,9 @@ describe('profileLoader / object-form entries with config', () => {
       );
       const profile = await loadProfile(file);
       assert.deepEqual(profile.plugins, [
-        { id: '@omadia/memory', config: {} },
+        { id: '@idaria/memory', config: {} },
         {
-          id: '@omadia/knowledge-graph-neon',
+          id: '@idaria/knowledge-graph-neon',
           config: { graph_tenant_id: 'my-tenant' },
         },
       ]);
@@ -190,8 +190,8 @@ describe('profileLoader / invalid inputs', () => {
           'name: x',
           'description: x',
           'plugins:',
-          '  - "@omadia/memory"',
-          '  - "@omadia/memory"',
+          '  - "@idaria/memory"',
+          '  - "@idaria/memory"',
         ].join('\n'),
       );
       await assert.rejects(loadProfile(file), /duplicate plugin id/);

@@ -2,26 +2,26 @@
  * Multi-family persona baseline profiles (data asset).
  *
  * Each model family ships a `BaseProfile` describing how the model
- * behaves along the 12 persona dimensions *before* omadia configures
- * anything. The compile algorithm (kemia + omadia's `personaDelta`)
+ * behaves along the 12 persona dimensions *before* idaria configures
+ * anything. The compile algorithm (kemia + idaria's `personaDelta`)
  * uses this as the reference point: only deltas relative to the base
  * are emitted as instructions.
  *
  * Issue #58 ports the kemia data set 1:1 (`byte5ai/kemia@main:src/lib/base-personas.ts`)
- * **without** touching omadia's `BuilderModelId`, the model picker, the
+ * **without** touching idaria's `BuilderModelId`, the model picker, the
  * runtime routing, or any inference call. The registry is a data asset
  * prepared for future multi-provider expansion. Since #1893 the runtime uses
  * it: `inferFamilyFromModel` maps a non-Anthropic model to its family here
  * (the id list lives in the orchestrator package, `VENDOR_PERSONA_FAMILIES`).
  *
  * Key adaptation: kemia uses camelCase axis keys (`riskTolerance`),
- * omadia uses snake_case (`risk_tolerance`). The conversion is mechanical
+ * idaria uses snake_case (`risk_tolerance`). The conversion is mechanical
  * and lives in this file's profile literals.
  *
  * @see Issue #58
  */
 
-import type { VendorPersonaFamily } from '@omadia/orchestrator';
+import type { VendorPersonaFamily } from '@idaria/orchestrator';
 
 import type { PersonaAxes } from './builder/agentSpec.js';
 
@@ -185,7 +185,7 @@ const QWEN: BaseProfile = {
   confidence: 'estimated',
   sources: ['https://qwen.readthedocs.io/'],
   notes:
-    'Estimated; awaits empirical probing. Subject to CN content regulations on politically sensitive topics — orthogonal to persona, not configurable via omadia.',
+    'Estimated; awaits empirical probing. Subject to CN content regulations on politically sensitive topics — orthogonal to persona, not configurable via idaria.',
   regulatoryConstraints: ['cn-content-policy'],
   updatedAt: '2026-04-26',
 };

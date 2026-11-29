@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 import {
   promoteMemory,
@@ -43,8 +43,8 @@ import {
  * is written into all three audit surfaces, so it is read from the session
  * here, never hardcoded (the purge once wrote `'admin-ui'`, #1336) — an
  * audit trail that always names the UI instead of the human is worthless.
- * The `omadia_user_id ?? sub` fallback is the `uiPrefs.ts` idiom:
- * `omadia_user_id` is optional on a live session (first-login / KG-degraded
+ * The `idaria_user_id ?? sub` fallback is the `uiPrefs.ts` idiom:
+ * `idaria_user_id` is optional on a live session (first-login / KG-degraded
  * window), and a genuinely session-less request is the only 401.
  *
  * STORE
@@ -169,7 +169,7 @@ function slugParam(req: Request): string {
 
 /** Session identity of the operator, or `null` after a 401 was sent. */
 function requireActor(req: Request, res: Response): string | null {
-  const actor = req.session?.omadia_user_id ?? req.session?.sub;
+  const actor = req.session?.idaria_user_id ?? req.session?.sub;
   if (!actor) {
     res.status(401).json({ error: 'auth.required', message: 'login required' });
     return null;

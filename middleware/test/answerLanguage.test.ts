@@ -10,9 +10,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import {
   ANSWER_LANGUAGES,

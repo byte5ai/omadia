@@ -1,7 +1,7 @@
 /**
  * #361 — free-text user-prompt PII masking (detection + substitution).
  *
- * Detection is the pluggable `PromptPiiDetector` seam from `@omadia/plugin-api`.
+ * Detection is the pluggable `PromptPiiDetector` seam from `@idaria/plugin-api`.
  * This module ships:
  *   - `createBaselineDetector()` — the deterministic C0 regex baseline
  *     (email, IBAN, phone, German postal+street address, currency/salary
@@ -20,7 +20,7 @@
  * reintroduced on-wire token map (deleted for cause by #119/#126/#153).
  */
 
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
 
 import { DENY_LIST_DETECTOR_ID, NO_OWN_NAMES, type OwnNameMatcher } from './ownNames.js';
 

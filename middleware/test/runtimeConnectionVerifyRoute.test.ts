@@ -22,7 +22,7 @@ import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { ConnectionProbeOutcome } from '../src/plugins/connectionProbe.js';
 import { createRuntimeRouter } from '../src/routes/runtime.js';
 
-const PLUGIN_ID = '@omadia/integration-odoo';
+const PLUGIN_ID = '@idaria/integration-odoo';
 
 interface Harness {
   readonly baseUrl: string;
@@ -198,7 +198,7 @@ describe('POST /installed/:id/verify (#1453)', () => {
 
   it('404s an unknown plugin and 409s one that is not running', async () => {
     h = await makeHarness();
-    const unknown = await post(h.baseUrl, '@omadia/not-installed');
+    const unknown = await post(h.baseUrl, '@idaria/not-installed');
     assert.equal(unknown.status, 404);
     assert.equal(((await unknown.json()) as { code: string }).code, 'runtime.not_installed');
     await h.close();

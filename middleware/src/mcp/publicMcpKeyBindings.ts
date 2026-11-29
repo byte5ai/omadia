@@ -3,7 +3,7 @@
  * endpoint: which agent a key is bound to, and exactly which of that agent's
  * tools it may read and write.
  *
- * This is the seam the issue assumed already existed. omadia's native tool
+ * This is the seam the issue assumed already existed. idaria's native tool
  * registry is a process-wide singleton with unique tool names; per-agent
  * scoping existed only for DomainTools (`scopeDomainToolsToPlugins`, since
  * removed with the agent plugin runtime), and the
@@ -16,7 +16,7 @@
  * Everything in this module fails CLOSED. Absent row, disabled row, malformed
  * row, unreadable column: all resolve to "this key reaches no tools". There is
  * deliberately no code path that turns a read problem into a grant — the
- * asymmetry mirrors `normalizeScopes` in `@omadia/api-key-auth`, which denies
+ * asymmetry mirrors `normalizeScopes` in `@idaria/api-key-auth`, which denies
  * everything on a malformed persisted `scopes` field for the same reason.
  */
 

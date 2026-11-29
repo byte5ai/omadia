@@ -16,7 +16,7 @@ export interface UiPrefs {
 
 /** Non-secret cookie the client mirrors the choice into for the no-FOUC
  *  pre-paint. Value: `encodeURIComponent(JSON.stringify({ palette, appearance }))`. */
-export const UI_PREFS_COOKIE = 'omadia-ui-prefs';
+export const UI_PREFS_COOKIE = 'idaria-ui-prefs';
 
 export function isPalette(v: string | null | undefined): v is PaletteName {
   return v != null && (PALETTES as readonly string[]).includes(v);

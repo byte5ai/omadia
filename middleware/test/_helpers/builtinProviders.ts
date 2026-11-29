@@ -6,13 +6,13 @@
  * top of a test file (or inside a describe) to register them before each test
  * and clear the overlay after.
  */
-import { registerAnthropicAdapter } from '@omadia/llm-adapter-anthropic';
-import { registerOpenAiAdapter } from '@omadia/llm-adapter-openai';
+import { registerAnthropicAdapter } from '@idaria/llm-adapter-anthropic';
+import { registerOpenAiAdapter } from '@idaria/llm-adapter-openai';
 import {
   defaultLlmAdapters,
   LlmProviderCatalog,
   clearExternalModels,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import { afterEach, beforeEach } from 'node:test';
 
 import { registerBuiltinLlmProviders } from '../../src/platform/builtinLlmProviders.js';

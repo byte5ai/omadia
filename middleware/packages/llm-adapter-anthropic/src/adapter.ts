@@ -2,7 +2,7 @@
  * Anthropic wire-format adapter registration.
  *
  * Wraps `createAnthropicProvider` (+ its SDK client) in the neutral `LlmAdapter`
- * contract so the resolution seam in `@omadia/llm-provider` can build an
+ * contract so the resolution seam in `@idaria/llm-provider` can build an
  * Anthropic provider from resolved credentials without importing the SDK. Quirks
  * are OpenAI-only and ignored here.
  */
@@ -12,7 +12,7 @@ import type {
   LlmAdapterBuildOptions,
   LlmAdapterRegistry,
   LlmProvider,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 import { createAnthropicClient } from './anthropicClient.js';
 import { createAnthropicProvider } from './anthropicProvider.js';

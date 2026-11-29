@@ -3,8 +3,8 @@
 // deprovisioning. The store is Postgres-only; without a database there is no
 // directory and channel users keep the behaviour they had before.
 
-import type { DirectorySource, DirectorySourceKind } from '@omadia/channel-sdk';
-import type { TurnIdentityDirectory } from '@omadia/orchestrator';
+import type { DirectorySource, DirectorySourceKind } from '@idaria/channel-sdk';
+import type { TurnIdentityDirectory } from '@idaria/orchestrator';
 
 import { systemAuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { DirectoryPerson, DirectoryStore } from './directoryStore.js';

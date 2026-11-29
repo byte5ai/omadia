@@ -10,7 +10,7 @@
  * `user:<kind>:<id>`), which keys selections and availability.
  */
 
-import { formatPrincipal, makePrincipal } from '@omadia/channel-sdk';
+import { formatPrincipal, makePrincipal } from '@idaria/channel-sdk';
 
 export function conversationPrincipal(channelUserId: string | undefined): string | undefined {
   if (channelUserId === undefined) return undefined;

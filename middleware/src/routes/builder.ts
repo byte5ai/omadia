@@ -125,7 +125,7 @@ export function createBuilderRouter(deps: BuilderRouterDeps): Router {
 
   // ── GET /drafts/:id/types ──────────────────────────────────────────────
   // Returns the per-template TypeScript surface (boilerplate `types.ts` +
-  // `@omadia/plugin-api` `.d.ts` exports) as virtual lib files for
+  // `@idaria/plugin-api` `.d.ts` exports) as virtual lib files for
   // Monaco's `addExtraLib`. Cmd+Click + LSP-autocomplete on `PluginContext`,
   // `Toolkit` etc. without any client-side bundling. (B.6-11)
   router.get('/drafts/:id/types', async (req: Request, res: Response) => {
@@ -617,7 +617,7 @@ function isValidModel(value: unknown): value is BuilderModelId {
 
 // ── Types-endpoint helper (B.6-11) ────────────────────────────────────────
 // Resolves the lib bundle for a Monaco editor — boilerplate `types.ts`
-// plus the `@omadia/plugin-api` `.d.ts` exports. Memoized per
+// plus the `@idaria/plugin-api` `.d.ts` exports. Memoized per
 // template so we don't re-read disk on every keystroke.
 
 interface DraftLib {
@@ -656,7 +656,7 @@ async function loadDraftLibs(templateId: string): Promise<DraftLib[]> {
 
   // 2) plugin-api `.d.ts` exports — gives the operator autocomplete on
   //    things like Toolkit, ToolDescriptor, ConversationEntry, etc. when
-  //    they import from '@omadia/plugin-api'.
+  //    they import from '@idaria/plugin-api'.
   try {
     const entries = await fs.readdir(pluginApiDist, { withFileTypes: true });
     for (const entry of entries) {
@@ -664,7 +664,7 @@ async function loadDraftLibs(templateId: string): Promise<DraftLib[]> {
       const full = path.join(pluginApiDist, entry.name);
       const content = await fs.readFile(full, 'utf-8');
       libs.push({
-        path: `file:///node_modules/@omadia/plugin-api/${entry.name}`,
+        path: `file:///node_modules/@idaria/plugin-api/${entry.name}`,
         content,
       });
     }

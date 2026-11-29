@@ -12,11 +12,11 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import type {
   KnowledgeGraph,
   MergeCandidateDetectorService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { createBulkExcerptMergeDetectService } from '../../packages/harness-orchestrator-extras/src/bulkExcerptMergeDetect.js';
 
@@ -69,16 +69,16 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's12-alice-aad',
     });
-    console.log(`[slice-12] seeded alice=${alice.omadiaUserId}`);
+    console.log(`[slice-12] seeded alice=${alice.idariaUserId}`);
 
     // Create one MK with two near-duplicate excerpts.
     const mkResult = await kg.createMemorableKnowledge({
       kind: 'insight',
       summary: 'byte5 SEO: keine strukturierten Daten',
       rationale: 'Audit-Befund',
-      createdBy: `web:${alice.omadiaUserId}`,
-      involvedOmadiaUserIds: [alice.omadiaUserId],
-      aclOwners: [alice.omadiaUserId],
+      createdBy: `web:${alice.idariaUserId}`,
+      involvedIdariaUserIds: [alice.idariaUserId],
+      aclOwners: [alice.idariaUserId],
       palaiaExcerpts: {
         source: 'llm',
         texts: [
@@ -119,7 +119,7 @@ async function main(): Promise<void> {
 
     // 3. list (alice sees it)
     const list = await kg.listExcerptMergeCandidates({
-      viewerOmadiaUserId: alice.omadiaUserId,
+      viewerIdariaUserId: alice.idariaUserId,
     });
     if (list.length !== 1) {
       failures.push(`expected 1 ExcerptMergeCandidate, got ${list.length}`);
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
     // 4. resolve keep_a deletes loser excerpt
     const sortedPair = [excA.id, excB.id].sort();
     await kg.resolveExcerptMergeCandidate(mc!.id, 'keep_a', {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
       reason: 'A is canonical',
     });
     const afterExcerpts = await kg.listExcerptsForMemory(
@@ -144,7 +144,7 @@ async function main(): Promise<void> {
     // 5. already_resolved blocks re-resolve
     try {
       await kg.resolveExcerptMergeCandidate(mc!.id, 'not_duplicate', {
-        actorOmadiaUserId: alice.omadiaUserId,
+        actorIdariaUserId: alice.idariaUserId,
       });
       failures.push('expected already_resolved');
     } catch (err) {

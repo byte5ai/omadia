@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { joinRenderedAnswers } from '@omadia/plugin-privacy-guard/dist/v4/renderedAnswers.js';
+import { joinRenderedAnswers } from '@idaria/plugin-privacy-guard/dist/v4/renderedAnswers.js';
 
 describe('joinRenderedAnswers', () => {
   it('returns undefined for no render and the render itself for one', () => {

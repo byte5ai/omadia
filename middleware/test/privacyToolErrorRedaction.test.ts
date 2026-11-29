@@ -15,7 +15,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 /** A small personnel dataset for the "field omitted otherwise" control. */
 const LEAVE_ROWS = [

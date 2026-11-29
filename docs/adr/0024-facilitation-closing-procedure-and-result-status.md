@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-20
-- **Deciders:** Owner (byte5); spec author iret77; implemented in `omadia-agent-facilitator`
+- **Deciders:** Owner (byte5); spec author iret77; implemented in `idaria-agent-facilitator`
   (stream F2: #2064, #2078, #2065, #2063, #2070)
 - **Supersedes:** —
 
@@ -123,4 +123,4 @@ Chosen option: **A**, in the plugin (migration 0007, `src/engine/closing.ts`,
 
 Spec B `specs/2043-native-facilitators/spec.md` §5.2, §5.6, §5.7, §5.8, §5.10, §5.11, §9
 criteria 16, 20, 26, 30, 34, 37–40, 42–44, 47, 52, 55, 56, 61, 63. Plugin PRs
-byte5ai/omadia-agent-facilitator#44, #46 and the closing PR.
+byte5ai/idaria-agent-facilitator#44, #46 and the closing PR.

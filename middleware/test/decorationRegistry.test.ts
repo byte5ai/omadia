@@ -12,7 +12,7 @@ import {
   admitDecorations,
   decorationsFor,
   isDecorationAllowed,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 // Adding a decoration is a product decision (spec §5.14): it needs a
 // justification in the registry AND a deliberate edit of this list in review.

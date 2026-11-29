@@ -14,7 +14,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { checkTemplateManifest, type TemplateManifest } from '@omadia/conductor-core';
+import { checkTemplateManifest, type TemplateManifest } from '@idaria/conductor-core';
 
 const DEFAULT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'patterns');
 

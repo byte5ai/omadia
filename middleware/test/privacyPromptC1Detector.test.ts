@@ -20,7 +20,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiSpan } from '@idaria/plugin-api';
 import {
   C1_DETECTOR_ID,
   C1_PRIORITY_HEADER,
@@ -28,10 +28,10 @@ import {
   DEFAULT_TIMEOUT_MS as DEFAULT_C1_TIMEOUT_MS,
   resolveTimeoutFromEnv,
   withC1Priority,
-} from '@omadia/plugin-privacy-guard/dist/c1Detector.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { createStoredTextScope } from '@omadia/plugin-privacy-guard/dist/storedTextScope.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+} from '@idaria/plugin-privacy-guard/dist/c1Detector.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { createStoredTextScope } from '@idaria/plugin-privacy-guard/dist/storedTextScope.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 type SidecarSpan = {
   start: number;

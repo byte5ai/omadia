@@ -22,7 +22,7 @@ import {
   type McpServerConfig,
   type McpServerRow,
   type McpTransportKind,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { mcpNode } from '../src/routes/agentBuilder.js';
 

@@ -10,7 +10,7 @@ import en from '../../../messages/en.json';
 
 /**
  * #2043 rollout (D7): the team's resource-specific consent check refused the
- * install. The panel said "a reason omadia cannot classify" and showed no
+ * install. The panel said "a reason idaria cannot classify" and showed no
  * detail. It has its own code now, names what Microsoft reported and keeps
  * the whole answer as the technical detail.
  */

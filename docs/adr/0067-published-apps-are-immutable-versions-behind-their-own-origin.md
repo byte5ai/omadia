@@ -6,7 +6,7 @@ Proposed — the design is implemented and tested in its packages, but the kerne
 `PublishGateway` on main yet (see Consequences). It becomes Accepted when it is wired.
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #581, implemented in #785 (version store, Docker
+- **Deciders:** idaria maintainers; issue #581, implemented in #785 (version store, Docker
   runtime, gateway), #786 (`publish` tools), #790 (sharing through grants) and #852 (atomic
   version allocation, fixes #834). Recorded retroactively.
 - **Supersedes:** —
@@ -39,7 +39,7 @@ served?
 
 ## Decision Outcome
 
-Chosen option: **A** (`middleware/packages/harness-publish`, `@omadia/publish`).
+Chosen option: **A** (`middleware/packages/harness-publish`, `@idaria/publish`).
 
 - **Publish order.** `publish()` reads the directory out of the sandbox (traversal-clamped,
   at most 2,000 files and depth 32), records a new version, deploys it, and only then moves

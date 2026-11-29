@@ -4,8 +4,8 @@ import type {
   TurnAmend,
   TurnIdentityGuardVerdict,
   TurnIngest,
-} from '@omadia/plugin-api';
-import { isNoReply, scopeGraphKey } from '@omadia/channel-sdk';
+} from '@idaria/plugin-api';
+import { isNoReply, scopeGraphKey } from '@idaria/channel-sdk';
 import {
   appendToMemoryFile,
   qualifyScope,
@@ -13,7 +13,7 @@ import {
   type EntityRef,
   type KnowledgeGraph,
   type TurnMaskedView,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import { isValidSessionId, type ChatSessionStore } from './chatSessionStore.js';
 import { stripOrchestratorNotes } from './userFacingAnswer.js';
 import type { RunTracePayload } from './runTraceCollector.js';
@@ -211,7 +211,7 @@ export class SessionLogger {
 
     // Server-side chat-session mirror. Silently skipped for non-chat scopes
     // (http-*, teams-*, and anything that is not a web session id as the
-    // client sent it — `routine:<id>`, `@omadia/ui-channel::<user>::<id>`;
+    // client sent it — `routine:<id>`, `@idaria/ui-channel::<user>::<id>`;
     // the RAW scope is checked, since sanitizing would turn those into valid
     // ids) or if no chat store is wired. This is the recovery path for
     // mid-stream reloads — the client's own PUT idempotency dedupes when both
@@ -373,7 +373,7 @@ export function graphScopeFor(
  * Phase 2's, not this PR's.
  */
 function injectiveScopeKeysEnabled(): boolean {
-  return process.env['OMADIA_INJECTIVE_SCOPE_KEYS'] === '1';
+  return process.env['IDARIA_INJECTIVE_SCOPE_KEYS'] === '1';
 }
 
 /**

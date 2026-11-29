@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import {
   cosineSimilarity,
   resolveOllamaDimensions,
-} from '@omadia/embeddings';
+} from '@idaria/embeddings';
 
 describe('cosineSimilarity', () => {
   it('returns 1 for identical vectors', () => {

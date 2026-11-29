@@ -21,9 +21,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { createProviderHealth } from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { createProviderHealth } from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyMessage = any;

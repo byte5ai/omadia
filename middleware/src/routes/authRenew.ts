@@ -200,7 +200,7 @@ export function createRenewHandler(deps: RenewHandlerDeps) {
         display_name: claims.display_name,
         role: claims.role,
         provider: claims.provider,
-        ...(claims.omadia_user_id ? { omadia_user_id: claims.omadia_user_id } : {}),
+        ...(claims.idaria_user_id ? { idaria_user_id: claims.idaria_user_id } : {}),
         auth_time: claims.auth_time,
         // Server-side revocation: the renewed token is the same sign-in of
         // the same account version, so a later bump ends it like the old one.

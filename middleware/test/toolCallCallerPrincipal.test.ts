@@ -19,8 +19,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatTurnInput } from '@omadia/channel-sdk';
-import { buildToolCallContext, conversationPrincipal } from '@omadia/orchestrator';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
+import { buildToolCallContext, conversationPrincipal } from '@idaria/orchestrator';
 
 import { principalOfChannelUser } from '../src/channels/conversationMessages/wiring.js';
 

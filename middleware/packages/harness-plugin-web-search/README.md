@@ -1,4 +1,4 @@
-# Web Search (`@omadia/plugin-web-search`)
+# Web Search (`@idaria/plugin-web-search`)
 
 Live web-search core plugin. Publishes the `webSearch@1` capability and a
 `web_search` native tool with structured citation objects, backed by one of
@@ -60,7 +60,7 @@ Versioning: stays independently versioned; does not bump in lockstep with core
 
 ## Release
 
-The Hub ZIP is cut only by `npm run package -w @omadia/plugin-web-search`
+The Hub ZIP is cut only by `npm run package -w @idaria/plugin-web-search`
 (→ `middleware/scripts/build-plugin-zip.mjs`, output in `<repo>/out/`), from a
 clean, committed tree. Publish steps: `docs/creating-plugins.md` §8
 ("In-tree-Pakete").

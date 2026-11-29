@@ -1,4 +1,4 @@
-import type { PrivacyPromptMaskResult, PrivacyStoredTextScope } from '@omadia/plugin-api';
+import type { PrivacyPromptMaskResult, PrivacyStoredTextScope } from '@idaria/plugin-api';
 
 import {
   buildCacheShape,

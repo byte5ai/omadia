@@ -7,7 +7,7 @@ import {
   PRIVACY_REDACT_SERVICE_NAME,
   parseScopes,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { InstalledRegistry } from './installedRegistry.js';
 import type { PluginCatalog } from './manifestLoader.js';
@@ -19,7 +19,7 @@ import type { PluginCatalog } from './manifestLoader.js';
  *                    The orchestrator resolves it late and runs every turn
  *                    UNMASKED when it is absent, so an uninstalled guard used
  *                    to switch the shield off without any surface saying so.
- * - `force_guarded`  `OMADIA_PRIVACY_FORCE_GUARDED` clamps every plugin to
+ * - `force_guarded`  `IDARIA_PRIVACY_FORCE_GUARDED` clamps every plugin to
  *                    `guarded` (`resolveEffectivePrivacyMode`). The per-plugin
  *                    picker reads it to show "Locked by org policy" instead of
  *                    offering a bypass that would have no effect.
@@ -179,7 +179,7 @@ export function privacyProviderIds(
 
 /**
  * #1507 — would uninstalling `pluginId` remove the last Privacy Shield
- * provider while the org policy `OMADIA_PRIVACY_FORCE_GUARDED` is on? The
+ * provider while the org policy `IDARIA_PRIVACY_FORCE_GUARDED` is on? The
  * orchestrator runs every turn unmasked without a provider, so the uninstall
  * would void the policy without any setting saying so. Removing one of two
  * providers stays allowed.

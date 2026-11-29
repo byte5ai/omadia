@@ -17,12 +17,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createC1HttpDetector } from '@omadia/plugin-privacy-guard/dist/c1Detector.js';
-import { propagatePersonNames } from '@omadia/plugin-privacy-guard/dist/c1NamePropagation.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { remaskKnownValues } from '@omadia/plugin-privacy-guard/dist/promptSurrogates.js';
-import { isRoleNounOnly } from '@omadia/plugin-privacy-guard/dist/roleNouns.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+import { createC1HttpDetector } from '@idaria/plugin-privacy-guard/dist/c1Detector.js';
+import { propagatePersonNames } from '@idaria/plugin-privacy-guard/dist/c1NamePropagation.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { remaskKnownValues } from '@idaria/plugin-privacy-guard/dist/promptSurrogates.js';
+import { isRoleNounOnly } from '@idaria/plugin-privacy-guard/dist/roleNouns.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 /** A sidecar that tags every listed phrase found in the request text as a
  *  person, at 0.99 — the score C1 gives role nouns live. */

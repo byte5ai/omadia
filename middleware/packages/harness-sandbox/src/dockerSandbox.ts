@@ -27,7 +27,7 @@ import type {
  * ## Durability without a registry (yet)
  *
  * The container NAME is a deterministic function of the scope key
- * (`omadia-sbx-<sha256(scopeKey)[0:24]>`), so `provision()` re-attaches to an
+ * (`idaria-sbx-<sha256(scopeKey)[0:24]>`), so `provision()` re-attaches to an
  * already-running container across backend-instance restarts without needing
  * P3's DB-backed registry — Docker itself is the durable store for "which
  * container belongs to this scope". What P3's registry adds on top is
@@ -85,7 +85,7 @@ export interface DockerSandboxBackendOptions {
   readonly registry?: SandboxRegistry;
   /**
    * Ceilings for every container this backend creates or re-attaches. A field
-   * left out, or given an invalid value, comes from its `OMADIA_SANDBOX_*`
+   * left out, or given an invalid value, comes from its `IDARIA_SANDBOX_*`
    * env variable and then from `DEFAULT_SANDBOX_RESOURCE_LIMITS`. There is no
    * way to switch a limit off.
    */
@@ -97,8 +97,8 @@ export interface DockerSandboxBackendOptions {
 
 const DEFAULT_IMAGE = 'alpine:3.20';
 const DEFAULT_WORK_DIR = '/workspace';
-const CONTAINER_NAME_PREFIX = 'omadia-sbx-';
-const SCOPE_LABEL = 'omadia.sandbox.scope-hash';
+const CONTAINER_NAME_PREFIX = 'idaria-sbx-';
+const SCOPE_LABEL = 'idaria.sandbox.scope-hash';
 
 function containerNameFor(scopeKey: string): string {
   const digest = createHash('sha256').update(scopeKey, 'utf8').digest('hex').slice(0, 24);

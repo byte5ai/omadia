@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main). The vault
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main). The vault
   ships since v0.1.0; the keychain key is #578; key-posture reporting #1385 / #1387.
 
 ## Context and Problem Statement

@@ -3,7 +3,7 @@
 // sensitive thing a plugin can be handed, so every operation names a process
 // and answers only for subscriptions the calling plugin created for it.
 
-import type { ProcessConversationMessagesService, ProcessMessageScope } from '@omadia/plugin-api';
+import type { ProcessConversationMessagesService, ProcessMessageScope } from '@idaria/plugin-api';
 
 import type { AddressedMessageRouter } from '../addressedMessageRouter.js';
 import type { LinkRequestRouter } from '../linkRequestRouter.js';

@@ -8,13 +8,13 @@
  * and staying out of the orchestrator package keeps this phase's blast radius
  * to `src/services/skill*` — see the #577 phase-cut's binding surface
  * separation from the parallel #578 (Keychain) session. `computeSkillHash` is
- * still reused from `@omadia/orchestrator` (same hash the import pipeline
+ * still reused from `@idaria/orchestrator` (same hash the import pipeline
  * already computes) rather than reimplemented here.
  */
 
 import type { Pool } from 'pg';
-import { computeSkillHash } from '@omadia/orchestrator';
-import { formatSessionScope, parseSessionScope, type ScopeId } from '@omadia/channel-sdk';
+import { computeSkillHash } from '@idaria/orchestrator';
+import { formatSessionScope, parseSessionScope, type ScopeId } from '@idaria/channel-sdk';
 
 import {
   assertHumanActor,

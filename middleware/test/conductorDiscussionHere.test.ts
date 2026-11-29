@@ -15,8 +15,8 @@ import {
   createDiscussionStartHandler,
   discussionPartnersToolSpec,
   discussionStartToolSpec,
-} from '@omadia/plugin-discussion';
-import type { DiscussionsCapability } from '@omadia/plugin-discussion';
+} from '@idaria/plugin-discussion';
+import type { DiscussionsCapability } from '@idaria/plugin-discussion';
 
 // Starting a discussion FROM A CHAT. The capability takes neither the
 // conversation nor the opener: both are read off the inbound turn, because a

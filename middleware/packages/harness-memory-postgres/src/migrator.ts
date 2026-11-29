@@ -38,7 +38,7 @@ export const MEMORY_MIGRATION_LOCK_WAIT_MS = 2_000;
 /**
  * Applies the memory-store schema migrations against the shared graphPool.
  *
- * Mirrors @omadia/knowledge-graph-neon's `runGraphMigrations`: a dedicated
+ * Mirrors @idaria/knowledge-graph-neon's `runGraphMigrations`: a dedicated
  * `_memory_migrations` tracking table records which `.sql` files (sorted by
  * name) have already run; each unapplied file executes inside its own
  * transaction. Safe to call on every activate() — already-applied migrations

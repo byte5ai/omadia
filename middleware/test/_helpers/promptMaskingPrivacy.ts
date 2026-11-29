@@ -18,7 +18,7 @@ import type {
   PrivacyPromptMaskResult,
   PrivacyReceipt,
   PromptMaskedSpanInfo,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.example\b/g;
 

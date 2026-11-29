@@ -15,7 +15,7 @@ interface Props {
  * AI-Act marking deviation hint (#648, epic #642).
  *
  * The operator may grade the marking down per channel or switch it off —
- * omadia is self-hosted, that is their call. This notice exists because the
+ * idaria is self-hosted, that is their call. This notice exists because the
  * decision was previously visible NOWHERE, so a copied config or a leftover
  * from a test setup was never noticed by anyone.
  *

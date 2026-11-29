@@ -17,7 +17,7 @@ import {
   PRIVACY_FIELD_SAMPLES_SERVICE_NAME,
   PRIVACY_REDACT_SERVICE_NAME,
   type FieldObservation,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
@@ -25,7 +25,7 @@ import { createFieldClassificationRoutes } from '../src/privacy/fieldClassificat
 import { InMemoryFieldClassificationStore } from '../src/privacy/fieldClassification/store.js';
 import { candidateFingerprint } from '../src/privacy/fieldClassification/engine.js';
 
-const GUARD_ID = '@omadia/plugin-privacy-guard';
+const GUARD_ID = '@idaria/plugin-privacy-guard';
 const DATASET = '0f5c1c3a-1111-4222-8333-444455556666';
 const USER_ID = '7b1f4a52-1111-4222-8333-444455556666';
 

@@ -15,9 +15,9 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 
 import { parseDocument } from 'yaml';
-import { parseCapabilityRef } from '@omadia/plugin-api';
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { parseCapabilityRef } from '@idaria/plugin-api';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 import { agentOwnNames } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import { HUMAN_NAMES_SERVICE } from '../packages/harness-orchestrator/src/plugin.js';

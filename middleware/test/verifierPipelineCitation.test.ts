@@ -21,7 +21,7 @@ import {
   type EvidenceJudge,
   type HardClaim,
   type SoftClaim,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 function stubExtractor(claims: Claim[]): ClaimExtractor {
   return {
@@ -173,7 +173,7 @@ describe('verifier/pipeline — citation enforcement (#131)', () => {
 
 describe('verifier/correctionPrompt — citation_missing section (#131)', () => {
   it('emits a Fehlende-Citations section when citation_missing contradictions are present', async () => {
-    const { buildCorrectionPrompt } = await import('@omadia/verifier');
+    const { buildCorrectionPrompt } = await import('@idaria/verifier');
     const verdict = {
       status: 'blocked' as const,
       claims: [],

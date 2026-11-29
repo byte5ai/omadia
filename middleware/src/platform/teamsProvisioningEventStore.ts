@@ -1,5 +1,5 @@
 /**
- * `agent_teams_provisioning_events` store (epic byte5ai/omadia#860, #915) —
+ * `agent_teams_provisioning_events` store (epic byte5ai/idaria#860, #915) —
  * backing migration 0053. Sibling of `agentTeamsIdentityStore.ts` (0049) and
  * `agentTeamsInstallStore.ts` (0051) in shape.
  *

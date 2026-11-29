@@ -24,14 +24,14 @@ function readChannelApiSources(): { name: string; text: string }[] {
     .map((name) => ({ name, text: readFileSync(CHANNEL_API_SRC + name, 'utf8') }));
 }
 
-describe('channelApi — API-key auth reuse seam (@omadia/api-key-auth)', () => {
+describe('channelApi — API-key auth reuse seam (@idaria/api-key-auth)', () => {
   it('the plugin no longer carries its own copy of the credential primitives', () => {
     const files = readdirSync(CHANNEL_API_SRC);
     for (const moved of ['apiKeyToken.ts', 'apiKeyStore.ts', 'rateLimiter.ts', 'auditLog.ts']) {
       assert.equal(
         files.includes(moved),
         false,
-        `${moved} must live in @omadia/api-key-auth only — one implementation, not two`,
+        `${moved} must live in @idaria/api-key-auth only — one implementation, not two`,
       );
     }
   });
@@ -45,9 +45,9 @@ describe('channelApi — API-key auth reuse seam (@omadia/api-key-auth)', () => 
 
   it('the plugin consumes the shared package for auth, storage, and rate limiting', () => {
     const byName = new Map(readChannelApiSources().map((f) => [f.name, f.text]));
-    assert.match(byName.get('plugin.ts') ?? '', /from '@omadia\/api-key-auth'/);
+    assert.match(byName.get('plugin.ts') ?? '', /from '@idaria\/api-key-auth'/);
     assert.match(byName.get('chatRouter.ts') ?? '', /requireApiKey/);
-    assert.match(byName.get('adminKeysRouter.ts') ?? '', /from '@omadia\/api-key-auth'/);
+    assert.match(byName.get('adminKeysRouter.ts') ?? '', /from '@idaria\/api-key-auth'/);
 
     const pkg = JSON.parse(
       readFileSync(
@@ -56,7 +56,7 @@ describe('channelApi — API-key auth reuse seam (@omadia/api-key-auth)', () => 
       ),
     ) as { peerDependencies?: Record<string, string> };
     assert.ok(
-      pkg.peerDependencies?.['@omadia/api-key-auth'],
+      pkg.peerDependencies?.['@idaria/api-key-auth'],
       'the dependency must be declared, not merely resolvable via the workspace root',
     );
   });
@@ -69,11 +69,11 @@ describe('channelApi — API-key auth reuse seam (@omadia/api-key-auth)', () => 
         if (entry.isDirectory()) {
           walk(full);
         } else if (entry.name.endsWith('.ts')) {
-          if (/from '@omadia\/channel-api/.test(readFileSync(full, 'utf8'))) offenders.push(full);
+          if (/from '@idaria\/channel-api/.test(readFileSync(full, 'utf8'))) offenders.push(full);
         }
       }
     };
     walk(KERNEL_SRC);
-    assert.deepEqual(offenders, [], 'middleware/src must not import @omadia/channel-api');
+    assert.deepEqual(offenders, [], 'middleware/src must not import @idaria/channel-api');
   });
 });

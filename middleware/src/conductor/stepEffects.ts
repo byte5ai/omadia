@@ -4,7 +4,7 @@ import type {
   Predicate,
   Step,
   TriggerKind,
-} from '@omadia/conductor-core';
+} from '@idaria/conductor-core';
 
 export interface StepExecution {
   /** the step's result, fed to the engine as `stepResult` for guard/postcondition evaluation. */

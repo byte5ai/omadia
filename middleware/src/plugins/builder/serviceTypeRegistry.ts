@@ -26,7 +26,7 @@
  * the typeImport in scope and runs against the real TypeScript types.
  */
 
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 export interface ServiceTypeImport {
   /** npm package id, used both for `import type` and for the

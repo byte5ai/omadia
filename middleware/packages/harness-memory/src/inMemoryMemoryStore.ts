@@ -1,4 +1,4 @@
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
 
 import {
   MemoryAlreadyExistsError,

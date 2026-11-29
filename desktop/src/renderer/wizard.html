@@ -6,13 +6,13 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self';"
     />
-    <title data-i18n="wizard.docTitle">Welcome to omadia</title>
+    <title data-i18n="wizard.docTitle">Welcome to idaria</title>
     <link rel="stylesheet" href="wizard.css" />
   </head>
   <body>
     <div class="shell">
       <aside class="rail">
-        <div class="brand">omadia</div>
+        <div class="brand">idaria</div>
         <ol class="steps" id="steps">
           <li data-step="0" data-i18n="steps.welcome">Welcome</li>
           <li data-step="1" data-i18n="steps.provider">AI provider</li>
@@ -31,14 +31,14 @@
           wondering why their provider and folder choice are gone.
         -->
         <p id="recoveredNotice" class="hint hidden" data-i18n="wizard.recovered">
-          omadia recovered from a problem and restarted the setup. Entries from
+          idaria recovered from a problem and restarted the setup. Entries from
           before are gone, so please fill the steps in again.
         </p>
         <!-- 0: Welcome -->
         <section class="step" data-step="0">
-          <h1 data-i18n="welcome.title">Run omadia on your machine</h1>
+          <h1 data-i18n="welcome.title">Run idaria on your machine</h1>
           <p class="lead" data-i18n="welcome.lead">
-            omadia installs a complete local stack — the kernel, the admin
+            idaria installs a complete local stack — the kernel, the admin
             interface, and an embedded Postgres database — and runs it entirely on
             this computer. No Docker, no cloud account. Your data and your AI key
             never leave the machine.
@@ -65,7 +65,7 @@
             <input type="radio" name="providerMode" id="modeSubscription" value="subscription" />
             <span>
               <strong data-i18n="provider.mode.subscription">I already have a Claude/Codex subscription</strong>
-              <em data-i18n="provider.mode.subscriptionHint">Start omadia now and connect the CLI subscription afterwards.</em>
+              <em data-i18n="provider.mode.subscriptionHint">Start idaria now and connect the CLI subscription afterwards.</em>
             </span>
           </label>
           <div id="apiKeyFields">
@@ -86,7 +86,7 @@
             </div>
           </div>
           <p class="hint hidden" id="subscriptionHint" data-i18n="provider.subscriptionHint">
-            omadia will start without an API key. Connect your Claude or Codex CLI afterwards under Admin → LLM access → Subscriptions.
+            idaria will start without an API key. Connect your Claude or Codex CLI afterwards under Admin → LLM access → Subscriptions.
           </p>
         </section>
 
@@ -103,7 +103,7 @@
             <input type="checkbox" id="capAttachments" checked />
             <span>
               <strong data-i18n="caps.attachments">Attachments</strong>
-              <em data-i18n="caps.attachmentsHint">Keep files that reach omadia, such as attachments from connected channels, in your data folder on this computer.</em>
+              <em data-i18n="caps.attachmentsHint">Keep files that reach idaria, such as attachments from connected channels, in your data folder on this computer.</em>
             </span>
           </label>
           <p class="hint" data-i18n="caps.later">Semantic memory and diagrams are not switched on here. Semantic memory downloads its model under Admin → Embedding Provider. Diagrams need the Diagrams plugin, a Kroki server and S3-compatible storage.</p>
@@ -111,7 +111,7 @@
 
         <!-- 3: Data location -->
         <section class="step hidden" data-step="3">
-          <h1 data-i18n="data.title">Where should omadia store data?</h1>
+          <h1 data-i18n="data.title">Where should idaria store data?</h1>
           <p class="lead" data-i18n="data.lead">Database, encrypted secrets, and uploads all live here.</p>
           <div class="row">
             <input id="dataDir" type="text" readonly placeholder="Default application data folder" data-i18n-placeholder="data.placeholder" />
@@ -124,7 +124,7 @@
         <section class="step hidden" data-step="4">
           <h1 data-i18n="recovery.title">Save your recovery key</h1>
           <p class="lead" data-i18n="recovery.lead">
-            This key encrypts your secrets vault. If you ever move omadia to a new
+            This key encrypts your secrets vault. If you ever move idaria to a new
             machine, you need it. Losing it makes stored secrets unrecoverable.
           </p>
           <div class="recovery">
@@ -136,7 +136,7 @@
 
         <!-- Provisioning overlay -->
         <section class="step hidden provisioning" data-step="provision">
-          <h1 data-i18n="provision.title">Setting up omadia…</h1>
+          <h1 data-i18n="provision.title">Setting up idaria…</h1>
           <div class="progress">
             <div class="bar"><div id="barFill" class="bar-fill"></div></div>
             <p id="progressMsg" class="progress-msg" data-i18n="provision.starting">Starting…</p>

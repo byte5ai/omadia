@@ -26,12 +26,12 @@ import {
 import type { PluginSqlGrantStore } from '../platform/pluginSqlGrantStore.js';
 import type { SecretVault } from '../secrets/vault.js';
 import type { OAuthReadinessTracker } from './oauth/oauthReadinessTracker.js';
-import type { NativeToolRegistry } from '@omadia/orchestrator';
+import type { NativeToolRegistry } from '@idaria/orchestrator';
 import type {
   ApprovedExtension,
   ExtensionTemplate,
   OperatorAuthAccessor,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { BuiltInPackageStore } from './builtInPackageStore.js';
 import type { SelfExtendRegistry } from './selfExtension/selfExtendRegistry.js';
 import type { ExtensionStore } from './selfExtension/extensionStore.js';
@@ -490,7 +490,7 @@ export class ToolPluginRuntime {
 
     // Epic #470 C15 + C7 / G4 — the declared ledger handoff, then the
     // plugin's migrations, both BEFORE `activate()` (pluginSqlBoot.ts; the
-    // channel runtime runs the same steps, omadia#838).
+    // channel runtime runs the same steps, idaria#838).
     if (declaredSql) {
       await runDeclaredSqlBoot({
         agentId,

@@ -176,7 +176,7 @@ describe('archetype agent settings: route (#2066)', () => {
   };
 
   before(async () => {
-    dispose = registerArchetype({ ...getArchetype('facilitator')!, source: '@omadia/agent-facilitator', agentSettings: FIELDS });
+    dispose = registerArchetype({ ...getArchetype('facilitator')!, source: '@idaria/agent-facilitator', agentSettings: FIELDS });
     const app = express();
     app.use(express.json());
     app.use(

@@ -1,6 +1,6 @@
-# Implementation & Integration Plan: Omadia Conductor
+# Implementation & Integration Plan: idaria Conductor
 
-**Feature Branch**: `005-omadia-conductor`
+**Feature Branch**: `005-idaria-conductor`
 **Inputs**: `spec.md`, `data-model.md` (this directory)
 **Created**: 2026-06-17
 **Status**: Draft — grounded against the live codebase (worktree off `main`)
@@ -16,8 +16,8 @@
 ## 1. Executive Summary
 
 Conductor is **mostly an assembly job on top of mature primitives, plus three genuinely
-net-new substrates**. The headline engine (`@omadia/conductor-core`) is a pure package
-that fits the established `@omadia/canvas-core` mold exactly. The event-catalog
+net-new substrates**. The headline engine (`@idaria/conductor-core`) is a pure package
+that fits the established `@idaria/canvas-core` mold exactly. The event-catalog
 autodiscovery is a near-verbatim clone of the shipped `canvasOutputRegistry` /
 `deterministicActionRegistry` pattern. The Designer reuses the Agent Builder's React-Flow
 canvas, optimistic-mutation hook, and REST conventions.
@@ -51,7 +51,7 @@ existing package layout (`middleware/packages/*`, kernel `middleware/src/*`, `we
 
 | Layer | Location | Mirror of | Notes |
 |---|---|---|---|
-| Pure engine | `middleware/packages/conductor-core/` | `middleware/packages/canvas-core/` | ajv-only runtime dep; schemas as `*.schema.json` + generated validators; fixture-driven vitest. `@omadia/plugin-api` as **devDep only** to stay I/O-free. |
+| Pure engine | `middleware/packages/conductor-core/` | `middleware/packages/canvas-core/` | ajv-only runtime dep; schemas as `*.schema.json` + generated validators; fixture-driven vitest. `@idaria/plugin-api` as **devDep only** to stay I/O-free. |
 | Kernel wiring | `middleware/src/conductor/` (new dir) | `middleware/src/scheduler/`, `middleware/src/plugins/routines/` | Stores (`*Store.ts` over `graphPool`), the run executor, the await worker, the event router, the role-resolver registry, the migrator. |
 | Manifest extension | `middleware/src/api/admin-v1.ts` + `middleware/src/plugins/manifestLoader.ts` | existing `provides:` / `PluginPermissionsSummary` | Add `emits:` parsing and an `events_emit` permission. |
 | Plugin contract | `middleware/packages/plugin-api/src/` | `pluginContext.ts` accessors | Add `EventsAccessor` + `readonly events?` on `PluginContext`; add `emits`/`events` types. |
@@ -70,11 +70,11 @@ Legend: ✅ reuse as-is · 🔶 reuse + extend · 🆕 net-new (no precedent) ·
 
 | Spec calls for | Real artifact (grounded) | Status |
 |---|---|---|
-| `@omadia/conductor-core` pure engine | `middleware/packages/canvas-core/` (ajv-only, fixture-tested) | ✅ template |
+| `@idaria/conductor-core` pure engine | `middleware/packages/canvas-core/` (ajv-only, fixture-tested) | ✅ template |
 | `buildOrchestratorForAgent` for agent steps | `middleware/packages/harness-orchestrator/src/buildOrchestrator.ts` L155 | ✅ (note: `buildOrchestrator` is test-only) |
 | verifier / postconditions | `harness-verifier/src/verifierPipeline.ts`; kernel `verifierService.ts` | 🔶 verify exists; postcond = Zod-output only; binding is kernel-side |
 | OB-31 obligation / repeat-failure guards | `harness-orchestrator/src/localSubAgent.ts`; `loopGuard.ts` | 🔶 in-memory, per-`ask()`, no process scope |
-| deterministic-action fast-path | `deterministicActionRegistry.ts`; `omadia-ui-orchestrator/src/plugin.ts` L442-480 | ⚠️ canvas/UI-action-shaped, not a general step skip |
+| deterministic-action fast-path | `deterministicActionRegistry.ts`; `idaria-ui-orchestrator/src/plugin.ts` L442-480 | ⚠️ canvas/UI-action-shaped, not a general step skip |
 | `serviceRegistry` seam | `middleware/src/platform/serviceRegistry.ts` (`provide`/`get`/`replace`) | ✅ |
 | declare→resolve→derive autodiscovery (event catalog) | `canvasOutputRegistry.ts` + `dynamicAgentRuntime.ts` activate/deactivate L524-572 | ✅ exact template — but resolve hook is dynamic-agents-only (§7-K) |
 | manifest `provides:` / `permissions:` | `admin-v1.ts` `Plugin` L222+, `PluginPermissionsSummary` L69; `manifestLoader.ts` `adaptManifestV1` | 🔶 no standalone `manifestLinter`; catalog startup-cached |
@@ -243,7 +243,7 @@ mapping is noted.
 ### Phase 8 — Run Audit & Observability (US9, P3) ✅ on existing trace
 
 - **Build**: surface `conductor_run_steps` (already written each step in Phase 2) through
-  omadia's existing per-run trace / call-stack viewer; record trigger, ordered steps, actor,
+  idaria's existing per-run trace / call-stack viewer; record trigger, ordered steps, actor,
   postcondition outcome, transitions (incl. fallback), reminders, baton resolutions, event
   origin (redaction-respecting) — FR-030.
 - **Reuse**: the existing viewer stack (`RunTrace`/`RunTraceCollector` →
@@ -359,7 +359,7 @@ RETURNING` (the row update is the lock; the `notify_await_resolved` trigger only
 真 transition `OLD.status='waiting'`). Step execution claims the run via an optimistic
 `current_step_id` + `status` CAS before performing I/O.
 
-**H. `VerifierService` is kernel-side, not in `@omadia/verifier`.** The package exposes
+**H. `VerifierService` is kernel-side, not in `@idaria/verifier`.** The package exposes
 `VerifierPipeline.verify`, but the binding that actually drives postcondition→retry
 (`verifierService.ts`, consumes ~7 kernel-internal symbols) is deliberately kernel-side.
 Conductor agent-steps that want the retry behavior must depend on the **kernel** binding, not
@@ -408,7 +408,7 @@ node-kind union, edge-semantics table, and persistence routes — a parallel can
 implementation, not a config of the existing one.
 
 **M. `deterministic_action` fast-path is canvas-UI-shaped.** The LLM-free dispatch
-(`omadia-ui-orchestrator/src/plugin.ts` L442-480) requires a structured *canvas action* whose
+(`idaria-ui-orchestrator/src/plugin.ts` L442-480) requires a structured *canvas action* whose
 `type` names an allow-set tool + a canvas-output sentinel. It is **not** a general "skip the LLM
 for this step." A conductor `action` step that calls a connector action will invoke the bridged
 tool handler directly (via `dynamicAgentRuntime.invokeAgentTool`, L644-652) — the right seam —

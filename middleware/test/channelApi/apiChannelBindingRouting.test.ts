@@ -2,8 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import express from 'express';
-import type { ChatAgent, ChatAgentBundle, ChatStreamEvent } from '@omadia/channel-sdk';
-import { buildSystemNotice, withSpeaker } from '@omadia/orchestrator';
+import type { ChatAgent, ChatAgentBundle, ChatStreamEvent } from '@idaria/channel-sdk';
+import { buildSystemNotice, withSpeaker } from '@idaria/orchestrator';
 
 import { createApiKeyStore } from '../../packages/harness-api-key-auth/src/apiKeyStore.js';
 import { createAuditLog } from '../../packages/harness-api-key-auth/src/auditLog.js';
@@ -35,7 +35,7 @@ import { createFakeSecrets } from './testSecrets.js';
  * `(channelType, channelKey)` an operator would have bound.
  */
 
-const CHANNEL_ID = '@omadia/channel-api';
+const CHANNEL_ID = '@idaria/channel-api';
 
 function tagAgent(tag: string): ChatAgent {
   return {
@@ -117,7 +117,7 @@ describe('channelApi — end-to-end binding routing (#1106)', () => {
     // the stable per-key selector. Guards both the routing claim AND the
     // directory/routing channelType equality.
     assert.deepEqual(seen, [[deriveChannelType(CHANNEL_ID), channelKeyOf(key.record.id)]]);
-    assert.equal(seen[0]?.[0], '@omadia/channel-api');
+    assert.equal(seen[0]?.[0], '@idaria/channel-api');
     assert.equal(seen[0]?.[1], channelKeyOf(key.record.id));
   });
 

@@ -25,7 +25,7 @@
  *     to persist the materialised reference so subsequent runs deliver via
  *     the warm path.
  *
- * Both repos import these types from `@omadia/plugin-api` so the cold-start
+ * Both repos import these types from `@idaria/plugin-api` so the cold-start
  * shape has a single source of truth across the OSS kernel and the private
  * channel plugins.
  */

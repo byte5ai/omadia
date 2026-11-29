@@ -19,9 +19,9 @@ import { describe, it } from 'node:test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { activate as activateOffice } from '@omadia/plugin-office';
-import { activate as activateDiagrams } from '@omadia/diagrams';
-import type { PluginContext } from '@omadia/plugin-api';
+import { activate as activateOffice } from '@idaria/plugin-office';
+import { activate as activateDiagrams } from '@idaria/diagrams';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import { loadManifestFromPath } from '../src/plugins/manifestLoader.js';
 

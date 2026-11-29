@@ -47,11 +47,11 @@
  * DELETE AND PURGE ARE ONE OPERATION, NOT TWO
  * ─────────────────────────────────────────────────────────────────────────
  * A deleted Entra application spends 30 days in the directory's recycle bin
- * and KEEPS RESERVING ITS `uniqueName` the whole time. omadia derives that
+ * and KEEPS RESERVING ITS `uniqueName` the whole time. idaria derives that
  * name from the operator's bot slug, so deleting without purging does not
  * restore the starting position — it makes the next attempt with the same
  * slug collide with the corpse of the previous one. That is
- * byte5ai/omadia#916; it cost a slug for a month.
+ * byte5ai/idaria#916; it cost a slug for a month.
  *
  * Two consequences are implemented here rather than documented and hoped for:
  *
@@ -136,7 +136,7 @@ export type TeamsResetStep = (typeof TEAMS_RESET_STEPS)[number];
  * same partial report. Only the last step differs, and only in what it does
  * to the database row:
  *
- *   * `'run'` — the original teardown (byte5ai/omadia#951). Azure is emptied
+ *   * `'run'` — the original teardown (byte5ai/idaria#951). Azure is emptied
  *     and the row returns to `pending`, KEEPING `bot_slug` and
  *     `display_name`: the two answers a human typed, so a retry is one button
  *     with the same name.

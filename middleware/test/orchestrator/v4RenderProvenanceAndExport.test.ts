@@ -19,10 +19,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator, today, turnContext } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator, today, turnContext } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 /** 55 rows — above the 50-row chat cap, so the render is truncated. */
 const HR_ROWS = Array.from({ length: 55 }, (_, i) => ({
@@ -127,7 +127,7 @@ function scriptedProvider(finalText = 'Fertig.'): { provider: LlmProvider; reque
 /** `none`: no Office plugin; `granted`/`ungranted`: registered by the Office
  *  plugin, which the agent does or does not hold. */
 type ExportMode = 'none' | 'granted' | 'ungranted';
-const OFFICE_PLUGIN_ID = '@omadia/plugin-office';
+const OFFICE_PLUGIN_ID = '@idaria/plugin-office';
 
 function registry(mode: ExportMode): NativeToolRegistry {
   const r = new NativeToolRegistry();
@@ -182,7 +182,7 @@ async function runRenderTurn(
     maxToolIterations: 8,
     domainTools: [],
     nativeToolRegistry: registry(mode),
-    ...(mode === 'ungranted' ? { grantedPluginIds: ['@omadia/plugin-hr'] } : {}),
+    ...(mode === 'ungranted' ? { grantedPluginIds: ['@idaria/plugin-hr'] } : {}),
     privacyGuard: () => service,
     sessionLogger,
   } as unknown as ConstructorParameters<typeof Orchestrator>[0]);

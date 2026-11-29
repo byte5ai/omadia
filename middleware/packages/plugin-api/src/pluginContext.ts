@@ -356,7 +356,7 @@ export class ConductorUnavailableError extends Error {
  * proper semver when a real breakage case appears.
  *
  * Difference to `depends_on`:
- *   - `depends_on` names a SPECIFIC plugin id (`@omadia/memory`).
+ *   - `depends_on` names a SPECIFIC plugin id (`@idaria/memory`).
  *     Tight coupling — only that exact plugin satisfies the link.
  *   - `requires` names a CAPABILITY. Any provider that matches the name+major
  *     satisfies the link. Lets the memory layer be swapped (filesystem-impl
@@ -442,7 +442,7 @@ export interface ServiceCaller {
  *  plugin happens to register can never be mistaken for a factory — including
  *  a value that *is* a function, which is why the factory is wrapped in a
  *  branded object rather than detected by `typeof impl === 'function'`. */
-const PER_CALLER_FACTORY = Symbol.for('@omadia/plugin-api.perCallerService');
+const PER_CALLER_FACTORY = Symbol.for('@idaria/plugin-api.perCallerService');
 
 /**
  * A service registration that mints one implementation **per consuming
@@ -626,7 +626,7 @@ export class ServiceNotDeclaredError extends Error {
  * Accessor for plugin-bereitgestellte (plugin-provided) services.
  *
  * Difference from secrets/config: those are kernel-owned per-plugin resources.
- * Services come from OTHER plugins — e.g. `@omadia/knowledge-graph`
+ * Services come from OTHER plugins — e.g. `@idaria/knowledge-graph`
  * provides 'graph', 'bus', 'embeddings'. A consumer plugin accesses them
  * generically:
  *
@@ -765,7 +765,7 @@ export interface NativeToolSpec {
    */
   readonly domain?: string;
 }
-// NOTE (Omadia UI): a tool's `writeCapabilities` annotation is deliberately NOT
+// NOTE (idaria UI): a tool's `writeCapabilities` annotation is deliberately NOT
 // a field on `NativeToolSpec` — the whole spec is sent verbatim into the
 // Anthropic tools list (`buildToolsList`), and Anthropic's tool-spec contract
 // rejects unknown fields (same reason `piiFields` lives on the LocalSubAgentTool
@@ -910,7 +910,7 @@ export interface ToolsAccessor {
     options?: ToolRegistrationOptions,
   ): () => void;
   /** Invoke a registered native tool OUTSIDE the orchestrator turn loop.
-   *  Powers the deterministic canvas refresh (omadia-ui#5): a recorded
+   *  Powers the deterministic canvas refresh (idaria-ui#5): a recorded
    *  source query is re-executed with no LLM in the seat. Resolves to the
    *  handler's string result; rejects when the tool is unknown or was
    *  registered without a handler. NOTE: this bypasses the per-turn
@@ -1014,10 +1014,10 @@ export interface ToolRegistrationOptions {
  *    with a Microsoft Teams tab SSO token (`Authorization: Bearer`, from
  *    `microsoftTeams.authentication.getAuthToken()`): RS256 signature against
  *    Entra's keys, the tenant and app id of a bot of the installed
- *    `@omadia/channel-teams`, issued to a Teams / Microsoft 365 client, a
+ *    `@idaria/channel-teams`, issued to a Teams / Microsoft 365 client, a
  *    delegated token of a tenant member (no guest), within its lifetime.
  *    The handler finds the user on `req.teamsSsoUser`
- *    ({@link TeamsSsoUser}). Any failure is the same 401 with no reason. PURE: an omadia session cookie does NOT open it — a
+ *    ({@link TeamsSsoUser}). Any failure is the same 401 with no reason. PURE: an idaria session cookie does NOT open it — a
  *    route that also wants operator access registers a second `'session'`
  *    router on another prefix. A Teams tab's own page load carries no
  *    bearer, so the HTML shell lives on a `'public'` route and stays
@@ -1132,7 +1132,7 @@ export interface FlowsAccessor {
   publicUrl(relPath: string, opts?: { prefix?: string }): string;
   /**
    * Sign arbitrary claims into a short-lived (10-min default) HS512 state
-   * token. The kernel sets `iss=omadia`, `aud=plugin:<thisPluginId>`, and the
+   * token. The kernel sets `iss=idaria`, `aud=plugin:<thisPluginId>`, and the
    * issued-at/expiry — the plugin only supplies its own claims (e.g. a nonce,
    * a return path). Use the result as the `state` query-param of the flow.
    */
@@ -1376,7 +1376,7 @@ export interface OperatorAuthAccessor {
    * from the cookie (a plugin cannot name somebody else as the actor) and
    * stamps the calling plugin's id into the row. `action` must be one the
    * kernel admits for the calling plugin and target (today the `api_key.*`
-   * lifecycle events of `@omadia/channel-api`); anything else is refused, as
+   * lifecycle events of `@idaria/channel-api`); anything else is refused, as
    * are payloads over 4 KB.
    *
    * Resolves `true` when the row was written, `false` when it was not (no
@@ -1821,7 +1821,7 @@ export class MemoryPathError extends Error {
 
 /**
  * Host-side memory store contract. The unscoped, root-level interface that
- * a memory-provider plugin (e.g. `@omadia/memory`) implements and
+ * a memory-provider plugin (e.g. `@idaria/memory`) implements and
  * publishes into the kernel's ServiceRegistry under the well-known name
  * `memoryStore`. All paths passed in are absolute virtual paths starting
  * with `/memories/...`; the backend maps them into its own namespace
@@ -1965,7 +1965,7 @@ export interface SubAgentAccessor {
   /**
    * Ask the named agent a question. Returns the final answer string.
    *
-   * @param targetAgentId The full agent id, e.g. `'@omadia/agent-seo-analyst'`.
+   * @param targetAgentId The full agent id, e.g. `'@idaria/agent-seo-analyst'`.
    * @param question Natural-language question. Forwarded as the first user
    *   message to the sub-agent.
    * @throws {UnknownSubAgentError} no such agent registered in the host
@@ -2095,7 +2095,7 @@ export class KgEntityNamespaceError extends Error {
 export class KgServiceUnavailableError extends Error {
   constructor(callerAgentId: string) {
     super(
-      `plugin '${callerAgentId}' has ctx.knowledgeGraph but no 'knowledgeGraph' provider is registered — install @omadia/knowledge-graph-inmemory or -neon`,
+      `plugin '${callerAgentId}' has ctx.knowledgeGraph but no 'knowledgeGraph' provider is registered — install @idaria/knowledge-graph-inmemory or -neon`,
     );
     this.name = 'KgServiceUnavailableError';
   }
@@ -2143,7 +2143,7 @@ export interface LlmCompleteRequest {
    *  `permissions.llm.max_tokens_per_call` when manifest sets a smaller cap. */
   readonly maxTokens?: number;
   readonly temperature?: number;
-  /** Reasoning effort (normalized, mirrors `@omadia/llm-provider-api`
+  /** Reasoning effort (normalized, mirrors `@idaria/llm-provider-api`
    *  `EffortLevel`). Providers/models without the knob ignore it. */
   readonly effort?: 'low' | 'medium' | 'high' | 'xhigh';
   /** `'off'` = no extended reasoning where the model allows it (a hint,
@@ -2529,7 +2529,7 @@ export class MigrationHookError extends Error {
  * permissions:
  *   sql:
  *     migrations: migrations   # optional; directory inside the package
- *     ledger: omadia_verifier_migrations
+ *     ledger: idaria_verifier_migrations
  *     handoff: handoff-plan.json  # optional; run before `migrations`
  * ```
  */

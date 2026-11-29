@@ -17,7 +17,7 @@ import {
 
 const LS_SESSIONS = 'odoo-bot-chat-sessions';
 const WEB_ID = '04cd6537-9b80-4403-a213-d97260d7c9a3';
-const CANVAS_ID = 'omadia-ui-channel-marcel-7ab3b86e';
+const CANVAS_ID = 'idaria-ui-channel-marcel-7ab3b86e';
 const LEGACY_ID = 'id-lx3k2-abc12345';
 
 const CLIENT_USER: Message = { id: 'u1', role: 'user', content: 'hi', startedAt: 1_000 };

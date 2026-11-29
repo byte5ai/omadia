@@ -19,11 +19,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { InMemoryGrantStore, makePrincipal, type Principal } from '@omadia/channel-sdk';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { MemberBaselineGrantStore, NativeToolRegistry, Orchestrator, fieldCapability, turnContext } from '@omadia/orchestrator';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { InMemoryGrantStore, makePrincipal, type Principal } from '@idaria/channel-sdk';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { MemberBaselineGrantStore, NativeToolRegistry, Orchestrator, fieldCapability, turnContext } from '@idaria/orchestrator';
 
 import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/consultation/consultationBroker.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
@@ -101,7 +101,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },

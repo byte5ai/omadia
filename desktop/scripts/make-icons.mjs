@@ -164,7 +164,7 @@ async function main() {
   write(path.join(buildResources, 'icon.ico'), buildIco(icoImages));
 
   // macOS bundle icon, via a real iconset.
-  const iconset = path.join(os.tmpdir(), `omadia-icon-${process.pid}.iconset`);
+  const iconset = path.join(os.tmpdir(), `idaria-icon-${process.pid}.iconset`);
   fs.rmSync(iconset, { recursive: true, force: true });
   fs.mkdirSync(iconset, { recursive: true });
   for (const [suffix, size] of ICONSET) {

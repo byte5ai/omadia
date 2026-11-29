@@ -129,10 +129,10 @@ describe('applyEnvSeeds — #2299 additions', () => {
 });
 
 describe('bootstrapKnowledgeGraphFromEnv — backfill seeds (#1858)', () => {
-  const NEON = '@omadia/knowledge-graph-neon';
+  const NEON = '@idaria/knowledge-graph-neon';
   const catalog = {
     get: (id: string) =>
-      id === NEON || id === '@omadia/knowledge-graph-inmemory'
+      id === NEON || id === '@idaria/knowledge-graph-inmemory'
         ? { plugin: { id, version: '1.0.0' } }
         : undefined,
     list: () => [],
@@ -189,7 +189,7 @@ describe('bootstrapKnowledgeGraphFromEnv — backfill seeds (#1858)', () => {
 
   it('reconciles the seeds on a boot that self-heals a dual-active knowledge graph', async () => {
     const reg = new InMemoryInstalledRegistry();
-    for (const id of [NEON, '@omadia/knowledge-graph-inmemory']) {
+    for (const id of [NEON, '@idaria/knowledge-graph-inmemory']) {
       await reg.register({
         id,
         installed_version: '1.0.0',
@@ -206,7 +206,7 @@ describe('bootstrapKnowledgeGraphFromEnv — backfill seeds (#1858)', () => {
       env: { GRAPH_EMBEDDING_BACKFILL_BATCH_SIZE: '200' },
       log: () => {},
     });
-    assert.equal(reg.get('@omadia/knowledge-graph-inmemory'), undefined, 'dual-active healed');
+    assert.equal(reg.get('@idaria/knowledge-graph-inmemory'), undefined, 'dual-active healed');
     assert.equal(reg.get(NEON)?.config?.['graph_embedding_backfill_batch_size'], '200');
   });
 

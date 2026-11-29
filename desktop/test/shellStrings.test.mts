@@ -128,12 +128,12 @@ describe('fillPlaceholders', () => {
   it('interpolates a German template and its English fallback identically', () => {
     const de = createShellTranslate('de');
     const en = createShellTranslate('en');
-    const values = { error: 'kaboom', logFile: '/tmp/omadia.log' };
+    const values = { error: 'kaboom', logFile: '/tmp/idaria.log' };
     const fallback = 'Details: {error}\nLog file: {logFile}';
     for (const t of [de, en]) {
       const filled = fillPlaceholders(t('boot.failed.detail', fallback), values);
       assert.match(filled, /kaboom/);
-      assert.match(filled, /omadia\.log/);
+      assert.match(filled, /idaria\.log/);
       assert.doesNotMatch(filled, /\{error\}|\{logFile\}/);
     }
   });
@@ -170,9 +170,9 @@ describe('the new shell dialogs are translated', () => {
 
   it('keeps the {logFile} placeholder in the exhausted detail', () => {
     const filled = fillPlaceholders(t('shell.loadFailed.exhausted.detail', '{logFile}'), {
-      logFile: '/tmp/omadia-desktop.log',
+      logFile: '/tmp/idaria-desktop.log',
     });
-    assert.match(filled, /omadia-desktop\.log/);
+    assert.match(filled, /idaria-desktop\.log/);
     assert.doesNotMatch(filled, /\{logFile\}/);
   });
 
@@ -190,7 +190,7 @@ describe('the new shell dialogs are translated', () => {
   });
 
   it('promises no automatic reload, in either language', () => {
-    // The German for this key once said "omadia versucht, sie neu zu laden"
+    // The German for this key once said "idaria versucht, sie neu zu laden"
     // while the code deliberately does not retry, and the English fallback said
     // nothing of the sort. Two variants of one live key must not differ on what
     // the product actually does.

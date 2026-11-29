@@ -1,8 +1,8 @@
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 import { CliChatAgent } from './cliChatAgent.js';
 import type { CliChatAgentDeps } from './cliChatAgent.js';
-import { OMADIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
+import { IDARIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
 import { recordPendingMcpConnects } from './mcp/mcpAuthPromptMint.js';
 import { CliObserverBridge } from './cliSubAgentObserverBridge.js';
 import { NativeToolRegistry } from './nativeToolRegistry.js';
@@ -31,7 +31,7 @@ export interface CliSubAgentOptions {
   readonly resolveCliBinary?: () => string;
   /**
    * #1072 — called with the raw name of a tool call that did NOT go through
-   * omadia's loopback MCP server (one of the CLI's own tools, OM-81). Such a
+   * idaria's loopback MCP server (one of the CLI's own tools, OM-81). Such a
    * call is never forwarded to the observer. The app layer wires this to
    * `recordForeignToolCall` so it is counted; without it the call is logged
    * at error level.
@@ -151,8 +151,8 @@ function rePromptError(
 
 function bareToolName(name: string | undefined): string | undefined {
   if (name === undefined || name.length === 0) return undefined;
-  return name.startsWith(OMADIA_MCP_TOOL_PREFIX)
-    ? name.slice(OMADIA_MCP_TOOL_PREFIX.length)
+  return name.startsWith(IDARIA_MCP_TOOL_PREFIX)
+    ? name.slice(IDARIA_MCP_TOOL_PREFIX.length)
     : name;
 }
 
@@ -172,7 +172,7 @@ function composeObligationReprompt(
   expected: string,
   alreadyCalled: readonly string[],
 ): string {
-  const tool = `${OMADIA_MCP_TOOL_PREFIX}${expected}`;
+  const tool = `${IDARIA_MCP_TOOL_PREFIX}${expected}`;
   const lines = [
     question,
     '',
@@ -188,7 +188,7 @@ function composeObligationReprompt(
   if (alreadyCalled.length > 0) {
     lines.push(
       `Diese Tool-Calls liefen bereits im vorherigen Durchlauf: ${alreadyCalled
-        .map((name) => `\`${OMADIA_MCP_TOOL_PREFIX}${name}\``)
+        .map((name) => `\`${IDARIA_MCP_TOOL_PREFIX}${name}\``)
         .join(', ')}. ` +
         'Ihre Ergebnisse siehst du hier nicht mehr. Lesende Calls darfst du erneut ausführen, wenn du ihr Ergebnis brauchst. ' +
         'Wiederhole keine Calls, die Zustand ändern: deren Wirkung besteht bereits.',

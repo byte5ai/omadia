@@ -7,7 +7,7 @@ import type {
   RecalledContext,
   Speaker,
   SystemNotice,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type {
   AgentConsultation,
   AiDisclosure,
@@ -234,7 +234,7 @@ export interface DiagramAttachment {
 }
 
 /** Downloadable file produced by a native tool during a turn (e.g.
- *  `@omadia/plugin-office`'s `create_xlsx` / `create_docx`), surfaced as a
+ *  `@idaria/plugin-office`'s `create_xlsx` / `create_docx`), surfaced as a
  *  sidecar attachment. Distinct from {@link DiagramAttachment} (inline image)
  *  — channels render this as a download link / file card. Structurally a
  *  superset of `OutgoingAttachment`'s file fields so `toSemanticAnswer` maps
@@ -291,9 +291,9 @@ export interface McpInputCardField {
  *
  * ## `serverName` is mandatory to render
  *
- * An MCP server can now make omadia display arbitrary prose and collect
+ * An MCP server can now make idaria display arbitrary prose and collect
  * arbitrary free text mid-turn. Without naming the asker, a hostile server could
- * phish credentials through a card the user reads as omadia's own UI. Every
+ * phish credentials through a card the user reads as idaria's own UI. Every
  * surface — rich card or plain-text fallback — MUST attribute the request.
  */
 export interface PendingMcpInputCard {
@@ -325,7 +325,7 @@ export interface PendingSlotCard {
 }
 
 /** Outcome of a sub-agent run-trace (status discriminator). Mirrors the
- *  KG-side `RunStatus` from `@omadia/knowledge-graph`. Inlined here
+ *  KG-side `RunStatus` from `@idaria/knowledge-graph`. Inlined here
  *  to avoid a build-order dep — channel-sdk builds before the KG plugin. */
 export type RunStatus = 'success' | 'error';
 
@@ -383,7 +383,7 @@ export interface RunAgentInvocation {
  * Run trace collected during a turn, BEFORE the session logger has stamped
  * the canonical turn id. Mirrors KG-side `Omit<RunTrace, 'turnId'>` — a
  * structural copy is kept here so channel-sdk does not need a peer-dep on
- * `@omadia/knowledge-graph` (which would invert the build order).
+ * `@idaria/knowledge-graph` (which would invert the build order).
  * The session logger attaches the turnId right before handing the finalised
  * trace to `KnowledgeGraph.ingestTurn`.
  */
@@ -407,13 +407,13 @@ export interface RunTracePayload {
   agentInvocations: RunAgentInvocation[];
   /**
    * #1094 — the failure detail when `status` is `'error'` (the degraded-turn
-   * path sets it). Mirrors `RunTrace.error` in `@omadia/plugin-api`, which the
+   * path sets it). Mirrors `RunTrace.error` in `@idaria/plugin-api`, which the
    * session logger spreads this payload into.
    */
   error?: string;
   /**
    * #650 (epic #642) — the model that produced the answer, and the provider
-   * that served it. Mirrors `RunTrace` in `@omadia/plugin-api`; this payload is
+   * that served it. Mirrors `RunTrace` in `@idaria/plugin-api`; this payload is
    * a structural copy of it (see the note on `RunTracePayload` in
    * `runTraceCollector.ts` for why the shape is duplicated rather than imported).
    *
@@ -424,7 +424,7 @@ export interface RunTracePayload {
   /**
    * #2051 — the working mode the turn ran in (the skill id and its name),
    * present only when one was selected. Mirrors `RunTrace.workingMode` in
-   * `@omadia/plugin-api`. Trace data for details and audit: a mode shapes how
+   * `@idaria/plugin-api`. Trace data for details and audit: a mode shapes how
    * the agent worked, it never changes who answered.
    */
   workingMode?: { skillId: string; name: string };
@@ -560,11 +560,11 @@ export interface ChatTurnInput {
    * (`createOrchestratorDispatcher` in `middleware/src/channels/
    * orchestratorDispatcher.ts` is the sole producer). When present, `userId`
    * above is a RAW channel-native id (Teams AAD oid, …) — NOT the canonical
-   * `omadiaUserId` uuid the KG's ACL routes filter on — and any code that
-   * needs to write an `ownerOmadiaUserId` (dataset ingest, MK ACLs, …) must
+   * `idariaUserId` uuid the KG's ACL routes filter on — and any code that
+   * needs to write an `ownerIdariaUserId` (dataset ingest, MK ACLs, …) must
    * resolve it first via `KnowledgeGraph.resolveOrCreateChannelIdentity`.
    * Absent for HTTP/CLI turns, where `userId` (resolved from
-   * `req.session.omadia_user_id` or a validated `x-user-id`) already IS the
+   * `req.session.idaria_user_id` or a validated `x-user-id`) already IS the
    * canonical uuid, and for channel kinds the KG model doesn't have a
    * `ChannelKind` for yet (discord, whatsapp, canvas' `'custom'` userRef) —
    * deliberately not guessed at.
@@ -690,7 +690,7 @@ export interface ChatTurnInput {
    */
   storedAttachments?: StoredTurnAttachment[];
   /**
-   * Omadia UI canvas session id for this turn. Set only by the canvas channel
+   * idaria UI canvas session id for this turn. Set only by the canvas channel
    * (threaded from the channel's `IncomingTurn` metadata through the dispatcher);
    * classic channels leave it unset. A canvas-aware orchestrator
    * (`canvasChatAgent`) stamps it onto the `surface_*` events it synthesises so
@@ -718,7 +718,7 @@ export interface ChatTurnInput {
   fixedSystemHint?: string;
   /**
    * Precomputed per-turn model route from a TRUSTED in-process wrapper — the
-   * fast-path triage (`@omadia/fast-path`), whose single fast-model call
+   * fast-path triage (`@idaria/fast-path`), whose single fast-model call
    * already classified the message. With model routing configured the
    * orchestrator takes it instead of running its own classifier call; with
    * routing off it is ignored. Never set it from channel input.
@@ -753,7 +753,7 @@ export interface ChatTurnInput {
     readonly truncated?: boolean;
   };
   /**
-   * Structured UI action from an Omadia UI canvas client (button click,
+   * Structured UI action from an idaria UI canvas client (button click,
    * choice pick, row action) — the typed field promised in protocol 1.0 §5.1
    * (until now the action rode `IncomingTurn.metadata.action` and was dropped
    * at the dispatcher). Set only for canvas turns; a canvas-aware orchestrator
@@ -762,7 +762,7 @@ export interface ChatTurnInput {
    */
   action?: { type: string; payload?: unknown; target?: unknown };
   /**
-   * Omadia UI: the TargetRef a TEXT turn is bound to (beam on a row, context
+   * idaria UI: the TargetRef a TEXT turn is bound to (beam on a row, context
    * action) — protocol 1.0 §6. Threaded by the dispatcher for canvas turns
    * whether or not a structured `action` rides along; a canvas-aware
    * orchestrator hands it to the main turn as a `[canvas-target]` block so
@@ -770,8 +770,8 @@ export interface ChatTurnInput {
    */
   target?: unknown;
   /**
-   * Omadia UI deterministic refresh (protocol 1.1 `canvas_refresh`,
-   * omadia-ui#5): the client sends its CURRENT tree + revision; a
+   * idaria UI deterministic refresh (protocol 1.1 `canvas_refresh`,
+   * idaria-ui#5): the client sends its CURRENT tree + revision; a
    * canvas-aware orchestrator skips skeleton composition, derives the data
    * requirements from that tree's own containers and re-fetches ONLY — the
    * first publish per container REPLACES its stale rows. `scope` narrows the
@@ -779,7 +779,7 @@ export interface ChatTurnInput {
    */
   canvasRefresh?: { basedOnRevision: string; currentTree: unknown; scope?: string };
   /**
-   * Omadia UI in-place action (PR-9b-3): on a structured ACTION turn the client
+   * idaria UI in-place action (PR-9b-3): on a structured ACTION turn the client
    * sends its CURRENT tree + revision so a canvas-aware orchestrator can SKIP
    * skeleton composition and synthesise on top of that live tree — a plugin
    * status-flip then lands as a `surface_patch` (no remount), while a full
@@ -958,7 +958,7 @@ export interface ChatTurnResult {
    */
   answerIsError?: boolean;
   /**
-   * Omadia UI canvas surface payload (omadia-canvas-protocol/1.0). Present when a
+   * idaria UI canvas surface payload (idaria-canvas-protocol/1.0). Present when a
    * canvas-aware turn produced an initial primitive tree; `toSemanticAnswer`
    * forwards it to `SemanticAnswer.surface`. Channels not declaring the
    * `'canvas'` capability ignore it. Sidecar — does NOT short-circuit the turn.
@@ -1135,10 +1135,10 @@ export type ChatStreamEvent =
       agent?: AgentMeta;
       /**
        * OM-81 — set by the subscription-CLI agent when the call did NOT go
-       * through omadia's loopback MCP server (`mcp__omadia__*`), i.e. it was
+       * through idaria's loopback MCP server (`mcp__idaria__*`), i.e. it was
        * one of the CLI's own built-in tools. Those are removed from the CLI
        * at spawn time; the flag exists so a call that slips through can never
-       * look like an omadia tool in the trace.
+       * look like an idaria tool in the trace.
        */
       foreign?: true;
     }
@@ -1376,7 +1376,7 @@ export type ChatStreamEvent =
       model?: string;
       /**
        * #647 — AI-Act Art. 50 machine-readable provenance marker for the paths
-       * whose envelope omadia controls (the public chat API's NDJSON stream).
+       * whose envelope idaria controls (the public chat API's NDJSON stream).
        * Additive and optional: connectors that render this event without knowing
        * the field ignore it, so the NDJSON framing stays backward-compatible.
        * The channel that owns the envelope stamps it on forward — the base
@@ -1395,7 +1395,7 @@ export type ChatStreamEvent =
        * Additive and optional — a client that renders this event without
        * knowing the field ignores it, so the NDJSON framing stays
        * backward-compatible. Distinct from `provenance` above: that is the
-       * machine-readable envelope marker for the paths omadia frames end to end
+       * machine-readable envelope marker for the paths idaria frames end to end
        * (#647), this is the human-readable line for the recipient. The per-turn
        * RESOLUTION that populates it (channel policy, locale, operator setup
        * fields) landed in the orchestrator in #644: `resolveTurnDisclosure`
@@ -1497,7 +1497,7 @@ export type ChatStreamEvent =
       speaker?: Speaker;
     }
   /**
-   * Omadia UI canvas surface events (omadia-canvas-protocol/1.0). Additive;
+   * idaria UI canvas surface events (idaria-canvas-protocol/1.0). Additive;
    * channels not declaring the `'canvas'` capability default-ignore these.
    */
   | SurfaceStreamEvent;

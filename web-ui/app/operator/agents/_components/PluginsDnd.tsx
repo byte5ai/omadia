@@ -272,7 +272,7 @@ export function PluginsDnd(props: PluginsDndProps): React.ReactElement {
     for (const [id, entry] of selected) {
       // Drop orphan rows on save: an `agent_plugins` row whose id is not in
       // the current installed-plugin catalog is almost always a leftover
-      // from a renamed/uninstalled plugin (de.byte5.agent.* → @omadia/*).
+      // from a renamed/uninstalled plugin (de.byte5.agent.* → @idaria/*).
       // Letting them stay around makes them re-upsert on every PUT, which
       // is why "STALE" used to grow on each rehydrate. The operator can
       // still toggle them back in via the "Keep" checkbox on each orphan.

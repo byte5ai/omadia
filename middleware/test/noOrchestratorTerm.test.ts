@@ -6,7 +6,7 @@
  * middleware shows operators: the bundled manifests (store, install wizard,
  * plugin settings) and the LLM readiness labels (providers page).
  *
- * Identifiers stay: package ids (`@omadia/orchestrator`,
+ * Identifiers stay: package ids (`@idaria/orchestrator`,
  * `orchestrator-extras`), config keys (`orchestrator_model`) and environment
  * variables (`ORCHESTRATOR_MODEL`) are names an operator types, not prose.
  */
@@ -48,7 +48,7 @@ export function proseMentions(text: string): string[] {
     const at = match.index;
     const before = at > 0 ? text[at - 1]! : ' ';
     const after = text.slice(at + match[0].length);
-    // `@omadia/orchestrator`, `harness-orchestrator`, `ui-orchestrator`,
+    // `@idaria/orchestrator`, `harness-orchestrator`, `ui-orchestrator`,
     // `core.orchestrator`, `ORCHESTRATOR_MODEL`, `orchestrator_model`.
     if (/[\w@/.\-]/.test(before)) continue;
     if (/^\w/.test(after) && !/^s(?!\w)/.test(after)) continue;
@@ -87,7 +87,7 @@ function bundledManifests(): string[] {
 describe('spec 2042 criterion 12 — no operator-facing "Orchestrator" in the middleware', () => {
   it('the word check skips identifiers and catches prose', () => {
     assert.deepEqual(
-      proseMentions('Set ORCHESTRATOR_MODEL, `orchestrator_model`, @omadia/orchestrator, orchestrator-extras, core.orchestrator'),
+      proseMentions('Set ORCHESTRATOR_MODEL, `orchestrator_model`, @idaria/orchestrator, orchestrator-extras, core.orchestrator'),
       [],
     );
     assert.equal(proseMentions('Chat Orchestrator').length, 1);

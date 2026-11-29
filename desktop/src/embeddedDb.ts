@@ -41,11 +41,11 @@ import { connectScramOnly } from './scramOnlyConnect';
  * On macOS and Linux the server listens only on a Unix socket in a directory
  * no other OS user can enter; on Windows on loopback TCP
  * (`embeddedDbEndpoint.ts`). Every connection needs a SCRAM password
- * (`embeddedDbAuth.ts`): the bootstrap superuser `omadia` is the shell's
- * alone, and the kernel connects as the restricted `omadia_kernel`. Both
+ * (`embeddedDbAuth.ts`): the bootstrap superuser `idaria` is the shell's
+ * alone, and the kernel connects as the restricted `idaria_kernel`. Both
  * passwords live in `secrets.enc`. The shell's own connections accept SCRAM
  * and nothing else (`scramOnlyConnect.ts`), the kernel's pools likewise
- * (`OMADIA_DB_REQUIRE_SCRAM`, set by the supervisor), and the shell treats the
+ * (`IDARIA_DB_REQUIRE_SCRAM`, set by the supervisor), and the shell treats the
  * server as ready only once its postmaster.pid names the process the shell
  * started. A server that exits unexpectedly is reported to the handle's owner
  * (`onUnexpectedExit`), which stops the kernel before a server starts again.

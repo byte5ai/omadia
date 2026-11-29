@@ -42,9 +42,9 @@ const PACKAGES_DIR = fileURLToPath(new URL('../packages/', import.meta.url));
  * priority and was out of OM-50's scope.
  */
 const EXTRA_LOCALIZED: ReadonlyArray<string> = [
-  '@omadia/plugin-plan-runner',
-  '@omadia/agent-seo-analyst',
-  '@omadia/embeddings',
+  '@idaria/plugin-plan-runner',
+  '@idaria/agent-seo-analyst',
+  '@idaria/embeddings',
 ];
 
 /** Load every package's manifest.yaml into its catalog entry (skips dirs

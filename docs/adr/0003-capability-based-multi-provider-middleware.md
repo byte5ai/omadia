@@ -10,7 +10,7 @@ Accepted — superseded in part by [ADR-0053](0053-service-access-by-declaration
 
 ## Context and Problem Statement
 
-The middleware that runs an Omadia agent needs many concrete services: an LLM,
+The middleware that runs an idaria agent needs many concrete services: an LLM,
 embeddings, a knowledge-graph store, diagram rendering, document generation, and
 so on. Early on these risked being wired in as hard-coded dependencies, which
 would make the core impossible to run without a specific vendor and impossible to

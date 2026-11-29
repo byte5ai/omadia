@@ -1,19 +1,19 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   planNodeId,
   planStepNodeId,
   type LlmCompleteResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   applyReplan,
   exitConditionMet,
   isToolFailure,
   replanRemainder,
   type TurnPlanState,
-} from '@omadia/plugin-plan-runner';
+} from '@idaria/plugin-plan-runner';
 
 // #133 (plan-as-data) slice E4 — replanning. LLM mocked; persistence runs
 // against the in-memory knowledge graph.

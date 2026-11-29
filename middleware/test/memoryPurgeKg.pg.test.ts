@@ -4,8 +4,8 @@ import { describe, it, before, after } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { seedConversationTurn, seedTeamsIdentity } from './_helpers/conversationFixture.js';
@@ -271,7 +271,7 @@ describe('purgeMemorableKnowledge (KG primitive)', () => {
       assert.equal(text.rowCount, 0, "Bob's message text is gone");
     });
 
-    it('user: a Teams user is found by omadia id although the Turn stores the AAD id', async (t) => {
+    it('user: a Teams user is found by idaria id although the Turn stores the AAD id', async (t) => {
       if (!reachable || !pool) {
         t.skip('pgvector Postgres not configured (set WS3_PG_URL or MEMORY_PG_TEST_URL)');
         return;

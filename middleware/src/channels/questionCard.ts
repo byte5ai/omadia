@@ -18,7 +18,7 @@ import {
   type CardSupport,
   type CardUpdate,
   type QuestionCard,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** The kernel's own ceiling, whatever a channel declares. */
 export const MAX_CARD_QUESTIONS = 10;

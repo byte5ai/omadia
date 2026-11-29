@@ -1,4 +1,4 @@
-import { floorPermits, type AudienceFloor, type Capability } from '@omadia/channel-sdk';
+import { floorPermits, type AudienceFloor, type Capability } from '@idaria/channel-sdk';
 
 import { turnContext } from './turnContext.js';
 

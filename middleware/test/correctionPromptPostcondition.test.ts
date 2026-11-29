@@ -4,7 +4,7 @@ import {
   buildCorrectionPrompt,
   type ClaimVerdict,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 // #130 — buildCorrectionPrompt must surface a dedicated postcondition
 // section so the orchestrator's retry knows the tool's output didn't

@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Bulk MergeCandidate Detect (KG-ACL Slice 10).
+ * @idaria/orchestrator-extras — Bulk MergeCandidate Detect (KG-ACL Slice 10).
  *
  * Operator-triggered pass over MemorableKnowledge rows that
  *   (a) have an embedding (cosine candidate-search can find neighbours)
@@ -23,7 +23,7 @@ import type {
   BulkMergeDetectService,
   KnowledgeGraph,
   MergeCandidateDetectorService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface BulkMergeDetectDeps {
   kg: KnowledgeGraph;

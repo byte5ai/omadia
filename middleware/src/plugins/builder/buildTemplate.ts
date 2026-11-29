@@ -6,7 +6,7 @@ import path from 'node:path';
 /**
  * BuildTemplate — provides a pre-resolved `node_modules` for build sandboxes.
  *
- * Boilerplate-generated agents `peerDependencies` `@omadia/plugin-api`,
+ * Boilerplate-generated agents `peerDependencies` `@idaria/plugin-api`,
  * `zod`, `@anthropic-ai/sdk` etc.; running `npm install` once per build is
  * untenable on Fly cold starts. Instead we maintain a single `build-template`
  * directory whose `node_modules/` is reused by every build via symlink.
@@ -14,7 +14,7 @@ import path from 'node:path';
  * Two dep classes:
  *   - **npmDeps**: real packages on the npm registry (`zod`, `typescript`,
  *     `@anthropic-ai/sdk`). Installed via one-shot `npm install --omit=dev`.
- *   - **workspaceDeps**: byte5 workspace packages (`@omadia/plugin-api`
+ *   - **workspaceDeps**: byte5 workspace packages (`@idaria/plugin-api`
  *     and friends) — not on npm. Symlinked into `node_modules/<name>` from
  *     their on-disk paths in `middleware/packages/`.
  *
@@ -132,7 +132,7 @@ export interface LinkWorkspacePackageResult {
  * whole template or running `npm install` again.
  *
  * No npm work, no hash bump: just `rm -f` the stale link + recreate it. The
- * `dir` symlink resolves `import type { OdooClient } from '@omadia/
+ * `dir` symlink resolves `import type { OdooClient } from '@idaria/
  * integration-odoo'` against the package's own `types` field.
  *
  * When the template's `node_modules` does not exist yet (the boot ordering

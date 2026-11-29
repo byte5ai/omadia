@@ -94,9 +94,9 @@ describe('store page — profile modal wiring (#1089)', () => {
   it('passes 0 when only bundled built-ins are installed', async () => {
     mockListStorePlugins.mockResolvedValue({
       items: [
-        storePlugin('@omadia/memory-postgres', 'bundled'),
-        storePlugin('@omadia/orchestrator', 'bundled'),
-        storePlugin('@omadia/verifier', 'bundled'),
+        storePlugin('@idaria/memory-postgres', 'bundled'),
+        storePlugin('@idaria/orchestrator', 'bundled'),
+        storePlugin('@idaria/verifier', 'bundled'),
       ],
     });
     const modals = await renderedModals();
@@ -107,8 +107,8 @@ describe('store page — profile modal wiring (#1089)', () => {
   it('counts the operator install and only that one', async () => {
     mockListStorePlugins.mockResolvedValue({
       items: [
-        storePlugin('@omadia/memory-postgres', 'bundled'),
-        storePlugin('@omadia/orchestrator', 'bundled'),
+        storePlugin('@idaria/memory-postgres', 'bundled'),
+        storePlugin('@idaria/orchestrator', 'bundled'),
         storePlugin('@acme/crm', 'operator'),
       ],
     });
@@ -139,7 +139,7 @@ describe('store page — footer (#1383)', () => {
     mockListProfiles.mockResolvedValue({ items: PROFILES });
     mockListStorePlugins.mockResolvedValue({ items: [] });
     const text = footerText(await StorePage({ searchParams: Promise.resolve({}) }));
-    expect(text).toContain('omadia · v9.9.9');
+    expect(text).toContain('idaria · v9.9.9');
     expect(text).not.toContain('docs/harness-platform/examples');
     expect(text).toContain('footerSourceValue');
   });
@@ -166,7 +166,7 @@ function sourceTabProps(node: ReactNode): Record<string, unknown> {
 }
 
 const HUB_SOURCE = {
-  registry: 'omadia-public',
+  registry: 'idaria-public',
   download_url: 'https://hub.test/x.zip',
   sha256: 'a'.repeat(64),
 };
@@ -271,7 +271,7 @@ describe('store page — registry status (#1482)', () => {
   });
 
   const failing = {
-    name: 'omadia-public',
+    name: 'idaria-public',
     ok: false,
     checked_at: '2026-10-28T08:00:00.000Z',
     error: { code: 'registry.index_http', message: 'GET /registry/index.json → 404' },

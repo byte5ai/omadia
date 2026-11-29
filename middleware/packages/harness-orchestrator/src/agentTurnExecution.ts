@@ -1,12 +1,12 @@
-import type { ChatAgent, ChatStreamEvent, ChatStreamObserver, ChatTurnInput } from '@omadia/channel-sdk';
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatStreamEvent, ChatStreamObserver, ChatTurnInput } from '@idaria/channel-sdk';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 import {
   runGeneratorInExecutionContext,
   runInExecutionContext,
   type ModelExecutionContext,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
-const INNER_AGENT = Symbol.for('omadia.agentTurnExecution.inner');
+const INNER_AGENT = Symbol.for('idaria.agentTurnExecution.inner');
 
 /** The chat agent a {@link withAgentTurnExecution} wrapper runs; any other
  *  agent is returned as it is. */

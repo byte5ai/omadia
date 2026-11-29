@@ -96,7 +96,7 @@ export type RouteOutcome =
   | { kind: 'plan'; tool: string; confidence: number; ms: number; decision?: DecisionTrace }
   | { kind: 'agent'; route?: TriageRoute; reason: string; ms: number; decision?: DecisionTrace };
 
-export const ROUTER_SYSTEM = `You are the Omadia fast-path router. Classify ONE user turn by calling ${ROUTER_TOOL} — never answer the turn itself.
+export const ROUTER_SYSTEM = `You are the idaria fast-path router. Classify ONE user turn by calling ${ROUTER_TOOL} — never answer the turn itself.
 - "deterministic": the answer IS the rows of exactly ONE read query with ONE of the TOOLS — a plain lookup or list, optionally counted, with a numeric column totalled, or the top N ROWS by one of their own columns ("Geburtstage im Januar", "offene Posten von Müller", "wie viele Kunden in Berlin", "die 5 größten offenen Rechnungen"). Set "tool".
 - "agent_simple": greeting, chit-chat, a short confirmation, a one-step question that needs none of the TOOLS.
 - "agent_no_tool": the turn asks for data, but NONE of the TOOLS returns it (another system, another kind of record, a field no tool lists). Never pick a tool just because it is the only one offered.

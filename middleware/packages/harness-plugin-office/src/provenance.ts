@@ -1,8 +1,8 @@
 /**
- * Static provenance marking embedded in every Office file omadia generates
+ * Static provenance marking embedded in every Office file idaria generates
  * (#645, part of the AI-Act Art. 50 epic #642).
  *
- * `.docx` and `.xlsx` are the only omadia artifacts with a real, standardized
+ * `.docx` and `.xlsx` are the only idaria artifacts with a real, standardized
  * metadata slot (OOXML core + custom properties), so this is where a
  * machine-readable "AI-generated" marker belongs — read by Word, LibreOffice
  * and any OOXML parser without inventing a format.
@@ -17,7 +17,7 @@
  */
 
 /** Generator name, also written as the OOXML `creator`. */
-export const PROVENANCE_GENERATOR = 'Omadia';
+export const PROVENANCE_GENERATOR = 'idaria';
 
 /** The regulation this marking implements — kept human-readable on purpose. */
 export const PROVENANCE_STANDARD = 'EU AI Act Art. 50';
@@ -28,10 +28,10 @@ export const PROVENANCE_STANDARD = 'EU AI Act Art. 50';
  * OOXML tool alike.
  */
 export const PROVENANCE_DESCRIPTION =
-  'KI-generiert von Omadia (AI-generated). Maschinenlesbare Provenance-Kennzeichnung gemäß EU AI Act Art. 50.';
+  'KI-generiert von idaria (AI-generated). Maschinenlesbare Provenance-Kennzeichnung gemäß EU AI Act Art. 50.';
 
 /** Core-property `keywords`, comma-separated (docx `cp:keywords`). */
-export const PROVENANCE_KEYWORDS = 'AI-generated, KI-generiert, Omadia, provenance';
+export const PROVENANCE_KEYWORDS = 'AI-generated, KI-generiert, idaria, provenance';
 
 /**
  * Core-property `category`. exceljs exposes no reliable custom-property API, so

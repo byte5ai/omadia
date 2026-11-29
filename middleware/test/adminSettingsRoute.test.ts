@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import {
   legacyProviderApiKeyVaultKey,
   providerApiKeyVaultKey,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import express from 'express';
 import type { Express } from 'express';
 import type { Server } from 'node:http';
@@ -23,9 +23,9 @@ import { InMemorySecretVault } from '../src/secrets/vault.js';
  * rebuild, the sk-ant- prefix validation, and unknown/not-installed paths.
  */
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 interface Harness {
   server: Server;
@@ -145,7 +145,7 @@ describe('admin settings route — GET /', () => {
   });
 
   it('flags the key not-installed when the kernel scope plugin is missing', async () => {
-    // ADR-0215 — only the kernel scope (`@omadia/orchestrator`) is written.
+    // ADR-0215 — only the kernel scope (`@idaria/orchestrator`) is written.
     h = await makeHarness([{ id: VERIFIER }, { id: EXTRAS }]);
     const body = await getSettings(h);
     const key = findSetting(body, 'ANTHROPIC_API_KEY');

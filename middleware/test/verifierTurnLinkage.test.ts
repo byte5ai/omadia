@@ -1,18 +1,18 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { EntityRefBus, type EntityRef } from '@omadia/plugin-api';
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
+import { EntityRefBus, type EntityRef } from '@idaria/plugin-api';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { Orchestrator } from '../packages/harness-orchestrator/src/orchestrator.js';
-import type { VerifierVerdict } from '@omadia/verifier';
+import type { VerifierVerdict } from '@idaria/verifier';
 import {
   flushUsageRecorder,
   initUsageRecorder,
   recordUsage,
   runWithUsageContext,
   setUsageContextProvider,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 import type { Pool } from 'pg';
 
 import type { ChatStreamEvent } from '../packages/harness-channel-sdk/src/chatAgent.js';

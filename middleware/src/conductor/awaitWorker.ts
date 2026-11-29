@@ -1,4 +1,4 @@
-import { SYSTEM_SPEAKER, type ApprovalReminder, type Speaker } from '@omadia/plugin-api';
+import { SYSTEM_SPEAKER, type ApprovalReminder, type Speaker } from '@idaria/plugin-api';
 
 import { resolveAwaitHolders } from './awaitStore.js';
 import type { ConductorAwait, ConductorAwaitStore } from './awaitStore.js';
@@ -7,7 +7,7 @@ import type { ConductorChannelBindingStore } from './channelBindingStore.js';
 
 // Re-export the shared approval contract so callers that build the worker can
 // import it alongside ProactiveSenderLike (the type is owned by plugin-api).
-export type { ApprovalReminder } from '@omadia/plugin-api';
+export type { ApprovalReminder } from '@idaria/plugin-api';
 
 interface ReminderDeps {
   bindingStore: ConductorChannelBindingStore;
@@ -17,7 +17,7 @@ interface ReminderDeps {
 
 /** Minimal proactive-sender shape (structural) — keeps the worker decoupled from the channel SDK's
  *  SemanticAnswer type. `{ text }` is a valid SemanticAnswer: `text` is its ONLY required field
- *  (see `@omadia/channel-sdk` SemanticAnswer in harness-channel-sdk/src/outgoing.ts). If the SDK ever
+ *  (see `@idaria/channel-sdk` SemanticAnswer in harness-channel-sdk/src/outgoing.ts). If the SDK ever
  *  adds a second required field this structural call breaks — re-check there before relying on it. */
 export interface ProactiveSenderLike {
   send(opts: { conversationRef: unknown; message: { text: string; speaker?: Speaker }; approval?: ApprovalReminder }): Promise<void>;

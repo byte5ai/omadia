@@ -9,7 +9,7 @@
 //   closed      nothing (the reservation is released)   -> 'none'
 //   cancelled   nothing (the reservation is released)   -> 'none'
 
-import type { ConversationMessageMode, SessionConversationState } from '@omadia/plugin-api';
+import type { ConversationMessageMode, SessionConversationState } from '@idaria/plugin-api';
 
 /** What a session conversation is read for in its state, released or not. */
 export interface SessionRead {

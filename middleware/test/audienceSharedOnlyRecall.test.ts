@@ -22,7 +22,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 const VIEWER = 'user-alice';
 const OTHER = 'user-bob';
@@ -58,7 +58,7 @@ async function search(
 ): Promise<string[]> {
   const hits = await graph.searchMemorableKnowledgeByEmbedding({
     queryEmbedding: VEC,
-    viewerOmadiaUserId: VIEWER,
+    viewerIdariaUserId: VIEWER,
     limit: 50,
     minSimilarity: 0,
     ...opts,

@@ -161,7 +161,7 @@ function framePath(frame: string): string | undefined {
   return raw;
 }
 
-const KERNEL_PACKAGES = `${path.sep}node_modules${path.sep}@omadia${path.sep}`;
+const KERNEL_PACKAGES = `${path.sep}node_modules${path.sep}@idaria${path.sep}`;
 
 /** This module's own frames say nothing about who called. */
 const OWN_FILE = /pluginEgressGuard\.[cm]?[jt]s$/;
@@ -248,7 +248,7 @@ interface GuardState {
   restore: (() => void) | undefined;
 }
 
-const STATE_SLOT = Symbol.for('omadia.platform.pluginEgressGuard');
+const STATE_SLOT = Symbol.for('idaria.platform.pluginEgressGuard');
 
 function state(): GuardState {
   const slots = globalThis as unknown as Record<symbol, GuardState | undefined>;

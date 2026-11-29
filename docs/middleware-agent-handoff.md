@@ -127,7 +127,7 @@ src/
   liefert immer einen ChatAgent (`management/managementChatAgent.ts`): er
   behandelt `/agent <Name>`, `/agent`, `/agents` (`management/agentSelection.ts`)
   und beantwortet ein `reject` mit der Notice. Principal pro Kanal:
-  `channelUserPrincipal` / `turnPrincipal` aus `@omadia/channel-sdk`.
+  `channelUserPrincipal` / `turnPrincipal` aus `@idaria/channel-sdk`.
 - **Notices:** `management/systemNotices.ts` (registrierte Vorlagen de/en,
   Speaker `system`).
 - **Agentenauswahl pro Gespräch** hängt am engsten Gesprächsschlüssel des
@@ -207,7 +207,7 @@ src/
 - **Kanaltypen vom Server:** `GET /api/v1/operator/agents/plugin-catalog` liefert für
   Kanal-Plugins `channel_types` (die Typen, die das aktive Plugin beim Registrieren
   geclaimt hat, sonst `deriveChannelType` der ID; der API-Kanal bindet bewusst unter
-  `@omadia/channel-api`). Default-Agent-Tabelle, Binding-Formular und Routing-Tester
+  `@idaria/channel-api`). Default-Agent-Tabelle, Binding-Formular und Routing-Tester
   bieten nur diese an (`web-ui/app/_lib/channelTypes.ts`), nie eine geratene Plugin-ID.
   Der Server prüft dieselbe Liste (#1879, `routes/registeredChannelTypes.ts`):
   `PUT /api/v1/operator/agents/:slug/bindings` lehnt ein **neues** Binding unter einem
@@ -215,12 +215,12 @@ src/
   (`channel_type`, `known_channel_types`) ab; ein Binding, das der Agent schon hat,
   darf bleiben. `POST /resolve-channel` antwortet für einen unbekannten Typ ebenso
   mit 400 statt mit „fallback“. Migration `0117_channel_api_binding_type` schreibt
-  alte `channel-api`-Bindings mit `key:`-Schlüssel auf `@omadia/channel-api` um,
+  alte `channel-api`-Bindings mit `key:`-Schlüssel auf `@idaria/channel-api` um,
   wenn kein Binding desselben Schlüssels unter dem echten Typ existiert.
 - **Sprache der Notices:** `ChatTurnInput.locale` (additiv). Der Management-Layer
   füllt sie aus der Resolve-Locale; der Identity-Guard formuliert seine Notice darin
   vor der Agent- bzw. Instanzsprache.
-- **Plugins:** omadia-channel-telegram, -discord, -slack, je Branch
+- **Plugins:** idaria-channel-telegram, -discord, -slack, je Branch
   `feat/2042-s7-own-bots`. Ein Agent-Bot routet nur auf seinen eigenen Key und
   antwortet nur bei `exclusive`; sonst eine `system`-Notice, nie ein anderer Agent.
   Telegram: Gruppenaktivierung pro Bot, DM-Pairing geteilt (das Pairing sagt, welcher
@@ -304,7 +304,7 @@ Werkzeuge, Datum und Gesprächskontext danach (ADR-0077).
 (`harness-orchestrator/src/turnContext.ts`) friert beim Turn-Start `turnDate`,
 `turnStartedAt` und `turnTimeZone` aus einer Ablesung ein. Die Zone ist die der
 sprechenden Person (`ChatTurnInput.userTimeZone`, dieselbe Quelle wie Trigger und
-Routinen; im Web-Chat das Browser-Cookie `omadia-tz`, gelesen von
+Routinen; im Web-Chat das Browser-Cookie `idaria-tz`, gelesen von
 `webTurnTimeZone` in `routes/chat.ts`), sonst `TURN_TIME_ZONE` (`Europe/Berlin`).
 Ungültige Zonen fallen über `resolveTurnTimeZone` auf `TURN_TIME_ZONE` zurück. In
 Gruppen-Turns gilt die Zone des Sprechers der auslösenden Nachricht. Der
@@ -385,7 +385,7 @@ Tools werden für Agenten ohne Tool-Grants nicht hydriert.
 ### Plugin-Tools per Turn ausblenden — `isAvailable` (#1346, #1086)
 
 - **Vertrag:** `ToolRegistrationOptions.isAvailable?: () => boolean`
-  (`@omadia/plugin-api` 1.31.0). Der Kernel ruft es **im Turn-Scope** auf,
+  (`@idaria/plugin-api` 1.31.0). Der Kernel ruft es **im Turn-Scope** auf,
   sobald er die Tool-Liste baut; `false` (oder ein Throw) blendet Spec **und**
   `promptDoc` für diesen Turn aus. Fehlt es, bleibt das Tool angeboten.
 - **Eine Prüfung, drei Advertise-Stellen:** `isOfferedThisTurn(entry)` in
@@ -690,7 +690,7 @@ verdrahtet (Badge, Banner, Tool-Gate #474), aber kein Plugin schrieb hinein.
 
 **Plugin-Contract.** Ein Package darf neben `activate` ein optionales
 `verifyConnection(ctx)` exportieren, das einen `PluginConnectionVerdict`
-(`@omadia/plugin-api`) zurückgibt:
+(`@idaria/plugin-api`) zurückgibt:
 
 - `connected` — Zielsystem hat die Credentials akzeptiert. Mit `title`
   (z. B. "Verbunden") rendert die UI ein positives Badge mit
@@ -717,7 +717,7 @@ das rot färbt und die Tools entzieht, also verlangt der Kernel ein benanntes
 `inconclusive` (`reason: 'unexplained_rejection'`). Ein blankes
 `catch { return { status: 'rejected' } }` kann damit keine Störung als toten Key
 ausgeben. Die HTTP-Regeln liegen als `classifyHttpAuthFailure(status, body)` in
-`@omadia/plugin-api` — dieselben, die `providerCredentialVerifier` für
+`@idaria/plugin-api` — dieselben, die `providerCredentialVerifier` für
 LLM-Keys trägt (401 ja, blankes 403 nein) —, damit kein Plugin sie neu
 herleitet.
 
@@ -760,7 +760,7 @@ Credential-Änderung automatisch mit.
   antwortet, ist keine Prüfung). In der Store-Detail-Seite hängt der Button
   `ConnectionCheckButton` daran; `ActionStatusBanner` und Badge ziehen die
   neue Lage über ihren eigenen Poll nach. Für den Fall, den sonst nichts abdeckt: Key wurde
-  *upstream* widerrufen oder repariert, auf omadia-Seite hat sich nichts
+  *upstream* widerrufen oder repariert, auf idaria-Seite hat sich nichts
   geändert. Antwortet mit dem Urteil (`status`, optional `reason`, `title`,
   `detail`); `404 runtime.not_installed`, `409 runtime.not_active` (ein Plugin,
   das nie hochkam, hat nichts zu proben — das ist #1452, nicht #1453),
@@ -788,9 +788,9 @@ Credential-Änderung automatisch mit.
   Operator-Agent-Routers (`GET /api/v1/operator/agents`, `GET …/:slug/plugins`)
   tragen pro Zuweisung `package_missing` (Option `hasPackage`, dieselbe Prüfung),
   „Zugewiesene Plugins“ zeigt dafür „Paket fehlt — läuft nicht“. Die Boot-Warnung
-  nennt für die Canvas-IDs (`@omadia/ui-orchestrator`, `@omadia/ui-channel`,
-  `@omadia/canvas-core`, `RELOCATED_PACKAGES`) die Quelle
-  `byte5ai/omadia-ui-support`.
+  nennt für die Canvas-IDs (`@idaria/ui-orchestrator`, `@idaria/ui-channel`,
+  `@idaria/canvas-core`, `RELOCATED_PACKAGES`) die Quelle
+  `byte5ai/idaria-ui-support`.
 - **Eigener Readiness-State.** `computeReadiness` (`plugins/readiness.ts`)
   liest zusätzlich die gepushte Status-Lage und liefert
   **`connection_failed`**, wenn `ctx.status` auf `error` steht — egal ob aus
@@ -818,8 +818,8 @@ Credential-Änderung automatisch mit.
 `verifyConnection` und melden 401s zur Laufzeit selbst per
 `ctx.status.report({ state: 'error' })` (und `ok`, sobald ein späterer Call
 wieder durchgeht und der Fehler vom Plugin selbst stammte) — PRs in
-`byte5ai/omadia-integration-odoo` (0.3.0) und
-`byte5ai/omadia-integration-confluence` (0.4.0). Beide ohne Status-Text (kein
+`byte5ai/idaria-integration-odoo` (0.3.0) und
+`byte5ai/idaria-integration-confluence` (0.4.0). Beide ohne Status-Text (kein
 Locale im Plugin) und ohne Wechsel auf `ctx.http`: der Allow-List-Abgleich
 von `$config.*`-URLs gegen Hostnamen und das 60/min-Limit blockieren das noch
 (Kern-Follow-up).
@@ -842,7 +842,7 @@ Setup-Feld-PATCH antwortete mit Key-Namen, die Store-Seite zeigte "✓ Saved".
   `plugins/activationFailure.ts` aus dem Error-**Objekt** (`err.name`,
   `SqlPermissionError.reason`, errno-`code` inkl. undici-`cause`), nie aus der
   Message. `name` statt `instanceof`, weil ein Plugin seine eigene Kopie von
-  `@omadia/plugin-api` bündeln kann.
+  `@idaria/plugin-api` bündeln kann.
 - **Registry:** `InstalledAgent.last_activation_error_code` neben
   `last_activation_error` (der bleibt der rohe 500-Zeichen-Tail).
   `markActivationFailed`/`markActivationBlocked`/`recordActivationFailure`
@@ -953,7 +953,7 @@ Kontrakt-Erweiterung Verifier-Gate). Agenten auf dem Abo-CLI-Runtime und
 Routinen laufen ohne diesen Wrapper; Trigger-Turns (Agent-Builder-Schedules,
 Hooks, Wakeups) rufen `bundle.agent.chat()` und laufen mit ihm.
 
-### Channel → Orchestrator-Dispatch (per-Channel, Omadia UI)
+### Channel → Orchestrator-Dispatch (per-Channel, idaria UI)
 
 Ein Channel-Turn erreicht den Orchestrator über den **`orchestratorDispatcher`**
 (`TurnDispatcher` in `src/channels/coreApi.ts`, verdrahtet in `index.ts`).
@@ -967,10 +967,10 @@ agent           = serviceRegistry.get<ChatAgentBundle>(dispatchService)?.agent
 
 `resolveDispatchService` (`src/channels/dispatchService.ts`) kapselt den
 Fallback. **Klassische Channels deklarieren kein `channel.dispatch_service`** und
-landen unverändert bei `'chatAgent'`. Omadia UI setzt im Channel-Manifest
+landen unverändert bei `'chatAgent'`. idaria UI setzt im Channel-Manifest
 `dispatch_service: canvasChatAgent` (**bare Key, kein `@N`** — die Registry
 strippt keine Versionen) und routet so seine Turns an den
-`omadia-ui-orchestrator` (publiziert `canvasChatAgent@1`, runtime-Key
+`idaria-ui-orchestrator` (publiziert `canvasChatAgent@1`, runtime-Key
 `canvasChatAgent`). Annahme: `IncomingTurn.channelId` == Plugin-Catalog-Id des
 Channels; trifft das nicht zu, greift sicher der `'chatAgent'`-Default.
 Zusätzliches additives Manifest-Feld: `channel.canvas_protocol_version`
@@ -984,7 +984,7 @@ Turn, öffnet der Dispatcher den `agent_turn`-Ausführungskontext dieses Agenten
 modell des Helfers laufen vor bzw. neben dem Chat-Agenten des Agenten, der den
 Kontext sonst nur um seinen eigenen Stream öffnet.
 
-### Canvas-Sentinels (Omadia UI, PR-7a)
+### Canvas-Sentinels (idaria UI, PR-7a)
 
 Canvas-aware Tier-3-Tools (und der Canvas-Client für `_pendingMutation`)
 emittieren strukturierte Payloads als **In-Band-JSON-Sentinels** im Tool-Result-
@@ -1000,7 +1000,7 @@ das beim Boot aus dem `pluginCatalog` berechnete Allow-Set (welche Tools
 `canvas-output` führen) kommt mit dem Canvas-Orchestrator (PR-9), zusammen mit
 den Tools, die diese Sentinels überhaupt erst erzeugen. Bis dahin emittiert
 niemand sie — Wiring jetzt wäre spekulativ.
-### Write-Capabilities + `structured?`-Tool-Output (Omadia UI, PR-8)
+### Write-Capabilities + `structured?`-Tool-Output (idaria UI, PR-8)
 
 `plugin-api` additiv: `LocalSubAgentToolResult.structured?`
 (`StructuredToolOutput` — die **getypte Alternative** zum
@@ -1022,27 +1022,27 @@ Manifest-Loader-Parsing von `writeCapabilities` + System-Prompt-Emission +
 das Threading von `structured` durch `localSubAgent.ts` kommen mit dem
 Canvas-Orchestrator (PR-9, erster Consumer).
 
-### omadia-ui-orchestrator (Tier-2, Skeleton, PR-9a)
+### idaria-ui-orchestrator (Tier-2, Skeleton, PR-9a)
 
 > **Stand 2026-11: nicht mehr im Core.** Das Package liegt mit
-> `@omadia/ui-channel` und `@omadia/canvas-core` im Repo
-> `byte5ai/omadia-ui-support` (`packages/ui-orchestrator`, gleiche Plugin-ID
-> `@omadia/ui-orchestrator`, ab `0.2.0`) und wird wie jedes Standalone-Plugin
+> `@idaria/ui-channel` und `@idaria/canvas-core` im Repo
+> `byte5ai/idaria-ui-support` (`packages/ui-orchestrator`, gleiche Plugin-ID
+> `@idaria/ui-orchestrator`, ab `0.2.0`) und wird wie jedes Standalone-Plugin
 > über den Hub oder ZIP-Upload installiert — es wird **nicht** mehr vom
 > `builtInPackageStore` entdeckt und nicht mehr im Image gebaut. Bestehende
 > Installationen behalten ihren Registry-Eintrag, Config und Vault-Scope (gleiche
 > ID); bis das Paket hochgeladen ist, wird es beim Boot nicht aktiviert und
-> `canvasChatAgent` fehlt — Canvas-Turns der `omadia-ui-channel` laufen dann ins
-> Leere. Peers vom Host: `@omadia/{plugin-api,channel-sdk,orchestrator,fast-path}`;
-> `ajv` und die Canvas-Schemas aus `@omadia/canvas-core` werden gebundelt. Der
+> `canvasChatAgent` fehlt — Canvas-Turns der `idaria-ui-channel` laufen dann ins
+> Leere. Peers vom Host: `@idaria/{plugin-api,channel-sdk,orchestrator,fast-path}`;
+> `ajv` und die Canvas-Schemas aus `@idaria/canvas-core` werden gebundelt. Der
 > Core kennt die ID nur noch im Provider-Key-Mirror (`bootstrap.ts`, nur wenn
 > installiert — `security-architecture.md` §10u). Die Pfadangaben unten
-> (`packages/omadia-ui-orchestrator/…`) beziehen sich jetzt auf
+> (`packages/idaria-ui-orchestrator/…`) beziehen sich jetzt auf
 > `packages/ui-orchestrator/src/` im Plugin-Repo; die Tests (u. a.
 > `uiOrchestrator*.test.ts` und die Canvas-Hälften der Fast-Path-/Privacy-Tests)
 > liegen dort unter `packages/ui-orchestrator/test/`.
 
-Neues Plugin-Package `packages/omadia-ui-orchestrator/` (`@omadia/ui-orchestrator`,
+Neues Plugin-Package `packages/idaria-ui-orchestrator/` (`@idaria/ui-orchestrator`,
 `kind: extension`) — wird vom `builtInPackageStore` automatisch entdeckt (jeder
 `packages/*`-Ordner mit gültiger `manifest.yaml`), **kein Boot-Edit nötig**. Es
 publiziert `canvasChatAgent@1` (runtime bare-key `canvasChatAgent`) — den
@@ -1057,12 +1057,12 @@ Synthese, per-`canvasSessionId`-Mutex, Cache — plus die aufgeschobenen Wirings
 (PR-7b Sentinel-Gating, `writeCapabilities`-Anbindung, `structured`-Threading)
 sind Folge-Slices. **Surface-Synthese aufgelöst durch PR-9b-1 (unten).**
 
-### Tier-2 Surface-Synthese (Omadia UI, PR-9b-1)
+### Tier-2 Surface-Synthese (idaria UI, PR-9b-1)
 
 Macht `canvasChatAgent` zum echten Stream-Transformer — **ohne den geteilten
 Base-Orchestrator-Tool-Loop anzufassen**. Für einen **Canvas-Turn** (einen, der
 `input.canvasSessionId` trägt) wickelt `canvasChatAgent` den `base.chatStream`-
-Event-Stream in `synthesizeSurfaceEvents` (`packages/omadia-ui-orchestrator/src/
+Event-Stream in `synthesizeSurfaceEvents` (`packages/idaria-ui-orchestrator/src/
 surfaceSynthesis.ts`): pro `tool_result` eines **autorisierten** Tools wird die
 Ausgabe mit `parseToolEmittedCanvasTree` (#169) gescannt; bei einem
 `_pendingCanvasTree`-Sentinel wird ein `surface_snapshot` synthetisiert und in
@@ -1079,7 +1079,7 @@ und der `chat()`-Pfad gehen byte-genau durch.
   bekommt ein optionales `canvasSessionId`; der `orchestratorDispatcher` liest es
   aus den Turn-Metadaten (vom Canvas-Channel gesetzt, PR-10b) und reicht es in
   `chatStream` durch. Klassische Channels setzen es nie → unverändert.
-- **Dependency:** `@omadia/orchestrator` als peerDep des ui-orchestrator (für die
+- **Dependency:** `@idaria/orchestrator` als peerDep des ui-orchestrator (für die
   #169-Parser).
 
 **Noch offen (spätere 9b-Slices):** der **Producer** (canvas-output-Tool / UI
@@ -1093,7 +1093,7 @@ einem Fake-Base-Stream (autorisierter Sentinel → `surface_snapshot`; leeres
 Allow-Set → nichts; kein Sentinel → nichts; Nicht-Tool-Events unverändert;
 monotone `surfaceSeq`/Revision).
 
-### Tier-2 Haiku-Komposition (Omadia UI, PR-9b-2)
+### Tier-2 Haiku-Komposition (idaria UI, PR-9b-2)
 
 Macht den `canvasChatAgent` zum echten Tier-2-Composer. Für einen Canvas-Turn
 (`input.canvasSessionId` gesetzt) laufen drei Schritte; Nicht-Canvas-Turns und
@@ -1104,8 +1104,8 @@ Macht den `canvasChatAgent` zum echten Tier-2-Composer. Für einen Canvas-Turn
    `claude-haiku-4-5`; Manifest-Gate `permissions.llm`) erzeugt
    `{ tree, dataRequirements }`. Der Tree wird **server-seitig gegen die
    Protokoll-Schemas validiert** (`src/treeValidator.ts`, Ajv 2020 über die
-   nach `packages/omadia-ui-orchestrator/schema/` **vendorte** Kopie der
-   omadia-ui-Spec 1.0); ein begrenzter Repair-Retry trägt die Validator-Fehler
+   nach `packages/idaria-ui-orchestrator/schema/` **vendorte** Kopie der
+   idaria-ui-Spec 1.0); ein begrenzter Repair-Retry trägt die Validator-Fehler
    in den Prompt; danach deterministischer Fallback (`FALLBACK_SKELETON`) —
    die Komposition blockiert den Turn **nie** (auch ohne `ctx.llm`). Das
    Skeleton geht als `surface_snapshot` (Revision `"0"`) raus, **bevor** der
@@ -1125,7 +1125,7 @@ Macht den `canvasChatAgent` zum echten Tier-2-Composer. Für einen Canvas-Turn
    Skeleton fort. Neu: `_pendingStructuredPayload` (autorisiertes Tool) wird
    **deterministisch, ohne LLM-Call** auf das Skeleton gemappt
    (`src/patchComposition.ts`): Rows gegen die `columns[].fieldKey`s der
-   Skeleton-Tabelle, `surface_patch` in der in omadia-ui
+   Skeleton-Tabelle, `surface_patch` in der in idaria-ui
    `docs/protocol/1.0.md` §5.1 gepinnten RFC-6902-Subset-Grammatik
    (`replace loading` + `add rows/-`), Post-Patch-Tree validiert.
    **Unmappbare Payloads werden übersprungen** (Daten kommen weiter als Prose
@@ -1147,28 +1147,28 @@ gepinnte Patch-Grammatik, `null` bei unmappbar), Plugin-Ebene (Skeleton ist
 **erstes** Event, `[canvas-context]` am Hauptturn, Payload → `surface_patch`
 `basedOnRevision "0"`, Nicht-Canvas-Turn → null LLM-Calls).
 
-### omadia-ui-channel (Tier-1 Server, Skeleton, PR-10a)
+### idaria-ui-channel (Tier-1 Server, Skeleton, PR-10a)
 
 > **Stand 2026-11: nicht mehr im Core.** Das Package liegt in
-> `byte5ai/omadia-ui-support` (`packages/ui-channel`, gleiche Plugin-ID
-> `@omadia/ui-channel`, ab `0.2.0`), ebenso `@omadia/canvas-core`
+> `byte5ai/idaria-ui-support` (`packages/ui-channel`, gleiche Plugin-ID
+> `@idaria/ui-channel`, ab `0.2.0`), ebenso `@idaria/canvas-core`
 > (`packages/canvas-core`, ab `0.3.0`, weiter mit `canvasValidator@1`). Beide
 > werden über den Hub oder ZIP-Upload installiert. Der Kernel behält den
 > generischen Teil: `WebSocketRegistry` (Auth vor dem Handler) und die
-> Pairing-Discovery (`/.well-known/omadia-ui`, `CANVAS_WS_PATH`), die den
+> Pairing-Discovery (`/.well-known/idaria-ui`, `CANVAS_WS_PATH`), die den
 > Canvas-Pfad auch ohne installierten Channel meldet — der Upgrade ist dann ein
 > 404. `CANVAS_PATH` und der Settings-Key `PUBLIC_SCHEME_SETTING` sind
 > Literale im Channel und damit ein Vertrag über Repo-Grenzen. Pfadangaben
-> unten (`packages/omadia-ui-channel/…`, `packages/canvas-core/…`) beziehen sich
+> unten (`packages/idaria-ui-channel/…`, `packages/canvas-core/…`) beziehen sich
 > auf das Plugin-Repo; die `uiChannel*.test.ts` liegen dort unter
 > `packages/ui-channel/test/`.
 
-Neues Channel-Plugin `packages/omadia-ui-channel/` (`@omadia/ui-channel`,
+Neues Channel-Plugin `packages/idaria-ui-channel/` (`@idaria/ui-channel`,
 `kind: channel`). Das Manifest deklariert die Canvas-Surface —
 `channel.capabilities: [text, canvas]` + `channel.dispatch_service:
-canvasChatAgent` —, sodass ein Turn an den `omadia-ui-orchestrator` routet
+canvasChatAgent` —, sodass ein Turn an den `idaria-ui-orchestrator` routet
 (#168 + #171). **v0** registriert via `core.registerRoute` einen
-Discovery-Endpoint (`GET /omadia-ui/info`), der Protokoll-/Catalog-Versionen +
+Discovery-Endpoint (`GET /idaria-ui/info`), der Protokoll-/Catalog-Versionen +
 Capabilities annonciert (was ein Client vor dem Connect liest).
 
 **Wichtiger Befund / aufgeschoben:** Der eigentliche **bidirektionale
@@ -1181,20 +1181,20 @@ Plan-Feed-back vermerkt, eigene Folge-PR. Die Dispatch-Verdrahtung
 (`dispatch_service` → `canvasChatAgent`) ist bereits durch #168 validiert.
 **Aufgelöst durch PR-11** (unten).
 
-### Canvas WebSocket-Transport (Omadia UI, PR-11)
+### Canvas WebSocket-Transport (idaria UI, PR-11)
 
 > **Über die web-ui-Front (spec 2042).** Das web-ui-Image startet über
-> `web-ui/scripts/runtime/omadia-server.mjs` statt `server.js`: es hängt an
+> `web-ui/scripts/runtime/idaria-server.mjs` statt `server.js`: es hängt an
 > Nexts HTTP-Server ein Relay (`canvasWsProxy.mjs`), das Upgrades auf genau
-> `/omadia-ui/canvas` mit Session-Cookie an `MIDDLEWARE_URL` weiterreicht. So
-> ist die in `/.well-known/omadia-ui` der Front beworbene `wss://<front>`-URL
+> `/idaria-ui/canvas` mit Session-Cookie an `MIDDLEWARE_URL` weiterreicht. So
+> ist die in `/.well-known/idaria-ui` der Front beworbene `wss://<front>`-URL
 > erreichbar; Auth bleibt bei der Registry unten. `next dev` nutzt den
 > Einstieg nicht (lokal verbindet der Canvas direkt mit der Middleware).
 
 Schließt die in PR-10a benannte CoreApi-Lücke: additive WebSocket-Registrierung
 für Channel-Plugins — das Gegenstück zu `registerRoute`, eine Ebene höher.
 
-- **SDK** (`@omadia/channel-sdk`, additiv): `ChannelSocket` (transport-agnostisch,
+- **SDK** (`@idaria/channel-sdk`, additiv): `ChannelSocket` (transport-agnostisch,
   Text-Frames; **kein `ws`-Import im SDK**), `ChannelSocketHandler`,
   `ChannelSessionClaims` und die optionale Methode
   `CoreApi.registerWebSocket?(channelId, path, handler)`. Optional (`?`), damit
@@ -1235,7 +1235,7 @@ für Channel-Plugins — das Gegenstück zu `registerRoute`, eine Ebene höher.
     ohne Listener war das eine uncaught exception, die nur `processGuards`
     abfing.
 - **Auth — vor dem Upgrade, nicht danach.** Der `upgrade`-Request trägt das
-  Session-Cookie (`omadia_session`) in `req.headers.cookie`. Die Registry parst
+  Session-Cookie (`idaria_session`) in `req.headers.cookie`. Die Registry parst
   es selbst (beim rohen `upgrade` läuft **kein** `cookie-parser` davor; ein
   kaputtes `%`-Escape ist ein normales `401`) und ruft seit W1-1
   `evaluateSessionToken` aus `requireAuth.ts` — **derselbe Code-Pfad wie
@@ -1243,7 +1243,7 @@ für Channel-Plugins — das Gegenstück zu `registerRoute`, eine Ebene höher.
   Fehlt/ungültig → rohes `401` + `socket.destroy()` **vor** dem `101`; für einen
   unauthentifizierten Peer wird kein WebSocket allokiert. Nur authentifizierte
   Upgrades werden zu `ChannelSocket`s; die verifizierten `ChannelSessionClaims`
-  (`subject`/`email`/`displayName`/`provider`/`omadiaUserId?`/`expiresAt`) gehen
+  (`subject`/`email`/`displayName`/`provider`/`idariaUserId?`/`expiresAt`) gehen
   an den Handler — **nie das Token**: das bleibt in der Registry, und das
   Session-Cookie wird aus `socket.request.headers.cookie` entfernt (andere
   Cookies bleiben). Zusätzlich der **gleiche Entra-Whitelist-Gate** wie `requireAuth`:
@@ -1368,11 +1368,11 @@ Gemeinsame Fixtures: `test/_helpers/wsRegistryKit.ts`. Damit ist der
 Transport bereit für **PR-10b** (echter Canvas-Channel: Handshake-`offer→select→
 ack`, `IncomingTurn`-Bildung, `surface_*`-Fan-out).
 
-### Canvas WebSocket-Channel (Omadia UI, PR-10b)
+### Canvas WebSocket-Channel (idaria UI, PR-10b)
 
-Macht aus dem `omadia-ui-channel`-Skeleton (PR-10a) den echten Transport, auf
+Macht aus dem `idaria-ui-channel`-Skeleton (PR-10a) den echten Transport, auf
 PR-11s `CoreApi.registerWebSocket` aufsetzend. Drei neue Module im Package
-`packages/omadia-ui-channel/src/`:
+`packages/idaria-ui-channel/src/`:
 
 - **`protocol.ts`** — die Wire-Nachrichten des Channels:
   Server→Client `handshake_offer`/`handshake_error`/`handshake_ack` +
@@ -1393,7 +1393,7 @@ PR-11s `CoreApi.registerWebSocket` aufsetzend. Drei neue Module im Package
      **Client-Vertrag:** vor diesem Zeitpunkt den User warnen (Verlängern
      bleibt ein expliziter Klick, wie im `SessionWatcher`), bei 4401 mit dem
      aktuellen Cookie neu verbinden (ein 401 auf diesem Upgrade heißt neu
-     anmelden), bei 4403 aufhören. `@omadia/canvas-core` 0.2.0 setzt das um:
+     anmelden), bei 4403 aufhören. `@idaria/canvas-core` 0.2.0 setzt das um:
      `CanvasSocket` meldet bei 4401 `unauthenticated`, bei 4403 `forbidden`,
      beides ohne Backoff-Schleife; der Host verlängert bzw. meldet neu an und
      ruft `connect()`. Bis dahin öffnet nichts anderes einen Socket:
@@ -1434,7 +1434,7 @@ PR-11s `CoreApi.registerWebSocket` aufsetzend. Drei neue Module im Package
      `return()` abgewickelt), und in der Kette wartende Turns starten nicht
      mehr.
 - **`plugin.ts`** — `activate` registriert zusätzlich zur Discovery-Route
-  (`GET /omadia-ui/info`, jetzt `websocket: /omadia-ui/canvas`) den WS-Endpoint
+  (`GET /idaria-ui/info`, jetzt `websocket: /idaria-ui/canvas`) den WS-Endpoint
   via `core.registerWebSocket` — **feature-detected**: fehlt die Methode (kein
   WS-Registry verdrahtet), degradiert der Channel auf Discovery-only, inert. Die
   Auth macht der Kernel **vor** dem Handler (PR-11); `session` ist verifiziert.
@@ -1448,7 +1448,7 @@ auf jedem Turn als `IncomingTurn.metadata.localOperations` mitgegeben (Key fehlt
 wenn der Client nichts deklariert). Außerdem kann ein `turn` eine strukturierte
 **`action`** tragen (Button-/Row-Click; Objekt mit String-`type`, sonst
 `turn_error` ohne Dispatch) → `IncomingTurn.metadata.action`. Beides additiv via
-`metadata`, bis das SDK typed Fields bekommt (Protokoll-Feedback omadia-ui
+`metadata`, bis das SDK typed Fields bekommt (Protokoll-Feedback idaria-ui
 `docs/protocol/1.0.md` §5.1).
 
 Test: `test/uiChannelWebSocket.test.ts` treibt `handleCanvasSocket` mit
@@ -1462,7 +1462,7 @@ wartenden). Real-Socket-Pfad ist durch PR-11s
 `webSocketRegistry.test.ts` abgedeckt; die Client-Seite des Lebensdauer-Vertrags
 durch `packages/canvas-core/test/canvasSocketSession.test.ts` und
 `canvasSocket.test.ts`. **Damit kann der Agent live UI über den
-Canvas synthetisieren, sobald Tier 2 (`omadia-ui-orchestrator`) `surface_*`
+Canvas synthetisieren, sobald Tier 2 (`idaria-ui-orchestrator`) `surface_*`
 emittiert** — der Transport ist vollständig.
 
 ### Conductor Workflow-Templates (Operator-API, #429)
@@ -1484,7 +1484,7 @@ emittiert** — der Transport ist vollständig.
 
 Kuratierter, file-basierter Template-Katalog für Conductor: `TemplateManifest`s
 (kompletter `WorkflowGraph` mit `slot:<kind>:<key>`-Platzhaltern in den fünf
-Ref-Feldern + Slot-Deklarationen, Contract in `@omadia/conductor-core`;
+Ref-Feldern + Slot-Deklarationen, Contract in `@idaria/conductor-core`;
 Name/Description/useCase und Slot-Label/-Beschreibungen sind **im Manifest
 lokalisierbar** — `LocalizedText` = plain string oder `{ en, de?, … }` mit
 Pflicht-`en`, Auflösung via `resolveLocalizedText`, UI löst client-seitig per
@@ -1539,7 +1539,7 @@ abgelehnt. Builder-Entwürfe dürfen fehlende Actions für die Inline-Einrichtun
 (#437) trägt eine vom Operator vergebene Id, die in keinem Plugin-Manifest
 steht. Der Katalog ist also eine Vorschlagsliste, nie die Menge der erlaubten
 Werte: eine Id ohne Treffer ist seit #1713 die **Warnung**
-`unmatched_event_ref` (`validate()` in `@omadia/conductor-core`), keine
+`unmatched_event_ref` (`validate()` in `@idaria/conductor-core`), keine
 Fehler-Code mehr. Ein **fehlendes** `eventId` an einem `event`/`webhook`-Trigger
 bleibt der harte Fehler `unknown_event_ref` (sonst unerreichbarer Trigger,
 #437). Vorher war jede Id ein Fehler, sobald der Katalog leer war — die
@@ -1679,7 +1679,7 @@ Malformed-Blocks, No-Proposal-Regression).
 Drei Seams, damit der konversationelle Builder keine Tool-IDs mehr erfindet und
 Personen nicht mehr als Freitext-Adresse abgefragt werden müssen:
 
-**People-Directory (Kernel + SDK).** `@omadia/channel-sdk` definiert
+**People-Directory (Kernel + SDK).** `@idaria/channel-sdk` definiert
 `PeopleDirectoryProvider { channelType; search(q, {limit}) → resolved{people,partial} | unavailable{code} }`
 (`packages/harness-channel-sdk/src/peopleDirectory.ts`); Channel-Plugins
 registrieren feature-detected über `core.registerPeopleDirectoryProvider?.(channelId, provider)`.
@@ -1692,8 +1692,8 @@ Channel-Binding-Key sein** (Teams: E-Mail/UPN, Slack: Member-ID) — sonst
 erreicht die Erinnerung niemanden. Route: `GET /api/v1/operator/conductors/people?q=&channel=&limit=`
 (`q` ≥ 2 Zeichen, `limit` ≤ 25, 60 Suchen/min pro Session-Sub, 200 mit
 `people: []` wenn kein Provider registriert ist; `channelUserId` bleibt
-serverseitig). Provider: `omadia-channel-teams` (Graph `/users?$search`, braucht
-`User.Read.All`), `omadia-channel-slack` (`users.list`, braucht `users:read`).
+serverseitig). Provider: `idaria-channel-teams` (Graph `/users?$search`, braucht
+`User.Read.All`), `idaria-channel-slack` (`users.list`, braucht `users:read`).
 
 **MCP-Tools als Conductor-Actions.** Action-IDs `mcp:<serverId>:<toolName>`
 (`src/conductor/mcpActionId.ts`) stehen im Action-Katalog (`listActions`, jetzt
@@ -1789,7 +1789,7 @@ keine Cancels mehr, wer beides will, braucht eine zweite Subscription auf
 denselben dritten Status ab; `0014_webhook_cancelled_event.sql` liefert nur den
 passenden Partial-Index auf `conductor_runs` dafür. Der Dispatcher fächert an jede enabled
 `conductor_webhook_subscriptions`-Row für das Event auf, signiert HMAC
-(`x-omadia-signature`), und retried mit exponentiellem Backoff (Default 6
+(`x-idaria-signature`), und retried mit exponentiellem Backoff (Default 6
 Attempts, 30s verdoppelnd bis 30min Cap) — `conductor_webhook_deliveries` ist
 das persistente Delivery-Log; `ConductorWebhookRetryWorker` pollt fällige
 Retries (überlebt Prozess-Restart). Zusätzlich: ein Built-in-Action
@@ -2059,7 +2059,7 @@ Kanal-Adapter aus ADR-0178:
 
 Neue REST-Oberfläche `src/routes/datasets.ts`, gemountet unter
 `/api/v1/datasets` (ACL-Pattern wie `/api/v1/memory` —
-`req.session.omadia_user_id`, kein anonymer Zugriff):
+`req.session.idaria_user_id`, kein anonymer Zugriff):
 
 - `POST /api/v1/datasets` — multipart CSV-Upload (`multer`, ein File pro
   Request, `MAX_UPLOAD_BYTES` = 25 MB).
@@ -2087,7 +2087,7 @@ server-seitig paginiert/aggregiert bzw. auf 200 Gruppen gecappt.
 irreversibel und dateiabhängig, und der C0-Detektor erkennt keine Namen — zwei
 Uploads derselben Personen hatten also kein gemeinsames Identitätsmerkmal mehr.
 Deshalb bekommt jede `string`-Spalte eine Schlüsselspalte `__k_<Spalte>` =
-`HMAC-SHA256(secret, ownerOmadiaUserId ‖ "\n" ‖ normalize(raw))`, 16 Hex-Zeichen
+`HMAC-SHA256(secret, ownerIdariaUserId ‖ "\n" ‖ normalize(raw))`, 16 Hex-Zeichen
 mit garantierter Ziffer, damit der v4-Shape-Classifier sie über die S5-`id`-Regel
 als `safe-cleartext` freigibt. Der Rohwert verlässt `buildDatasetFromTable` nie.
 Secret: `DATASET_LINK_KEY_SECRET`, sonst HKDF aus `VAULT_KEY`; fehlt beides,
@@ -2143,12 +2143,12 @@ das für jedes Tool an jeder Naht (`internFailedNotice`, Abschnitt
 
 **Identity-Resolution (Fixup Runde 5):** für einen Channel-Turn (Teams/
 Slack/Telegram) ist `ChatTurnInput.userId` die RAW channel-native id, NICHT
-die kanonische `omadiaUserId` uuid. `resolveTurnOwnerIdentity`
+die kanonische `idariaUserId` uuid. `resolveTurnOwnerIdentity`
 (`resolveTurnOwnerIdentity.ts`) löst sie EINMAL pro Turn auf (via
 `KnowledgeGraph.resolveOrCreateChannelIdentity`, wenn `input.channelIdentity`
 gesetzt ist — sonst fällt sie auf `input.userId` zurück, das für HTTP/CLI-
 Turns bereits kanonisch ist) und legt sie in
-`TurnContextValue.resolvedOmadiaUserId` ab — einmal in `runTurn` (non-
+`TurnContextValue.resolvedIdariaUserId` ab — einmal in `runTurn` (non-
 streaming) und einmal in `chatStream` (der Pfad, den
 `createOrchestratorDispatcher` für Channel-Turns tatsächlich aufruft).
 `QueryDatasetTool` und `ingestAttachments` lesen beide ausschließlich dieses
@@ -2159,7 +2159,7 @@ nie wiederfinden konnte.
 
 **`dataset_id`-Validierung (#1093):** `datasets.id` ist eine `uuid`-Spalte,
 also wirft Postgres `22P02` (`invalid input syntax for type uuid`), **bevor**
-das `owner_omadia_user_id`-Prädikat desselben Statements ausgewertet wird —
+das `owner_idaria_user_id`-Prädikat desselben Statements ausgewertet wird —
 kein Caller kann das als "not found" abfangen, die ACL maskiert es nicht. Das
 Modell liefert genau solche ids: der Privacy-Shield-Digest übergibt eine
 `ds_<uuid>` (turn-scoped In-Memory-Dataset, **anderer** Id-Raum als die
@@ -2258,7 +2258,7 @@ die verbleibenden Phasen: `specs/470-dev-platform-plugin/plan.md`.
 ### Public API Channel (issue #438)
 
 Neues Built-in-Channel-Plugin `packages/harness-channel-api/`
-(`@omadia/channel-api`, `kind: channel`), erster nicht-Session-Cookie-Ingress
+(`@idaria/channel-api`, `kind: channel`), erster nicht-Session-Cookie-Ingress
 für externe Systeme: **`POST /api/public/v1/chat`** treibt einen Turn genau
 wie jeder andere Channel — über `core.registerRouter` +
 `CoreApi.handleTurnStream` —, authentifiziert aber per **API-Key**
@@ -2328,7 +2328,7 @@ Memory und Knowledge-Graph unverändert — **kein zweiter Masking-Pfad**.
   Mechanik.
 - **Key-Lifecycle-Erweiterung (#1327/#1328/#1329/#1324):** weitere Routen
   unter demselben operator-gegateten Router: `GET .../admin/keys/scopes`
-  (Scope-Katalog aus `@omadia/api-key-auth`; `registerApiKeyScope` existiert,
+  (Scope-Katalog aus `@idaria/api-key-auth`; `registerApiKeyScope` existiert,
   hat aber noch keinen Aufrufer), `DELETE .../admin/keys/:id` (nur widerrufene/abgelaufene
   Keys, sonst `409 key_active`), `GET .../admin/keys/:id/usage` (Usage-Log
   pro Key; seit #1329 schreibt auch der öffentliche MCP-Endpunkt hinein).
@@ -2394,7 +2394,7 @@ den API-Key zur Bindungs-Einheit:
   trotzdem, nur die Dashboard-Liste entfällt) und meldet sie beim Aktivieren
   an, `close()` meldet sie symmetrisch wieder ab.
 - **`channelType`-Konsistenz:** das Directory annonciert `channelType =
-  ctx.agentId` (`@omadia/channel-api`), Routing leitet den Typ via
+  ctx.agentId` (`@idaria/channel-api`), Routing leitet den Typ via
   `deriveChannelType(channelId)` ab — für diese id (kein Punkt, schon
   lowercase) derselbe String, also matcht eine gebundene Zeile echte Turns.
   Fragil, falls je ein `channel_type:` ins Manifest käme; das
@@ -2415,19 +2415,19 @@ Degradieren ohne Registry).
 
 Issue #438 hatte die Bearer-Auth plugin-intern gebaut und genau **eine** Route
 abgesichert. #439 macht daraus eine allgemeine Authentifizierungs-Methode
-neben dem Session-Cookie — Zielfall: eine Laravel/PHP-Integration, die omadia
+neben dem Session-Cookie — Zielfall: eine Laravel/PHP-Integration, die idaria
 vom eigenen Server aus aufruft, ohne menschliche Session.
 
 - **Neues Workspace-Package `packages/harness-api-key-auth/`
-  (`@omadia/api-key-auth`).** `apiKeyToken.ts`, `apiKeyStore.ts`,
+  (`@idaria/api-key-auth`).** `apiKeyToken.ts`, `apiKeyStore.ts`,
   `rateLimiter.ts` und `auditLog.ts` sind aus `harness-channel-api/`
   hierher gezogen; es gibt danach **genau eine** Implementierung von
   Mint/Hash/Verify/Store. Warum ein Package und nicht `src/auth/`: der Kernel
   darf nie aus einem Channel-Plugin importieren, und ein Plugin kann keinen
   Kernel-Source importieren (eigenes `tsconfig` mit `rootDir: src`, Auflösung
-  ausschließlich über `@omadia/*`). Ein Workspace-Package ist die einzige
+  ausschließlich über `@idaria/*`). Ein Workspace-Package ist die einzige
   Stelle, die beide Richtungen bedient — dieselbe Rolle, die
-  `@omadia/plugin-api` und `@omadia/channel-sdk` schon spielen.
+  `@idaria/plugin-api` und `@idaria/channel-sdk` schon spielen.
   Das Package ist bewusst dependency-frei (nur `express` als Peer): die
   Storage-Abhängigkeit ist ein strukturelles Subset (`ApiKeySecretStorage` in
   `secretStorage.ts`), das `SecretsAccessor` ohne Adapter erfüllt.
@@ -2511,7 +2511,7 @@ feuert genau einmal pro Session auf dem Übergang pending → authorized
 `src/platform/providerAssignment.ts` ein: jedes installierte LLM-Plugin, das
 noch auf dem Plattform-Default (`llm_provider` unset oder `anthropic`) ohne
 Credential steht, wird auf `claude-cli` umgestellt und reaktiviert — außer
-einem Plugin mit `rejectsSubscriptionCli` (heute nur `@omadia/verifier`, #1583;
+einem Plugin mit `rejectsSubscriptionCli` (heute nur `@idaria/verifier`, #1583;
 Skip-Grund `subscription_cli_unsupported`). Eine
 explizite Wahl (`openai`, OAuth, lokaler keyless Server) wird nie überschrieben.
 `applyProviderAssignment` ist dieselbe Funktion, die `POST /admin/providers/assignment`
@@ -2583,7 +2583,7 @@ Konfigurationsfrage.
 
 **Domain-Tools überleben eine Re-Aktivierung des Orchestrators.** Jede
 Provider-Umstellung (ebenso Key-Speichern, Reactivate) aktiviert
-`@omadia/orchestrator` neu; das Plugin veröffentlicht dabei einen neuen
+`@idaria/orchestrator` neu; das Plugin veröffentlicht dabei einen neuen
 `chatAgent`-Orchestrator und eine neue `orchestratorRegistry`, beide ohne
 Domain-Tools. Früher wurden nur die Boot-Instanzen hydratisiert — nach der
 Umstellung fehlten allen Agents ihre `query_*`-Sub-Agents bis zum Neustart.
@@ -2738,7 +2738,7 @@ und `/mcp-registries/…` → 404 `not_found` vor jedem Handler (MCP-Präzedenz 
 **Statische Header / API-Keys (#1912, ADR-0210):** `GET/PUT /api/v1/operator/mcp-servers/:id/headers`
 (und `headers` beim `POST /mcp-servers`), nur http/sse. Body `[{name, value?, secret}]`; ein geheimer
 Header wird als `{header_<name>}` in `mcp_servers.headers` gespeichert, der Wert liegt im Vault
-(`@omadia/mcp-config`, `<serverId>:header_<name>`), ohne `value` bleibt der gespeicherte. Geheime
+(`@idaria/mcp-config`, `<serverId>:header_<name>`), ohne `value` bleibt der gespeicherte. Geheime
 Config-Felder werden jetzt auch im Endpoint eingesetzt (`McpConfigService.getConfigEndpoint`); das
 Config-Schema von http/sse-Servern wird bei jedem Lesen/Speichern mit den Platzhaltern abgeglichen
 (`reconcileConfigSchema`), verschwundene Felder samt Vault-Secret gelöscht. UI:
@@ -2800,7 +2800,7 @@ Config-Schema von http/sse-Servern wird bei jedem Lesen/Speichern mit den Platzh
   jedem nicht internierten Ergebnis im `ToolDispatchService` (CLI, Loopback, Public MCP).
 - **MCP-Bilder (#1920, ADR-0272):** `mcpBinaryContent.ts` sammelt Bilder pro Dispatch; der
   Orchestrator hängt sie nur bei Bypass/ohne Guard und Provider-Capability `toolResultImages`
-  (`@omadia/llm-provider-api`, Anthropic) als Bildblock an den `tool_result`.
+  (`@idaria/llm-provider-api`, Anthropic) als Bildblock an den `tool_result`.
 - **Public MCP (#2305, ADR-0271):** `render_diagram`, `create_xlsx`, `create_docx` wieder
   servierbar; jedes Ergebnis läuft durch `PublicMcpPrivacyGate.checkResult` (Shield-Detektoren),
   nur sauber wird serviert. `ToolDispatchOptions.validateResult` darf async sein. Jeder
@@ -2808,7 +2808,7 @@ Config-Schema von http/sse-Servern wird bei jedem Lesen/Speichern mit den Platzh
 - **Delegation/Audit (#1906, #2308):** Agentenseite verlinkt `/admin/mcp?server=<id>`;
   `mcp_oauth_tokens.stored_by_*` (Migration 0120), `auth-status` → `sharedAuthorizationStoredBy`.
 - **Key-Löschung (#2310, ADR-0273):** Kernel-Service `publicMcpKeyBindings`
-  (`forgetDeletedKey`), von `@omadia/channel-api` 0.1.1 nach `DELETE /admin/keys/:id` gerufen.
+  (`forgetDeletedKey`), von `@idaria/channel-api` 0.1.1 nach `DELETE /admin/keys/:id` gerufen.
 - **OAuth-Callback-Seite (#1959):** de/en nach `Accept-Language` (`mcpOAuthCallbackPage.ts`).
 - **Chat-Store-Sweep (#2311):** der einmalige Sweep beim ersten `list()` entfernt auch alte
   Input-Card-Envelopes.
@@ -2832,7 +2832,7 @@ die Felder überleben das loose Result-Parsing (gleiches Muster wie
   Server-`ttlMs` geclampt auf 15 min
   (`MCP_TOOLLIST_MAX_TTL_MS`); fehlt `ttlMs`, greift ein Default von 60 s —
   **bewusste Spec-Abweichung** (Spec: fehlend ⇒ nicht cachen), Begründung in
-  ADR-0009; `OMADIA_MCP_TOOLLIST_TTL_MS=0` stellt spec-strikt zurück.
+  ADR-0009; `IDARIA_MCP_TOOLLIST_TTL_MS=0` stellt spec-strikt zurück.
 - **Invalidierung:** `notifications/tools/list_changed` purgt sofort (Handler
   wird vor `connect` registriert); `close()`/`closeAll()` purgen mit; Expiry
   lazy beim Read (kein Timer, wie `evictIdle`).
@@ -3254,7 +3254,7 @@ bekam keine Id, die auf seine Receipt-Zeile zeigt. Zwei Nähte gefixt:
   seinen Key (`userRef = { kind:'custom', id:'key:<uuid>' }`, #438). Da Canvas
   denselben `custom`-Kind nutzt, diskriminiert `orchestratorDispatcher.toChannelKind`
   jetzt am `key:`-Präfix und liefert die neue `ChannelKind` `'api'`
-  (`@omadia/plugin-api`, 1.14.0). `'api'` ist damit auch gültiges Ziel für
+  (`@idaria/plugin-api`, 1.14.0). `'api'` ist damit auch gültiges Ziel für
   `ai_disclosure_level_overrides` und erscheint unter `/health`
   `disclosure.channels` (in `AI_DISCLOSURE_CHANNEL_KINDS` **und**
   `DISPATCHED_CHANNEL_KINDS`, sonst parst der Override, greift aber nie).
@@ -3289,7 +3289,7 @@ security-architecture §7b).
 **`GET /api/v1/operator/provenance/verify`** (Chain-Walk + Checkpoint-
 Signaturen + Retention-Prefix inkl. `premature_deletion`-Regel aus #758) und
 **`GET /api/v1/operator/provenance/export`** (signierter JSONL-Export,
-Format `omadia-audit-export-v1`). Offline-Verifier:
+Format `idaria-audit-export-v1`). Offline-Verifier:
 `scripts/verify-audit-export.mjs` — zero-dep, dupliziert Kanonisierung/Hash
 BEWUSST unabhängig von `chain.ts` (Änderung dort = `hash_version`-Bump +
 Nachzug hier). UI: Chain-Status-Karte auf `/operator/receipts`. Doku +
@@ -3342,7 +3342,7 @@ Der Standard-Bot kommt aus `wireConductor({ defaultChannelBotKey })` =
 `DefaultChannelKeyProvider.defaultChannelKey()` (Teams). Der Kernel kennt dafür
 keine Plugin-ID und kein Env mehr. Wirft der Provider oder nennt er nichts, gibt
 es keinen Standard-Bot (nur provisionierte Bots routen, der Turn scheitert nicht).
-`@omadia/channel-teams` ab 0.45.0 nennt `28:<appId>` der Microsoft-365-App
+`@idaria/channel-teams` ab 0.45.0 nennt `28:<appId>` der Microsoft-365-App
 (`microsoft_app_id`, sonst env `MICROSOFT_APP_ID`), nur wenn es diesen Bot bedient;
 ein älteres Teams-Plugin nennt keinen.
 
@@ -3395,7 +3395,7 @@ aktive Facilitation bekannt" weiter. Neue Tabelle `conductor_ephemeral_run_state
 (`run_id` PK → `conductor_runs(id)` ON DELETE CASCADE, `agent_id`, `state JSONB`
 ≤ 16 KiB per CHECK, `updated_at`); Store `src/conductor/ephemeralRunStateStore.ts`.
 `conductorEphemeralRuns` bekommt drei owner-scoped Methoden (Kernel↔Plugin-Kontrakt,
-das Plugin `omadia-agent-facilitator` ≥ 0.6.0 ruft sie optional auf):
+das Plugin `idaria-agent-facilitator` ≥ 0.6.0 ruft sie optional auf):
 
 - `listOwnRuns({ agentId })` → `{ runId, workflowId, workflowSlug, patternId|null,
   expiresAt (ISO), payload, state|null }[]` — alle un-reapten, nicht abgelaufenen,
@@ -3463,7 +3463,7 @@ noch Template-Text; eine Await-Zeile wird einmal geschrieben und nie neu geschri
 deshalb joint `ConductorAwaitStore` den Run-Kontext in jeden SELECT und rendert solche
 Zeilen beim Lesen (keine Migration, kein Re-Render pro Leser).
 
-**Eine Grammatik.** Sie liegt in `@omadia/conductor-core` (`runTokens.ts`:
+**Eine Grammatik.** Sie liegt in `@idaria/conductor-core` (`runTokens.ts`:
 `isTemplateExpression`, `runTokenMatcher`) und wird von beiden Seiten benutzt — der
 Autoring-Prüfung, die ein getemplatetes `step.agentId` von `unknown_agent_ref`
 ausnimmt, und dem Runtime-Renderer. Driften die beiden, ist ein Token, das zur Laufzeit
@@ -3502,7 +3502,7 @@ Rollen-Auflösung nutzt eine zweite `buildRoleHolderRegistry`-Instanz über
 `conductorWiring.roleStore` (TODO #330: Conductor exponiert seine Registry),
 Conversation-Refs kommen aus `conductorWiring.channelBindingStore.getMany`.
 
-`@omadia/plugin-api` **1.7.0**: `TARGETED_SEND_SERVICE_NAME` + Shapes
+`@idaria/plugin-api` **1.7.0**: `TARGETED_SEND_SERVICE_NAME` + Shapes
 (plugin-api-eigen, da Dependency-Richtung sdk→plugin-api) — Workstream C
 (Facilitator) konsumiert das. Tests: `test/conversationRoster.test.ts`,
 `test/conversationEventHub.test.ts`, `test/targetedDelivery.test.ts`,
@@ -3790,7 +3790,7 @@ Wahrheit lesen (OM-74/75/78/84):
 ### Gedächtnis-Funktionen auf dem Abo-Weg (Beta-Runde 5, OM-102)
 
 Faktenextraktion, Themenerkennung und der Scratch-Promotion-Reaper hingen am
-Config-Key `anthropic_api_key` von `@omadia/orchestrator-extras` statt am
+Config-Key `anthropic_api_key` von `@idaria/orchestrator-extras` statt am
 LLM-Provider, der dem Orchestrator zugewiesen ist. Auf einer reinen
 Abo-Installation (`llm_provider: claude-cli`, kein Anthropic-Key) blieben alle
 drei aus, und das Dashboard sprach nur über Embeddings — meldete also „OK“,
@@ -3814,7 +3814,7 @@ erste, der sich bauen lässt, gewinnt:
 4. `anthropic` als historischer Default.
 
 Credential-Quelle (seit ADR-0215, #2240): nur der Kernel-Pool
-`llmProviderPool` (liest den Kernel-Scope `@omadia/orchestrator`, teilt dessen
+`llmProviderPool` (liest den Kernel-Scope `@idaria/orchestrator`, teilt dessen
 Circuit-Breaker); der eigene Vault-Scope zählt nur auf einem Host ohne Pool
 (Legacy, Unit-Tests). Stufe 2 fragt entsprechend, ob der Kernel-Scope einen
 Anthropic-Key hat. Der `llmProviderCatalog` wird durchgereicht — ohne ihn
@@ -3842,7 +3842,7 @@ das eager `getOptional` in `activate()` zulässig.
 **einmal je `activate()`** aufgelöst. Ändert sich das `llm_provider` des
 Orchestrators, baut die Zuweisungsseite extras neu — die Lehre aus #989: eine
 capability-relevante Änderung ist ein Rebuild, kein Update. Die Kante steht als
-Daten im Kernel: `inheritsProviderFrom: '@omadia/orchestrator'` am extras-Eintrag
+Daten im Kernel: `inheritsProviderFrom: '@idaria/orchestrator'` am extras-Eintrag
 von `LLM_PLUGINS` (`src/platform/pluginLlmReadiness.ts`), gespiegelt durch die
 exportierte Konstante `INHERITS_PROVIDER_FROM_PLUGIN_ID` im extras-Paket (ein
 Drift-Test hält beide gleich). `reactivateAfterProviderWrite`
@@ -3851,7 +3851,7 @@ Provider-Änderung (vorher `?? 'anthropic'` gegen nachher; unset → explizit
 `anthropic` zählt nicht) zuerst jedes installierte abhängige Plugin neu, dann das
 Plugin selbst. #1891: Ein Config- oder Secret-Write an ein **Provider-Plugin**
 (Manifest mit `llm_provider`-Block, z. B. `anthropic_base_url` von
-`@omadia/plugin-llm-anthropic`) zählt als Provider-Änderung für alle
+`@idaria/plugin-llm-anthropic`) zählt als Provider-Änderung für alle
 LLM-Plugins, die auf seiner Provider-Id laufen können
 (`llmPluginsUsingProvider`): erst das Provider-Plugin (es registriert den
 Deskriptor neu), dann in `rebuildOrder` die Agentenlaufzeit (immer, eine
@@ -3982,7 +3982,7 @@ getauscht. Tests: `test/orchestratorExtrasProviderResolution.test.ts`,
 Verifier und orchestrator-extras bauen ihre Provider nur noch aus dem
 Kernel-`llmProviderPool` (`optional_requires: llmProviderPool@1`); Provider-API-Keys
 liegen in einem Vault-Scope, `KERNEL_PROVIDER_CREDENTIAL_SCOPE`
-(`src/platform/kernelProviderCredentials.ts`, Id weiter `@omadia/orchestrator`).
+(`src/platform/kernelProviderCredentials.ts`, Id weiter `@idaria/orchestrator`).
 Der LLM-Zugang schreibt nur dorthin und baut alle installierten LLM-Plugins neu
 (`llmPluginsToRebuild`). `consolidateProviderCredentials` läuft bei jedem Boot nach
 `runLegacyBootstrap` und vor der ersten Plugin-Aktivierung: Kopien in den Scopes
@@ -4004,7 +4004,7 @@ konkreten Vaults (`FileSecretVault.onWrite` / `InMemorySecretVault.onWrite`,
 Typen in `src/secrets/vaultWriteEvents.ts`, bewusst **nicht** auf dem
 `SecretVault`-Interface). Der Listener
 (`src/platform/providerPoolInvalidation.ts`) reagiert nur auf den Scope
-`@omadia/orchestrator`:
+`@idaria/orchestrator`:
 
 - `provider:<id>/api_key` und das Legacy-`anthropic_api_key` →
   `invalidate(id)` + `health.markHealthy(id)`, denn ein neuer Key ist ein
@@ -4033,7 +4033,7 @@ dynamische Sub-Agenten behalten ihren Provider bis zum nächsten Rebuild — sie
 
 ### Reasoning-Blöcke im Tool-Loop: `ReasoningPart` (#1207)
 
-`ContentPart` in `@omadia/llm-provider-api` hat ein fünftes Mitglied:
+`ContentPart` in `@idaria/llm-provider-api` hat ein fünftes Mitglied:
 `ReasoningPart { type: 'reasoning', provider: ProviderId, raw: unknown }`
 (Contract 1.4.0, additiv). Es ist **opak** — niemand liest `raw`, niemand
 editiert oder sortiert es um.
@@ -4302,7 +4302,7 @@ verlängern). Jetzt gibt es einen Marker pro User.
   dieser Replica (4403), auf allen anderen vor dem nächsten Frame, sobald
   dessen letzte Prüfung älter als `WS_SESSION_FRAME_RECHECK_MS` (5 s) ist,
   bzw. im 60-s-Sweep, solange der Socket schweigt, und am `exp` des Tokens
-  mit 4401 — Details im Abschnitt „Canvas WebSocket-Transport (Omadia UI,
+  mit 4401 — Details im Abschnitt „Canvas WebSocket-Transport (idaria UI,
   PR-11)“. Den Builder-SSE-Stream (`GET /drafts/:id/events`) bindet
   `src/routes/builderEventsSession.ts` an dieselbe Sitzung: Er endet am `exp`
   des Tokens, sofort bei `onRevoked` auf dieser Replica und sobald
@@ -4353,7 +4353,7 @@ Woher das Token kommt (Boot-Wiring `initSetupToken` in `index.ts`):
 
 - `ADMIN_SETUP_TOKEN` gesetzt → dieses Token, es wird nie geloggt.
 - Kein Setup auf diesem Boot → kein Token, ein altes gespeichertes wird gelöscht.
-- Desktop-Kernel (`OMADIA_DESKTOP_EMBEDDED=true` **und** Loopback-`HOST`) → kein Token.
+- Desktop-Kernel (`IDARIA_DESKTOP_EMBEDDED=true` **und** Loopback-`HOST`) → kein Token.
   Eine Hälfte allein reicht nicht.
 - Sonst generiert, set-if-absent in `platform_settings` (`auth.setup_token`)
   gespeichert, also auf allen Replicas und über Neustarts gleich, und einmal pro Start
@@ -4420,7 +4420,7 @@ Der Handler steckt seit dieser Änderung in `routes/authLogin.ts` (wie `/renew` 
    zum Ergebnis als Fehlversuch, parallele Anfragen überholen das Budget also nicht.
 3. `provider.verify` (argon2) im zugelassenen Versuch. Alles außer Erfolg ist ein
    Fehlversuch, auch ein Throw. Der globale Slot wird im `finally` frei.
-4. Erfolg: Session-Cookie plus ein frisches **Geräte-Cookie** `omadia_login_device`
+4. Erfolg: Session-Cookie plus ein frisches **Geräte-Cookie** `idaria_login_device`
    (`auth/loginDeviceCookie.ts`, `auth/loginDevices.ts`): `v3.<id>.<exp>.<ep>.<tag>`,
    einmal pro Anmeldung, für das Konto, das der Provider **verifiziert** hat (dessen
    gespeicherte Adresse, nie die eingegebene). `ep` ist ein Fingerabdruck der
@@ -4507,7 +4507,7 @@ Postgres `test/auth/loginAccountFold.pg.test.ts`; UI
   `auditActorFromRequest(req)` aus `auth/adminAuditLog.ts`. `actor_id` ist die
   `users.id` aus dem Session-Claim `uid` (dieselbe uuid wie bei `auth.session_renew`
   und `auth.first_admin_create`), `actor_email` die Session-E-Mail. Nie
-  `omadia_user_id` (KG-Cluster-Id, anderer Namensraum) und nie `sub` (bei lokalen
+  `idaria_user_id` (KG-Cluster-Id, anderer Namensraum) und nie `sub` (bei lokalen
   Konten eine E-Mail, #775). Ein Token ohne `uid` liefert keine id, keine geratene.
   Ohne Session `{}` = Systemakteur. Neue Aktionen kommen als Member in den
   `AuditAction`-Union-Typ; die Konvention gilt auch für den API-Key-Cluster (#1329).
@@ -4652,7 +4652,7 @@ Jetzt erzeugt ein Wiedereintritt nur die Antwort neu:
   verändern würde, gar nicht (`privacySafeCorrection` → Retry zurückgehalten,
   Badge `failed`); ein Hint, der durchgeht, wird genau einmal maskiert, vom
   Retry-Lauf selbst. `buildCorrectionPrompt`
-  (`@omadia/verifier`) nennt nur noch die Claims (Wortlaut der Antwort),
+  (`@idaria/verifier`) nennt nur noch die Claims (Wortlaut der Antwort),
   Call-IDs und feste Anweisungen — kein `truth`, kein `detail`, keine
   Postcondition-Issues: die Evidenz holt der Verifier mit eigenem Zugriff
   (KG mandantenweit, Odoo-Reader des Plugins), nicht mit den Grants des Users.
@@ -4691,7 +4691,7 @@ Tests: `test/toolReplayLedger.test.ts`, `test/toolReplaySeams.test.ts`,
 
 **Boot (#1386).** `runCoreMigrations` (`platform/coreMigrations.ts`) ist der
 erste Postgres-Kontakt im Boot. Transiente Verbindungsfehler
-(`isTransientDbError` aus `@omadia/knowledge-graph-neon`, dieselbe Liste wie
+(`isTransientDbError` aus `@idaria/knowledge-graph-neon`, dieselbe Liste wie
 `waitForPostgres`: `ENOTFOUND`, `EAI_AGAIN`, `ECONNREFUSED`, `57P03`, …) werden
 mit Backoff (0,5 s → max. 5 s) bis zu 60 s wiederholt, mit einer Logzeile
 `waiting for Postgres (…)` pro Versuch. Danach endet der Prozess wie bisher.
@@ -4775,7 +4775,7 @@ zurücksetzen“, B3d) gibt es nicht mehr.
   angeboten wird, entscheidet allein `isCapabilityPlugin`
   (`plugins/capabilityPlugins.ts`): Kinds `integration`, `tool`, `skill` (und
   ein noch installiertes `agent`-Paket). Channels, Models, Archetypen,
-  System-Module, Templates, `@omadia/orchestrator` und Reference-only-Plugins
+  System-Module, Templates, `@idaria/orchestrator` und Reference-only-Plugins
   werden nie angeboten.
 - Bleibt: das Anhängen der Facilitation-Engine an Facilitator-Agenten
   (`platform/facilitatorEngineAttach.ts`, `attachFacilitationEngine` in
@@ -4940,7 +4940,7 @@ Selbst-Erweiterungs-Templates.
 `ctx.routes.register(prefix, router, { auth: 'teams-sso' })` lässt den Kernel
 ein Teams-Tab-SSO-Token (`Authorization: Bearer`) prüfen — Signatur gegen
 Entras JWKS (pro Tenant gecacht, Refetch gedrosselt), Tenant + App-ID eines
-Bots der installierten, aktiven `@omadia/channel-teams`, Teams-/M365-Client,
+Bots der installierten, aktiven `@idaria/channel-teams`, Teams-/M365-Client,
 delegiertes User-Token. Der Handler bekommt `req.teamsSsoUser`
 (`{ oid, tenantId, appId, upn? }`). Wie `'public'`/`'custom'` braucht die Route
 eine `permissions.public_paths`-Deklaration und die Operator-Freigabe; ein
@@ -4971,7 +4971,7 @@ Details im gleichnamigen Abschnitt am Ende dieses Dokuments. Neue Routen
   Anthropic-Messages-Anfragen über den Kernel, der die Credentials hält.
 - Kernel-Service `agentEnvelope@1` (S3b, nur für `system-module`,
   `src/platform/agentEnvelopeService.ts`): die Hülle genau eines Agenten per
-  `agents.id`, ohne Modell; für `@omadia/ui-orchestrator`. Details im
+  `agents.id`, ohne Modell; für `@idaria/ui-orchestrator`. Details im
   Abschnitt „S3b: Contract-Schritt“ am Ende.
 - Kernel-Service `agentDirectory@1` (nur für `channel`-Plugins,
   `src/platform/agentDirectoryService.ts`): die Agenten, die eine Person in
@@ -5024,7 +5024,7 @@ in `wiring.ts` (aus `index.ts` aufgerufen).
   (`agent_triggers.labels` als `{ contextKey, readers, labels }`, `[]` = keine,
   beschädigt = unbekannte Leser). Der
   Turn eines Firings läuft darin geseedet (`runWithSeededDiscretion` aus
-  `@omadia/orchestrator`) und wird wie der Turn einer Person geprüft. Eine
+  `@idaria/orchestrator`) und wird wie der Turn einer Person geprüft. Eine
   zurückgehaltene Antwort wird nicht gesendet und zählt als Fehler. `post` und
   `deliver` prüft `refusedByDiscretion` gegen die gespeicherten Labels, schon
   beim Anlegen (`Error: (discretion)`). Routinen laufen in `runOnce` als Turn
@@ -5200,7 +5200,7 @@ gelöschten Chat noch lokal hat, legt ihn beim nächsten Laden wieder an (ohne
 Bindung); der Bestätigungstext sagt das.
 
 **Agent anlegen: Fehlercodes** (`POST /api/v1/operator/agents`, #1885). Ein
-Slug, der nicht `AGENT_SLUG_RE` entspricht (exportiert von `@omadia/orchestrator`,
+Slug, der nicht `AGENT_SLUG_RE` entspricht (exportiert von `@idaria/orchestrator`,
 `configStore.ts`), ist `400 invalid_body` mit `issues[].path = 'slug'` statt
 `409 config_validation`; ein vergebener Slug ist `409 slug_taken` (`slug`). Die
 Agenten-Seite übersetzt diese Codes (`useAgentApiErrorText.ts`), behält die
@@ -5355,7 +5355,7 @@ Tests: `test/builder/draftTurnLock.test.ts`, `test/builder/builderAgentStop.test
   selbst 401 zu antworten. Ausnahme nur Desktop-Kernel (`isDesktopLoopbackKernel` →
   `mcpOAuthSessionlessCallback`). Der Auth-Failure-Hook in `index.ts` startet keinen Flow mehr und
   schreibt keine Authorize-URL in den Modelltext.
-- **Tool-Ausgaben pro Turn (#1961, ADR-0177).** `PerTurnBuffer` (`@omadia/diagrams`); Office
+- **Tool-Ausgaben pro Turn (#1961, ADR-0177).** `PerTurnBuffer` (`@idaria/diagrams`); Office
   und Diagrams legen Ausgaben unter der Turn-ID ab, der Sink (im Turn-Kontext aufgerufen) leert
   nur den eigenen Turn. Vertrag dokumentiert an `NativeToolAttachmentSink`. Seit #2303 leert
   auch ein CLI-Turn die Sinks (`CliChatAgentDeps.drainTurnAttachments` →
@@ -5686,8 +5686,8 @@ migrations/0029_datasets.sql`); pro Dataset genau EIN `Dataset`-Graph-Node
   queryDatasetRows,deleteDataset}` plus das **optionale** `countDatasets`
   (`plugin-api/src/knowledgeGraph.ts`; `listDatasets` nimmt seit #532 auch
   `offset` — additiv, plugin-api 1.7.0), implementiert in
-  `@omadia/knowledge-graph-neon` (echtes SQL) UND
-  `@omadia/knowledge-graph-inmemory` (volle Parität, kein Stub). Die
+  `@idaria/knowledge-graph-neon` (echtes SQL) UND
+  `@idaria/knowledge-graph-inmemory` (volle Parität, kein Stub). Die
   extras-Wrapper (captureFiltering/inconsistencyTriggering/mergeTriggering)
   reichen `countDatasets` nur durch, wenn der innere Graph es kann —
   keine fabrizierten Totals.
@@ -5697,7 +5697,7 @@ migrations/0029_datasets.sql`); pro Dataset genau EIN `Dataset`-Graph-Node
   `ingestAttachments` — ersetzt den bisherigen 20.000-Zeichen-Text-Cutoff
   für CSVs).
 - **Privacy:** jede importierte Zeile läuft vor dem Schreiben durch den
-  bestehenden C0-Regex-Baseline-Detector (`@omadia/plugin-privacy-guard`'s
+  bestehenden C0-Regex-Baseline-Detector (`@idaria/plugin-privacy-guard`'s
   `createBaselineDetector`/`maskPrompt`) — dieselbe Pipeline, die
   Freitext-User-Prompts schützt. Nur `string`/`date`-Spalten werden
   gescannt (Details + Kosten-Hinweis in `datasetImport.ts`'s Modul-Doc).
@@ -5852,11 +5852,11 @@ Users sofort (`users.session_version`, §3 „Serverseitiger Sitzungs-Widerruf�
 |---|---|
 | `TRUSTED_PROXY_ADDRESSES` | Welche Hops für den Client sprechen dürfen. Wird Express' `trust proxy` und entscheidet damit, ob `req.secure` / `req.protocol` / `req.hostname` / `req.ip` den `X-Forwarded-*`-Headern des Requests glauben. Komma-Liste aus Adressen, `IP/bits`-Blöcken oder `loopback`/`linklocal`/`uniquelocal`; leer (Default) = `none`, kein Hop wird geglaubt. **Keine Hop-Zahl:** Express zählt vertrauenswürdige Hops vom Server aus **inklusive des unmittelbaren Peers**, `1` würde also einem direkt verbundenen Client seinen eigenen gefälschten Header glauben — eine nackte Zahl lehnt der Boot mit Begründung ab. Max. 16 Einträge. Vor #1310 stand hier `true`, und damit konnte der Absender eines Requests das `Secure`-Flag seiner eigenen Auth-Cookies wählen. Setze die Adresse des vorgeschalteten Proxys (web-ui-Container, Caddy/Traefik/nginx); `loopback` für Desktop-Installationen — Vorsicht, dann ist alles auf Loopback vertrauenswürdig. Ungültiger Wert → Config-Fehler beim Boot. |
 | `PUBLIC_SCHEME` | Über welches Schema Clients dieses Deployment erreichen. Steuert **jede** schema-abhängige Entscheidung im Prozess: das `Secure`-Flag der Session-, Login-Device- und OIDC-PKCE-Cookies (`requestIsSecure` in `src/http/requestTrust.ts`) **und** die `https`/`wss`-URLs des Pairing-Descriptors. `auto` (Default) folgt der Verbindung über `req.secure`, das `X-Forwarded-Proto` nur von den oben genannten Hops anwendet. `https` für einen Reverse-Proxy, der TLS terminiert aber **kein** `X-Forwarded-Proto` setzt — `auto` kann das nicht von echtem Plain-HTTP unterscheiden, und dem Header von jedem Absender zu glauben war genau der Bug. `http` für ein absichtlich unverschlüsseltes Deployment. Ein Setting statt eines Cookie-Flags, weil ein Deployment, das für seine Cookies HTTPS erklärt, auch `wss://` ausliefern muss: ein `ws://` auf einer HTTPS-Seite blockt der Browser als Mixed Content. Fly und Render setzen `https` (Edge-Adressen sind nicht stabil benennbar). Ungültiger Wert → Config-Fehler beim Boot. |
-| `WEB_UI_PUBLIC_SCHEME` | **Liest der web-ui-Prozess, nicht dieser.** Der `/bot-api`-Proxy setzt `X-Forwarded-Proto` selbst und verwirft den Wert des Browsers. Eine **Erklärung**, keine Ableitung: ein Next-Route-Handler kann seinen eigenen TLS-Zustand nicht beobachten — `NextRequest` hat keinen Socket, und `req.nextUrl.protocol` baut Next aus genau diesem Header, eine Ableitung würde den Browser-Wert also zurückschleusen. `http` (Default) oder `https` hinter einer TLS-terminierenden Edge (Fly, Render) — kein Relay-Modus, `https` deckt diesen Fall bereits ab. Derselbe Wert bestimmt auch das Schema des Pairing-Descriptors, den web-ui unter `/.well-known/omadia-ui` ausliefert. |
+| `WEB_UI_PUBLIC_SCHEME` | **Liest der web-ui-Prozess, nicht dieser.** Der `/bot-api`-Proxy setzt `X-Forwarded-Proto` selbst und verwirft den Wert des Browsers. Eine **Erklärung**, keine Ableitung: ein Next-Route-Handler kann seinen eigenen TLS-Zustand nicht beobachten — `NextRequest` hat keinen Socket, und `req.nextUrl.protocol` baut Next aus genau diesem Header, eine Ableitung würde den Browser-Wert also zurückschleusen. `http` (Default) oder `https` hinter einer TLS-terminierenden Edge (Fly, Render) — kein Relay-Modus, `https` deckt diesen Fall bereits ab. Derselbe Wert bestimmt auch das Schema des Pairing-Descriptors, den web-ui unter `/.well-known/idaria-ui` ausliefert. |
 
 | Variable | Wirkung |
 |---|---|
-| `WS_SESSION_FRAME_RECHECK_MS` | Offene Channel-WebSockets (Canvas): ein Frame erreicht das Plugin nur, wenn die Prüfung der Sitzung höchstens so viele ms vor seiner Ankunft begann; sonst liest die Registry die `users`-Zeile erneut (ein Point-Read), während der Frame wartet. Bestimmt, wie schnell ein Widerruf auf einer anderen Replica einen aktiven Socket stoppt (ein schweigender Socket wird alle 60 s geprüft). Default `5000`, erlaubt `0`–`60000` (zod-validiert beim Boot, ein leerer Wert heißt Default); `0` prüft jeden Frame. Ist die Zeile nicht lesbar, werden Frames abgewiesen (Canvas: `turn_error`), der Socket bleibt offen. Siehe „Canvas WebSocket-Transport (Omadia UI, PR-11)“. |
+| `WS_SESSION_FRAME_RECHECK_MS` | Offene Channel-WebSockets (Canvas): ein Frame erreicht das Plugin nur, wenn die Prüfung der Sitzung höchstens so viele ms vor seiner Ankunft begann; sonst liest die Registry die `users`-Zeile erneut (ein Point-Read), während der Frame wartet. Bestimmt, wie schnell ein Widerruf auf einer anderen Replica einen aktiven Socket stoppt (ein schweigender Socket wird alle 60 s geprüft). Default `5000`, erlaubt `0`–`60000` (zod-validiert beim Boot, ein leerer Wert heißt Default); `0` prüft jeden Frame. Ist die Zeile nicht lesbar, werden Frames abgewiesen (Canvas: `turn_error`), der Socket bleibt offen. Siehe „Canvas WebSocket-Transport (idaria UI, PR-11)“. |
 | `USAGE_FX_DISABLED` | `true` schaltet den Abruf des EZB-Tageskurses für die EUR-Ansicht des Kosten-Dashboards ab (`GET www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml`, ohne Credentials, höchstens alle 6 h). Default aus — für air-gapped oder egress-beschränkte Installationen. Ohne Kurs bleibt das Dashboard in USD. Siehe Abschnitt Usage-Telemetrie, Lesepfad. |
 
 ### Auto-Merge von Memory-Duplikaten (ADR-0190, #1835)
@@ -5868,20 +5868,20 @@ Users sofort (`users.session_version`, §3 „Serverseitiger Sitzungs-Widerruf�
 
 | Variable | Wirkung |
 |---|---|
-| `GRAPH_EMBEDDING_BACKFILL_ENABLED`, `GRAPH_EMBEDDING_BACKFILL_INTERVAL_MINUTES`, `GRAPH_EMBEDDING_BACKFILL_BATCH_SIZE`, `GRAPH_EMBEDDING_BACKFILL_MAX_ATTEMPTS` | Seeden die gleichnamigen Settings (`graph_embedding_backfill_*`) von `@omadia/knowledge-graph-neon`. `bootstrapKnowledgeGraphFromEnv` schreibt nur **gesetzte** Variablen und merkt sich im versteckten Key `_env_seeded`, welche Werte vom Boot stammen (`src/plugins/envSeededConfig.ts`). Ein vom Boot geschriebener Wert folgt der Variable bei jedem Boot (geändert oder, wenn die Variable wegfällt, entfernt → Plugin-Default). Speichert ein Operator den Wert im Store, gewinnt er; eine gesetzte Variable, die er überdeckt, loggt der Boot als `⚠ … is ignored`. Alt-Installationen ohne Marker: Werte gleich dem eingebauten Default (`true`/`5`/`20`/`5`, vom alten Migrationspfad immer geschrieben) zählen als Boot-Werte. Validierung in `config.ts` bleibt (Wert außerhalb des Bereichs stoppt den Boot). |
-| `MEMORY_SEED_DIR`, `MEMORY_SEED_MODE` | Seit #2299 nach derselben Regel (`memorySeedSeeds`, `seed_dir`/`seed_mode` von `@omadia/memory` bzw. `@omadia/memory-postgres`), bei jedem Boot. Ungesetztes `MEMORY_SEED_DIR` schreibt den Kernel-Default (aufgelöster Pfad `./seed/memory`) statt den Key zu löschen, weil der Plugin-Default (`memory-seed`) ein anderes Verzeichnis ist (`EnvSeed.fallback`, ADR-0264). |
-| `OLLAMA_BASE_URL`, `OLLAMA_EMBEDDING_MODEL`, `GRAPH_EMBEDDING_MAX_CONCURRENT` | Seit #2299 nach derselben Regel für `@omadia/embeddings` (`ollama_base_url`, `ollama_model`, `max_concurrent`), bei jedem Boot statt des alten „Env gewinnt, wenn gesetzt“. Ungesetzte URL entfernt eine Boot-URL (kein Client); `max_concurrent` fällt auf den Kernel-Default `2` zurück (Plugin-Default wäre 4). Alt-Werte ohne Marker, die dem gesetzten Env-Wert entsprechen, zählen als Boot-Werte. |
-| `TOPIC_CLASSIFIER_MODEL`, `TOPIC_UPPER_THRESHOLD`, `TOPIC_LOWER_THRESHOLD` | Seit #2299 nach derselben Regel für `@omadia/orchestrator-extras` (`fact_extractor_model`, `topic_classifier_model`, `topic_*_threshold`), bei jedem Boot statt nur bei der Erstinstallation. |
+| `GRAPH_EMBEDDING_BACKFILL_ENABLED`, `GRAPH_EMBEDDING_BACKFILL_INTERVAL_MINUTES`, `GRAPH_EMBEDDING_BACKFILL_BATCH_SIZE`, `GRAPH_EMBEDDING_BACKFILL_MAX_ATTEMPTS` | Seeden die gleichnamigen Settings (`graph_embedding_backfill_*`) von `@idaria/knowledge-graph-neon`. `bootstrapKnowledgeGraphFromEnv` schreibt nur **gesetzte** Variablen und merkt sich im versteckten Key `_env_seeded`, welche Werte vom Boot stammen (`src/plugins/envSeededConfig.ts`). Ein vom Boot geschriebener Wert folgt der Variable bei jedem Boot (geändert oder, wenn die Variable wegfällt, entfernt → Plugin-Default). Speichert ein Operator den Wert im Store, gewinnt er; eine gesetzte Variable, die er überdeckt, loggt der Boot als `⚠ … is ignored`. Alt-Installationen ohne Marker: Werte gleich dem eingebauten Default (`true`/`5`/`20`/`5`, vom alten Migrationspfad immer geschrieben) zählen als Boot-Werte. Validierung in `config.ts` bleibt (Wert außerhalb des Bereichs stoppt den Boot). |
+| `MEMORY_SEED_DIR`, `MEMORY_SEED_MODE` | Seit #2299 nach derselben Regel (`memorySeedSeeds`, `seed_dir`/`seed_mode` von `@idaria/memory` bzw. `@idaria/memory-postgres`), bei jedem Boot. Ungesetztes `MEMORY_SEED_DIR` schreibt den Kernel-Default (aufgelöster Pfad `./seed/memory`) statt den Key zu löschen, weil der Plugin-Default (`memory-seed`) ein anderes Verzeichnis ist (`EnvSeed.fallback`, ADR-0264). |
+| `OLLAMA_BASE_URL`, `OLLAMA_EMBEDDING_MODEL`, `GRAPH_EMBEDDING_MAX_CONCURRENT` | Seit #2299 nach derselben Regel für `@idaria/embeddings` (`ollama_base_url`, `ollama_model`, `max_concurrent`), bei jedem Boot statt des alten „Env gewinnt, wenn gesetzt“. Ungesetzte URL entfernt eine Boot-URL (kein Client); `max_concurrent` fällt auf den Kernel-Default `2` zurück (Plugin-Default wäre 4). Alt-Werte ohne Marker, die dem gesetzten Env-Wert entsprechen, zählen als Boot-Werte. |
+| `TOPIC_CLASSIFIER_MODEL`, `TOPIC_UPPER_THRESHOLD`, `TOPIC_LOWER_THRESHOLD` | Seit #2299 nach derselben Regel für `@idaria/orchestrator-extras` (`fact_extractor_model`, `topic_classifier_model`, `topic_*_threshold`), bei jedem Boot statt nur bei der Erstinstallation. |
 | `MEMORY_BACKEND` | Gilt nur, solange auf `/admin/memory-backend` keine Auswahl gespeichert ist. Die gespeicherte Auswahl (`memory_backend`) gewinnt bei **jedem** Boot und wird beim Provider-Wechsel auf den neu installierten Sibling übertragen (#1834, ADR-0192). |
 
 ### Self-Update und Release-Check (#432, #1381)
 
 | Variable | Wirkung |
 |---|---|
-| `OMADIA_VERSION` | Build-Stempel, von `publish-images.yml` ins Image geschrieben. Middleware und web-ui melden ihn über `/health` (`version`, web-ui seit #1382), der Updater-Gate wartet darauf. Ungesetzt ⇒ `unknown`. In `docker-compose.yaml` bewusst nicht gesetzt (ein leerer Wert würde den Stempel überschreiben); im Projekt-`.env` pinnt er nur das Image-Tag. |
-| `OMADIA_UPDATER_URL` / `OMADIA_UPDATER_TOKEN` | Updater-Sidecar aus `docker-compose.update.yaml`. Ungesetzt ⇒ Admin → Update ist notify-only. Token ≥ 16 Zeichen, Pflicht sobald die URL gesetzt ist. |
-| `OMADIA_RELEASE_REPO` | `owner/repo` für den „neueres Release?“-Check, Default `byte5ai/omadia`. |
-| `OMADIA_RELEASE_TOKEN` | Optionaler PAT für denselben Check. Unauthentifiziert erlaubt GitHub 60 Requests/h pro IP, geteilt hinter einem NAT. Ein fehlgeschlagener Check wird negativ gecacht (`update/releaseLookup.ts`): 1 min, verdoppelt bis 5 min, oder bis `retry-after` / `x-ratelimit-reset` bei 403/429; „Jetzt prüfen“ (`?refresh=true`) umgeht die Wartezeit. |
+| `IDARIA_VERSION` | Build-Stempel, von `publish-images.yml` ins Image geschrieben. Middleware und web-ui melden ihn über `/health` (`version`, web-ui seit #1382), der Updater-Gate wartet darauf. Ungesetzt ⇒ `unknown`. In `docker-compose.yaml` bewusst nicht gesetzt (ein leerer Wert würde den Stempel überschreiben); im Projekt-`.env` pinnt er nur das Image-Tag. |
+| `IDARIA_UPDATER_URL` / `IDARIA_UPDATER_TOKEN` | Updater-Sidecar aus `docker-compose.update.yaml`. Ungesetzt ⇒ Admin → Update ist notify-only. Token ≥ 16 Zeichen, Pflicht sobald die URL gesetzt ist. |
+| `IDARIA_RELEASE_REPO` | `owner/repo` für den „neueres Release?“-Check, Default `byte5ai/idaria`. |
+| `IDARIA_RELEASE_TOKEN` | Optionaler PAT für denselben Check. Unauthentifiziert erlaubt GitHub 60 Requests/h pro IP, geteilt hinter einem NAT. Ein fehlgeschlagener Check wird negativ gecacht (`update/releaseLookup.ts`): 1 min, verdoppelt bis 5 min, oder bis `retry-after` / `x-ratelimit-reset` bei 403/429; „Jetzt prüfen“ (`?refresh=true`) umgeht die Wartezeit. |
 
 ### Ersteinrichtung
 
@@ -5890,7 +5890,7 @@ Siehe §3 „Ersteinrichtung `POST /api/v1/auth/setup`“ und `docs/security-arc
 | Variable | Wirkung |
 |---|---|
 | `ADMIN_SETUP_TOKEN` | Setup-Token, das der Wizard im Body-Feld `setup_token` verlangt. 16 bis 512 Zeichen (sonst bricht der Boot mit Config-Fehler ab), ein leerer Wert gilt als nicht gesetzt (`optionalNonEmpty`). Nicht gesetzt: Die Middleware generiert beim Start ein Token, speichert es in `platform_settings` (gleich auf allen Replicas und über Neustarts, bis der erste Admin existiert) und loggt es einmal pro Start (`setup token: …`). Ein gesetzter Wert wird nie geloggt. Wer den Wert vor dem ersten Start kennen will (etwa für ein Deploy-Skript), setzt ihn selbst (`openssl rand -base64 24`). |
-| `OMADIA_DESKTOP_EMBEDDED` | `true`/`false`, Default `false`. Setzt **nur** der Supervisor der Desktop-App. Zusammen mit einer Loopback-`HOST` braucht der Wizard kein Token. Allein wirkt der Schalter nicht, und `HOST=127.0.0.1` ohne ihn auch nicht (Reverse-Proxy auf demselben Host). Nicht auf Servern setzen. |
+| `IDARIA_DESKTOP_EMBEDDED` | `true`/`false`, Default `false`. Setzt **nur** der Supervisor der Desktop-App. Zusammen mit einer Loopback-`HOST` braucht der Wizard kein Token. Allein wirkt der Schalter nicht, und `HOST=127.0.0.1` ohne ihn auch nicht (Reverse-Proxy auf demselben Host). Nicht auf Servern setzen. |
 | `HOST` | Bind-Adresse des Kernels, Default `::`. Für die Setup-Token-Ausnahme zählt nur eine literale Loopback-Adresse (`127.0.0.0/8`, `::1`, `::ffff:127.x`), kein `localhost`. |
 | `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `ADMIN_BOOTSTRAP_DISPLAY_NAME` | Deklarativer Seed statt Wizard: Ist die `users`-Tabelle beim Boot leer und sind E-Mail und Passwort (8 bis 1024 Zeichen) gesetzt, legt der Boot diesen Admin über `createFirstAdmin` an. Der Wizard bleibt dann zu. Ungültige Werte loggen den Grund und fallen auf den Wizard zurück. Ein Passwort über 1024 Zeichen stoppt dagegen den Boot, bevor ein Konto entsteht, weil die Anmeldung es ablehnen würde. |
 
@@ -5911,8 +5911,8 @@ Die Schwellen der drei Schichten und die Reserve für Geräte-Cookies sind Konst
 | Variable | Wirkung |
 |---|---|
 | `MCP_STDIO_ENABLED` | `true`/`false`, Default `true` (Verhalten wie vor #1342). Ein stdio-MCP-Server startet seine Kommandozeile als Kindprozess der Middleware, mit deren OS-User, Dateisystem und Netz. `false` schaltet das ab: Anlegen wird mit 400 `mcp_stdio_disabled` / `code: stdio_disabled` abgelehnt, manuell (`POST /api/v1/operator/mcp-servers` mit `transport: stdio`) wie per Katalog-Import (`POST …/mcp-servers/from-registry`, der auf einen stdio-/`npx`-Eintrag auflöst). Bestehende stdio-Zeilen bleiben gespeichert, werden aber beim Verbinden abgewiesen (Discover → 502 `mcp_discover_failed` / `code: stdio_disabled`, Re-Scan aller Server, periodischer Re-Scan, Tool-Aufrufe zur Laufzeit); es wird kein Prozess gestartet. Der Compose-Stack setzt `false` (`middleware/compose.defaults.env`, ADR-0211, #1914): ein stdio-Kind läuft unter dem Middleware-User und kann `/proc/1/environ` (`VAULT_KEY`, `DATABASE_URL`) und `/data` lesen. Wieder einschalten mit `MCP_STDIO_ENABLED=true` in `middleware/.env`. |
-| `MCP_STDIO_RUN_AS` | Optional, POSIX-Benutzername (#2306, ADR-0270). Jedes stdio-MCP-Kind startet über `sudo -n -E -H -u <user> --`; das Image setzt `omadia-mcp`, legt den System-User an und liefert die sudoers-Regel (`node ALL=(omadia-mcp) NOPASSWD:SETENV: ALL`, `!use_pty`, `runcwd=~`). Das Kind läuft unter eigener UID: kein Lesen von `/proc/1/environ` (`VAULT_KEY`, `DATABASE_URL`, Provider-Keys) und kein Zugriff auf `/data` (Entrypoint setzt `0700`). Gesetzt und der Wechsel klappt nicht (Probe `sudo … -- true`, Erfolg gecacht, Fehler 30 s): Connect wird mit `code: stdio_isolation_unavailable` abgewiesen (Discover → 502 `mcp_discover_failed`), kein Prozess, kein Fallback. Ungesetzt (from-source, Desktop): Kind läuft unter dem Middleware-User. Die Env des Kinds ist immer bereinigt: SDK-Basis + `LANG`/`LC_ALL`/`LC_CTYPE`/`TZ` + Config-Env der Zeile (`stdioLaunch`). Ein `/bin/sh`-Shim setzt `umask 077` und pro Server einen eigenen npm-Cache (`$HOME/.npm-cache/<sha256(id)[:16]>`); er ist zugleich Supervisor (#2329, ADR-0317): Server in eigener Prozessgruppe (`setsid`), bei SIGTERM oder totem sudo-Elternprozess TERM an die Gruppe, nach `MCP_STDIO_STOP_GRACE_S` (3 s) KILL — kein Waisenprozess unter `omadia-mcp`. Alle stdio-Server teilen den einen User und können gegenseitig ihre Config-Werte lesen (Restrisiko ADR-0270). Netz und CPU teilt das Kind weiter mit der Middleware. `GET /mcp-servers` meldet `stdioIsolationError`, wenn die Probe scheitert. |
-| `REGISTRY_URLS` | JSON-Liste `[{name,url,token?}]` der Plugin-Registries (Hub-Quellen). Wird **nur beim ersten Boot** gelesen (#1483): `seedRegistriesOnFirstBoot` schreibt die Liste nach `platform_settings` → `registry.list`; danach verwaltet Admin · Registries sie, und eine geleerte Liste bleibt über Neustarts leer. Ungesetzt → `hub.omadia.ai`; `'[]'` → Instanz ohne Registry (ZIP-Upload geht weiter). DB-loser Boot seedet weiterhin bei jedem Start. |
+| `MCP_STDIO_RUN_AS` | Optional, POSIX-Benutzername (#2306, ADR-0270). Jedes stdio-MCP-Kind startet über `sudo -n -E -H -u <user> --`; das Image setzt `idaria-mcp`, legt den System-User an und liefert die sudoers-Regel (`node ALL=(idaria-mcp) NOPASSWD:SETENV: ALL`, `!use_pty`, `runcwd=~`). Das Kind läuft unter eigener UID: kein Lesen von `/proc/1/environ` (`VAULT_KEY`, `DATABASE_URL`, Provider-Keys) und kein Zugriff auf `/data` (Entrypoint setzt `0700`). Gesetzt und der Wechsel klappt nicht (Probe `sudo … -- true`, Erfolg gecacht, Fehler 30 s): Connect wird mit `code: stdio_isolation_unavailable` abgewiesen (Discover → 502 `mcp_discover_failed`), kein Prozess, kein Fallback. Ungesetzt (from-source, Desktop): Kind läuft unter dem Middleware-User. Die Env des Kinds ist immer bereinigt: SDK-Basis + `LANG`/`LC_ALL`/`LC_CTYPE`/`TZ` + Config-Env der Zeile (`stdioLaunch`). Ein `/bin/sh`-Shim setzt `umask 077` und pro Server einen eigenen npm-Cache (`$HOME/.npm-cache/<sha256(id)[:16]>`); er ist zugleich Supervisor (#2329, ADR-0317): Server in eigener Prozessgruppe (`setsid`), bei SIGTERM oder totem sudo-Elternprozess TERM an die Gruppe, nach `MCP_STDIO_STOP_GRACE_S` (3 s) KILL — kein Waisenprozess unter `idaria-mcp`. Alle stdio-Server teilen den einen User und können gegenseitig ihre Config-Werte lesen (Restrisiko ADR-0270). Netz und CPU teilt das Kind weiter mit der Middleware. `GET /mcp-servers` meldet `stdioIsolationError`, wenn die Probe scheitert. |
+| `REGISTRY_URLS` | JSON-Liste `[{name,url,token?}]` der Plugin-Registries (Hub-Quellen). Wird **nur beim ersten Boot** gelesen (#1483): `seedRegistriesOnFirstBoot` schreibt die Liste nach `platform_settings` → `registry.list`; danach verwaltet Admin · Registries sie, und eine geleerte Liste bleibt über Neustarts leer. Ungesetzt → `hub.idaria.ai`; `'[]'` → Instanz ohne Registry (ZIP-Upload geht weiter). DB-loser Boot seedet weiterhin bei jedem Start. |
 | `REGISTRY_FETCH_TIMEOUT_MS` | Deadline für den Index-Abruf einer Registry, Body inklusive (#1458). Default `5000`, Werte über `8000` werden geklemmt, damit `GET /api/v1/store/plugins` unter dem 10-s-Budget der Web-UI (`RSC_FETCH_TIMEOUT_MS`) antwortet. Ergebnisse cacht `RegistryClient` pro Registry (5 min ok, 60 s Fehler), parallele Anfragen teilen einen Abruf, jede Admin-Änderung leert den Cache. Artefakt-Downloads haben eine eigene 120-s-Deadline. |
 | `MCP_RESCAN_INTERVAL_MS` | Intervall des periodischen Re-Scans aller aktiven MCP-Server in ms (`src/index.ts`), Default 6 h, `0` schaltet ihn ab. Prüft bei jedem Lauf dieselbe Outbound-Regel und denselben stdio-Schalter wie ein manueller Discover. |
 
@@ -5920,7 +5920,7 @@ Die Schwellen der drei Schichten und die Reserve für Geräte-Cookies sind Konst
 
 | Variable | Wirkung |
 |---|---|
-| `PUBLIC_MCP_ENABLED` | `true`/`false`, Default `false`. Mountet `POST /api/v1/mcp` (auch mit einem abschließenden `/`). Aus: keine Route. `serverInfo.version` ist die Build-Version (`OMADIA_VERSION`, sonst `unknown`). Jede authentifizierte Anfrage landet im Usage-Log des Keys (`/admin/api-keys`, #1936). |
+| `PUBLIC_MCP_ENABLED` | `true`/`false`, Default `false`. Mountet `POST /api/v1/mcp` (auch mit einem abschließenden `/`). Aus: keine Route. `serverInfo.version` ist die Build-Version (`IDARIA_VERSION`, sonst `unknown`). Jede authentifizierte Anfrage landet im Usage-Log des Keys (`/admin/api-keys`, #1936). |
 | `PUBLIC_MCP_ALLOW_WITHOUT_PRIVACY_MASKING` | `true`/`false`, Default `false`. Ohne Privacy-Provider lehnt `tools/call` sonst jeden Aufruf ab. Nur für Installationen, deren freigegebene Tools nachweislich keine Personendaten tragen. |
 
 Die Outbound-Regel für operator-konfigurierte MCP-Ziele (Registry-URL, `http`-/`sse`-Endpoint) hat keine Env-Variable: Link-Local- und Cloud-Metadata-Ziele werden immer abgewiesen (400 bzw. 502 mit `code: blocked_host`), private und Loopback-Adressen bleiben erlaubt.
@@ -5932,21 +5932,21 @@ AGENTS.md jede Env-Variable an einer Stelle dokumentiert haben will:
 
 | Variable | Wirkung |
 |---|---|
-| `OMADIA_EXPECT_LOOPBACK=1` | Die Loopback-MCP-Tests **scheitern** statt sich selbst zu überspringen, wenn die Sandbox keinen 127.0.0.1-Listener erlaubt. Ohne das meldet ein Runner ohne Listener die ganze Datei grün, ohne etwas zu prüfen (#1017). CI setzt es. |
-| `OMADIA_CLI_LIVE_PROBE=1` | Startet die Live-Probe: echte `claude`-CLI mit dem Produktions-argv, die einen Shell-Befehl ablehnen muss. Kostet Abo-Kontingent und braucht eine eingeloggte CLI, daher opt-in. |
-| `OMADIA_CLI_NEGATIVE_CONTROL=1` | Ergänzt die Probe um die Gegenprobe mit dem argv von vor #991, das erwartungsgemäß ein Built-in-Tool erreicht. Lässt die CLI dabei bewusst einen Shell-Befehl auf dieser Maschine ausführen, deshalb ein eigener Schalter. |
-| `OMADIA_EMBEDDED_PG_IT=require` | Wird nur vom Desktop-Test `desktop/test/embeddedDb.integration.test.mts` gelesen (läuft mit `npm test` in `desktop/`), nicht von der Desktop-App. Die Datei **scheitert** dann, statt sich zu überspringen, wenn `desktop/node_modules` keine `@embedded-postgres`-Engine für die Plattform enthält oder der Test als root läuft (initdb verweigert root), und statt ihre pgvector-Prüfungen wegzulassen, wenn in der Engine kein pgvector eingespielt ist. Ohne den Schalter meldet ein solcher Lauf die Datei grün, obwohl er weniger oder nichts geprüft hat. Nur der Wert `require` wirkt. Der Workflow `desktop-apps` setzt ihn unter macOS und Linux, nachdem er pgvector eingespielt hat; unter Windows läuft der Test dort nicht, weil die Runner als Administrator laufen und `postgres.exe` unter einem solchen Konto nicht startet. |
+| `IDARIA_EXPECT_LOOPBACK=1` | Die Loopback-MCP-Tests **scheitern** statt sich selbst zu überspringen, wenn die Sandbox keinen 127.0.0.1-Listener erlaubt. Ohne das meldet ein Runner ohne Listener die ganze Datei grün, ohne etwas zu prüfen (#1017). CI setzt es. |
+| `IDARIA_CLI_LIVE_PROBE=1` | Startet die Live-Probe: echte `claude`-CLI mit dem Produktions-argv, die einen Shell-Befehl ablehnen muss. Kostet Abo-Kontingent und braucht eine eingeloggte CLI, daher opt-in. |
+| `IDARIA_CLI_NEGATIVE_CONTROL=1` | Ergänzt die Probe um die Gegenprobe mit dem argv von vor #991, das erwartungsgemäß ein Built-in-Tool erreicht. Lässt die CLI dabei bewusst einen Shell-Befehl auf dieser Maschine ausführen, deshalb ein eigener Schalter. |
+| `IDARIA_EMBEDDED_PG_IT=require` | Wird nur vom Desktop-Test `desktop/test/embeddedDb.integration.test.mts` gelesen (läuft mit `npm test` in `desktop/`), nicht von der Desktop-App. Die Datei **scheitert** dann, statt sich zu überspringen, wenn `desktop/node_modules` keine `@embedded-postgres`-Engine für die Plattform enthält oder der Test als root läuft (initdb verweigert root), und statt ihre pgvector-Prüfungen wegzulassen, wenn in der Engine kein pgvector eingespielt ist. Ohne den Schalter meldet ein solcher Lauf die Datei grün, obwohl er weniger oder nichts geprüft hat. Nur der Wert `require` wirkt. Der Workflow `desktop-apps` setzt ihn unter macOS und Linux, nachdem er pgvector eingespielt hat; unter Windows läuft der Test dort nicht, weil die Runner als Administrator laufen und `postgres.exe` unter einem solchen Konto nicht startet. |
 
 ### Privacy-Shield-Klammer
 
 Wird vom Dispatch-Hook des Orchestrators gelesen
-(`resolveEffectivePrivacyMode()` in `@omadia/plugin-api`, `privacyMode.ts`),
+(`resolveEffectivePrivacyMode()` in `@idaria/plugin-api`, `privacyMode.ts`),
 nicht über `config.ts`. Seit 2026-10-01 auch in `.env.example` dokumentiert,
 weil das README die Variable nennt.
 
 | Variable | Wirkung |
 |---|---|
-| `OMADIA_PRIVACY_FORCE_GUARDED` | Genau `true` klemmt jedes Tool-Plugin auf `guarded`, egal was in seinem `_privacy_mode` steht (`bypass`/`per_tool` und der Privacy-Bypass eines MCP-Servers, `mcpPrivacyBypass.ts`, wirken dann für das Ergebnis, das das Modell bekommt, nicht). Jeder andere Wert ist wirkungslos. Erfasst ist auch die MCP→Knowledge-Graph-Ingestion (Epic #459, `Orchestrator.dispatchTool`): Jede Stelle, die das Bypass-Flag eines MCP-Servers liest, entscheidet über `isMcpServerBypassInForce` (Flag → `resolveEffectivePrivacyMode`), also speichert ein Server mit `kgIngest` und `privacyBypass` mit Klammer nur die wertfreie Form-Notiz (`mcpObservationDigest`) statt bis zu 8.000 Zeichen des Rohergebnisses. Ändert nur die Moduswahl: die Ausnahmen aus `docs/security-architecture.md` §6f (intern-exempte Tools, Control-Flow, Prompt-Text samt vom Channel wiederholtem Verlauf, Modellaufrufe außerhalb des Privacy-Handles) bleiben. Schaltet kein Prompt-Masking ein (`mask_user_prompt` bleibt eine Einstellung des Privacy-Guard-Plugins, Default aus). Fail-closed (#1535): Läuft kein `privacy.redact@1`-Provider, wird jeder Chat-Turn mit einer Absage beantwortet statt ungeschützt zu laufen (`PrivacyShieldRequiredError`); Turns auf dem Abo-CLI-Provider (`claude-cli`) laufen seit ADR-0195 mit eigenem Privacy-Handle und werden nur abgelehnt, wenn keins gebaut werden kann (kein Guard aktiv). Instanz, Admin-UI und Store laufen weiter, damit der Guard repariert werden kann. |
+| `IDARIA_PRIVACY_FORCE_GUARDED` | Genau `true` klemmt jedes Tool-Plugin auf `guarded`, egal was in seinem `_privacy_mode` steht (`bypass`/`per_tool` und der Privacy-Bypass eines MCP-Servers, `mcpPrivacyBypass.ts`, wirken dann für das Ergebnis, das das Modell bekommt, nicht). Jeder andere Wert ist wirkungslos. Erfasst ist auch die MCP→Knowledge-Graph-Ingestion (Epic #459, `Orchestrator.dispatchTool`): Jede Stelle, die das Bypass-Flag eines MCP-Servers liest, entscheidet über `isMcpServerBypassInForce` (Flag → `resolveEffectivePrivacyMode`), also speichert ein Server mit `kgIngest` und `privacyBypass` mit Klammer nur die wertfreie Form-Notiz (`mcpObservationDigest`) statt bis zu 8.000 Zeichen des Rohergebnisses. Ändert nur die Moduswahl: die Ausnahmen aus `docs/security-architecture.md` §6f (intern-exempte Tools, Control-Flow, Prompt-Text samt vom Channel wiederholtem Verlauf, Modellaufrufe außerhalb des Privacy-Handles) bleiben. Schaltet kein Prompt-Masking ein (`mask_user_prompt` bleibt eine Einstellung des Privacy-Guard-Plugins, Default aus). Fail-closed (#1535): Läuft kein `privacy.redact@1`-Provider, wird jeder Chat-Turn mit einer Absage beantwortet statt ungeschützt zu laufen (`PrivacyShieldRequiredError`); Turns auf dem Abo-CLI-Provider (`claude-cli`) laufen seit ADR-0195 mit eigenem Privacy-Handle und werden nur abgelehnt, wenn keins gebaut werden kann (kein Guard aktiv). Instanz, Admin-UI und Store laufen weiter, damit der Guard repariert werden kann. |
 
 **Sichtbarkeit (#1508, #1507).** `GET /api/v1/admin/runtime/privacy-posture`
 (hinter `requireAuth`, nicht in `/health`) liefert
@@ -5965,7 +5965,7 @@ Privacy-Keys (`checkPrivacyConfigValue`), speichert die Liste als
 `parseScopes` ebenso liest) und schreibt jede Änderung als
 `plugin.privacy_change` ins Admin-Audit.
 
-**Folgearbeiten #1507.** Mit `OMADIA_PRIVACY_FORCE_GUARDED=true` lehnt
+**Folgearbeiten #1507.** Mit `IDARIA_PRIVACY_FORCE_GUARDED=true` lehnt
 `InstallService.uninstall` das Entfernen des letzten
 `privacy.redact@1`-Providers mit `409 install.privacy_guard_required` ab
 (`uninstallVoidsForceGuarded`); der Store blendet den Button dann aus. Turns
@@ -5982,7 +5982,7 @@ Session-Briefing derselben Session behalten sie. Der Bypass-Resolver steckt jetz
 mit Eigentümer fällt nie auf den Sub-Agent-Owner durch.
 
 **Restlecks S2-N15 (#1534, #1535, #1536).** Unter einem Shield (Provider läuft
-oder `OMADIA_PRIVACY_FORCE_GUARDED`) verweigern beide Memory-Namespacer
+oder `IDARIA_PRIVACY_FORCE_GUARDED`) verweigern beide Memory-Namespacer
 `/memories/sessions/` (`SHIELDED_SEGMENTS`, Prädikat `shieldActive` aus
 `buildOrchestrator` über `MemoryBinder`), weil die Transkripte echte Werte
 tragen. `privacyPolicy.ts` (`isPrivacyForceGuarded`) liefert die Policy für
@@ -5998,11 +5998,11 @@ den statischen Fallback (`composeSkeleton({ skipModel })`), und
 `createJobPrivacy` verweigert Memory-Jobs ohne Guard unter der Policy.
 
 **Vorbestehende Lecks S2-N16 (#1540).** Canvas-Skeleton maskiert mit laufendem
-Guard über `openStoredTextScope` (`omadia-ui-orchestrator/src/skeletonPrivacy.ts`,
+Guard über `openStoredTextScope` (`idaria-ui-orchestrator/src/skeletonPrivacy.ts`,
 Fallback-Skeleton, wenn das nicht geht). Der Significance-Scorer bekommt
 `privacy: outsideTurnPrivacy` (Live-Capture, `bulkPromotion`, Scratch-Reaper);
 ein verweigerter Lauf wirft. Notizen aus ungeschützten Turns tragen
-`<!-- omadia:unprotected -->` (`noteProvenance.ts` in orchestrator-extras);
+`<!-- idaria:unprotected -->` (`noteProvenance.ts` in orchestrator-extras);
 die Namespacer stempeln beim Schreiben und verweigern beim Lesen unter Shield,
 wenn der Turn ein Privacy-Handle hat (`NoteProvenance`, Produktion:
 `TURN_NOTE_PROVENANCE` aus `buildOrchestrator` über `MemoryBinder`; ohne
@@ -6012,7 +6012,7 @@ Scratch-Reaper übernehmen den Marker als `unprotected`-Stempel.
 (`src/platform/shieldedNeighbors.ts`). Prozesse: Spalte `processes.unprotected`
 (Migration 0035, plugin-api 1.40.0), gesetzt von den Prozess-Tools über
 `turnProtection.ts`, gefiltert in Tools, Recall-Leg und Plan-Runner-Reuse.
-Builder-Preview-Chat unter `OMADIA_PRIVACY_FORCE_GUARDED` verweigert
+Builder-Preview-Chat unter `IDARIA_PRIVACY_FORCE_GUARDED` verweigert
 (`builder.privacy_shield_required`). Unter Shield verweigern die Namespacer
 auch den physischen Plugin-Memory-Baum
 `/memories/orchestrators/<slug>/plugins/` (`SHIELDED_PHYSICAL`); `delete`/`rename`
@@ -6022,17 +6022,17 @@ Backfill für Altbestände ohne Flag (§13).
 
 ### Abo-CLI-Turn-Budget (OM-104, Beta-Runde 5)
 
-Wird vom `@omadia/orchestrator`-Package gelesen (`resolveCliSpawnTimeoutMs()` in
+Wird vom `@idaria/orchestrator`-Package gelesen (`resolveCliSpawnTimeoutMs()` in
 `cliChatAgent.ts`), nicht über `config.ts`, weil das Package die Middleware-Config
 nicht importieren kann.
 
 | Variable | Wirkung |
 |---|---|
-| `OMADIA_CLI_SPAWN_TIMEOUT_MS` | Wanduhr-Budget **eines** CLI-geführten Chat-Turns (Shape 3) in Millisekunden, Default `600000`. Vorher fest 120 s ohne Override, während ein einzelner Aufruf des eigenen `query_seo_analyst`-Sub-Agenten 69–75 s dauert — zwei davon waren garantiert über dem Limit. Das Leerlauf-Limit (60 s ohne Ausgabe) bleibt getrennt bestehen. Nicht-numerische oder nicht-positive Werte werden ignoriert. Priorität: explizite `spawnTimeoutMs`-Dependency > ENV > Default. |
+| `IDARIA_CLI_SPAWN_TIMEOUT_MS` | Wanduhr-Budget **eines** CLI-geführten Chat-Turns (Shape 3) in Millisekunden, Default `600000`. Vorher fest 120 s ohne Override, während ein einzelner Aufruf des eigenen `query_seo_analyst`-Sub-Agenten 69–75 s dauert — zwei davon waren garantiert über dem Limit. Das Leerlauf-Limit (60 s ohne Ausgabe) bleibt getrennt bestehen. Nicht-numerische oder nicht-positive Werte werden ignoriert. Priorität: explizite `spawnTimeoutMs`-Dependency > ENV > Default. |
 
 ### Sandbox-Container-Limits (#576 `execute`, #581 `publish`)
 
-Gelesen vom `@omadia/sandbox`-Package (`resolveSandboxResourceLimits()` in
+Gelesen vom `@idaria/sandbox`-Package (`resolveSandboxResourceLimits()` in
 `resourceLimits.ts`), nicht über `config.ts`. Gelten für jeden Docker-Container,
 in dem Agent-Code läuft (Sandbox des `execute`-Tools und per `publish`
 veröffentlichte Apps), also nur, wenn `sandbox_execute_enabled` bzw.
@@ -6042,9 +6042,9 @@ Orchestrator-Setup-Feld > ENV > Default. Die Setup-Felder sind Plugin-Konfigurat
 
 | Variable | Setup-Feld | Default | Wirkung |
 |---|---|---|---|
-| `OMADIA_SANDBOX_MEMORY_MB` | `sandbox_memory_mb` | `512` | `docker run --memory` **und** `--memory-swap` mit demselben Wert, in MiB, ganze Zahl von 6 bis 1048576 (1 TiB): der Container kann nicht über die Grenze hinaus auslagern. |
-| `OMADIA_SANDBOX_CPUS` | `sandbox_cpus` | `1` | `--cpus` von 0.01 bis 1024, Bruchteile erlaubt (`0.5`). |
-| `OMADIA_SANDBOX_PIDS_LIMIT` | `sandbox_pids_limit` | `256` | `--pids-limit`, ganze Zahl von 1 bis 4194304, Prozesse und Threads je Container. |
+| `IDARIA_SANDBOX_MEMORY_MB` | `sandbox_memory_mb` | `512` | `docker run --memory` **und** `--memory-swap` mit demselben Wert, in MiB, ganze Zahl von 6 bis 1048576 (1 TiB): der Container kann nicht über die Grenze hinaus auslagern. |
+| `IDARIA_SANDBOX_CPUS` | `sandbox_cpus` | `1` | `--cpus` von 0.01 bis 1024, Bruchteile erlaubt (`0.5`). |
+| `IDARIA_SANDBOX_PIDS_LIMIT` | `sandbox_pids_limit` | `256` | `--pids-limit`, ganze Zahl von 1 bis 4194304, Prozesse und Threads je Container. |
 
 Leer, `0`, negativ, nicht numerisch oder außerhalb des Bereichs zählt als nicht
 gesetzt; ein „unbegrenzt“ gibt es bewusst nicht. Docker liest nicht nur `0` als
@@ -6092,12 +6092,12 @@ werden verweigert; was verweigert wurde, listet
 |---|---|
 | `OPERATOR_TOOLS_DAILY_MODEL_CALLS` | Tagesbudget (Modellaufrufe pro 24 h) aller Operator-Jobs zusammen. Default `20000`. |
 | `MAINTENANCE_DAILY_MODEL_CALLS` | Tagesbudget aller Maintenance-Runs zusammen (nur `embed`). Default `200000`. |
-| `OMADIA_CLI_PROFILE` | `auto` (Default), `isolated` oder `inherit`: Profil (`HOME` + `CLAUDE_CONFIG_DIR`) jedes Claude-CLI-Spawns. `auto` isoliert, wo der Login mitkommt (im Image ist `CLAUDE_CONFIG_DIR=/data/claude-cli` das Profil); bei einem macOS-Keychain-Login bleibt die Umgebung, der Boot sagt es (`[cli-profile] …`). Eine Instruktionsdatei (`CLAUDE.md`, `.claude/CLAUDE.md`) im Profil verweigert jeden Spawn. **Lokale Entwicklung:** läuft die Middleware in einer Shell, deren `CLAUDE_CONFIG_DIR` auf ein persönliches Claude-Verzeichnis mit `CLAUDE.md` zeigt (etwa aus einer Agent-Sitzung), `OMADIA_CLI_PROFILE=inherit` setzen oder `CLAUDE_CONFIG_DIR` leeren. **Vor dem Deploy:** prüfen, dass `/data/claude-cli` keine `CLAUDE.md` enthält. |
+| `IDARIA_CLI_PROFILE` | `auto` (Default), `isolated` oder `inherit`: Profil (`HOME` + `CLAUDE_CONFIG_DIR`) jedes Claude-CLI-Spawns. `auto` isoliert, wo der Login mitkommt (im Image ist `CLAUDE_CONFIG_DIR=/data/claude-cli` das Profil); bei einem macOS-Keychain-Login bleibt die Umgebung, der Boot sagt es (`[cli-profile] …`). Eine Instruktionsdatei (`CLAUDE.md`, `.claude/CLAUDE.md`) im Profil verweigert jeden Spawn. **Lokale Entwicklung:** läuft die Middleware in einer Shell, deren `CLAUDE_CONFIG_DIR` auf ein persönliches Claude-Verzeichnis mit `CLAUDE.md` zeigt (etwa aus einer Agent-Sitzung), `IDARIA_CLI_PROFILE=inherit` setzen oder `CLAUDE_CONFIG_DIR` leeren. **Vor dem Deploy:** prüfen, dass `/data/claude-cli` keine `CLAUDE.md` enthält. |
 
 ### Answer-Verifier (`VERIFIER_*`)
 
 Die Variablen werden beim ersten Boot einmal in die Setup-Felder des Plugins
-`@omadia/verifier` migriert (`bootstrap.ts`, `verifier_*`); danach gelten die
+`@idaria/verifier` migriert (`bootstrap.ts`, `verifier_*`); danach gelten die
 Setup-Felder, nicht mehr die Env.
 
 | Variable / Setup-Feld | Wirkung |
@@ -6142,7 +6142,7 @@ CONFLUENCE_PROXY_MAX_BYTES=200000
 TRANSCRIPTION_REALTIME_EXPERIMENTAL=1   # opt-in: gpt-live-transcribe Realtime-Pfad
                                         # (transcribeStream); Batch (gpt-transcribe)
                                         # läuft ohne Gate, sobald der Adapter
-                                        # @omadia/transcription-adapter-openai
+                                        # @idaria/transcription-adapter-openai
                                         # installiert + mit API-Key versorgt ist
 # Optional endpoints
 ADMIN_TOKEN                         # mount /api/admin (mutating memory; read-only
@@ -6225,33 +6225,33 @@ PORT=3979
 `.env.example` ist gepflegt. Leere Strings parsed zod als `""`, nicht
 `undefined` — daher muss der Fallback `||` sein, nicht `??`.
 
-### Package-lokale Env-Variablen (`OMADIA_*`, ohne zod-Schema)
+### Package-lokale Env-Variablen (`IDARIA_*`, ohne zod-Schema)
 
 Das `harness-orchestrator`-Package importiert `config.ts` **nicht**; seine
-Optionen laufen als `OMADIA_*`-Env mit Modul-Konstante als Default und werden
+Optionen laufen als `IDARIA_*`-Env mit Modul-Konstante als Default und werden
 pro Aufruf aufgelöst (Änderung greift ohne Restart):
 
 ```
-OMADIA_TOOL_DISPATCH_TIMEOUT_MS=240000      # äußere Dispatch-Deadline (W3-A)
-OMADIA_MCP_CALL_TIMEOUT_MS=60000            # Idle-Budget pro MCP-Request (W0-2)
-OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS=180000 # absolute Decke inkl. Retry (W0-2)
-OMADIA_MCP_TOOLLIST_TTL_MS=60000            # Default-TTL Tool-List-Cache (#545,
+IDARIA_TOOL_DISPATCH_TIMEOUT_MS=240000      # äußere Dispatch-Deadline (W3-A)
+IDARIA_MCP_CALL_TIMEOUT_MS=60000            # Idle-Budget pro MCP-Request (W0-2)
+IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS=180000 # absolute Decke inkl. Retry (W0-2)
+IDARIA_MCP_TOOLLIST_TTL_MS=60000            # Default-TTL Tool-List-Cache (#545,
                                             # ADR-0009); 0 = spec-strikt aus
 ```
 
-`@omadia/embedding-adapter-local` (keyloser Embedder) liest ebenfalls ohne zod:
+`@idaria/embedding-adapter-local` (keyloser Embedder) liest ebenfalls ohne zod:
 
 ```
-OMADIA_EMBEDDING_MODEL_DIR=/data/embedding-models   # Modellgewichte (~129 MB)
+IDARIA_EMBEDDING_MODEL_DIR=/data/embedding-models   # Modellgewichte (~129 MB)
 ```
 
 **Auflösungsreihenfolge (OM-97), explizitester zuerst:** das `model_dir`-Setup-
-Feld des Plugins → `OMADIA_EMBEDDING_MODEL_DIR` → `PLATFORM_DATA_DIR/embedding-models`
+Feld des Plugins → `IDARIA_EMBEDDING_MODEL_DIR` → `PLATFORM_DATA_DIR/embedding-models`
 → legacy `var/embedding-models`.
 
 **Warum es diese Variable gibt.** Der alte Default `var/embedding-models` ist
 *relativ* und löst gegen das Arbeitsverzeichnis der Middleware auf — in der
-Desktop-App ist das `<app bundle>/Resources/omadia/middleware`, also **innerhalb
+Desktop-App ist das `<app bundle>/Resources/idaria/middleware`, also **innerhalb
 der signierten Anwendung**. Der Download von ~129 MB dorthin gelingt und
 invalidiert dabei die Code-Signatur; Gatekeeper verweigert dann den nächsten
 Start, und die einzige Rettung ist eine Neuinstallation. Gewichte sind mutabler
@@ -6446,7 +6446,7 @@ Der Kernel parst den Wire-Wert (`parseAnswerVerbosity`); Unbekanntes ist ein
 No-op. Jede Antwort trägt `ChatTurnResult.answerVerbosity: { effective,
 source: 'turn' | 'configured' }` (→ `SemanticAnswer`), damit ein Kanal die
 Nachbarstufen anbieten kann — Teams rendert daraus „🔽 Kürzer“ / „🔼 Mehr
-Details“ (`omadia-channel-teams` ≥ 0.29.0, Payload `verbosity_step`). Der
+Details“ (`idaria-channel-teams` ≥ 0.29.0, Payload `verbosity_step`). Der
 Stream-`done`-Event trägt dasselbe Feld (Funnel `discloseDoneEvent`, auch auf
 dem `withheldDone`-Pfad des Verifiers); `POST /api/chat[/stream]` nimmt
 `answerVerbosity` im Body, und der Web-Debug-Chat zeigt unter der **letzten**
@@ -6494,7 +6494,7 @@ laufen weiter); `enforce` hält ohnehin alles Inhaltliche bis zum Urteil
 (Verifier-Gate, unten). Details: `docs/security-architecture.md` §6e.
 
 **Verifier-Event (`verifier`).** `summary` ist ein `VerifierResultSummary`
-(`@omadia/channel-sdk`). Die Werte sind an Evidenz gebunden:
+(`@idaria/channel-sdk`). Die Werte sind an Evidenz gebunden:
 
 - `status`: `approved` | `approved_with_disclaimer` | `blocked` — es wurden
   Claims geprüft; `skipped` — der Verifier lief, fand aber nichts Prüfbares;
@@ -6612,7 +6612,7 @@ laufen weiter); `enforce` hält ohnehin alles Inhaltliche bis zum Urteil
   unverifiedCount`.
 
 Die Pipeline ist injiziert (`verifier@1`). `VerifierService.safeVerify` bindet
-ihr Verdict deshalb an seine Claims (`bindVerdictToClaims`, `@omadia/verifier`),
+ihr Verdict deshalb an seine Claims (`bindVerdictToClaims`, `@idaria/verifier`),
 bevor Retry, Resample, Persistenz oder Stream darauf aufsetzen; `summarise`
 bindet beim Bau des Stream-Summaries noch einmal. Ein Status wird nie höher
 gemeldet, als die Claims tragen (`approved` mit unbestätigtem Claim →
@@ -6628,7 +6628,7 @@ not taken as returned: …`). Die eingebaute Pipeline ist davon nicht betroffen.
 `verifier_contradictions.run_id` tragen die Turn-ID des ersten Durchlaufs des
 Requests — denselben Schlüssel wie `turn_receipts.turn_id` —, `agent` die
 `agentId` des Orchestrators. Die Modell-Calls des Verifiers laufen in
-`runWithUsageContext` (`@omadia/usage-telemetry`), ihre `token_usage`-Zeilen
+`runWithUsageContext` (`@idaria/usage-telemetry`), ihre `token_usage`-Zeilen
 (`source = 'verifier'`) tragen dieselbe `turn_id`. Die Server-Logzeilen
 (`[verifier/service] … run=<uuid> turn=<turnId>`) nennen beide IDs. Die
 Turn-ID reist neben dem Trace (`turnEvidenceOf`, WeakMap in
@@ -6673,13 +6673,13 @@ geprüfte Claims bzw. sagt, dass nicht die ganze Antwort geprüft wurde. Der
 Borderline-Resample (#132) läuft nur, wenn ein Verdict Claims bestätigt und
 ein geprüfter Claim offen bleibt — nicht bei `skipped` / `unavailable`, nicht
 ohne bestätigten Claim und nicht, wenn nur `not_checked` (auch eine
-Abdeckungslücke) offen ist. Der Omadia-UI-Channel verwirft das Event weiterhin
-(`omadia-ui-channel/src/protocol.ts`). Zustands-Tabelle und Regeln:
+Abdeckungslücke) offen ist. Der idaria-UI-Channel verwirft das Event weiterhin
+(`idaria-ui-channel/src/protocol.ts`). Zustands-Tabelle und Regeln:
 `docs/security-architecture.md` §7c.
 
 **Stiller Turn (#1896).** Antwortet der Agent mit `NO_REPLY`, endet der Stream
 mit `done { answer: '', silent: true }` (`suppressNoReplyStream`,
-`@omadia/channel-sdk` 0.3.17, auf `/api/chat/stream` und der Public-API-Route).
+`@idaria/channel-sdk` 0.3.17, auf `/api/chat/stream` und der Public-API-Route).
 Deltas werden zurückgehalten, solange der Text noch das Sentinel werden kann;
 schon gezeigter Text (Form „Erklärung\nNO_REPLY“) wird per `text_retract`
 zurückgenommen. Die Web-UI zeigt für einen stillen Turn keine Blase; der
@@ -6696,7 +6696,7 @@ degradiert markiert und darf von keinem Consumer als Antwort gerendert werden:
   Token wie im `error`-Zweig (#641) und in der Logzeile
   `[orchestrator] turn failed (correlationId=…)`.
 - `runTrace.status` ist `'error'`. `RunStatus` bleibt binär (`'success' |
-  'error'`, doppelt deklariert in `@omadia/channel-sdk` und `@omadia/plugin-api`,
+  'error'`, doppelt deklariert in `@idaria/channel-sdk` und `@idaria/plugin-api`,
   persistiert am KG-Run-Node) — die Degradations-Nuance liegt am Event, nicht in
   einem dritten Status-Wert.
 - **Persistiert** wird der sprachfreie Marker
@@ -6708,7 +6708,7 @@ degradiert markiert und darf von keinem Consumer als Antwort gerendert werden:
   aufruft (#506).
 - **Ausgeliefert** wird stattdessen eine lokalisierte Notiz: `discloseDoneEvent`
   expandiert den Marker am Delivery-Boundary über
-  `composeTurnIncompleteText(locale, tools, ref)` (`@omadia/channel-sdk`) —
+  `composeTurnIncompleteText(locale, tools, ref)` (`@idaria/channel-sdk`) —
   dieselbe Locale-Mechanik wie die KI-Kennzeichnung, Default `de`. Text-only-
   Channels (Teams, Telegram, Mail) rendern damit lesbaren Text statt eines
   Tags. Auch der Web-Chat zeigt diesen Text (also in der Operator-Locale, nicht
@@ -6741,7 +6741,7 @@ trägt die KI-Kennzeichnung zusätzlich zum Antworttext:
   ist das einzige Feld, das jeder Connector rendern muss (`outgoing.ts:33`).
 - Auf den beiden öffentlichen Egress-Pfaden zusätzlich maschinenlesbar: Header
   `X-AI-Generated: true` plus `provenance: { aiGenerated: true }` am `done`-Event
-  (Public Chat API), `_meta["omadia.ai/provenance"]` am `tools/call`-Ergebnis
+  (Public Chat API), `_meta["idaria.ai/provenance"]` am `tools/call`-Ergebnis
   (Public MCP). Der Header wird bei `flushHeaders()` gesetzt, also **vor** dem Turn
   — sonst fehlte er genau bei den Antworten, die mit einem Fehler enden.
 
@@ -6835,7 +6835,7 @@ ein byte-gleiches Ergebnis zählt. Text, der bloß so anfängt (ein
 Remote-Textblock, eine Datenzelle am Anfang eines Ergebnisses), ist Tool-Datum
 und wird interniert. Das Prädikat prüft nie Teilstrings: ein Marker in einer
 Datenzelle darf kein mehrzeiliges Ergebnis entmaskieren.
-`isControlFlowToolResult` (`@omadia/plugin-api`) klassifiziert weiter nur am
+`isControlFlowToolResult` (`@idaria/plugin-api`) klassifiziert weiter nur am
 Präfix; an den Nähten entscheidet es nichts mehr.
 
 Ein **gerenderter Fehler** wird als solcher markiert —
@@ -6850,13 +6850,13 @@ wäre ein Klartext-Kanal, weil Verben abgeleitete Datasets neu klassifizieren
 zurückgegebener `Error:`-Text ist sanierter Text (ein ORM echot die Zeile, ein
 Treiber die gebundenen Parameter, ein Remote-MCP-Server seinen Fehler-Body).
 Deshalb laufen beide Träger an jeder Naht durch **einen** Helper,
-`toolErrorRedaction.ts` (`@omadia/orchestrator`), und die Politik folgt der
+`toolErrorRedaction.ts` (`@idaria/orchestrator`), und die Politik folgt der
 Herkunft:
 - **Geworfen** (`withholdThrownToolError`): das Modell bekommt nur die
   Withheld-Notice ``Error: tool `<name>` failed with <Klasse> (code <code>)
   [ref <ref>] …`` — Klassenname und bereinigter Code (`describeThrownError`,
-  `@omadia/plugin-api`), nie die Message. `Orchestrator.dispatchTool` rejected
-  dafür nie mehr (auch nicht bei `OMADIA_TOOL_DISPATCH_TIMEOUT_MS=0`); die
+  `@idaria/plugin-api`), nie die Message. `Orchestrator.dispatchTool` rejected
+  dafür nie mehr (auch nicht bei `IDARIA_TOOL_DISPATCH_TIMEOUT_MS=0`); die
   Rejection-Zweige beider Loops sind nur noch Backstops mit derselben Notice.
   `ToolDispatchService.thrownResult` ersetzt das frühere `maskErrorText`
   (das die Message als Dataset internierte) durch dieselbe Notice
@@ -6923,7 +6923,7 @@ Call NICHT ausgeführt hat und die Meldung selbst für das Modell formuliert hat
 höchstens 600 Zeichen; eine Meldung mit Zeilenumbruch bleibt zurückgehalten),
 ohne den Satz „The outcome is unknown“ und ohne `outcomeUnknown`, denn es ist
 nichts passiert. Eine `ctx.http`-Sperre, die das Tool nicht selbst fängt,
-lautet `… was stopped by omadia: <Meldung>` und behält Hinweis und Marker
+lautet `… was stopped by idaria: <Meldung>` und behält Hinweis und Marker
 (`isUnknownOutcomeToolErrorNotice`), weil das Tool vorher schon geschrieben
 haben kann. Der Text läuft danach wie jeder
 zurückgegebene `Error:`-Text durch `guardControlFlowResult` (redigiert, bei
@@ -6944,7 +6944,7 @@ Ohne Privacy-Provider fließt der Text wie jedes andere Tool-Ergebnis roh —
 Parität; intern-exempte Self-Tools bekommen diese Ausnahme nicht, ihre
 Fehlertexte werden redigiert bzw. zurückgehalten. Auf dem Abo-CLI-Pfad gibt es keinen
 Shield (#1087). Versions-Paarung: der gebündelte
-`@omadia/plugin-privacy-guard` implementiert `redactToolErrorText` ab 0.6.0.
+`@idaria/plugin-privacy-guard` implementiert `redactToolErrorText` ab 0.6.0.
 Ein Provider ohne die Methode lässt den Kernel zurückgegebene `Error:`-Texte
 vollständig zurückhalten, und das Log meldet einmal pro Prozess
 `does not implement redactToolErrorText`. Details, Residuen und Reviewer-Regel:
@@ -7121,9 +7121,9 @@ aus `anthropic.messages.stream` (nicht `.create`). Tool-Use-Deltas werden
 nicht weitergeleitet — stattdessen emittiert das `tool_use`-Event einmal
 den vollen Input, sobald der Content-Block schließt.
 
-### 11.1 Omadia UI — Canvas-Surface-Events (additiv)
+### 11.1 idaria UI — Canvas-Surface-Events (additiv)
 
-Für die Omadia-UI-Canvas-Fläche (Spec: `byte5ai/omadia-ui` `CONCEPT.md` v0.15 /
+Für die idaria-UI-Canvas-Fläche (Spec: `byte5ai/idaria-ui` `CONCEPT.md` v0.15 /
 `docs/implementation-plan.md`) wurde die SDK-Typ-Fläche **rein additiv**
 erweitert. Bestehende Channels sind unberührt — sie deklarieren die neue
 `'canvas'`-Capability nie und ignorieren die `surface_*`-Arme per Default
@@ -7142,7 +7142,7 @@ erweitert. Bestehende Channels sind unberührt — sie deklarieren die neue
 - **`SemanticAnswer.surface?: OutgoingSurface`** (`outgoing.ts`) +
   `ChatTurnResult.surface?` (`chatAgent.ts`), durchgereicht in
   `toSemanticAnswer`.
-- **`TargetRef`** (neuer Shared-Typ in `@omadia/plugin-api`, `targetRef.ts`) —
+- **`TargetRef`** (neuer Shared-Typ in `@idaria/plugin-api`, `targetRef.ts`) —
   die kanonische Ziel-Adressierung (10 Varianten, Stable-IDs statt Positionen).
 - Channel-Manifest-Enum **`ChannelCapability`** (`admin-v1.ts` +
   `manifestLoader.ts` `CHANNEL_CAPABILITIES`) bekommt `'canvas'`.
@@ -7150,7 +7150,7 @@ erweitert. Bestehende Channels sind unberührt — sie deklarieren die neue
 Noch **nicht** in diesem Schritt: Boot-Dispatch (`channel.dispatchService`),
 die Canvas-Sentinel-Extractoren (`_pendingCanvasTree` etc.), das
 `structured?`/`writeCapabilities`-Tool-Manifest und die zwei neuen Plugins
-(`omadia-ui-orchestrator`, `omadia-ui-channel`) — separate Folge-PRs.
+(`idaria-ui-orchestrator`, `idaria-ui-channel`) — separate Folge-PRs.
 
 ---
 
@@ -7182,7 +7182,7 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
   löst `{today}` weiter in `fast_path_timezone` auf, nicht in der Zone des Sprechers — kurz vor
   Mitternacht kann sie ein anderes „heute“ nennen als der Agent.
 - **MCP Welle 6 — Reste (2026-11-27):** #2312 Per-User-OAuth-Connect für Kanal-Nutzer ohne
-  omadia-Login — erledigt (ADR-0301, Teams-SSO-gebunden; andere Kanäle nur per Identitäts-Verknüpfung
+  idaria-Login — erledigt (ADR-0301, Teams-SSO-gebunden; andere Kanäle nur per Identitäts-Verknüpfung
   mit einer Verzeichnis-Person, Connect dann in Teams oder Web); MCP-Bilder
   auch für Sub-Agenten/CLI/Public MCP (ADR-0272); stdio-Kinder teilen einen OS-User (ADR-0270).
 - **Kanal-Konto-Links (W35, ADR-0280) — Reste:** (#2324 erledigt, ADR-0302: Origin-Kanaltyp pro
@@ -7313,7 +7313,7 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
   `ORCHESTRATOR_DIRECT_LINE_STICKY` und das Setup-Feld
   `orchestrator_direct_line_sticky` (ein gesetzter Wert wird ignoriert), das
   persistierte `directLineSession` an Chat-Nachrichten (zod strippt es beim
-  nächsten PUT). In `@omadia/channel-sdk` fallen `delegatedAnswer` und
+  nächsten PUT). In `@idaria/channel-sdk` fallen `delegatedAnswer` und
   `directLineSession` an `SemanticAnswer`, `ChatTurnResult` und dem
   Stream-`done` weg, ebenso die Typen `DelegatedAnswer` und
   `DirectLineSessionState`; `SemanticAnswer.contributions[]` (#2047, Typen in
@@ -7365,10 +7365,10 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 Seit #1480 lädt `PluginUiFrame` ein Plugin-Bundle bei Theme-, Paletten- oder
 Sprachwechsel nur noch neu, wenn das Bundle sich nicht mit
-`{ type: 'omadia:plugin-ui:ready' }` per `postMessage` gemeldet hat. Gemeldete
-Bundles bekommen `{ type: 'omadia:plugin-ui:appearance', theme, palette,
+`{ type: 'idaria:plugin-ui:ready' }` per `postMessage` gemeldet hat. Gemeldete
+Bundles bekommen `{ type: 'idaria:plugin-ui:appearance', theme, palette,
 locale }` (Vertrag: `specs/470-dev-platform-plugin/plugin-ui-vocabulary.md`).
-Offen: `@omadia/dev-platform` (`packages/ui/src/lib/appearance.ts`) meldet sich
+Offen: `@idaria/dev-platform` (`packages/ui/src/lib/appearance.ts`) meldet sich
 noch nicht und wird daher weiter neu geladen, bis es den Kanal übernimmt.
 Heading, Tab- und Frame-Titel nehmen seit #1479 das Nav-Label des Plugins.
 
@@ -7380,7 +7380,7 @@ UI-Bundle existiert: die Server-Komponente fragt
 (`web-ui/app/_lib/pluginUiBundle.ts`, Pfad gemeinsam mit dem Frame über
 `pluginUiEntryPath` in `web-ui/app/_lib/pluginId.ts`) und ruft bei einer
 404-Antwort `notFound()` in der Page-Datei selbst auf — dadurch echte
-HTTP-404 plus omadia-404-Seite statt Roh-JSON im Frame. Die Middleware
+HTTP-404 plus idaria-404-Seite statt Roh-JSON im Frame. Die Middleware
 selbst wurde nicht geändert; `/p/<id>/ui/*` antwortet API-Aufrufern
 weiterhin mit `{"error":"plugin_ui_not_found"}` als JSON. Der
 HEAD-Vertrag, auf dem die Probe aufsetzt, ist in
@@ -7443,7 +7443,7 @@ Nachfolger übergeht.
 Der serverseitige Widerruf (`users.session_version`, §3) prüft bei jedem
 Request und bei jedem WebSocket-Upgrade. Offen:
 
-- **Canvas-Client nach verpasstem 4401.** `@omadia/canvas-core` hält nach
+- **Canvas-Client nach verpasstem 4401.** `@idaria/canvas-core` hält nach
   4401/4403 an; erst das nächste `connect()` öffnet wieder, `switchCanvas()`
   nicht. Kommt der 4401 aber nie an (Gerät schläft über `exp` hinweg, Netz
   reißt genau dann ab), sieht der Client nur 1006 und verbindet im Backoff mit
@@ -7665,7 +7665,7 @@ laufen. Ein neuer Modellaufruf außerhalb des Turns gehört in §6f. Offen:
   `finalize()`-Fall mitzählen; erst dann darf das README „gezählt“ sagen.
 - **Channel-Verlauf und gerenderte Realwerte — erledigt.**
   `maskPriorTurnsForWire` maskiert jede wiederholte Assistant-Antwort über
-  `maskReplayedAnswer` (`@omadia/plugin-api` 1.23.0, Privacy-Guard 0.7.0),
+  `maskReplayedAnswer` (`@idaria/plugin-api` 1.23.0, Privacy-Guard 0.7.0),
   unabhängig von `mask_user_prompt`: C0-Identitätsmuster, Deny-Liste, C1,
   über die Platzhalter-Map des Turns (Restore in der Antwort), als eigener
   Egress des Turns gebucht; `blocked` lässt den Turn scheitern. Wiederholte
@@ -7697,7 +7697,7 @@ laufen. Ein neuer Modellaufruf außerhalb des Turns gehört in §6f. Offen:
   Privacy-Handle), Planungs-Gate
   und Planer des Plan-Runners (`gate.ts`, `materializer.ts`, aus
   `onBeforeTurn` mit der Rohnachricht) und jedes Tool, das Daten holt und
-  selbst ein Modell fragt; die Memory-Jobs von `@omadia/orchestrator-extras`
+  selbst ein Modell fragt; die Memory-Jobs von `@idaria/orchestrator-extras`
   über dessen eigenen Provider mit gespeicherten Realwerten
   (Recall-Relevance-Judge pro Turn, Session-Briefing, Inconsistency-Detector,
   Cluster-Benennung, Topic-Detector für Teams; Fakten- und Excerpt-Extraktion
@@ -7723,7 +7723,7 @@ laufen. Ein neuer Modellaufruf außerhalb des Turns gehört in §6f. Offen:
   und die Anhangnamen durch die Prompt-Maske des Turns, dieselben Platzhalter
   wie das Modell; eine blockierte Maske endet geschlossen ohne Screener- und
   Modell-Aufruf. Der Capture-Filter bewertet `TurnIngest.maskedView`
-  (`@omadia/plugin-api` 1.24.0), also den Turn so, wie das Modell ihn sah;
+  (`@idaria/plugin-api` 1.24.0), also den Turn so, wie das Modell ihn sah;
   der gespeicherte Turn behält die Realwerte. Seit #1540 maskiert der Scorer
   selbst über `createJobPrivacy`, also auch der vom Operator gestartete
   Backfill (`bulkPromotion.ts`) und der Scratch-Promotion-Reaper.
@@ -7773,7 +7773,7 @@ Vertrauensmodell (Details: `docs/security-architecture.md` §10f): Wer den
 `docker-socket-proxy` erreicht, ist Host-Root. Seine Abschnitts-Flags filtern nur
 nach URL-Präfix, und `CONTAINERS`+`POST` reichen allein schon für einen
 privilegierten Container mit Host-Mounts. Die Grenze ist deshalb die
-Erreichbarkeit: Der Proxy hängt nur am `internal`-Netz `omadia-control` (ohne
+Erreichbarkeit: Der Proxy hängt nur am `internal`-Netz `idaria-control` (ohne
 Bridge-Adresse auf dem Host, ohne IPv6), das außer ihm nur der `updater` betritt.
 Der Updater ist per Design root-äquivalent, und die Middleware hält sein Token.
 Jeder Code im Middleware-Prozess, In-Process-Plugins eingeschlossen, kann damit
@@ -7858,7 +7858,7 @@ Adapter falsch konfiguriert ist. Offen:
 - **Verteilter Limiter (Redis oder Postgres), sobald die Middleware mit mehr als einer
   Replica läuft.** Heute zählt jeder Prozess für sich, N Replicas vervielfachen jede
   Grenze (§10m, wie beim API-Key-Limiter in §9).
-- **Fly: `header:Fly-Client-IP` einmal Ende-zu-Ende gegen eine omadia-Installation
+- **Fly: `header:Fly-Client-IP` einmal Ende-zu-Ende gegen eine idaria-Installation
   prüfen.** `fly/middleware.fly.toml` setzt `AUTH_LOGIN_CLIENT_ADDRESS=header:Fly-Client-IP`,
   gestützt auf Fly's Doku: `Fly-Client-IP` ist die Client-Adresse aus Sicht des
   Fly-Proxys, und rechts in `X-Forwarded-For` steht die IP der App selbst (`xff:1`
@@ -7867,7 +7867,7 @@ Adapter falsch konfiguriert ist. Offen:
   (öffentliche Fly-App, die die empfangenen Header zurückgibt) zeigt es: Ein
   ausgedachter Wert (über HTTP/1.1 und HTTP/2, als Einzelwert, Liste, doppelte
   Zeile oder kleingeschrieben) kam nie bei der App an, sie bekam immer genau einen
-  Header mit der echten Adresse (§10m). Offen ist dieselbe Probe gegen eine omadia-Installation,
+  Header mit der echten Adresse (§10m). Offen ist dieselbe Probe gegen eine idaria-Installation,
   sobald diese Version auf Fly läuft: sechs falsche Anmeldungen mit einem
   ausgedachten Wert in dem Header, direkt und über web-ui; die Logzeile
   `[auth] login refused` muss die echte Adresse zeigen. Wäre der Header fälschbar,
@@ -7933,12 +7933,12 @@ Stand nach dem Fix „Tool-Fehler an den Dispatch-Nähten“ (§11,
 `docs/security-architecture.md` §6c):
 
 - **Channel-Renderer außerhalb dieses Repos** (Teams-/Telegram-Karten in
-  `omadia-channel-teams` / `omadia-channel-telegram`) kennen
+  `idaria-channel-teams` / `idaria-channel-telegram`) kennen
   `PrivacyReceipt.toolErrors` noch nicht. Das Feld ist additiv, sie ignorieren
   es — zeigen die Einträge aber auch nicht. Die Web-UI zeigt sie.
 - **Laufzeit-Abhängigkeit der Tool-Plugins**: Web-Search, Diagramme und
   Discussion (je 0.2.0) importieren `toolErrorFromException` (Web-Search und
-  Diagramme auch `newToolErrorRef`) zur Laufzeit aus `@omadia/plugin-api`
+  Diagramme auch `newToolErrorRef`) zur Laufzeit aus `@idaria/plugin-api`
   ≥ 1.20.0. Gebündelt passt das immer. Ein Build für einen älteren Host lädt
   dort nicht, und `compat.core` erzwingt nichts. Ein Hub-ZIP gibt es nur für
   Web-Search, der Publish ist offen (siehe „Hub-Publish der
@@ -8008,7 +8008,7 @@ Stand nach dem Fix „Tool-Fehler an den Dispatch-Nähten“ (§11,
 
 ### Hub-Publish der In-Tree-Plugins (#1075)
 
-Nur `@omadia/plugin-office` und `@omadia/plugin-web-search` gehen aus
+Nur `@idaria/plugin-office` und `@idaria/plugin-web-search` gehen aus
 `middleware/packages/` auch auf den Hub (`docs/creating-plugins.md` §8). Der
 Hub serviert office 0.1.2 und web-search 0.1.0 (`registry/index.json`, Stand
 2026-10-01). Das Repo steht bei office 0.1.4 (Formeln ohne gecachtes Ergebnis,
@@ -8017,7 +8017,7 @@ Formel-Policy) und web-search 0.2.0 (Tool-Fehler über
 verspricht Hub-Installationen office 0.1.4 erst mit diesem Schritt.
 
 - **Mindest-Host im Release-Text.** Web-Search 0.2.0 importiert zur Laufzeit
-  aus `@omadia/plugin-api` ≥ 1.20.0. Das ZIP ist flach und löst die Plugin-API
+  aus `@idaria/plugin-api` ≥ 1.20.0. Das ZIP ist flach und löst die Plugin-API
   vom Host auf, ein älterer Host lädt es also nicht.
 - **Vorher messen.** `latest_version` aus dem Index lesen, ein Plugin nach dem
   anderen publizieren, nie `?overwrite=true`, danach den Index pollen
@@ -8351,11 +8351,11 @@ danach frei umformuliert werden.
 ### Keychain-Asks (Epic #778) — Rest nach S1
 
 S1 bindet `/api/v1/admin/credential-asks` an die Session
-(`req.session.omadia_user_id`), leitet den Owner eines Asks aus dem Owner des
+(`req.session.idaria_user_id`), leitet den Owner eines Asks aus dem Owner des
 Credentials ab und lässt nur diesen Owner approven/denyen (D2: kein
 Operator-Break-Glass). Daraus folgt eine Vorgabe für alles, was künftig
 Credentials anlegt (Create-Route, Admin-UI): der Owner eines
-`personal`-Credentials **muss** als `user:<omadia_user_id>` gespeichert werden —
+`personal`-Credentials **muss** als `user:<idaria_user_id>` gespeichert werden —
 nicht als `sub`/E-Mail, nicht als `role:`. Sonst stimmt kein Session-Principal je
 mit `ask.owner` überein, und niemand kann das Ask beantworten
 (`role`-Owner lehnt `assertAskableCredential` deshalb schon als `not_askable`
@@ -8372,7 +8372,7 @@ prüft die Mounts im Quelltext der Composition Root.
 
 | Seite | Route(n) | Regeln |
 |---|---|---|
-| `/admin/credentials` | `GET/POST /api/v1/admin/credentials` (`routes/adminCredentials.ts`) | nur Metadaten; `personal` widerruft nur der Owner (Session-`omadia_user_id`), `service` jede Admin-Session |
+| `/admin/credentials` | `GET/POST /api/v1/admin/credentials` (`routes/adminCredentials.ts`) | nur Metadaten; `personal` widerruft nur der Owner (Session-`idaria_user_id`), `service` jede Admin-Session |
 | `/admin/credentials/asks?ask=<id>` | bestehendes `/api/v1/admin/credential-asks` | Pfad ist das Linkziel der Owner-Notice aus #2319; `ask` hebt eine Zeile hervor |
 | `/admin/skills` | `GET /api/v1/admin/skills`, `POST /:skillId/promote` | `promotable` = `published` und Owner gesetzt; Prüfung/Veröffentlichung hat weiter keine Route (ADR-0068) |
 | `/admin/sandboxes` | `GET /api/v1/admin/sandboxes`, `POST /reap`, `POST /teardown` (`routes/adminSandboxes.ts`) | Registry kommt aus `sandbox_registry` (der Orchestrator-Plugin schreibt sie nur mit Graph-Pool); Sweep ist manuell, persistente Sandboxes nie; ohne Pool 503 |
@@ -8403,7 +8403,7 @@ wenn dessen eigener Schritt übersprungen wurde.
 Dieselbe Klasse wie oben, außerhalb des Scopes von #1076:
 
 - **Teams** greift den `topicDetector` von extras einmal in `activate()` ab
-  (`omadia-channel-teams`, `src/plugin.ts`). Nach einer Neuzuweisung des
+  (`idaria-channel-teams`, `src/plugin.ts`). Nach einer Neuzuweisung des
   Orchestrators kann `memoryFeatureStatus` den Detektor als aktiv auf dem neuen
   Provider melden, während Teams noch die alte (oder keine) Instanz hält.
 - **Plan-Runner und Verifier** halten den KG-Wrapper von extras aus ihrem
@@ -8456,7 +8456,7 @@ hat keinen Lock); ein globaler Reaktivierungs-Lock wäre ein eigener Schritt.
 
 **Provider-Plugin auf einer gebündelten ID — Base-Layer im Katalog (#1451).**
 Ein Hub-Plugin darf seinen Provider unter einer **built-in** ID registrieren
-(`@omadia/plugin-llm-anthropic` liefert `id: anthropic`) und ersetzt damit den
+(`@idaria/plugin-llm-anthropic` liefert `id: anthropic`) und ersetzt damit den
 gebündelten Deskriptor komplett: baseURL, Wire-Format und Modelle bedienen diese
 ID, solange das Plugin installiert ist — der Operator-Key bleibt im Vault unter
 der Provider-ID. Die Registrierung loggt das jetzt als WARNING (vorher
@@ -8509,7 +8509,7 @@ zu geben.
 
 #1074 hat die Shell-Dialoge (Updater, Boot-Fehler, Recovery-Key) und die
 Menü-Überschriften auf die UI-Sprache umgestellt: Die Web-UI pusht ihre Sprache
-über `omadia:uiLocale`, `desktop/src/shellLocale.ts` hält und persistiert sie in
+über `idaria:uiLocale`, `desktop/src/shellLocale.ts` hält und persistiert sie in
 `userData/ui-locale.json`. Offen sind:
 
 - **Tray-Menü** (`desktop/src/tray.ts`) — Labels fest auf Englisch.
@@ -8558,9 +8558,9 @@ security-architecture §8a). Bewusst offen:
 ### Desktop: Passwörter für die eingebettete Postgres — offene Punkte
 
 Die eingebettete PostgreSQL verlangt für jede Verbindung ein SCRAM-Passwort,
-der Kernel verbindet sich als `omadia_kernel` ohne Superuser-Rechte
+der Kernel verbindet sich als `idaria_kernel` ohne Superuser-Rechte
 (`desktop/src/embeddedDbAuth.ts`, security-architecture §8b). Weil
-`omadia_kernel` seine Datenbank besitzt, behandelt die Shell diese Datenbank
+`idaria_kernel` seine Datenbank besitzt, behandelt die Shell diese Datenbank
 als nicht vertrauenswürdig: Jede Wartungsverbindung pinnt einen festen
 `search_path` (Systemkataloge zuerst, überstimmt `ALTER DATABASE/ROLE ... SET`),
 der Ownership-Transfer schema-qualifiziert seine Aufrufe (`pg_catalog.format`)
@@ -8580,7 +8580,7 @@ Superuser-Login das eigene `data_directory` melden, bevor das Kernel-Passwort
 irgendwohin geht. Bewusst offen:
 
 - **Windows: Kernel-Pools sind inzwischen SCRAM-only.** Windows bleibt auf
-  `127.0.0.1`. Die Shell startet den Kernel mit `OMADIA_DB_REQUIRE_SCRAM=1`,
+  `127.0.0.1`. Die Shell startet den Kernel mit `IDARIA_DB_REQUIRE_SCRAM=1`,
   und die Pools des Kernels (`createNeonPool`, `coreMigrations`) nutzen dann
   `ScramOnlyClient` (`new Pool({ Client })`): Klartext, MD5 oder ein Login
   bzw. ReadyForQuery ohne von pg verifizierten SCRAM-Austausch scheitern, bevor
@@ -8597,7 +8597,7 @@ irgendwohin geht. Bewusst offen:
   aber den Boot scheitern (der nächste Start wählt einen freien Port). Ein
   automatischer Neuversuch mit neuem Port wäre die Ergänzung.
 - **Mitgliedschaft schlägt fehl statt sich zu reparieren.** Erhält
-  `omadia_kernel` je eine Rollen-Mitgliedschaft (heute nur über die geschlossene
+  `idaria_kernel` je eine Rollen-Mitgliedschaft (heute nur über die geschlossene
   Umleitung erreichbar, oder ein künftiges Feature, das bewusst eine vergibt),
   bricht der Start ab statt sie zu entziehen; der Rückweg ist der
   Pre-Update-Snapshot (security-architecture §8a). Ein `REVOKE` aller
@@ -8611,7 +8611,7 @@ irgendwohin geht. Bewusst offen:
   heraus; ein lokales Werkzeug (psql, ein GUI-Client) kommt nicht mehr an die
   Daten. Wird das gebraucht, wäre ein Operator-Export des Kernel-DSN hinter
   einer Bestätigung im Hilfe-Menü die Ergänzung.
-- **Migration und Laufzeit teilen sich eine Rolle.** `omadia_kernel` besitzt
+- **Migration und Laufzeit teilen sich eine Rolle.** `idaria_kernel` besitzt
   die Datenbank und führt Kern- und Plugin-Migrationen aus, beim Boot und bei
   jeder Plugin-Aktivierung. Eine reine DML-Rolle für die Laufzeit bräuchte im
   Kernel eine zweite DSN für Migrationen.
@@ -8637,7 +8637,7 @@ Details in [`security-architecture.md` §10i](security-architecture.md):
   laufenden Web-UI. `getState` ist entfernt.
 - **Preload:** `desktop/src/bridgeSurface.ts` gibt der Web-UI nur
   `uiReady`/`setUiLocale`, fremden Seiten gar nichts. Plugin-iframes erreichen
-  die Bridge der Web-UI über `window.parent.omadia`. Deshalb darf die
+  die Bridge der Web-UI über `window.parent.idaria`. Deshalb darf die
   `app`-Surface nie eine Methode bekommen, die ein Geheimnis liefert oder
   schreibt.
 - **Navigation:** `desktop/src/navigationGuards.ts` hängt an jedem
@@ -8660,13 +8660,13 @@ Offen:
   Desktop-Release. Automatisch im Install-Smoke (`desktop-upgrade-smoke.yml`):
   der Wizard komplett (Reveal zeigt den Key, Finish bootet), keine
   `[ipc] … refused`-Zeile im Log (sonst stimmt der Pfadvergleich nicht:
-  asar-Pfad, Laufwerksbuchstabe), `Object.keys(window.omadia)` in der Web-UI
+  asar-Pfad, Laufwerksbuchstabe), `Object.keys(window.idaria)` in der Web-UI
   genau `uiReady` und `setUiLocale`, der Anhänge-Schalter (`/health` →
   `attachments.store: filesystem`, Boot-Zeile, Ordner 0700 auf macOS/Linux).
   Für Electron 44 belegt Lauf 36989068863 keine `[ipc]`-Zeile und die
   Anhänge-Boot-Zeile auf allen drei Plattformen. Von Hand bleiben:
   Plugin-Autor-Link, GitHub-Hilfe-Link und ein Link in einer Chat-Antwort
-  öffnen im Systembrowser; ein Same-App-Popup hat kein `window.omadia`; ein
+  öffnen im Systembrowser; ein Same-App-Popup hat kein `window.idaria`; ein
   Link mit eigenem Schema in einer Plugin-UI startet kein Programm (Log:
   `[nav] blocked a subframe navigation`); der Entra-Login-Rundlauf klappt
   inklusive Passwort-POST.
@@ -8707,7 +8707,7 @@ Shell sie nicht einschalten kann. Offen:
 - **Diagramme** brauchen eine Owner-Entscheidung: gehosteter Renderer (ein
   neuer Datenabfluss der Diagramm-Quellen an einen Dienst außerhalb des
   Rechners) oder ein mitgelieferter Renderer (Kroki ist JVM-basiert und lässt
-  sich nicht bündeln). Selbst dann fehlt Speicher: `@omadia/diagrams` baut
+  sich nicht bündeln). Selbst dann fehlt Speicher: `@idaria/diagrams` baut
   einen eigenen S3-Client und nutzt den Kernel-Store nicht.
 - **Office- und Diagramm-Plugin auf den Kernel-Store umstellen.** Beide bauen
   eigene S3-Clients aus ihrer Plugin-Config; mit dem Kernel-`tigrisStore`
@@ -8730,7 +8730,7 @@ Shell sie nicht einschalten kann. Offen:
 
 ### Formeln in `create_xlsx` server-seitig auswerten (Option A, zurückgestellt)
 
-Seit `@omadia/plugin-office` 0.1.4 schreibt `create_xlsx` Formeln ohne
+Seit `@idaria/plugin-office` 0.1.4 schreibt `create_xlsx` Formeln ohne
 gecachten Wert und setzt `fullCalcOnLoad`. Die Zahlen rechnet die Anwendung,
 die die Datei öffnet (`security-architecture.md` §5a). Vorschauen ohne
 Rechenwerk (Quick Look, Teams/Outlook, Excels Protected View) zeigen
@@ -8750,7 +8750,7 @@ bewusst zurückgestellt:
   `{row}`-Vorlagen und eine Regel für nicht unterstützte Funktionen (dann
   keinen `<v>` schreiben, sondern wie heute die Anwendung rechnen lassen).
 - **Semantik-Treue**: Jede Abweichung zwischen Engine und Excel schriebe einen
-  falschen `<v>` unter omadias Namen, also genau den Fehler, den 0.1.4
+  falschen `<v>` unter idarias Namen, also genau den Fehler, den 0.1.4
   beseitigt hat. Ohne Differenztests gegen echtes Excel nicht ausrollen.
 - **Formel-Policy bleibt**: `formulaPolicy.ts` (nur Excels eigene Funktionen
   aus `formulaFunctions.ts`; kein `WEBSERVICE`, `IMPORTTEXT`/`IMPORTCSV`,
@@ -9111,7 +9111,7 @@ in `TurnContextValue` fließen — analog `turnId`. `DiagramService` liest dann
 ### Phase 13 — Cross-Channel Conversation Memory
 
 Durable, user-scoped Conversation-Memory über Channel-Grenzen hinweg.
-Treiber: omadia-ui-Orchestrator deklariert `requires:
+Treiber: idaria-ui-Orchestrator deklariert `requires:
 crossChannelConversationMemory@1`. Use-Case ist die "S-Bahn → Büro"-
 Continuity (Telegram unterwegs → Desktop-App im Büro nahtlos weiter).
 
@@ -9163,7 +9163,7 @@ PR-Sequenz (additiv gegen `main`, **source-mergeable**; Deployment
 gekettet, weil `requires` beim Boot enforced wird): docs-RFC (diese PR)
 → `platformIdentity@1`-Provider → `ccm@1`-Provider → Adapter im SDK
 (plus `TurnContextValue`-Extension) → vier Per-Channel-Opt-in-PRs →
-omadia-ui-Orchestrator-Consumer. Details + per-PR-Doc-Pflichten in §15
+idaria-ui-Orchestrator-Consumer. Details + per-PR-Doc-Pflichten in §15
 des RFC.
 
 ### Phase 14 — Admin-UI für Dataset-Upload/Schema/Delete (#430 Follow-up) — **erledigt (#532)**
@@ -9251,9 +9251,9 @@ Antwort gibt.
 
 - **W00-Folgepunkte (2026-11-26):** (1) ~~CLI-Agents leeren keine Attachment-Sinks~~ — erledigt
   mit #2303 (2026-11-27). (2) Per-User-MCP-Connect
-  für Kanal-User ohne omadia-Login braucht einen kanalseitigen Flow (ADR-0175). (3) ~~Teams: Uploads
+  für Kanal-User ohne idaria-Login braucht einen kanalseitigen Flow (ADR-0175). (3) ~~Teams: Uploads
   einer Nachricht, die die Themenwechsel-Karte auslöst~~ — erledigt mit #2304
-  (`PendingTopicDecision.storedAttachments`, omadia-channel-teams Unreleased).
+  (`PendingTopicDecision.storedAttachments`, idaria-channel-teams Unreleased).
 
 ## 14. Commands (vom `middleware/`-Dir aus)
 
@@ -9285,10 +9285,10 @@ Dateien bleiben unverändert. Keine Logins oder produktiven Secrets im Setup.
 Modelle und optionale Python-/GPU-Sidecars werden nicht vorab heruntergeladen.
 
 Der systemd-eigene Docker-Daemon läuft automatisch. Der Container
-`omadia-orb-postgres` (`pgvector/pgvector:pg16`) veröffentlicht Port 5432
-**nur an `127.0.0.1`**. `omadia` ist die App-Datenbank, `omadia_test` die
+`idaria-orb-postgres` (`pgvector/pgvector:pg16`) veröffentlicht Port 5432
+**nur an `127.0.0.1`**. `idaria` ist die App-Datenbank, `idaria_test` die
 Wegwerf-Testdatenbank; beide haben die `vector`-Extension. Benutzer und
-Passwort sind die öffentlichen lokalen Vorlagenwerte `omadia` — niemals für
+Passwort sind die öffentlichen lokalen Vorlagenwerte `idaria` — niemals für
 Produktion verwenden. `fsync`, `synchronous_commit` und `full_page_writes`
 sind für Wegwerfdaten abgeschaltet. `.agents/resume` startet Docker und
 den vorhandenen Container, prüft seine Bereitschaft und stellt die Shell-
@@ -9297,7 +9297,7 @@ Aktivierung wieder her, ohne Installationen.
 **Snapshot-Grenze:** Amp verwirft Setup-Änderungen an Shell-Profilen und behält
 nur hinzugefügte PATH-Verzeichnisse. `.agents/setup` deklariert deshalb Node 22
 als direkten PATH-Eintrag für den Snapshot. Den Hook für den vorbereiteten
-Selektor `~/.config/omadia/orb-env.sh` registriert erst `.agents/resume` nach
+Selektor `~/.config/idaria/orb-env.sh` registriert erst `.agents/resume` nach
 Aktivierung und bei jedem Wake erneut (idempotent). Nur während Setup einen
 `source`-Eintrag anzulegen reicht nicht: Dann startete ein frischer Orb trotz
 installierter Node-22-/24-Binaries mit Node 26. `.agents/resume.test.mjs`
@@ -9316,8 +9316,8 @@ die CI sie bewusst seriell und getrennt ausführt. Für den PG-Lauf aus
 `middleware/`:
 
 ```bash
-GRAPH_PG_TEST_URL=postgresql://omadia:omadia@127.0.0.1:5432/omadia_test \
-MEMORY_PG_TEST_URL=postgresql://omadia:omadia@127.0.0.1:5432/omadia_test \
+GRAPH_PG_TEST_URL=postgresql://idaria:idaria@127.0.0.1:5432/idaria_test \
+MEMORY_PG_TEST_URL=postgresql://idaria:idaria@127.0.0.1:5432/idaria_test \
 npm run test:pg
 ```
 
@@ -9420,7 +9420,7 @@ Gute Einstiegs-Prompts, geordnet nach erwartetem Gewinn:
 
 ## Channel-Directory: aufgelöste Namen + Mitglieder (2026-08-24)
 
-Der Channel-Directory-Contract (`@omadia/channel-sdk` 0.2.0,
+Der Channel-Directory-Contract (`@idaria/channel-sdk` 0.2.0,
 `ChannelKeyEntry`) trägt zwei optionale Felder: `members` (gecappte
 Display-Namen, vom Channel-Plugin aufgelöst — Teams macht das via
 Microsoft Graph) und `memberCount` (ungecappte Gesamtzahl). Der Kernel
@@ -9433,7 +9433,7 @@ in `/operator/agents`) rendert daraus eine "Mitglieder: …"-Zeile
 
 Die eigentliche Graph-Auflösung (Group-Chat-Topic, Chat-/Team-Members,
 Org-Name für den Catch-all) lebt im Plugin-Repo
-`byte5ai/omadia-channel-teams` (`teamsGraphResolver.ts`) — nie awaited
+`byte5ai/idaria-channel-teams` (`teamsGraphResolver.ts`) — nie awaited
 im Render-Pfad, stale-while-revalidate ab `observe()`, degradiert ohne
 Graph-App-Permissions lautlos auf die Bot-Framework-Labels. Benötigte
 Application-Permissions (Admin-Consent im Tenant): `Chat.Read.All`,
@@ -9462,7 +9462,7 @@ Team-Install — ohne dass die Middleware selbst je Graph/ARM spricht.
 es unter `teams_bot_password:<appId>`; die Status-Projektion leitet den Ref
 deterministisch aus `app_id` ab (nichts wird gespeichert, nichts geloggt).
 
-**Deploy-Voraussetzungen:** Connector-Plugin `@omadia/integration-microsoft365` ≥ 0.3.1
+**Deploy-Voraussetzungen:** Connector-Plugin `@idaria/integration-microsoft365` ≥ 0.3.1
 (publiziert `teamsProvisioner@1`), channel-teams-Package mit `appPackage/` (W0a) für den
 Package-Schritt, Postgres (`DATABASE_URL`). Fehlt der Connector: Jobs bleiben
 retryable-pending, POST antwortet 503 `teams_provisioner_unavailable`.
@@ -9638,7 +9638,7 @@ demselben Agenten gehört. Austretende behalten ihr Owner-Recht.
   - Index unter `members-index/<key>.json`, außerhalb jedes Grants. Ein Eintrag, der
     nicht auf seinen Namen hasht, wird ignoriert.
   - Ein Binder-Fehler bedeutet: kein Memory-Tool in diesem Turn, nie das Channel-Tier.
-  - Purge: `user`-Achse mit Omadia-User-ID löscht alle Mengen der Person, Tier und
+  - Purge: `user`-Achse mit idaria-User-ID löscht alle Mengen der Person, Tier und
     Index-Eintrag.
   - Promote aus einem Members-Tier lehnt der Server ab (`invalid_axis`).
   - Tests: `test/orchestrator/memberScopedNotes.test.ts`,
@@ -9718,7 +9718,7 @@ Seit #1333–#1336 (2026-10-16): Preview und Delete teilen **einen** Plan (`plan
 `routes/memoryPurge.ts`), die Preview zählt also exakt, was gelöscht wird. Der KG-Teil umfasst
 neben `MemorableKnowledge` den **Gesprächsverlauf** (`KnowledgeGraph.count/purgeConversationHistory?`,
 plugin-api 1.32.0: Turn, Session, Run, AgentInvocation, ToolCall, Plan, PlanStep, abgeleitete
-Facts; Agent-Achse über den Scope-Präfix `<slug>::`, User-Achse über `user_id` = omadia-User-Id).
+Facts; Agent-Achse über den Scope-Präfix `<slug>::`, User-Achse über `user_id` = idaria-User-Id).
 Response-Felder: `scratchCount|kgCount|conversationCount`, `reseedEntries`, `warnings[{code,params}]`
 (keine fertigen englischen Sätze mehr), `previewToken`. `DELETE` verlangt den `previewToken`
 derselben Auswahl (sonst `409 preview_required`), nimmt den Actor über `auditActorFromRequest` (C07) und schreibt die
@@ -9733,12 +9733,12 @@ beide Formen auf, Diskretions-Labels werden unter beiden gelesen). Gespeicherter
 Platzhaltern früherer Turns wird pro Eintrag zurückgehalten (`maskStoredTextPerEntry`, ADR-0296).
 
 Achse `user` seit ADR-0186 (#1840/#1842/#1843): `resolveUserSelector` (`services/memoryPurgeUser.ts`)
-liest omadia-User-ID, Konto-ID (`web:<users.id>`) oder `<kanal>~<id>`; geteilte
+liest idaria-User-ID, Konto-ID (`web:<users.id>`) oder `<kanal>~<id>`; geteilte
 `MemorableKnowledge` wird nur ent-eignet (`aclOwner`-Filter = Owner löschen, plugin-api 1.100.0),
-dazu Datensätze, Prozesse (`processes.created_by_omadia_user_id`, Neon-Migration 0038) und
+dazu Datensätze, Prozesse (`processes.created_by_idaria_user_id`, Neon-Migration 0038) und
 `User`/`ChannelIdentity`-Knoten. Response-Felder zusätzlich `kgDeownedCount|kgExcerptCount|
 datasetCount|processCount|identityCount`, `resolvedUser`. `GET /api/v1/admin/users/:id` liefert
-`omadiaUserId`.
+`idariaUserId`.
 Seit ADR-0262 (#2292/#2293) liest `planPurge` alle `ChannelIdentity`-Knoten des Clusters
 (`KnowledgeGraph.listUserChannelIdentities?`, plugin-api 1.108.0) und löscht die Kontext-Bäume
 aller `<kanal>~<id>` im selben Lauf; die Konten (`web`-Identitäten) bekommen danach
@@ -9754,7 +9754,7 @@ Purge-Achse User und All geben frei (refcounted); Preview-Feld `generatedFileCou
 **Ohne Eigentümer** (`GET|DELETE /api/v1/admin/memory/ownerless[/:id]`, ADR-0185, #1829/#1831,
 gleiches Gate): listet `MemorableKnowledge` mit leerem `acl_owners` (Scratch-Reaper, Regeln) und
 löscht einen Eintrag einzeln — `admin_audit` `memory.ownerless_delete` vorher (Fehler → 500,
-nichts gelöscht), `memory_acl_audit` `delete` mit der `omadia_user_id` des Operators. Ein Eintrag
+nichts gelöscht), `memory_acl_audit` `delete` mit der `idaria_user_id` des Operators. Ein Eintrag
 mit Eigentümer → `409 memory.has_owners`. UI: Danger Zone, Abschnitt „Erinnerungen ohne
 Eigentümer“. Der Scratch-Reaper liest Plugin-Storage (`…/<slug>/plugins/`) nicht mehr.
 
@@ -9786,12 +9786,12 @@ User ↮ User, Shared-Namespace als Seitenkanal, Audit-Log, `off`-Golden, `enfor
 **Offene Follow-ups:** Der Memory-Browser im web-ui liest die Kontext-Bäume noch über den
 dev-only `GET /bot-api/dev/memory/list` — in Produktion nicht gemountet, also dort inert. Eine
 operator-authentifizierte Listing-Route (gleiches Gate wie Purge) ist der nächste Schritt.
-Die Channel-Plugins (`omadia-channel-teams`, `omadia-channel-telegram`) bauen den `TurnOrigin`
+Die Channel-Plugins (`idaria-channel-teams`, `idaria-channel-telegram`) bauen den `TurnOrigin`
 in ihren EIGENEN Repos; die können erst nach Release des SDK mit `TurnOrigin` gebaut werden.
 
 **Web, Routinen, Public API (#1774, #1826, ADR-0182, 2026-11-26):** Der Web-Chat
-(`webTurnOrigin`, nur aus `req.session.omadia_user_id`) und Web-Routinen (`routineOrigin`)
-senden `TurnOrigin { channelType: 'http', scope: personal(<omadia-user-id>) }`, der
+(`webTurnOrigin`, nur aus `req.session.idaria_user_id`) und Web-Routinen (`routineOrigin`)
+senden `TurnOrigin { channelType: 'http', scope: personal(<idaria-user-id>) }`, der
 Public-API-Router `apiKeyOrigin(keyId)` (`channelType: 'api'`, `personal('key:<keyId>')`).
 Jedes Konto und jeder Key ist damit unter `enforce` / `enforce-strict` / `members` ein
 Ein-Personen-Raum; `off` bleibt ein gemeinsamer Baum. Merkfähiges Wissen ist ohne
@@ -9818,7 +9818,7 @@ Entra-App, einen echten Azure-Bot und einen echten Katalog-Eintrag an. Deshalb:
 - `SMOKE_TEAMS_E2E_TARGET` muss den Host aus `SMOKE_MW_BASE_URL` **wiederholen**
   (Echo-Back). Ein aus fremder Shell-History kopierter Befehl scheitert dadurch, statt
   still auf ein anderes Ziel zu schreiben.
-- Produktions-Hosts (`omadia.ai`, `app.omadia.ai`, `hub.omadia.ai`, …) werden
+- Produktions-Hosts (`idaria.ai`, `app.idaria.ai`, `hub.idaria.ai`, …) werden
   **ohne Override-Schalter** abgelehnt.
 - Ist in der Shell ein `DATABASE_URL` gesetzt, das den Marker `scratch` nicht enthält,
   bricht der Lauf ab (`SMOKE_SCRATCH_DB_MARKER` passt den Marker an). Das Script öffnet
@@ -9830,7 +9830,7 @@ Einen Guard-Abbruch **niemals** durch Aufweichen des Guards "reparieren".
 
 1. **Wegwerf-Middleware** (eigene DB, eigener `PUBLIC_BASE_URL`), erreichbar unter
    `SMOKE_MW_BASE_URL`.
-2. **Connector-Plugin installiert UND aktiv:** `@omadia/integration-microsoft365` ≥ 0.3.1
+2. **Connector-Plugin installiert UND aktiv:** `@idaria/integration-microsoft365` ≥ 0.3.1
    (liefert `teamsProvisioner@1`). Fehlt es, antwortet der POST 503
    `teams_provisioner_unavailable` — das Script sagt das explizit.
 3. **channel-teams mit `appPackage/`** (das Artefakt aus STAGE 1) für den Package-Schritt.
@@ -9840,7 +9840,7 @@ Einen Guard-Abbruch **niemals** durch Aufweichen des Guards "reparieren".
    **nur für die volle Kette**. Ohne sie ist **Registration-only ein PASS**: die Kette hält
    nach `app_registered` an, `last_error` trägt `arm_not_configured: …`, und der Lauf meldet
    *PASSED WITH CAVEAT*. Das ist der dokumentierte Teilerfolg des Job-Runners, kein Fehler.
-6. **Operator-Session:** `SMOKE_MW_SESSION` = Wert des `omadia_session`-Cookies der
+6. **Operator-Session:** `SMOKE_MW_SESSION` = Wert des `idaria_session`-Cookies der
    Scratch-Instanz (DevTools → Application → Cookies).
 7. **Scratch-Team:** `SMOKE_TEAMS_TEAM_ID`, plus `SMOKE_AGENT_SLUG` als Wegwerf-Agent.
 
@@ -9849,7 +9849,7 @@ cd middleware
 SMOKE_TEAMS_E2E_ALLOW_WRITES=yes-throwaway-environment \
 SMOKE_MW_BASE_URL=https://mw-scratch.example.internal \
 SMOKE_TEAMS_E2E_TARGET=mw-scratch.example.internal \
-SMOKE_MW_SESSION=<omadia_session-Cookie> \
+SMOKE_MW_SESSION=<idaria_session-Cookie> \
 SMOKE_AGENT_SLUG=smoke-agent \
 SMOKE_TEAMS_TEAM_ID=19:...@thread.tacv2 \
 npx tsx scripts/smoke-teams-e2e.ts
@@ -9961,7 +9961,7 @@ noch als normales `done`; das ist behoben, siehe unten.)
 `AskObserver`, wie `LocalSubAgent` + `streaming.ts` ihn treiben:
 
 - `tool_use` / `tool_result` → `onSubToolUse` / `onSubToolResult`, der Präfix
-  `mcp__omadia__` wird abgeschnitten (das Builder-UI und die Pflichtprüfung vergleichen nackte
+  `mcp__idaria__` wird abgeschnitten (das Builder-UI und die Pflichtprüfung vergleichen nackte
   IDs wie `fill_slot`). `isError` aus dem Flag oder einem `Error:`-Präfix.
 - `text_delta` → `onTokenChunk` mit `ceil(Zeichen/4)` pro Iteration, 500-ms-Fenster für
   `tokensPerSec`; Phasen `thinking → streaming → tool_running`, `idle` auf jedem Ausgang.
@@ -9969,13 +9969,13 @@ noch als normales `done`; das ist behoben, siehe unten.)
   Spawn-Ende danach) schließt die Iteration mit `stopReason: 'tool_use'`; das Spawn-Ende
   schließt mit `end_turn`. Die CLI meldet Usage nur pro Spawn → ein aggregiertes
   `onIterationUsage` auf der letzten Iteration. Die Zählung läuft über den Re-Prompt weiter.
-- Fremde Tool-Calls (ohne `mcp__omadia__`, OM-81) gehen nie an den Observer. Builder und
+- Fremde Tool-Calls (ohne `mcp__idaria__`, OM-81) gehen nie an den Observer. Builder und
   Preview zählen sie über `recordForeignToolCall(name, 'builder' | 'builder-preview')`; ohne
   Callback loggt die Bridge `[security] FOREIGN …` auf Error-Level.
 
 `expectedTurnToolUse` lässt sich auf der CLI nicht erzwingen (kein `tool_choice`). Stattdessen
 Nachprüfung nach dem Turn: fehlt das Tool, genau **ein** Re-Prompt mit Originalfrage, erster
-Antwort und der Anweisung, `mcp__omadia__<tool>` aufzurufen oder konkret zu begründen, warum
+Antwort und der Anweisung, `mcp__idaria__<tool>` aufzurufen oder konkret zu begründen, warum
 nicht; bereits ausgeführte Tool-Calls werden genannt. Weil der zweite Spawn deren Ergebnisse
 nicht sieht, darf er lesende Calls erneut ausführen, zustandsändernde aber nicht. Der
 Re-Prompt reitet in `userMessage`, nicht in `priorTurns` (dort würde auf 600 Zeichen gekürzt).
@@ -10033,7 +10033,7 @@ Tiefe des Operator-Werts `context_tail_size`: `buildOrchestratorForAgent` reicht
   (`runTraceUserSpread`). `turnId`,
   `palaiaExcerpt` und `autoPromotedMkId` reiten auf dem `done`. Den Run-Trace baut
   `CliToolTrace` (`cliTurnRecord.ts`) aus den `tool_use`/`tool_result`-Events der CLI;
-  alle Calls sind `agentContext: 'orchestrator'`, der Präfix `mcp__omadia__` wird
+  alle Calls sind `agentContext: 'orchestrator'`, der Präfix `mcp__idaria__` wird
   abgeschnitten.
 
 Beide Hooks laufen im beim Turn-Einstieg gefangenen Async-Kontext (#1016) und können den
@@ -10099,7 +10099,7 @@ partieller Index auf `turn_id`); `created_at` schreibt der Recorder jetzt expliz
 Aufrufzeitpunkt (`occurredAt`), nicht mehr per `DEFAULT NOW()` beim 5-s-Flush.
 Gruppierschlüssel ist `turn_id` — `session_id` bleibt best-effort (`http-default`, #445).
 
-Die IDs kommen über `setUsageContextProvider` (`@omadia/usage-telemetry`); der
+Die IDs kommen über `setUsageContextProvider` (`@idaria/usage-telemetry`); der
 Orchestrator registriert `currentUsageContext` aus `turnContext.ts`. Der liefert nur für
 den **eigenen** Turn-Scope des Orchestrators etwas (erkennbar an gesetztem
 `sessionScope`). Die Platzhalter-Scopes der Routen/Adapter (`http-chat-<scope>`, `''`)
@@ -10124,7 +10124,7 @@ Schedules, Hooks, Wakeups; `src/triggers/kernelExecutors.ts`),
 Plugin-`ctx.llm` schreibt `plugin <id>` (Builder-Preview: `plugin <id> (preview)`)
 über `platform/pluginLlmUsage.ts`. Alle Orchestrator-Seams — auch der
 gestreamte Pfad — überspringen Provider, die selbst buchen
-(`providerRecordsOwnUsage` in `@omadia/usage-telemetry`, heute die Provider-ID
+(`providerRecordsOwnUsage` in `@idaria/usage-telemetry`, heute die Provider-ID
 `claude-cli`) — sonst zählt jeder Abo-Call doppelt. Folge: ein auf `claude-cli`
 laufender Sub-Agent erscheint nur als `claude-cli-completion`, nicht unter
 `sub-agent <name>`. ⚠️ Die Prüfung hängt an der Provider-ID, nicht am
@@ -10207,7 +10207,7 @@ beantworten Konfigurationsfragen und waren wahrheitsgemäß grün, während der 
 ### Turn-Budget als Setup-Feld (OM-104, §10)
 
 Orchestrator-Setup-Feld **`cli_turn_seconds`** → `spawnTimeoutMs` des `CliChatAgent`.
-Reihenfolge: Setting > ENV `OMADIA_CLI_SPAWN_TIMEOUT_MS` > Default 600 s. Leer/0 heißt
+Reihenfolge: Setting > ENV `IDARIA_CLI_SPAWN_TIMEOUT_MS` > Default 600 s. Leer/0 heißt
 "nicht gesetzt", damit ein leeres Feld die ENV nicht überschreibt. UI auf der
 LLM-Zugang-Seite, Reiter Abos; sie schreibt über den normalen Plugin-Config-PATCH, das
 Plugin reaktiviert, kein Neustart.
@@ -10239,7 +10239,7 @@ ist `RoutinesIntegration.captureRoutineTurn`, und das ruft nur der Teams-Adapter
 CLI-Bridge snapshottet den Async-Kontext am öffentlichen Einstieg, erwischt also beide
 Stores). Drei Entscheidungen, die dazugehören:
 
-- **Identität nur aus der Session** (`req.session.omadia_user_id`), nie aus
+- **Identität nur aus der Session** (`req.session.idaria_user_id`), nie aus
   `resolveUserId()`. Das fällt auf den Client-Header `x-user-id` zurück, und
   `manage_routine` scopet `pause`/`resume`/`delete` auf `(tenant, userId)` (#1025) — ein
   gefälschter Header wäre fremde Routinen verwalten. Der `#1016`-Guard fängt das nicht:
@@ -10290,7 +10290,7 @@ durch den Web-Sender unten.
   localStorage gelesene Session (`foldIntoStored`; eine dort fehlende Session bleibt
   gelöscht, ein neueres `resetAt` gewinnt), und der debouncte Gesamt-Array-Write wird für
   reine Fold-Änderungen übersprungen (`isFoldOnlyChange`), solange kein lokaler Edit
-  aussteht. Da jede omadia-Seite den Chat-Sessions-Provider mountet, überschreibt ein
+  aussteht. Da jede idaria-Seite den Chat-Sessions-Provider mountet, überschreibt ein
   veralteter Tab, der wieder Fokus bekommt, so weder, was ein anderer Tab gespeichert hat,
   noch holt er dort gelöschte Chats zurück. Ein Re-Read
   oder PUT-Answer, der **vor** einem "Chat leeren" angefragt wurde, wird verworfen
@@ -10344,7 +10344,7 @@ durch den Web-Sender unten.
   `sessionId` wird serverseitig nur gesetzt, wenn die `sessionId` des Requests wirklich der
   Scope des Turns ist (nicht unter Debug-`scope`, nicht bei `http-default`). Fehlt sie,
   lehnt `createRoutine` schon beim Anlegen ab (`ProactiveSender.validateConversationRef`,
-  optionaler Hook im middleware-internen Interface, nicht in `@omadia/plugin-api`). Alte
+  optionaler Hook im middleware-internen Interface, nicht in `@idaria/plugin-api`). Alte
   `web`-Zeilen kann es nicht geben — `create` scheiterte dort immer.
 - **PUT merged statt überschreibt.** Die Web-UI PUTtet nach jedem Turn das *ganze*
   Dokument aus einer beim Seitenladen hydratisierten Kopie. `PUT /api/chat/sessions/:id`
@@ -10378,8 +10378,8 @@ durch den Web-Sender unten.
 - **Nur die Web-UI legt Sessions an (#1637).** `appendTurnFromServer` hängt nur an eine
   **vorhandene** Session an und legt keine mehr an — dieselbe Regel wie
   `appendProactiveMessage`. Vorher entstand für jeden Turn, dessen *sanitisierter* Scope
-  `ID_RE` passierte, ein Dokument: `@omadia/ui-channel::<user>::<id>` →
-  `omadia-ui-channel-<user>-<id>`, `routine:<id>` → `routine-<id>`; nur `http-`/`teams-`
+  `ID_RE` passierte, ein Dokument: `@idaria/ui-channel::<user>::<id>` →
+  `idaria-ui-channel-<user>-<id>`, `routine:<id>` → `routine-<id>`; nur `http-`/`teams-`
   waren ausgenommen, und die Web-UI listete Canvas-, Routinen- und Discord-Unterhaltungen
   als Chats. Der SessionLogger prüft `isChatSessionScope` jetzt auf dem **rohen**
   `entry.scope` (Web-Turns tragen die Session-UUID unverändert, `routes/chat.ts`
@@ -10469,7 +10469,7 @@ erreichen den Orchestrator über **zwei** Türen: `CoreApi.handleTurnStream`
 (`middleware/src/channels/coreApi.ts`) oder direkt über die `chatAgent`-Capability. Keine
 der beiden hat den Kontext gesetzt. `manage_routine` lehnte dort **alle fünf** Aktionen
 ab, inklusive des lesenden `list` — auch auf den zwei Kanälen, die in diesem Repo liegen:
-`@omadia/channel-api` (Public API) und `@omadia/ui-channel` (Canvas), beide über
+`@idaria/channel-api` (Public API) und `@idaria/ui-channel` (Canvas), beide über
 `handleTurnStream`.
 
 Der generische Producer sitzt in `handleTurnStream`. Das deckt **nicht** die Adapter ab,
@@ -10507,7 +10507,7 @@ Fünf Entscheidungen, die zum Producer gehören:
   nicht ausdrücken — nur ein Adapter über `captureRoutineTurn`.
 
 Verdrahtung: `createRoutinesIntegration` bekommt `beginRoutineTurn(info)`
-(`@omadia/plugin-api` 1.18.0, additiv). Der Aufruf schreibt die Conductor-Channel-Bindung
+(`@idaria/plugin-api` 1.18.0, additiv). Der Aufruf schreibt die Conductor-Channel-Bindung
 **einmal** und liefert einen Runner zurück, der je *Segment* des Turns den Principal
 setzt. Zwei Stufen statt einer, weil ein gestreamter Turn viele Segmente hat: eine Bindung
 im Runner wäre ein Postgres-Upsert pro Text-Delta. Reminder/Approvals erreichen damit auch
@@ -10538,7 +10538,7 @@ Zwei Grenzen, die bewusst offen bleiben:
   die generische Zeile kann die Teams-Zeile also nicht überschreiben.
 - **Ein Mensch, mehrere Routinen-Besitzer.** `manage_routine` scopet Zeilen auf
   `(tenant, userId)`, und `userId` ist die *kanal-native* Id — der Wert, gegen den der
-  #1016-Guard vergleicht. Web-Chat keyt auf `req.session.omadia_user_id`, der Canvas-Kanal
+  #1016-Guard vergleicht. Web-Chat keyt auf `req.session.idaria_user_id`, der Canvas-Kanal
   auf `session.subject`, die Public API auf `key:<uuid>`. Derselbe Mensch sieht also pro
   Kanal seine eigene Routinen-Liste. Umgekehrt teilen sich alle Kanäle *eines* Tenants
   denselben `(tenant, userId)`-Topf: ein Kanal, der neu über `handleTurnStream` läuft, muss
@@ -10565,7 +10565,7 @@ Boundaries sind an **zwei** unabhängigen Stellen konfigurierbar, und beide land
 zusammen im System-Prompt — das ist kein Bug, aber es war nirgends dokumentiert.
 Dieser Change ist reine Doku/Copy, kein Verhaltenswechsel.
 
-- **Plugin-Ebene (install-weit):** `@omadia/plugin-quality-guard` löst *intern*
+- **Plugin-Ebene (install-weit):** `@idaria/plugin-quality-guard` löst *intern*
   drei Quellen per **Override** zu einem Block auf — AGENT.md-`quality`-Frontmatter →
   `agent_overrides`-Map → Plugin-Defaults (`src/plugin.ts` `resolveProfileQuality`,
   `?? deps.defaults`). Der Orchestrator holt diesen Block über die
@@ -10878,14 +10878,14 @@ Tests: `test/orchestrator/turnStartOverlap.test.ts` (Overlap via Hook-Gate,
 
 Ziel: Jeder Turn, der kein Sprachmodell braucht, läuft ohne Modellaufruf; der
 Rest geht ohne Umweg zum Agenten. Ein typisiertes Entscheidungsmodell (erster
-Provider TypeSafe Jev, Plugin `@omadia/decision-jev` im eigenen Repo) ist
+Provider TypeSafe Jev, Plugin `@idaria/decision-jev` im eigenen Repo) ist
 dafür schneller und billiger als der Forced-Tool-Router.
 
 - **Vertrag:** `plugin-api/src/decisionModel.ts` (1.52.0) —
   `DecisionModelService.choose({task, instruction, input, options})` →
   `{choice, confidence, probabilities?, model?}`, `normalizeDecisionChoice`
   validiert jede Antwort. Registry-Key `decisionModel`, Manifest
-  `decisionModel@1`; `@omadia/fast-path` hat es in `optional_requires` und
+  `decisionModel@1`; `@idaria/fast-path` hat es in `optional_requires` und
   löst es pro Turn auf (`ctx.services.getOptional`).
 - **Ablauf (`triageTurn.ts` → `decisionRouter.ts`):** Answer-Cache (lokal,
   0 Calls) → Maskierung der Turn-Nachricht → **Gate** `fast-path.gate`
@@ -10916,7 +10916,7 @@ dafür schneller und billiger als der Forced-Tool-Router.
   noch nicht.
 - **Setup:** `fast_path_decision_model` (Default an — wirkt nur mit
   installiertem Provider), `fast_path_decision_direct_plans` (Default an).
-  `@omadia/fast-path` 0.2.0.
+  `@idaria/fast-path` 0.2.0.
 
 - **Sichtbarkeit im Web-Chat:** Jede Entscheidung wird als `DecisionTrace`
   (`router.ts`: Provider, Modell, Urteil `data`/`model`, Route, Quelle,
@@ -10939,7 +10939,7 @@ Tests: `test/fastPathDecisionModel.test.ts`,
 Ziel: Auf dem Canvas bestimmte bisher der Skeleton-Composer (ein Modellaufruf,
 2–2,6 s) den ersten Paint jedes Turns — auch wenn Jev in ~0,3 s schon wusste,
 dass Daten die Antwort sind. Jetzt nutzt der Canvas das Gate auch für die
-Ansicht (`omadia-ui-orchestrator/src/decisionCanvas.ts`, `skeletonTurn.ts`).
+Ansicht (`idaria-ui-orchestrator/src/decisionCanvas.ts`, `skeletonTurn.ts`).
 
 - **Gate-Signal:** `triageTurn` meldet das Gate per `onGate` (`GateSignal`
   `data` / `model`+Route / `none`) genau einmal, sobald es geantwortet hat;
@@ -10965,9 +10965,9 @@ Ansicht (`omadia-ui-orchestrator/src/decisionCanvas.ts`, `skeletonTurn.ts`).
 - **Sichtbarkeit:** `DecisionTrace.steps` / `FastPathDecision.steps`, `.ui`
   (`plan` / `cache` / `simple` / `composer`, `layout`), `.fallback` (Gate
   unsicher → Modell entschied). Canvas-`done` trägt `fastPathDecision` bei
-  Treffern UND Agent-Turns; `omadia-ui-channel` reicht es als
+  Treffern UND Agent-Turns; `idaria-ui-channel` reicht es als
   `turn_complete.decision` (`toTurnDecision`, nur bekannte Felder) weiter.
-  omadia-ui: Jev-Chip unten links mit Hover-Popover (alle Schritte, Konfidenz,
+  idaria-ui: Jev-Chip unten links mit Hover-Popover (alle Schritte, Konfidenz,
   ms, eingesparte Modellaufrufe). `chatSessions.ts` persistiert `steps`/`ui`.
 - **Privacy:** Jev sieht für das Layout nur die bereits maskierte
   Turn-Nachricht und feste Optionstexte — nie Spaltennamen oder Zeilen. Die
@@ -11025,7 +11025,7 @@ Passt ein gewähltes Diagramm nicht zu den Zeilen (z. B. 69 > 50), meldet
 
 ## Fast Path: Lese-Tools von Sub-Agenten (`fast_path_agent_tools`, 2026-11-03)
 
-Live-Befund: Der Builder-Agent `@omadia/agent-github-issue-tracker` lief als
+Live-Befund: Der Builder-Agent `@idaria/agent-github-issue-tracker` lief als
 Sub-Agent (`query_github_issue_tracker`). Jev gatete „alle offenen Issues“
 korrekt als Daten (0,85), fand aber keine Quelle (`source=none`): Das Tool
 `list_open_issues` existierte nur in der Haiku-Schleife des Sub-Agenten
@@ -11076,7 +11076,7 @@ Fast Lane plant also nur die eigenen Lese-Tools des Agenten, und
   Agenten wie jede andere seiner Antworten (§11, AI-Act-Kennzeichnung).
 - **Answer-Cache pro Agent:** Ein gecachter Plan wird nie von einem anderen
   Agenten wiederverwendet; ältere Einträge ohne Agent fallen weg
-  (`@omadia/fast-path` 0.6.0).
+  (`@idaria/fast-path` 0.6.0).
 - **Unter dem Identitäts-Guard (Kriterium 33):** Die Planner-Zusammenfassung
   ist Prosa des Agenten und läuft durch den Guard um den Wrapper; die Zeilen
   gehen als Seitenkanal-`data` raus (in den Text gerendert, nie ins
@@ -11099,7 +11099,7 @@ Tests: `test/fastLaneIdentityGuard.test.ts`, `test/dataPlanBoundaries.test.ts`,
 „Details anzeigen“ war nur für `odoo_query` LLM-frei. Bei jeder anderen Tabelle
 lief der Klick über den Agenten (live: GitHub-Issue → Verifier hielt die Antwort
 zurück). Jetzt gilt es für jede Integration, ohne Sonderfall
-(`omadia-ui-orchestrator/src/rowDetailsGeneric.ts`):
+(`idaria-ui-orchestrator/src/rowDetailsGeneric.ts`):
 
 1. **Kandidaten:** angebotene Lese-Tools DESSELBEN Agenten wie das Tabellen-Tool
    (`agentId` bzw. `via`), mit Lese-Namen und genau EINEM Schlüsselparameter
@@ -11242,7 +11242,7 @@ Fehlschlag mit Grund.
 die einzige Quelle: die acht Executor-Codes (`step_not_in_graph`,
 `timer_misconfigured`, `no_role_holder`, `await_timed_out`, `effect_threw`,
 `step_timeout`, `resume_no_current_step`, `max_steps_exceeded`) **plus** die vom Engine exportierten
-`StuckCode`-Werte unverändert — `@omadia/conductor-core` klassifiziert längst,
+`StuckCode`-Werte unverändert — `@idaria/conductor-core` klassifiziert längst,
 warum ein Weiterschalten scheitert (`ambiguous_guards`,
 `postcondition_unmet_no_fallback`, …) und nennt die Knoten; das landete vorher nur
 im Log. Der Code wird **an der Stelle** entschieden, nie aus einem Satz
@@ -11394,7 +11394,7 @@ ohne Versionsfeld).
 Ein Facilitator ist eine eigene Art von Agent (`agents.archetype = 'facilitator'`; die Vorgängerspalte `kind` ist seit Migration 0079 entfernt,
 Migration `0067_agent_kind`), der nur moderiert. Aufteilung nach
 Owner-Entscheidung „plugin-first“: Engine (Tabellen, Lebenszyklus, Zählung,
-Scheduler) im Plugin `omadia-agent-facilitator`, der Kernel bleibt dünn und
+Scheduler) im Plugin `idaria-agent-facilitator`, der Kernel bleibt dünn und
 enthält **keine** Facilitation-Tabellen. Spec: `specs/2043-native-facilitators/spec.md`.
 
 ### Kind und erzwungene Auslassungen (#2060)
@@ -11719,7 +11719,7 @@ Pushes hängen an Message-Subscriptions.
   (gelten für jeden Ephemeral-Run); die Audit-Aktion
   `conductor.facilitation_terminate` für historische Zeilen;
   Rollenhalter-Bereinigung für Attachment-Zeilen, die noch eine Rolle tragen.
-- **Rollout:** `omadia-agent-facilitator` 0.7.x funktioniert gegen diesen
+- **Rollout:** `idaria-agent-facilitator` 0.7.x funktioniert gegen diesen
   Kernel nicht mehr; Kernel-Deploy, Teams-Kanal und Facilitator 1.0.0 gehören
   in denselben Rollout.
 
@@ -11773,7 +11773,7 @@ geändert hat, steht unten in „S3b: Contract-Schritt“.
 
 ### Modell-Gateway
 
-- Gate: `admitModelCall(operation)` (`@omadia/llm-provider-api`) in jedem
+- Gate: `admitModelCall(operation)` (`@idaria/llm-provider-api`) in jedem
   Adapter, Host-Hälfte `packages/harness-usage-telemetry/src/modelCallMeter.ts`
   (`runInExecutionContext`, `meterModelCalls({ context, limit })`,
   `runGeneratorInExecutionContext`, `setAmbientExecutionContext`,
@@ -11807,7 +11807,7 @@ geändert hat, steht unten in „S3b: Contract-Schritt“.
 
 ### `claude-cli` (`run_loop`)
 
-- `packages/harness-orchestrator/src/cliProfile.ts` (`OMADIA_CLI_PROFILE`),
+- `packages/harness-orchestrator/src/cliProfile.ts` (`IDARIA_CLI_PROFILE`),
   `checkCliInit` verlangt exakt die angebotenen Loopback-Tools und einen
   verbundenen Loopback-Server, Kill Switch beendet den Kindprozess.
 
@@ -11854,7 +11854,7 @@ Spec 2042 §5.10, Kriterium 15. Branch `feat/2042-s3b-plugin-contract`.
   ohne Routing; unbekannt, nicht aktiviert oder nicht gebaut → `undefined`,
   nie ein anderer Agent. Nur für System-Module
   (`agent_envelope.not_system_module` sonst). Verbraucher: der
-  Canvas-Präsentationshelfer `@omadia/ui-orchestrator`.
+  Canvas-Präsentationshelfer `@idaria/ui-orchestrator`.
 - **`piiFields` an der Tool-Registrierung:** `ToolRegistrationOptions.piiFields`
   (`ctx.tools.register`/`registerHandler`) wird an der nativen
   Tool-Registrierung getragen (`nativeToolRegistry.ts`) und mit jedem
@@ -11882,7 +11882,7 @@ Spec 2042 §5.10, Kriterium 15. Branch `feat/2042-s3b-plugin-contract`.
   nur die Bäume aus `permissions.memory.trees` (`src/platform/memoryTrees.ts`). Das
   erste Plugin, das einen Baum benutzt, besitzt ihn (`/memories/_plugin-trees/<tree>.json`,
   privat). `core` ist für Plugins read-only. `pairings` gehört über eine datierte
-  Legacy-Zeile `@omadia/channel-telegram`.
+  Legacy-Zeile `@idaria/channel-telegram`.
 - **Recall/Kuration (ADR-0257, #2231):** `BOUNDARY_ONLY_SERVICE_NAMES` in
   `pluginServiceGrants.ts` löst nur für `GRAPH_BOUNDARY_IMPLEMENTERS` auf
   (`graphBoundaryImplementers.ts`). `entityRefBus@1` ist für alle anderen Plugins
@@ -11935,7 +11935,7 @@ Leserkreis, Offenlegungsstufe).
     (`result.expired`), seine Antwort wird verworfen.
 - **Zwei Sichten:** Nutzer-Sicht = B's Antwort (restauriert), als
   `ChatTurnResult.contributions[]` / `SemanticAnswer.contributions` (Kontrakt aus S1,
-  `@omadia/plugin-api` `Contribution`); Modell-Sicht = derselbe Text als Tool-Ergebnis,
+  `@idaria/plugin-api` `Contribution`); Modell-Sicht = derselbe Text als Tool-Ergebnis,
   das A's Privacy Shield wie jede Sub-Agent-Erzählung interniert (maskiert). A
   referenziert den Beitrag nur per ID.
 - **Diskretion des Beitrags:** Flussregel `agent` gegen A's Grants und Leserkreis,
@@ -12169,7 +12169,7 @@ Spec 2042 §5.10, ADR-0014/0017. Folgt auf S3b (#2152).
   noch nicht).
 - **integration-odoo:** eigenes `undici` mit `ODOO_INSECURE_TLS=true` umgeht
   die Egress-Prüfung, als Residualrisiko dokumentiert,
-  byte5ai/omadia-integration-odoo#10.
+  byte5ai/idaria-integration-odoo#10.
 
 ## Routinen, Welle 5: Ausführung (W22) (2026-11-26)
 
@@ -12236,7 +12236,7 @@ Entscheidung: [ADR 0244](adr/0244-routine-deliveries-are-context-of-their-chat.m
   erst die Markdown-Transkripte, dann `KnowledgeGraph.purgeConversationHistory({ tenantId,
   conversationScopes: graphScopeKeysFor(scope) })` — Turns, Runs, Tool-Calls, Pläne, nur daraus
   abgeleitete Facts und die Session, unter jedem Agenten (`<slug>::<key>` und unqualifiziert).
-  Beim Chat-Löschen zusätzlich `userId` = `omadia_user_id` des Löschenden (Chat-IDs wählt der
+  Beim Chat-Löschen zusätzlich `userId` = `idaria_user_id` des Löschenden (Chat-IDs wählt der
   Client; ein kollidierender Key trifft so nie fremde Turns); ohne diese Id bleibt der Graph.
   `MemorableKnowledge` bleibt. Ein Graph ohne Purge wird geloggt, kein Fehler.
 - **OAuth-Tokens und /setup-Seed nur im Kernel-Scope (#2313, ADR-0275):** Device-Flow
@@ -12315,7 +12315,7 @@ Ersetzt den Platzhalter aus #2007.
   stabile System-Prompt beschreibt die Tools weiter, nur der per-Turn-Hint
   widerspricht ihm.
 
-## Welle 6 · W35: Kanal-Konto an omadia-Konto binden (#1995, ADR-0225, ADR-0280, 2026-11-27)
+## Welle 6 · W35: Kanal-Konto an idaria-Konto binden (#1995, ADR-0225, ADR-0280, 2026-11-27)
 
 - **`CoreApi.channelIdentityLinks`** (channel-sdk 0.3.19, optional, feature-detected;
   Kernel: `src/channels/channelIdentityLinks.ts`, gebunden pro Plugin in `scopedCoreApi.ts`):
@@ -12330,7 +12330,7 @@ Ersetzt den Platzhalter aus #2007.
   `ChannelIdentity` an den Cluster von `web:<users.id>` und setzt `linkedUserId/linkedBy/linkedAt`;
   Unlink → frischer 1:1-Cluster. `resolveOrCreateChannelIdentity` liefert `linkedUserId`.
 - **Turn:** `resolveTurnOwnerIdentity` löst den über `origin` genannten Absender eines
-  Plugin-Kanal-Turns einmal auf; nur verknüpft laufen `resolvedOmadiaUserId`, Principal und
+  Plugin-Kanal-Turns einmal auf; nur verknüpft laufen `resolvedIdariaUserId`, Principal und
   `mcpUserKey` (`channelTurnMcpUserKey`) auf dem Konto-Cluster. Run-Trace-Owner nutzt dieselbe
   Auflösung (`originClusterUserId`).
 - **Offen:** deaktiviertes Konto entknüpft nicht automatisch (ADR-0280, akzeptiert); Slack/Discord/
@@ -12344,15 +12344,15 @@ Ersetzt den Platzhalter aus #2007.
   Operator freigegebenen Public-Path, ohne Credentials und Redirects, 15 s,
   25 MiB). Ergebnis `AttachmentReadResult`; `not_kernel_attachment` heißt: die
   URL nehmen. Telegram lädt damit Dateien hoch statt eine `localhost`-URL zu
-  übergeben (Plugin-Release in omadia-channel-telegram).
+  übergeben (Plugin-Release in idaria-channel-telegram).
 - **`suppressNoReplyStream`** (channel-sdk 0.3.17): siehe §11 „Stiller Turn“.
 - **`stripKnownAiDisclosureLines`** (channel-sdk 0.3.17, #2003): entfernt jede
   bekannte KI-Kennzeichnungszeile aus wiederholten Antworten, bevor sie an das
   Modell gehen (`maskPriorTurnsForWire`, `cliChatAgent.maskHistory`).
-- **`turnChannelKind`** (`@omadia/orchestrator`, #1994): Kanalart eines Turns =
+- **`turnChannelKind`** (`@idaria/orchestrator`, #1994): Kanalart eines Turns =
   Kanal-Identität, sonst `TurnOrigin.channelType`. Quelle für Receipts,
   Kennzeichnungs-Override und Audience.
-- **Fast-Lane-Übergabe** (`@omadia/fast-path` 0.7.0, ADR-0221 ergänzt ADR-0074):
+- **Fast-Lane-Übergabe** (`@idaria/fast-path` 0.7.0, ADR-0221 ergänzt ADR-0074):
   ein Miss nach gelaufener Abfrage trägt `ChatTriageOutcome.executed`;
   seit #2300 (ADR-0265, löst ADR-0221 ab) trägt `ChatTurnInput.fastLaneCall`
   den Aufruf; der Orchestrator spielt ihn als erste Tool-Runde ein
@@ -12381,7 +12381,7 @@ keine Konten (jedes Konto ist Admin, ADR-0113).
 - **Quelle:** nur ein Channel-Plugin, `CoreApi.registerDirectorySource` (channel-sdk 0.3.22,
   `DirectorySource`); Teams liest Graph `/users/delta`. Der Kernel ruft Graph nie selbst.
 - **Turn-Pfad:** Kernel-Service `turnIdentityDirectory@1` (`TurnIdentityDirectory` in
-  `@omadia/orchestrator`, `optional_requires`): Teams-Sender, die aktive Person sind, bekommen
+  `@idaria/orchestrator`, `optional_requires`): Teams-Sender, die aktive Person sind, bekommen
   den `per_user`-MCP-Key = AAD-Object-Id; Links auf deaktivierte Konten gelten nicht (#2324).
 - **Origin-Prüfung (#2324):** `src/channels/turnOriginGuard.ts` — `chatAgent@1` und
   `channelResolver@1` pro aufrufendem Plugin (`decorateOnProvide` + `perCallerService`),

@@ -38,7 +38,7 @@ describe('<ArchetypeInstallConfirm />', () => {
 
     const adds = screen.getByTestId('archetype-adds').textContent ?? '';
     expect(adds).toContain('receives every message people write in a conversation such an agent moderates');
-    expect(adds).toContain('every answer runs through omadia');
+    expect(adds).toContain('every answer runs through idaria');
     const omits = screen.getByTestId('archetype-omits').textContent ?? '';
     expect(omits).toContain('General memory across conversations.');
     expect(omits).toContain('Capability plugins');

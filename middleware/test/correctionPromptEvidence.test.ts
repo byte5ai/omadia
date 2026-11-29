@@ -4,7 +4,7 @@ import {
   buildCorrectionPrompt,
   type ClaimVerdict,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 // The correction hint goes to the turn's model, and from there into an
 // answer for the turn's user. What the verifier measured is fetched with the

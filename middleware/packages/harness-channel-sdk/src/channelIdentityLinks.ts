@@ -1,6 +1,6 @@
-// ADR-0225 / ADR-0280 — linking a channel account to an omadia account.
+// ADR-0225 / ADR-0280 — linking a channel account to an idaria account.
 //
-// The kernel owns the link. A channel plugin never names the omadia user a
+// The kernel owns the link. A channel plugin never names the idaria user a
 // turn runs as: it asks the kernel, on an operator's behalf, to OFFER a link
 // to an account the operator picked, and later REDEEMS that offer with the
 // channel user id the platform attested (Telegram: the sender of

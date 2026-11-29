@@ -157,7 +157,7 @@ exports.default = async function afterPack(context) {
   // that combination as CORRUPT — `codesign --verify` and Apple's own
   // `syspolicy_check` both report "code has no resources but signature indicates
   // they must be present" (Severity: Fatal) — and Gatekeeper refuses to launch the
-  // downloaded app with "omadia is damaged and can't be opened."
+  // downloaded app with "idaria is damaged and can't be opened."
   //
   // An ad-hoc signature is still not distributable (users need a right-click →
   // Open, and notarization is impossible), but it is STRUCTURALLY VALID, so a
@@ -167,10 +167,10 @@ exports.default = async function afterPack(context) {
 
   const resources = path.join(appPath, 'Contents', 'Resources');
   // Sign Mach-O in BOTH staged extraResources trees: the middleware native
-  // modules (omadia/) and the bundled Postgres engine (omadia-pg/).
+  // modules (idaria/) and the bundled Postgres engine (idaria-pg/).
   const found = new Set();
-  collectMachO(path.join(resources, 'omadia'), found);
-  collectMachO(path.join(resources, 'omadia-pg'), found);
+  collectMachO(path.join(resources, 'idaria'), found);
+  collectMachO(path.join(resources, 'idaria-pg'), found);
   const targets = [...found];
 
   const keychain = (process.env.MAC_SIGN_KEYCHAIN || '').trim();

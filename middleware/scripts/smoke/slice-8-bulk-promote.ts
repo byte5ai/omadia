@@ -19,11 +19,11 @@ import { Pool } from 'pg';
 import {
   NeonKnowledgeGraph,
   runGraphMigrations,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 import {
   createBulkPromotionService,
   type SignificanceScorer,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 const TENANT = 'slice-8-smoke';
 
@@ -93,7 +93,7 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's8-aad',
     });
-    console.log(`[slice-8] seeded user cluster=${cluster.omadiaUserId}`);
+    console.log(`[slice-8] seeded user cluster=${cluster.idariaUserId}`);
 
     // Seed 5 Turns: 3 NULL-significance (one with score:0.9 prefix → high
     // after scoring; one with score:0.4 → below threshold; one empty),
@@ -101,35 +101,35 @@ async function main(): Promise<void> {
     await seedTurn(
       pool,
       'turn:smoke:t1',
-      cluster.omadiaUserId,
+      cluster.idariaUserId,
       'score:0.9|This decision matters.',
       null,
     );
     await seedTurn(
       pool,
       'turn:smoke:t2',
-      cluster.omadiaUserId,
+      cluster.idariaUserId,
       'score:0.4|Just chitchat.',
       null,
     );
     await seedTurn(
       pool,
       'turn:smoke:t3',
-      cluster.omadiaUserId,
+      cluster.idariaUserId,
       'score:0.95|Critical insight.',
       null,
     );
     await seedTurn(
       pool,
       'turn:smoke:t4',
-      cluster.omadiaUserId,
+      cluster.idariaUserId,
       'pre-scored important content',
       0.85,
     );
     await seedTurn(
       pool,
       'turn:smoke:t5',
-      cluster.omadiaUserId,
+      cluster.idariaUserId,
       'pre-scored other content',
       0.85,
     );

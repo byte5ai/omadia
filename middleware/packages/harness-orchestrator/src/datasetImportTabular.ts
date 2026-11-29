@@ -16,7 +16,7 @@
  * exact moment a user believes their file was understood.
  */
 
-import type { DatasetColumnSchema, KnowledgeGraph } from '@omadia/plugin-api';
+import type { DatasetColumnSchema, KnowledgeGraph } from '@idaria/plugin-api';
 
 import {
   buildDatasetFromTable,
@@ -34,7 +34,7 @@ import {
   resolveDatasetLinkKeySecret,
   type DatasetLinkKeyer,
 } from './datasetLinkKey.js';
-import type { DatasetIngestResult } from '@omadia/plugin-api';
+import type { DatasetIngestResult } from '@idaria/plugin-api';
 
 export type TabularFormat = 'csv' | 'xlsx';
 
@@ -44,7 +44,7 @@ export interface ImportTabularDatasetInput {
   /** Base name; sheet names are appended when a workbook has several. */
   datasetName: string;
   sourceFileName: string;
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   sourceStorageKey?: string;
   format: TabularFormat;
   /**
@@ -76,7 +76,7 @@ function resolveLinkKeyer(
   if (secret === null || secret === undefined) return undefined;
   return createDatasetLinkKeyer({
     secret,
-    ownerOmadiaUserId: input.ownerOmadiaUserId,
+    ownerIdariaUserId: input.ownerIdariaUserId,
   });
 }
 
@@ -90,7 +90,7 @@ function resolveCellKey(input: ImportTabularDatasetInput): DatasetCellKey | unde
       ? resolveDatasetCellKey()
       : resolveDatasetCellKey({ DATASET_LINK_KEY_SECRET: input.linkKeySecret.toString('utf8') });
   if (key === undefined) return undefined;
-  return { key, ownerOmadiaUserId: input.ownerOmadiaUserId };
+  return { key, ownerIdariaUserId: input.ownerIdariaUserId };
 }
 
 export type ImportTabularDatasetResult =
@@ -183,7 +183,7 @@ export async function importTabularDataset(
   const imported: ImportedTable[] = [];
   for (const { named, ...dataset } of built) {
     const result = await input.graph.ingestDataset({
-      ownerOmadiaUserId: input.ownerOmadiaUserId,
+      ownerIdariaUserId: input.ownerIdariaUserId,
       name: named.datasetName,
       sourceFileName: input.sourceFileName,
       ...(input.sourceStorageKey

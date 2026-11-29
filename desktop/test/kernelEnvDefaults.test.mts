@@ -31,16 +31,16 @@ function warningsDuring(fn: () => void): string[] {
 describe('desktopKernelEnvDefaults (OM-70)', () => {
   it('turns the mDNS advertiser off when the user has not set it', () => {
     const env = desktopKernelEnvDefaults({});
-    assert.equal(env.OMADIA_UI_MDNS_ENABLED, 'false');
+    assert.equal(env.IDARIA_UI_MDNS_ENABLED, 'false');
   });
 
   it('respects an explicit user choice, either way', () => {
     assert.equal(
-      desktopKernelEnvDefaults({ OMADIA_UI_MDNS_ENABLED: 'true' }).OMADIA_UI_MDNS_ENABLED,
+      desktopKernelEnvDefaults({ IDARIA_UI_MDNS_ENABLED: 'true' }).IDARIA_UI_MDNS_ENABLED,
       'true',
     );
     assert.equal(
-      desktopKernelEnvDefaults({ OMADIA_UI_MDNS_ENABLED: 'false' }).OMADIA_UI_MDNS_ENABLED,
+      desktopKernelEnvDefaults({ IDARIA_UI_MDNS_ENABLED: 'false' }).IDARIA_UI_MDNS_ENABLED,
       'false',
     );
   });
@@ -50,9 +50,9 @@ describe('desktopKernelEnvDefaults (OM-70)', () => {
     // and take the whole boot down; the default is the safer reading.
     let env: ReturnType<typeof desktopKernelEnvDefaults> | undefined;
     const warnings = warningsDuring(() => {
-      env = desktopKernelEnvDefaults({ OMADIA_UI_MDNS_ENABLED: '' });
+      env = desktopKernelEnvDefaults({ IDARIA_UI_MDNS_ENABLED: '' });
     });
-    assert.equal(env?.OMADIA_UI_MDNS_ENABLED, 'false');
+    assert.equal(env?.IDARIA_UI_MDNS_ENABLED, 'false');
     assert.deepEqual(warnings, []);
   });
 
@@ -60,25 +60,25 @@ describe('desktopKernelEnvDefaults (OM-70)', () => {
     for (const typo of ['1', 'TRUE', 'yes']) {
       let env: ReturnType<typeof desktopKernelEnvDefaults> | undefined;
       const warnings = warningsDuring(() => {
-        env = desktopKernelEnvDefaults({ OMADIA_UI_MDNS_ENABLED: typo });
+        env = desktopKernelEnvDefaults({ IDARIA_UI_MDNS_ENABLED: typo });
       });
-      assert.equal(env?.OMADIA_UI_MDNS_ENABLED, 'false', `${typo} must not reach the kernel`);
+      assert.equal(env?.IDARIA_UI_MDNS_ENABLED, 'false', `${typo} must not reach the kernel`);
       assert.equal(warnings.length, 1, `${typo} must produce exactly one warning`);
-      assert.ok(warnings[0]!.includes('OMADIA_UI_MDNS_ENABLED'), warnings[0]);
+      assert.ok(warnings[0]!.includes('IDARIA_UI_MDNS_ENABLED'), warnings[0]);
       assert.ok(warnings[0]!.includes(typo), warnings[0]);
     }
   });
 
   it('a valid value produces no warning', () => {
     assert.deepEqual(
-      warningsDuring(() => desktopKernelEnvDefaults({ OMADIA_UI_MDNS_ENABLED: 'true' })),
+      warningsDuring(() => desktopKernelEnvDefaults({ IDARIA_UI_MDNS_ENABLED: 'true' })),
       [],
     );
   });
 
   it('does not leak anything else into the kernel env', () => {
     assert.deepEqual(Object.keys(desktopKernelEnvDefaults({ PATH: '/x' })), [
-      'OMADIA_UI_MDNS_ENABLED',
+      'IDARIA_UI_MDNS_ENABLED',
     ]);
   });
 });

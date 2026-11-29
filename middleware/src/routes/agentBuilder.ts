@@ -44,7 +44,7 @@ import {
   type SkillRow,
   type SubAgentRow,
   type ToolGrantRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { respondFacilitatorRefusal } from '../platform/facilitatorGuard.js';
 import { FacilitatorContractError } from '../services/facilitatorContract.js';
 import { assertWorkingModeAllowed } from '../services/workingModeContract.js';
@@ -59,7 +59,7 @@ import {
   turnContext,
   today,
   type McpCallLogEntry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { Router, type Request, type Response } from 'express';
 
 import { auditActorFromRequest, readOperatorAuditState, type AuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
@@ -171,7 +171,7 @@ export interface AgentBuilderRouterOptions {
   readonly getGraphStore: () => AgentGraphStore | undefined;
   readonly getRegistry: () => OrchestratorRegistry | undefined;
   /** The orchestrator's single configured LLM provider id (live-read from the
-   *  installed `@omadia/orchestrator` config, default `anthropic`). Scopes
+   *  installed `@idaria/orchestrator` config, default `anthropic`). Scopes
    *  per-Agent / sub-agent model writes to this provider so a cross-provider
    *  pick is rejected instead of silently dropped at build (issue #296). */
   readonly getActiveProvider?: () => string | undefined;
@@ -1338,7 +1338,7 @@ export function createAgentBuilderRouter(
   // Audit + RBAC note: this is the first persisted audit trail for a skill-side
   // mutation (`acked_by`/`acked_at` records who acted and when). Access stays
   // at the router-level `requireAuth` gate, matching every other skill route:
-  // omadia does not have role differentiation today (`sessionJwt.ts`
+  // idaria does not have role differentiation today (`sessionJwt.ts`
   // hardcodes `role:'admin'`), so a finer-grained "who may suppress a
   // high_risk verdict" policy is a pre-existing platform gap and must not be
   // invented unilaterally here. Acks key to `(content_hash, verifier_version)`,

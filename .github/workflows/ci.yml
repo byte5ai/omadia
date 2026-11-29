@@ -43,7 +43,7 @@ jobs:
   # The core-decoupling ratchet (epic #470) used to run here. It landed with
   # the epic on 2026-07-30, peaked at 3,448 counted Dev Platform references,
   # reached 0 at C13 and was removed at C14 on 2026-08-21. The extraction is
-  # finished — the Dev Platform lives in `byte5ai/omadia-dev-platform` — so
+  # finished — the Dev Platform lives in `byte5ai/idaria-dev-platform` — so
   # the guard has done its job and a guard with nothing left to guard is
   # maintenance, not safety. Reintroducing that coupling is now an ordinary
   # architectural decision to argue for in review, not a number to edit.
@@ -75,12 +75,12 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_DB: omadia
-          POSTGRES_USER: omadia
-          POSTGRES_PASSWORD: omadia-ci
+          POSTGRES_DB: idaria
+          POSTGRES_USER: idaria
+          POSTGRES_PASSWORD: idaria-ci
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U omadia -d omadia"
+          --health-cmd "pg_isready -U idaria -d idaria"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -160,7 +160,7 @@ jobs:
           # file could pass green while asserting nothing about the CLI spawn
           # gate. This flag turns that skip into a failure: on a runner that
           # can listen, a skip now means the test is broken, not the sandbox.
-          OMADIA_EXPECT_LOOPBACK: '1'
+          IDARIA_EXPECT_LOOPBACK: '1'
 
       # #764 — the workspace packages carry their own test suites, and until
       # this step NO workflow ran them: `npm run test` above globs only
@@ -169,16 +169,16 @@ jobs:
       # that would make consumers REJECT valid graphs) while every required
       # check stayed green; a reviewer caught it by hand.
       #
-      # `@omadia/plugin-ui-helpers` is deliberately absent: it declares a test
+      # `@idaria/plugin-ui-helpers` is deliberately absent: it declares a test
       # script but contains zero test files, so including it fails on
       # "no test files found" — and papering over that with --passWithNoTests
       # would create a permanently-green no-op, the exact failure family this
       # repo keeps finding (#640, #752). If it gains tests, add it here.
       - name: Test (workspace package suites)
         run: |
-          npm run test -w @omadia/conductor-core
-          npm run test -w @omadia/plugin-api
-          npm run test -w @omadia/transcription-adapter-openai
+          npm run test -w @idaria/conductor-core
+          npm run test -w @idaria/plugin-api
+          npm run test -w @idaria/transcription-adapter-openai
 
       # `--test-timeout` is applied to the FILE, not to each leaf (#566): a
       # file whose leaves are all fast but whose total crosses the ceiling is
@@ -268,7 +268,7 @@ jobs:
       # up-front so every suite has it.
       - name: Verify Postgres is reachable (fail loud, don't skip green)
         run: |
-          PGPASSWORD=omadia-ci psql -h localhost -U omadia -d omadia \
+          PGPASSWORD=idaria-ci psql -h localhost -U idaria -d idaria \
             -v ON_ERROR_STOP=1 \
             -c "CREATE EXTENSION IF NOT EXISTS vector;" \
             -c "SELECT 1;"
@@ -318,8 +318,8 @@ jobs:
       # step below prints `ran=` on every run; read it there, don't guess).
       - name: Test — Postgres suites (serial, real pgvector)
         env:
-          GRAPH_PG_TEST_URL: postgres://omadia:omadia-ci@localhost:5432/omadia
-          MEMORY_PG_TEST_URL: postgres://omadia:omadia-ci@localhost:5432/omadia
+          GRAPH_PG_TEST_URL: postgres://idaria:idaria-ci@localhost:5432/idaria
+          MEMORY_PG_TEST_URL: postgres://idaria:idaria-ci@localhost:5432/idaria
           # 269 → 252 with epic #470 C10: the Postgres suites of the extracted
           # subsystem left core together with the code they covered (their
           # successors run in the plugin repository). Measured on the C10
@@ -540,12 +540,12 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_DB: omadia
-          POSTGRES_USER: omadia
-          POSTGRES_PASSWORD: omadia-ci
+          POSTGRES_DB: idaria
+          POSTGRES_USER: idaria
+          POSTGRES_PASSWORD: idaria-ci
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U omadia -d omadia"
+          --health-cmd "pg_isready -U idaria -d idaria"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -602,7 +602,7 @@ jobs:
 
       - name: Enable pgvector extension
         run: |
-          PGPASSWORD=omadia-ci psql -h localhost -U omadia -d omadia \
+          PGPASSWORD=idaria-ci psql -h localhost -U idaria -d idaria \
             -c "CREATE EXTENSION IF NOT EXISTS vector;"
 
       - name: Apply all migrations
@@ -613,7 +613,7 @@ jobs:
             echo "==> domain: $dir"
             for f in "$dir"/*.sql; do
               echo "  applying $(basename "$f")"
-              PGPASSWORD=omadia-ci psql -h localhost -U omadia -d omadia \
+              PGPASSWORD=idaria-ci psql -h localhost -U idaria -d idaria \
                 -v ON_ERROR_STOP=1 -f "$f"
             done
           done <<< "$MIGRATION_DOMAINS"
@@ -624,7 +624,7 @@ jobs:
           while IFS= read -r dir; do
             [ -z "$dir" ] && continue
             for f in "$dir"/*.sql; do
-              PGPASSWORD=omadia-ci psql -h localhost -U omadia -d omadia \
+              PGPASSWORD=idaria-ci psql -h localhost -U idaria -d idaria \
                 -v ON_ERROR_STOP=1 -f "$f" > /dev/null
               echo "✓ idempotent: $(basename "$f")"
             done

@@ -7,7 +7,7 @@ import {
   allowsVectorWrites,
   evaluateEmbeddingModelGate,
   requiresStaleVectorClearResume,
-} from '@omadia/knowledge-graph-neon/dist/embeddingModelGate.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingModelGate.js';
 
 interface CapturedQuery {
   sql: string;

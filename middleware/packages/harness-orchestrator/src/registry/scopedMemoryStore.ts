@@ -1,5 +1,5 @@
-import type { MemoryAxes } from '@omadia/channel-sdk';
-import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@omadia/plugin-api';
+import type { MemoryAxes } from '@idaria/channel-sdk';
+import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@idaria/plugin-api';
 
 /**
  * `ScopedMemoryStore` (US8 / T034).
@@ -69,13 +69,13 @@ export function orchestratorMemoryScope(agentSlug: string): readonly string[] {
 }
 
 /**
- * The axes a turn may reach come from `@omadia/channel-sdk`: they are derived
+ * The axes a turn may reach come from `@idaria/channel-sdk`: they are derived
  * from a `TurnOrigin` that only a channel adapter can build, so the canonical
  * type and its only producer (`memoryAxesForOrigin`) live there and this module
  * CONSUMES them. Re-exported so orchestrator-side callers do not have to reach
  * into the SDK for a type they only ever hand to `effectiveMemoryScope`.
  */
-export type { MemoryAxes, MemoryAxis } from '@omadia/channel-sdk';
+export type { MemoryAxes, MemoryAxis } from '@idaria/channel-sdk';
 
 /**
  * How strictly a context turn is quarantined from the agent-global tree.

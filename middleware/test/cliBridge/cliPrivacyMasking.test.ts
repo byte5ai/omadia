@@ -318,7 +318,7 @@ describe('CliChatAgent under a privacy guard (ADR-0195)', () => {
     const agent = agentWith({}, spawned, ['ok'], 'ok');
     const answer = await agent.chat({ userMessage: 'Entwurf prüfen' });
     assert.equal(answer.text, 'ok');
-    const forced = agentWith({ policyEnv: { OMADIA_PRIVACY_FORCE_GUARDED: 'true' } }, spawned, [], 'x');
+    const forced = agentWith({ policyEnv: { IDARIA_PRIVACY_FORCE_GUARDED: 'true' } }, spawned, [], 'x');
     assert.equal((await forced.chat({ userMessage: 'x' })).text, CLI_PRIVACY_SHIELD_REQUIRED_ANSWER_DE);
     assert.equal(spawned.length, 1);
   });

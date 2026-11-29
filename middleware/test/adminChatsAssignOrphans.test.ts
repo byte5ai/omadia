@@ -10,8 +10,8 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, type ChatSession } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, type ChatSession } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { UserRecord } from '../src/auth/userStore.js';

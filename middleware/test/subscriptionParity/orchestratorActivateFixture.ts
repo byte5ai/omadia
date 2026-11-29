@@ -1,5 +1,5 @@
-import type { LlmProvider, LlmProviderPool } from '@omadia/llm-provider';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import type { LlmProvider, LlmProviderPool } from '@idaria/llm-provider';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import type { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';
 

@@ -23,7 +23,7 @@ import type {
   EmitOutcome,
   SystemNoticeCode,
   TemplateValue,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { IdentityGuard, IdentityGuardResult } from '../identityGuard/guard.js';
 

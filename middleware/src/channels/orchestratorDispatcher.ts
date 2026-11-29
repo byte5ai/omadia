@@ -1,4 +1,4 @@
-import { CHAT_AGENT_SERVICE, parseAgentCommand, turnPrincipal } from '@omadia/channel-sdk';
+import { CHAT_AGENT_SERVICE, parseAgentCommand, turnPrincipal } from '@idaria/channel-sdk';
 import type {
   ChatAgent,
   ChatAgentBundle,
@@ -7,9 +7,9 @@ import type {
   ChannelRouteContext,
   ChannelUserKind,
   TurnOrigin,
-} from '@omadia/channel-sdk';
-import type { ChannelKind } from '@omadia/plugin-api';
-import { runGeneratorInExecutionContext, type ModelExecutionContext } from '@omadia/usage-telemetry';
+} from '@idaria/channel-sdk';
+import type { ChannelKind } from '@idaria/plugin-api';
+import { runGeneratorInExecutionContext, type ModelExecutionContext } from '@idaria/usage-telemetry';
 
 /**
  * W5 memory-ACL (#860) — validate a `TurnOrigin` arriving from an
@@ -84,7 +84,7 @@ function readTurnOrigin(raw: unknown, channelId: string): TurnOrigin | undefined
 }
 
 /** The Public API channel plugin, the one channel that may state an `api` origin. */
-const PUBLIC_API_CHANNEL_ID = '@omadia/channel-api';
+const PUBLIC_API_CHANNEL_ID = '@idaria/channel-api';
 
 function mayStateOriginType(channelType: string, channelId: string): boolean {
   const type = channelType.trim().toLowerCase();
@@ -101,8 +101,8 @@ function mayStateOriginType(channelType: string, channelId: string): boolean {
  * safely resolve an identity for this turn", not fall back to guessing.
  *
  * #1107 — the public chat API also arrives as `custom`, but unlike the
- * canvas/Omadia-UI channel (which carries a resolved human identity via
- * `session.subject` / `metadata.omadiaUserId`) it authenticates the caller AS
+ * canvas/idaria-UI channel (which carries a resolved human identity via
+ * `session.subject` / `metadata.idariaUserId`) it authenticates the caller AS
  * its API key: `harness-channel-api` sets `id: 'key:<uuid>'` (issue #438, "the
  * key IS its own identity"). That `key:` prefix is the API channel's own,
  * never-caller-controlled convention, so it is the safe discriminator between
@@ -219,7 +219,7 @@ function readCanvasTurn(input: {
           ...(input.target !== undefined ? { target: input.target } : {}),
         }
       : undefined;
-  // Deterministic canvas refresh (omadia-ui#5) — same metadata ride as
+  // Deterministic canvas refresh (idaria-ui#5) — same metadata ride as
   // `action`; shape-validated by the channel, re-checked here.
   const rawRefresh = metadata?.['canvasRefresh'];
   const canvasRefresh =
@@ -276,7 +276,7 @@ function readCanvasTurn(input: {
  *      makes a Teams/web turn reach its scoped orchestrator instead of the
  *      fully-tooled singleton.
  *   2. **Static dispatch_service fallback.** No binding match (or no resolver,
- *      or an explicit `dispatch_service` like Omadia UI's `canvasChatAgent`) →
+ *      or an explicit `dispatch_service` like idaria UI's `canvasChatAgent`) →
  *      fetch that bundle from the registry exactly as before. An explicit
  *      `dispatch_service` is an intentional override and is NEVER re-routed by
  *      the binding resolver (only stage 0 outranks it).
@@ -394,7 +394,7 @@ export function createOrchestratorDispatcher(
         yield { type: 'error', message: NO_AGENT_AVAILABLE_MESSAGE };
         return;
       }
-      // Omadia UI: the canvas fields of the turn metadata (session id, structured
+      // idaria UI: the canvas fields of the turn metadata (session id, structured
       // action, refresh, live state) were read above; they are threaded into
       // ChatTurnInput so a canvas-aware service can stamp the session id onto
       // the surface_* events it synthesises. Classic channels set no such

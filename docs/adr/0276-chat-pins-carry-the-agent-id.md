@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W34; #2314; decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (wave 6, W34; #2314; decision after recommendation, reversible)
 - **Supersedes:** —  (closes the first residual listed in [ADR-0218](0218-slug-keyed-agent-state-moves-under-the-tombstone-on-delete.md))
 
 ## Context and Problem Statement

@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import {
   channelTurnMcpUserKey,
@@ -55,7 +55,7 @@ async function accountLinkedGraph(): Promise<InMemoryKnowledgeGraph> {
   await kg.linkChannelIdentity({
     channelKind: 'telegram',
     channelUserId: 'telegram:4711',
-    target: { omadiaUserId: web.omadiaUserId, userId: ACCOUNT },
+    target: { idariaUserId: web.idariaUserId, userId: ACCOUNT },
   });
   return kg;
 }
@@ -72,7 +72,7 @@ describe('#2324 · a link to a disabled account is not applied', () => {
     const kg = await accountLinkedGraph();
     const owner = await resolveTurnOwnerIdentity(kg, telegramTurn, directory({ accountActive: false }));
     assert.equal(owner.linkedUserId, undefined);
-    assert.equal(owner.omadiaUserId, 'telegram:4711');
+    assert.equal(owner.idariaUserId, 'telegram:4711');
     assert.equal(channelTurnMcpUserKey(telegramTurn, owner), undefined);
   });
 
@@ -95,7 +95,7 @@ describe('ADR-0300 · Teams senders who are directory people', () => {
     const owner = await resolveTurnOwnerIdentity(kg, teamsTurn, directory({ personActive: true }));
     assert.equal(owner.directoryPersonKey, OID);
     // The turn itself keeps its raw id (ADR-0280: unlinked turns do not change).
-    assert.equal(owner.omadiaUserId, OID);
+    assert.equal(owner.idariaUserId, OID);
     assert.equal(channelTurnMcpUserKey(teamsTurn, owner), OID);
   });
 
@@ -131,15 +131,15 @@ describe('ADR-0300 · a channel identity linked to a directory person', () => {
     await kg.linkChannelIdentity({
       channelKind: 'telegram',
       channelUserId: 'telegram:4711',
-      target: { omadiaUserId: teams.omadiaUserId, directoryPersonId: PERSON },
+      target: { idariaUserId: teams.idariaUserId, directoryPersonId: PERSON },
     });
-    return { kg, cluster: teams.omadiaUserId };
+    return { kg, cluster: teams.idariaUserId };
   }
 
   it('runs as the person cluster and keys on the person while active', async () => {
     const { kg, cluster } = await personLinkedGraph();
     const owner = await resolveTurnOwnerIdentity(kg, telegramTurn, directory({ personActive: true }));
-    assert.equal(owner.omadiaUserId, cluster);
+    assert.equal(owner.idariaUserId, cluster);
     assert.equal(owner.linkedDirectoryPersonId, PERSON);
     assert.equal(channelTurnMcpUserKey(telegramTurn, owner), OID);
   });
@@ -147,7 +147,7 @@ describe('ADR-0300 · a channel identity linked to a directory person', () => {
   it('runs as the raw id once the person is deprovisioned', async () => {
     const { kg } = await personLinkedGraph();
     const owner = await resolveTurnOwnerIdentity(kg, telegramTurn, directory({ personActive: false }));
-    assert.equal(owner.omadiaUserId, 'telegram:4711');
+    assert.equal(owner.idariaUserId, 'telegram:4711');
     assert.equal(channelTurnMcpUserKey(telegramTurn, owner), undefined);
   });
 
@@ -168,7 +168,7 @@ describe('ADR-0300 · a channel identity linked to a directory person', () => {
       kg.linkChannelIdentity({
         channelKind: 'telegram',
         channelUserId: 'telegram:4711',
-        target: { omadiaUserId: teams.omadiaUserId },
+        target: { idariaUserId: teams.idariaUserId },
       }),
       /invalid_link_target/,
     );
@@ -196,10 +196,10 @@ describe('#2324 / ADR-0300 · minted channel identities (dispatcher userRef path
     await kg.linkChannelIdentity({
       channelKind: 'telegram',
       channelUserId: 'telegram:4711',
-      target: { omadiaUserId: teams.omadiaUserId, directoryPersonId: PERSON },
+      target: { idariaUserId: teams.idariaUserId, directoryPersonId: PERSON },
     });
     const active = await resolveTurnOwnerIdentity(kg, minted, directory({ personActive: true }));
-    assert.equal(active.omadiaUserId, teams.omadiaUserId);
+    assert.equal(active.idariaUserId, teams.idariaUserId);
     assert.equal(channelTurnMcpUserKey(minted, active), OID);
     const gone = await resolveTurnOwnerIdentity(kg, minted, directory({ personActive: false }));
     assert.deepEqual(gone, {});

@@ -5,7 +5,7 @@
  * ## Why this exists
  *
  * The operator can grade the disclosure down per channel and switch it off
- * entirely — omadia is self-hosted, that is their call. #648's point is that
+ * entirely — idaria is self-hosted, that is their call. #648's point is that
  * today the decision is invisible: a reduced marking shows up nowhere, so a
  * copy-paste error in a config or a leftover from a test setup is never
  * noticed. This module turns the same resolution the hot path performs into a
@@ -35,7 +35,7 @@ import {
   DEFAULT_AI_DISCLOSURE_POLICY,
   type AiDisclosureFrequency,
   type AiDisclosureLevel,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type { AiDisclosureSetup } from './orchestrator.js';
 
 /**

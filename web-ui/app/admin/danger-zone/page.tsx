@@ -26,7 +26,7 @@ import { OwnerlessMemoriesPanel } from './OwnerlessMemoriesPanel';
  *   - 'all'     → agent scratch + KG remembered facts + KG conversation history
  *   - 'agent'   → the agent's scratch trees + its KG facts and conversations
  *   - 'user'    → /memories/contexts/<any-agent>/user/<ctxKey>, or — for an
- *                 omadia user id — that person's member notes, KG facts and turns
+ *                 idaria user id — that person's member notes, KG facts and turns
  *   - 'team' | 'channel'
  *               → /memories/contexts/<any-agent>/<axis>/<ctxKey> only (the KG
  *                 has no team/channel scoping yet)
@@ -454,7 +454,7 @@ export default function DangerZonePage(): React.ReactElement {
           </dl>
           {preview.resolvedUser !== undefined && (
             <p className="mt-2 text-sm text-[color:var(--fg-muted)]">
-              {t('resolvedUser', { omadiaUserId: preview.resolvedUser.omadiaUserId })}
+              {t('resolvedUser', { idariaUserId: preview.resolvedUser.idariaUserId })}
             </p>
           )}
           {preview.reseedEntries.length > 0 && (

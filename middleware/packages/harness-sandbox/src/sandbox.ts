@@ -59,7 +59,7 @@ export interface Sandbox {
    *  never parsed by a caller. */
   readonly id: string;
   /** The scope key this sandbox was provisioned for (see `ScopeId` in
-   *  `@omadia/channel-sdk`, rendered via `formatSessionScope`). */
+   *  `@idaria/channel-sdk`, rendered via `formatSessionScope`). */
   readonly scopeKey: string;
   readonly profile: AgentComputerProfile;
   run(command: string, options?: SandboxRunOptions): Promise<SandboxRunResult>;

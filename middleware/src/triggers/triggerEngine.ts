@@ -13,7 +13,7 @@
  *   7. settle: counters, spend, breaker, next occurrence, end
  */
 
-import { runInExecutionContext } from '@omadia/usage-telemetry';
+import { runInExecutionContext } from '@idaria/usage-telemetry';
 
 import { chainUsesModel, type TriggerLimits } from './triggerPolicy.js';
 import { runChain, type StepExecutors } from './triggerChain.js';

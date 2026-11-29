@@ -26,8 +26,8 @@
 // queue), so "created, then edited" cannot be stored the other way round.
 
 import { typedReplyAsCardAnswer, type OpenCardQuestion, type OpenCardQuestionStore } from '../openCardQuestions.js';
-import { archetypeAdds, type ArchetypeBearer } from '@omadia/orchestrator';
-import type { ConversationMessageEvent } from '@omadia/channel-sdk';
+import { archetypeAdds, type ArchetypeBearer } from '@idaria/orchestrator';
+import type { ConversationMessageEvent } from '@idaria/channel-sdk';
 import type {
   ChannelReadinessReport,
   ConversationMessageMode,
@@ -36,7 +36,7 @@ import type {
   ProcessConversationMessageRecord,
   ProcessMessageScope,
   ProcessSubscribeOutcome,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { isBoundedText, MAX_ID_LENGTH, toStoredEvent, validateMessageEvent } from './eventIntake.js';
 import { sessionAllows, sessionReadMode, type SessionRead } from './sessionReadTable.js';

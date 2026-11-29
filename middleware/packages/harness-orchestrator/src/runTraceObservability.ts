@@ -10,7 +10,7 @@
  * properties of the surrounding code say it should not be promised to be:
  *
  *  1. **The graph sink is optional by construction.** `SessionLogger` guards
- *     every ingest behind `if (this.graph)`; an operator can run omadia with no
+ *     every ingest behind `if (this.graph)`; an operator can run idaria with no
  *     knowledge-graph plugin at all. A record that exists only when an optional
  *     subsystem happens to be installed cannot be the artefact a compliance
  *     answer rests on.

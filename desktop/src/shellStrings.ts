@@ -1,7 +1,7 @@
 /**
  * Localization for the Electron shell itself (OM-59).
  *
- * omadia had THREE language layers that did not know about each other: the
+ * idaria had THREE language layers that did not know about each other: the
  * web-ui (next-intl, fully translated, with its own switcher), the first-run
  * wizard (`renderer/wizard-i18n.js`, keyed off `navigator.language`), and the
  * shell — native dialogs, the loading screen and the menu bar — which had no
@@ -30,8 +30,8 @@ type Dictionary = Readonly<Record<string, string>>;
 
 const DE: Dictionary = {
   // --- Boot failure dialog (OM-56 rewrite) ---------------------------------
-  'boot.failed.title': 'omadia konnte nicht starten',
-  'boot.failed.message': 'omadia konnte seine lokalen Dienste nicht starten.',
+  'boot.failed.title': 'idaria konnte nicht starten',
+  'boot.failed.message': 'idaria konnte seine lokalen Dienste nicht starten.',
   'boot.failed.detail':
     'Du kannst die Einrichtung erneut ausführen oder das Programm beenden.\n\nTechnische Details für den Support:\n{error}\n\nLogdatei: {logFile}',
   'boot.failed.rerunSetup': 'Einrichtung erneut ausführen',
@@ -39,7 +39,7 @@ const DE: Dictionary = {
 
   // --- Superseded boot (OM-56): a state, not a failure --------------------
   'boot.superseded.title': 'Update wird angewendet',
-  'boot.superseded.message': 'omadia wendet gerade ein Update an.',
+  'boot.superseded.message': 'idaria wendet gerade ein Update an.',
   'boot.superseded.detail':
     'Bitte warte, bis der Vorgang abgeschlossen ist. Das Fenster aktualisiert sich von selbst.',
   'boot.superseded.ok': 'OK',
@@ -48,22 +48,22 @@ const DE: Dictionary = {
   // The advice is per failed stage (`secretsRecovery.ts`). A refused keychain
   // leaves the file intact, so that text must lead with the keychain and rule
   // out deleting it; the backup is for a damaged file.
-  'secrets.unreadable.title': 'omadia kann seine Schlüsseldatei nicht öffnen',
-  'secrets.unreadable.message': 'omadia hat angehalten, statt neue Schlüssel zu erzeugen.',
+  'secrets.unreadable.title': 'idaria kann seine Schlüsseldatei nicht öffnen',
+  'secrets.unreadable.message': 'idaria hat angehalten, statt neue Schlüssel zu erzeugen.',
   'secrets.unreadable.detail':
     'Die Datei {file} enthält den Schlüssel zu deinem lokalen Tresor, deine gespeicherten Zugangsdaten und deine Anbieter-Schlüssel. Mit neuen Schlüsseln wäre all das nicht mehr lesbar, deshalb wurde die Datei nicht verändert.\n\n{remedy}\n\n{startOver}\n\nTechnische Details für den Support:\n{reason}\n\nLogdatei: {logFile}',
   'secrets.unreadable.showFile': 'Datei anzeigen',
   'secrets.unreadable.quit': 'Beenden',
   'secrets.remedy.read':
-    'Die Datei ist vorhanden, konnte aber nicht gelesen werden. Prüfe, ob dein Benutzerkonto sie lesen darf und ob ihr Laufwerk verbunden ist, und starte omadia dann erneut.',
+    'Die Datei ist vorhanden, konnte aber nicht gelesen werden. Prüfe, ob dein Benutzerkonto sie lesen darf und ob ihr Laufwerk verbunden ist, und starte idaria dann erneut.',
   'secrets.remedy.decrypt':
-    'Der Schlüsselbund des Betriebssystems hat sie nicht entsperrt. Die Datei selbst ist sehr wahrscheinlich intakt, lösche sie also nicht: Starte omadia erneut und erlaube den Zugriff auf den Schlüsselbund, wenn du gefragt wirst (macOS: „Immer erlauben"; Linux: entsperre deinen Schlüsselbund). Schlägt das weiter fehl, ist die Datei möglicherweise beschädigt: Beende omadia und ersetze sie durch die Sicherung {backup} oder durch die neueste *.secrets.enc-Kopie in {snapshots}.',
+    'Der Schlüsselbund des Betriebssystems hat sie nicht entsperrt. Die Datei selbst ist sehr wahrscheinlich intakt, lösche sie also nicht: Starte idaria erneut und erlaube den Zugriff auf den Schlüsselbund, wenn du gefragt wirst (macOS: „Immer erlauben"; Linux: entsperre deinen Schlüsselbund). Schlägt das weiter fehl, ist die Datei möglicherweise beschädigt: Beende idaria und ersetze sie durch die Sicherung {backup} oder durch die neueste *.secrets.enc-Kopie in {snapshots}.',
   'secrets.remedy.noKeyring':
-    'Die verschlüsselte Ablage des Betriebssystems (Schlüsselbund/Anmeldeinformationen) ist nicht verfügbar, daher kann omadia die Datei nicht entschlüsseln. Die Datei selbst ist sehr wahrscheinlich intakt, lösche sie also nicht. Richte unter Linux einen Secret-Service-Schlüsselbund ein (z. B. gnome-keyring/libsecret) und starte omadia dann erneut.',
+    'Die verschlüsselte Ablage des Betriebssystems (Schlüsselbund/Anmeldeinformationen) ist nicht verfügbar, daher kann idaria die Datei nicht entschlüsseln. Die Datei selbst ist sehr wahrscheinlich intakt, lösche sie also nicht. Richte unter Linux einen Secret-Service-Schlüsselbund ein (z. B. gnome-keyring/libsecret) und starte idaria dann erneut.',
   'secrets.remedy.damaged':
-    'Die Datei ist beschädigt. Beende omadia, ersetze sie durch die Sicherung {backup} oder durch die neueste *.secrets.enc-Kopie in {snapshots} und starte omadia dann erneut.',
+    'Die Datei ist beschädigt. Beende idaria, ersetze sie durch die Sicherung {backup} oder durch die neueste *.secrets.enc-Kopie in {snapshots} und starte idaria dann erneut.',
   'secrets.startOver':
-    'Nur wenn sich die Schlüssel nicht wiederherstellen lassen: Beende omadia und verschiebe den Datenordner {dataDir} an einen anderen Ort (behalte ihn, lösche ihn nicht). omadia startet dann die Ersteinrichtung mit neuen Schlüsseln; der verschobene Ordner enthält weiterhin deine Daten und die alten Schlüssel.',
+    'Nur wenn sich die Schlüssel nicht wiederherstellen lassen: Beende idaria und verschiebe den Datenordner {dataDir} an einen anderen Ort (behalte ihn, lösche ihn nicht). idaria startet dann die Ersteinrichtung mit neuen Schlüsseln; der verschobene Ordner enthält weiterhin deine Daten und die alten Schlüssel.',
   'secrets.snapshotsUnknown': 'dem Ordner „snapshots"',
 
   // --- Renderer crash / load failure (OM-57) ------------------------------
@@ -73,19 +73,19 @@ const DE: Dictionary = {
   // fallback said nothing of the sort. One live key, both variants saying the
   // same thing.
   'shell.loadFailed.uiGone':
-    'Die Verbindung zur Oberfläche wurde unterbrochen. Über das Menüleisten-Symbol kannst du omadia neu starten.',
+    'Die Verbindung zur Oberfläche wurde unterbrochen. Über das Menüleisten-Symbol kannst du idaria neu starten.',
   'shell.loadFailed.exhausted.title': 'Oberfläche konnte nicht geladen werden',
   'shell.loadFailed.exhausted.message':
-    'omadia konnte die Oberfläche nach mehreren Versuchen nicht laden.',
+    'idaria konnte die Oberfläche nach mehreren Versuchen nicht laden.',
   'shell.loadFailed.exhausted.detail':
-    'Weitere Versuche werden nicht unternommen, um eine Endlosschleife zu vermeiden.\n\nStarte omadia neu. Bleibt der Fehler, sende bitte die Logdatei an den Support:\n{logFile}',
+    'Weitere Versuche werden nicht unternommen, um eine Endlosschleife zu vermeiden.\n\nStarte idaria neu. Bleibt der Fehler, sende bitte die Logdatei an den Support:\n{logFile}',
   'shell.loadFailed.exhausted.ok': 'OK',
 
   // --- Restart refused while the wizard is open (OM-58 follow-up) ----------
   'shell.restartRefused.title': 'Neustart nicht möglich',
   'shell.restartRefused.message': 'Die Ersteinrichtung läuft noch.',
   'shell.restartRefused.detail':
-    'omadia startet die lokalen Dienste nicht neu, solange die Ersteinrichtung offen ist — das würde deine Eingaben verwerfen. Schließe die Einrichtung ab und versuche es danach erneut.',
+    'idaria startet die lokalen Dienste nicht neu, solange die Ersteinrichtung offen ist — das würde deine Eingaben verwerfen. Schließe die Einrichtung ab und versuche es danach erneut.',
   'shell.restartRefused.ok': 'OK',
 
   // --- Recovery key (OM-58) ----------------------------------------------
@@ -93,7 +93,7 @@ const DE: Dictionary = {
   'recovery.title': 'Wiederherstellungsschlüssel',
   'recovery.message': 'Bewahre diesen Schlüssel an einem sicheren Ort auf.',
   'recovery.detail':
-    'Dieser Schlüssel verschlüsselt deinen Geheimnis-Tresor. Wenn du omadia auf einen neuen Rechner umziehst, brauchst du ihn. Geht er verloren, sind gespeicherte Geheimnisse nicht wiederherstellbar.\n\n{key}',
+    'Dieser Schlüssel verschlüsselt deinen Geheimnis-Tresor. Wenn du idaria auf einen neuen Rechner umziehst, brauchst du ihn. Geht er verloren, sind gespeicherte Geheimnisse nicht wiederherstellbar.\n\n{key}',
   'recovery.copy': 'In die Zwischenablage kopieren',
   'recovery.duringSetup.title': 'Wiederherstellungsschlüssel nach der Einrichtung',
   'recovery.duringSetup.message': 'Schließ zuerst die Einrichtung ab.',
@@ -112,7 +112,7 @@ const DE: Dictionary = {
   'recovery.reminder.message':
     'Du hast deinen Wiederherstellungsschlüssel noch nicht angezeigt.',
   'recovery.reminder.detail':
-    'omadia betreibt eine lokale Datenbank. Ohne diesen Schlüssel sind gespeicherte Geheimnisse nach einem Rechnerwechsel nicht wiederherstellbar.\n\nDu findest ihn jederzeit unter „Hilfe" → „{menuItem}".',
+    'idaria betreibt eine lokale Datenbank. Ohne diesen Schlüssel sind gespeicherte Geheimnisse nach einem Rechnerwechsel nicht wiederherstellbar.\n\nDu findest ihn jederzeit unter „Hilfe" → „{menuItem}".',
   'recovery.reminder.show': 'Jetzt anzeigen',
   'recovery.reminder.later': 'Später',
 
@@ -133,36 +133,36 @@ const DE: Dictionary = {
   // worse, was given English recovery instructions at the exact moment an
   // update had failed and the app was sitting in a half-stopped state.
   'updater.checkFailed.title': 'Update-Suche fehlgeschlagen',
-  'updater.checkFailed.message': 'omadia konnte nicht nach Updates suchen.',
+  'updater.checkFailed.message': 'idaria konnte nicht nach Updates suchen.',
   'updater.unreachable.title': 'Updates kommen nicht durch',
   'updater.unreachable.message':
-    'omadia konnte bei den letzten {count} Starts kein Update laden.',
+    'idaria konnte bei den letzten {count} Starts kein Update laden.',
   'updater.unreachable.detail':
-    'Du verwendest weiterhin {version}. omadia versucht es im Hintergrund weiter. Hält das an, lade die aktuelle Version hier herunter:\n{releasesUrl}\n\nLetzter Fehler: {error}',
+    'Du verwendest weiterhin {version}. idaria versucht es im Hintergrund weiter. Hält das an, lade die aktuelle Version hier herunter:\n{releasesUrl}\n\nLetzter Fehler: {error}',
   'updater.available.title': 'Update gefunden',
-  'updater.available.message': 'omadia {version} wird jetzt geladen.',
+  'updater.available.message': 'idaria {version} wird jetzt geladen.',
   'updater.available.detail':
     'Der Download läuft im Hintergrund. Sobald er fertig ist, wirst du nach einem Neustart gefragt.',
   'updater.upToDate.title': 'Kein Update verfügbar',
-  'updater.upToDate.message': 'Du verwendest bereits die neueste Version von omadia.',
+  'updater.upToDate.message': 'Du verwendest bereits die neueste Version von idaria.',
   'updater.upToDate.detail': 'Aktuelle Version: {version}',
   // The feed has a release this OS is too old for (`updateHoldBack.ts`). The
   // point of the text is the second sentence: updates, security fixes
   // included, stop until the operating system is updated.
   'updater.osTooOld.title': 'Update braucht ein neueres Betriebssystem',
-  'updater.osTooOld.message': 'omadia {version} braucht macOS {macos} oder neuer.',
+  'updater.osTooOld.message': 'idaria {version} braucht macOS {macos} oder neuer.',
   'updater.osTooOld.messageGeneric':
-    'omadia {version} braucht eine neuere Version des Betriebssystems dieses Computers.',
+    'idaria {version} braucht eine neuere Version des Betriebssystems dieses Computers.',
   'updater.osTooOld.detail':
-    'Dieser Computer bleibt bei omadia {current} und bekommt keine weiteren Updates, auch keine Sicherheitsupdates, bis sein Betriebssystem aktualisiert ist. Danach bietet omadia {version} von selbst an.',
+    'Dieser Computer bleibt bei idaria {current} und bekommt keine weiteren Updates, auch keine Sicherheitsupdates, bis sein Betriebssystem aktualisiert ist. Danach bietet idaria {version} von selbst an.',
   'updater.installFailed.title': 'Update konnte nicht angewendet werden',
-  'updater.installFailed.message': 'omadia konnte {version} nicht installieren.',
+  'updater.installFailed.message': 'idaria konnte {version} nicht installieren.',
   'updater.installFailed.detail':
-    'Das Update wurde {attempts}-mal geladen und angewendet, omadia läuft aber weiterhin als {current}. Etwas hindert das Ersetzen der installierten Anwendung.\n\nBitte installiere {version} manuell von der omadia-Releases-Seite und hänge dieses Log an, wenn du den Fehler meldest:\n{logFile}',
+    'Das Update wurde {attempts}-mal geladen und angewendet, idaria läuft aber weiterhin als {current}. Etwas hindert das Ersetzen der installierten Anwendung.\n\nBitte installiere {version} manuell von der idaria-Releases-Seite und hänge dieses Log an, wenn du den Fehler meldest:\n{logFile}',
   'updater.ready.title': 'Update bereit',
-  'updater.ready.message': 'omadia {version} kann installiert werden.',
+  'updater.ready.message': 'idaria {version} kann installiert werden.',
   'updater.ready.detail':
-    'omadia wird beendet, sichert deine lokalen Daten und startet neu, um das Update anzuwenden.',
+    'idaria wird beendet, sichert deine lokalen Daten und startet neu, um das Update anzuwenden.',
   'updater.ready.restartNow': 'Jetzt neu starten',
   'updater.ready.later': 'Später',
   'updater.unpackaged.title': 'Update-Suche nicht verfügbar',
@@ -175,13 +175,13 @@ const DE: Dictionary = {
   // to a working app — "deine Daten wurden nicht verändert" on its own left the
   // user looking at a dead window.
   'updater.notApplied.relaunch':
-    'Deine Daten wurden nicht verändert. Beende omadia vollständig, starte es neu und versuche das Update danach erneut.',
+    'Deine Daten wurden nicht verändert. Beende idaria vollständig, starte es neu und versuche das Update danach erneut.',
   'updater.notApplied.uncleanMessage':
-    'omadia konnte nicht sauber beendet werden, daher wurde {version} nicht installiert.',
+    'idaria konnte nicht sauber beendet werden, daher wurde {version} nicht installiert.',
   'updater.notApplied.uncleanDetail':
-    'Diese Teile von omadia haben sich nicht beendet: {survivors}.\n\n{relaunch}\n\nWenn das wiederholt passiert, hänge dieses Log an:\n{logFile}',
+    'Diese Teile von idaria haben sich nicht beendet: {survivors}.\n\n{relaunch}\n\nWenn das wiederholt passiert, hänge dieses Log an:\n{logFile}',
   'updater.notApplied.prepareMessage':
-    'omadia konnte das Update nicht vorbereiten, daher wurde {version} nicht installiert.',
+    'idaria konnte das Update nicht vorbereiten, daher wurde {version} nicht installiert.',
   'updater.notApplied.prepareDetail': '{error}\n\n{relaunch}\n\nLog:\n{logFile}',
 };
 

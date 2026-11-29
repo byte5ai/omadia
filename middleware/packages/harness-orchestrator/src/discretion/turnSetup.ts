@@ -4,7 +4,7 @@
  * conversation context and its members").
  */
 
-import { formatSessionScope, type TurnOrigin } from '@omadia/channel-sdk';
+import { formatSessionScope, type TurnOrigin } from '@idaria/channel-sdk';
 
 import { readersOf, UNKNOWN_READERS, type DiscretionLabel, type Readers } from './labels.js';
 import type { TurnAudience } from '../turnAudience.js';

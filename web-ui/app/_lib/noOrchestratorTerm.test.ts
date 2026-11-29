@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
  *     sources (test files excluded; comments are code, not UI). A literal is
  *     prose when it contains whitespace or starts with a capital letter.
  *     Lowercase single tokens (translation keys, URL paths, test ids, plugin
- *     ids such as `@omadia/orchestrator`) are code identifiers and stay,
+ *     ids such as `@idaria/orchestrator`) are code identifiers and stay,
  *   - the markdown files under `messages/`.
  *
  * A hit is a whole word, case-insensitively. `orchestratorToolCalls` or

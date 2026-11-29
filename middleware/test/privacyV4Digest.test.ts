@@ -9,16 +9,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
 import {
   buildDigest,
   digestToToolResultText,
-} from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
 import type {
   Digest,
   FieldDigest,
-} from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 function newStore(maxInternChars?: number) {
   return createDatasetStore({

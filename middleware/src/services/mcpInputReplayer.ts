@@ -19,7 +19,7 @@ import {
   type McpInputReplayer,
   type McpManager,
   type McpServerRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { mcpRowToConfig } from '../agents/subAgentToolHydration.js';
 

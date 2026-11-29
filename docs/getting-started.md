@@ -1,6 +1,6 @@
 # Getting started
 
-Run omadia on your own machine, take the first run from prompt to receipt, and
+Run idaria on your own machine, take the first run from prompt to receipt, and
 switch on the optional features. To run it anywhere else, read
 [Deployment](deployment.md) first: production needs two secrets.
 
@@ -12,7 +12,7 @@ The quickstart runs entirely in containers, so the host stays light:
   subcommand, not the legacy `docker-compose` binary)
 - **Git**, to clone the repository
 
-That is the whole list for running omadia. A local Node toolchain is only
+That is the whole list for running idaria. A local Node toolchain is only
 needed when you build the services from source or develop plugins:
 
 - **Node 22.x** for the middleware and admin UI outside Docker. The pinned
@@ -25,7 +25,7 @@ See [`CONTRIBUTING.md`](../CONTRIBUTING.md) for the full from-source setup.
 ## Quickstart
 
 ```bash
-git clone https://github.com/byte5ai/omadia.git && cd omadia
+git clone https://github.com/byte5ai/idaria.git && cd idaria
 
 # 1. Bring up the minimal core: postgres + middleware + admin UI.
 #    Images are pulled prebuilt from GHCR, so first boot is a download,
@@ -48,12 +48,12 @@ object storage are opt-in (see [Optional features](#optional-features)). Prefer
 to choose the token yourself? Set `ADMIN_SETUP_TOKEN` (16+ characters) in
 `middleware/.env` before the first start.
 
-Pin a specific release instead of the latest with the `OMADIA_VERSION` shell
+Pin a specific release instead of the latest with the `IDARIA_VERSION` shell
 variable (or a project-root `.env` file, not `middleware/.env`), or build the
 images from source instead of pulling:
 
 ```bash
-OMADIA_VERSION=v0.3.0 docker compose up -d                              # pin a release
+IDARIA_VERSION=v0.3.0 docker compose up -d                              # pin a release
 docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build  # build locally
 ```
 
@@ -66,25 +66,25 @@ docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build
 Prefer not to touch a terminal? If you have the **Claude** desktop app (or
 another AI assistant that can run commands on your machine, such as Codex), paste
 the prompt below into a chat. The assistant fetches a public skill file and
-installs the native omadia desktop app (no Docker, no build tools) from the
+installs the native idaria desktop app (no Docker, no build tools) from the
 newest GitHub Release that has a build for your OS, then opens the onboarding
 wizard for you. On a Mac the app needs macOS 13 (Ventura) or later; the skill
 checks this before it downloads anything.
 
 ```text
-Install omadia on my machine by following this skill file, step by step:
-https://raw.githubusercontent.com/byte5ai/omadia/main/docs/onboarding/SKILL.md
+Install idaria on my machine by following this skill file, step by step:
+https://raw.githubusercontent.com/byte5ai/idaria/main/docs/onboarding/SKILL.md
 ```
 
 On a **Claude Pro/Max** subscription you can pick the CLI-subscription provider in
 the wizard instead of a metered API key, provided the `claude` CLI is installed
-and signed in on the same machine (omadia detects it there). Otherwise the API-key
+and signed in on the same machine (idaria detects it there). Otherwise the API-key
 option always works. See [`onboarding/SKILL.md`](onboarding/SKILL.md) for exactly
 what it runs.
 
 ## First run: from prompt to audit receipt
 
-omadia clicks once you watch a team of agents do real work and hand you a receipt
+idaria clicks once you watch a team of agents do real work and hand you a receipt
 for it:
 
 1. Run **`docker compose up -d`**. The minimal core (postgres, middleware, admin UI) comes up together.

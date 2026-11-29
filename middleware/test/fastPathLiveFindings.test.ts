@@ -18,19 +18,19 @@
  *      prefaced answer instead of discarding it.
  *
  * The canvas side (composer, in-place planner) is tested in the
- * @omadia/ui-orchestrator plugin repo.
+ * @idaria/ui-orchestrator plugin repo.
  */
 
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import type { PluginContext, PrivacyGuardService, PrivacyStoredTextScopeRequest } from '@omadia/plugin-api';
+import type { PluginContext, PrivacyGuardService, PrivacyStoredTextScopeRequest } from '@idaria/plugin-api';
 import { parse as parseYaml } from 'yaml';
 
 import { defaultSummary, summaryLanguage } from '../packages/harness-plugin-fast-path/src/fastPath.js';
 import { extractFirstJsonObject } from '../packages/harness-plugin-fast-path/src/jsonExtract.js';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
 import { createMemoryAccessor } from '../src/platform/memoryAccessor.js';
 import { createLearnedPlanStore, planId } from '../packages/harness-plugin-fast-path/src/learnedPlanStore.js';
@@ -99,8 +99,8 @@ describe('fast-path — learned plans persist (ctx.memory)', () => {
     const manifest = parseYaml(
       readFileSync(new URL('../packages/harness-plugin-fast-path/manifest.yaml', import.meta.url), 'utf8'),
     ) as { requires?: string[]; permissions?: { memory?: { reads?: string[]; writes?: string[] } } };
-    assert.deepEqual(manifest.permissions?.memory?.reads, ['agent:@omadia/fast-path:*']);
-    assert.deepEqual(manifest.permissions?.memory?.writes, ['agent:@omadia/fast-path:*']);
+    assert.deepEqual(manifest.permissions?.memory?.reads, ['agent:@idaria/fast-path:*']);
+    assert.deepEqual(manifest.permissions?.memory?.writes, ['agent:@idaria/fast-path:*']);
     assert.ok(manifest.requires?.includes('memoryStore@^1'), 'memoryStore@^1 must be an activation edge');
   });
 
@@ -111,7 +111,7 @@ describe('fast-path — learned plans persist (ctx.memory)', () => {
     const logs: string[] = [];
     let service: FastPathService | undefined;
     const ctx = {
-      agentId: '@omadia/fast-path',
+      agentId: '@idaria/fast-path',
       log: (m: string) => logs.push(m),
       config: { get: <T>(k: string): T | undefined => (k === 'fast_path_tools' ? ('odoo_query' as T) : undefined) },
       memory: ctxMemory,
@@ -136,7 +136,7 @@ describe('fast-path — learned plans persist (ctx.memory)', () => {
   it('two turns under different Agents write and read the SAME plans file', async () => {
     const store = new InMemoryMemoryStore();
     let slug: string | undefined = 'agent-a';
-    const accessor = createMemoryAccessor({ pluginId: '@omadia/fast-path', store, resolveAgentSlug: () => slug });
+    const accessor = createMemoryAccessor({ pluginId: '@idaria/fast-path', store, resolveAgentSlug: () => slug });
     assert.ok(accessor.pluginWide);
     const underA = createLearnedPlanStore({ memory: accessor.pluginWide, log: () => undefined });
     await underA.load();
@@ -153,7 +153,7 @@ describe('fast-path — learned plans persist (ctx.memory)', () => {
     const outside = createLearnedPlanStore({ memory: accessor.pluginWide, log: () => undefined });
     await outside.load();
     assert.equal(outside.get(id)?.successes, 2, 'agent-b extended the plan agent-a learned');
-    assert.ok(await store.fileExists('/memories/agents/@omadia/fast-path/fastpath/plans.json'));
+    assert.ok(await store.fileExists('/memories/agents/@idaria/fast-path/fastpath/plans.json'));
     assert.equal(await store.directoryExists('/memories/orchestrators'), false, 'nothing under any Agent');
     // the per-Agent view stays per Agent
     slug = 'agent-a';

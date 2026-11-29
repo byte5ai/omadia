@@ -57,7 +57,7 @@ Chosen option: **A**.
 - A plugin's `ctx.llm` call inside a guarded turn is masked through the turn's privacy
   handle and its answer restored (`src/platform/pluginLlmPrivacy.ts`).
 - A subscription-CLI turn is refused before the spawn whenever a privacy guard is installed,
-  as it already was under `OMADIA_PRIVACY_FORCE_GUARDED`
+  as it already was under `IDARIA_PRIVACY_FORCE_GUARDED`
   (`CliChatAgent.refusedByPolicy`, `CLI_PRIVACY_GUARD_ACTIVE_LOG`). The CLI runs unmasked only
   on an instance without a guard.
 

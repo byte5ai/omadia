@@ -18,9 +18,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import type { DomainTool } from '../../packages/harness-orchestrator/src/tools/domainQueryTool.js';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 const providerCapabilities = {
   tools: true,

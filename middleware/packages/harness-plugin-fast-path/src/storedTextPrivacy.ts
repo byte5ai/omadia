@@ -1,4 +1,4 @@
-import type { PrivacyGuardService, PrivacyStoredTextPriority } from '@omadia/plugin-api';
+import type { PrivacyGuardService, PrivacyStoredTextPriority } from '@idaria/plugin-api';
 
 /**
  * #1540 — Privacy Shield for fast-model calls that run BEFORE a turn has a

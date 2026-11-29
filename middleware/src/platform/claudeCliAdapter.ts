@@ -4,7 +4,7 @@
  * Drives the local official `claude` CLI as a single-shot completion endpoint on
  * the operator's subscription, so high-volume tool-less calls (session summary,
  * fact extraction, classifier, verifier-judge) can run on a Claude Pro/Max plan
- * instead of a metered API key. omadia keeps its own orchestration loop; this
+ * instead of a metered API key. idaria keeps its own orchestration loop; this
  * provider only answers one prompt at a time.
  *
  * It is NOT an HTTP adapter: `build()` returns an `LlmProvider` whose
@@ -13,27 +13,27 @@
  * Tools are not supported — full-tool subscription agents are the separate
  * CLI-owns-loop path (Shape 3). Streaming is emulated as a single delta.
  *
- * #1007 — "tools are not supported" describes what omadia offers this
+ * #1007 — "tools are not supported" describes what idaria offers this
  * provider, and used to say nothing about what the spawned CLI could do on its
  * own. It ran with the CLI's full default tool set, the operator's
  * `settings.json` (including `hooks`) and the operator's MCP servers, while
  * every prompt it sends is assembled from end-user chat text and uploaded
  * documents. Read-only built-ins never prompt, so injected text could read
- * host files and return them inside a summary omadia persists. This path now
+ * host files and return them inside a summary idaria persists. This path now
  * carries the same spawn gate as the chat path, from the same builder in
- * `@omadia/orchestrator` (`cliSpawnGate.ts`), plus an empty cwd and an
+ * `@idaria/orchestrator` (`cliSpawnGate.ts`), plus an empty cwd and an
  * mcp-config with no servers.
  *
  * Auth is host capability: if the CLI is not logged in, `complete()` rejects and
  * `classifyError` reports a non-retryable auth error.
  */
-import { admitModelCall } from '@omadia/llm-provider';
+import { admitModelCall } from '@idaria/llm-provider';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { CLI_COMPLETION_USAGE_SOURCE, normalizeUsage, recordUsage } from '@omadia/usage-telemetry';
+import { CLI_COMPLETION_USAGE_SOURCE, normalizeUsage, recordUsage } from '@idaria/usage-telemetry';
 
 import { resolveClaudeCliBin } from './cliBinary.js';
 import type {
@@ -49,7 +49,7 @@ import type {
   ContentPart,
   SystemBlock,
   ToolSpec,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   assertCliProfileClean,
@@ -57,7 +57,7 @@ import {
   buildGatedCliEnv,
   classifyUnknownOptionFailure,
   resolveCliVersion,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 
 
@@ -193,7 +193,7 @@ async function runClaude(req: LlmRequest): Promise<LlmResponse> {
   // structured-output pattern is served (via JSON-schema prompt). General
   // tool loops need the CLI to own the loop (Shape 3 / CliChatAgent).
   //
-  // #1007 — this refusal is about omadia's OWN tools. It says nothing about the
+  // #1007 — this refusal is about idaria's OWN tools. It says nothing about the
   // tools the spawned CLI already has, which is why the gate below is not
   // optional here: every prompt this provider sends is assembled from end-user
   // chat text and uploaded documents (see `buildPrompt`), and the CLI's
@@ -209,7 +209,7 @@ async function runClaude(req: LlmRequest): Promise<LlmResponse> {
   // mcp-config declaring no servers at all: this path serves no tools, so
   // `--strict-mcp-config` against an empty set means the operator's own MCP
   // servers cannot connect either.
-  const workDir = await mkdtemp(join(tmpdir(), 'omadia-cli-completion-'));
+  const workDir = await mkdtemp(join(tmpdir(), 'idaria-cli-completion-'));
   try {
     const mcpConfigPath = join(workDir, 'mcp-config.json');
     await writeFile(mcpConfigPath, JSON.stringify({ mcpServers: {} }), { mode: 0o600 });

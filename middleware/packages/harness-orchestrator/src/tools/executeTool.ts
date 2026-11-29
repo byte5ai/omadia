@@ -6,20 +6,20 @@ import {
   formatSessionScope,
   parseSessionScope,
   type CommandPolicy,
-} from '@omadia/channel-sdk';
-import type { NativeTextToolHandler, NativeToolSpec } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { NativeTextToolHandler, NativeToolSpec } from '@idaria/plugin-api';
 import {
   resolveAgentComputerProfile,
   type AgentComputerProfile,
   type SandboxBackend,
-} from '@omadia/sandbox';
+} from '@idaria/sandbox';
 
 import { recordCommandPolicyOutcome } from '../commandPolicyMetrics.js';
 import { turnContext } from '../turnContext.js';
 
 /**
  * Issue #576 P2 — the `execute` native tool: runs a shell command inside the
- * calling turn's scope sandbox (see `@omadia/sandbox`).
+ * calling turn's scope sandbox (see `@idaria/sandbox`).
  *
  * ## Security boundary — belt AND braces
  *

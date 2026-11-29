@@ -35,9 +35,9 @@
       'steps.recovery': 'Wiederherstellung',
       'rail.foot': 'Eine Installation · eigener Schlüssel · deine Daten',
       // step 0
-      'welcome.title': 'omadia auf deinem Rechner',
+      'welcome.title': 'idaria auf deinem Rechner',
       'welcome.lead':
-        'omadia installiert einen vollständigen lokalen Stack — den Kernel, die Verwaltungsoberfläche und eine eingebettete Postgres-Datenbank — und betreibt alles auf diesem Computer. Kein Docker, kein Cloud-Konto. Deine Daten und dein KI-Schlüssel verlassen den Rechner nicht.',
+        'idaria installiert einen vollständigen lokalen Stack — den Kernel, die Verwaltungsoberfläche und eine eingebettete Postgres-Datenbank — und betreibt alles auf diesem Computer. Kein Docker, kein Cloud-Konto. Deine Daten und dein KI-Schlüssel verlassen den Rechner nicht.',
       'welcome.fact1': 'Eingebettete Datenbank mit Vektor-Suche, lokal gespeichert.',
       'welcome.fact2': 'Nutze deinen eigenen KI-Anbieter-Schlüssel oder ein vorhandenes Claude/Codex-Abo.',
       'welcome.fact3': 'Bei einer Deinstallation wird alles sauber entfernt.',
@@ -48,22 +48,22 @@
       'provider.mode.apiKey': 'API-Schlüssel eingeben',
       'provider.mode.apiKeyHint': 'Einen Anthropic- oder OpenAI-API-Schlüssel jetzt verwenden und prüfen.',
       'provider.mode.subscription': 'Ich habe bereits ein Claude/Codex-Abo',
-      'provider.mode.subscriptionHint': 'omadia jetzt starten und das CLI-Abo danach verbinden.',
+      'provider.mode.subscriptionHint': 'idaria jetzt starten und das CLI-Abo danach verbinden.',
       'provider.label': 'Anbieter',
       'provider.keyLabel': 'API-Schlüssel',
       'provider.test': 'Schlüssel testen',
       'provider.subscriptionHint':
-        'omadia startet ohne API-Schlüssel. Verbinde deine Claude- oder Codex-CLI danach unter Admin → LLM-Zugang → Abos.',
+        'idaria startet ohne API-Schlüssel. Verbinde deine Claude- oder Codex-CLI danach unter Admin → LLM-Zugang → Abos.',
       // step 2
       'caps.title': 'Optionale Funktionen',
       'caps.lead': 'Der Kern (Chat, Gedächtnis, Protokoll) funktioniert immer.',
       'caps.attachments': 'Anhänge',
       'caps.attachmentsHint':
-        'Dateien, die omadia erreichen, etwa Anhänge aus verbundenen Kanälen, im Datenordner auf diesem Rechner aufbewahren.',
+        'Dateien, die idaria erreichen, etwa Anhänge aus verbundenen Kanälen, im Datenordner auf diesem Rechner aufbewahren.',
       'caps.later':
         'Semantisches Gedächtnis und Diagramme werden nicht hier eingeschaltet. Das semantische Gedächtnis lädt sein Modell unter Admin → Embedding-Provider herunter. Diagramme brauchen das Diagramm-Plugin, einen Kroki-Server und S3-kompatiblen Speicher.',
       // step 3
-      'data.title': 'Wo soll omadia Daten speichern?',
+      'data.title': 'Wo soll idaria Daten speichern?',
       'data.lead': 'Datenbank, verschlüsselte Geheimnisse und Uploads liegen hier.',
       'data.placeholder': 'Standard-Anwendungsdaten-Ordner',
       'data.choose': 'Auswählen…',
@@ -71,26 +71,26 @@
       // step 4
       'recovery.title': 'Wiederherstellungsschlüssel sichern',
       'recovery.lead':
-        'Dieser Schlüssel verschlüsselt deinen Geheimnis-Tresor. Wenn du omadia je auf einen neuen Rechner umziehst, brauchst du ihn. Geht er verloren, sind gespeicherte Geheimnisse nicht wiederherstellbar.',
+        'Dieser Schlüssel verschlüsselt deinen Geheimnis-Tresor. Wenn du idaria je auf einen neuen Rechner umziehst, brauchst du ihn. Geht er verloren, sind gespeicherte Geheimnisse nicht wiederherstellbar.',
       'recovery.reveal': 'Anzeigen',
       'recovery.hint': 'Er liegt zusätzlich sicher im Schlüsselbund dieses Rechners.',
       // provisioning
-      'provision.title': 'omadia wird eingerichtet…',
+      'provision.title': 'idaria wird eingerichtet…',
       'provision.starting': 'Starte…',
       // Dynamic boot-progress phases (supervisor BootProgress.phase). The
       // supervisor's `message` strings stay English fallbacks for unknown
       // phases; known phases render localized.
       'boot.starting-db': 'Eingebettete Datenbank wird gestartet…',
-      'boot.starting-kernel': 'omadia-Kernel wird gestartet…',
+      'boot.starting-kernel': 'idaria-Kernel wird gestartet…',
       'boot.waiting-kernel': 'Warte, bis der Kernel bereit ist…',
       'boot.starting-ui': 'Verwaltungsoberfläche wird gestartet…',
-      'boot.ready': 'omadia ist bereit.',
+      'boot.ready': 'idaria ist bereit.',
       'provision.hint':
         'Der erste Start führt Datenbank-Migrationen aus — das kann bis zu einer Minute dauern.',
       // nav
       'nav.back': 'Zurück',
       'nav.continue': 'Weiter',
-      'nav.finish': 'Abschließen & omadia starten',
+      'nav.finish': 'Abschließen & idaria starten',
       // JS-side strings
       'js.testing': 'Wird getestet…',
       'js.keyWorks': 'Schlüssel funktioniert.',
@@ -105,13 +105,13 @@
         'Der Ordner-Dialog ließ sich nicht öffnen: {msg}. Es wird der Standard-Ordner verwendet.',
       // Document titles — per page, so the loading screen no longer inherits
       // the wizard's title (see applyWizardLocale below).
-      'wizard.docTitle': 'Willkommen bei omadia',
-      'loading.docTitle': 'omadia wird gestartet…',
+      'wizard.docTitle': 'Willkommen bei idaria',
+      'loading.docTitle': 'idaria wird gestartet…',
       // Loading screen (OM-59 / OM-60). The boot.* phase keys above are shared
       // with the wizard; these are the loading screen's own chrome.
       // Shown when a crash recovery reloaded the wizard (OM-57 follow-up).
       'wizard.recovered':
-        'omadia hat sich von einem Problem erholt und die Einrichtung neu gestartet. Vorherige Eingaben sind verloren — bitte fülle die Schritte noch einmal aus.',
+        'idaria hat sich von einem Problem erholt und die Einrichtung neu gestartet. Vorherige Eingaben sind verloren — bitte fülle die Schritte noch einmal aus.',
       'loading.starting': 'Lokale Dienste werden gestartet…',
       'loading.bridgeMissing':
         'Interner Fehler: Die App-Brücke wurde nicht geladen.',
@@ -137,7 +137,7 @@
    * when the preload bridge failed, because a URL survives what IPC cannot
    * (OM-63). Returns '' when absent — e.g. a page opened outside that flow.
    */
-  window.omadiaLogPath = function () {
+  window.idariaLogPath = function () {
     try {
       return new URLSearchParams(window.location.search).get('log') || '';
     } catch (_e) {
@@ -150,8 +150,8 @@
    * the real file when the path is known (works with an invisible tray icon);
    * falls back to the tray hint only when it is not. `wt` is `window.wizardT`.
    */
-  window.omadiaLogHint = function (wt) {
-    var p = window.omadiaLogPath();
+  window.idariaLogHint = function (wt) {
+    var p = window.idariaLogPath();
     if (p) return wt('logHint.path', 'Log file:') + ' ' + p;
     return wt('logHint.tray', 'Open the menu-bar icon → Open Logs.');
   };

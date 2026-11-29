@@ -90,12 +90,12 @@ describe('issueBodySanitizer — URL redaction', () => {
 
   it('leaves public URLs intact', () => {
     const r = sanitizeIssueBody(
-      'see https://github.com/byte5ai/omadia/issues for context',
+      'see https://github.com/byte5ai/idaria/issues for context',
     );
     assert.equal(r.redactions.length, 0);
     assert.equal(
       r.body,
-      'see https://github.com/byte5ai/omadia/issues for context',
+      'see https://github.com/byte5ai/idaria/issues for context',
     );
   });
 });

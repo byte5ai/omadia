@@ -57,7 +57,7 @@ export interface GithubIssueCreatorOptions {
 }
 
 const DEFAULT_API_BASE = 'https://api.github.com';
-const DEFAULT_USER_AGENT = 'omadia-builder-bot';
+const DEFAULT_USER_AGENT = 'idaria-builder-bot';
 
 export class GithubIssueCreator {
   private readonly tokenProvider: IssueTokenProvider;

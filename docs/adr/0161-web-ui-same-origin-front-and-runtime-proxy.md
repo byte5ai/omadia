@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main; the login
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main; the login
   gate and its allowlist are documented in `docs/security-architecture.md` §10g, the forwarded
   scheme in §10o / #1310, the canvas socket relay in spec 2042)
 
@@ -13,10 +13,10 @@ Accepted
 
 This record is retroactive: it documents a design that is implemented on main.
 
-omadia ships two server processes, the middleware (Express kernel, `/api/*`, `/p/*`) and the
+idaria ships two server processes, the middleware (Express kernel, `/api/*`, `/p/*`) and the
 web-ui (Next.js App Router). A browser needs both: pages from the web-ui, data and plugin UI
 bundles from the middleware, and a WebSocket for the canvas. The session is a cookie
-(`omadia_session`). Which host does the browser talk to, where is the session checked, and how
+(`idaria_session`). Which host does the browser talk to, where is the session checked, and how
 does one published web-ui image find its middleware on Compose, Fly, Render and the desktop app?
 
 ## Decision Drivers
@@ -55,12 +55,12 @@ Chosen option: **A**.
   redirects to `/login?return=…` unless the cookie holds an unexpired JWT
   (`app/_lib/sessionToken.ts`). It verifies no signature. A stale cookie is deleted.
 - **A closed public allowlist.** `/login`, `/setup`, `/bot-api/v1/auth/*`, `/_next/*`,
-  `/health`, `/favicon.ico`, the pairing descriptor (`/.well-known/omadia-ui` and its handler
+  `/health`, `/favicon.ico`, the pairing descriptor (`/.well-known/idaria-ui` and its handler
   path, exact match) and `/p/*`. `/p/*` is public here because Teams tabs frame it without an
-  omadia cookie; the middleware enforces the session on each plugin route.
+  idaria cookie; the middleware enforces the session on each plugin route.
 - **WebSockets are relayed below Next.** Route handlers cannot upgrade a connection, so the
-  image's entry point `scripts/runtime/omadia-server.mjs` takes the upgrade of exactly
-  `/omadia-ui/canvas` (`canvasWsProxy.mjs`) and relays it, cookies included. Every other
+  image's entry point `scripts/runtime/idaria-server.mjs` takes the upgrade of exactly
+  `/idaria-ui/canvas` (`canvasWsProxy.mjs`) and relays it, cookies included. Every other
   upgrade stays Next's.
 
 ### Consequences

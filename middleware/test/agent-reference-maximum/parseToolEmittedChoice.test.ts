@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { parseToolEmittedChoice } from '@omadia/orchestrator';
+import { parseToolEmittedChoice } from '@idaria/orchestrator';
 
 describe('parseToolEmittedChoice (OB-29-4)', () => {
   it('parses well-formed _pendingUserChoice payload', () => {

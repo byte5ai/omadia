@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { before, describe, it } from 'node:test';
 
 import express from 'express';
-import type { CoreApi, IncomingTurn } from '@omadia/channel-sdk';
+import type { CoreApi, IncomingTurn } from '@idaria/channel-sdk';
 
 import { createApiKeyStore } from '../../packages/harness-api-key-auth/src/apiKeyStore.js';
 import { createAuditLog } from '../../packages/harness-api-key-auth/src/auditLog.js';
@@ -13,7 +13,7 @@ import {
 } from '../../packages/harness-channel-api/src/chatRouter.js';
 import { channelKeyOf } from '../../packages/harness-channel-api/src/channelKey.js';
 import { createInProcessClient, type InProcessClient } from '../support/inProcessHttp.js';
-// Imported from source (not the `@omadia/channel-sdk` dist barrel): these were
+// Imported from source (not the `@idaria/channel-sdk` dist barrel): these were
 // added in #647, after the last dist build — same rationale as `graphScopeFor`
 // below.
 import {
@@ -22,7 +22,7 @@ import {
 } from '../../packages/harness-channel-sdk/src/provenance.js';
 import { createFakeSecrets } from './testSecrets.js';
 // Import from source: `graphScopeFor` was added after the last dist build,
-// so the built `@omadia/orchestrator` barrel doesn't re-export it yet (same
+// so the built `@idaria/orchestrator` barrel doesn't re-export it yet (same
 // rationale as test/sessionLoggerGraphScope.test.ts).
 import { graphScopeFor } from '../../packages/harness-orchestrator/src/sessionLogger.js';
 
@@ -52,7 +52,7 @@ describe('channelApi/chatRouter — wiring (auth, rate limit, audit, NDJSON fram
     app.use(express.json());
     app.use(
       createApiChatRouter({
-        channelId: '@omadia/channel-api',
+        channelId: '@idaria/channel-api',
         apiKeys,
         auditLog,
         rateLimiter,
@@ -118,7 +118,7 @@ describe('channelApi/chatRouter — wiring (auth, rate limit, audit, NDJSON fram
     assert.deepEqual(done.provenance, ENVELOPE_PROVENANCE);
 
     assert.equal(capturedTurns.length, 1);
-    assert.equal(capturedTurns[0]?.channelId, '@omadia/channel-api');
+    assert.equal(capturedTurns[0]?.channelId, '@idaria/channel-api');
     // Namespaced by key identity (cross-key isolation fix) — never the raw
     // caller-supplied conversationId on its own, and derived via a hash (not
     // plain concatenation) so it can't collide after downstream sanitization
@@ -231,7 +231,7 @@ function startTestServer(core: Pick<CoreApi, 'handleTurnStream'>): {
 
   const app = express();
   app.use(express.json());
-  app.use(createApiChatRouter({ channelId: '@omadia/channel-api', apiKeys, auditLog, rateLimiter, core }));
+  app.use(createApiChatRouter({ channelId: '@idaria/channel-api', apiKeys, auditLog, rateLimiter, core }));
   return { client: createInProcessClient(app), apiKeys, auditLog };
 }
 

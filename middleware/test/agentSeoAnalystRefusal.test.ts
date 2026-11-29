@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { modelReadableToolErrorMessage } from '@omadia/plugin-api';
-import type { HttpAccessor, PluginContext } from '@omadia/plugin-api';
+import { modelReadableToolErrorMessage } from '@idaria/plugin-api';
+import type { HttpAccessor, PluginContext } from '@idaria/plugin-api';
 
 import { createFetcher } from '../packages/agent-seo-analyst/fetcher.js';
 import { activate } from '../packages/agent-seo-analyst/plugin.js';
@@ -19,7 +19,7 @@ const noopLog = (): void => {};
 
 function blockedError(url: string): Error {
   const err = new Error(
-    `plugin '@omadia/agent-seo-analyst' is not permitted to reach '${new URL(url).hostname}' — ` +
+    `plugin '@idaria/agent-seo-analyst' is not permitted to reach '${new URL(url).hostname}' — ` +
       'is a private, loopback, link-local or otherwise non-public address',
   );
   err.name = 'HttpBlockedAddressError';
@@ -30,7 +30,7 @@ function toolkitWith(http: HttpAccessor): ReturnType<typeof createToolkit> {
   const fetcher = createFetcher({ userAgent: 'ua', timeoutMs: 5000, log: noopLog, http });
   return createToolkit({
     fetcher,
-    targetBaseUrl: 'https://omadia.ai',
+    targetBaseUrl: 'https://idaria.ai',
     userAgent: 'ua',
     crawlMaxPages: 5,
     crawlMaxDepth: 1,
@@ -177,7 +177,7 @@ describe('agent-seo-analyst — activation without network access (#1351)', () =
           throw blockedError(url);
         }),
       ),
-      /seo-analyst: plugin '@omadia\/agent-seo-analyst' is not permitted to reach 'omadia\.ai'/,
+      /seo-analyst: plugin '@idaria\/agent-seo-analyst' is not permitted to reach 'idaria\.ai'/,
     );
   });
 });

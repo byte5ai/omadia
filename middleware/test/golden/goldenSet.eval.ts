@@ -23,7 +23,7 @@ import { appendFileSync, readFileSync, readdirSync } from 'node:fs';
 import {
   createAnthropicClient,
   createAnthropicProvider,
-} from '@omadia/llm-adapter-anthropic';
+} from '@idaria/llm-adapter-anthropic';
 
 import {
   formatSummary,

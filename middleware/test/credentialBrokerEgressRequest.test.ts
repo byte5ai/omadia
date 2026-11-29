@@ -26,7 +26,7 @@ import {
   type Credential,
   type CredentialInjectionScheme,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { BrokerDenialError, CredentialBroker, type BrokerAuditEvent, type BrokerFetch } from '../src/credentials/broker.js';
 import { getBrokerMetrics, resetBrokerMetrics } from '../src/credentials/brokerMetrics.js';

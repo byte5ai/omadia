@@ -7,7 +7,7 @@ import type { RunStatus } from './runStore.js';
  * hook as `run.status === 'completed' ? 'run.completed' : 'run.failed'`, i.e. every
  * non-completed terminal status collapsed into `run.failed`. An operator cancel
  * (#759 made `cancelled` a terminal status of its own) was therefore delivered as
- * `x-omadia-event: run.failed` carrying `payload.status: "cancelled"`, so a receiver
+ * `x-idaria-event: run.failed` carrying `payload.status: "cancelled"`, so a receiver
  * that treats a crash differently from a cancel had to ignore the event name it
  * subscribed to and parse the payload instead. Meanwhile a subscription on
  * `run.cancelled` was accepted (the column is free text, nothing validated it) and

@@ -6,7 +6,7 @@ import type {
   CoreApi,
   TargetedDeliveryOutcome,
   TargetedMessage,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type {
   ChannelReadinessReport,
   ChannelReadinessService,
@@ -19,7 +19,7 @@ import type {
   SendAuthorization,
   SessionCapabilitiesService,
   TargetedSendService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 // ── simulated channel ──────────────────────────────────────────────────────
 

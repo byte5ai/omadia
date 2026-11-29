@@ -15,7 +15,7 @@ import {
   type ModelClassificationRequest,
   type ModelClassificationResult,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
@@ -226,7 +226,7 @@ describe('auto-approval — plan', () => {
 // Recompute end to end
 // ---------------------------------------------------------------------------
 
-const GUARD_ID = '@omadia/plugin-privacy-guard';
+const GUARD_ID = '@idaria/plugin-privacy-guard';
 
 type Fields = Record<string, Record<string, { type: string; relation?: string; string?: string }>>;
 
@@ -347,7 +347,7 @@ async function makeHarness(opts: {
         ...(opts.now !== undefined ? { now: opts.now } : {}),
         serviceRegistry: {
           get: <T,>(name: string) => services[name] as T | undefined,
-          providedBy: (owner: string, name: string) => owner === '@omadia/integration-odoo' && name in services,
+          providedBy: (owner: string, name: string) => owner === '@idaria/integration-odoo' && name in services,
         },
         readNonPersonalFields: () => {
           const v = registry.get(GUARD_ID)?.config['non_personal_fields'];

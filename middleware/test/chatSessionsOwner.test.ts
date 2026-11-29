@@ -12,9 +12,9 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore, steeringBus } from '@omadia/orchestrator';
-import type { ChatAgent, ChatSession, ChatTurnResult } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore, steeringBus } from '@idaria/orchestrator';
+import type { ChatAgent, ChatSession, ChatTurnResult } from '@idaria/orchestrator';
 
 import { createChatRouter } from '../src/routes/chat.js';
 import { soleAccountLegacyOwner } from '../src/routes/chatSessionAccess.js';

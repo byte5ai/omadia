@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createEmbeddingGateStatus } from '@omadia/knowledge-graph-neon/dist/gateStatusPublication.js';
+import { createEmbeddingGateStatus } from '@idaria/knowledge-graph-neon/dist/gateStatusPublication.js';
 
 import { buildKgHealth } from '../src/health/kgHealth.js';
 import { InMemoryInstalledRegistry, type InstalledRegistry } from '../src/plugins/installedRegistry.js';
@@ -14,8 +14,8 @@ import { InMemoryInstalledRegistry, type InstalledRegistry } from '../src/plugin
  * process.
  */
 
-const KG_NEON = '@omadia/knowledge-graph-neon';
-const EMBEDDINGS = '@omadia/embeddings';
+const KG_NEON = '@idaria/knowledge-graph-neon';
+const EMBEDDINGS = '@idaria/embeddings';
 
 /** Seed the real registry so status writes keep the same contract as reads. */
 function registry(

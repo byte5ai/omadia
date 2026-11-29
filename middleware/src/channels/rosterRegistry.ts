@@ -9,7 +9,7 @@ import type {
   ConversationRoster,
   ConversationRosterProvider,
   ConversationRosterRequest,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 export class ConversationRosterRegistry {
   private readonly providers = new Map<string, ConversationRosterProvider>();

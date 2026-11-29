@@ -16,11 +16,11 @@
  * the fixture is meant to exercise (cf. the v1 trigger-skip trap the corpus
  * README warns about).
  *
- * Pure: the only `@omadia/verifier` dependency is a type import (erased at
+ * Pure: the only `@idaria/verifier` dependency is a type import (erased at
  * runtime), so this file loads in the default `npm test` glob without `dist/`.
  */
 
-import type { OdooReader } from '@omadia/verifier';
+import type { OdooReader } from '@idaria/verifier';
 
 /** One frozen Odoo row. `fields` holds every column a checker branch may read
  *  (e.g. `amount_total`, `invoice_date`, `name`, `employee_id`). */

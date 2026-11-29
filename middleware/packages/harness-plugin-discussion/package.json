@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/plugin-discussion",
+  "name": "@idaria/plugin-discussion",
   "version": "0.3.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*",
+    "@idaria/plugin-api": "*",
     "zod": "^4.0.0"
   },
   "engines": {

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { Pool } from 'pg';
 
-import { meterModelCalls, type ModelExecutionContext } from '@omadia/usage-telemetry';
+import { meterModelCalls, type ModelExecutionContext } from '@idaria/usage-telemetry';
 
 import { auditActorFromRequest } from '../auth/adminAuditLog.js';
 
@@ -250,7 +250,7 @@ export function createModelWorkRuns(options: ModelWorkRunsOptions): ModelWorkRun
         const startedBy = actor.email ?? actor.id;
         let handedOn = false;
         run(kind, startedBy, ({ id }) => {
-          res.setHeader('x-omadia-operator-job', id);
+          res.setHeader('x-idaria-operator-job', id);
           return new Promise<void>((resolve) => {
             res.once('close', resolve);
             handedOn = true;

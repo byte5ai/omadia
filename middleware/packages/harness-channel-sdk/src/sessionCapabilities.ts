@@ -8,7 +8,7 @@ import type {
   ChannelReadinessReport,
   SessionCapabilitySnapshot,
   SessionEventKind,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { ChannelUserRef } from './incoming.js';
 

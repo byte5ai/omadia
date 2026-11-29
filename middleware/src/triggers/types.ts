@@ -8,7 +8,7 @@
  * where judgement or language is needed).
  */
 
-import type { LabelSet, Readers } from '@omadia/orchestrator';
+import type { LabelSet, Readers } from '@idaria/orchestrator';
 
 export const TRIGGER_KINDS = ['on_event', 'wake_at', 'wake_every'] as const;
 export type TriggerKind = (typeof TRIGGER_KINDS)[number];

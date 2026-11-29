@@ -6,7 +6,7 @@ Accepted
 
 - **Date:** 2026-11-24
 - **Deciders:** Maintainers, from issue #1713; PR #2211. Reverses the rule in
-  `specs/005-omadia-conductor/spec.md` FR-003, which the PR amends with an explicit carve-out.
+  `specs/005-idaria-conductor/spec.md` FR-003, which the PR amends with an explicit carve-out.
 
 ## Context and Problem Statement
 
@@ -40,7 +40,7 @@ declares. Which rule should bind validation — the catalog, or the sender?
 Chosen option: **A**, because it matches how events actually reach the Conductor and makes
 all publishing surfaces agree.
 
-- `validate()` in `@omadia/conductor-core` reports an id no known ref matches as the
+- `validate()` in `@idaria/conductor-core` reports an id no known ref matches as the
   non-blocking warning **`unmatched_event_ref`**. A **missing** `eventId` on an
   `event`/`webhook` trigger stays the hard error `unknown_event_ref`.
 - `resolve` answers `200 { graph, warnings? }`, `instantiate` `201 { workflow, version,

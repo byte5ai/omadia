@@ -10,10 +10,10 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { NeonProcessMemoryStore } from '@omadia/knowledge-graph-neon/dist/processMemoryStore.js';
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { NeonProcessMemoryStore } from '@idaria/knowledge-graph-neon/dist/processMemoryStore.js';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
@@ -62,23 +62,23 @@ describe('#1842/#1843 · user erasure on Neon (real PG)', () => {
       emailVerified: true,
     });
     const alice = await kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'acc-alice' });
-    assert.equal(await kg.findOmadiaUserIdByChannelIdentity('telegram', '4711'), bea.omadiaUserId);
-    assert.equal(await kg.findOmadiaUserIdByChannelIdentity('telegram', 'nope'), null);
+    assert.equal(await kg.findIdariaUserIdByChannelIdentity('telegram', '4711'), bea.idariaUserId);
+    assert.equal(await kg.findIdariaUserIdByChannelIdentity('telegram', 'nope'), null);
 
     const own = await kg.createMemorableKnowledge({
       kind: 'insight',
       summary: 'Bea alone',
-      aclOwners: [bea.omadiaUserId],
+      aclOwners: [bea.idariaUserId],
       createdBy: 'test',
       palaiaExcerpts: { texts: ['one', 'two'], source: 'hint' },
     });
     const shared = await kg.createMemorableKnowledge({
       kind: 'decision',
       summary: 'Project Dolphin starts in January.',
-      aclOwners: [alice.omadiaUserId, bea.omadiaUserId],
+      aclOwners: [alice.idariaUserId, bea.idariaUserId],
       createdBy: 'test',
     });
-    const filter = { tenantId: TENANT, aclOwner: bea.omadiaUserId, actorOmadiaUserId: OPERATOR };
+    const filter = { tenantId: TENANT, aclOwner: bea.idariaUserId, actorIdariaUserId: OPERATOR };
     assert.deepEqual(await kg.countMemorableKnowledge(filter), { count: 1, deowned: 1, excerpts: 2 });
     assert.deepEqual(await kg.purgeMemorableKnowledge(filter), {
       deletedNodes: 1,
@@ -86,25 +86,25 @@ describe('#1842/#1843 · user erasure on Neon (real PG)', () => {
       deletedExcerpts: 2,
     });
     assert.equal(await kg.getMemorableKnowledge(own.memorableKnowledgeNodeId), null);
-    const kept = await kg.getMemorableKnowledge(shared.memorableKnowledgeNodeId, alice.omadiaUserId);
-    assert.deepEqual(kept?.props['acl_owners'], [alice.omadiaUserId]);
+    const kept = await kg.getMemorableKnowledge(shared.memorableKnowledgeNodeId, alice.idariaUserId);
+    assert.deepEqual(kept?.props['acl_owners'], [alice.idariaUserId]);
     const trail = await kg.listMemoryAclAudit(shared.memorableKnowledgeNodeId);
     assert.equal(trail[0]?.action, 'shrink');
-    assert.equal(trail[0]?.actorOmadiaUserId, OPERATOR);
+    assert.equal(trail[0]?.actorIdariaUserId, OPERATOR);
 
-    assert.equal((await kg.countUserIdentity(bea.omadiaUserId)).count, 2);
+    assert.equal((await kg.countUserIdentity(bea.idariaUserId)).count, 2);
     // #2293 — the purge reads the identities before it deletes them.
-    assert.deepEqual(await kg.listUserChannelIdentities(bea.omadiaUserId), [
+    assert.deepEqual(await kg.listUserChannelIdentities(bea.idariaUserId), [
       { channelKind: 'telegram', channelUserId: '4711' },
     ]);
-    assert.deepEqual(await kg.listUserChannelIdentities(alice.omadiaUserId), [
+    assert.deepEqual(await kg.listUserChannelIdentities(alice.idariaUserId), [
       { channelKind: 'web', channelUserId: 'acc-alice' },
     ]);
-    assert.equal((await kg.purgeUserIdentity(bea.omadiaUserId)).deletedNodes, 2);
-    assert.deepEqual(await kg.listUserChannelIdentities(bea.omadiaUserId), []);
-    assert.equal((await kg.countUserIdentity(bea.omadiaUserId)).count, 0);
-    assert.equal(await kg.findOmadiaUserIdByChannelIdentity('telegram', '4711'), null);
-    assert.equal((await kg.countUserIdentity(alice.omadiaUserId)).count, 2, 'Alice untouched');
+    assert.equal((await kg.purgeUserIdentity(bea.idariaUserId)).deletedNodes, 2);
+    assert.deepEqual(await kg.listUserChannelIdentities(bea.idariaUserId), []);
+    assert.equal((await kg.countUserIdentity(bea.idariaUserId)).count, 0);
+    assert.equal(await kg.findIdariaUserIdByChannelIdentity('telegram', '4711'), null);
+    assert.equal((await kg.countUserIdentity(alice.idariaUserId)).count, 2, 'Alice untouched');
   });
 
   it('#2279 — reaches memory owned by the AAD object id of a Teams identity', async (t) => {
@@ -131,22 +131,22 @@ describe('#1842/#1843 · user erasure on Neon (real PG)', () => {
     const both = await kg.createMemorableKnowledge({
       kind: 'insight',
       summary: 'Bea in both forms',
-      aclOwners: [bea.omadiaUserId, aad],
+      aclOwners: [bea.idariaUserId, aad],
       createdBy: 'test',
     });
     const shared = await kg.createMemorableKnowledge({
       kind: 'decision',
       summary: 'Teams room: Dolphin starts in January.',
-      aclOwners: [alice.omadiaUserId, aad, bea.omadiaUserId],
+      aclOwners: [alice.idariaUserId, aad, bea.idariaUserId],
       createdBy: 'test',
     });
     const aliceOwn = await kg.createMemorableKnowledge({
       kind: 'insight',
       summary: 'Alice alone',
-      aclOwners: [alice.omadiaUserId],
+      aclOwners: [alice.idariaUserId],
       createdBy: 'test',
     });
-    const filter = { tenantId: TENANT, aclOwner: bea.omadiaUserId, actorOmadiaUserId: OPERATOR };
+    const filter = { tenantId: TENANT, aclOwner: bea.idariaUserId, actorIdariaUserId: OPERATOR };
     assert.deepEqual(await kg.countMemorableKnowledge(filter), { count: 2, deowned: 1, excerpts: 1 });
     assert.deepEqual(await kg.purgeMemorableKnowledge(filter), {
       deletedNodes: 2,
@@ -155,10 +155,10 @@ describe('#1842/#1843 · user erasure on Neon (real PG)', () => {
     });
     assert.equal(await kg.getMemorableKnowledge(alone.memorableKnowledgeNodeId), null);
     assert.equal(await kg.getMemorableKnowledge(both.memorableKnowledgeNodeId), null);
-    const kept = await kg.getMemorableKnowledge(shared.memorableKnowledgeNodeId, alice.omadiaUserId);
-    assert.deepEqual(kept?.props['acl_owners'], [alice.omadiaUserId], 'both of Bea’s ids are gone');
+    const kept = await kg.getMemorableKnowledge(shared.memorableKnowledgeNodeId, alice.idariaUserId);
+    assert.deepEqual(kept?.props['acl_owners'], [alice.idariaUserId], 'both of Bea’s ids are gone');
     assert.notEqual(
-      await kg.getMemorableKnowledge(aliceOwn.memorableKnowledgeNodeId, alice.omadiaUserId),
+      await kg.getMemorableKnowledge(aliceOwn.memorableKnowledgeNodeId, alice.idariaUserId),
       null,
       'Alice’s own entry is untouched',
     );
@@ -173,7 +173,7 @@ describe('#1842/#1843 · user erasure on Neon (real PG)', () => {
       title: 'Einkauf: Linsen bestellen',
       steps: ['Lieferant anrufen'],
       scope: 's',
-      createdByOmadiaUserId: 'bea',
+      createdByIdariaUserId: 'bea',
     });
     const other = await store.write({ title: 'Backend: Deploy to staging long title', steps: ['deploy'], scope: 's' });
     assert.ok(mine.ok && other.ok);

@@ -96,7 +96,7 @@ function isTextFile(relPath: string): boolean {
 }
 
 function deriveAgentSlug(spec: AgentSpec): string {
-  // Split on `.` (legacy `de.byte5.agent.X`) or `/` (post-Welle-1 `@omadia/X`)
+  // Split on `.` (legacy `de.byte5.agent.X`) or `/` (post-Welle-1 `@idaria/X`)
   // so the npm-scope namespace doesn't end up in generated filenames.
   return spec.id.split(/[./]/).pop() ?? spec.id;
 }
@@ -222,10 +222,10 @@ function placeholderHintFor(rawSource: string): string {
   }
   if (source === 'depends_on[0]') {
     return 'Set spec.depends_on to an integration plugin id (e.g. ' +
-      '@omadia/integration-confluence) — the integration template ' +
+      '@idaria/integration-confluence) — the integration template ' +
       'requires at least one entry to wire the vault scope.';
   }
-  if (source === 'id') return 'Set spec.id to an npm-scoped name (e.g. @omadia/example).';
+  if (source === 'id') return 'Set spec.id to an npm-scoped name (e.g. @idaria/example).';
   if (source === 'name') return 'Set spec.name to a human-readable plugin name.';
   if (source === 'category') return 'Set spec.category (e.g. "communication", "analytics").';
   if (source === 'description') return 'Set spec.description to a one-line summary.';
@@ -471,7 +471,7 @@ function reproduceManifestCapabilities(
         }
         permsNode.set('llm', doc.createNode(llm));
       }
-      // #1596 follow-up — routes reached without an omadia session
+      // #1596 follow-up — routes reached without an idaria session
       // (webhooks, OAuth callbacks) need a manifest declaration before
       // `ctx.routes.register(..., { auth: 'custom' })` is accepted; the
       // operator grant then decides whether the kernel serves them.
@@ -1084,7 +1084,7 @@ export async function generate(
   //     stay unset and the boilerplate's empty region survives. With
   //     ui_routes present, codegen emits factory imports + register-
   //     wiring + per-route Express UiRouter files, plus the helper
-  //     peerDep `@omadia/plugin-ui-helpers`.
+  //     peerDep `@idaria/plugin-ui-helpers`.
   const uiRouteArtifacts = buildUiRouteArtifacts(spec, allSlots);
   if (uiRouteArtifacts.imports.length > 0) {
     allSlots['ui-routes-imports'] = uiRouteArtifacts.imports;

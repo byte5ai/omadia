@@ -30,7 +30,7 @@ import {
   type LlmResponse,
   type LlmStreamEvent,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   INTERNAL_HELPER_CONTRACT,
   NativeToolRegistry,
@@ -40,13 +40,13 @@ import {
   type ChatStreamEvent,
   type SkillRow,
   type SubAgentRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   flushUsageRecorder,
   initUsageRecorder,
   setUsageContextProvider,
-} from '@omadia/usage-telemetry';
-import { deriveAgentsConsulted } from '@omadia/channel-sdk';
+} from '@idaria/usage-telemetry';
+import { deriveAgentsConsulted } from '@idaria/channel-sdk';
 
 const SONNET: ModelInfo = {
   id: 'anthropic:claude-sonnet-test',
@@ -118,7 +118,7 @@ const COL_TURN = 10;
 before(() => {
   clearExternalModels();
   registerExternalModels([SONNET, HAIKU]);
-  // What `@omadia/orchestrator`'s plugin registers in production.
+  // What `@idaria/orchestrator`'s plugin registers in production.
   setUsageContextProvider(() => {
     const ctx = turnContext.current();
     return ctx && ctx.turnId !== '' && ctx.sessionScope !== undefined

@@ -14,7 +14,7 @@ import {
 /**
  * Issue #206 (v1.2) — core-bug report confirmation card.
  *
- * Rendered when the builder agent calls `omadia_report_core_bug` and the
+ * Rendered when the builder agent calls `idaria_report_core_bug` and the
  * `issue_report_pending` spec-event arrives. Because a public-repo issue is
  * irreversible, the operator MUST see the sanitized body and explicitly
  * confirm before anything is filed — this card is that human checkpoint.
@@ -27,7 +27,7 @@ import {
  *     here to link the workaround (`confirmBuilderIssue`).
  *
  * Copy lives in `messages/{en,de}.json` under `builder.issueReport`
- * (omadia uses plain-JSON i18n — see web-ui/CLAUDE.md).
+ * (idaria uses plain-JSON i18n — see web-ui/CLAUDE.md).
  */
 
 export interface PendingIssueReport {

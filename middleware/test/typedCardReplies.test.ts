@@ -8,8 +8,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { parseCardReply, type ConversationMessageEvent, type TargetedMessage } from '@omadia/channel-sdk';
-import type { QuestionCard } from '@omadia/plugin-api';
+import { parseCardReply, type ConversationMessageEvent, type TargetedMessage } from '@idaria/channel-sdk';
+import type { QuestionCard } from '@idaria/plugin-api';
 
 import { ConversationMessageHub, type ProcessAccess } from '../src/channels/conversationMessages/hub.js';
 import { createProcessConversationMessagesService } from '../src/channels/conversationMessages/service.js';

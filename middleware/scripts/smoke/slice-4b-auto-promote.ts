@@ -14,8 +14,8 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { promoteTurnIfSignificant } from '@omadia/orchestrator-extras';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { promoteTurnIfSignificant } from '@idaria/orchestrator-extras';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-4b-smoke';
 
@@ -46,7 +46,7 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 'slice-4b-aad',
     });
-    console.log(`[slice-4b] seeded user cluster=${cluster.omadiaUserId}`);
+    console.log(`[slice-4b] seeded user cluster=${cluster.idariaUserId}`);
 
     // Direct INSERT a Turn with synthetic significance — bypasses the
     // capture-filter so the smoke runs regardless of CAPTURE_LEVEL.
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
       tenantId: TENANT,
       kg,
       turnId: turnIdHigh,
-      userId: cluster.omadiaUserId,
+      userId: cluster.idariaUserId,
       threshold: 0.7,
       fallbackAssistantAnswer: 'pgvector mit Dim 768 nach Migration 0007.',
       log: () => {},
@@ -92,7 +92,7 @@ async function main(): Promise<void> {
       tenantId: TENANT,
       kg,
       turnId: turnIdHigh,
-      userId: cluster.omadiaUserId,
+      userId: cluster.idariaUserId,
       threshold: 0.7,
       fallbackAssistantAnswer: 'pgvector mit Dim 768 nach Migration 0007.',
       log: () => {},
@@ -111,7 +111,7 @@ async function main(): Promise<void> {
       tenantId: TENANT,
       kg,
       turnId: turnIdLow,
-      userId: cluster.omadiaUserId,
+      userId: cluster.idariaUserId,
       threshold: 0.7,
       fallbackAssistantAnswer: '…',
       log: () => {},
@@ -130,7 +130,7 @@ async function main(): Promise<void> {
       tenantId: TENANT,
       kg,
       turnId: turnIdNull,
-      userId: cluster.omadiaUserId,
+      userId: cluster.idariaUserId,
       threshold: 0.7,
       fallbackAssistantAnswer: '…',
       log: () => {},
@@ -147,7 +147,7 @@ async function main(): Promise<void> {
     if (highRes.mkId) {
       const node = await kg.getMemorableKnowledge(
         highRes.mkId,
-        cluster.omadiaUserId,
+        cluster.idariaUserId,
       );
       if (!node) {
         failures.push(`getMemorableKnowledge returned null for ${highRes.mkId}`);
@@ -160,7 +160,7 @@ async function main(): Promise<void> {
         if (props.kind !== 'insight') {
           failures.push(`expected kind=insight (fallback), got ${String(props.kind)}`);
         }
-        if (!(props.acl_owners ?? []).includes(cluster.omadiaUserId)) {
+        if (!(props.acl_owners ?? []).includes(cluster.idariaUserId)) {
           failures.push(`acl_owners missing creator`);
         }
         if (!props.created_by?.startsWith('auto:')) {

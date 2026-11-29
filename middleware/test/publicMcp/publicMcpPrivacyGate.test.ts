@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import type { PrivacyTurnHandle } from '@omadia/orchestrator';
-import { createPrivacyTurnHandle } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { PrivacyTurnHandle } from '@idaria/orchestrator';
+import { createPrivacyTurnHandle } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 import {
   createFailClosedPrivacyGate,
@@ -32,7 +32,7 @@ function baseHandle(opts: {
       if (opts.internThrows === true) throw new Error('provider unavailable');
       return { digestText: rawResult.replaceAll(EMAIL, '[email]'), datasetId: 'ds-1' };
     },
-    checkBypass: () => ({ pluginId: '@omadia/agent-odoo-hr' }),
+    checkBypass: () => ({ pluginId: '@idaria/agent-odoo-hr' }),
     async recordToolError(entry: unknown) {
       opts.toolErrors?.push(entry);
     },

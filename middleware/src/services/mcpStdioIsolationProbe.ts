@@ -17,7 +17,7 @@
 
 import { execFile } from 'node:child_process';
 
-import { MCP_STDIO_SUDO_COMMAND, stdioRunAsPrefix } from '@omadia/orchestrator';
+import { MCP_STDIO_SUDO_COMMAND, stdioRunAsPrefix } from '@idaria/orchestrator';
 
 /** Resolves to `null` when the switch works, otherwise to a short reason. */
 export type McpStdioIsolationProbe = () => Promise<string | null>;

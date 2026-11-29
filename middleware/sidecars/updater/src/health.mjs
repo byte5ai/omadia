@@ -12,7 +12,7 @@
  * an update that actually worked.
  *
  * A redirect is never followed. The middleware writes the answer to this
- * probe, and the updater also sits on `omadia-control`: following a `Location`
+ * probe, and the updater also sits on `idaria-control`: following a `Location`
  * would let the middleware aim one of the updater's requests at the Engine
  * proxy (docs/security-architecture.md §10f). A 3xx counts as not healthy.
  */

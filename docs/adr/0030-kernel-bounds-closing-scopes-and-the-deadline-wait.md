@@ -113,7 +113,7 @@ private reply bound (4)?
   `middleware/packages/harness-orchestrator/src/facilitatorAgent.ts`,
   `middleware/packages/harness-channel-sdk/src/turnOrigin.ts`; test
   `middleware/test/privateMessageRouter.test.ts`.
-- Plugin: `omadia-agent-facilitator` `src/engine/scopes.ts` (closing scopes opened with
+- Plugin: `idaria-agent-facilitator` `src/engine/scopes.ts` (closing scopes opened with
   `eventAt`, session closings opened before the wait, purposes per scope),
   `src/engine/privateMessages.ts` (reply binding, lettered choices, private stop); tests
   `tests/closingScopes2090.test.ts`, `tests/scopeTargets2090.test.ts`,

@@ -1,7 +1,7 @@
 /**
  * `.template` in the plugin-package extension allowlist — scoped to `appPackage/`.
  *
- * `@omadia/channel-teams` ships the Teams app-package manifest as a template
+ * `@idaria/channel-teams` ships the Teams app-package manifest as a template
  * (`appPackage/manifest.json.template`) and the agent factory reads it verbatim
  * to build a per-agent Teams app (#860 W1a). Without the entry the extractor
  * rejects the whole package with `zip.forbidden_extension`, which is exactly
@@ -210,7 +210,7 @@ describe('PackageUploadService ingest × the Teams app-package layout', () => {
 
   it('installs a channel package shipping appPackage/{template,icons}', async () => {
     const result = await service().ingest({
-      fileBuffer: await packageZip('@omadia/channel-teams', '0.21.0', {
+      fileBuffer: await packageZip('@idaria/channel-teams', '0.21.0', {
         'appPackage/manifest.json.template': MANIFEST_TEMPLATE,
         'appPackage/README.md': '# app package\n',
       }),
@@ -219,7 +219,7 @@ describe('PackageUploadService ingest × the Teams app-package layout', () => {
     });
 
     assert.equal(result.ok, true);
-    const finalDir = path.join(packagesDir, '@omadia', 'channel-teams', '0.21.0');
+    const finalDir = path.join(packagesDir, '@idaria', 'channel-teams', '0.21.0');
     assert.equal(
       await fs.readFile(
         path.join(finalDir, 'appPackage', 'manifest.json.template'),
@@ -229,16 +229,16 @@ describe('PackageUploadService ingest × the Teams app-package layout', () => {
     );
   });
 
-  // The file list of the real `omadia-channel-teams-0.36.x.zip` (central
+  // The file list of the real `idaria-channel-teams-0.36.x.zip` (central
   // directory of the artifact, dist/ reduced to one module with every kind of
   // file tsc emits). Every entry the real package carries passes the real
   // ingest, and the kernel finds what it reads there by name.
   it('installs a package shaped exactly like channel-teams 0.36.1, and the kernel reads its template revision', async () => {
     const result = await service().ingest({
-      fileBuffer: await packageZip('@omadia/channel-teams', '0.36.1', {
+      fileBuffer: await packageZip('@idaria/channel-teams', '0.36.1', {
         LICENSE: 'MIT\n',
         'README.md': '# channel-teams\n',
-        'package.json': '{"name":"@omadia/channel-teams","version":"0.36.1"}\n',
+        'package.json': '{"name":"@idaria/channel-teams","version":"0.36.1"}\n',
         'appPackage/README.md': '# app package\n',
         'appPackage/TEMPLATE_REVISION.txt': '2\n',
         'appPackage/color.png': 'PNG',
@@ -252,21 +252,21 @@ describe('PackageUploadService ingest × the Teams app-package layout', () => {
         'dist/teamsMeetingSource.d.ts': 'export {};\n',
         'dist/teamsMeetingSource.d.ts.map': '{}',
       }),
-      originalFilename: 'omadia-channel-teams-0.36.1.zip',
+      originalFilename: 'idaria-channel-teams-0.36.1.zip',
       uploadedBy: 'operator@example.com',
     });
     assert.equal(result.ok, true, JSON.stringify(result));
-    const appPackage = path.join(packagesDir, '@omadia', 'channel-teams', '0.36.1', 'appPackage');
+    const appPackage = path.join(packagesDir, '@idaria', 'channel-teams', '0.36.1', 'appPackage');
     assert.equal(await readTemplateRevision(appPackage), 2);
   });
 
   it('refuses the 0.36.0 shape (extension-less TEMPLATE_REVISION) with the entry named', async () => {
     const result = await service().ingest({
-      fileBuffer: await packageZip('@omadia/channel-teams', '0.36.0', {
+      fileBuffer: await packageZip('@idaria/channel-teams', '0.36.0', {
         'appPackage/manifest.json.template': MANIFEST_TEMPLATE,
         'appPackage/TEMPLATE_REVISION': '2\n',
       }),
-      originalFilename: 'omadia-channel-teams-0.36.0.zip',
+      originalFilename: 'idaria-channel-teams-0.36.0.zip',
       uploadedBy: 'operator@example.com',
     });
     assert.equal(result.ok, false);

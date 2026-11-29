@@ -3,7 +3,7 @@ import type {
   LlmProviderCatalog,
   LlmProviderPool,
   ProviderId,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   coerceModelToProvider,
   createLlmProviderPool,
@@ -11,9 +11,9 @@ import {
   resolveModelRef,
   resolveModelRefStrict,
   UnresolvedModelRefError,
-} from '@omadia/llm-provider';
-import type { BatchJobRegistry, PluginContext } from '@omadia/plugin-api';
-import type { EmbeddingClient } from '@omadia/embeddings';
+} from '@idaria/llm-provider';
+import type { BatchJobRegistry, PluginContext } from '@idaria/plugin-api';
+import type { EmbeddingClient } from '@idaria/embeddings';
 import type {
   AgentPrioritiesStore,
   DecisionModelService,
@@ -22,7 +22,7 @@ import type {
   PrivacyGuardService,
   ProcessMemoryService,
   Visibility,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   BATCH_JOB_REGISTRY_SERVICE,
   BULK_EXCERPT_MERGE_DETECT_SERVICE_NAME,
@@ -37,7 +37,7 @@ import {
   PRIVACY_REDACT_SERVICE_NAME,
   PROCESS_MEMORY_SERVICE_NAME,
   TOPIC_CLUSTERING_SERVICE_NAME,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   CaptureFilter,
@@ -57,7 +57,7 @@ import type { Pool } from 'pg';
 import {
   initUsageRecorder,
   withProviderUsageTracking,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { createBulkExcerptMergeDetectService } from './bulkExcerptMergeDetect.js';
 import { createBulkInconsistencyService } from './bulkInconsistency.js';
@@ -90,7 +90,7 @@ import {
 } from './memoryFeatureStatus.js';
 
 /**
- * @omadia/orchestrator-extras — plugin entry point.
+ * @idaria/orchestrator-extras — plugin entry point.
  *
  * **S+9.2 Sub-Commit 2b: capability lifetime flipped.** activate() now
  * constructs the four tool-set classes against the live capabilities
@@ -135,7 +135,7 @@ import {
 // That descriptor table spells the id out as a literal instead of importing
 // it, so it stays a plain data table with no plugin-package imports; a drift
 // test compares the two.
-export const INHERITS_PROVIDER_FROM_PLUGIN_ID = '@omadia/orchestrator';
+export const INHERITS_PROVIDER_FROM_PLUGIN_ID = '@idaria/orchestrator';
 
 const CONTEXT_RETRIEVER_SERVICE = 'contextRetriever';
 const FACT_EXTRACTOR_SERVICE = 'factExtractor';

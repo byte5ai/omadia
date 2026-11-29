@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W34)
+- **Deciders:** idaria maintainers (wave 6, W34)
 - **Supersedes:** [ADR-0241](0241-field-level-interning-exemption-for-kernel-state-tools.md) in part ("`manage_routine` is the only entry")
 
 ## Context and Problem Statement

@@ -20,16 +20,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatTurnInput } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import type { MemoryToolHandler } from '@omadia/memory';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import type { MemoryToolHandler } from '@idaria/memory';
 import {
   NativeToolRegistry,
   Orchestrator,
   type TurnAnnotation,
   type TurnHookPoint,
   type TurnHookRunner,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 type OrchestratorOptions = ConstructorParameters<typeof Orchestrator>[0];
 

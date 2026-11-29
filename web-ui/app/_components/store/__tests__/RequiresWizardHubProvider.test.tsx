@@ -26,8 +26,8 @@ vi.mock('../../../_lib/api', () => ({
   ApiError: class ApiError extends Error {},
 }));
 
-const CONNECTOR = '@omadia/integration-odoo';
-const TARGET = '@omadia/agent-odoo-hr';
+const CONNECTOR = '@idaria/integration-odoo';
+const TARGET = '@idaria/agent-odoo-hr';
 
 function job(pluginId: string, state: InstallJob['state']): InstallJob {
   return {

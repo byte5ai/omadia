@@ -10,7 +10,7 @@ Accepted
 
 ## Context and Problem Statement
 
-Omadia is extended by **plugins**: agents, channels, and integrations that the
+idaria is extended by **plugins**: agents, channels, and integrations that the
 core middleware loads at runtime. Operators need a way to discover, install, and
 update these plugins — including third-party and private ones — without
 rebuilding or redeploying the core.

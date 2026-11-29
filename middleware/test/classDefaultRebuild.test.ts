@@ -15,7 +15,7 @@ import {
   clearExternalModels,
   resolveConfiguredModel,
   type LlmProviderDescriptor,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   createClassDefaultRebuilder,
@@ -24,9 +24,9 @@ import {
 import { createModelCatalogSync } from '../src/platform/modelCatalogSync.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 const SEED: LlmProviderDescriptor = {
   id: 'anthropic',

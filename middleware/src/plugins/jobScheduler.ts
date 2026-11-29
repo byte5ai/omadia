@@ -5,9 +5,9 @@ import {
   JobValidationError,
   type JobHandler,
   type JobSpec,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
-import { meterModelCalls } from '@omadia/usage-telemetry';
+import { meterModelCalls } from '@idaria/usage-telemetry';
 
 import { createCron } from '../scheduler/cronerCompat.js';
 

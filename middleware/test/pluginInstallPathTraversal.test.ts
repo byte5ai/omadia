@@ -71,7 +71,7 @@ describe('adaptManifestV1 identity charset gate', () => {
     'plugin\u0000/x',
     'plugin name with spaces',
     'BadId',
-    '@omadia/../evil',
+    '@idaria/../evil',
     '@../evil',
     'a/b',
   ];
@@ -101,16 +101,16 @@ describe('adaptManifestV1 identity charset gate', () => {
   }
 
   it('rejects an id longer than the npm 214-char cap', () => {
-    const long = `@omadia/${'a'.repeat(220)}`;
+    const long = `@idaria/${'a'.repeat(220)}`;
     assert.equal(adaptManifestV1(manifestDoc(long, '1.0.0')), null);
   });
 
   const legitimate: Array<[string, string]> = [
-    ['@omadia/plugin-office', '0.1.1'],
-    ['@omadia/agent-reference-maximum', '1.0.0'],
+    ['@idaria/plugin-office', '0.1.1'],
+    ['@idaria/agent-reference-maximum', '1.0.0'],
     ['de.byte5.agent.brainstorm-coach', '2.3.4'],
     ['plugin-web-search', '1.0.0-rc.1'],
-    ['@omadia/memory', '1.0.0+build.7'],
+    ['@idaria/memory', '1.0.0+build.7'],
   ];
 
   for (const [id, version] of legitimate) {
@@ -131,11 +131,11 @@ describe('resolveContainedPackageDir', () => {
   const root = path.resolve('/srv/.uploaded-packages');
 
   it('accepts a scoped id and returns the nested install dir', () => {
-    const result = resolveContainedPackageDir(root, '@omadia/plugin-office', '0.1.1');
+    const result = resolveContainedPackageDir(root, '@idaria/plugin-office', '0.1.1');
     assert.equal(result.ok, true);
     assert.equal(
       result.ok && result.dir,
-      path.join(root, '@omadia', 'plugin-office', '0.1.1'),
+      path.join(root, '@idaria', 'plugin-office', '0.1.1'),
     );
   });
 
@@ -269,13 +269,13 @@ describe('PackageUploadService ingest × path traversal', () => {
 
   it('still installs a legitimate scoped package', async () => {
     const result = await service().ingest({
-      fileBuffer: await packageZip('@omadia/plugin-office', '0.1.1'),
+      fileBuffer: await packageZip('@idaria/plugin-office', '0.1.1'),
       originalFilename: 'plugin-office.zip',
       uploadedBy: 'operator@example.com',
     });
 
     assert.equal(result.ok, true);
-    const finalDir = path.join(packagesDir, '@omadia', 'plugin-office', '0.1.1');
+    const finalDir = path.join(packagesDir, '@idaria', 'plugin-office', '0.1.1');
     assert.equal((result as { package: UploadedPackage }).package.path, finalDir);
     await fs.access(path.join(finalDir, 'manifest.yaml'));
   });

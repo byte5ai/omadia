@@ -16,7 +16,7 @@ import { isLoopbackAddress } from './loopbackOnly.js';
  * and prints to its own log at boot.
  *
  * THE ONE EXEMPTION is the desktop app: its supervisor spawns the kernel with
- * `OMADIA_DESKTOP_EMBEDDED=true` AND binds it to a loopback address, so the
+ * `IDARIA_DESKTOP_EMBEDDED=true` AND binds it to a loopback address, so the
  * wizard is reachable from that machine only and the person at the keyboard is
  * the operator. Both conditions are required. The exemption deliberately does
  * NOT look at request headers (`Host`, `X-Forwarded-For`) or at
@@ -50,7 +50,7 @@ export interface SetupTokenPolicyInput {
   configured: string | undefined;
   /** `runAuthBootstrap(...).setupRequired`: the wizard is open on this boot. */
   setupRequired: boolean;
-  /** `OMADIA_DESKTOP_EMBEDDED` — set only by the desktop app's supervisor. */
+  /** `IDARIA_DESKTOP_EMBEDDED` — set only by the desktop app's supervisor. */
   desktopEmbedded: boolean;
   /** `HOST` — the address the kernel's HTTP listener binds. */
   host: string;

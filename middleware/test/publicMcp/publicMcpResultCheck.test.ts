@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 
 import {
   callResultText,
@@ -23,7 +23,7 @@ import {
  */
 
 const TOOL = 'create_xlsx';
-const KEY_TOKEN = 'omadia_ak_result_check_ffffffffffffffff';
+const KEY_TOKEN = 'idaria_ak_result_check_ffffffffffffffff';
 const KEY_ID = 'key-result-check';
 const CLEAN = JSON.stringify({ filename: 'report.xlsx', rows: 3, url: 'https://files.example/x' });
 const DIRTY = JSON.stringify({ filename: 'erika.mustermann@example.com.xlsx', rows: 3 });

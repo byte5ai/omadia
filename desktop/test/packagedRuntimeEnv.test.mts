@@ -4,16 +4,16 @@ import path from 'node:path';
 
 import { packagedPackagesEnv, packagedVersionEnv } from '../src/kernelEnvDefaults.ts';
 
-const runtime = { packaged: true, version: '1.2.3', kernelCwd: '/app/omadia/middleware' };
+const runtime = { packaged: true, version: '1.2.3', kernelCwd: '/app/idaria/middleware' };
 
 describe('env only the packaged app sets', () => {
   it('stamps the version the kernel and the web UI report', () => {
-    assert.deepEqual(packagedVersionEnv(runtime), { OMADIA_VERSION: 'v1.2.3' });
+    assert.deepEqual(packagedVersionEnv(runtime), { IDARIA_VERSION: 'v1.2.3' });
   });
 
-  it('loads built-in plugins from where @omadia/* imports resolve, so there is one module instance', () => {
+  it('loads built-in plugins from where @idaria/* imports resolve, so there is one module instance', () => {
     assert.deepEqual(packagedPackagesEnv(runtime), {
-      BUILT_IN_PACKAGES_DIR: path.join('/app/omadia/middleware', 'node_modules', '@omadia'),
+      BUILT_IN_PACKAGES_DIR: path.join('/app/idaria/middleware', 'node_modules', '@idaria'),
     });
   });
 

@@ -3,10 +3,10 @@ import { after, describe, it, type TestContext } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import type { GraphNode, KnowledgeGraph } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import type { GraphNode, KnowledgeGraph } from '@idaria/plugin-api';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 

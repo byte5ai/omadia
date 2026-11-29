@@ -2,7 +2,7 @@ import { describe, it, before, after } from 'node:test';
 import { strict as assert } from 'node:assert';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import { createDevGraphRouter } from '../src/routes/devGraph.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
@@ -136,7 +136,7 @@ describe('/api/dev/graph router · memories endpoint', () => {
       time: '2026-05-15T07:00:00Z',
       userMessage: 'remember Alice',
       assistantAnswer: 'noted',
-      userId: ident.omadiaUserId,
+      userId: ident.idariaUserId,
       entityRefs: [
         {
           system: 'odoo',
@@ -152,11 +152,11 @@ describe('/api/dev/graph router · memories endpoint', () => {
       kind: 'fact',
       summary: 'Alice prefers Slack',
       createdBy: ident.channelIdentityNodeId,
-      involvedOmadiaUserIds: [ident.omadiaUserId],
+      involvedIdariaUserIds: [ident.idariaUserId],
       requiredEntityIds: ['odoo:hr.employee:42'],
       derivedFromTurnIds: ['turn:memscope:2026-05-15T07:00:00Z'],
-      aclOwners: [ident.omadiaUserId],
-      actorOmadiaUserId: ident.omadiaUserId,
+      aclOwners: [ident.idariaUserId],
+      actorIdariaUserId: ident.idariaUserId,
       palaiaExcerpts: {
         texts: ['Alice prefers Slack over Teams.'],
         source: 'llm',

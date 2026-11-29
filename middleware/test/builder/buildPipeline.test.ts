@@ -79,13 +79,13 @@ describe('Builder pipeline (B.1 codegen → B.2 build)', () => {
     mkdirSync(wsPkg, { recursive: true });
     writeFileSync(
       path.join(wsPkg, 'package.json'),
-      JSON.stringify({ name: '@omadia/plugin-api', version: '0.1.0' }),
+      JSON.stringify({ name: '@idaria/plugin-api', version: '0.1.0' }),
     );
 
     const ensureResult = await ensureBuildTemplate({
       templateRoot,
       npmDeps: {},
-      workspaceDeps: { '@omadia/plugin-api': wsPkg },
+      workspaceDeps: { '@idaria/plugin-api': wsPkg },
       skipNpmInstall: true,
     });
     assert.equal(ensureResult.ready, true);

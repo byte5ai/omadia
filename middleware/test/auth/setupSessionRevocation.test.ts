@@ -89,10 +89,10 @@ class UsersTable {
   }
 }
 
-/** The `omadia_session` value a response sets, or null (absent or cleared). */
+/** The `idaria_session` value a response sets, or null (absent or cleared). */
 function sessionCookie(res: Response): string | null {
   for (const line of res.headers.getSetCookie()) {
-    const match = /^omadia_session=([^;]*)/.exec(line);
+    const match = /^idaria_session=([^;]*)/.exec(line);
     if (match) return match[1] ? match[1] : null;
   }
   return null;
@@ -158,7 +158,7 @@ describe('the first admin created by the wizard is signed in past the revocation
     assert.equal(claims.sv, row.sessionVersion, 'sv is the row version at mint time');
     assert.equal(typeof claims.sid, 'string');
 
-    const headers = { cookie: `omadia_session=${cookie}` };
+    const headers = { cookie: `idaria_session=${cookie}` };
     const ping = await fetch(`${base}/api/v1/admin/ping`, { headers });
     assert.equal(ping.status, 200, 'the guard accepts the wizard session');
     assert.deepEqual(await ping.json(), { sub: EMAIL.toLowerCase() });

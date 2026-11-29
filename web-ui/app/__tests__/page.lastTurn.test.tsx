@@ -102,7 +102,7 @@ const PROVIDERS: ProvidersResponse = {
   ],
   assignments: [
     {
-      pluginId: '@omadia/orchestrator',
+      pluginId: '@idaria/orchestrator',
       label: 'Orchestrator',
       installed: true,
       provider: 'claude-cli',
@@ -167,9 +167,9 @@ describe('dashboard — last-turn card (OM-100b)', () => {
     mockGetCliBackends.mockResolvedValue({ backends: [], generatedAt: Date.now() });
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
     });
   });
 

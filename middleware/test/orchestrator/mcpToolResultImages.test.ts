@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 
 import {
   MCP_MODEL_IMAGE_MAX_BYTES,

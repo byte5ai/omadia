@@ -4,7 +4,7 @@
 // versioned key; the page hydrates it on mount and writes on every change. Nothing here is a
 // server draft — publish still goes through the versioned workflow path.
 
-const STORAGE_KEY = 'omadia.conductor.chatDraft.v1';
+const STORAGE_KEY = 'idaria.conductor.chatDraft.v1';
 
 export interface ChatDraftRecord {
   readonly version: 1;

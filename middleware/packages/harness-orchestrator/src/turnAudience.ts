@@ -1,12 +1,12 @@
-import type { ChatTurnInput } from '@omadia/channel-sdk';
-import { canonicalOwners, type KnowledgeGraph } from '@omadia/plugin-api';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
+import { canonicalOwners, type KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { ChatParticipantsProvider } from './chatParticipants.js';
 import { CHANNEL_KIND_BY_ORIGIN } from './resolveTurnOwnerIdentity.js';
 import { isWebAccountTurn } from './webAccountOrigin.js';
 
 /**
- * Member-scoped memory — who is present in a turn's room, as canonical omadia
+ * Member-scoped memory — who is present in a turn's room, as canonical idaria
  * user ids.
  *
  * The rule the `members` context-memory mode enforces: knowledge belongs to
@@ -54,7 +54,7 @@ export async function resolveTurnAudience(
       channelUserId,
       ...(aadObjectId ? { aadObjectId } : {}),
     });
-    return result.omadiaUserId || undefined;
+    return result.idariaUserId || undefined;
   };
 
   try {

@@ -1,7 +1,7 @@
 // Merges the per-architecture `latest-mac.yml` files that electron-updater reads.
 //
 // WHY THIS EXISTS
-// arm64 and x64 have to be built on separate runners: the omadia runtime ships as
+// arm64 and x64 have to be built on separate runners: the idaria runtime ships as
 // unpacked extraResources (native node modules + the embedded Postgres engine),
 // which electron-builder copies verbatim and cannot arch-split. Each run therefore
 // emits its OWN `latest-mac.yml` listing only its own artifacts, and both would be

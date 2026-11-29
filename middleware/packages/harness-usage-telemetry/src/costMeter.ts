@@ -19,7 +19,7 @@ interface CostMeter {
   readonly parent: CostMeter | undefined;
 }
 
-const STORE_SLOT = Symbol.for('omadia.usage.costMeter');
+const STORE_SLOT = Symbol.for('idaria.usage.costMeter');
 type Slots = Record<symbol, unknown>;
 
 function store(): AsyncLocalStorage<CostMeter> {

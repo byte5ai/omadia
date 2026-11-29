@@ -308,7 +308,7 @@ describe('AgentTeamsIdentity (#860 W2a)', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain(
-      'Provisioning stopped for a reason omadia cannot classify',
+      'Provisioning stopped for a reason idaria cannot classify',
     );
     // The sentence still reaches the operator — as the technical detail.
     expect(alert.textContent).toContain('arm subscription lookup timed out');

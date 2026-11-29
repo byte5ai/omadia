@@ -62,7 +62,7 @@ Chosen option: **A**.
 
 - 🟢 **Good:** Agents name themselves and each other correctly; consultations and memory jobs
   keep agent names as written, while humans in the same text stay masked.
-- 🔴 **Bad (accepted residual):** A person without an omadia login (Odoo partner, customer,
+- 🔴 **Bad (accepted residual):** A person without an idaria login (Odoo partner, customer,
   directory person) who bears an agent's name exactly is unmasked in every agent's turns and in
   the jobs. Documented in `docs/security-architecture.md` §6f.
 - 🔴 **Bad:** Only active users veto; a disabled colleague's name is no longer protected by the

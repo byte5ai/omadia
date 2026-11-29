@@ -80,7 +80,7 @@ function makeStorageStub(state: StorageStubState): LiveProfileStorageService {
         agentMd: state.agentMd.get(input.profileId) ?? Buffer.alloc(0),
         pluginPins: [
           { id: 'de.byte5.agent.calendar', version: '0.1.0' },
-          { id: '@omadia/agent-reference-maximum', version: '0.1.0' },
+          { id: '@idaria/agent-reference-maximum', version: '0.1.0' },
         ],
         knowledge: [],
       };

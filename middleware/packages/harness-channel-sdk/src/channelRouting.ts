@@ -1,4 +1,4 @@
-import type { AgentSpeaker, PluginContext, SystemNotice } from '@omadia/plugin-api';
+import type { AgentSpeaker, PluginContext, SystemNotice } from '@idaria/plugin-api';
 
 import type { ChatAgent } from './chatAgent.js';
 import { getChatAgent } from './chatAgentService.js';
@@ -104,7 +104,7 @@ export interface ChannelResolveResult {
 /**
  * Structural view of the orchestrator's `ChannelResolver` — the only surface a
  * channel plugin consumes. Kept structural so the SDK does not take a build
- * dependency on `@omadia/orchestrator`.
+ * dependency on `@idaria/orchestrator`.
  */
 export interface ChannelBindingResolver {
   resolve(channelType: string, channelKey: string, context?: ChannelRouteContext): ChannelResolveResult;
@@ -128,7 +128,7 @@ export interface ChannelBindingResolver {
  * published (no multi-orchestrator registry — e.g. a Postgres-less minimal
  * deployment, where the singleton IS the deployment's orchestrator).
  *
- * byte5ai/omadia#1598 — a resolver REJECT (no binding and no platform
+ * byte5ai/idaria#1598 — a resolver REJECT (no binding and no platform
  * fallback Agent, or a provisioned bot whose Agent is not servable) returns
  * `undefined`: the turn is refused, never answered by an orchestrator nobody
  * bound to this key.

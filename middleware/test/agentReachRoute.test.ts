@@ -27,7 +27,7 @@ import {
   type ChatSessionStore,
   type ConfigStore,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { InstalledRegistry } from '../src/plugins/installedRegistry.js';

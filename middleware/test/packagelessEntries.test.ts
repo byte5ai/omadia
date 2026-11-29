@@ -40,12 +40,12 @@ describe('registry entries without a package', () => {
   it('lists exactly the entries no store knows, with what the registry still says', async () => {
     const registry = await registryOf([
       { id: 'de.byte5.legacy', status: 'active' },
-      { id: '@omadia/memory', status: 'active' },
+      { id: '@idaria/memory', status: 'active' },
       { id: 'canvas-core', status: 'errored' },
       { id: '@acme/uploaded', status: 'inactive' },
     ]);
     const before = JSON.stringify(registry.list());
-    const found = listPackagelessEntries(registry, [store('@acme/uploaded'), store('@omadia/memory')]);
+    const found = listPackagelessEntries(registry, [store('@acme/uploaded'), store('@idaria/memory')]);
     assert.deepEqual(found, [
       { id: 'canvas-core', installed_version: '1.2.3', installed_at: '2026-11-01T00:00:00.000Z', registry_status: 'errored' },
       { id: 'de.byte5.legacy', installed_version: '1.2.3', installed_at: '2026-11-01T00:00:00.000Z', registry_status: 'active' },
@@ -57,43 +57,43 @@ describe('registry entries without a package', () => {
     const registry = await registryOf([
       { id: 'de.byte5.legacy', status: 'active' },
       { id: 'ui-channel', status: 'active' },
-      { id: '@omadia/memory', status: 'active' },
+      { id: '@idaria/memory', status: 'active' },
     ]);
     const warnings: string[] = [];
-    const reported = warnPackagelessEntries(registry, [store('@omadia/memory')], (m) => warnings.push(m));
+    const reported = warnPackagelessEntries(registry, [store('@idaria/memory')], (m) => warnings.push(m));
     assert.equal(reported.length, 2);
     assert.equal(warnings.length, 1, 'one line for the whole boot');
     assert.match(warnings[0]!, /2 installed entries have no package and are not running/);
     assert.match(warnings[0]!, /de\.byte5\.legacy@1\.2\.3 \(active\), ui-channel@1\.2\.3 \(active\)/);
     assert.match(warnings[0]!, /Nothing is removed automatically/);
-    assert.ok(!warnings[0]!.includes('@omadia/memory'));
+    assert.ok(!warnings[0]!.includes('@idaria/memory'));
 
     const one: string[] = [];
-    warnPackagelessEntries(registry, [store('@omadia/memory', 'ui-channel')], (m) => one.push(m));
+    warnPackagelessEntries(registry, [store('@idaria/memory', 'ui-channel')], (m) => one.push(m));
     assert.match(one[0]!, /1 installed entry has no package and is not running/);
 
     const none: string[] = [];
-    assert.deepEqual(warnPackagelessEntries(registry, [store('@omadia/memory', 'ui-channel', 'de.byte5.legacy')], (m) => none.push(m)), []);
+    assert.deepEqual(warnPackagelessEntries(registry, [store('@idaria/memory', 'ui-channel', 'de.byte5.legacy')], (m) => none.push(m)), []);
     assert.deepEqual(none, []);
   });
 
-  it('#1942: names omadia-ui-support for the canvas packages that left the core image', async () => {
+  it('#1942: names idaria-ui-support for the canvas packages that left the core image', async () => {
     const registry = await registryOf([
-      { id: '@omadia/ui-orchestrator', status: 'active' },
-      { id: '@omadia/ui-channel', status: 'active' },
+      { id: '@idaria/ui-orchestrator', status: 'active' },
+      { id: '@idaria/ui-channel', status: 'active' },
       { id: 'de.byte5.legacy', status: 'active' },
     ]);
     const warnings: string[] = [];
     warnPackagelessEntries(registry, [store()], (m) => warnings.push(m));
     assert.match(
       warnings[0]!,
-      /@omadia\/ui-channel, @omadia\/ui-orchestrator ship outside the core image now: install from byte5ai\/omadia-ui-support\./,
+      /@idaria\/ui-channel, @idaria\/ui-orchestrator ship outside the core image now: install from byte5ai\/idaria-ui-support\./,
     );
     assert.ok(!/de\.byte5\.legacy ships/.test(warnings[0]!), 'other entries get no relocation hint');
 
     const plain: string[] = [];
     warnPackagelessEntries(await registryOf([{ id: 'de.byte5.legacy', status: 'active' }]), [store()], (m) => plain.push(m));
-    assert.ok(!plain[0]!.includes('omadia-ui-support'));
+    assert.ok(!plain[0]!.includes('idaria-ui-support'));
   });
 });
 
@@ -132,9 +132,9 @@ describe('GET /admin/runtime/installed reports an entry without a package', () =
   it('status package_missing, the stored status next to it, and the registry untouched', async () => {
     const registry = await registryOf([
       { id: 'de.byte5.legacy', status: 'active' },
-      { id: '@omadia/memory', status: 'active' },
+      { id: '@idaria/memory', status: 'active' },
     ]);
-    const served = await serve(registry, (id) => id === '@omadia/memory');
+    const served = await serve(registry, (id) => id === '@idaria/memory');
     try {
       const byId = new Map(served.items.map((row) => [row['id'], row]));
       assert.deepEqual(
@@ -142,13 +142,13 @@ describe('GET /admin/runtime/installed reports an entry without a package', () =
         ['package_missing', 'active', true],
       );
       assert.deepEqual(
-        [byId.get('@omadia/memory')?.['status'], byId.get('@omadia/memory')?.['registry_status'], byId.get('@omadia/memory')?.['package_missing']],
+        [byId.get('@idaria/memory')?.['status'], byId.get('@idaria/memory')?.['registry_status'], byId.get('@idaria/memory')?.['package_missing']],
         ['active', 'active', false],
       );
       // The single-entry route gives the same answer as the list.
       const legacy = await served.one('de.byte5.legacy');
       assert.deepEqual([legacy['status'], legacy['registry_status'], legacy['package_missing']], ['package_missing', 'active', true]);
-      const memory = await served.one('@omadia/memory');
+      const memory = await served.one('@idaria/memory');
       assert.deepEqual([memory['status'], memory['registry_status'], memory['package_missing']], ['active', 'active', false]);
       assert.equal(registry.get('de.byte5.legacy')?.status, 'active', 'derived, not written');
     } finally {

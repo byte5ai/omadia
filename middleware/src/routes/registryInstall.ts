@@ -51,7 +51,7 @@ export interface RegistryInstallDeps {
  *                        …even when X makes the installed plugin an archetype
  *                        plugin, changes its descriptor or moves its tables
  *
- * `:id` is URL-encoded (scoped names like `@omadia%2Fplugin-office`). On
+ * `:id` is URL-encoded (scoped names like `@idaria%2Fplugin-office`). On
  * success the package is ingested + catalogued locally; the caller then drives
  * the normal install-job flow (POST /api/v1/install/plugins/:id) for the setup
  * form + activation.

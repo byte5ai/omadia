@@ -27,9 +27,9 @@
 
 import type { Express, RequestHandler } from 'express';
 
-import type { AgentPrioritiesStore } from '@omadia/plugin-api';
-import type { LifecycleService } from '@omadia/knowledge-graph-neon/dist/lifecycleService.js';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { AgentPrioritiesStore } from '@idaria/plugin-api';
+import type { LifecycleService } from '@idaria/knowledge-graph-neon/dist/lifecycleService.js';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import { createAgentPrioritiesRouter } from './agentPriorities.js';
 import { createDevGraphLifecycleRouter } from './devGraphLifecycle.js';
@@ -46,7 +46,7 @@ export const KG_PRIORITIES_ADMIN_PATH = '/api/v1/admin/kg-priorities';
 export const PLUGIN_DOMAINS_ADMIN_PATH = '/api/admin/domains';
 /**
  * Every dev-scaffolding route lives under this prefix — the graph browser
- * below, and plugin routes such as the `@omadia/memory` browser at
+ * below, and plugin routes such as the `@idaria/memory` browser at
  * `/api/dev/memory`. `DEV_ENDPOINTS_LOOPBACK_ONLY` guards the whole prefix.
  */
 export const DEV_PATH_PREFIX = '/api/dev';
@@ -142,7 +142,7 @@ export function resolveDevLoopbackOnly(opts: {
  * `DEV_ENDPOINTS_LOOPBACK_ONLY` is set.
  *
  * The guard used to sit inside `mountDevGraph`, on `/api/dev/graph` only, so
- * the `@omadia/memory` browser at `/api/dev/memory` — a plugin route, mounted
+ * the `@idaria/memory` browser at `/api/dev/memory` — a plugin route, mounted
  * later by `pluginRouteRegistry.mountAll` — answered any address while the boot
  * log claimed "loopback-only". A guard on the prefix runs for every route below
  * it that is mounted on `app` after it — the graph browser and every

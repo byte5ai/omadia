@@ -1,6 +1,6 @@
 // Calls the production code path so the debug reflects the actual SQL,
 // including the NaN-guard fix.
-import { createNeonPool, NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { createNeonPool, NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const url = process.env.DATABASE_URL;
 const pool = createNeonPool(url, 2);

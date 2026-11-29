@@ -10,7 +10,7 @@
  *   - No orphan ChannelIdentities (every ChannelIdentity has exactly 1
  *     IS_IDENTITY_OF outbound).
  *   - No legacy User-Nodes carrying the pre-1b shape (they should hold
- *     `omadiaUserId`, not the old `userId` field).
+ *     `idariaUserId`, not the old `userId` field).
  *
  * Exits non-zero on any check failure; safe to wire into the Staging/
  * Production deploy pipeline as a post-migration gate.
@@ -22,7 +22,7 @@ import { Pool } from 'pg';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 async function main(): Promise<void> {
   const url = process.env['DATABASE_URL'];
@@ -96,11 +96,11 @@ async function main(): Promise<void> {
        FROM graph_nodes
        WHERE type = 'User'
          AND properties ? 'userId'
-         AND NOT (properties ? 'omadiaUserId')`,
+         AND NOT (properties ? 'idariaUserId')`,
     );
     const legacyShapeCount = Number(legacyShape.rows[0]?.count ?? '0');
     if (legacyShapeCount > 0) {
-      failures.push(`${legacyShapeCount} User-Node(s) still carry pre-1b shape (userId without omadiaUserId)`);
+      failures.push(`${legacyShapeCount} User-Node(s) still carry pre-1b shape (userId without idariaUserId)`);
     } else {
       console.log('[slice-1b] no legacy-shape User-Nodes ✓');
     }

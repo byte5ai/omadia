@@ -6,9 +6,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { LocalSubAgent } from '@omadia/orchestrator';
-import type { AskObserver } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { LocalSubAgent } from '@idaria/orchestrator';
+import type { AskObserver } from '@idaria/orchestrator';
 
 /**
  * A scripted stream: the ordered neutral `LlmStreamEvent`s the fake provider

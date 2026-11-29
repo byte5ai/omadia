@@ -1,6 +1,6 @@
 /**
  * `TargetRef` — the single canonical way to address "a target" anywhere in the
- * Omadia UI canvas protocol. Beam targets, Class-D `_pendingMutation.target`,
+ * idaria UI canvas protocol. Beam targets, Class-D `_pendingMutation.target`,
  * `suggestedActions.target`, `surface_local_action.target` and
  * `surface_mutation_resolved` correlation all use this one discriminated union.
  *

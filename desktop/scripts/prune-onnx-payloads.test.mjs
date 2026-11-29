@@ -1,4 +1,4 @@
-// Tests for the onnxruntime staging prune (OM-84 / byte5ai/omadia#1003).
+// Tests for the onnxruntime staging prune (OM-84 / byte5ai/idaria#1003).
 //
 // The prune deletes ~287 MB and ~700 files from every installer, so what it
 // keeps matters as much as what it removes: delete one file the Node path
@@ -33,7 +33,7 @@ const TRIPLES = [
 
 /** A staged tree shaped like the real one, with a byte of content per file. */
 function stagedTree() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ortprune-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ortprune-'));
   const write = (relative, size = 1) => {
     const absolute = path.join(root, relative);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
@@ -156,7 +156,7 @@ test('is idempotent — a second staging pass removes nothing more', () => {
 
 test('does nothing when the embedder is not installed at all', () => {
   // The adapter is optional; a tree without onnxruntime must not throw.
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-ortprune-bare-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-ortprune-bare-'));
   try {
     fs.mkdirSync(path.join(root, 'node_modules', 'pg'), { recursive: true });
     assert.deepEqual(pruneUnloadableOnnxPayloads(root, 'linux/x64'), { bytes: 0, files: 0 });

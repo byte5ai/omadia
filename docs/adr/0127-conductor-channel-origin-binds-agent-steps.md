@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; impersonation fix #986, default-bot resolution added
+- **Deciders:** idaria maintainers; impersonation fix #986, default-bot resolution added
   afterwards (`channelBotOwnership.ts`); archetype check #2060 (recorded retroactively from
   the code on main)
 

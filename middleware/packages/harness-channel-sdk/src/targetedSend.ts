@@ -10,7 +10,7 @@
 import type { ChannelUserRef } from './incoming.js';
 import type { OutgoingAttachment } from './outgoing.js';
 import type { Principal } from './principal.js';
-import type { CardSupport, QuestionCard, Speaker } from '@omadia/plugin-api';
+import type { CardSupport, QuestionCard, Speaker } from '@idaria/plugin-api';
 
 /** Deliberately narrower than SemanticAnswer: a targeted message is a report /
  *  status ping, not a full conversational reply. */

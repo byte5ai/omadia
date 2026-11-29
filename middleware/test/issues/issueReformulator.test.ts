@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 import {
   IssueReformulationError,
   reformulateIssue,

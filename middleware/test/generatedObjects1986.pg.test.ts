@@ -43,23 +43,23 @@ describe('#1986 · PostgresGeneratedObjectStore (real PG)', () => {
       turn = tt;
       await registry.record('office', key);
     };
-    await as({ ownerOmadiaUserId: 'bea', scope: 'c1' }, 'k/shared');
-    await as({ ownerOmadiaUserId: 'bea', scope: 'c1' }, 'k/shared'); // same record twice: one row
-    await as({ ownerOmadiaUserId: 'ali', scope: 'c2' }, 'k/shared');
-    await as({ ownerOmadiaUserId: 'bea', scope: 'c1' }, 'k/bea');
+    await as({ ownerIdariaUserId: 'bea', scope: 'c1' }, 'k/shared');
+    await as({ ownerIdariaUserId: 'bea', scope: 'c1' }, 'k/shared'); // same record twice: one row
+    await as({ ownerIdariaUserId: 'ali', scope: 'c2' }, 'k/shared');
+    await as({ ownerIdariaUserId: 'bea', scope: 'c1' }, 'k/bea');
     await as(undefined, 'k/nobody');
 
     const rows = await pool.query<{ n: string }>('SELECT count(*)::text AS n FROM generated_objects');
     assert.equal(rows.rows[0]?.n, '4');
     assert.deepEqual(await registry.count({ scope: 'c1' }), { objects: 1, shared: 1 });
 
-    assert.deepEqual(await registry.release({ scope: 'c1', ownerOmadiaUserId: 'bea' }), {
+    assert.deepEqual(await registry.release({ scope: 'c1', ownerIdariaUserId: 'bea' }), {
       deleted: 1,
       unreferenced: 1,
       pending: 0,
     });
     assert.deepEqual(deleted, ['k/bea']);
-    assert.deepEqual(await registry.release({ ownerOmadiaUserId: 'ali' }), { deleted: 1, unreferenced: 0, pending: 0 });
+    assert.deepEqual(await registry.release({ ownerIdariaUserId: 'ali' }), { deleted: 1, unreferenced: 0, pending: 0 });
     assert.deepEqual(await registry.release({ all: true }), { deleted: 1, unreferenced: 0, pending: 0 });
     assert.deepEqual(deleted.sort(), ['k/bea', 'k/nobody', 'k/shared']);
     const left = await pool.query<{ n: string }>('SELECT count(*)::text AS n FROM generated_objects');

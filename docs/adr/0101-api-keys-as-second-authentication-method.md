@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); issues
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); issues
   #438 and #439 (PR #549), lifecycle, scope catalog and admin audit #1327–#1329 (PR #1425).
 
 ## Context and Problem Statement
@@ -14,8 +14,8 @@ This record is retroactive: it documents a decision that is implemented on main.
 
 A server-to-server caller (the driving case was a Laravel/PHP integration) has no human
 behind it and no cookie to present. The first implementation of bearer keys lived inside the
-`@omadia/channel-api` plugin; then the kernel needed the same check for the public MCP
-endpoint, and the kernel must never import a channel plugin. What is an API key in omadia:
+`@idaria/channel-api` plugin; then the kernel needed the same check for the public MCP
+endpoint, and the kernel must never import a channel plugin. What is an API key in idaria:
 whose identity does it carry, what may it do, how is it stored, and where does the code live?
 
 ## Decision Drivers
@@ -36,10 +36,10 @@ whose identity does it carry, what may it do, how is it stored, and where does t
 
 ## Decision Outcome
 
-Chosen option: **A** (`middleware/packages/harness-api-key-auth`, `@omadia/api-key-auth`).
+Chosen option: **A** (`middleware/packages/harness-api-key-auth`, `@idaria/api-key-auth`).
 
 - **One package for kernel and plugins.** Mint, hash, verify, store, rate limiter, usage
-  log and the `requireApiKey` Express middleware live there; `@omadia/channel-api` and the
+  log and the `requireApiKey` Express middleware live there; `@idaria/channel-api` and the
   kernel's public MCP router both consume it.
 - **Identity.** A key is `ChannelUserRef { kind: 'custom', id: 'key:<keyId>' }`. There is no
   "act on behalf of a user" surface. `requireApiKey` attaches `req.apiKey` and deliberately
@@ -113,4 +113,4 @@ Chosen option: **A** (`middleware/packages/harness-api-key-auth`, `@omadia/api-k
 - Related: [ADR-0105](0105-one-api-session-gate-and-a-closed-public-path-list.md),
   [ADR-0100](0100-admin-audit-trail-one-actor-rule.md),
   [ADR-0112](0112-secret-vault-and-credential-keychain-two-master-keys.md).
-- Border: channels (`@omadia/channel-api`), MCP (public endpoint bindings).
+- Border: channels (`@idaria/channel-api`), MCP (public endpoint bindings).

@@ -4,9 +4,9 @@ import {
   normalizeDatasetUuid,
   toolErrorFromException,
   type KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
-import { createBaselineDetector, maskPrompt } from '@omadia/plugin-privacy-guard';
+import { createBaselineDetector, maskPrompt } from '@idaria/plugin-privacy-guard';
 
 import {
   decryptRows,
@@ -24,9 +24,9 @@ import { turnContext } from '../turnContext.js';
  * pattern (one tool, a `query` discriminator picks the operation) rather
  * than three separate tool specs — keeps the tool list short.
  *
- * ACL: every operation resolves the caller's CANONICAL `omadiaUserId` from
- * `turnContext.current()?.resolvedOmadiaUserId` — the same per-turn value
- * `ingestAttachments` uses to set `ownerOmadiaUserId` on CSV import (see
+ * ACL: every operation resolves the caller's CANONICAL `idariaUserId` from
+ * `turnContext.current()?.resolvedIdariaUserId` — the same per-turn value
+ * `ingestAttachments` uses to set `ownerIdariaUserId` on CSV import (see
  * `resolveTurnOwnerIdentity`). This is deliberately NOT `turnContext.current()
  * ?.userId`: for a channel turn (Teams/Slack/Telegram) that field is the RAW
  * channel-native id (Teams AAD oid, …), which never matches the canonical
@@ -226,13 +226,13 @@ export const queryDatasetToolSpec = {
  */
 async function revealOrMaskCells(
   rows: ReadonlyArray<Record<string, unknown>>,
-  ownerOmadiaUserId: string,
+  ownerIdariaUserId: string,
   reveal: boolean,
 ): Promise<Array<Record<string, unknown>>> {
   if (!rows.some((r) => Object.values(r).some(isEncryptedCell))) return [...rows];
   const key = resolveDatasetCellKey();
   const cellKey: DatasetCellKey | undefined =
-    key === undefined ? undefined : { key, ownerOmadiaUserId };
+    key === undefined ? undefined : { key, ownerIdariaUserId };
   const decrypted = decryptRows(cellKey, rows);
   if (reveal || cellKey === undefined) return decrypted;
 
@@ -264,8 +264,8 @@ export class QueryDatasetTool {
         .join('; ')}`;
     }
     const args = parsed.data;
-    const viewerOmadiaUserId = turnContext.current()?.resolvedOmadiaUserId;
-    if (!viewerOmadiaUserId) {
+    const viewerIdariaUserId = turnContext.current()?.resolvedIdariaUserId;
+    if (!viewerIdariaUserId) {
       return 'Error: query_dataset requires a resolved user identity — not available for this channel/turn.';
     }
 
@@ -273,7 +273,7 @@ export class QueryDatasetTool {
       case 'list_datasets': {
         try {
           const datasets = await this.graph.listDatasets({
-            ownerOmadiaUserId: viewerOmadiaUserId,
+            ownerIdariaUserId: viewerIdariaUserId,
             ...(args.limit !== undefined ? { limit: args.limit } : {}),
           });
           return JSON.stringify({
@@ -304,7 +304,7 @@ export class QueryDatasetTool {
         try {
           const dataset = await this.graph.getDataset(
             resolved.id,
-            viewerOmadiaUserId,
+            viewerIdariaUserId,
           );
           if (!dataset) {
             return NOT_FOUND_RESULT;
@@ -344,7 +344,7 @@ export class QueryDatasetTool {
         try {
           const result = await this.graph.queryDatasetRows(
             resolved.id,
-            viewerOmadiaUserId,
+            viewerIdariaUserId,
             {
               ...(args.filters ? { filters: withIsoDateBounds(args.filters) } : {}),
               ...(args.group_by ? { groupBy: args.group_by } : {}),
@@ -362,7 +362,7 @@ export class QueryDatasetTool {
           // orchestrator itself uses to decide interning. No handle ⇒ the
           // model would read this string, so cells are re-masked instead.
           const reveal = turnContext.current()?.privacyHandle !== undefined;
-          const rows = await revealOrMaskCells(result.rows, viewerOmadiaUserId, reveal);
+          const rows = await revealOrMaskCells(result.rows, viewerIdariaUserId, reveal);
           return JSON.stringify({ ...result, rows });
         } catch (err) {
           if (err instanceof DatasetQueryValidationError) {

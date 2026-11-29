@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 import { projectRunEventPayload } from '../src/conductor/webhookPayload.js';
 import {

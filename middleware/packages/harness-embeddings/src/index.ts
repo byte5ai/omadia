@@ -1,5 +1,5 @@
 /**
- * @omadia/embeddings — public barrel.
+ * @idaria/embeddings — public barrel.
  *
  * Sub-Commit 2a (S+9.1): the EmbeddingClient interface, factory,
  * `withConcurrencyLimit`, `cosineSimilarity`, and `EmbeddingError` now
@@ -13,7 +13,7 @@
  *
  * #440: this package is now the *Ollama adapter*, not the contract owner.
  * `EmbeddingClient`, `EmbeddingProvider` and `EmbeddingError` live in
- * `@omadia/plugin-api`; they are re-exported here so out-of-repo plugins
+ * `@idaria/plugin-api`; they are re-exported here so out-of-repo plugins
  * that import them from the built `dist/` keep compiling.
  */
 
@@ -24,8 +24,8 @@ export type {
   EmbeddingClient,
   EmbeddingProvider,
   EmbeddingProviderMetadata,
-} from '@omadia/plugin-api';
-export { EmbeddingError, withConcurrencyLimit } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+export { EmbeddingError, withConcurrencyLimit } from '@idaria/plugin-api';
 
 export type { EmbeddingClientSource } from './liveEmbeddingClient.js';
 export { currentEmbeddingClient } from './liveEmbeddingClient.js';

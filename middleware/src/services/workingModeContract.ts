@@ -28,7 +28,7 @@ import {
   archetypeOmits,
   findWorkingModeIdentityReplacement,
   type ArchetypeBearer,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { parseRequiresTools } from '../agents/subAgentToolHydration.js';
 import {

@@ -9,7 +9,7 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { PassThrough } from 'node:stream';
 
-import { MCP_AUTH_PROMPT_PREFIX } from '@omadia/plugin-api';
+import { MCP_AUTH_PROMPT_PREFIX } from '@idaria/plugin-api';
 
 import { CliChatAgent } from '../../packages/harness-orchestrator/src/cliChatAgent.js';
 import type { CliChatAgentDeps } from '../../packages/harness-orchestrator/src/cliChatAgent.js';

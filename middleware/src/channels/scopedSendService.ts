@@ -9,8 +9,8 @@
 // `closing` scope still posts to a conversation whose reservation was
 // released.
 
-import type { TargetedDeliveryOutcome, TargetedMessage } from '@omadia/channel-sdk';
-import { CONVERSATION_REACTIONS } from '@omadia/plugin-api';
+import type { TargetedDeliveryOutcome, TargetedMessage } from '@idaria/channel-sdk';
+import { CONVERSATION_REACTIONS } from '@idaria/plugin-api';
 import type {
   CardUpdateOutcome,
   ChannelReadinessReport,
@@ -26,7 +26,7 @@ import type {
   ScopedReadinessRequest,
   ScopedSendOutcome,
   SendAuthorization,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { ConversationMessageHub } from './conversationMessages/hub.js';
 import type { ConversationSendInput, ConversationSendService } from './conversationSendService.js';

@@ -1,18 +1,18 @@
 # Agents are virtual employees: direct, unadulterated interaction
 
 > **Status: DRAFT for owner sign-off.** This document implements nothing. It fixes the
-> product invariants every agent in omadia must satisfy, measures where `main` violates
+> product invariants every agent in idaria must satisfy, measures where `main` violates
 > them, and cuts the work into issues. The companion spec
 > [`native-facilitators`](../2043-native-facilitators/spec.md) builds on it.
 >
-> **Measured against** kernel `origin/main` @ `f727a83c`, `omadia-channel-teams` @
-> `e1aacfc`, `omadia-ui` and `omadia-ui-mobile` at their `origin/main` of 2026-11-18.
+> **Measured against** kernel `origin/main` @ `f727a83c`, `idaria-channel-teams` @
+> `e1aacfc`, `idaria-ui` and `idaria-ui-mobile` at their `origin/main` of 2026-11-18.
 > Reviewed adversarially by a second model family (Codex) on 2026-11-18; its findings are
 > incorporated. §10 lists what is still unverified.
 
 ## 1. Why this exists
 
-**The target picture, from the view of our non-technical customers:** omadia extends your
+**The target picture, from the view of our non-technical customers:** idaria extends your
 professional team with virtual employees. We have done our job when the employees of our
 customers tell us that in daily work they sometimes forget these are agents and not
 simply remote colleagues: agents that come across like the colleagues they would wish
@@ -20,13 +20,13 @@ for, in skills, quality of work, pace, and pleasant collaboration (communication
 emotion), without asking for a salary every month.
 
 This is a deliberate and transparent **humanisation**, the way cars got faces and started
-talking to their drivers. Users always know they work with an AI agent; omadia never
+talking to their drivers. Users always know they work with an AI agent; idaria never
 claims otherwise and never builds deep fakes. But the agents should feel as human as
 possible in the best sense, because that is where acceptance is highest and friction
 lowest. Collaboration must be pleasant, productive and personally beneficial for the
 customer's employees, ideally fun. If they do not experience it that way, they will
-sooner or later boycott omadia, and the customer will question its use. Users should see
-it as a strength of omadia that its agents feel like ideal human remote colleagues who
+sooner or later boycott idaria, and the customer will question its use. Users should see
+it as a strength of idaria that its agents feel like ideal human remote colleagues who
 make their work much easier and more pleasant.
 
 Two consequences hold for every section below:
@@ -38,11 +38,11 @@ Two consequences hold for every section below:
   (`docs/ai-act-transparency.md`) stays as the law requires, in the most discreet form the
   channel offers (§5.14).
 
-omadia is a **team-first** AI OS, and a native orchestrator contradicts that by
+idaria is a **team-first** AI OS, and a native orchestrator contradicts that by
 construction. An orchestrator is the single-assistant paradigm: one entity stands between
 every person and every capability, mediates every request, and concentrates access to
 every connected system in one place. In a team, work is done by distinct colleagues with
-distinct roles, rights and accountability, and everyone can see who did what. omadia
+distinct roles, rights and accountability, and everyone can see who did what. idaria
 therefore has no orchestrator as a product concept, neither as an agent nor as a hidden
 layer that decides or answers.
 
@@ -55,7 +55,7 @@ orchestrator as the owner of every turn. That is the model this spec replaces.
 
 The owner's requirement:
 
-> omadia must always treat and design agents as virtual remote employees. When I write to
+> idaria must always treat and design agents as virtual remote employees. When I write to
 > an agent through a channel, it must be guaranteed that I interact with exactly this
 > agent, directly and unadulterated, and that it uses its given capabilities, skills,
 > access rights, memories and personality traits: no more and no less.
@@ -65,7 +65,7 @@ The owner's requirement:
 The binding definitions of agent, archetype, plugin (capability and archetype plugin),
 capability, skill, channel, consultation, speaker, management layer, discretion, trigger
 and every other term used here are in [`docs/terminology.md`](../../docs/terminology.md).
-They apply to the whole omadia project; this spec uses them with exactly those meanings.
+They apply to the whole idaria project; this spec uses them with exactly those meanings.
 
 There is no orchestrator agent. An installation has one or more agents and the
 management layer. "Orchestrator" survives only as a code name of the agent runtime
@@ -157,7 +157,7 @@ faster, cheaper, more reliable and uncritical for data protection. A model runs 
 judgement, language or open-ended reasoning is needed. Data from a source system reaches
 the user through a side channel past the model; the agent coordinates and receives a
 status. When the agent itself needs data, it gets exactly that data, masked by the
-privacy shield where required. This holds for every part of omadia (§5.13).
+privacy shield where required. This holds for every part of idaria (§5.13).
 
 ## 4. Measured ground truth on `main`
 
@@ -171,12 +171,12 @@ Paths are relative to the kernel repo unless a sister repo is named.
 | G4 | Nothing prevents an agent from answering "as" another agent without calling it: no prompt rule, no harness guard. The fact verifier checks claims against tool traces, not speakers; it is disabled by default and, when enabled, runs in `shadow` mode unless configured otherwise. | INV-3 | `middleware/packages/harness-orchestrator/src/verifierJudge.ts`; `middleware/src/config.ts:684-688` (`VERIFIER_ENABLED … default(false)`, `VERIFIER_MODE … default('shadow')`) |
 | G5 | Persona skills swap an agent's identity per turn: a classifier picks a skill whose body replaces the agent's identity, with no call to anyone. The web UI shows "Answering as X". | INV-3 | `middleware/packages/harness-orchestrator/src/personaRouter.ts:1-20`; `web-ui/app/chat/page.tsx:1489-1525` |
 | G6 | Direct Line (#332, #445) patches addressing on top of the orchestrator: an unknown `#token` silently falls through to the orchestrator; sticky mode is off by default and held in memory with a 2 h idle TTL; the Claude-CLI path has no Direct Line. | INV-1, INV-7 | `middleware/packages/harness-orchestrator/src/directLineSticky.ts:53,196-198,312-324`; `middleware/src/config.ts:96-99`; `middleware/packages/harness-orchestrator/src/cliChatAgent.ts` |
-| G7 | The fast path answers data questions without running the agent: no persona, boundaries, answer size, kernel AI disclosure or Direct Line (#1876, open). Channels that add their own fixed AI chip (Teams) still mark the message as AI, but not as coming from the agent. | INV-2 | #1876; `omadia-channel-teams` `src/teamsCard.ts:1016` |
+| G7 | The fast path answers data questions without running the agent: no persona, boundaries, answer size, kernel AI disclosure or Direct Line (#1876, open). Channels that add their own fixed AI chip (Teams) still mark the message as AI, but not as coming from the agent. | INV-2 | #1876; `idaria-channel-teams` `src/teamsCard.ts:1016` |
 | G8 | A binding to a disabled agent silently falls back to the default agent (#1880, open). | INV-7 | #1880 |
 | G9 | The web chat shows no speaker per message, only the pinned slug; the agent picker shows slugs and only appears with more than one enabled agent. | INV-4 | `web-ui/app/_components/AgentPicker.tsx:107,134-135` |
-| G10 | The end-user UIs know no agents: omadia-ui and omadia-ui-mobile talk to one entity "omadia"; the kernel hard-routes canvas turns to one `canvasChatAgent`. | INV-1, INV-4 | omadia-ui `app/src/shared/protocol.ts` (`ClientTurn`), `app/src/renderer/src/App.tsx:981`; kernel `middleware/src/channels/orchestratorDispatcher.ts:142-165` |
-| G11 | The desktop UI's architecture has its own orchestrator: a "Tier 2 UI Orchestrator" (small model) receives every canvas turn, decides between local action, UI composition and content, and delegates content to `chatAgent@1` and its sub-agents. | INV-1, INV-6 | omadia-ui `CONCEPT.md` ("Architecture", "Tier 2 — UI Orchestrator") |
-| G12 | Consultation attribution is uneven: web chat and Teams render the delegated answer and the consulted footer; Telegram renders neither. | INV-4 | `web-ui/app/_components/chat/AgentsConsultedFooter.tsx`; `omadia-channel-teams` `src/teamsCard.ts:755-776`; `middleware/src/config.ts:93-95` |
+| G10 | The end-user UIs know no agents: idaria-ui and idaria-ui-mobile talk to one entity "idaria"; the kernel hard-routes canvas turns to one `canvasChatAgent`. | INV-1, INV-4 | idaria-ui `app/src/shared/protocol.ts` (`ClientTurn`), `app/src/renderer/src/App.tsx:981`; kernel `middleware/src/channels/orchestratorDispatcher.ts:142-165` |
+| G11 | The desktop UI's architecture has its own orchestrator: a "Tier 2 UI Orchestrator" (small model) receives every canvas turn, decides between local action, UI composition and content, and delegates content to `chatAgent@1` and its sub-agents. | INV-1, INV-6 | idaria-ui `CONCEPT.md` ("Architecture", "Tier 2 — UI Orchestrator") |
+| G12 | Consultation attribution is uneven: web chat and Teams render the delegated answer and the consulted footer; Telegram renders neither. | INV-4 | `web-ui/app/_components/chat/AgentsConsultedFooter.tsx`; `idaria-channel-teams` `src/teamsCard.ts:755-776`; `middleware/src/config.ts:93-95` |
 | G13 | The default agent is a super-agent by design: first boot and every later kernel install path (Hub install, upload, reinstall, built-ins) attach every attachable plugin to it; excluded are only the agent runtime itself (`onboarding.ts:113,169`) and reference-only plugins (`middleware/src/plugins/defaultOrchestratorAttach.ts:29`), at first boot also errored installs (`middleware/src/index.ts:1351`). It also receives all unbound traffic. | INV-8 | `middleware/packages/harness-orchestrator/src/registry/onboarding.ts:104-129,155-176`; `middleware/src/index.ts:1797-1803` (#1491, #1498); `middleware/packages/harness-orchestrator/src/routing/channelResolver.ts:40` |
 | G14 | Agent-to-agent today has two levels: a per-agent switch (`agents.agent_to_agent`) and a per-conversation policy (`agent_channel_policies`, key `(channel_type, channel_key, agent_id)`); the runtime requires both. Neither names a target agent, so neither is a permission for A to consult B. | INV-5 | `middleware/migrations/0058_agent_to_agent.sql:52,83`; `middleware/src/conductor/peerPolicy.ts:105` |
 | G15 | The audience floor is inactive unless a provider is configured: without one the guard returns no restriction. | INV-2, INV-5 | `middleware/packages/harness-orchestrator/src/audienceFloorGuard.ts:272` |
@@ -215,10 +215,10 @@ audit (Codex, 2026-11-18) checked every change against the code and its history.
 | **DB sub-agents** (`agent_subagents`, `ask_<name>`, Agent Builder canvas node "Sub-Agent") | **Purpose:** helpers of one agent with their own (often cheaper) model, token and step budgets, a skill as prompt and a subset of the agent's tools, without the full conversation; this isolates context and cost (`middleware/packages/harness-orchestrator/src/registry/subAgentTools.ts`). **Conflict:** only where users meet them as a named specialist (the Strategist). **Adaptation:** kept as the agent's **internal helpers** (§5.6): no name or persona towards users, shown in the trace as the agent's own work, tool and memory access a subset of the agent's (today enforced for native tools, `middleware/src/agents/subAgentToolHydration.ts:372`, but not for MCP tools, which a helper can be granted on its own, `middleware/src/routes/agentBuilder.ts:2774`, `middleware/packages/harness-orchestrator/src/registry/subAgentTools.ts:317`; the MCP subset check is new work), the agent's budget covers all helpers, a cheaper model allowed by the agent's policy. The Builder node stays as "helper". A specialist users want to address is created as an agent. |
 | **Persona skills** (`agent_persona_skills`, `personaRouter`) | **Purpose:** per turn, a cheap classifier picks the fitting answering mode from short skill descriptions and only then loads the skill body, saving context and a delegation run (`middleware/packages/harness-orchestrator/src/personaRouter.ts`). **Conflict:** the chosen body replaces the agent's identity and the UI says "Answering as X". **Adaptation:** kept as **working modes**: the same selection, but the skill is added beneath the agent's fixed identity, personality and boundaries (it never replaces the system prompt's identity part); the mode is visible in the answer's details and the trace, not in the message; selection runs as the agent's internal helper. |
 | **Direct Line** (`#token`, sticky mode) | Removed (owner decision): direct addressing (INV-1) replaces it. Its advantage, a verbatim, attributed answer block the asking agent cannot alter, lives on in `contributions[]` (§5.4); `agentsConsulted` stays as trace summary. |
-| **Fast path** (`@omadia/fast-path`) | **Purpose:** simple data questions without the full agent loop (about 15 s and, in one documented case, a sub-agent run of 88,000 input tokens avoided): a fast model plans one read query, the plugin runs it and renders the rows; no model sees the rows; learned plans, a cache and confidence thresholds; any miss falls back to the agent unchanged (`middleware/packages/harness-plugin-fast-path/src/fastPath.ts`, `triageTurn.ts`). It already embodies INV-11. **Conflict:** its answer skips the agent's persona, boundaries and AI disclosure, there is no per-agent switch, and it may use sub-agents' read tools (#1876). **Adaptation:** kept entirely, as the addressed agent's **fast lane**: the agent is fixed first (deterministically); triage, planner, learned plans and cache run as the agent's internal helpers under its model policy, only with its own read tools, with discretion labels on learned plans; the answer renders under its identity with AI disclosure; a miss returns to the same agent; switchable per agent; never for facilitators. Model-written labels and the planner's summary (`middleware/packages/harness-plugin-fast-path/src/planner.ts:85`, accepted by `parseSummary` in `fastPath.ts:200`) are `prose`: they pass the identity guard or are replaced by registered templates; the agent's boundaries and answer preferences apply, including on cache hits (the cache is keyed by agent and its settings version). Its data plans pass the boundary check of §5.13 before execution and before reuse from the cache. |
+| **Fast path** (`@idaria/fast-path`) | **Purpose:** simple data questions without the full agent loop (about 15 s and, in one documented case, a sub-agent run of 88,000 input tokens avoided): a fast model plans one read query, the plugin runs it and renders the rows; no model sees the rows; learned plans, a cache and confidence thresholds; any miss falls back to the agent unchanged (`middleware/packages/harness-plugin-fast-path/src/fastPath.ts`, `triageTurn.ts`). It already embodies INV-11. **Conflict:** its answer skips the agent's persona, boundaries and AI disclosure, there is no per-agent switch, and it may use sub-agents' read tools (#1876). **Adaptation:** kept entirely, as the addressed agent's **fast lane**: the agent is fixed first (deterministically); triage, planner, learned plans and cache run as the agent's internal helpers under its model policy, only with its own read tools, with discretion labels on learned plans; the answer renders under its identity with AI disclosure; a miss returns to the same agent; switchable per agent; never for facilitators. Model-written labels and the planner's summary (`middleware/packages/harness-plugin-fast-path/src/planner.ts:85`, accepted by `parseSummary` in `fastPath.ts:200`) are `prose`: they pass the identity guard or are replaced by registered templates; the agent's boundaries and answer preferences apply, including on cache hits (the cache is keyed by agent and its settings version). Its data plans pass the boundary check of §5.13 before execution and before reuse from the cache. |
 | **Fallback agent** ("Standard Orchestrator") | The special role ends. The operator configures **default agents per human user and channel**, or switches the default off (§5.6). The default agent gets no automatic plugin attachment (INV-8). |
 | **Auto-attach of plugins** (`attachAllPlugins`, `attachNewPluginsToFallbackAgent`, `attachToDefaultOrchestrator`) | Removed. Installing a capability plugin offers to grant its capabilities to agents the operator picks; nothing is granted without that choice. Other plugins (channels, models, archetypes, system modules, templates) are never attached to agents. |
-| **UI orchestrator** of the desktop UI (`canvasChatAgent`, Tier 2) | **Purpose:** fast layout changes and local operations, early skeletons, targeted data requests and incremental patches while slow content work runs (omadia-ui `CONCEPT.md`). **Conflict:** it receives every canvas turn before any agent and delegates content to sub-agents. **Adaptation:** becomes the selected agent's **presentation helper**: the agent is fixed first; the helper keeps its parallelism (early skeleton, local operations, incremental patches) inside the agent's envelope and identity; content comes from the agent. |
+| **UI orchestrator** of the desktop UI (`canvasChatAgent`, Tier 2) | **Purpose:** fast layout changes and local operations, early skeletons, targeted data requests and incremental patches while slow content work runs (idaria-ui `CONCEPT.md`). **Conflict:** it receives every canvas turn before any agent and delegates content to sub-agents. **Adaptation:** becomes the selected agent's **presentation helper**: the agent is fixed first; the helper keeps its parallelism (early skeleton, local operations, incremental patches) inside the agent's envelope and identity; content comes from the agent. |
 | **Orchestrator** as an agent | Gone. The `Orchestrator` class is the runtime of one agent; registry, router, consultation broker, scheduler and Conductor form the management layer (§5.6). |
 
 ### 5.3 Addressing in every channel
@@ -228,7 +228,7 @@ audit (Codex, 2026-11-18) checked every change against the code and its history.
 | Teams | The agent's own bot (#860). | Native: bot name and icon. |
 | Telegram, Slack, Discord, WhatsApp, iMessage | One bot or account per agent where the platform allows it. Otherwise explicit selection: a channel-native command or menu (for example `/agent Mira`) that the management layer stores as this user's **selection** for this conversation, confirmed once by a short `system` message. | Native where one identity per agent exists; otherwise the SDK name line only when the speaker would be unclear (INV-4). |
 | Web chat (kernel `web-ui`) | Agent directory with name and avatar; the picker is always shown; the choice stays visible for the whole conversation. | Name and avatar on every message. |
-| Desktop and mobile UI (`omadia-ui`, `omadia-ui-mobile`) | Agent selection per conversation; `ClientTurn` carries the agent id; the kernel dispatches per agent instead of the single `canvasChatAgent`. | Name and avatar on every message. |
+| Desktop and mobile UI (`idaria-ui`, `idaria-ui-mobile`) | Agent selection per conversation; `ClientTurn` carries the agent id; the kernel dispatches per agent instead of the single `canvasChatAgent`. | Name and avatar on every message. |
 | Public API | Agent slug required when a conversation starts and fixed for it; a missing or unknown slug, a disabled agent or a slug the API key may not use is refused with a typed error, never routed to another agent. | `speaker` field in the response. |
 
 In a group chat several agents can be present, each through its own identity. Each one
@@ -300,7 +300,7 @@ needs B's access writes to B directly, where B's own rules apply.
    failed delivery is shown as failed, never dropped.
 5. **Audience floor required.** A consultation runs only when the audience floor is
    active for the turn; without an audience provider the harness refuses the consultation
-   with a `system` notice. omadia ships an audience provider enabled by default as part of
+   with a `system` notice. idaria ships an audience provider enabled by default as part of
    this work (G15).
 6. Cost and usage of B's run are recorded against B and linked to A's turn.
 
@@ -420,9 +420,9 @@ same table opens `docs/terminology.md`):
 | **Capability** | What an agent is given: access to a system (integration), a tool, or know-how (skill). | Odoo access, Jira, web search, skill "write offers" |
 | **Channel** | Where people reach agents. | Teams, Slack, Telegram, web chat |
 | **Model** | The AI an agent thinks with. | Claude, GPT, Mistral, Ollama |
-| **System module** | Infrastructure of omadia itself that serves all agents and operators. | Conductor (workflows), memory system, omadia Proof, omadia UI, dev platform, agent runtime, verifier, fast lane |
+| **System module** | Infrastructure of idaria itself that serves all agents and operators. | Conductor (workflows), memory system, idaria Proof, idaria UI, dev platform, agent runtime, verifier, fast lane |
 | **Builder** | Admin tools for setting things up. | Agent Builder (agents), Plugin Builder (new plugins as code) |
-| **Plugin** | Only the delivery form: an installable package from the hub. | `omadia-integration-odoo`, `omadia-channel-teams`, `omadia-llm-mistral` |
+| **Plugin** | Only the delivery form: an installable package from the hub. | `idaria-integration-odoo`, `idaria-channel-teams`, `idaria-llm-mistral` |
 
 In one breath: agents are virtual colleagues; they are given capabilities, people reach
 them through channels, a model makes them think; system modules are the infrastructure
@@ -442,7 +442,7 @@ manifest `kind` says which:
 | Agent templates | `agent-template` | No; presets the operator turns into agents in the Agent Builder | Category "templates" |
 
 Retired manifest kinds: `agent` (persona-bearing plugins), `extension` (becomes
-`system-module`; today it also covers the model plugins, for example `omadia-llm-anthropic`,
+`system-module`; today it also covers the model plugins, for example `idaria-llm-anthropic`,
 which become `model`), `provider` and `ui` (a user interface is a part any plugin may
 bring, not a kind). Where this spec says **capability plugin** it means a plugin that
 delivers capabilities; **archetype plugin** means a plugin that delivers an archetype.
@@ -528,7 +528,7 @@ tool dispatch with the agent's grants and the privacy shield
 New work for `run_loop`:
 - **Runaway protection, not cost metering.** The purpose is that no bug (for example a
   faulty trigger firing in a loop) can run up costs unattended. A CLI turn therefore keeps
-  today's limits, a deadline (`OMADIA_CLI_SPAWN_TIMEOUT_MS`, default 10 minutes) and the
+  today's limits, a deadline (`IDARIA_CLI_SPAWN_TIMEOUT_MS`, default 10 minutes) and the
   idle timeout, and gains termination through the instance-wide kill switch (new work;
   today `cliChatAgent.ts` only ends the child process on error or abort). Unattended work (triggers, routines, operator jobs,
   maintenance runs, archetype process scopes) is additionally bounded by its caps and
@@ -543,7 +543,7 @@ New work for `run_loop`:
 - **Exact tool set.** The CLI's reported tool list must equal the loopback tools offered
   for this turn, and the loopback server must be connected; otherwise the turn is refused.
   Today `checkCliInit` (`cliChatAgent.ts:497-503`) accepts any list that contains one
-  omadia tool and does not check the server status.
+  idaria tool and does not check the server status.
 
 **Agent Builder and Plugin Builder.** Both are admin tools, never agents: no identity, no
 persona, no grants, not in the agent directory, not reachable in any channel, only behind
@@ -637,7 +637,7 @@ capabilities for an agent of an existing archetype.
 
 Employees who never talk to each other are never as effective as a team that shares what
 it knows; but every exchange can leak. Confidentiality and discretion are core business
-virtues of an ideal colleague, so omadia turns them into mechanics. The memory system
+virtues of an ideal colleague, so idaria turns them into mechanics. The memory system
 already does this for recall: an agent can only retrieve memory if the current context
 allows it (context-memory ACL, `docs/teams-multi-agent-identities.md` §8; migrations
 `0050`, `0062`). This section extends the same idea to every flow of information,
@@ -782,12 +782,12 @@ something that needs judgement). Most firings never reach a model.
 | **Conductor event, webhook and cron triggers** (operator-authored workflows) | Stay for operator-designed processes. Agent hooks use the same event bus (`middleware/src/conductor/eventRouter.ts`); channel and integration plugins publish their events there (plugins emit through `ctx.events.emit`, `middleware/src/platform/pluginContext.ts:1028-1033`, gated by the event catalogue). Model steps of workflows count against the same budgets. |
 | **Facilitation pattern's hourly model tick** | Replaced by hooks and deterministic timers of the facilitation engine (native facilitators spec). |
 | **Periodic learning and consolidation** (for example the scratch-promotion reaper, `middleware/packages/harness-orchestrator-extras/src/scratchPromotionReaper.ts`) | **Purpose:** important insights become durable knowledge. **Adaptation:** due entries are found deterministically; the classification runs as a bounded batch trigger owned by the agent whose memory it is, with budget and deadline; origin labels are kept, nothing is published as team knowledge by default. |
-| **Fixed heartbeats** | None. Nothing in omadia polls a model on a fixed schedule without a context, deadline and pre-check. |
+| **Fixed heartbeats** | None. Nothing in idaria polls a model on a fixed schedule without a context, deadline and pre-check. |
 
 
 ### 5.13 Deterministic first and side channels
 
-Harnesses like Claude Code or OpenClaw route nearly everything through a model. omadia
+Harnesses like Claude Code or OpenClaw route nearly everything through a model. idaria
 does not: it combines the best of classic deterministic software and of agents into a
 hybrid, progressive agentic OS. The agent is the colleague who decides and coordinates;
 the harness does everything that can be done without a model.
@@ -819,7 +819,7 @@ knowledge graph, files):
    figures), it requests exactly those fields; they reach the model masked by the privacy
    shield where required.
 
-omadia already does this in places: the privacy shield's table render hands real rows to
+idaria already does this in places: the privacy shield's table render hands real rows to
 the canvas sink and gives the model only a shape acknowledgement
 (`docs/security-architecture.md`, "canvas-sentinel side channel"); routine output
 templates fill data sections from the raw tool result and use the model only for
@@ -834,8 +834,8 @@ deterministic layer first (§5.5); routing and discretion are model-free (§5.6,
 
 ### 5.14 Natural, uncluttered answers
 
-**The chat is the primary UI.** For now, people work with omadia agents in the chat of
-their existing channels (Teams, Slack, Discord, Telegram and others); the omadia UI comes
+**The chat is the primary UI.** For now, people work with idaria agents in the chat of
+their existing channels (Teams, Slack, Discord, Telegram and others); the idaria UI comes
 later. That chat must feel like chatting with a colleague: tidy, precise, on point and
 compact. No walls of text, no incomprehensible extra options, no bureaucracy. Answers are
 short by default and get longer only when the content needs it or the person asks.
@@ -855,7 +855,7 @@ entry.
 An ideal colleague answers with what matters, not with status lines and buttons. Answers
 today already carry too much: in Teams a "✨ AI-generated" chip, a verifier badge, a
 system-data chip, "💬 Direkte Antwort von …", a "🔎 Konsultiert: …" footer, "🔽 Kürzer / 🔼
-Mehr Details", "💡 Nächste Varianten" and Direct-Line buttons (`omadia-channel-teams`
+Mehr Details", "💡 Nächste Varianten" and Direct-Line buttons (`idaria-channel-teams`
 `src/teamsCard.ts`; the buttons can be switched off by the operator through seven
 `teams_card_*` settings, all on by default, `src/teamsCardFeatures.ts`, the chips cannot);
 Slack, Discord and WhatsApp put a 👀 reaction on every received message; most channels (Telegram, for example) cannot show such elements at
@@ -1016,7 +1016,7 @@ Each existing element keeps its purpose, moved out of the message body:
     agent on `claude-cli` uses its granted tools through `run_loop`, a tool it lacks is
     refused, and a running turn stops at its deadline, on idle timeout and on the kill switch; a planted `~/.claude/CLAUDE.md` in the test profile has
     no effect on `run_loop` or `complete` while login and allowed tools work; a CLI reporting an extra tool, an
-    omadia tool not offered this turn or a disconnected loopback server is refused.
+    idaria tool not offered this turn or a disconnected loopback server is refused.
 38. **Disclosure level none.** Two questions, one about information that exists but is
     withheld at level `none`, one about information that does not exist: the visible
     answers do not allow telling the cases apart.
@@ -1090,11 +1090,11 @@ Kernel unless noted. Each item becomes one issue in epic #2042.
     "Orchestrator" renamed everywhere (G9, G16).
 16. Colleague experience: acknowledgement, progress and follow-up for long work;
     consistent personality across channels; honest limits; collaboration feedback (§5.8).
-17. `omadia-ui`: agent selection, `agentId` in the protocol, speaker rendering, Tier-2 UI
+17. `idaria-ui`: agent selection, `agentId` in the protocol, speaker rendering, Tier-2 UI
     orchestrator becomes the renderer of the agent's answer; kernel per-agent canvas
     dispatch (G10, G11).
-18. `omadia-ui-mobile`: agent selection and speaker rendering (G10).
-19. `omadia-channel-teams`: `speaker` and `system` notices, consultation blocks with the
+18. `idaria-ui-mobile`: agent selection and speaker rendering (G10).
+19. `idaria-channel-teams`: `speaker` and `system` notices, consultation blocks with the
     new semantics (G12).
 20. Remaining channels (Telegram, Slack, Discord, WhatsApp, iMessage): one identity per
     agent where possible, else the SDK name line; consultation rendering (G12).
@@ -1121,7 +1121,7 @@ Kernel unless noted. Each item becomes one issue in epic #2042.
 ## 9. Owner decisions
 
 **Decided by the owner (2026-11-18):**
-- omadia is a team-first AI OS; a native orchestrator is incompatible with that by
+- idaria is a team-first AI OS; a native orchestrator is incompatible with that by
   construction (§1).
 - There is no orchestrator agent. An installation has one or more agents; the
   orchestrator becomes a management layer, not a full agent (§5.6).
@@ -1138,7 +1138,7 @@ Kernel unless noted. Each item becomes one issue in epic #2042.
 - Direct Line was a workaround and goes (§5.2).
 - Deterministic first: everything the harness can do runs without a model; data reaches
   users through side channels past the model, the agent coordinates and gets a status,
-  and gets data itself only targeted and masked. This holds for every part of omadia
+  and gets data itself only targeted and masked. This holds for every part of idaria
   (INV-11, §5.13).
 - Nothing existing is thrown out hastily: purpose first, then conflicts, then an adaptation
   that keeps the advantages. Direct Line goes; the fast path, DB sub-agents and persona
@@ -1170,7 +1170,7 @@ Kernel unless noted. Each item becomes one issue in epic #2042.
   iMessage, and whether those plugins can run one identity per agent today.
 - Which mechanism the beta "Strategist" used; G2 is the most likely, and the spec closes
   all three (Plugin Builder plugin, DB sub-agent, persona skill).
-- The omadia-ui findings (G10, G11) were read from its `CONCEPT.md` and protocol, not from
+- The idaria-ui findings (G10, G11) were read from its `CONCEPT.md` and protocol, not from
   a running build.
 
 ## 11. Related

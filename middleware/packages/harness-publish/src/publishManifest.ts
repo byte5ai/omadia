@@ -16,7 +16,7 @@ export interface PublishVersionRecord {
   readonly name: string;
   readonly entrypoint: string;
   /** sha256 over the published file tree — see `computeContentHash` in
-   *  `@omadia/sandbox`. Two publishes of byte-identical content still get
+   *  `@idaria/sandbox`. Two publishes of byte-identical content still get
    *  distinct version numbers (this is a log, not a content-addressed
    *  store); `dirHash` is for audit/diffing, not deduplication. */
   readonly dirHash: string;

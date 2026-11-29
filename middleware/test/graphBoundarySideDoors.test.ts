@@ -16,8 +16,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   MemoryBinder,
   NativeToolRegistry,
@@ -25,9 +25,9 @@ import {
   turnContext,
   type ContextMemoryMode,
   type GraphReadScope,
-} from '@omadia/orchestrator';
-import type { LlmProvider } from '@omadia/llm-provider';
-import { nativeToolResultText, type SearchTurnsOptions } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { nativeToolResultText, type SearchTurnsOptions } from '@idaria/plugin-api';
 
 import { boundTurnSearch } from '../src/platform/pluginContext.js';
 

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); knowledge-graph
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); knowledge-graph
   split in roadmap step S+11-2b, Postgres memory store in #269, memory backend selection OM-87.
 - **Supersedes:** —
 
@@ -37,9 +37,9 @@ store made and kept?
 
 Chosen option: **A**.
 
-- **Siblings.** `knowledgeGraph@1` is provided by `@omadia/knowledge-graph-neon`
-  (`harness-knowledge-graph-neon`) and `@omadia/knowledge-graph-inmemory`; `memoryStore@1` by
-  `@omadia/memory-postgres` and `@omadia/memory` (`InMemoryMemoryStore`, process RAM). There is
+- **Siblings.** `knowledgeGraph@1` is provided by `@idaria/knowledge-graph-neon`
+  (`harness-knowledge-graph-neon`) and `@idaria/knowledge-graph-inmemory`; `memoryStore@1` by
+  `@idaria/memory-postgres` and `@idaria/memory` (`InMemoryMemoryStore`, process RAM). There is
   no filesystem memory store any more.
 - **Mutual exclusion is structural.** Both siblings declare the same `provides:`;
   `ctx.services.provide` throws on a second registration.

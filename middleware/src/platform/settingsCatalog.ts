@@ -27,7 +27,7 @@
 import {
   legacyProviderApiKeyVaultKey,
   providerApiKeyVaultKey,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { KERNEL_PROVIDER_CREDENTIAL_SCOPE } from './kernelProviderCredentials.js';
 

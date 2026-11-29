@@ -50,7 +50,7 @@ What does the agent get from a call the fast lane already made?
 Chosen option: **A**, because it works for any input the agent chooses (the agent sees what ran
 and decides), uses an already masked wire path, and keeps raw rows away from a shielded model.
 
-- **Carrier.** `ChatTriageOutcome` (`@omadia/fast-path`) of kind `agent` gets an optional
+- **Carrier.** `ChatTriageOutcome` (`@idaria/fast-path`) of kind `agent` gets an optional
   `executed: { tool, input, output, rows? }`, set for the post-fetch misses `tool-error`,
   `truncated`, `unmappable`, `empty-result` and `summary-unresolvable`. `fetchRecipeRows` returns
   the executed call on every result after the tool returned.

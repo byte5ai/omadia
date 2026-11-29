@@ -1,4 +1,4 @@
-# `@omadia/plugin-ui-helpers`
+# `@idaria/plugin-ui-helpers`
 
 > Minimal SSR-Helper, damit Plugins eigenes HTML unter
 > `/p/<pluginId>/...` ausliefern können — **ohne** React, **ohne**
@@ -17,7 +17,7 @@ Plugin-Autoren brauchen drei Dinge:
 
 ```ts
 import { Router } from 'express';
-import { html, htmlDoc, renderRoute, safe } from '@omadia/plugin-ui-helpers';
+import { html, htmlDoc, renderRoute, safe } from '@idaria/plugin-ui-helpers';
 
 export function createDashboardRouter(opts: { notes: NotesStore }): Router {
   const router = Router();
@@ -123,7 +123,7 @@ MVP-Tab-Surface ist die 1-Zeilen-Lösung perfekt.
 
 - Keine Komponenten-Library (Card, Button, Table) — Plugins composen aus
   Tailwind-Klassen direkt. Wenn ein gemeinsamer Bedarf entsteht: separates
-  `@omadia/plugin-ui-components`-Paket dazu.
+  `@idaria/plugin-ui-components`-Paket dazu.
 - Kein Client-Side-State / Reactivity. Pure SSR. Interaktion via Forms
   + Server-Side-Handler.
 - Kein i18n. Plugins können das selbst lösen (z.B. `next-intl`-style mit

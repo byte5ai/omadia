@@ -24,7 +24,7 @@
  *     operator still has to grant it.
  *
  *   - Conditional peerDependency additions:
- *       - `@omadia/plugin-ui-helpers` whenever ≥ 1 ui_route exists
+ *       - `@idaria/plugin-ui-helpers` whenever ≥ 1 ui_route exists
  *       - `react` + `react-dom` when ≥ 1 route uses render_mode='react-ssr'
  *         (NOT YET — B.12-2b will land that branch)
  *
@@ -79,7 +79,7 @@ export function uiRouteMountSlug(agentId: string): string {
 }
 
 /** `compat.core` of a generated plugin with ui_routes: `'teams-sso'` exists
- *  since `@omadia/plugin-api` 1.51.0. */
+ *  since `@idaria/plugin-api` 1.51.0. */
 export const TEAMS_SSO_MIN_CORE = '>=1.51.0 <2.0';
 
 /** The `permissions.public_paths` entry codegen declares for a plugin with
@@ -181,10 +181,10 @@ export function buildUiRouteArtifacts(
       // Strip the `@scope/` prefix so the mount path matches the URL
       // convention used by channel-teams' Hub + Tab-Config (uiRouter.ts:56,
       // `pluginId.replace(/^@[^/]+\\//, '')`). Without this, scoped plugin
-      // ids like `@omadia/agent-foo` mount at `/p/@omadia/agent-foo/...`
+      // ids like `@idaria/agent-foo` mount at `/p/@idaria/agent-foo/...`
       // while consumers GET `/p/agent-foo/...` → 404.
       // #1596: ui_routes render tool data (employee lists, absences, …), so
-      // the browser pages stay behind the omadia session — spelled out
+      // the browser pages stay behind the idaria session — spelled out
       // instead of relying on the default, so nobody "fixes" a 401 inside a
       // Teams tab by flipping this to 'custom'. Teams reaches the same router
       // through the teams-sso mount below (#1620).
@@ -247,7 +247,7 @@ export function buildUiRouteArtifacts(
   // peerDependenciesMeta on plugin-ui-helpers marks them optional, so
   // library-/free-form-html-only plugins don't carry the React surface).
   const peerDependencies: Record<string, string> = {
-    '@omadia/plugin-ui-helpers': '*',
+    '@idaria/plugin-ui-helpers': '*',
   };
   if (hasReactSsr) {
     peerDependencies['react'] = '^18.3.1';
@@ -321,7 +321,7 @@ function renderLibraryFile(route: UiRoute): string {
  */
 
 import { Router } from 'express';
-import { renderRoute, htmlDoc, ${renderImport} } from '@omadia/plugin-ui-helpers';
+import { renderRoute, htmlDoc, ${renderImport} } from '@idaria/plugin-ui-helpers';
 
 export type ToolRunner = (id: string, args?: unknown) => Promise<unknown>;
 
@@ -443,7 +443,7 @@ import { fileURLToPath } from 'node:url';
  */
 
 import { Router } from 'express';
-${staticMountImports}import { renderReactRoute } from '@omadia/plugin-ui-helpers';
+${staticMountImports}import { renderReactRoute } from '@idaria/plugin-ui-helpers';
 import ${componentName} from '../components/${camelize(route.id)}Page.js';
 
 export type ToolRunner = (id: string, args?: unknown) => Promise<unknown>;
@@ -544,8 +544,8 @@ function renderFreeFormFile(
  */
 
 import { Router } from 'express';
-import { renderRoute, htmlDoc, html, safe } from '@omadia/plugin-ui-helpers';
-import type { HtmlFragment } from '@omadia/plugin-ui-helpers';
+import { renderRoute, htmlDoc, html, safe } from '@idaria/plugin-ui-helpers';
+import type { HtmlFragment } from '@idaria/plugin-ui-helpers';
 
 export type ToolRunner = (id: string, args?: unknown) => Promise<unknown>;
 
@@ -592,12 +592,12 @@ function renderTeamsTabFile(): string {
  *
  * The kernel serves both only while the operator grants the
  * permissions.public_paths entry <mountPath>. The data mount opens for a
- * verified Microsoft Teams SSO token and for nothing else — an omadia
+ * verified Microsoft Teams SSO token and for nothing else — an idaria
  * session cookie does not open it. The shell never touches data.
  */
 
 import { Router } from 'express';
-import { renderRoute, htmlDoc, html, safe } from '@omadia/plugin-ui-helpers';
+import { renderRoute, htmlDoc, html, safe } from '@idaria/plugin-ui-helpers';
 
 const TEAMS_JS_URL =
   'https://res.cdn.office.net/teams-js/2.34.0/js/MicrosoftTeams.min.js';
@@ -624,7 +624,7 @@ export interface TeamsTabRouterOptions {
 function shellScript(dataUrl: string): string {
   return \`
     (function () {
-      var status = document.getElementById('omadia-status');
+      var status = document.getElementById('idaria-status');
       var show = function (message) { if (status) status.textContent = message; };
       var sdk = new Promise(function (resolve, reject) {
         var s = document.createElement('script');
@@ -678,7 +678,7 @@ export function createTeamsTabRouters(opts: TeamsTabRouterOptions): {
       title: page.title,
       body: html\`
         <main class="max-w-3xl mx-auto p-6">
-          <p id="omadia-status" class="text-sm text-slate-500">Loading…</p>
+          <p id="idaria-status" class="text-sm text-slate-500">Loading…</p>
           <script>\${safe(shellScript(dataUrl))}</script>
         </main>
       \`,

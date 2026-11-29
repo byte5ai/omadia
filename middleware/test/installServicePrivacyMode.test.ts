@@ -12,7 +12,7 @@ import {
   PRIVACY_BYPASS_SCOPES_CONFIG_KEY,
   PRIVACY_MODE_CONFIG_KEY,
   PRIVACY_MODE_DEFAULT,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { extractSetupSchema } from '../src/plugins/installService.js';
 import type { PluginCatalogEntry } from '../src/plugins/manifestLoader.js';

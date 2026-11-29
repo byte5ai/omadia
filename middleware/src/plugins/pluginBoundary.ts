@@ -69,7 +69,7 @@ export function checkPluginBoundary(input: BoundaryCheckInput): BoundaryViolatio
       message:
         input.kind === 'agent'
           ? "kind 'agent' is retired: a plugin delivers capabilities and may ship agent templates, never an agent of its own (spec 2042 §5.10)"
-          : `kind '${input.kind}' is retired: declare 'system-module' (infrastructure of omadia) or 'model' (a model provider) instead (spec 2042 §5.10)`,
+          : `kind '${input.kind}' is retired: declare 'system-module' (infrastructure of idaria) or 'model' (a model provider) instead (spec 2042 §5.10)`,
     };
   }
 

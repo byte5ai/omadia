@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/orchestrator-extras"
+  id: "@idaria/orchestrator-extras"
   name: "Agent Runtime Extras"
   version: "0.3.1"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Ergänzt die Schritte rund um einen Chat-Zug, die Antworten mit der Zeit besser machen. Es sucht vorher passenden Kontext, hält danach Fakten im Wissensgraphen fest und erkennt, worum es in einer Nachricht geht."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"

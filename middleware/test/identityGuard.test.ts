@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { AgentSpeaker } from '@omadia/plugin-api';
+import type { AgentSpeaker } from '@idaria/plugin-api';
 
 import {
   checkIdentityDeterministic,

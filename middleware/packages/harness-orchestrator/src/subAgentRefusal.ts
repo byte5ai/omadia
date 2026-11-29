@@ -1,4 +1,4 @@
-import { TOOL_ERROR_PREFIX } from '@omadia/plugin-api';
+import { TOOL_ERROR_PREFIX } from '@idaria/plugin-api';
 
 /**
  * #1219 — a sub-agent run ended because the model's safety classifiers

@@ -16,7 +16,7 @@
 import { strict as assert } from 'node:assert';
 import { it } from 'node:test';
 
-import type { ProcessConversationMessageRecord } from '@omadia/plugin-api';
+import type { ProcessConversationMessageRecord } from '@idaria/plugin-api';
 
 import {
   ANNA,

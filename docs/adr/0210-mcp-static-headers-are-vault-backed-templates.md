@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers; Welle 5 cluster W11-12, issue #1912
+- **Deciders:** idaria maintainers; Welle 5 cluster W11-12, issue #1912
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -41,7 +41,7 @@ fields work wherever their placeholder appears.
 - **Headers are templates.** `PUT /api/v1/operator/mcp-servers/:id/headers` (and `headers` on
   `POST /mcp-servers`) takes `[{ name, value?, secret }]`. A plain header is stored as typed; a
   secret header is stored as `{header_<name>}` and its value goes to the Vault
-  (`@omadia/mcp-config`, key `<serverId>:header_<name>`). A secret header sent without a value
+  (`@idaria/mcp-config`, key `<serverId>:header_<name>`). A secret header sent without a value
   keeps the stored one. `GET …/headers` returns names and `secretSet`, never a secret value.
 - **Names and values are checked:** RFC 9110 token names, no transport-owned names (`Host`,
   `Content-Type`, `Accept`, `Mcp-Session-Id`, …), no duplicates, no CR/LF, at most 20 headers

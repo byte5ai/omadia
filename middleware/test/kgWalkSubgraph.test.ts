@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { before, describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory/dist/inMemoryKnowledgeGraph.js';
-import { buildKgWalkPayload } from '@omadia/orchestrator-extras/dist/kgWalkPayload.js';
-import type { KgWalkEdge, RecalledContext } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory/dist/inMemoryKnowledgeGraph.js';
+import { buildKgWalkPayload } from '@idaria/orchestrator-extras/dist/kgWalkPayload.js';
+import type { KgWalkEdge, RecalledContext } from '@idaria/plugin-api';
 
 /**
  * KG-walk chat visualization — `getMemorableKnowledgeSubgraph` BFS over the
@@ -56,7 +56,7 @@ describe('KG-walk · InMemory getMemorableKnowledgeSubgraph', () => {
       kind: 'decision',
       summary: 'Root decision about ACME',
       createdBy: 'web:user-a',
-      involvedOmadiaUserIds: [a.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId],
       requiredEntityIds: [entityId],
     });
     rootMkId = root.memorableKnowledgeNodeId;
@@ -67,7 +67,7 @@ describe('KG-walk · InMemory getMemorableKnowledgeSubgraph', () => {
       kind: 'insight',
       summary: 'A second insight also involving user A',
       createdBy: 'web:user-b',
-      involvedOmadiaUserIds: [a.omadiaUserId, b.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId, b.idariaUserId],
     });
     secondMkId = second.memorableKnowledgeNodeId;
   });

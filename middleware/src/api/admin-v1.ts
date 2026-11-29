@@ -11,8 +11,8 @@
 // shape is defined once on the plugin-api surface and re-exported here rather
 // than restated. A second declaration would drift from the one plugin authors
 // actually compile against.
-import type { SqlPermission } from '@omadia/plugin-api';
-import type { ArchetypeAgentSetting } from '@omadia/orchestrator';
+import type { SqlPermission } from '@idaria/plugin-api';
+import type { ArchetypeAgentSetting } from '@idaria/orchestrator';
 
 export type { SqlPermission };
 
@@ -354,7 +354,7 @@ export type PluginKind =
   | 'integration'
   /** Capability: a tool. Headless native-tool package; activate() registers
    *  via ctx.tools / ctx.routes and returns a close-only handle. Example:
-   *  @omadia/diagrams contributes `render_diagram` + the `/diagrams`
+   *  @idaria/diagrams contributes `render_diagram` + the `/diagrams`
    *  signed-url proxy. Granted per agent. */
   | 'tool'
   /** Capability: know-how. Granted per agent. */
@@ -370,7 +370,7 @@ export type PluginKind =
    *  an agent; the operator creates agents OF the archetype. Installing it
    *  needs a confirmation. */
   | 'archetype'
-  /** Infrastructure of omadia itself (agent runtime, verifier, fast lane,
+  /** Infrastructure of idaria itself (agent runtime, verifier, fast lane,
    *  memory system, Conductor …). Never attached to an agent; installing it
    *  needs a confirmation. */
   | 'system-module'
@@ -439,7 +439,7 @@ export function isLegacyKind(kind: PluginKind): boolean {
 }
 
 /** Kinds whose install adds something the operator confirms explicitly: a
- *  new kind of agent, or infrastructure of omadia itself. (The retired kinds
+ *  new kind of agent, or infrastructure of idaria itself. (The retired kinds
  *  are not installed at all.) */
 export function installNeedsConfirmation(kind: PluginKind): boolean {
   return kind === 'archetype' || kind === 'system-module';
@@ -504,7 +504,7 @@ export type ChannelCapability =
   | 'user_sso'
   | 'file_upload'
   | 'typing_indicator'
-  /** Omadia UI canvas surface — channel renders the live primitive tree and the
+  /** idaria UI canvas surface — channel renders the live primitive tree and the
    *  `surface_*` event family. Additive; classic channels never declare it. */
   | 'canvas';
 
@@ -531,7 +531,7 @@ export interface ChannelManifestBlock {
   capabilities: ChannelCapability[];
   adapters: ChannelAdapter[];
   /**
-   * Omadia UI (additive): the bare service-registry key this channel's turns
+   * idaria UI (additive): the bare service-registry key this channel's turns
    * dispatch to. Absent → the shared 'chatAgent' orchestrator (classic
    * behaviour). The canvas channel sets `canvasChatAgent`. NOTE: a bare key,
    * not `name@N` — the service registry does not strip versions; `@N` lives
@@ -547,21 +547,21 @@ export interface ChannelManifestBlock {
    */
   channel_type?: string;
   /**
-   * Omadia UI (additive): the omadia-canvas-protocol version this channel
+   * idaria UI (additive): the idaria-canvas-protocol version this channel
    * speaks (e.g. `"1.0"`). Informational at the manifest layer; the actual
    * version is negotiated in the boot handshake.
    */
   canvas_protocol_version?: string;
   /**
-   * #1018 (additive): whether the platform natively delivers one omadia bot's
-   * message to another omadia bot in the same chat.
+   * #1018 (additive): whether the platform natively delivers one idaria bot's
+   * message to another idaria bot in the same chat.
    *
    *   `'none'`   — DEFAULT. Teams, Telegram, WhatsApp: the platform never
    *                delivers bot→bot, so the orchestrator-internal relay is
    *                the only path and nothing needs suppressing inbound.
    *   `'native'` — Slack, Discord: peers' messages DO arrive natively. The
    *                channel's inbound handler must then drop messages authored
-   *                by a known omadia peer bot, or every relayed utterance
+   *                by a known idaria peer bot, or every relayed utterance
    *                would arrive twice (natively + via relay) and race.
    *
    * Contract only for now: no shipped channel declares `'native'`, and the
@@ -582,7 +582,7 @@ export type LocalizedMarkdown = Record<string, string>;
 
 /**
  * Spec 004 — operator-facing plugin health, pushed by the plugin via
- * `ctx.status` (mirror of `@omadia/plugin-api`'s `PluginActionStatus`, kept
+ * `ctx.status` (mirror of `@idaria/plugin-api`'s `PluginActionStatus`, kept
  * inline so this type contract stays dependency-free).
  */
 export type PluginActionState = 'ok' | 'needs_action' | 'error';
@@ -796,7 +796,7 @@ export interface Plugin {
   jobs: PluginJobSpec[];
   /** Capabilities this plugin provides. Manifest strings of the form
    *  `"<name>@<major>"` (e.g. `"memory.kv@1"`). Always present (defaults
-   *  to empty array). See `parseCapabilityRef` in `@omadia/plugin-api`
+   *  to empty array). See `parseCapabilityRef` in `@idaria/plugin-api`
    *  for the syntax contract. */
   provides: string[];
   /** Capabilities this plugin requires. Manifest strings of the form
@@ -941,7 +941,7 @@ export interface ServiceTypeDecl {
   /** The TypeScript type a consumer imports for this service. */
   type: {
     /** npm/workspace package id the type is imported `from`, e.g.
-     *  `"@omadia/integration-odoo"`. Codegen also emits this as the
+     *  `"@idaria/integration-odoo"`. Codegen also emits this as the
      *  generated agent's `peerDependencies` entry. */
     from: string;
     /** Exported type name, e.g. `"OdooClient"`. */
@@ -951,7 +951,7 @@ export interface ServiceTypeDecl {
 
 /**
  * Manifest-declared background-job descriptor. Mirror of `JobSpec` from
- * `@omadia/plugin-api` — kept inline here so that `admin-v1.ts`
+ * `@idaria/plugin-api` — kept inline here so that `admin-v1.ts`
  * stays import-free (consistent with `depends_on: string[]`, which also
  * intentionally avoids leaking the plugin-api type surface).
  */

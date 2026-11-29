@@ -187,7 +187,7 @@ describe('channelApi/adminKeysRouter — operator-session auth (real verificatio
 
   it('garbage/invalid cookie value → 401 auth.invalid', async () => {
     const res = await client.fetch(baseUrl, {
-      headers: { cookie: 'omadia_session=not-a-real-jwt' },
+      headers: { cookie: 'idaria_session=not-a-real-jwt' },
     });
     assert.equal(res.status, 401);
     const body = (await res.json()) as { code: string };
@@ -206,7 +206,7 @@ describe('channelApi/adminKeysRouter — operator-session auth (real verificatio
       signingKey,
     );
     const res = await client.fetch(baseUrl, {
-      headers: { cookie: `omadia_session=${token}` },
+      headers: { cookie: `idaria_session=${token}` },
     });
     assert.equal(res.status, 200);
     const body = (await res.json()) as { keys: unknown[] };
@@ -225,7 +225,7 @@ describe('channelApi/adminKeysRouter — operator-session auth (real verificatio
       signingKey,
     );
     const res = await client.fetch(baseUrl, {
-      headers: { cookie: `omadia_session=${token}` },
+      headers: { cookie: `idaria_session=${token}` },
     });
     assert.equal(res.status, 401);
   });
@@ -254,7 +254,7 @@ describe('channelApi/adminKeysRouter — operator-session auth (real verificatio
       signingKey,
     );
     const listed = (await (
-      await client.fetch(baseUrl, { headers: { cookie: `omadia_session=${token}` } })
+      await client.fetch(baseUrl, { headers: { cookie: `idaria_session=${token}` } })
     ).json()) as { keys: Array<{ label?: string }> };
     assert.equal(
       listed.keys.some((k) => k.label === 'anonymous-wildcard'),

@@ -12,10 +12,10 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
-import { MemoryToolHandler } from '@omadia/memory';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
+import { MemoryToolHandler } from '@idaria/memory';
 import { adaptManifestV1 } from '../../src/plugins/manifestLoader.js';
 import type { PluginCatalogEntry } from '../../src/plugins/manifestLoader.js';
 import { PluginStatusRegistry } from '../../src/platform/pluginStatusRegistry.js';
@@ -26,7 +26,7 @@ import {
   createDomainTool,
   NativeToolRegistry,
   Orchestrator,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 interface ScriptedStream {
   events: LlmStreamEvent[];
@@ -1025,7 +1025,7 @@ describe('Orchestrator — issue #474 round 10: hardcoded memory-tool fast path'
         handlerCalled = true;
         return `handled:${JSON.stringify(input)}`;
       },
-      agentId: '@omadia/harness-memory',
+      agentId: '@idaria/harness-memory',
     });
 
     const stream0 = streamWithTools([

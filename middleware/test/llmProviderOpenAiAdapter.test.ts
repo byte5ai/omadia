@@ -1,5 +1,5 @@
 /**
- * Contract tests for the OpenAI adapter of `@omadia/llm-provider`
+ * Contract tests for the OpenAI adapter of `@idaria/llm-provider`
  * (docs/plans/llm-provider-interface-plan.md, phase 3). The adapter must map the
  * neutral DTOs to/from the OpenAI Chat Completions wire shapes — the same neutral
  * contract the Anthropic adapter satisfies — covering tool round-trips,
@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isOpenAiReasoningModel } from '@omadia/llm-provider-api';
+import { isOpenAiReasoningModel } from '@idaria/llm-provider-api';
 
 import type OpenAI from 'openai';
 import { APIConnectionError, APIConnectionTimeoutError } from 'openai';
@@ -18,12 +18,12 @@ import { APIConnectionError, APIConnectionTimeoutError } from 'openai';
 import {
   classifyOpenAiError,
   createOpenAiProvider,
-} from '@omadia/llm-adapter-openai';
+} from '@idaria/llm-adapter-openai';
 import {
   collectText,
   toolCalls,
   type LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 interface Captured {
   params?: Record<string, unknown>;

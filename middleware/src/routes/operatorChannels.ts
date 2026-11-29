@@ -9,7 +9,7 @@ import {
   type ChannelIdentityRow,
   type ConfigStore,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { ChannelDirectoryRegistry } from '../channels/channelDirectoryRegistry.js';
 import { recordOperatorAudit, type AdminAuditLog } from '../auth/adminAuditLog.js';

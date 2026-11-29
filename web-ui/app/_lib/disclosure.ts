@@ -83,7 +83,7 @@ export function deviatingChannels(
 }
 
 /** The delivered marking level. Mirrors `DEFAULT_AI_DISCLOSURE_POLICY.level`
- *  in `@omadia/channel-sdk`; `/health` reports it as `shippedLevel`. */
+ *  in `@idaria/channel-sdk`; `/health` reports it as `shippedLevel`. */
 const SHIPPED_LEVEL: DisclosureLevel = 'standard';
 
 /**

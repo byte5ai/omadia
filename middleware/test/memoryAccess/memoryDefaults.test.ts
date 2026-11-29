@@ -111,9 +111,9 @@ const PINS: readonly Pin[] = [
     meaning: 'scratch that was not promoted is kept',
   },
   {
-    name: 'OMADIA_INJECTIVE_SCOPE_KEYS',
+    name: 'IDARIA_INJECTIVE_SCOPE_KEYS',
     file: 'packages/harness-orchestrator/src/sessionLogger.ts',
-    pattern: /return process\.env\['OMADIA_INJECTIVE_SCOPE_KEYS'\] === '(\w+)';/,
+    pattern: /return process\.env\['IDARIA_INJECTIVE_SCOPE_KEYS'\] === '(\w+)';/,
     expected: '1',
     meaning: "off unless '1': scope keys stay lossy (#575 Phase 2 decides)",
   },

@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — ExcerptMergeCandidate capability (KG-ACL Slice 12).
+ * @idaria/plugin-api — ExcerptMergeCandidate capability (KG-ACL Slice 12).
  *
  * Mirrors Slice 10 MergeCandidate, but at the PalaiaExcerpt layer:
  * two excerpts whose cosine similarity is ≥ 0.97 are near-duplicate
@@ -45,7 +45,7 @@ export interface ExcerptMergeCandidateNode {
 }
 
 export interface ListExcerptMergeCandidatesOptions {
-  viewerOmadiaUserId: string;
+  viewerIdariaUserId: string;
   status?: ExcerptMergeStatus;
   /** Clamped to [1, 200]. Default 50. */
   limit?: number;

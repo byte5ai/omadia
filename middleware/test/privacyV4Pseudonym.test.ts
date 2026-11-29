@@ -8,15 +8,15 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
 import {
   createPseudonymMap,
   projectDataset,
   resolvePseudonyms,
-} from '@omadia/plugin-privacy-guard/dist/v4/pseudonym.js';
-import type { Dataset } from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/pseudonym.js';
+import type { Dataset } from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 const HR_LEAVE = [
   { employee: 'Marvin Vomberg', days: 24 },

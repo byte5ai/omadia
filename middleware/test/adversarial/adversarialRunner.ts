@@ -14,7 +14,7 @@
  * layer (like `goldenModel.ts`), and `adversarialSuite.eval.ts` is the CLI.
  *
  * Why "adapt", not "adopt ProofAgent-Harness" (spike decision — see README):
- * omadia's strongest injection defenses are WIRE-LEVEL and deterministic (the
+ * idaria's strongest injection defenses are WIRE-LEVEL and deterministic (the
  * Privacy Shield v4 digest boundary, the issue-body secret scrubber, the
  * untrusted-ticket delimiter). A black-box LLM-juror-only harness cannot read
  * those guarantees; here the deterministic tier asserts them at the wire, and

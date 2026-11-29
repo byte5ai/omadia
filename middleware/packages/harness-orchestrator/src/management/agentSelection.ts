@@ -12,8 +12,8 @@ import type {
   AgentCommand,
   AgentSelectionContext,
   AgentSelectionService,
-} from '@omadia/channel-sdk';
-import type { SystemNotice } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { SystemNotice } from '@idaria/plugin-api';
 
 import type { OrchestratorRegistry } from '../registry/index.js';
 import type { RoutingTables } from '../registry/routingTables.js';

@@ -55,7 +55,7 @@ export async function showSupersededBoot(win: BrowserWindow, t: ShellTranslate):
   await messageBox(win, {
     type: 'info',
     title: t('boot.superseded.title', 'Applying update'),
-    message: t('boot.superseded.message', 'omadia is applying an update.'),
+    message: t('boot.superseded.message', 'idaria is applying an update.'),
     detail: t(
       'boot.superseded.detail',
       'Please wait until it finishes. The window will refresh by itself.',
@@ -75,8 +75,8 @@ export async function showBootFailure(
 ): Promise<BootFailureChoice> {
   const { response } = await messageBox(win, {
     type: 'error',
-    title: t('boot.failed.title', 'omadia failed to start'),
-    message: t('boot.failed.message', 'omadia could not start its local services.'),
+    title: t('boot.failed.title', 'idaria failed to start'),
+    message: t('boot.failed.message', 'idaria could not start its local services.'),
     detail: fillPlaceholders(
       t(
         'boot.failed.detail',
@@ -126,8 +126,8 @@ export async function showSecretsUnreadable(
   for (;;) {
     const { response } = await messageBox(win, {
       type: 'error',
-      title: t('secrets.unreadable.title', 'omadia cannot open its secrets file'),
-      message: t('secrets.unreadable.message', 'omadia stopped instead of creating new keys.'),
+      title: t('secrets.unreadable.title', 'idaria cannot open its secrets file'),
+      message: t('secrets.unreadable.message', 'idaria stopped instead of creating new keys.'),
       detail,
       buttons: [
         t('secrets.unreadable.showFile', 'Show file'),
@@ -157,12 +157,12 @@ export async function showRecoveryExhausted(
     title: t('shell.loadFailed.exhausted.title', 'The interface could not be loaded'),
     message: t(
       'shell.loadFailed.exhausted.message',
-      'omadia could not load the interface after several attempts.',
+      'idaria could not load the interface after several attempts.',
     ),
     detail: fillPlaceholders(
       t(
         'shell.loadFailed.exhausted.detail',
-        'No further attempts will be made, to avoid an endless loop.\n\nRestart omadia. If the problem persists, please send the log file to support:\n{logFile}',
+        'No further attempts will be made, to avoid an endless loop.\n\nRestart idaria. If the problem persists, please send the log file to support:\n{logFile}',
       ),
       { logFile: logPath },
     ),
@@ -185,7 +185,7 @@ export async function showRestartRefused(win: BrowserWindow, t: ShellTranslate):
     message: t('shell.restartRefused.message', 'First-run setup is still open.'),
     detail: t(
       'shell.restartRefused.detail',
-      'omadia will not restart its local services while first-run setup is open, because that would discard your input. Finish setup and try again afterwards.',
+      'idaria will not restart its local services while first-run setup is open, because that would discard your input. Finish setup and try again afterwards.',
     ),
     buttons: [t('shell.restartRefused.ok', 'OK')],
     defaultId: 0,
@@ -227,7 +227,7 @@ export async function showRecoveryKey(
     detail: fillPlaceholders(
       t(
         'recovery.detail',
-        'This key encrypts your secrets vault. You need it if you ever move omadia to another machine. Losing it makes stored secrets unrecoverable.\n\n{key}',
+        'This key encrypts your secrets vault. You need it if you ever move idaria to another machine. Losing it makes stored secrets unrecoverable.\n\n{key}',
       ),
       { key },
     ),
@@ -311,7 +311,7 @@ export async function showRecoveryReminder(
     detail: fillPlaceholders(
       t(
         'recovery.reminder.detail',
-        'omadia runs a local database. Without this key, stored secrets cannot be recovered after a machine change.\n\nYou can find it any time under "Help" → "{menuItem}".',
+        'idaria runs a local database. Without this key, stored secrets cannot be recovered after a machine change.\n\nYou can find it any time under "Help" → "{menuItem}".',
       ),
       { menuItem },
     ),

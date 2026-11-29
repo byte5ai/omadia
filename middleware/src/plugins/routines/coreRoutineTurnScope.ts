@@ -1,4 +1,4 @@
-import type { RoutinesIntegration } from '@omadia/plugin-api';
+import type { RoutinesIntegration } from '@idaria/plugin-api';
 
 import type { RoutineTurnScope } from '../../channels/coreApi.js';
 import { routineTurnContext } from './routineTurnContext.js';

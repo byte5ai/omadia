@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/verifier",
+  "name": "@idaria/verifier",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -12,9 +12,9 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/llm-provider": "*",
-    "@omadia/plugin-api": "*",
-    "@omadia/usage-telemetry": "*",
+    "@idaria/llm-provider": "*",
+    "@idaria/plugin-api": "*",
+    "@idaria/usage-telemetry": "*",
     "zod": "^4.0.0",
     "pg": "^8.13.0"
   },

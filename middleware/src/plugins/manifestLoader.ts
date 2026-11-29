@@ -6,7 +6,7 @@ import { parse as parseYaml } from 'yaml';
 import {
   parseCapabilityRef,
   validatePluginDomain,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type {
   ChannelAdapter,
@@ -132,7 +132,7 @@ export class PluginCatalog {
    *
    * `entries` cannot answer this. Collisions resolve in the upload's favour
    * (the documented "the uploaded version wins" rule), so the moment a zip
-   * claims `@omadia/orchestrator` the entry under that key reads
+   * claims `@idaria/orchestrator` the entry under that key reads
    * `origin: 'installed'` and every trace of the bundled package is gone from
    * the map. A gate that asked `entries` "is this a bundled id?" would be
    * asking the shadow about the thing it is hiding, and the answer erodes
@@ -295,8 +295,8 @@ async function loadManifestV1Entries(
 /**
  * `identity.id` — an npm package name, optionally scoped. Deliberately
  * narrower than npm's own rules (lowercase only, no URL-escapes, exactly one
- * `/` and only after a `@scope`): every legitimate omadia plugin id is either
- * scoped (`@omadia/plugin-office`) or a reverse-FQDN (`de.byte5.agent.foo`),
+ * `/` and only after a `@scope`): every legitimate idaria plugin id is either
+ * scoped (`@idaria/plugin-office`) or a reverse-FQDN (`de.byte5.agent.foo`),
  * and both fit. Matches the Builder's `AgentIdSchema` in builder/agentSpec.ts
  * modulo the `_`/leading-digit tolerance npm allows.
  */
@@ -609,7 +609,7 @@ export function adaptManifestV1(
   } else {
     // Build a regex-valid fallback: split on dots, strip non-alphanumerics
     // per segment, drop empty segments, prefix with `unknown.`. Plugin ids
-    // like `@omadia/plugin-web-search` collapse to `unknown.de.byte5.tool.websearch`.
+    // like `@idaria/plugin-web-search` collapse to `unknown.de.byte5.tool.websearch`.
     const safeSegments = id
       .toLowerCase()
       .split(/[./]/)
@@ -952,7 +952,7 @@ function extractChannelBlock(
     }
   }
 
-  // Omadia UI (additive): optional canvas-channel fields. Classic channels
+  // idaria UI (additive): optional canvas-channel fields. Classic channels
   // omit both; absent `dispatch_service` falls back to 'chatAgent' at dispatch.
   const dispatchService = asString(rec['dispatch_service']);
   const canvasProtocolVersion = asString(rec['canvas_protocol_version']);

@@ -5,7 +5,7 @@ import {
   CapabilityParseError,
   capabilitiesMatch,
   parseCapabilityRef,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   MissingCapabilityError,

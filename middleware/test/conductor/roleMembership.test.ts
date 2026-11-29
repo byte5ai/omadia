@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { AggregateHolderLookup } from '@omadia/channel-sdk';
+import type { AggregateHolderLookup } from '@idaria/channel-sdk';
 
 import { RoleMembershipSnapshot } from '../../src/conductor/roleMembership.js';
 

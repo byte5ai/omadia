@@ -1,8 +1,8 @@
 /**
  * Drop the onnxruntime payloads a given installer can never load.
  *
- * OM-84 (byte5ai/omadia#1003) — the keyless embedding adapter
- * (`@omadia/embedding-adapter-local`) pulls in `@huggingface/transformers`,
+ * OM-84 (byte5ai/idaria#1003) — the keyless embedding adapter
+ * (`@idaria/embedding-adapter-local`) pulls in `@huggingface/transformers`,
  * which depends on BOTH onnxruntime builds and ships prebuilt native libraries
  * for six platform/arch triples. Unpruned that is ~365 MB and several thousand
  * files added to every installer, for a provider many operators never activate

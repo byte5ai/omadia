@@ -1,4 +1,4 @@
-import type { LocalSubAgentTool } from '@omadia/plugin-api';
+import type { LocalSubAgentTool } from '@idaria/plugin-api';
 
 import type { SubAgentMemoryHandler } from '../turnContext.js';
 
@@ -85,7 +85,7 @@ export const SUB_AGENT_MEMORY_UNBOUND_ERROR =
  *
  * What it deliberately does NOT do is resolve `memory` out of the process-wide
  * `NativeToolRegistry`. That entry belongs to the memory PROVIDER plugin
- * (`@omadia/memory`, `@omadia/memory-postgres`) and is bound to the raw root
+ * (`@idaria/memory`, `@idaria/memory-postgres`) and is bound to the raw root
  * store — the one below every scoping wrapper. A sub-agent dispatching through
  * it reads and writes outside its parent agent's `orchestrator:<slug>:*`
  * subtree, and, with the chat-context ACL enabled, outside its team's and

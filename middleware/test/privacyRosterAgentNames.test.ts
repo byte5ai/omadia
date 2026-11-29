@@ -17,8 +17,8 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
@@ -26,8 +26,8 @@ import type {
   PrivacyGuardService,
   PromptPiiDetector,
   PromptPiiSpan,
-} from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 import { rosterAgentNames, type OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';

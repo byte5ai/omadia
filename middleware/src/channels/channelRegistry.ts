@@ -19,8 +19,8 @@ import {
 import type { JobScheduler } from '../plugins/jobScheduler.js';
 import type { PluginCatalog } from '../plugins/manifestLoader.js';
 import type { SecretVault } from '../secrets/vault.js';
-import type { NativeToolRegistry } from '@omadia/orchestrator';
-import type { OperatorAuthAccessor } from '@omadia/plugin-api';
+import type { NativeToolRegistry } from '@idaria/orchestrator';
+import type { OperatorAuthAccessor } from '@idaria/plugin-api';
 
 import type {
   ChannelHandle,
@@ -28,7 +28,7 @@ import type {
   ChannelPluginResolver,
   ChannelRegistry,
   CoreApi,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import type { ExpressRouteRegistry } from './routeRegistry.js';
 import type { WebSocketRegistry } from './webSocketRegistry.js';
 import type { ConversationRosterRegistry } from './rosterRegistry.js';
@@ -71,7 +71,7 @@ export interface ChannelRegistryDeps {
   /** Issue #438 follow-up — kernel-published `ctx.operatorAuth`, threaded
    *  straight into every `createPluginContext`. Optional so narrow test
    *  contexts can omit it (an admin router relying on it then fails closed).
-   *  This is how `@omadia/channel-api`'s `/admin/keys` router — a channel
+   *  This is how `@idaria/channel-api`'s `/admin/keys` router — a channel
    *  plugin — gets a real operator-session check. */
   operatorAuth?: OperatorAuthAccessor;
   /**
@@ -83,7 +83,7 @@ export interface ChannelRegistryDeps {
   eventCatalogRegistry?: EventCatalogRegistry;
   resolver: ChannelPluginResolver;
   /**
-   * omadia#838 / ADR-0050 — the operator's `permissions.sql` grants. A
+   * idaria#838 / ADR-0050 — the operator's `permissions.sql` grants. A
    * channel that declares `permissions.sql` (Teams) gets `ctx.sql` and its
    * migrations applied before `activate()` only when granted, exactly as in
    * the tool runtime. Absent (tests, no database): every channel is
@@ -94,7 +94,7 @@ export interface ChannelRegistryDeps {
   packagePathOf?: (agentId: string) => string | undefined;
   coreApi: CoreApi;
   routes: ExpressRouteRegistry;
-  /** Optional — WebSocket lifecycle mirror of `routes` (Omadia UI canvas). */
+  /** Optional — WebSocket lifecycle mirror of `routes` (idaria UI canvas). */
   webSockets?: WebSocketRegistry;
   /** #330 B1 — optional group-conversation registries; deactivation drops the
    *  channel's roster + targeted-send contributions like routes/webSockets. */
@@ -186,7 +186,7 @@ export class DefaultChannelRegistry implements ChannelRegistry {
       return;
     }
 
-    // omadia#838 — the same database steps as the tool runtime: read the
+    // idaria#838 — the same database steps as the tool runtime: read the
     // grant before the context exists, run handoff and migrations before
     // `activate()` (pluginSqlBoot.ts, ADR-0050).
     const declaredSql = catalogEntry?.plugin.permissions_summary?.sql;

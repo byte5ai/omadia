@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   issues #758 (PR #770), #761 (PR #773), #1565–#1568, #1584 (PR #1609).
 - **Supersedes:** —
 
@@ -61,7 +61,7 @@ Chosen option: **A**. Threat model: detection, not prevention.
   (`empty_chain_with_history`, `head_beyond_rows`, `no_signed_checkpoint` after two
   checkpoint intervals).
 - **Same rules offline.** `GET /api/v1/operator/provenance/verify`, a JSONL export
-  (`omadia-audit-export-v1`) and `scripts/verify-audit-export.mjs`, which depends only on
+  (`idaria-audit-export-v1`) and `scripts/verify-audit-export.mjs`, which depends only on
   `node:crypto`. Offline, `verified` needs the key pinned with `--pubkey`. Verify and
   export read one REPEATABLE READ snapshot and walk every row.
 - **Triggers are defence in depth.** UPDATE on receipts and changes to checkpoints and the

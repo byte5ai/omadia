@@ -7,9 +7,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import type { AiDisclosureSetup } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import type { AiDisclosureSetup } from '@idaria/orchestrator';
 import {
   resolveAiDisclosure,
   applyAiDisclosure,
@@ -18,7 +18,7 @@ import {
   type DisclosureMarkerStore,
   type ChatStreamEvent,
   type ChatTurnInput,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import { loadManifestFromPath } from '../src/plugins/manifestLoader.js';
 
 const DE_STANDARD = 'Diese Antwort wurde von einem KI-System erzeugt.';

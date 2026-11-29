@@ -5,7 +5,7 @@
 Accepted — superseded in part by [ADR-0340](0340-a-turn-is-grounded-in-its-frozen-start-time.md) (every turn now carries its frozen start time, not only the date)
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W22-23)
+- **Deciders:** idaria maintainers (wave 5, W22-23)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -35,7 +35,7 @@ the clicking turn's routines principal, so the run could create, pause and delet
 
 Chosen option: **A**.
 
-- `ChatTurnInput.unattended` (`@omadia/channel-sdk`) marks a turn nobody attends. The routine
+- `ChatTurnInput.unattended` (`@idaria/channel-sdk`) marks a turn nobody attends. The routine
   runner (`routineRunner.ts`) and the trigger turn executor (`triggers/kernelExecutors.ts`)
   set it; nothing else does.
 - An unattended turn **offers no interactive tool** (`ask_user_choice`,

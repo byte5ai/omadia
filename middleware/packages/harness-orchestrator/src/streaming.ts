@@ -3,8 +3,8 @@ import type {
   LlmRequest,
   LlmResponse,
   ProviderHealth,
-} from '@omadia/llm-provider';
-import { providerRecordsOwnUsage, recordUsage, usageTokensFromLlm } from '@omadia/usage-telemetry';
+} from '@idaria/llm-provider';
+import { providerRecordsOwnUsage, recordUsage, usageTokensFromLlm } from '@idaria/usage-telemetry';
 import { fromLlmResponse, toLlmRequest } from './llmProviderSeam.js';
 import type { AskObserver } from './tools/domainQueryTool.js';
 import { ensureWellFormedParams } from './privacyHandle.js';

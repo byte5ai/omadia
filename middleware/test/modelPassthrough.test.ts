@@ -8,8 +8,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { isModelCallNotCovered } from '@omadia/llm-provider';
-import { currentExecutionContext, resetModelGatewayForTests, setModelCallHalts, setModelGatewayMode } from '@omadia/usage-telemetry';
+import { isModelCallNotCovered } from '@idaria/llm-provider';
+import { currentExecutionContext, resetModelGatewayForTests, setModelCallHalts, setModelGatewayMode } from '@idaria/usage-telemetry';
 
 import { ModelPassthroughError, createModelPassthrough, systemModuleOnlyService, withoutCredential } from '../src/platform/modelPassthrough.js';
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
@@ -35,7 +35,7 @@ function setup(apiKey: string | null = 'sk-instance') {
       return new Response('{"ok":true}', { status: 200 });
     }) as unknown as typeof fetch,
   });
-  return { sent, runs, jobs: services.operatorJobsFor('@omadia/dev-platform'), passthrough: services.passthroughFor('@omadia/dev-platform'), services };
+  return { sent, runs, jobs: services.operatorJobsFor('@idaria/dev-platform'), passthrough: services.passthroughFor('@idaria/dev-platform'), services };
 }
 
 const request = (job: Parameters<ReturnType<typeof setup>['passthrough']['forwardAnthropicMessages']>[0]['job']) => ({
@@ -59,7 +59,7 @@ describe('model passthrough for system modules', () => {
     assert.equal(sent[0]?.contextKind, 'operator_job');
     await job.end();
     const [row] = await runs.list(1);
-    assert.equal(row?.jobKind, '@omadia/dev-platform:dev_job');
+    assert.equal(row?.jobKind, '@idaria/dev-platform:dev_job');
     assert.equal(row?.modelCalls, 1);
     assert.equal(row?.status, 'succeeded');
   });
@@ -95,7 +95,7 @@ describe('model passthrough for system modules', () => {
     const { jobs, services } = setup();
     const forged = { id: 'x', signal: new AbortController().signal, end: async () => undefined };
     await assert.rejects(
-      services.passthroughFor('@omadia/dev-platform').forwardAnthropicMessages(request(forged)),
+      services.passthroughFor('@idaria/dev-platform').forwardAnthropicMessages(request(forged)),
       (err: unknown) => err instanceof ModelPassthroughError && err.code === 'model_passthrough.unknown_job',
     );
     const job = await jobs.open({ kind: 'dev_job', budgetCalls: 5, deadlineMs: 60_000, effects: [] });
@@ -127,14 +127,14 @@ describe('model passthrough for system modules', () => {
 
   it('is given only to system modules (extension read as one)', () => {
     const { services } = setup();
-    const kinds: Record<string, string> = { '@omadia/dev-platform': 'system-module', '@acme/legacy': 'extension', '@acme/tool': 'tool', '@acme/coach': 'archetype' };
+    const kinds: Record<string, string> = { '@idaria/dev-platform': 'system-module', '@acme/legacy': 'extension', '@acme/tool': 'tool', '@acme/coach': 'archetype' };
     const registry = new ServiceRegistry();
     registry.provide(
       'operatorJobs',
       systemModuleOnlyService('operatorJobs', (id) => kinds[id] as never, services.operatorJobsFor),
     );
     const caller = (id: string) => ({ agentId: id, pluginId: id });
-    assert.ok(registry.get('operatorJobs', caller('@omadia/dev-platform')));
+    assert.ok(registry.get('operatorJobs', caller('@idaria/dev-platform')));
     assert.ok(registry.get('operatorJobs', caller('@acme/legacy')));
     for (const id of ['@acme/tool', '@acme/coach', '@acme/unknown']) {
       assert.throws(

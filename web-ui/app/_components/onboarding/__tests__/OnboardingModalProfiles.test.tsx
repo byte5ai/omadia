@@ -56,14 +56,14 @@ describe('OnboardingModal profiles (#1484)', () => {
   it('says a restart activates the plugins and why a provider was skipped', async () => {
     mockApplyProfile.mockResolvedValue({
       profile_id: 'team-custom',
-      installed: [{ id: '@omadia/verifier', version: '0.1.0' }],
+      installed: [{ id: '@idaria/verifier', version: '0.1.0' }],
       skipped: [
         {
-          id: '@omadia/memory',
+          id: '@idaria/memory',
           reason: 'capability_provided',
           capability: 'memoryStore@1',
-          owner_id: '@omadia/memory-postgres',
-          message: "'memoryStore@1' is already provided by @omadia/memory-postgres",
+          owner_id: '@idaria/memory-postgres',
+          message: "'memoryStore@1' is already provided by @idaria/memory-postgres",
         },
       ],
       errored: [],
@@ -76,7 +76,7 @@ describe('OnboardingModal profiles (#1484)', () => {
       screen.getByText(
         en.onboarding.skippedCapabilityProvided
           .replace('{capability}', 'memoryStore@1')
-          .replace('{owner}', '@omadia/memory-postgres')
+          .replace('{owner}', '@idaria/memory-postgres')
           .trim(),
       ),
     ).toBeTruthy();

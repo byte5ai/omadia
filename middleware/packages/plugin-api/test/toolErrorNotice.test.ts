@@ -197,7 +197,7 @@ describe('toolErrorFromException', () => {
 
 describe('refusals (#1343)', () => {
   const BLOCKED =
-    "plugin '@omadia/agent-seo-analyst' is not permitted to reach '10.0.0.5' — is a private, " +
+    "plugin '@idaria/agent-seo-analyst' is not permitted to reach '10.0.0.5' — is a private, " +
     'loopback, link-local or otherwise non-public address (audit mode: public-web). The ' +
     'requested URL was NOT analysed — ask the operator to widen the audit mode or add the ' +
     'host to the allow-list.';
@@ -230,20 +230,20 @@ describe('refusals (#1343)', () => {
   });
 
   it("passes the kernel's ctx.http refusals through", () => {
-    const forbidden = new HttpForbiddenError('@omadia/x', 'api.example.com');
+    const forbidden = new HttpForbiddenError('@idaria/x', 'api.example.com');
     assert.equal(modelReadableToolErrorMessage(forbidden), forbidden.message);
-    const rate = new HttpRateLimitError('@omadia/x');
+    const rate = new HttpRateLimitError('@idaria/x');
     assert.equal(modelReadableToolErrorMessage(rate), rate.message);
     const blocked = Object.assign(new Error(BLOCKED), { name: 'HttpBlockedAddressError' });
     assert.equal(modelReadableToolErrorMessage(blocked), BLOCKED);
   });
 
   it('keeps the outcome unknown for a kernel ctx.http block the tool did not catch', () => {
-    const forbidden = new HttpForbiddenError('@omadia/x', 'hooks.example.com');
+    const forbidden = new HttpForbiddenError('@idaria/x', 'hooks.example.com');
     const notice = toolErrorFromException('crm_update', forbidden, { log: null });
     assert.equal(
       notice,
-      `${TOOL_ERROR_PREFIX} tool \`crm_update\` was stopped by omadia: ${forbidden.message} ` +
+      `${TOOL_ERROR_PREFIX} tool \`crm_update\` was stopped by idaria: ${forbidden.message} ` +
         'Anything the tool did before this point may have taken effect, so do not repeat a call that changes data.',
     );
     assert.equal(isUnknownOutcomeToolErrorNotice(notice), true);

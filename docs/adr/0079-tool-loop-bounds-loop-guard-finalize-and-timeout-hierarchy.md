@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #240 (cap 25→100, loop guard, best-effort finalize), #550
+- **Deciders:** idaria maintainers; #240 (cap 25→100, loop guard, best-effort finalize), #550
   (timeout hierarchy, W3-A/W4), #1211 (finalize pass shape)
 - **Supersedes:** —
 
@@ -51,8 +51,8 @@ Chosen option: **A**.
   prefix survives); every other provider gets `tools: []`. The directive rides in the per-turn
   system hint, never in a user message.
 - **Wall-clock budget is opt-in.** `max_turn_seconds` defaults to 0 (off).
-- **Timeout hierarchy.** Inner `OMADIA_MCP_CALL_TIMEOUT_MS` (60 s idle per request), middle
-  `OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` (180 s), outer `OMADIA_TOOL_DISPATCH_TIMEOUT_MS`
+- **Timeout hierarchy.** Inner `IDARIA_MCP_CALL_TIMEOUT_MS` (60 s idle per request), middle
+  `IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS` (180 s), outer `IDARIA_TOOL_DISPATCH_TIMEOUT_MS`
   (240 s, 0 = none). The outer bound must be strictly looser than the MCP layer's worst case with
   retries included. `assertTimeoutHierarchy()` runs at boot and throws; the resolver does not
   clamp, because a substituted number hides the misconfiguration.

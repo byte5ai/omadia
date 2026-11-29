@@ -28,8 +28,8 @@ import type {
   AgentEndOfServiceReason,
   ArchetypeProcessEnded,
   ArchetypeProcessesService,
-} from '@omadia/plugin-api';
-import { archetypeOf, type ArchetypeBearer, type SystemNoticeRequest } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import { archetypeOf, type ArchetypeBearer, type SystemNoticeRequest } from '@idaria/orchestrator';
 
 import type { AuditActor, AuditEntryInput } from '../auth/adminAuditLog.js';
 

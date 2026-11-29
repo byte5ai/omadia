@@ -99,7 +99,7 @@ const registryBackends: ReadonlyArray<{
   {
     name: 'FileInstalledRegistry',
     async create(t) {
-      const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-reg-block-'));
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-reg-block-'));
       t.after(() => fs.rm(dir, { recursive: true, force: true }));
       const file = path.join(dir, 'installed.json');
       const registry = new FileInstalledRegistry(file);
@@ -337,7 +337,7 @@ describe('last_activated_at (OM-16)', () => {
   });
 
   it('FileInstalledRegistry loads a pre-OM-16 file that lacks the field', async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-reg-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-reg-'));
     const file = path.join(dir, 'installed.json');
     // Byte-for-byte an old registry file: no `last_activated_at` anywhere.
     await fs.writeFile(

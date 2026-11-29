@@ -1,13 +1,13 @@
 /**
  * Spec 004 Phase B (FR-B4) — PKCE helpers are exported as pure SDK functions
- * from `@omadia/plugin-api`, so plugins running their own redirect flows mint
+ * from `@idaria/plugin-api`, so plugins running their own redirect flows mint
  * a verifier/challenge pair without reaching into the kernel.
  */
 
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { generateCodeVerifier, computeCodeChallenge } from '@omadia/plugin-api';
+import { generateCodeVerifier, computeCodeChallenge } from '@idaria/plugin-api';
 
 test('SDK PKCE matches RFC 7636 Appendix B sample vector', () => {
   const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';

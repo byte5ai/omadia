@@ -1,4 +1,4 @@
-# `@omadia/plugin-api`
+# `@idaria/plugin-api`
 
 The shared type contract between the kernel and every plugin. The kernel imports it to build
 `PluginContext`; each plugin imports it to describe what it needs. Nothing in here has a runtime

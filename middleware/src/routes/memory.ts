@@ -7,15 +7,15 @@ import type {
   ExcerptSource,
   KnowledgeGraph,
   MemorableKind,
-} from '@omadia/plugin-api';
-import { AGENT_SCOPE_SEP, userNodeId } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { AGENT_SCOPE_SEP, userNodeId } from '@idaria/plugin-api';
 
 /**
  * Slice 3b — REST surface for MemorableKnowledge + ACL operations.
  *
  * Mounted under `/api/v1/memory` with `optionalAuth` (mirrors the
  * `/api/chat` pattern): authenticated callers get
- * `req.session.omadia_user_id` populated so the router can auto-derive
+ * `req.session.idaria_user_id` populated so the router can auto-derive
  * `aclOwners = [session]` on create and authorise mutations against
  * the same identity. Anonymous calls are NOT 401-blocked — they can
  * still hit the read paths but get the strict ACL filter (which means
@@ -41,7 +41,7 @@ const CreateMemorySchema = z.object({
   summary: z.string().min(1).max(2000),
   rationale: z.string().min(1).max(10000).optional(),
   significance: z.number().min(0).max(1).optional(),
-  involvedOmadiaUserIds: z.array(z.string().uuid()).optional(),
+  involvedIdariaUserIds: z.array(z.string().uuid()).optional(),
   requiredEntityIds: z.array(z.string().min(1)).optional(),
   /** #1852 — kept only for turns the caller sent; others are dropped. */
   derivedFromTurnIds: z.array(z.string().min(1)).max(50).optional(),
@@ -70,7 +70,7 @@ const PatchExcerptSchema = z
 const PositionParamSchema = z.coerce.number().int().min(0).max(4);
 
 const OwnerMutationBodySchema = z.object({
-  omadiaUserId: z.string().uuid(),
+  idariaUserId: z.string().uuid(),
   reason: z.string().min(1).max(1000).optional(),
 });
 
@@ -114,7 +114,7 @@ const AuditQuerySchema = z.object({
 });
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;
@@ -211,7 +211,7 @@ export function createMemoryRouter(deps: {
     // #1852 — private stays private (owner rule 2026-11-24): a new entry is
     // the saver's alone. Naming someone else would put it into their
     // `/memories` and recall without their consent.
-    const foreign = [...(body.aclOwners ?? []), ...(body.involvedOmadiaUserIds ?? [])].filter(
+    const foreign = [...(body.aclOwners ?? []), ...(body.involvedIdariaUserIds ?? [])].filter(
       (id) => id !== sessionUserId,
     );
     if (foreign.length > 0) {
@@ -239,9 +239,9 @@ export function createMemoryRouter(deps: {
           ? { significance: body.significance }
           : {}),
         createdBy,
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         aclOwners: owners,
-        involvedOmadiaUserIds: involved,
+        involvedIdariaUserIds: involved,
         ...(body.requiredEntityIds
           ? { requiredEntityIds: body.requiredEntityIds }
           : {}),
@@ -336,12 +336,12 @@ export function createMemoryRouter(deps: {
     }
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(parsed.data.reason ? { reason: parsed.data.reason } : {}),
       };
       const owners = await deps.graph.addOwner(
         String(req.params['id'] ?? ''),
-        parsed.data.omadiaUserId,
+        parsed.data.idariaUserId,
         actor,
       );
       res.json({ owners });
@@ -361,7 +361,7 @@ export function createMemoryRouter(deps: {
       : undefined;
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(reason ? { reason } : {}),
       };
       const owners = await deps.graph.removeOwner(
@@ -390,7 +390,7 @@ export function createMemoryRouter(deps: {
     const body = parsed.data;
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(body.reason ? { reason: body.reason } : {}),
       };
       const patch = {
@@ -423,7 +423,7 @@ export function createMemoryRouter(deps: {
       : undefined;
     try {
       const actor: AclMutationOptions = {
-        actorOmadiaUserId: sessionUserId,
+        actorIdariaUserId: sessionUserId,
         ...(reason ? { reason } : {}),
       };
       await deps.graph.deleteMemory(String(req.params['id'] ?? ''), actor);
@@ -481,7 +481,7 @@ export function createMemoryRouter(deps: {
       const body = parsed.data;
       try {
         const actor: AclMutationOptions = {
-          actorOmadiaUserId: sessionUserId,
+          actorIdariaUserId: sessionUserId,
           ...(body.reason ? { reason: body.reason } : {}),
         };
         const patch = {

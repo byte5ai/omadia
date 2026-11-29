@@ -42,7 +42,7 @@ function openDialog(
 ): void {
   const element: React.ReactElement = (
     <InstallButton
-      pluginId="@omadia/plugin-discussion"
+      pluginId="@idaria/plugin-discussion"
       pluginName={NAME}
       installState="installed"
       enabled

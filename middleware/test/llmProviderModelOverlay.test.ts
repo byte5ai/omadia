@@ -18,7 +18,7 @@ import {
   resolveModelRef,
   type LlmProviderDescriptor,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 const M3: ModelInfo = {
   id: 'minimax:MiniMax-M3',

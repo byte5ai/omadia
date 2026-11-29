@@ -62,7 +62,7 @@ describe('resolveSetupTokenPolicy', () => {
   });
 
   it('the desktop flag WITHOUT a loopback bind still requires a token', () => {
-    for (const host of ['::', '0.0.0.0', '10.0.0.5', '192.168.1.20', 'localhost', 'omadia.example.com']) {
+    for (const host of ['::', '0.0.0.0', '10.0.0.5', '192.168.1.20', 'localhost', 'idaria.example.com']) {
       assert.deepEqual(
         resolveSetupTokenPolicy({ ...OPEN, desktopEmbedded: true, host }),
         { kind: 'generate' },
@@ -239,7 +239,7 @@ describe('initSetupToken (boot wiring)', () => {
  * `config` is parsed once at import, so each case loads `src/config.ts` in a
  * fresh child process with a controlled environment.
  */
-describe('config: ADMIN_SETUP_TOKEN and OMADIA_DESKTOP_EMBEDDED', () => {
+describe('config: ADMIN_SETUP_TOKEN and IDARIA_DESKTOP_EMBEDDED', () => {
   const CONFIG_URL = pathToFileURL(
     resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src', 'config.ts'),
   ).href;
@@ -247,10 +247,10 @@ describe('config: ADMIN_SETUP_TOKEN and OMADIA_DESKTOP_EMBEDDED', () => {
   function loadConfig(env: Record<string, string>): { ok: boolean; output: string } {
     const script =
       `const { config } = await import(${JSON.stringify(CONFIG_URL)});` +
-      'console.log(JSON.stringify({ token: config.ADMIN_SETUP_TOKEN ?? null, desktop: config.OMADIA_DESKTOP_EMBEDDED }));';
+      'console.log(JSON.stringify({ token: config.ADMIN_SETUP_TOKEN ?? null, desktop: config.IDARIA_DESKTOP_EMBEDDED }));';
     const base = { ...process.env };
     delete base['ADMIN_SETUP_TOKEN'];
-    delete base['OMADIA_DESKTOP_EMBEDDED'];
+    delete base['IDARIA_DESKTOP_EMBEDDED'];
     const res = spawnSync(
       process.execPath,
       ['--import', 'tsx', '--input-type=module', '-e', script],
@@ -281,7 +281,7 @@ describe('config: ADMIN_SETUP_TOKEN and OMADIA_DESKTOP_EMBEDDED', () => {
   it('a valid token and the desktop flag parse through', () => {
     const res = loadConfig({
       ADMIN_SETUP_TOKEN: 'operator-chosen-token-123',
-      OMADIA_DESKTOP_EMBEDDED: 'true',
+      IDARIA_DESKTOP_EMBEDDED: 'true',
     });
     assert.equal(res.ok, true, res.output);
     assert.match(res.output, /"token":"operator-chosen-token-123"/);

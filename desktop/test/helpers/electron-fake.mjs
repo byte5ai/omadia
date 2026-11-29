@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-electron-fake-'));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-electron-fake-'));
 
 export const app = {
   isPackaged: false,
@@ -21,7 +21,7 @@ export const app = {
     fs.mkdirSync(dir, { recursive: true });
     return dir;
   },
-  getName: () => 'omadia',
+  getName: () => 'idaria',
   getLocale: () => locale,
   on: () => app,
   quit: () => {},

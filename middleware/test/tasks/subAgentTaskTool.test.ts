@@ -7,14 +7,14 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import {
   InMemoryTaskStore,
   LocalSubAgent,
   createDomainTool,
   createLongRunningSubAgentTool,
   longRunningToolNames,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { registerDbSubAgentTools } from '../../src/agents/subAgentToolHydration.js';
 

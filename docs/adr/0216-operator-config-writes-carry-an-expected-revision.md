@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (decision after recommendation, reversible)
+- **Deciders:** idaria maintainers (decision after recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement

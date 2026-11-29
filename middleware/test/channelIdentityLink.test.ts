@@ -1,7 +1,7 @@
 /** ADR-0225 — `linkChannelIdentity` on the in-memory graph. */
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { LINK_CONTRACT } from './_helpers/channelIdentityLinkContract.js';
 

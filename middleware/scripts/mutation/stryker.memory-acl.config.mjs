@@ -48,7 +48,7 @@ export default {
     'src/routes/chatSessionAccess.ts',
   ],
   inPlace: true,
-  buildCommand: 'npm run build -w @omadia/orchestrator',
+  buildCommand: 'npm run build -w @idaria/orchestrator',
   // A mutant that only runs while a module loads needs a fresh process
   // anyway; the command runner gives every mutant one.
   ignoreStatic: false,

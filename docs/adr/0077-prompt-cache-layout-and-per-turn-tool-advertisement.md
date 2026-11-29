@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #550 (deterministic tool order, W0-3), #1634 (stable prompt
+- **Deciders:** idaria maintainers; #550 (deterministic tool order, W0-3), #1634 (stable prompt
   first, 1-hour cache), #1211 (finalize keeps the tool list), #1416 (per-turn availability,
   issues #1346/#1086), #474 (plugin readiness gate)
 - **Supersedes:** —

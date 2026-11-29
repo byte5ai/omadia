@@ -24,7 +24,7 @@ import {
   type SkillVerdictRiskCodesEntry,
 } from './skillVerdict.js';
 
-import type { McpToolDescriptor } from '@omadia/orchestrator';
+import type { McpToolDescriptor } from '@idaria/orchestrator';
 
 /** Serialized descriptors beyond this size are not scanned line-by-line; the
  *  verdict degrades to `too_large_to_scan` (visible, never silently passed). */

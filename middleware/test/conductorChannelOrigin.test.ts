@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { JsonObject, Step } from '@omadia/conductor-core';
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { JsonObject, Step } from '@idaria/conductor-core';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { RealStepEffects } from '../src/conductor/realStepEffects.js';
 

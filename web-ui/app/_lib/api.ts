@@ -930,7 +930,7 @@ export async function getInstalledPlugin(
 /**
  * #1507/#1508 — the instance's Privacy Shield posture. `shield_active` is
  * false while no `privacy.redact@1` provider runs (every turn goes to the LLM
- * unmasked); `force_guarded` is the org-wide `OMADIA_PRIVACY_FORCE_GUARDED`
+ * unmasked); `force_guarded` is the org-wide `IDARIA_PRIVACY_FORCE_GUARDED`
  * clamp that makes every per-plugin bypass ineffective; `provider_ids` are the
  * installed plugins providing the shield (non-empty while the shield is off
  * means installed but not running).
@@ -1876,7 +1876,7 @@ export type SessionRenewal =
 
 /** Window event fired after a successful renewal so other session readers
  *  on the page (AuthBadge's "valid until") can pick up the new expiry. */
-export const SESSION_RENEWED_EVENT = 'omadia:session-renewed';
+export const SESSION_RENEWED_EVENT = 'idaria:session-renewed';
 
 export interface AuthProviderSummary {
   id: string;
@@ -2132,7 +2132,7 @@ export interface AdminUser {
   last_login_at: string | null;
   /** #1840 — the knowledge-graph id the memory purge and owner lists use.
    *  Only on the detail response; null when the account has none yet. */
-  omadiaUserId?: string | null;
+  idariaUserId?: string | null;
 }
 
 export interface AdminUsersListResponse {
@@ -2428,7 +2428,7 @@ export async function getTemplateSlots(
 
 /**
  * Per-draft Monaco lib bundle (B.6-11). Returns the boilerplate's
- * `types.ts` + `@omadia/plugin-api` `.d.ts` exports as virtual
+ * `types.ts` + `@idaria/plugin-api` `.d.ts` exports as virtual
  * lib files keyed by virtual filesystem path. Consumed by the SlotEditor
  * Monaco mount handler via `addExtraLib`.
  */
@@ -3979,7 +3979,7 @@ export interface CreateMemoryRequest {
   summary: string;
   rationale?: string;
   significance?: number;
-  involvedOmadiaUserIds?: string[];
+  involvedIdariaUserIds?: string[];
   requiredEntityIds?: string[];
   derivedFromTurnIds?: string[];
   aclOwners?: string[];
@@ -4062,7 +4062,7 @@ export type MemorableAclAction =
 export interface MemorableAclAuditEntry {
   id: string;
   memoryExternalId: string;
-  actorOmadiaUserId: string;
+  actorIdariaUserId: string;
   actorChannelIdentityId?: string;
   action: MemorableAclAction;
   beforeOwners: string[];
@@ -4552,7 +4552,7 @@ export async function reclusterTopics(opts: {
 // /api/v1/memory above, so a dataset is only ever visible to its importer.
 //
 // The types mirror `DatasetSummary` / `DatasetColumnSchema` / `DatasetQueryResult`
-// in `@omadia/plugin-api` rather than importing them: web-ui does not depend on
+// in `@idaria/plugin-api` rather than importing them: web-ui does not depend on
 // the middleware workspace, so every backend shape it consumes is re-declared
 // here (same convention as `MemorableKnowledgeNode` above).
 // -----------------------------------------------------------------------------
@@ -4572,7 +4572,7 @@ export interface DatasetSummary {
   id: string;
   name: string;
   sourceFileName: string;
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   rowCount: number;
   columns: DatasetColumnSchema[];
   createdAt: string;
@@ -4781,7 +4781,7 @@ export interface MemoryPurgePreviewResult {
   /** #2292 — the person's accounts whose open web sessions the purge ends. */
   sessionAccountCount?: number;
   /** #1840 — the person a user-axis selector resolved to. */
-  resolvedUser?: { omadiaUserId: string; via: string };
+  resolvedUser?: { idariaUserId: string; via: string };
   /** Top-level entries a re-seed resets and writes back (#1335). */
   reseedEntries: string[];
   warnings: MemoryPurgeWarning[];
@@ -6074,7 +6074,7 @@ export async function cancelConductorRun(slug: string, runId: string): Promise<{
 }
 
 // Workflow templates (#429) — curated, slot-parameterized starting points bundled with
-// the middleware. Wire shapes mirror @omadia/conductor-core's TemplateManifest locally,
+// the middleware. Wire shapes mirror @idaria/conductor-core's TemplateManifest locally,
 // following this file's convention (web-ui does not depend on middleware workspace
 // packages).
 
@@ -6425,7 +6425,7 @@ export async function conductorBuilderTurn(body: {
 // In-app issue reporting — "Create Issue" button (/api/v1/issues)
 //
 // The operator writes a free-form note, the primary connected LLM phrases
-// it into a clean English GitHub issue, and it is filed to byte5ai/omadia
+// it into a clean English GitHub issue, and it is filed to byte5ai/idaria
 // as the operator's OWN GitHub account (operator OAuth). The access token
 // never reaches the browser — the UI only ever sees { connected, login }.
 // -----------------------------------------------------------------------------
@@ -6688,7 +6688,7 @@ export async function listWebhookSubscriptionDeliveries(
 // Public API keys (issues #438/#439; admin UI follow-through #567) —
 // /api/public/v1/admin/keys.
 //
-// This router lives in @omadia/channel-api, not under /v1/operator/* like the
+// This router lives in @idaria/channel-api, not under /v1/operator/* like the
 // rest of this file's admin surfaces — it is mounted at API_PREFIX
 // `/api/public/v1`, gated by the same operator-session cookie via its own
 // `operatorAuth` middleware (see adminKeysRouter.ts). getJson/postJson still

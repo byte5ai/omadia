@@ -54,7 +54,7 @@ const IDLE_POLL_MS = 30_000;
 const ACTIVE_POLL_MS = 4_000;
 
 /** localStorage key for the run this browser is watching. */
-const INFLIGHT_KEY = 'omadia.adminUpdate.inflight';
+const INFLIGHT_KEY = 'idaria.adminUpdate.inflight';
 /** A remembered run older than this is a leftover (tab closed mid-update,
  *  sidecar restarted since) and is dropped on read instead of resuming as an
  *  instantly-stalled dialog. Comfortably above the sidecar's 5 min gate plus
@@ -262,9 +262,9 @@ export function UpdateClient({ webUiApp }: UpdateClientProps): React.ReactElemen
     return [
       // Middleware first: it runs the schema migrations at boot.
       `fly deploy --app ${mw} --config fly/middleware.fly.toml \\`,
-      `  --image ghcr.io/byte5ai/omadia-middleware:${version}`,
+      `  --image ghcr.io/byte5ai/idaria-middleware:${version}`,
       `fly deploy --app ${ui} --config fly/web-ui.fly.toml \\`,
-      `  --image ghcr.io/byte5ai/omadia-web-ui:${version}`,
+      `  --image ghcr.io/byte5ai/idaria-web-ui:${version}`,
     ].join('\n');
   }, [status?.platform?.appName, target, webUiApp]);
   const executorReady =

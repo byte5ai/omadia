@@ -38,7 +38,7 @@ import {
   type NewCredentialGrantInput,
   type NewCredentialInput,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 interface CredentialRow {
   id: string;

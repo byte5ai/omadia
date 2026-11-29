@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); design in
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); design in
   `specs/005-declarative-oauth-broker-atlassian/spec.md` (decisions E1–E5), implemented in
   #325; tool readiness from #474
 - **Supersedes:** —
@@ -85,7 +85,7 @@ Chosen option: **A** (`middleware/src/plugins/oauth/`).
   separated by the audience claim only.
 - ⚪ **Neutral:** Provider-specific steps after the first token (for Atlassian, resolving
   the cloud id) are the plugin's job (spec E6). The PKCE helpers live in
-  `@omadia/plugin-api`, shared with plugins that run a redirect flow of their own.
+  `@idaria/plugin-api`, shared with plugins that run a redirect flow of their own.
 
 ## Pros and Cons of the Options
 

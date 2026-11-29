@@ -211,7 +211,7 @@ function envelope(overrides: Record<string, unknown> = {}): Record<string, unkno
     },
     teams_bots_sync: {
       state: 'missing',
-      plugin_id: '@omadia/channel-teams',
+      plugin_id: '@idaria/channel-teams',
       config_key: 'teams_bots',
     },
     ...overrides,
@@ -356,7 +356,7 @@ function everyEmittedKey(): readonly string[] {
       envelope({
         teams_bots_sync: {
           state,
-          plugin_id: '@omadia/channel-teams',
+          plugin_id: '@idaria/channel-teams',
           config_key: 'teams_bots',
         },
       }),
@@ -451,7 +451,7 @@ describe('i18n coverage', () => {
   it('renders the taken-global-handle failure with its own copy (#921)', () => {
     const detail = {
       code: 'bot_handle_unavailable',
-      raw: "bot_handle_unavailable: Azure bot handle 'omadia-hr-7034c271' is already registered to another bot application",
+      raw: "bot_handle_unavailable: Azure bot handle 'idaria-hr-7034c271' is already registered to another bot application",
     } as const;
     expect(teamsIdentityErrorMessages(detail).map((m) => m.key)).toEqual([
       'errors.bot_handle_unavailable.what',
@@ -472,7 +472,7 @@ describe('teamsBotConfigMessages reflects the live sync state', () => {
       envelope({
         teams_bots_sync: {
           state,
-          plugin_id: '@omadia/channel-teams',
+          plugin_id: '@idaria/channel-teams',
           config_key: 'teams_bots',
         },
       }),
@@ -516,7 +516,7 @@ describe('teamsBotConfigMessages reflects the live sync state', () => {
       envelope({
         teams_bots_sync: {
           state: 'missing',
-          plugin_id: '@omadia/channel-teams',
+          plugin_id: '@idaria/channel-teams',
           config_key: 'teams_bots',
         },
       }),
@@ -524,7 +524,7 @@ describe('teamsBotConfigMessages reflects the live sync state', () => {
     const messages = teamsBotConfigMessages(view);
     expect(messages[0]?.values).toEqual({
       field: 'teams_bots',
-      plugin: '@omadia/channel-teams',
+      plugin: '@idaria/channel-teams',
     });
     expect(messages[1]?.values).toEqual({ field: 'teams_bots' });
   });

@@ -23,7 +23,7 @@
  *
  * ## Interaction with the per-tool dispatch deadline
  *
- * A separate unit adds `OMADIA_TOOL_DISPATCH_TIMEOUT_MS` (default 240 s) around
+ * A separate unit adds `IDARIA_TOOL_DISPATCH_TIMEOUT_MS` (default 240 s) around
  * tool dispatch. It does not interact with this path in any harmful way, BY
  * CONSTRUCTION: every handler here is bounded by a store round-trip, so
  * `_start` returns in milliseconds and can never approach that deadline. The
@@ -40,8 +40,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { NativeTextToolHandler, NativeToolSpec } from '@omadia/plugin-api';
-import { toolErrorFromException } from '@omadia/plugin-api';
+import type { NativeTextToolHandler, NativeToolSpec } from '@idaria/plugin-api';
+import { toolErrorFromException } from '@idaria/plugin-api';
 
 import {
   TASK_CONTEXT_KEY,
@@ -61,7 +61,7 @@ import {
   currentExecutionContext,
   runDetachedInExecutionContext,
   type ModelExecutionContext,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 /**
  * Owner recorded when nothing identifies the caller.

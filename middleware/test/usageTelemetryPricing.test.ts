@@ -7,7 +7,7 @@ import {
   computeCostUsd,
   priceForModel,
   type UsageTokens,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { BUILTIN_LLM_PROVIDERS } from '../src/platform/builtinLlmProviders.js';
 

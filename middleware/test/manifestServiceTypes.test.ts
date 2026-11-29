@@ -14,7 +14,7 @@ function manifest(extra: Record<string, unknown> = {}): Record<string, unknown> 
   return {
     schema_version: '1',
     identity: {
-      id: '@omadia/integration-odoo',
+      id: '@idaria/integration-odoo',
       kind: 'integration',
       domain: 'odoo',
       name: 'Odoo Integration',
@@ -34,15 +34,15 @@ test('parses a well-formed service_types block', () => {
   const plugin = adaptManifestV1(
     manifest({
       service_types: [
-        { service: 'odoo.client', type: { from: '@omadia/integration-odoo', name: 'OdooClient' } },
-        { service: 'odoo.cache', type: { from: '@omadia/integration-odoo', name: 'OdooResponseCache' } },
+        { service: 'odoo.client', type: { from: '@idaria/integration-odoo', name: 'OdooClient' } },
+        { service: 'odoo.cache', type: { from: '@idaria/integration-odoo', name: 'OdooResponseCache' } },
       ],
     }),
   );
   assert.ok(plugin);
   assert.deepEqual(plugin.service_types, [
-    { service: 'odoo.client', type: { from: '@omadia/integration-odoo', name: 'OdooClient' } },
-    { service: 'odoo.cache', type: { from: '@omadia/integration-odoo', name: 'OdooResponseCache' } },
+    { service: 'odoo.client', type: { from: '@idaria/integration-odoo', name: 'OdooClient' } },
+    { service: 'odoo.cache', type: { from: '@idaria/integration-odoo', name: 'OdooResponseCache' } },
   ]);
 });
 
@@ -50,13 +50,13 @@ test('trims surrounding whitespace on service / from / name', () => {
   const plugin = adaptManifestV1(
     manifest({
       service_types: [
-        { service: '  odoo.client  ', type: { from: ' @omadia/integration-odoo ', name: ' OdooClient ' } },
+        { service: '  odoo.client  ', type: { from: ' @idaria/integration-odoo ', name: ' OdooClient ' } },
       ],
     }),
   );
   assert.ok(plugin);
   assert.deepEqual(plugin.service_types, [
-    { service: 'odoo.client', type: { from: '@omadia/integration-odoo', name: 'OdooClient' } },
+    { service: 'odoo.client', type: { from: '@idaria/integration-odoo', name: 'OdooClient' } },
   ]);
 });
 
@@ -64,10 +64,10 @@ test('drops malformed entries (missing service / type.from / type.name) but keep
   const plugin = adaptManifestV1(
     manifest({
       service_types: [
-        { service: 'odoo.client', type: { from: '@omadia/integration-odoo', name: 'OdooClient' } },
-        { type: { from: '@omadia/integration-odoo', name: 'NoService' } }, // no service
+        { service: 'odoo.client', type: { from: '@idaria/integration-odoo', name: 'OdooClient' } },
+        { type: { from: '@idaria/integration-odoo', name: 'NoService' } }, // no service
         { service: 'odoo.broken', type: { name: 'NoFrom' } }, // no type.from
-        { service: 'odoo.broken2', type: { from: '@omadia/integration-odoo' } }, // no type.name
+        { service: 'odoo.broken2', type: { from: '@idaria/integration-odoo' } }, // no type.name
         { service: 'odoo.broken3' }, // no type at all
         'not-an-object', // wrong shape
       ],
@@ -75,7 +75,7 @@ test('drops malformed entries (missing service / type.from / type.name) but keep
   );
   assert.ok(plugin);
   assert.deepEqual(plugin.service_types, [
-    { service: 'odoo.client', type: { from: '@omadia/integration-odoo', name: 'OdooClient' } },
+    { service: 'odoo.client', type: { from: '@idaria/integration-odoo', name: 'OdooClient' } },
   ]);
 });
 

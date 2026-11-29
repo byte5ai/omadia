@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 /**
  * Slice 7 — semantic recall over MemorableKnowledge + PalaiaExcerpt.
@@ -74,7 +74,7 @@ async function seedCluster(
     email,
     emailVerified: true,
   });
-  return cluster.omadiaUserId;
+  return cluster.idariaUserId;
 }
 
 /** Direction-aligned vectors so cosine ≈ 1; anti-aligned for ≈ -1.  */
@@ -90,14 +90,14 @@ describe('Slice 7 · MK semantic search', () => {
       kind: 'reference',
       summary: 'matchable',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     kg.setEmbedding(created.memorableKnowledgeNodeId, VEC_A);
 
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A_NEAR,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(hits.length, 1);
     assert.equal(hits[0]!.mk.id, created.memorableKnowledgeNodeId);
@@ -111,12 +111,12 @@ describe('Slice 7 · MK semantic search', () => {
       kind: 'insight',
       summary: 'never embedded',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(hits.length, 0);
   });
@@ -129,13 +129,13 @@ describe('Slice 7 · MK semantic search', () => {
       kind: 'decision',
       summary: 'private to alice',
       createdBy: `web:${alice}`,
-      involvedOmadiaUserIds: [alice],
+      involvedIdariaUserIds: [alice],
       aclOwners: [alice],
     });
     kg.setEmbedding(created.memorableKnowledgeNodeId, VEC_A);
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: bob,
+      viewerIdariaUserId: bob,
     });
     assert.equal(hits.length, 0);
   });
@@ -147,13 +147,13 @@ describe('Slice 7 · MK semantic search', () => {
       kind: 'insight',
       summary: 'orthogonal',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     kg.setEmbedding(created.memorableKnowledgeNodeId, VEC_B);
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
       minSimilarity: 0.3,
     });
     assert.equal(hits.length, 0); // cosine(VEC_A, VEC_B) = 0
@@ -166,18 +166,18 @@ describe('Slice 7 · MK semantic search', () => {
       kind: 'insight',
       summary: 'before edit',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
     });
     kg.setEmbedding(created.memorableKnowledgeNodeId, VEC_A);
     await kg.updateMemorableKnowledge(
       created.memorableKnowledgeNodeId,
       { summary: 'after edit' },
-      { actorOmadiaUserId: owner },
+      { actorIdariaUserId: owner },
     );
     const hits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(hits.length, 0);
   });
@@ -191,7 +191,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
       kind: 'reference',
       summary: 'with excerpts',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['quote one', 'quote two'], source: 'llm' },
     });
@@ -203,7 +203,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
 
     const hits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(hits.length, 1);
     assert.equal(hits[0]!.parentMkId, created.memorableKnowledgeNodeId);
@@ -218,7 +218,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
       kind: 'reference',
       summary: 'private',
       createdBy: `web:${alice}`,
-      involvedOmadiaUserIds: [alice],
+      involvedIdariaUserIds: [alice],
       aclOwners: [alice],
       palaiaExcerpts: { texts: ['secret quote'], source: 'llm' },
     });
@@ -229,7 +229,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
 
     const hits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: bob,
+      viewerIdariaUserId: bob,
     });
     assert.equal(hits.length, 0);
   });
@@ -241,7 +241,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
       kind: 'insight',
       summary: 'patchable excerpts',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['original'], source: 'llm' },
     });
@@ -253,11 +253,11 @@ describe('Slice 7 · Excerpt semantic search', () => {
       created.memorableKnowledgeNodeId,
       0,
       { text: 'edited' },
-      { actorOmadiaUserId: owner },
+      { actorIdariaUserId: owner },
     );
     const hits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(hits.length, 0);
   });
@@ -269,7 +269,7 @@ describe('Slice 7 · Excerpt semantic search', () => {
       kind: 'insight',
       summary: 'doomed',
       createdBy: `web:${owner}`,
-      involvedOmadiaUserIds: [owner],
+      involvedIdariaUserIds: [owner],
       aclOwners: [owner],
       palaiaExcerpts: { texts: ['will-be-gone'], source: 'llm' },
     });
@@ -279,15 +279,15 @@ describe('Slice 7 · Excerpt semantic search', () => {
     kg.setEmbedding(created.memorableKnowledgeNodeId, VEC_A);
     kg.setEmbedding(excerpts[0]!.id, VEC_A);
     await kg.deleteMemory(created.memorableKnowledgeNodeId, {
-      actorOmadiaUserId: owner,
+      actorIdariaUserId: owner,
     });
     const mkHits = await kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     const excerptHits = await kg.searchExcerptsByEmbedding({
       queryEmbedding: VEC_A,
-      viewerOmadiaUserId: owner,
+      viewerIdariaUserId: owner,
     });
     assert.equal(mkHits.length, 0);
     assert.equal(excerptHits.length, 0);

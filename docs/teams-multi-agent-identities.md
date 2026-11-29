@@ -1,13 +1,13 @@
-# Mehrere omadia-Agenten als benannte Bots in Microsoft Teams
+# Mehrere idaria-Agenten als benannte Bots in Microsoft Teams
 
 | | |
 |---|---|
-| **Status** | Live (Epic byte5ai/omadia#860, Waves W0a / W0b / W1a / W2a / W5) |
+| **Status** | Live (Epic byte5ai/idaria#860, Waves W0a / W0b / W1a / W2a / W5) |
 | **Zielgruppe** | Operator/Admin mit Azure-Portal-Zugriff |
-| **Verifiziert gegen** | `byte5ai/omadia@main` (69f3f5bc), `@omadia/integration-microsoft365` 0.3.1, `@omadia/channel-teams` 0.21.0 |
+| **Verifiziert gegen** | `byte5ai/idaria@main` (69f3f5bc), `@idaria/integration-microsoft365` 0.3.1, `@idaria/channel-teams` 0.21.0 |
 | **Stand** | 2026-08-27 |
 
-Diese Anleitung führt von null zu mehreren benannten omadia-Agenten, die in Microsoft
+Diese Anleitung führt von null zu mehreren benannten idaria-Agenten, die in Microsoft
 Teams als jeweils eigener Bot auftreten — mit eigenem Namen, eigenem Icon und eigener
 App-Registrierung. Sie beschreibt den Weg über die Operator-Oberfläche und den
 gleichwertigen Weg über die REST-API.
@@ -16,7 +16,7 @@ gleichwertigen Weg über die REST-API.
 
 ## 1. Was das Feature kann
 
-omadia stellt pro Agent eine eigene Teams-Identität bereit:
+idaria stellt pro Agent eine eigene Teams-Identität bereit:
 **1 Agent = 1 Entra-App-Registrierung + 1 Azure-Bot + 1 generiertes Teams-App-Paket.**
 Die Provisionierung läuft als asynchrone Kette
 
@@ -28,14 +28,14 @@ Entra-App → Azure-Bot → App-Paket → Tenant-Katalog → Team-Install
 (Tabelle `agent_teams_identities`, Core-Migration `0049`). Ein Abbruch setzt genau dort
 wieder auf, wo er stehengeblieben ist.
 
-Ein einzelnes `@omadia/channel-teams`-Plugin betreibt dabei beliebig viele Bots
+Ein einzelnes `@idaria/channel-teams`-Plugin betreibt dabei beliebig viele Bots
 gleichzeitig; jeder Bot empfängt unter seinem eigenen Pfad
 `/api/teams/<botSlug>/messages`.
 
 ### Die harte Plattform-Wahrheit
 
 Vier Punkte, die nicht verhandelbar sind, weil sie aus Microsoft Teams kommen und nicht
-aus omadia:
+aus idaria:
 
 - **Kein Namenswechsel pro Nachricht.** Anzeigename und Icon einer Bot-Nachricht kommen
   aus dem Teams-App-Paket, nicht aus dem Nachrichten-Payload. Wer N sichtbar
@@ -69,11 +69,11 @@ aus omadia:
 
 | Plugin | Mindestversion | Warum |
 |---|---|---|
-| `@omadia/integration-microsoft365` | **0.3.1** (für Team-Deinstallation: **0.4.0**) | stellt die Capability `teamsProvisioner@1` bereit; ab 0.3.1 zusätzlich `getCatalogApp` (Katalog-Lookup ohne Upload), ab 0.4.0 `uninstallFromTeam` (App wieder aus einem Team entfernen, siehe 5.1) |
-| `@omadia/channel-teams` | **0.21.0** | `teams_bots[]` (Multi-Bot ab 0.20.0), `teams_agent_apps[]` + Auto-Invite (0.21.0) |
-| omadia-Middleware | **v0.136.2** | ältere Versionen lehnen das Plugin-Paket von channel-teams 0.21.0 am Ingest-Gate ab (siehe Troubleshooting) |
+| `@idaria/integration-microsoft365` | **0.3.1** (für Team-Deinstallation: **0.4.0**) | stellt die Capability `teamsProvisioner@1` bereit; ab 0.3.1 zusätzlich `getCatalogApp` (Katalog-Lookup ohne Upload), ab 0.4.0 `uninstallFromTeam` (App wieder aus einem Team entfernen, siehe 5.1) |
+| `@idaria/channel-teams` | **0.21.0** | `teams_bots[]` (Multi-Bot ab 0.20.0), `teams_agent_apps[]` + Auto-Invite (0.21.0) |
+| idaria-Middleware | **v0.136.2** | ältere Versionen lehnen das Plugin-Paket von channel-teams 0.21.0 am Ingest-Gate ab (siehe Troubleshooting) |
 
-Beide Plugin-Versionen sind der aktuelle Stand auf `hub.omadia.ai` (Registry-Poll
+Beide Plugin-Versionen sind der aktuelle Stand auf `hub.idaria.ai` (Registry-Poll
 2026-08-27). „Mindestversion" heißt: neuere Versionen sind in Ordnung, ältere nicht.
 
 ### 2.2 Kernel-Migrationen
@@ -105,7 +105,7 @@ byte-identisch weiter.
   nicht; alle Teams-Identity-Endpunkte antworten `503 teams_identity_unavailable`.
 - **`TEAMS_PUBLIC_BASE_URL`** (Fallback: `PUBLIC_BASE_URL`) — daraus baut der Kernel den
   Messaging-Endpoint jedes Bots als
-  `https://<your-omadia-host>/api/teams/<botSlug>/messages`. Der Builder
+  `https://<your-idaria-host>/api/teams/<botSlug>/messages`. Der Builder
   (`buildTeamsBotMessagingEndpoint`) erzwingt **https** (Azure lehnt Nicht-TLS-
   Bot-Endpoints ab) und verbietet Credentials, Query-String und Fragment in der
   Basis-URL.
@@ -203,7 +203,7 @@ connector — configure them, then re-run provisioning (the app registration is 
 ```
 
 Der Azure-Bot muss dann manuell angelegt werden (Messaging-Endpoint:
-`https://<your-omadia-host>/api/teams/<botSlug>/messages`), oder man trägt die
+`https://<your-idaria-host>/api/teams/<botSlug>/messages`), oder man trägt die
 ARM-Felder nach und startet die Provisionierung erneut.
 
 Netzwerk-Egress: Der Connector deklariert `login.microsoftonline.com`,
@@ -216,7 +216,7 @@ Azure-Bot-Schritt schon transportseitig geblockt.
 
 ### Schritt 1 — M365-Connector konfigurieren
 
-`@omadia/integration-microsoft365` (≥ 0.3.1) installieren und konfigurieren:
+`@idaria/integration-microsoft365` (≥ 0.3.1) installieren und konfigurieren:
 
 | Feld | Label | Pflicht |
 |---|---|---|
@@ -234,7 +234,7 @@ Kontrolle: `GET /api/v1/operator/agents/<slug>/teams-identity` liefert
 
 ### Schritt 3 — channel-teams konfigurieren (`teams_bots`)
 
-`@omadia/channel-teams` (≥ 0.21.0) installieren. Das Setup-Feld **`teams_bots`**
+`@idaria/channel-teams` (≥ 0.21.0) installieren. Das Setup-Feld **`teams_bots`**
 („Teams Bots (JSON)") nimmt ein JSON-Array von Bot-Identitäten:
 
 ```json
@@ -288,7 +288,7 @@ Setup-Feld **`teams_agent_apps`** („Auto-Invite Agenten-Apps (JSON)"), JSON-Ar
 ]
 ```
 
-- `agentSlug` ist der omadia-Conductor-Slug — reines Label/Status, **kein Routing**.
+- `agentSlug` ist der idaria-Conductor-Slug — reines Label/Status, **kein Routing**.
 - `teamsAppExternalId` ist die Manifest-ID (`externalId`) und der Lookup-Schlüssel.
 - `teamsAppId` (Graph-Katalog-ID) überspringt den Katalog-Lookup; ohne sie wird
   `getCatalogApp` des Connectors (≥ 0.3.1) genutzt, sofern vorhanden.
@@ -347,7 +347,7 @@ ist* und einem aufklappbaren „Technisches Detail":
 | `consent_missing` | „Microsoft hat die Anfrage abgelehnt, weil eine Tenant-Administration die Admin-Zustimmung für die benötigten Berechtigungen noch nicht erteilt hat." + Liste der fehlenden Berechtigungen + Link auf die Entra-Doku. Ein erneuter Lauf ohne die Zustimmung ändert nichts. |
 | `arm_not_configured` | „Die Entra-App-Registrierung wurde angelegt, für den Bot selbst fehlen aber Azure-Setup-Felder, die am M365-Connector noch leer sind." + Liste der Felder + ausdrücklich: „Hier stehenzubleiben ist völlig in Ordnung. Die App-Registrierung bleibt bestehen … der Agent ist nicht kaputt — er hat nur noch keinen Teams-Bot." |
 | `throttled` | „Microsoft hat die Provisioning-Anfragen gedrosselt …" — inklusive Wartezeit, wenn Microsoft eine genannt hat. „An der Konfiguration ist nichts falsch." |
-| `unknown` | „Das Provisioning wurde aus einem Grund gestoppt, den omadia nicht einordnen kann." → technisches Detail ansehen |
+| `unknown` | „Das Provisioning wurde aus einem Grund gestoppt, den idaria nicht einordnen kann." → technisches Detail ansehen |
 
 Zwei Zustände sind bewusst **keine** Fehler, sondern graue Hinweise:
 `teams_identity_unavailable` und `teams_provisioner_unavailable`.
@@ -367,7 +367,7 @@ Plugin-Config:
 
 | Zustand | Was oben steht | Was zu tun ist |
 |---|---|---|
-| `synced` | „Bereits übernommen — das Provisioning hat diese Konfiguration in `@omadia/channel-teams` geschrieben und das Plugin neu geladen." | Nichts. Der Block bleibt sichtbar, um ihn gegen das Konfigurierte zu vergleichen oder anderswo wiederzuverwenden |
+| `synced` | „Bereits übernommen — das Provisioning hat diese Konfiguration in `@idaria/channel-teams` geschrieben und das Plugin neu geladen." | Nichts. Der Block bleibt sichtbar, um ihn gegen das Konfigurierte zu vergleichen oder anderswo wiederzuverwenden |
 | `missing` | „Ein manueller Schritt fehlt noch …" | Provisioning erneut ausführen — oder den Block einfügen |
 | `out_of_sync` | „Im Teams-Channel-Plugin steht eine abweichende Konfiguration für diesen Bot." | Von Hand bearbeitet oder ein Schreibvorgang lief nicht zu Ende: ersetzen oder erneut provisionieren |
 | `plugin_not_installed` | „Das Teams-Channel-Plugin ist nicht installiert …" | Plugin installieren und aktivieren; der nächste Lauf schreibt den Eintrag |
@@ -398,7 +398,7 @@ Content-Type: application/json
 | `display_name` | string | nein | 1–120 Zeichen; Default: der Name des Agenten |
 
 ```bash
-curl -X POST "https://<your-omadia-host>/api/v1/operator/agents/vertriebs-agent/teams-identity" \
+curl -X POST "https://<your-idaria-host>/api/v1/operator/agents/vertriebs-agent/teams-identity" \
   -H "Content-Type: application/json" \
   -d '{"team_id":"19:xxxxxxxx@thread.tacv2","bot_slug":"vertriebs-agent","display_name":"Vertriebs-Agent"}'
 ```
@@ -546,7 +546,7 @@ API gewinnt gegen den Backoff, aber nie gegen den Deckel.
 | `throttled: … (gave up after N attempts; retry after Ms)` | erreichter State bleibt erhalten | 429-Drosselung, Retry-Budget erschöpft | später erneut POSTen — der Fortschritt ist echt und bleibt erhalten |
 | `… (gave up after N attempts)` | erreichter State bleibt bei „Provisioner gerade weg"; sonst `failed` | Retry-Budget erschöpft | später erneut POSTen |
 | `enqueue_failed: <message>` | unverändert | Das Einreihen selbst schlug fehl; es läuft nichts | Log `[operator-agents] teams provisioning enqueue for '<slug>' failed:` bzw. `… was refused:` prüfen, dann POST erneut |
-| `teams_app_package_assets_unavailable: …` | `failed` nach Retries | Das App-Paket-Template ist nicht ladbar | `@omadia/channel-teams` muss installiert sein und `appPackage/{manifest.json.template,color.png,outline.png}` mitbringen |
+| `teams_app_package_assets_unavailable: …` | `failed` nach Retries | Das App-Paket-Template ist nicht ladbar | `@idaria/channel-teams` muss installiert sein und `appPackage/{manifest.json.template,color.png,outline.png}` mitbringen |
 
 **Merksatz zur Fehlerpolitik:** `consent_missing` ist terminal (Retry kann nichts
 ausrichten, bevor ein Admin zustimmt). `arm_not_configured` ist *nicht* terminal — es
@@ -557,7 +557,7 @@ wiederholt und stürzen nie ab; der erreichte Zustand bleibt stehen.
 
 **Der Normalfall braucht keinen Handgriff.** Erreicht der Provisioning-Lauf den Zustand
 `installed`, schreibt der Kernel den `teams_bot`-Eintrag selbst in das Setup-Feld
-`teams_bots` von `@omadia/channel-teams` und reaktiviert das Plugin. Damit hat die
+`teams_bots` von `@idaria/channel-teams` und reaktiviert das Plugin. Damit hat die
 Middleware Adapter und Route für den neuen Bot, ohne Neustart und ohne Copy-Paste.
 
 Was der Schreibweg garantiert:
@@ -576,7 +576,7 @@ Wann der Sync **aussetzt** — und was dann passiert:
 
 | Situation | Verhalten |
 |---|---|
-| `@omadia/channel-teams` nicht installiert | Sauberer Skip. Kein Fehler, kein `last_error`. Die UI zeigt „Plugin nicht installiert" und den Block zum Einfügen |
+| `@idaria/channel-teams` nicht installiert | Sauberer Skip. Kein Fehler, kein `last_error`. Die UI zeigt „Plugin nicht installiert" und den Block zum Einfügen |
 | Keine Plugin-Registry gebunden | Skip wie oben (Testmounts, Boot vor der Registry) |
 | `teams_bots` enthält unlesbares JSON | **Es wird nichts überschrieben.** Der Lauf bleibt `installed`, `last_error` bekommt `config_sync_failed: [<Grund>]` |
 | Schreiben oder Reaktivierung schlägt fehl | Ebenso: `installed` bleibt stehen, nichts wird zurückgerollt (die Identität ist in Azure bereits gültig), und `last_error` trägt die handlungsfähige Warnung |
@@ -595,7 +595,7 @@ konfigurieren wollen:
 
 1. `teams_bot`-Block aus der UI kopieren (Button „Kopieren") oder aus
    `GET …/teams-identity` entnehmen.
-2. Im Setup des `@omadia/channel-teams`-Plugins in das Feld **`teams_bots`** einfügen —
+2. Im Setup des `@idaria/channel-teams`-Plugins in das Feld **`teams_bots`** einfügen —
    als weiteres Element des JSON-Arrays, nicht als Ersatz.
 3. Speichern. Der Bot empfängt danach unter `/api/teams/<botSlug>/messages`.
 
@@ -757,7 +757,7 @@ Schutzmechanismen, die man kennen sollte:
 
 ## 6. Rechte pro Agent (Plugins / MCP)
 
-Jede Teams-Identität gehört zu genau einem omadia-Agenten — und dessen Fähigkeiten
+Jede Teams-Identität gehört zu genau einem idaria-Agenten — und dessen Fähigkeiten
 werden pro Agent gesetzt. Die Oberfläche dafür ist dieselbe Agent-Detailseite
 (`/operator/agents/<slug>`) mit den Bereichen Agent-Detail, Tool-Grants und
 MCP-Server.
@@ -767,8 +767,8 @@ Die zugehörigen Endpunkte:
 | Methode + Pfad | Zweck |
 |---|---|
 | `GET /api/v1/operator/agents/:slug/plugins` | Plugin-Zuweisung des Agenten lesen |
-| `PUT /api/v1/operator/agents/:slug/plugins` | Plugin-Set ersetzen — Body `{"plugins":[{"id":"@omadia/odoo","config":{…},"enabled":true}]}` |
-| `PATCH /api/v1/operator/agents/:slug/plugins` | **ein** Plugin an-/abschalten — Body `{"id":"@omadia/odoo","enabled":false}` (die ID steht im Body, weil Plugin-IDs `/` enthalten) |
+| `PUT /api/v1/operator/agents/:slug/plugins` | Plugin-Set ersetzen — Body `{"plugins":[{"id":"@idaria/odoo","config":{…},"enabled":true}]}` |
+| `PATCH /api/v1/operator/agents/:slug/plugins` | **ein** Plugin an-/abschalten — Body `{"id":"@idaria/odoo","enabled":false}` (die ID steht im Body, weil Plugin-IDs `/` enthalten) |
 | `GET /api/v1/operator/agents/:slug/grants` | Tool-Grants des Agenten + MCP-Grants seiner Plugins + `grant_epoch` |
 | `GET \| PUT /api/v1/operator/mcp-grants`, `DELETE /api/v1/operator/mcp-grants/:grantId` | MCP-Grants schreiben. Der Ziel-Agent steht bei `PUT` im **Body** (`agentSlug`, `mcpServerId`, optional `toolNames[]`, optional `delegation: 'service' \| 'per_user'`) |
 | `GET \| PUT \| DELETE /api/v1/operator/plugin-mcp-grants` | MCP-Grants auf Plugin-Ebene |
@@ -787,7 +787,7 @@ Alle Routen hängen hinter `requireAuth`.
 ## 7. Persönlichkeit und Verhalten: der Agent Builder
 
 Wie ein Agent *klingt* und *sich verhält*, wird nicht in der Teams-Konfiguration
-gestaltet, sondern im **nativen Agent Builder** von omadia. Die Teams-Identität liefert
+gestaltet, sondern im **nativen Agent Builder** von idaria. Die Teams-Identität liefert
 Namen, Icon und Bot-Endpunkt; der Builder liefert Persona und Leitplanken. Es gibt
 **keine externe Persona-Anbindung** — der Builder ist Teil des Produkts.
 
@@ -1039,7 +1039,7 @@ Tiefe Details zur Scope-Auflösung, zur Turn-Bindung und zu den Tests stehen in
 
 | Symptom | Ursache | Fix |
 |---|---|---|
-| Store-Update auf `@omadia/channel-teams` 0.21.0 scheitert mit `entry appPackage/manifest.json.template has a disallowed extension (.template)` | Das Plugin-Paket bringt `appPackage/manifest.json.template` mit; das Ingest-Gate älterer Middleware-Versionen kennt die Endung `.template` nicht (Deny-by-default-Allowlist) | **Middleware auf ≥ v0.136.2 bringen.** Dort ist `.template` erlaubt — bewusst nur unterhalb von `appPackage/`. Umbenennen ist keine Alternative: der Consumer liest den Dateinamen fest, ein umbenanntes Plugin würde die Agent-Factory blind machen |
+| Store-Update auf `@idaria/channel-teams` 0.21.0 scheitert mit `entry appPackage/manifest.json.template has a disallowed extension (.template)` | Das Plugin-Paket bringt `appPackage/manifest.json.template` mit; das Ingest-Gate älterer Middleware-Versionen kennt die Endung `.template` nicht (Deny-by-default-Allowlist) | **Middleware auf ≥ v0.136.2 bringen.** Dort ist `.template` erlaubt — bewusst nur unterhalb von `appPackage/`. Umbenennen ist keine Alternative: der Consumer liest den Dateinamen fest, ein umbenanntes Plugin würde die Agent-Factory blind machen |
 | `POST …/teams-identity` → `503 teams_provisioner_unavailable` | `teamsProvisioner@1` wird nicht veröffentlicht — M365-Connector fehlt, ist inaktiv oder < 0.3.1 | Connector ≥ 0.3.1 installieren **und** aktivieren; danach `GET …/teams-identity` → `provisioner_installed: true` prüfen |
 | Beide Endpunkte → `503 teams_identity_unavailable` | Identity-Store + Job-Runner sind nicht verdrahtet | `DATABASE_URL` setzen, Migration `0049` einspielen, Middleware neu starten |
 | `state: failed`, `last_error` beginnt mit `consent_missing:` | Admin-Consent fehlt für die genannten Scopes | Scopes vergeben + Admin-Consent. **Greift Portal/CLI still nicht** (Kommando meldet Erfolg, Graph antwortet weiter 403): App-Rollen per REST `POST /servicePrincipals/{app-sp-object-id}/appRoleAssignments` vergeben, ein Call pro Permission. **Danach Middleware neu starten**, dann POST erneut |
@@ -1049,13 +1049,13 @@ Tiefe Details zur Scope-Auflösung, zur Turn-Bindung und zu den Tests stehen in
 | Bot antwortet nicht, obwohl der Slug stimmt | `teams_bots[]` enthält den Eintrag nicht — der automatische Sync (#910) konnte nicht greifen | `teams_bots_sync.state` im Statusendpunkt lesen bzw. die erste Zeile über dem Block in der UI: `plugin_not_installed` → Plugin installieren; `unreadable` → Feld von Hand reparieren; `missing`/`out_of_sync` → Provisioning erneut ausführen oder den Block einfügen |
 | `last_error` beginnt mit `config_sync_failed:` | Identität ist gültig und installiert, nur der automatische `teams_bots`-Schreibvorgang lief nicht durch | Grund aus der Klammer lesen. Danach Provisioning erneut ausführen (wiederholt nur den Schreibvorgang) oder den Block manuell einfügen. In Azure ist nichts zu wiederholen |
 | `409 bot_slug_taken` beim POST | Der Slug gehört bereits einer **anderen** Agent-Identität (`UNIQUE (bot_slug)`) | Anderen `bot_slug` wählen — zwei Agenten dürfen sich niemals eine Bot-Identität und deren Credential-Namensraum teilen |
-| `409 team_install_conflict` beim POST | Retarget auf ein anderes Team, während die Zeile schon `installed` ist oder ein Lauf auf ein anderes Team fliegt | Auf den laufenden Lauf warten. Bei bereits installierter App: die alte Installation manuell in Teams entfernen — omadia führt genau ein Team pro Agent |
-| „Deinstallieren" ist ausgegraut / `501 teams_uninstall_unsupported` | der installierte M365-Connector ist älter als **0.4.0** und veröffentlicht kein `uninstallFromTeam` | `@omadia/integration-microsoft365` auf ≥ 0.4.0 aktualisieren (Middleware-Neustart nicht nötig — die Capability wird pro Request aufgelöst). Bis dahin: App im Teams-Admin manuell entfernen |
+| `409 team_install_conflict` beim POST | Retarget auf ein anderes Team, während die Zeile schon `installed` ist oder ein Lauf auf ein anderes Team fliegt | Auf den laufenden Lauf warten. Bei bereits installierter App: die alte Installation manuell in Teams entfernen — idaria führt genau ein Team pro Agent |
+| „Deinstallieren" ist ausgegraut / `501 teams_uninstall_unsupported` | der installierte M365-Connector ist älter als **0.4.0** und veröffentlicht kein `uninstallFromTeam` | `@idaria/integration-microsoft365` auf ≥ 0.4.0 aktualisieren (Middleware-Neustart nicht nötig — die Capability wird pro Request aufgelöst). Bis dahin: App im Teams-Admin manuell entfernen |
 | Card meldet „nicht im Teams-App-Katalog gefunden" | Weder `teamsAppId` konfiguriert noch über `getCatalogApp` auflösbar (App nicht publiziert, oder Connector 0.3.0 ohne Lookup) | App in den Org-Katalog hochladen oder `teamsAppId` in `teams_agent_apps[]` eintragen; danach „🔄 Prüfen" klicken |
 | Nachrichten landen beim falschen Bot / Conversation-Refs kollidieren | Deployment ohne KG-Migration `0031` (`teams_conversation_refs.bot_app_id`) | `0031` einspielen (passiert beim nächsten Boot automatisch). Bis dahin ist Multi-Bot-Betrieb nicht sauber isoliert |
 | `last_error` endet auf `(gave up after N attempts)`, State ist **nicht** `failed` | 429-Drosselung oder Connector zeitweise weg; Retry-Budget (5 Versuche) erschöpft | Später erneut POSTen. Der erreichte Fortschritt bleibt erhalten und wird nicht wiederholt |
 | Provisioning hängt, `running: false`, `last_error` beginnt mit `enqueue_failed:` | Das Einreihen selbst schlug fehl — es läuft nichts | Log `[operator-agents] teams provisioning enqueue for '<slug>' failed:` bzw. `… was refused:` prüfen, Ursache beheben, POST erneut |
-| `teams_app_package_assets_unavailable` | Das App-Paket-Template ist nicht ladbar | `@omadia/channel-teams` installiert und aktuell? Das Paket muss `appPackage/{manifest.json.template,color.png,outline.png}` mitbringen |
+| `teams_app_package_assets_unavailable` | Das App-Paket-Template ist nicht ladbar | `@idaria/channel-teams` installiert und aktuell? Das Paket muss `appPackage/{manifest.json.template,color.png,outline.png}` mitbringen |
 | Memory-ACL aktiviert, aber nichts ändert sich | Der Channel schickt keinen `TurnOrigin`, oder sein `channelType` steht nicht in der Allowlist `{teams, telegram, http, api}` | Channel-Plugin-Version prüfen. Ohne `TurnOrigin` bleibt jeder Turn context-free — genau so ist es gedacht (fail-closed) |
 
 ---
@@ -1118,7 +1118,7 @@ Tiefe Details zur Scope-Auflösung, zur Turn-Bindung und zu den Tests stehen in
 ### Was in Arbeit ist
 
 - **`TurnOrigin`-Producer in den Channel-Plugins.** Die Middleware-Seite der
-  Memory-ACL ist gemergt; `omadia-channel-teams` und `omadia-channel-telegram` bauen
+  Memory-ACL ist gemergt; `idaria-channel-teams` und `idaria-channel-telegram` bauen
   ihren `TurnOrigin` in ihren **eigenen** Repos und können erst nach dem Release des
   Channel-SDK mit `TurnOrigin` gebaut werden. Bis dahin bleibt jeder Turn context-free
   — die ACL ist also aktivierbar, aber ohne Producer folgenlos.
@@ -1150,12 +1150,12 @@ Tiefe Details zur Scope-Auflösung, zur Turn-Bindung und zu den Tests stehen in
 | Memory-ACL im Detail | [`middleware-agent-handoff.md`](middleware-agent-handoff.md) → „Chat-Kontext-Memory-ACL" |
 | Operator-UI Teams-Identität | `web-ui/app/operator/agents/[slug]/_components/AgentTeamsIdentity.tsx`, `AgentTeamsInstalls.tsx` |
 | Agent Builder (Persona) | `web-ui/app/store/builder/[id]/`, `middleware/src/plugins/builder/`, `middleware/src/profileSnapshots/` |
-| Capability-Contract `teamsProvisioner@1` | `omadia-m365-connector/docs/teams-provisioner.md` |
-| Setup-Felder Teams-Channel | `omadia-channel-teams/manifest.yaml` |
-| App-Paket-Template | `omadia-channel-teams/appPackage/` |
+| Capability-Contract `teamsProvisioner@1` | `idaria-m365-connector/docs/teams-provisioner.md` |
+| Setup-Felder Teams-Channel | `idaria-channel-teams/manifest.yaml` |
+| App-Paket-Template | `idaria-channel-teams/appPackage/` |
 
-> Die drei zuletzt genannten Repos sind eigenständig (`byte5ai/omadia-m365-connector`,
-> `byte5ai/omadia-channel-teams`). Vor dem Arbeiten dort `git pull` — lokale Checkouts
+> Die drei zuletzt genannten Repos sind eigenständig (`byte5ai/idaria-m365-connector`,
+> `byte5ai/idaria-channel-teams`). Vor dem Arbeiten dort `git pull` — lokale Checkouts
 > liegen erfahrungsgemäß hinter `origin/main`.
 
 ---

@@ -5,8 +5,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { CoreApi } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import type { CoreApi } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { UserRecord } from '../src/auth/userStore.js';
@@ -16,7 +16,7 @@ import { ChannelTypeClaims, scopeCoreApiToChannel } from '../src/channels/scoped
 const OPERATOR = { userId: '7d1c2b3a-0000-4000-8000-00000000b002', email: 'op@example.com' };
 const ANNA = '7d1c2b3a-0000-4000-8000-00000000a001';
 const BEN = '7d1c2b3a-0000-4000-8000-00000000a002';
-const COOKIE = 'omadia_session=valid';
+const COOKIE = 'idaria_session=valid';
 const SENDER = 'telegram:4711';
 
 function user(id: string, displayName: string, status: UserRecord['status'] = 'active'): UserRecord {
@@ -58,7 +58,7 @@ describe('ADR-0225 · kernel channel identity links', () => {
   it('lists only active accounts, and only to an operator session', async () => {
     const { links } = setup();
     assert.equal(await links.listLinkableAccounts(undefined), null);
-    assert.equal(await links.listLinkableAccounts('omadia_session=forged'), null);
+    assert.equal(await links.listLinkableAccounts('idaria_session=forged'), null);
     assert.deepEqual(await links.listLinkableAccounts(COOKIE), [
       { userId: ANNA, displayName: 'Anna', email: 'anna@example.com', kind: 'account' },
     ]);
@@ -74,8 +74,8 @@ describe('ADR-0225 · kernel channel identity links', () => {
     assert.equal(redeemed.link.userId, ANNA);
     assert.equal(redeemed.link.displayName, 'Anna');
 
-    const account = await kg.findOmadiaUserIdByChannelIdentity('web', ANNA);
-    assert.equal(await kg.findOmadiaUserIdByChannelIdentity('telegram', SENDER), account);
+    const account = await kg.findIdariaUserIdByChannelIdentity('web', ANNA);
+    assert.equal(await kg.findIdariaUserIdByChannelIdentity('telegram', SENDER), account);
     assert.deepEqual(await links.linkOf({ channelType: 'telegram', channelUserId: SENDER }), {
       channelType: 'telegram',
       channelUserId: SENDER,
@@ -147,8 +147,8 @@ describe('ADR-0225 · kernel channel identity links', () => {
     assert.deepEqual(await links.unlink(COOKIE, { channelType: 'telegram', channelUserId: SENDER }), { ok: true });
     assert.equal(await links.linkOf({ channelType: 'telegram', channelUserId: SENDER }), null);
     assert.notEqual(
-      await kg.findOmadiaUserIdByChannelIdentity('telegram', SENDER),
-      await kg.findOmadiaUserIdByChannelIdentity('web', ANNA),
+      await kg.findIdariaUserIdByChannelIdentity('telegram', SENDER),
+      await kg.findIdariaUserIdByChannelIdentity('web', ANNA),
     );
     assert.equal(audit.at(-1)!.action, 'channel_identity.unlink');
     assert.deepEqual(await links.unlink(COOKIE, { channelType: 'telegram', channelUserId: SENDER }), {
@@ -187,7 +187,7 @@ describe('ADR-0225 · kernel channel identity links', () => {
     const offer = await links.offerLink(COOKIE, { channelType: 'telegram', userId: ANNA });
     assert.ok(offer.ok);
     await links.redeemLink({ channelType: 'telegram', channelUserId: SENDER, offerId: offer.offerId });
-    assert.equal(await kg.findOmadiaUserIdByChannelIdentity('telegram', SENDER), teams.omadiaUserId);
+    assert.equal(await kg.findIdariaUserIdByChannelIdentity('telegram', SENDER), teams.idariaUserId);
   });
 
   it('refuses a missing channel user id instead of throwing', async () => {
@@ -203,8 +203,8 @@ describe('ADR-0225 · kernel channel identity links', () => {
     const { links } = setup();
     const claims = new ChannelTypeClaims();
     const core = { channelIdentityLinks: links } as unknown as CoreApi;
-    const teams = scopeCoreApiToChannel(core, '@omadia/channel-teams', claims);
-    const telegram = scopeCoreApiToChannel(core, '@omadia/channel-telegram', claims);
+    const teams = scopeCoreApiToChannel(core, '@idaria/channel-teams', claims);
+    const telegram = scopeCoreApiToChannel(core, '@idaria/channel-telegram', claims);
     // Telegram claims its type first.
     const own = await telegram.channelIdentityLinks!.offerLink(COOKIE, { channelType: 'telegram', userId: ANNA });
     assert.ok(own.ok);

@@ -26,7 +26,7 @@ function posture(
   return {
     shield_active: shieldActive,
     force_guarded: false,
-    provider_ids: ['@omadia/plugin-privacy-guard'],
+    provider_ids: ['@idaria/plugin-privacy-guard'],
     ...(nameDetector !== undefined ? { name_detector: nameDetector } : {}),
   };
 }
@@ -94,7 +94,7 @@ describe('NameDetectorBanner (#1562)', () => {
     expect(banner.textContent).toContain(t.bannerTitleOff);
     expect(banner.getAttribute('role')).toBe('status');
     expect(screen.getByRole('link', { name: t.cta }).getAttribute('href')).toBe(
-      '/store/%40omadia%2Fplugin-privacy-guard',
+      '/store/%40idaria%2Fplugin-privacy-guard',
     );
   });
 

@@ -22,7 +22,7 @@
 
 import { createHash } from 'node:crypto';
 
-import type { PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiSpan } from '@idaria/plugin-api';
 
 /** Default entry cap — a few hundred sessions' worth of 10-turn tails. */
 export const C1_SEGMENT_CACHE_MAX_ENTRIES = 2_000;

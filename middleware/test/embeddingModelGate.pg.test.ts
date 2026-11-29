@@ -11,7 +11,7 @@ import {
   discoverGovernedVectorColumns,
   evaluateEmbeddingModelGate,
   requiresStaleVectorClearResume,
-} from '@omadia/knowledge-graph-neon/dist/embeddingModelGate.js';
+} from '@idaria/knowledge-graph-neon/dist/embeddingModelGate.js';
 
 /**
  * #440 — the model/dimension gate against a REAL Postgres.

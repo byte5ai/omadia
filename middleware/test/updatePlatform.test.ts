@@ -14,18 +14,18 @@ import { resolvePlatform } from '../src/update/platform.js';
 
 describe('resolvePlatform', () => {
   it('reports the desktop app, which installs its own updates', () => {
-    assert.deepEqual(resolvePlatform({ OMADIA_DESKTOP_EMBEDDED: 'true' }), { kind: 'desktop' });
+    assert.deepEqual(resolvePlatform({ IDARIA_DESKTOP_EMBEDDED: 'true' }), { kind: 'desktop' });
   });
 
   it('reports Fly with the app name and machine id', () => {
     assert.deepEqual(
       resolvePlatform({
-        FLY_APP_NAME: 'omadia-middleware-a1b2c3',
+        FLY_APP_NAME: 'idaria-middleware-a1b2c3',
         FLY_MACHINE_ID: '148e392a7e1234',
       }),
       {
         kind: 'fly',
-        appName: 'omadia-middleware-a1b2c3',
+        appName: 'idaria-middleware-a1b2c3',
         machineId: '148e392a7e1234',
       },
     );
@@ -45,7 +45,7 @@ describe('resolvePlatform', () => {
       { FLY_APP_NAME: '' },
       { FLY_APP_NAME: '   ' },
       { FLY_MACHINE_ID: '148e392a7e1234' },
-      { HOSTNAME: 'omadia-middleware-1', DOCKER_HOST: 'unix:///var/run/docker.sock' },
+      { HOSTNAME: 'idaria-middleware-1', DOCKER_HOST: 'unix:///var/run/docker.sock' },
     ]) {
       assert.deepEqual(
         resolvePlatform(env),

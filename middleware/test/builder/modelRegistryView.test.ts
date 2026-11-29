@@ -1,6 +1,6 @@
 /**
  * Guard for the builder model registry after #297 made it source models from the
- * global `@omadia/llm-provider` registry. With no provider registered (the
+ * global `@idaria/llm-provider` registry. With no provider registered (the
  * default test process state) it falls back to the offline Anthropic seed
  * slugs, so the emitted vendor model ids / budgets / labels stay stable for
  * the cold-boot path. With a provider registered (live-discovered or seed)

@@ -6,8 +6,8 @@ import {
   MemoryInvalidPathError,
   MemoryIsDirectoryError,
   MemoryPathNotFoundError,
-} from '@omadia/memory';
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/memory';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
 
 export interface ConformanceHarness {
   store: MemoryStore;

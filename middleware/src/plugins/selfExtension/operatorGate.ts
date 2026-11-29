@@ -24,7 +24,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { ApprovedExtension, ExtensionTemplate } from '@omadia/plugin-api';
+import type { ApprovedExtension, ExtensionTemplate } from '@idaria/plugin-api';
 
 import { applySpecPatches, type JsonPatch } from '../builder/specPatcher.js';
 import type { AgentSpec } from '../builder/agentSpec.js';

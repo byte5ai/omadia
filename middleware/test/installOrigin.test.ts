@@ -183,24 +183,24 @@ describe('#1089 · the env-driven bootstraps stamp bundled', () => {
         MEMORY_SEED_DIR: '/seed',
         MEMORY_SEED_MODE: 'missing',
       } as unknown as Config,
-      catalog: fakeCatalog([plugin('@omadia/memory-postgres')]),
+      catalog: fakeCatalog([plugin('@idaria/memory-postgres')]),
       registry,
       vault,
       log: () => {},
     });
-    assert.equal(registry.get('@omadia/memory-postgres')?.origin, 'bundled');
+    assert.equal(registry.get('@idaria/memory-postgres')?.origin, 'bundled');
   });
 
   void it('embeddings: the Ollama adapter', async () => {
     const registry = new InMemoryInstalledRegistry();
     await bootstrapEmbeddingsFromEnv({
       config: { OLLAMA_BASE_URL: 'http://ollama:11434' } as unknown as Config,
-      catalog: fakeCatalog([plugin('@omadia/embeddings')]),
+      catalog: fakeCatalog([plugin('@idaria/embeddings')]),
       registry,
       vault,
       log: () => {},
     });
-    assert.equal(registry.get('@omadia/embeddings')?.origin, 'bundled');
+    assert.equal(registry.get('@idaria/embeddings')?.origin, 'bundled');
   });
 
   void it('knowledge graph: the DATABASE_URL-selected provider', async () => {
@@ -210,13 +210,13 @@ describe('#1089 · the env-driven bootstraps stamp bundled', () => {
         DATABASE_URL: 'postgres://x',
         GRAPH_TENANT_ID: 'default',
       } as unknown as Config,
-      catalog: fakeCatalog([plugin('@omadia/knowledge-graph-neon')]),
+      catalog: fakeCatalog([plugin('@idaria/knowledge-graph-neon')]),
       registry,
       vault,
       log: () => {},
     });
     assert.equal(
-      registry.get('@omadia/knowledge-graph-neon')?.origin,
+      registry.get('@idaria/knowledge-graph-neon')?.origin,
       'bundled',
     );
   });

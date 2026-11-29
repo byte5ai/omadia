@@ -7,7 +7,7 @@ import {
   makeHarness,
   type Harness,
 } from './adminTranscriptionProvider.harness.js';
-import type { TranscriptionService } from '@omadia/plugin-api';
+import type { TranscriptionService } from '@idaria/plugin-api';
 import type { InstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { transcriptionProviderState } from '../src/routes/adminTranscriptionProvider.js';
 
@@ -86,7 +86,7 @@ describe('POST /switch', () => {
   it('rejects an unknown or non-provider target with 400', async () => {
     harness = await makeHarness([{ id: OPENAI_STT, status: 'active' }]);
     const { status, body } = await harness.postSwitch({
-      pluginId: '@omadia/knowledge-graph-neon',
+      pluginId: '@idaria/knowledge-graph-neon',
     });
     assert.equal(status, 400);
     assert.equal(body['code'], 'transcriptionProvider.unknown_target');

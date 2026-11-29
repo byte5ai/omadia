@@ -1,12 +1,12 @@
 /**
- * Teams app-package asset loader (epic byte5ai/omadia#860, wave W1a wiring).
+ * Teams app-package asset loader (epic byte5ai/idaria#860, wave W1a wiring).
  *
  * The provisioning job runner's `loadPackageAssets` seam: gathers the three
  * inputs the connector's PURE `buildAppPackage` needs to render one Teams
  * app package per agent identity —
  *
  *   1. the manifest TEMPLATE + icon PNGs, read from the installed
- *      `@omadia/channel-teams` package (`appPackage/manifest.json.template`,
+ *      `@idaria/channel-teams` package (`appPackage/manifest.json.template`,
  *      `color.png`, `outline.png` — the canonical, versioned template of
  *      wave W0a; deliberately NOT vendored into the middleware),
  *   2. one param per `{{PLACEHOLDER}}` occurring in that template (the
@@ -35,7 +35,7 @@ import type {
 } from './teamsProvisioningJob.js';
 
 /** The plugin whose package ships the canonical app-package template. */
-export const CHANNEL_TEAMS_PLUGIN_ID = '@omadia/channel-teams';
+export const CHANNEL_TEAMS_PLUGIN_ID = '@idaria/channel-teams';
 
 /** Placeholder syntax of the channel-teams template (`{{UPPER_SNAKE}}`). */
 const PLACEHOLDER_RE = /\{\{([A-Z][A-Z0-9_]*)\}\}/g;
@@ -57,7 +57,7 @@ export class TeamsAppPackageAssetsError extends Error {
  * (the manifest's `id` and `bots[0].botId` are different GUIDs).
  */
 export function stableTeamsAppExternalId(agentId: string): string {
-  // Fixed namespace for omadia agent-factory Teams app ids (random constant,
+  // Fixed namespace for idaria agent-factory Teams app ids (random constant,
   // never reused elsewhere).
   const namespace = 'de3c2a76-6f1b-4b6a-9d3e-860a1a7c5b21';
   const ns = Buffer.from(namespace.replace(/-/g, ''), 'hex');
@@ -228,20 +228,20 @@ function paramsForTemplate(
     NAME_FULL: truncate(displayName, 100),
     DESCRIPTION: truncate(
       authored?.shortDescription ??
-        `${displayName} — Omadia agent for Microsoft Teams`,
+        `${displayName} — idaria agent for Microsoft Teams`,
       80,
     ),
     DESCRIPTION_FULL: truncate(
       authored?.longDescription ??
         authored?.shortDescription ??
-        `${displayName} is an Omadia agent provisioned for this tenant. It answers in team channels, group chats and personal scope through the Omadia middleware.`,
+        `${displayName} is an idaria agent provisioned for this tenant. It answers in team channels, group chats and personal scope through the idaria middleware.`,
       4000,
     ),
     ACCENT_COLOR: authored?.accentColor ?? '#714B67',
     DEVELOPER_NAME: opts.developer?.name ?? 'byte5',
-    DEVELOPER_WEBSITE_URL: opts.developer?.websiteUrl ?? 'https://omadia.ai',
-    DEVELOPER_PRIVACY_URL: opts.developer?.privacyUrl ?? 'https://omadia.ai/privacy',
-    DEVELOPER_TERMS_URL: opts.developer?.termsUrl ?? 'https://omadia.ai/terms',
+    DEVELOPER_WEBSITE_URL: opts.developer?.websiteUrl ?? 'https://idaria.ai',
+    DEVELOPER_PRIVACY_URL: opts.developer?.privacyUrl ?? 'https://idaria.ai/privacy',
+    DEVELOPER_TERMS_URL: opts.developer?.termsUrl ?? 'https://idaria.ai/terms',
     // Raw-JSON slots (serialized arrays, per the template README).
     COMMAND_LISTS: [] as readonly string[],
     VALID_DOMAINS: [baseUrl.host] as readonly string[],

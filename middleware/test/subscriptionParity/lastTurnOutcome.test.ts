@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { CliIncompatibleError } from '@omadia/orchestrator';
+import { CliIncompatibleError } from '@idaria/orchestrator';
 
 import {
   classifyTurnError,

@@ -127,7 +127,7 @@ async function makeRuntime(
          return { close: async (): Promise<void> => { dispose(); } };`;
     await writeFile(
       join(packagePath, 'plugin.ts'),
-      `import type { PluginContext } from '@omadia/plugin-api';
+      `import type { PluginContext } from '@idaria/plugin-api';
        export async function activate(ctx: PluginContext): Promise<{ close(): Promise<void> }> {
          ${activationBody}
        }

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); issues #1333–#1336.
+- **Deciders:** idaria maintainers (recorded retroactively); issues #1333–#1336.
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -40,7 +40,7 @@ Chosen option: **A**.
 - **Scratch side.** Runs on the root store with `list` and `delete`. `axis: 'all'` keeps the
   protected top-level entries `_rules`, `_brand`, `core`, `sessions`, `chat-sessions` and
   `ui-prefs` (`PROTECTED_SEED_ENTRIES`); `/memories/contexts` is ordinary scratch and goes.
-  The `user` axis with an omadia user id removes every `members` owner set that includes them.
+  The `user` axis with an idaria user id removes every `members` owner set that includes them.
 - **Graph side.** A purge deletes `MemorableKnowledge` and the conversation history of its
   selection: `Turn`, `Session`, `Run`, `AgentInvocation`, `ToolCall`, `Plan`, `PlanStep` and
   the `Fact`s derived only from deleted turns. Agent axis = scopes `<slug>::…`; user axis =

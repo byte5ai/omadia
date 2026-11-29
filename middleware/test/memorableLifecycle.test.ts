@@ -13,22 +13,22 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/embeddings';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   createInconsistencyDetector,
   createMergeCandidateDetector,
-} from '@omadia/orchestrator-extras';
-import { JUDGEMENT_MAX_TOKENS } from '@omadia/orchestrator-extras/dist/inconsistencyDetector.js';
-import { promoteTurnIfSignificant } from '@omadia/orchestrator-extras/dist/promotion.js';
-import { agentOfTurnScope } from '@omadia/orchestrator-extras/dist/bulkPromotion.js';
+} from '@idaria/orchestrator-extras';
+import { JUDGEMENT_MAX_TOKENS } from '@idaria/orchestrator-extras/dist/inconsistencyDetector.js';
+import { promoteTurnIfSignificant } from '@idaria/orchestrator-extras/dist/promotion.js';
+import { agentOfTurnScope } from '@idaria/orchestrator-extras/dist/bulkPromotion.js';
 import {
   INCONSISTENCY_MAX_LOST_VERDICTS,
   PROMOTION_RETIRED_PROP,
-  SYSTEM_ACTOR_OMADIA_USER_ID,
+  SYSTEM_ACTOR_IDARIA_USER_ID,
   type GraphNode,
   type KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 const OWNER = '11111111-1111-4111-8111-111111111111';
 const VEC: number[] = [1, 0, 0, 0];
@@ -49,7 +49,7 @@ async function seedMk(
     kind: 'reference',
     summary,
     createdBy,
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: [OWNER],
     ...extra,
   });
@@ -83,7 +83,7 @@ describe('ADR-0190 · delete retires the source turn (#1819)', () => {
       derivedFromTurnIds: [turnId],
     });
     assert.equal(turnProps(kg, turnId)[PROMOTION_RETIRED_PROP], undefined);
-    await kg.deleteMemory(mk, { actorOmadiaUserId: OWNER });
+    await kg.deleteMemory(mk, { actorIdariaUserId: OWNER });
     const retired = turnProps(kg, turnId)[PROMOTION_RETIRED_PROP] as { reason: string };
     assert.equal(retired.reason, 'memory_deleted');
   });
@@ -104,7 +104,7 @@ describe('ADR-0190 · an owner-less delete retires and closes too (ADR-0185 path
       kind: 'reference',
       summary: 'Server Reiher läuft auf Port 8443.',
       createdBy: 'system:seed',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: [],
       derivedFromTurnIds: [turnId],
     });
@@ -117,7 +117,7 @@ describe('ADR-0190 · an owner-less delete retires and closes too (ADR-0185 path
     });
     assert.ok(inc);
     await kg.deleteOwnerlessMemory(created.memorableKnowledgeNodeId, {
-      actorOmadiaUserId: OWNER,
+      actorIdariaUserId: OWNER,
     });
     const retired = turnProps(kg, turnId)[PROMOTION_RETIRED_PROP] as { reason: string };
     assert.equal(retired.reason, 'memory_deleted');
@@ -134,7 +134,7 @@ describe('ADR-0190 · pairs close with their entry (#1862)', () => {
     const inc = await kg.createInconsistency({ mkAExternalId: a, mkBExternalId: b, summary: 'RAM differs', severity: 'high' });
     const dup = await kg.createMergeCandidate({ mkAExternalId: a, mkBExternalId: b, cosineSim: 0.93 });
     assert.ok(inc && dup);
-    await kg.deleteMemory(a, { actorOmadiaUserId: OWNER });
+    await kg.deleteMemory(a, { actorIdariaUserId: OWNER });
     const incAfter = rawNode(kg, inc.id);
     const dupAfter = rawNode(kg, dup.id);
     assert.equal(incAfter?.props['status'], 'dismissed');
@@ -151,12 +151,12 @@ describe('ADR-0190 · pairs close with their entry (#1862)', () => {
     assert.ok(inc);
     // Simulate the pre-fix state: the pair is still open although A is gone.
     const [keepSide, otherSide] = inc.conflictsWith;
-    await kg.deleteMemory(keepSide, { actorOmadiaUserId: OWNER });
+    await kg.deleteMemory(keepSide, { actorIdariaUserId: OWNER });
     const node = rawNode(kg, inc.id);
     assert.ok(node);
     node.props = { ...node.props, status: 'open' };
     await assert.rejects(
-      kg.resolveInconsistency(inc.id, 'a_wins', { actorOmadiaUserId: OWNER }),
+      kg.resolveInconsistency(inc.id, 'a_wins', { actorIdariaUserId: OWNER }),
       (err: unknown) => (err as { code?: string }).code === 'keeper_missing',
     );
     assert.ok(await kg.getMemorableKnowledge(otherSide), 'the last copy survives');
@@ -180,7 +180,7 @@ describe('#2295 · deleting an excerpt closes its open duplicate pairs', () => {
       kind: 'reference',
       summary: 'Ibis RAM',
       createdBy: `web:${OWNER}`,
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: [OWNER],
       palaiaExcerpts: { texts: ['Ibis has 64 GB', 'Ibis has 64GB of RAM', 'Ibis runs Debian'], source: 'hint' },
     });
@@ -190,7 +190,7 @@ describe('#2295 · deleting an excerpt closes its open duplicate pairs', () => {
     const pair = await kg.createExcerptMergeCandidate({ excerptAExternalId: x0.id, excerptBExternalId: x1.id, cosineSim: 0.98 });
     const other = await kg.createExcerptMergeCandidate({ excerptAExternalId: x1.id, excerptBExternalId: x2.id, cosineSim: 0.97 });
     assert.ok(pair && other);
-    await kg.deleteExcerpt(mk, x0.props.position, { actorOmadiaUserId: OWNER });
+    await kg.deleteExcerpt(mk, x0.props.position, { actorIdariaUserId: OWNER });
     assert.equal(rawNode(kg, pair.id)?.props['status'], 'dismissed');
     assert.equal(rawNode(kg, pair.id)?.props['closed_reason'], 'excerpt_deleted');
     assert.equal(rawNode(kg, other.id)?.props['status'], 'open', 'a pair without the deleted excerpt stays');
@@ -202,7 +202,7 @@ describe('#2295 · deleting an excerpt closes its open duplicate pairs', () => {
       kind: 'reference',
       summary: 'Ibis RAM',
       createdBy: `web:${OWNER}`,
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: [OWNER],
       palaiaExcerpts: { texts: ['Ibis has 64 GB', 'Ibis has 64GB of RAM'], source: 'hint' },
     });
@@ -210,7 +210,7 @@ describe('#2295 · deleting an excerpt closes its open duplicate pairs', () => {
     assert.ok(x0 && x1);
     const pair = await kg.createExcerptMergeCandidate({ excerptAExternalId: x0.id, excerptBExternalId: x1.id, cosineSim: 0.98 });
     assert.ok(pair);
-    const resolved = await kg.resolveExcerptMergeCandidate(pair.id, 'keep_a', { actorOmadiaUserId: OWNER });
+    const resolved = await kg.resolveExcerptMergeCandidate(pair.id, 'keep_a', { actorIdariaUserId: OWNER });
     assert.equal(resolved.props.status, 'resolved');
   });
 });
@@ -223,7 +223,7 @@ describe('ADR-0190 · safe auto-merge (#1835)', () => {
     await mergeDetector(kg).detectFor(correction);
     assert.ok(await kg.getMemorableKnowledge(older));
     assert.ok(await kg.getMemorableKnowledge(correction), 'correction kept');
-    const open = await kg.listMergeCandidates({ viewerOmadiaUserId: OWNER, status: 'open' });
+    const open = await kg.listMergeCandidates({ viewerIdariaUserId: OWNER, status: 'open' });
     assert.equal(open.length, 1);
   });
 
@@ -243,7 +243,7 @@ describe('ADR-0190 · safe auto-merge (#1835)', () => {
     await kg.updateMemorableKnowledge(
       edited,
       { summary: 'The contact for Project Zebra is Moritz Mueller.' },
-      { actorOmadiaUserId: OWNER },
+      { actorIdariaUserId: OWNER },
     );
     kg.setEmbedding(edited, VEC);
     await mergeDetector(kg).detectFor(edited);
@@ -258,7 +258,7 @@ describe('ADR-0190 · safe auto-merge (#1835)', () => {
     await kg.updateMemorableKnowledge(
       corrected,
       { summary: 'Project Zebra uses the Ibis server.' },
-      { actorOmadiaUserId: OWNER },
+      { actorIdariaUserId: OWNER },
     );
     const olderNode = rawNode(kg, older);
     assert.ok(olderNode);
@@ -276,7 +276,7 @@ describe('ADR-0190 · safe auto-merge (#1835)', () => {
     await mergeDetector(kg).detectFor(b);
     assert.ok(await kg.getMemorableKnowledge(a));
     assert.ok(await kg.getMemorableKnowledge(b));
-    const open = await kg.listMergeCandidates({ viewerOmadiaUserId: OWNER, status: 'open' });
+    const open = await kg.listMergeCandidates({ viewerIdariaUserId: OWNER, status: 'open' });
     assert.equal(open.length, 1, 'left for review');
   });
 
@@ -298,10 +298,10 @@ describe('ADR-0190 · safe auto-merge (#1835)', () => {
     assert.equal(await kg.getMemorableKnowledge(auto), null, 'auto copy retired');
     const audit = await kg.listMemoryAclAudit(auto);
     const del = audit.find((r) => r.action === 'delete');
-    assert.equal(del?.actorOmadiaUserId, SYSTEM_ACTOR_OMADIA_USER_ID);
+    assert.equal(del?.actorIdariaUserId, SYSTEM_ACTOR_IDARIA_USER_ID);
     assert.equal(del?.actorChannelIdentityId, 'system:auto-merge');
     assert.match(del?.reason ?? '', /cosine=1\.000/);
-    const resolved = await kg.listMergeCandidates({ viewerOmadiaUserId: OWNER, status: 'resolved' });
+    const resolved = await kg.listMergeCandidates({ viewerIdariaUserId: OWNER, status: 'resolved' });
     assert.equal(resolved[0]?.props.resolved_by, null, 'no person resolved it');
   });
 });

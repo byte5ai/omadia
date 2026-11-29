@@ -17,7 +17,7 @@ import {
 import { activate } from '../packages/embedding-adapter-local/src/plugin.js';
 
 /**
- * OM-84 / byte5ai/omadia#1003, second half — the keyless embedding provider.
+ * OM-84 / byte5ai/idaria#1003, second half — the keyless embedding provider.
  *
  * Nothing here loads onnxruntime. The pipeline is injected, because what needs
  * proving is the ADAPTER's behaviour: when it publishes the capability, when it
@@ -37,7 +37,7 @@ after(() => {
 /** A model directory with every required file present (contents irrelevant —
  *  the loader is injected, so nothing parses them). */
 function completeModelDir(): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'omadia-localemb-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'idaria-localemb-'));
   temporaries.push(root);
   for (const file of REQUIRED_MODEL_FILES) {
     const absolute = path.join(modelPath(root), ...file.split('/'));
@@ -48,7 +48,7 @@ function completeModelDir(): string {
 }
 
 function emptyModelDir(): string {
-  const root = mkdtempSync(path.join(tmpdir(), 'omadia-localemb-'));
+  const root = mkdtempSync(path.join(tmpdir(), 'idaria-localemb-'));
   temporaries.push(root);
   return root;
 }
@@ -156,7 +156,7 @@ describe('activate — when the capability is published', () => {
   });
 
   it('stands down instead of throwing when another provider already won', async () => {
-    // Both this adapter and @omadia/embeddings are extension-kind built-ins
+    // Both this adapter and @idaria/embeddings are extension-kind built-ins
     // with no secret field, i.e. both auto-installed. An operator who fetches
     // the weights while Ollama is still configured must not get a plugin whose
     // activate() throws — a throwing activate means the plugin does not come

@@ -18,7 +18,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-3-smoke';
 
@@ -47,7 +47,7 @@ async function main(): Promise<void> {
       aadObjectId: 'aad-oid-bob',
     });
     console.log(
-      `[slice-3] seeded clusters alice=${alice.omadiaUserId} bob=${bob.omadiaUserId}`,
+      `[slice-3] seeded clusters alice=${alice.idariaUserId} bob=${bob.idariaUserId}`,
     );
 
     // Create MK owned by alice.
@@ -55,20 +55,20 @@ async function main(): Promise<void> {
       kind: 'decision',
       summary: 'Alice picks postgres',
       createdBy: alice.channelIdentityNodeId,
-      aclOwners: [alice.omadiaUserId],
-      actorOmadiaUserId: alice.omadiaUserId,
+      aclOwners: [alice.idariaUserId],
+      actorIdariaUserId: alice.idariaUserId,
     });
     console.log(`[slice-3] created mk=${created.memorableKnowledgeNodeId}`);
 
     // ACL filter
     const visibleToAlice = await kg.getMemorableKnowledge(
       created.memorableKnowledgeNodeId,
-      alice.omadiaUserId,
+      alice.idariaUserId,
     );
     if (!visibleToAlice) failures.push('alice should see her own MK');
     const visibleToBob = await kg.getMemorableKnowledge(
       created.memorableKnowledgeNodeId,
-      bob.omadiaUserId,
+      bob.idariaUserId,
     );
     if (visibleToBob) failures.push('bob should NOT see alice-only MK');
     console.log('[slice-3] ACL get-filter ✓');
@@ -76,14 +76,14 @@ async function main(): Promise<void> {
     // addOwner
     const afterAdd = await kg.addOwner(
       created.memorableKnowledgeNodeId,
-      bob.omadiaUserId,
+      bob.idariaUserId,
       {
-        actorOmadiaUserId: alice.omadiaUserId,
+        actorIdariaUserId: alice.idariaUserId,
         actorChannelIdentityId: alice.channelIdentityNodeId,
         reason: 'sharing with bob',
       },
     );
-    if (!afterAdd.includes(bob.omadiaUserId)) {
+    if (!afterAdd.includes(bob.idariaUserId)) {
       failures.push('addOwner failed to add bob');
     }
     console.log(`[slice-3] addOwner ✓ → ${JSON.stringify(afterAdd)}`);
@@ -91,22 +91,22 @@ async function main(): Promise<void> {
     // Bob can now see it
     const nowVisibleToBob = await kg.getMemorableKnowledge(
       created.memorableKnowledgeNodeId,
-      bob.omadiaUserId,
+      bob.idariaUserId,
     );
     if (!nowVisibleToBob) failures.push('bob should now see the MK');
 
     // removeOwner refuses last owner
     await kg.removeOwner(
       created.memorableKnowledgeNodeId,
-      bob.omadiaUserId,
-      { actorOmadiaUserId: alice.omadiaUserId },
+      bob.idariaUserId,
+      { actorIdariaUserId: alice.idariaUserId },
     );
     let lastOwnerRefused = false;
     try {
       await kg.removeOwner(
         created.memorableKnowledgeNodeId,
-        alice.omadiaUserId,
-        { actorOmadiaUserId: alice.omadiaUserId },
+        alice.idariaUserId,
+        { actorIdariaUserId: alice.idariaUserId },
       );
     } catch (err) {
       if (
@@ -126,12 +126,12 @@ async function main(): Promise<void> {
 
     // Delete + audit survives
     await kg.deleteMemory(created.memorableKnowledgeNodeId, {
-      actorOmadiaUserId: alice.omadiaUserId,
+      actorIdariaUserId: alice.idariaUserId,
       reason: 'cleanup',
     });
     const afterDelete = await kg.getMemorableKnowledge(
       created.memorableKnowledgeNodeId,
-      alice.omadiaUserId,
+      alice.idariaUserId,
     );
     if (afterDelete !== null) failures.push('MK should be gone after delete');
 

@@ -4,14 +4,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   GRAPH_EDGE_TYPES,
   GRAPH_NODE_TYPES,
   MEMORABLE_KINDS,
   validateNodeProps,
-} from '@omadia/knowledge-graph-neon';
-import { memorableKnowledgeNodeId } from '@omadia/plugin-api';
+} from '@idaria/knowledge-graph-neon';
+import { memorableKnowledgeNodeId } from '@idaria/plugin-api';
 
 /**
  * Slice 2 — MemorableKnowledge surfaces:
@@ -154,7 +154,7 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
   });
 
   it('creates an MK node + INVOLVED edges; returns the mk: external id', async () => {
-    // Look up the resolver-assigned omadiaUserIds for the two seed clusters.
+    // Look up the resolver-assigned idariaUserIds for the two seed clusters.
     const all = await kg.stats();
     assert.equal(all.byNodeType['User'], 2);
 
@@ -176,7 +176,7 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
       rationale: 'Neon on shelf.',
       significance: 0.9,
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId, b.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId, b.idariaUserId],
     });
     assert.ok(result.memorableKnowledgeNodeId.startsWith('mk:'));
     assert.equal(result.skippedInvolved, 0);
@@ -223,7 +223,7 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
       kind: 'insight',
       summary: 'Telegram users keep losing context after restart.',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId, 'ghost-uuid-no-cluster'],
+      involvedIdariaUserIds: [a.idariaUserId, 'ghost-uuid-no-cluster'],
     });
     assert.equal(result.skippedInvolved, 1);
   });
@@ -244,27 +244,27 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
       kind: 'preference',
       summary: 'Only A involved',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId],
-      aclOwners: [a.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId],
+      aclOwners: [a.idariaUserId],
     });
     await kg.createMemorableKnowledge({
       kind: 'decision',
       summary: 'Both A and B involved',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId, b.omadiaUserId],
-      aclOwners: [a.omadiaUserId, b.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId, b.idariaUserId],
+      aclOwners: [a.idariaUserId, b.idariaUserId],
     });
     await kg.createMemorableKnowledge({
       kind: 'reference',
       summary: 'Only B involved',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [b.omadiaUserId],
-      aclOwners: [b.omadiaUserId],
+      involvedIdariaUserIds: [b.idariaUserId],
+      aclOwners: [b.idariaUserId],
     });
 
-    const forA = await kg.listMemorableKnowledgeFor(a.omadiaUserId);
+    const forA = await kg.listMemorableKnowledgeFor(a.idariaUserId);
     assert.equal(forA.length, 2);
-    const forB = await kg.listMemorableKnowledgeFor(b.omadiaUserId);
+    const forB = await kg.listMemorableKnowledgeFor(b.idariaUserId);
     assert.equal(forB.length, 2);
   });
 
@@ -278,25 +278,25 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
       kind: 'decision',
       summary: 'D1',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId],
-      aclOwners: [a.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId],
+      aclOwners: [a.idariaUserId],
     });
     await kg.createMemorableKnowledge({
       kind: 'preference',
       summary: 'P1',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId],
-      aclOwners: [a.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId],
+      aclOwners: [a.idariaUserId],
     });
 
-    const decisions = await kg.listMemorableKnowledgeFor(a.omadiaUserId, {
+    const decisions = await kg.listMemorableKnowledgeFor(a.idariaUserId, {
       kind: 'decision',
     });
     assert.equal(decisions.length, 1);
     assert.equal(decisions[0]?.props['kind'], 'decision');
   });
 
-  it('listMemorableKnowledgeFor returns [] for an unknown omadiaUserId', async () => {
+  it('listMemorableKnowledgeFor returns [] for an unknown idariaUserId', async () => {
     const out = await kg.listMemorableKnowledgeFor('no-such-user-uuid');
     assert.deepEqual(out, []);
   });
@@ -325,7 +325,7 @@ describe('Slice 2 · InMemory createMemorableKnowledge round-trip', () => {
       kind: 'reference',
       summary: 'Acme contact lives at billing@acme.io',
       createdBy: channelByA,
-      involvedOmadiaUserIds: [a.omadiaUserId],
+      involvedIdariaUserIds: [a.idariaUserId],
       requiredEntityIds: [
         'odoo:res.partner:42', // valid OdooEntity
         'odoo:res.partner:999', // missing

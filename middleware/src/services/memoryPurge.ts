@@ -1,10 +1,10 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { memoryContextKey } from '@omadia/channel-sdk';
-import { MemorySeeder } from '@omadia/memory';
-import { MembersIndex, membersIndexRoot, membersTierRoot } from '@omadia/orchestrator';
-import type { MemoryStore } from '@omadia/plugin-api';
+import { memoryContextKey } from '@idaria/channel-sdk';
+import { MemorySeeder } from '@idaria/memory';
+import { MembersIndex, membersIndexRoot, membersTierRoot } from '@idaria/orchestrator';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 /**
  * Danger-Zone scratch-memory purge helpers (WS3, backend).
@@ -26,7 +26,7 @@ import type { MemoryStore } from '@omadia/plugin-api';
  *                                                    owner set; who owns it is
  *                                                    in `members-index/<key>.json`.
  *                                                    The `user` axis with an
- *                                                    omadia user id removes
+ *                                                    idaria user id removes
  *                                                    every set that includes them.
  *   /memories/_rules, /memories/_brand             — shared seed
  *   /memories/core                                 — shared kernel namespace
@@ -177,8 +177,8 @@ function contextKeyCandidates(selector: string | undefined): string[] {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** An omadia user id — the spelling the Knowledge-Graph half matches as `aclOwner`. */
-function isOmadiaUserId(selector: string | undefined): selector is string {
+/** An idaria user id — the spelling the Knowledge-Graph half matches as `aclOwner`. */
+function isIdariaUserId(selector: string | undefined): selector is string {
   return selector !== undefined && UUID.test(selector.trim());
 }
 
@@ -241,7 +241,7 @@ export async function resolvePurgeTargets(
     return targets;
   }
 
-  if (axis === 'user' && isOmadiaUserId(selector)) {
+  if (axis === 'user' && isIdariaUserId(selector)) {
     return membersTargets(store, selector.trim());
   }
 

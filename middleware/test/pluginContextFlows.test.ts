@@ -21,7 +21,7 @@ import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 import { createPluginContext } from '../src/platform/pluginContext.js';
 
 const KEY = new Uint8Array(crypto.randomBytes(64));
-const BASE = 'https://omadia.example.com';
+const BASE = 'https://idaria.example.com';
 
 function makeRouteRegistry() {
   const entries: { prefix: string; source: string; disposed: boolean }[] = [];
@@ -151,7 +151,7 @@ describe('Spec 004 — ctx.flows.publicUrl', () => {
     ctx.routes.register('/api/github', {} as unknown);
     assert.equal(
       ctx.flows!.publicUrl('flow/callback'),
-      'https://omadia.example.com/bot-api/github/flow/callback',
+      'https://idaria.example.com/bot-api/github/flow/callback',
     );
   });
 
@@ -160,7 +160,7 @@ describe('Spec 004 — ctx.flows.publicUrl', () => {
     ctx.routes.register('/api/github', {} as unknown);
     assert.equal(
       ctx.flows!.publicUrl('/flow/callback'),
-      'https://omadia.example.com/bot-api/github/flow/callback',
+      'https://idaria.example.com/bot-api/github/flow/callback',
     );
   });
 
@@ -169,7 +169,7 @@ describe('Spec 004 — ctx.flows.publicUrl', () => {
     ctx.routes.register('/api/github', {} as unknown);
     assert.equal(
       ctx.flows!.publicUrl('flow/callback'),
-      'https://omadia.example.com/bot-api/github/flow/callback',
+      'https://idaria.example.com/bot-api/github/flow/callback',
     );
   });
 
@@ -185,7 +185,7 @@ describe('Spec 004 — ctx.flows.publicUrl', () => {
     assert.throws(() => ctx.flows!.publicUrl('callback'), /multiple routes/);
     assert.equal(
       ctx.flows!.publicUrl('callback', { prefix: '/api/github/flow' }),
-      'https://omadia.example.com/bot-api/github/flow/callback',
+      'https://idaria.example.com/bot-api/github/flow/callback',
     );
   });
 });

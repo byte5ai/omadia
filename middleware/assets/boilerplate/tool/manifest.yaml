@@ -15,7 +15,7 @@ schema_version: "1"
 # ===========================================================================
 
 identity:
-  id: "{{AGENT_ID}}"                     # z.B. @omadia/sharepoint
+  id: "{{AGENT_ID}}"                     # z.B. @idaria/sharepoint
   kind: "tool"
   domain: "{{AGENT_DOMAIN}}"             # z.B. m365.sharepoint, odoo.hr — lowercase, dotted, kebab-case mid-segment OK
   name: "{{AGENT_NAME}}"

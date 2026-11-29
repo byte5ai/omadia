@@ -23,7 +23,7 @@ function fakeVault() {
   };
 }
 
-const NS = '@omadia/mcp-registry';
+const NS = '@idaria/mcp-registry';
 
 describe('McpRegistrySecretService', () => {
   it('stores the token in the registry vault namespace keyed by registry id', async () => {

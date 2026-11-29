@@ -23,9 +23,9 @@
  */
 
 import type { ChatTurnInput, ChatTurnResult } from './orchestrator.js';
-import type { PrivacyReceipt } from '@omadia/plugin-api';
-import type { VerifierPrivacy, VerifierVerdict } from '@omadia/verifier';
-import { buildCorrectionPrompt } from '@omadia/verifier';
+import type { PrivacyReceipt } from '@idaria/plugin-api';
+import type { VerifierPrivacy, VerifierVerdict } from '@idaria/verifier';
+import { buildCorrectionPrompt } from '@idaria/verifier';
 
 import { mcpInputReplyLabel, parseMcpInputReply } from './mcp/pendingMcpInput.js';
 import type { PrivacyEgressContinuation } from './privacyEgress.js';

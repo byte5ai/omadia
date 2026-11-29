@@ -8,7 +8,7 @@
 // arbitrary conversation id it made up. (Its first consumer, the plugin-era
 // `conversationBindings` service, is gone.)
 
-import type { ChannelUserRef, ConversationMembershipEvent } from '@omadia/channel-sdk';
+import type { ChannelUserRef, ConversationMembershipEvent } from '@idaria/channel-sdk';
 
 import type { ConversationEventHub } from '../channels/conversationEventHub.js';
 import type { ObservedInvitePersistence } from './observedInvitePersistence.js';

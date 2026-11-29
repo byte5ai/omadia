@@ -24,8 +24,8 @@ ADR-0167 named the trigger that ends the transition: both plugin releases that d
 their system are on the Hub and installed on our instance, and the logs show no
 undeclared-writer warning since. On 2026-11-26 that holds:
 
-- `@omadia/integration-odoo` 0.6.1 declares `[odoo]` (integration-odoo#12),
-- `@omadia/integration-confluence` 0.6.1 declares `[confluence]` (integration-confluence#9),
+- `@idaria/integration-odoo` 0.6.1 declares `[odoo]` (integration-odoo#12),
+- `@idaria/integration-confluence` 0.6.1 declares `[confluence]` (integration-confluence#9),
 - both are the Hub's `latest_version` and active on Fly (kernel `sha-8e301d51`), and the
   logs after the install and after an Odoo and a Confluence turn show no
   `[security-audit] … without declaring` line.
@@ -60,8 +60,8 @@ ever meant to carry the two syncs until their releases were out.
   namespaces are never an entity system.
 - The `[security-audit]` warning and its per-process memory are removed; a refused write is
   now an error the plugin sees.
-- **Minimum plugin versions** for entity writes: `@omadia/integration-odoo` ≥ 0.6.1 and
-  `@omadia/integration-confluence` ≥ 0.6.1. An older release keeps running; only its entity
+- **Minimum plugin versions** for entity writes: `@idaria/integration-odoo` ≥ 0.6.1 and
+  `@idaria/integration-confluence` ≥ 0.6.1. An older release keeps running; only its entity
   sync (off by default) fails with `KgEntityNamespaceError`.
 - **Unchanged.** Modules holding the raw service (`GRAPH_BOUNDARY_IMPLEMENTERS`) are not
   bound by this rule. Reads are unaffected.

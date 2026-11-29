@@ -16,7 +16,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { InMemoryCredentialStore, makePrincipal, type Credential, type Principal } from '@omadia/channel-sdk';
+import { InMemoryCredentialStore, makePrincipal, type Credential, type Principal } from '@idaria/channel-sdk';
 
 import { BrokerDenialError, CredentialBroker, type BrokerAuditEvent } from '../src/credentials/broker.js';
 import { getBrokerMetrics, resetBrokerMetrics } from '../src/credentials/brokerMetrics.js';

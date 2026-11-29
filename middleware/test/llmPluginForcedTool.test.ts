@@ -1,7 +1,7 @@
 /**
  * `ctx.llm` forced tool use (plugin-api 1.44.0) — a plugin can force ONE
  * tool call with an input schema and gets the tool input back as parsed
- * JSON (`toolCalls`). The router/planner of `@omadia/fast-path` rely on it:
+ * JSON (`toolCalls`). The router/planner of `@idaria/fast-path` rely on it:
  * a forced tool call has no prose path, unlike a "JSON only" prompt.
  */
 import assert from 'node:assert/strict';

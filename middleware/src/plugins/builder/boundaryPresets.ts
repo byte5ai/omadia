@@ -23,7 +23,7 @@
  * @see Issue #54
  */
 
-// The library itself lives in `@omadia/plugin-api` so the Quality Guard
+// The library itself lives in `@idaria/plugin-api` so the Quality Guard
 // plugin reads the same ids and wording (#1104); this module keeps the
 // builder-facing names and the prompt compilation.
 import {
@@ -31,7 +31,7 @@ import {
   getBoundaryPreset,
   type BoundaryPreset,
   type BoundaryPresetCategory,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export { BOUNDARY_PRESETS, getBoundaryPreset, type BoundaryPreset };
 export type BoundaryCategory = BoundaryPresetCategory;

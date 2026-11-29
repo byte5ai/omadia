@@ -6,7 +6,7 @@ import path from 'node:path';
 import {
   MigrationHookError,
   MigrationTimeoutError,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { findUnscannableSegment } from '../services/pluginScanner.js';
 import {
@@ -190,7 +190,7 @@ export interface PackageUploadServiceDeps {
   /** Host dependencies for the peer-check (ReadonlyRecord<name, semver>). */
   hostDependencies: Record<string, string>;
   /**
-   * This host's `@omadia/plugin-api` version, which the package's
+   * This host's `@idaria/plugin-api` version, which the package's
    * `compat.core` must admit. Default: read from the installed package
    * (coreCompat.ts). Tests pin it.
    */
@@ -350,7 +350,7 @@ export class PackageUploadService {
       const { plugin } = entry;
 
       // --- 5b. compat.core must admit this host's plugin-api -----------------
-      // A plugin links against THIS host's @omadia/plugin-api at runtime;
+      // A plugin links against THIS host's @idaria/plugin-api at runtime;
       // outside its stated range it may import an export the host lacks and
       // fail to load. Refused before anything is stored.
       const coreRefusal = checkCoreCompat(plugin, this.deps.hostPluginApiVersion);
@@ -437,7 +437,7 @@ export class PackageUploadService {
       }
       // #453 (codex review fix) — the code scan skips node_modules/.git, so
       // an entry point below such a path would EXECUTE code the scanner
-      // never saw while the store shows a clean badge. No legitimate omadia
+      // never saw while the store shows a clean badge. No legitimate idaria
       // plugin does this (the boilerplate uses dist/plugin.js) → reject.
       const unscannable = dataOnly
         ? null
@@ -509,7 +509,7 @@ export class PackageUploadService {
       //
       // What is protected is not the id but what the id inherits.
       // `LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20` is keyed by plugin id,
-      // and `@omadia/orchestrator`'s row alone still carries more than a dozen
+      // and `@idaria/orchestrator`'s row alone still carries more than a dozen
       // capabilities (nineteen at the 2026-08-20 audit, drained since),
       // `graphPool` and `tigrisStore` among them. The grant gate already
       // refuses those to a shadowing package (`legacyServiceGrantsFor`); this

@@ -11,7 +11,7 @@ import {
   providerApiKeyVaultKey,
   readProviderOAuthTokens,
   type ProviderId,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   detectCliBackends,
@@ -64,7 +64,7 @@ export interface LlmPluginDesc {
 
 export const LLM_PLUGINS: ReadonlyArray<LlmPluginDesc> = [
   {
-    id: '@omadia/orchestrator',
+    id: '@idaria/orchestrator',
     label: 'Agent runtime',
     modelKeys: ['orchestrator_model'],
     // Per-turn Sonnet/Opus routing only makes sense within Anthropic; the
@@ -72,7 +72,7 @@ export const LLM_PLUGINS: ReadonlyArray<LlmPluginDesc> = [
     extraOnNonAnthropic: { orchestrator_model_routing: 'false' },
   },
   {
-    id: '@omadia/verifier',
+    id: '@idaria/verifier',
     label: 'Verifier',
     modelKeys: ['verifier_model'],
     // #1583 — the verifier cannot run on the subscription CLI: it refuses
@@ -80,20 +80,20 @@ export const LLM_PLUGINS: ReadonlyArray<LlmPluginDesc> = [
     // publishes `verifier@1` there. The assignment is refused.
     rejectsSubscriptionCli: true,
     // The orchestrator captures the `verifier` bundle in its own activate().
-    capturedBy: '@omadia/orchestrator',
+    capturedBy: '@idaria/orchestrator',
   },
   {
-    id: '@omadia/orchestrator-extras',
+    id: '@idaria/orchestrator-extras',
     label: 'Background-Scorer',
     modelKeys: ['fact_extractor_model', 'topic_classifier_model'],
     // OM-102 / #1076 — extras' provider candidate chain falls back to the
     // orchestrator's assignment (`INHERITS_PROVIDER_FROM_PLUGIN_ID` in
-    // `@omadia/orchestrator-extras`; a drift test keeps the two equal).
-    inheritsProviderFrom: '@omadia/orchestrator',
+    // `@idaria/orchestrator-extras`; a drift test keeps the two equal).
+    inheritsProviderFrom: '@idaria/orchestrator',
     // ...and the orchestrator captures extras' `knowledgeGraph` (scorer
     // wrapper), `factExtractor`, `contextRetriever`, excerpt extractor and
     // `sessionBriefing` in its own activate() (#1394).
-    capturedBy: '@omadia/orchestrator',
+    capturedBy: '@idaria/orchestrator',
   },
 ];
 

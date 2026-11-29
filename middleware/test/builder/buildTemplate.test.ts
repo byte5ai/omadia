@@ -52,12 +52,12 @@ describe('buildTemplate', () => {
   describe('ensureBuildTemplate', () => {
     it('creates the template root, package.json, and workspace symlinks', async () => {
       const templateRoot = freshTemplateRoot('init-1');
-      const pluginApi = fakeWorkspacePkg('@omadia/plugin-api', '-1');
+      const pluginApi = fakeWorkspacePkg('@idaria/plugin-api', '-1');
 
       const result = await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': pluginApi },
+        workspaceDeps: { '@idaria/plugin-api': pluginApi },
         skipNpmInstall: true,
       });
 
@@ -65,7 +65,7 @@ describe('buildTemplate', () => {
       assert.equal(result.reused, false);
       assert.ok(existsSync(path.join(templateRoot, 'package.json')));
       assert.ok(existsSync(path.join(templateRoot, '.harness-build-template.hash')));
-      const linkPath = path.join(templateRoot, 'node_modules', '@omadia', 'plugin-api');
+      const linkPath = path.join(templateRoot, 'node_modules', '@idaria', 'plugin-api');
       assert.ok(lstatSync(linkPath).isSymbolicLink());
     });
 
@@ -84,12 +84,12 @@ describe('buildTemplate', () => {
 
     it('reuses the existing template when content hash matches', async () => {
       const templateRoot = freshTemplateRoot('idempotent');
-      const wsPath = fakeWorkspacePkg('@omadia/plugin-api', '-2');
+      const wsPath = fakeWorkspacePkg('@idaria/plugin-api', '-2');
 
       const opts = {
         templateRoot,
         npmDeps: { zod: '^3.23.8' },
-        workspaceDeps: { '@omadia/plugin-api': wsPath },
+        workspaceDeps: { '@idaria/plugin-api': wsPath },
         skipNpmInstall: true,
       };
 
@@ -103,19 +103,19 @@ describe('buildTemplate', () => {
 
     it('reinstalls when npm dep set changes (hash change)', async () => {
       const templateRoot = freshTemplateRoot('hash-change');
-      const wsPath = fakeWorkspacePkg('@omadia/plugin-api', '-3');
+      const wsPath = fakeWorkspacePkg('@idaria/plugin-api', '-3');
 
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: { zod: '^3.23.8' },
-        workspaceDeps: { '@omadia/plugin-api': wsPath },
+        workspaceDeps: { '@idaria/plugin-api': wsPath },
         skipNpmInstall: true,
       });
 
       const second = await ensureBuildTemplate({
         templateRoot,
         npmDeps: { zod: '^3.23.8', typescript: '^5.0.0' },
-        workspaceDeps: { '@omadia/plugin-api': wsPath },
+        workspaceDeps: { '@idaria/plugin-api': wsPath },
         skipNpmInstall: true,
       });
 
@@ -128,20 +128,20 @@ describe('buildTemplate', () => {
 
     it('reinstalls when a workspace dep path changes', async () => {
       const templateRoot = freshTemplateRoot('ws-change');
-      const ws1 = fakeWorkspacePkg('@omadia/plugin-api', '-4a');
-      const ws2 = fakeWorkspacePkg('@omadia/plugin-api', '-4b');
+      const ws1 = fakeWorkspacePkg('@idaria/plugin-api', '-4a');
+      const ws2 = fakeWorkspacePkg('@idaria/plugin-api', '-4b');
 
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': ws1 },
+        workspaceDeps: { '@idaria/plugin-api': ws1 },
         skipNpmInstall: true,
       });
 
       const second = await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': ws2 },
+        workspaceDeps: { '@idaria/plugin-api': ws2 },
         skipNpmInstall: true,
       });
 
@@ -150,45 +150,45 @@ describe('buildTemplate', () => {
 
     it('replaces stale workspace symlinks on reinit', async () => {
       const templateRoot = freshTemplateRoot('replace-stale');
-      const wsOld = fakeWorkspacePkg('@omadia/plugin-api', '-5a');
-      const wsNew = fakeWorkspacePkg('@omadia/plugin-api', '-5b');
+      const wsOld = fakeWorkspacePkg('@idaria/plugin-api', '-5a');
+      const wsNew = fakeWorkspacePkg('@idaria/plugin-api', '-5b');
 
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': wsOld },
+        workspaceDeps: { '@idaria/plugin-api': wsOld },
         skipNpmInstall: true,
       });
 
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': wsNew },
+        workspaceDeps: { '@idaria/plugin-api': wsNew },
         skipNpmInstall: true,
       });
 
       const linkPath = path.join(
         templateRoot,
         'node_modules',
-        '@omadia',
+        '@idaria',
         'plugin-api',
       );
       const pkgJson = JSON.parse(
         readFileSync(path.join(linkPath, 'package.json'), 'utf-8'),
       ) as { name: string };
       // Same name, but resolves through wsNew (not wsOld).
-      assert.equal(pkgJson.name, '@omadia/plugin-api');
+      assert.equal(pkgJson.name, '@idaria/plugin-api');
     });
 
     it('reports ready=false with reason when no node_modules exists', async () => {
       // Edge case: hash file matches but node_modules was wiped externally.
       const templateRoot = freshTemplateRoot('wiped-nm');
-      const ws = fakeWorkspacePkg('@omadia/plugin-api', '-6');
+      const ws = fakeWorkspacePkg('@idaria/plugin-api', '-6');
 
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': ws },
+        workspaceDeps: { '@idaria/plugin-api': ws },
         skipNpmInstall: true,
       });
 
@@ -198,7 +198,7 @@ describe('buildTemplate', () => {
       const second = await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': ws },
+        workspaceDeps: { '@idaria/plugin-api': ws },
         skipNpmInstall: true,
       });
       assert.equal(second.reused, false);
@@ -215,11 +215,11 @@ describe('buildTemplate', () => {
         workspaceDeps: {},
         skipNpmInstall: true,
       });
-      const pkg = fakeWorkspacePkg('@omadia/integration-odoo', '-link-1');
+      const pkg = fakeWorkspacePkg('@idaria/integration-odoo', '-link-1');
 
       const res = await linkWorkspacePackageIntoTemplate(
         templateRoot,
-        '@omadia/integration-odoo',
+        '@idaria/integration-odoo',
         pkg,
       );
 
@@ -227,14 +227,14 @@ describe('buildTemplate', () => {
       const linkPath = path.join(
         templateRoot,
         'node_modules',
-        '@omadia',
+        '@idaria',
         'integration-odoo',
       );
       assert.ok(lstatSync(linkPath).isSymbolicLink());
       const linked = JSON.parse(
         readFileSync(path.join(linkPath, 'package.json'), 'utf-8'),
       ) as { name: string };
-      assert.equal(linked.name, '@omadia/integration-odoo');
+      assert.equal(linked.name, '@idaria/integration-odoo');
     });
 
     it('is idempotent — re-linking replaces the stale symlink', async () => {
@@ -245,13 +245,13 @@ describe('buildTemplate', () => {
         workspaceDeps: {},
         skipNpmInstall: true,
       });
-      const old = fakeWorkspacePkg('@omadia/integration-odoo', '-link-2a');
-      const fresh = fakeWorkspacePkg('@omadia/integration-odoo', '-link-2b');
+      const old = fakeWorkspacePkg('@idaria/integration-odoo', '-link-2a');
+      const fresh = fakeWorkspacePkg('@idaria/integration-odoo', '-link-2b');
 
-      await linkWorkspacePackageIntoTemplate(templateRoot, '@omadia/integration-odoo', old);
+      await linkWorkspacePackageIntoTemplate(templateRoot, '@idaria/integration-odoo', old);
       const second = await linkWorkspacePackageIntoTemplate(
         templateRoot,
-        '@omadia/integration-odoo',
+        '@idaria/integration-odoo',
         fresh,
       );
 
@@ -259,7 +259,7 @@ describe('buildTemplate', () => {
       const linkPath = path.join(
         templateRoot,
         'node_modules',
-        '@omadia',
+        '@idaria',
         'integration-odoo',
       );
       // Resolves through `fresh`, not `old`.
@@ -269,30 +269,30 @@ describe('buildTemplate', () => {
 
     it('no-ops (linked=false) when the template node_modules does not exist yet', async () => {
       const templateRoot = freshTemplateRoot('link-3-missing');
-      const pkg = fakeWorkspacePkg('@omadia/integration-odoo', '-link-3');
+      const pkg = fakeWorkspacePkg('@idaria/integration-odoo', '-link-3');
 
       const res = await linkWorkspacePackageIntoTemplate(
         templateRoot,
-        '@omadia/integration-odoo',
+        '@idaria/integration-odoo',
         pkg,
       );
 
       assert.equal(res.linked, false);
       assert.ok(res.reason);
       assert.equal(
-        existsSync(path.join(templateRoot, 'node_modules', '@omadia', 'integration-odoo')),
+        existsSync(path.join(templateRoot, 'node_modules', '@idaria', 'integration-odoo')),
         false,
       );
     });
 
     it('throws with requireTemplate when node_modules is missing', async () => {
       const templateRoot = freshTemplateRoot('link-4-require');
-      const pkg = fakeWorkspacePkg('@omadia/integration-odoo', '-link-4');
+      const pkg = fakeWorkspacePkg('@idaria/integration-odoo', '-link-4');
       await assert.rejects(
         () =>
           linkWorkspacePackageIntoTemplate(
             templateRoot,
-            '@omadia/integration-odoo',
+            '@idaria/integration-odoo',
             pkg,
             { requireTemplate: true },
           ),
@@ -304,11 +304,11 @@ describe('buildTemplate', () => {
   describe('prepareStagingDir', () => {
     it('writes files (incl. nested) and symlinks node_modules', async () => {
       const templateRoot = freshTemplateRoot('staging-1-template');
-      const ws = fakeWorkspacePkg('@omadia/plugin-api', '-7');
+      const ws = fakeWorkspacePkg('@idaria/plugin-api', '-7');
       await ensureBuildTemplate({
         templateRoot,
         npmDeps: {},
-        workspaceDeps: { '@omadia/plugin-api': ws },
+        workspaceDeps: { '@idaria/plugin-api': ws },
         skipNpmInstall: true,
       });
 

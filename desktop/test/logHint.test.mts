@@ -27,8 +27,8 @@ const source = fs.readFileSync(
 );
 
 interface I18nWindow {
-  omadiaLogPath(): string;
-  omadiaLogHint(wt: (key: string, fallback: string) => string): string;
+  idariaLogPath(): string;
+  idariaLogHint(wt: (key: string, fallback: string) => string): string;
   wizardT(key: string, fallback: string): string;
 }
 
@@ -47,37 +47,37 @@ function load(locale: string, search: string): I18nWindow {
   return win;
 }
 
-describe('omadiaLogPath', () => {
+describe('idariaLogPath', () => {
   it('reads the log path out of the page query string', () => {
-    const w = load('en-US', '?log=' + encodeURIComponent('/Users/x/omadia-desktop.log'));
-    assert.equal(w.omadiaLogPath(), '/Users/x/omadia-desktop.log');
+    const w = load('en-US', '?log=' + encodeURIComponent('/Users/x/idaria-desktop.log'));
+    assert.equal(w.idariaLogPath(), '/Users/x/idaria-desktop.log');
   });
 
   it('returns empty string when no log param was passed', () => {
-    assert.equal(load('en-US', '').omadiaLogPath(), '');
+    assert.equal(load('en-US', '').idariaLogPath(), '');
   });
 });
 
-describe('omadiaLogHint', () => {
+describe('idariaLogHint', () => {
   it('names the real log file when the path is known (English)', () => {
-    const w = load('en-US', '?log=' + encodeURIComponent('/var/log/omadia-desktop.log'));
-    const hint = w.omadiaLogHint(w.wizardT);
+    const w = load('en-US', '?log=' + encodeURIComponent('/var/log/idaria-desktop.log'));
+    const hint = w.idariaLogHint(w.wizardT);
     assert.match(hint, /Log file:/);
-    assert.match(hint, /\/var\/log\/omadia-desktop\.log$/);
+    assert.match(hint, /\/var\/log\/idaria-desktop\.log$/);
     // The whole point of OM-63: no route through the invisible tray when we have the path.
     assert.doesNotMatch(hint, /Open Logs|Logs öffnen/);
   });
 
   it('names the real log file in German', () => {
-    const w = load('de-DE', '?log=' + encodeURIComponent('/var/log/omadia-desktop.log'));
-    const hint = w.omadiaLogHint(w.wizardT);
+    const w = load('de-DE', '?log=' + encodeURIComponent('/var/log/idaria-desktop.log'));
+    const hint = w.idariaLogHint(w.wizardT);
     assert.match(hint, /Protokolldatei:/);
-    assert.match(hint, /\/var\/log\/omadia-desktop\.log$/);
+    assert.match(hint, /\/var\/log\/idaria-desktop\.log$/);
   });
 
   it('falls back to the menu-bar hint only when the path is absent', () => {
     const w = load('en-US', '');
-    assert.match(w.omadiaLogHint(w.wizardT), /menu-bar icon/);
+    assert.match(w.idariaLogHint(w.wizardT), /menu-bar icon/);
   });
 });
 
@@ -88,7 +88,7 @@ describe('omadiaLogHint', () => {
  * real first-run failure showed no path at all. These run the actual page
  * scripts against a stub DOM holding just the members they touch.
  */
-const LOG = '/Users/x/Library/Logs/omadia/omadia-desktop.log';
+const LOG = '/Users/x/Library/Logs/idaria/idaria-desktop.log';
 const rendererSource = (file: string): string =>
   fs.readFileSync(path.join(here, '..', 'src', 'renderer', file), 'utf8');
 
@@ -127,7 +127,7 @@ function runPage(scripts: readonly string[], bridge: unknown) {
     return els.get(id) as StubElement;
   };
   const context = vm.createContext({
-    window: { omadia: bridge, location: { search: '?log=' + encodeURIComponent(LOG), hash: '' } },
+    window: { idaria: bridge, location: { search: '?log=' + encodeURIComponent(LOG), hash: '' } },
     navigator: { language: 'en-US' },
     document: {
       body: el('body'),

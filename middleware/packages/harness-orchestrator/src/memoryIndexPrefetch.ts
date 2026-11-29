@@ -1,4 +1,4 @@
-import type { MemoryToolHandler } from '@omadia/memory';
+import type { MemoryToolHandler } from '@idaria/memory';
 
 /**
  * The `/memories` listing, read by the kernel before the turn's first model

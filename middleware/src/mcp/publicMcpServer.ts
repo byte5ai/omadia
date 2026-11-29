@@ -6,7 +6,7 @@
  * `LoopbackMcpServer` binds `127.0.0.1` on an ephemeral port and authenticates
  * ONE static bearer with a constant-time compare. Its own security note states
  * the trust boundary it was designed for: "any local process that can read the
- * 0600 mcp-config bearer can call omadia's tools — a local-process trust
+ * 0600 mcp-config bearer can call idaria's tools — a local-process trust
  * boundary." Not one clause of that transfers to an internet-facing route.
  * There is no single bearer, no local-process assumption, no "the token is the
  * whole authorization", and no acceptable version of "sees the FULL native tool
@@ -65,21 +65,21 @@ import {
   type Tool as ModernTool,
 } from '@modelcontextprotocol/server';
 
-import type { ApiKeyPrincipal, RateLimiter } from '@omadia/api-key-auth';
-import { hasScope, hasWriteScope, MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
+import type { ApiKeyPrincipal, RateLimiter } from '@idaria/api-key-auth';
+import { hasScope, hasWriteScope, MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
 import {
   AI_PROVENANCE_HEADER,
   AI_PROVENANCE_META_KEY,
   ENVELOPE_PROVENANCE,
-} from '@omadia/channel-sdk';
-import { REPLAY_ARG_KEY } from '@omadia/orchestrator';
-import { runInExecutionContext } from '@omadia/usage-telemetry';
+} from '@idaria/channel-sdk';
+import { REPLAY_ARG_KEY } from '@idaria/orchestrator';
+import { runInExecutionContext } from '@idaria/usage-telemetry';
 import type {
   DispatchableToolSpec,
   PrivacyTurnHandle,
   ToolDispatchOptions,
   ToolDispatchResult,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { rawBodyBytes } from '../http/rawBodySize.js';
 import {
@@ -533,7 +533,7 @@ export class PublicMcpServer {
     //    negotiating against it always falls back to the legacy era, where a
     //    modern client STRIPS `resultType` off the reply. MRTR is invisible to
     //    it no matter which dialect the body carries.
-    //  - The v2 line refuses to emit omadia's 2025-era `inputRequests` array at
+    //  - The v2 line refuses to emit idaria's 2025-era `inputRequests` array at
     //    all, on either era ("each inputRequests entry must be an embedded
     //    elicitation/create, sampling/createMessage, or roots/list request"),
     //    so serving legacy traffic from it would withdraw the dialect this
@@ -595,7 +595,7 @@ export class PublicMcpServer {
   } {
     const mcp = new McpServer(
       {
-        name: this.deps.serverName ?? 'omadia-public-mcp',
+        name: this.deps.serverName ?? 'idaria-public-mcp',
         version: this.deps.serverVersion ?? 'unknown',
       },
       { capabilities: { tools: {} } },
@@ -739,7 +739,7 @@ export class PublicMcpServer {
       // The legacy era never reaches here — `handleHttp` routed it to the v1
       // path already. Saying so explicitly means a routing regression fails
       // loudly at this boundary instead of quietly serving 2025 traffic from
-      // the generation that cannot speak omadia's dialect.
+      // the generation that cannot speak idaria's dialect.
       legacy: 'reject',
     });
     const response = await handler.fetch(this.toWebRequest(req), {
@@ -783,7 +783,7 @@ export class PublicMcpServer {
     const codec = await this.codec();
     const mcp = new ModernMcpServer(
       {
-        name: this.deps.serverName ?? 'omadia-public-mcp',
+        name: this.deps.serverName ?? 'idaria-public-mcp',
         version: this.deps.serverVersion ?? 'unknown',
       },
       {
@@ -1014,7 +1014,7 @@ export class PublicMcpServer {
    * The two error outcomes deliberately produce `isError`, not a request: they
    * ARE failed calls, and the client half's `isInputRequiredResult` refuses to
    * read an `isError` result as a card — so mislabelling either one would make
-   * omadia's own endpoint unreadable by omadia's own client.
+   * idaria's own endpoint unreadable by idaria's own client.
    */
   private resolveInputRequired(
     name: string,

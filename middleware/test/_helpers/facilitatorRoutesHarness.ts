@@ -17,8 +17,8 @@ import { after, before, beforeEach } from 'node:test';
 
 import express from 'express';
 
-import { SnapshotRoutingView } from '@omadia/orchestrator';
-import type { AgentGraphStore, AgentRow, ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import { SnapshotRoutingView } from '@idaria/orchestrator';
+import type { AgentGraphStore, AgentRow, ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { createAgentBuilderRouter } from '../../src/routes/agentBuilder.js';
 import { createOperatorDefaultAgentsRouter } from '../../src/routes/managementLayer.js';
@@ -27,8 +27,8 @@ import { createOperatorChannelsRouter } from '../../src/routes/operatorChannels.
 import { listenLoopback } from './listenLoopback.js';
 import { FakeConfigRevisions } from './fakeConfigRevisions.js';
 
-export const ENGINE = '@omadia/agent-facilitator';
-export const ODOO = '@omadia/integration-odoo';
+export const ENGINE = '@idaria/agent-facilitator';
+export const ODOO = '@idaria/integration-odoo';
 export const SKILL_ID = '11111111-1111-4111-8111-111111111111';
 export const SERVER_ID = '22222222-2222-4222-8222-222222222222';
 

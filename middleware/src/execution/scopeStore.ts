@@ -18,7 +18,7 @@ import type {
   ExecutionScopeKind,
   ExecutionTarget,
   SessionConversationState,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool, PoolClient } from 'pg';
 
 /** Advisory-lock namespace for "one process at a time" inside openScope. */

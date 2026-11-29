@@ -161,7 +161,7 @@ if C5b shipped, deletes it otherwise.
 ### Zero consumers, and five dead layers
 
 Searched this repo, `omadia-byte5-plugins` (six production private plugins), and 33 sibling
-`omadia-*` repos: **zero `permissions.devJobs` declarations anywhere.** This is speculative API
+`idaria-*` repos: **zero `permissions.devJobs` declarations anywhere.** This is speculative API
 built ahead of demand, and the demand never arrived.
 
 It is not one missing wire but five: no provider, **no grant writer**
@@ -208,7 +208,7 @@ All three G8 items exist only to serve this capability. Remove it and G8 has no 
 residue — and the "SemVer-major break for third-party plugins" framing downgrades to hygiene,
 because there are no third-party consumers on disk in 34 repos.
 
-**One correction to C2:** do not create `@omadia/dev-platform-plugin-api` in Phase A. Core code
+**One correction to C2:** do not create `@idaria/dev-platform-plugin-api` in Phase A. Core code
 that stays until P4 still needs these types. Move them to a local
 `src/devplatform/devJobTypes.ts` that travels with the tree at P4. Standing up a package for a
 non-existent third party is the same speculative generality we rejected for the LLM proxy.
@@ -288,7 +288,7 @@ factory and a green test suite is cheap to keep and expensive to believe in.
 `ctx.devJobs` **DELETE is confirmed.** There is no consumer anywhere — not in this repo, not
 in `omadia-byte5-plugins`, not customer-side. The one fact that could have inverted the verdict
 does not exist. Consequences: G8 collapses almost entirely (all three of its items exist only
-to serve this capability), and the `@omadia/plugin-api` SemVer-major bump becomes hygiene
+to serve this capability), and the `@idaria/plugin-api` SemVer-major bump becomes hygiene
 rather than a break with downstream cost.
 
 **Q: Is a Jira/Linear tracker on the roadmap?** → **Yes, and it is considered important.**
@@ -335,7 +335,7 @@ same risk class as `graphPool@1`, which this org already ships.
 
 **And it is what makes C2's per-caller factory actually pay off.** The credential owner decides
 who may use its credentials: `provide('devTracker.jira', (consumerId) => consumerId ===
-'@omadia/dev-platform' ? impl : undefined)`. Applied to a shared registry instead, the factory
+'@idaria/dev-platform' ? impl : undefined)`. Applied to a shared registry instead, the factory
 would gate *who may register* — the wrong question.
 
 Capability names must carry the kind (`devTracker.jira@1`, not `devTracker@1`), or Jira and

@@ -21,14 +21,14 @@ import {
   clearExternalModels,
   registerExternalModels,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import type {
   AgentGraphStore,
   ConfigStore,
   OrchestratorRegistry,
   SubAgentRow,
   ToolGrantRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createAgentBuilderRouter } from '../src/routes/agentBuilder.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';

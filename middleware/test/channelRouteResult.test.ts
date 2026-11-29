@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PluginContext } from '@omadia/plugin-api';
-import type { ChannelBindingResolver, ChannelResolveResult } from '@omadia/channel-sdk';
-import { CHANNEL_RESOLVER_SERVICE, resolveChannelRoute } from '@omadia/channel-sdk';
+import type { PluginContext } from '@idaria/plugin-api';
+import type { ChannelBindingResolver, ChannelResolveResult } from '@idaria/channel-sdk';
+import { CHANNEL_RESOLVER_SERVICE, resolveChannelRoute } from '@idaria/channel-sdk';
 
 const ctxWith = (services: Record<string, unknown>): PluginContext =>
   ({ services: { get: (k: string) => services[k] } }) as unknown as PluginContext;

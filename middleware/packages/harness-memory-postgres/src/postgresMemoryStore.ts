@@ -3,8 +3,8 @@ import {
   MemoryInvalidPathError,
   MemoryIsDirectoryError,
   MemoryPathNotFoundError,
-} from '@omadia/memory';
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/memory';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 
 const MEMORY_ROOT = '/memories';
@@ -24,7 +24,7 @@ export function descendantsLikePattern(dir: string): string {
 /**
  * Postgres-backed memory store. Maps the virtual `/memories` namespace onto
  * rows of a single `memory_files` table (one row per file). A drop-in
- * alternative to @omadia/memory's `FilesystemMemoryStore` — it replicates the
+ * alternative to @idaria/memory's `FilesystemMemoryStore` — it replicates the
  * exact same contract (path validation, error classes, 2-level `list` walk).
  *
  * Directories are IMPLICIT: there are no directory rows. A directory exists

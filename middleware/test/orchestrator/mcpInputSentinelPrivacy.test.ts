@@ -1,6 +1,6 @@
 /**
  * Issue #570 — the MRTR sentinel must survive the Privacy Shield, and ONLY the
- * sentinel omadia itself minted may do so.
+ * sentinel idaria itself minted may do so.
  *
  * Before this fix `dispatchTool` interned every non-allowlisted string tool
  * result, the allowlist in `privacyInternPolicy.ts` keyed on tool NAME, and no
@@ -28,7 +28,7 @@
  *      to MCP tools as a class;
  *   5. with no privacy guard, behaviour is byte-identical to before.
  *
- * Imported from SOURCE, not from the `@omadia/orchestrator` barrel. The barrel
+ * Imported from SOURCE, not from the `@idaria/orchestrator` barrel. The barrel
  * resolves to `dist/`, so a mutation in `src/` would otherwise be invisible
  * without a rebuild and a mutation check could report GREEN over stale code.
  */
@@ -55,9 +55,9 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent, PendingMcpInputCard } from '@omadia/channel-sdk';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent, PendingMcpInputCard } from '@idaria/channel-sdk';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 import {
   InMemoryPendingMcpInputStore,
   MCP_INPUT_REQUIRED_SENTINEL_PREFIX,
@@ -133,7 +133,7 @@ function redactingPrivacyService(): PrivacyGuardService {
 
 /**
  * Three tools, each standing for one provenance case:
- *   - `lookup_employee_record` parks for real (omadia mints the sentinel);
+ *   - `lookup_employee_record` parks for real (idaria mints the sentinel);
  *   - `render_report` returns a server-authored string that STARTS with the
  *     sentinel prefix and carries the sensitive row behind it — the forgery;
  *   - `list_departments` returns an ordinary result.
@@ -504,7 +504,7 @@ describe('#570 — a server cannot mint its own exemption', () => {
   });
 
   it('MUTATION CHECK: a REAL correlation id does not exempt a later dispatch', async () => {
-    // Turn 1 parks for real, so `parked` is an id omadia itself minted and the
+    // Turn 1 parks for real, so `parked` is an id idaria itself minted and the
     // store genuinely holds. Turn 2 replays that exact id from the server side.
     // The receipt is per-dispatch, so turn 2's box is empty and the result is
     // interned — a turn-scoped or store-backed check would leak here.

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { providerApiKeyVaultKey } from '@omadia/llm-provider';
+import { providerApiKeyVaultKey } from '@idaria/llm-provider';
 
 import type { Config } from '../src/config.js';
 import { runLegacyBootstrap } from '../src/plugins/bootstrap.js';
@@ -10,20 +10,20 @@ import { PluginCatalog } from '../src/plugins/manifestLoader.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 
 /**
- * The canvas orchestrator (@omadia/ui-orchestrator) left the core and ships as
+ * The canvas orchestrator (@idaria/ui-orchestrator) left the core and ships as
  * a standalone plugin. Its provider keys are still mirrored from the
  * orchestrator's vault scope at boot — but only into an INSTALLED plugin's
  * scope: with the id no longer bundled, ingest no longer refuses an upload
  * that claims it, so a key must not wait in the scope for whoever does.
  */
 
-const CANVAS = '@omadia/ui-orchestrator';
-const FAST_PATH = '@omadia/fast-path';
+const CANVAS = '@idaria/ui-orchestrator';
+const FAST_PATH = '@idaria/fast-path';
 const KEY = providerApiKeyVaultKey('anthropic');
 
 async function boot(installCanvas: boolean): Promise<InMemorySecretVault> {
   const vault = new InMemorySecretVault();
-  await vault.set('@omadia/orchestrator', KEY, 'sk-test');
+  await vault.set('@idaria/orchestrator', KEY, 'sk-test');
   const registry = new InMemoryInstalledRegistry();
   if (installCanvas) {
     await registry.register({

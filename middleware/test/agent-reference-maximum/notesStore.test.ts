@@ -4,7 +4,7 @@ import { describe, it, beforeEach } from 'node:test';
 import type {
   MemoryAccessor,
   MemoryEntryInfo,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   createNotesStore,

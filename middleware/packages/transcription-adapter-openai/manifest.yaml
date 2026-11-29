@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/transcription-adapter-openai"
+  id: "@idaria/transcription-adapter-openai"
   name: "Transkription (OpenAI)"
   version: "0.1.1"
   kind: "model"
@@ -11,8 +11,8 @@ identity:
     de: "Wandelt Sprache in Text um, mit den Transkriptionsmodellen von OpenAI, entweder aus einer Aufnahme oder live während des Sprechens. Aktiv sein darf immer nur ein Transkriptions-Anbieter."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"

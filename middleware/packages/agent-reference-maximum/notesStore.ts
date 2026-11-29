@@ -1,4 +1,4 @@
-import type { MemoryAccessor } from '@omadia/plugin-api';
+import type { MemoryAccessor } from '@idaria/plugin-api';
 
 import type { NoteRecord } from './types.js';
 

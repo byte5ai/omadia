@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { applyTemplateSlots, checkTemplateManifest, extractSlotRefs, validate, validateGraphShape } from '@omadia/conductor-core';
-import type { TemplateManifest, WorkflowGraph } from '@omadia/conductor-core';
+import { applyTemplateSlots, checkTemplateManifest, extractSlotRefs, validate, validateGraphShape } from '@idaria/conductor-core';
+import type { TemplateManifest, WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorSayService, formatUtterance, stripFencedJson } from '../src/conductor/sayService.js';
 import type { EphemeralAttachment } from '../src/conductor/ephemeralAttachmentsStore.js';

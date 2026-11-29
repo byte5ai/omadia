@@ -1,5 +1,5 @@
 /**
- * Fast-path router + speculative planner (@omadia/fast-path router.ts,
+ * Fast-path router + speculative planner (@idaria/fast-path router.ts,
  * planner.ts, triageTurn.ts): forced tool calls (no prose path), fixed text
  * in the SYSTEM prompt and only the user-derived turn message in the (masked)
  * user message, router ∥ planner with discard on an agent route.

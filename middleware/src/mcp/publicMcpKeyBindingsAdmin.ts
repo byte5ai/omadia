@@ -36,7 +36,7 @@
 
 import type { Pool } from 'pg';
 
-import { isValidMcpWriteToolName } from '@omadia/api-key-auth';
+import { isValidMcpWriteToolName } from '@idaria/api-key-auth';
 
 import { normalizeBindingRow } from './publicMcpKeyBindings.js';
 

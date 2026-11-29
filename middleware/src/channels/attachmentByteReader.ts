@@ -1,4 +1,4 @@
-import type { AttachmentReadResult } from '@omadia/channel-sdk';
+import type { AttachmentReadResult } from '@idaria/channel-sdk';
 
 /**
  * #1993 / ADR-0222 — `CoreApi.readAttachment`: a channel reads the bytes of an

@@ -3,7 +3,7 @@ import { log, logFile } from './log';
 import { resolveTrayIconPath, trayIconCandidates } from './icons';
 
 /**
- * System tray icon + menu. Lets omadia keep running in the background (the local
+ * System tray icon + menu. Lets idaria keep running in the background (the local
  * stack stays up) while giving quick access to Open / Restart / Logs / Updates /
  * Quit.
  */
@@ -19,7 +19,7 @@ let tray: Tray | null = null;
 export function createTray(actions: TrayActions): Tray {
   const icon = loadTrayIcon();
   tray = new Tray(icon);
-  tray.setToolTip('omadia');
+  tray.setToolTip('idaria');
   rebuildMenu(actions, 'running');
   tray.on('click', () => actions.open());
   return tray;
@@ -32,9 +32,9 @@ export function setTrayStatus(actions: TrayActions, status: 'starting' | 'runnin
 function rebuildMenu(actions: TrayActions, status: string): void {
   if (!tray) return;
   const menu = Menu.buildFromTemplate([
-    { label: `omadia — ${status}`, enabled: false },
+    { label: `idaria — ${status}`, enabled: false },
     { type: 'separator' },
-    { label: 'Open omadia', click: () => actions.open() },
+    { label: 'Open idaria', click: () => actions.open() },
     { label: 'Restart', click: () => actions.restart() },
     { label: 'Open Logs', click: () => void shell.openPath(logFile()) },
     { label: 'Check for Updates…', click: () => actions.checkForUpdates() },

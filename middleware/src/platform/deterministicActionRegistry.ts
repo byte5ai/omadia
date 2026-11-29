@@ -12,7 +12,7 @@
  * UI": a saved-page recall, a status flip, a stored list view all declare
  * `deterministic_action: true` and become instant. Data-driven agents simply
  * don't declare it and keep using the compose/skeleton path ("the real magic"
- * of Omadia UI — the model decides the shape from the data).
+ * of idaria UI — the model decides the shape from the data).
  *
  * Deny-by-default is preserved: a tool reaches the fast-path ONLY when it both
  * declares `deterministic_action: true` here AND remains canvas-output

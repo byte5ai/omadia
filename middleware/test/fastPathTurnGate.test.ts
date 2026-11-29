@@ -1,5 +1,5 @@
 /**
- * Fast-path TURN GATE (@omadia/fast-path turnGate.ts + slotCandidates.ts):
+ * Fast-path TURN GATE (@idaria/fast-path turnGate.ts + slotCandidates.ts):
  * every decision of a turn in ONE decision-model batch — data/model, route,
  * plan hint, source, a speculative direct plan with its slots filled from
  * the turn (P2) — and the plan hint's way to the plan-runner.
@@ -7,7 +7,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { DecisionBatchRequest, DecisionBatchResult, DecisionModelService } from '@omadia/plugin-api';
+import type { DecisionBatchRequest, DecisionBatchResult, DecisionModelService } from '@idaria/plugin-api';
 
 import type { FastLlm } from '../packages/harness-plugin-fast-path/src/fastPath.js';
 import type { LearnedPlan } from '../packages/harness-plugin-fast-path/src/learnedPlanStore.js';

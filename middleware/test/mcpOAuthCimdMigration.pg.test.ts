@@ -86,8 +86,8 @@ describe('migration 0032 — mcp_oauth_clients CIMD (pg)', { skip: !pgAvailable 
   it("admits registered_via = 'cimd' after the migration", async () => {
     await pool.query(
       `INSERT INTO mcp_oauth_clients (issuer, client_id, registered_via, client_metadata_url)
-       VALUES ('https://broker.example', 'https://omadia.example/.well-known/omadia-mcp-client',
-               'cimd', 'https://omadia.example/.well-known/omadia-mcp-client')`,
+       VALUES ('https://broker.example', 'https://idaria.example/.well-known/idaria-mcp-client',
+               'cimd', 'https://idaria.example/.well-known/idaria-mcp-client')`,
     );
     const { rows } = await pool.query<{ registered_via: string; client_metadata_url: string }>(
       `SELECT registered_via, client_metadata_url FROM mcp_oauth_clients
@@ -96,7 +96,7 @@ describe('migration 0032 — mcp_oauth_clients CIMD (pg)', { skip: !pgAvailable 
     assert.equal(rows[0]?.registered_via, 'cimd');
     assert.equal(
       rows[0]?.client_metadata_url,
-      'https://omadia.example/.well-known/omadia-mcp-client',
+      'https://idaria.example/.well-known/idaria-mcp-client',
     );
   });
 

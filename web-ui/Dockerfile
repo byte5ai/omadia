@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 #
-# omadia Admin UI — Next.js standalone build for Docker / Fly.io.
+# idaria Admin UI — Next.js standalone build for Docker / Fly.io.
 # Multi-stage: install deps → build standalone → copy thin runtime image.
 # Final image ~150 MB (node 22 slim + standalone server + static assets).
 
@@ -42,19 +42,19 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # server component), so this belongs in the RUNTIME stage, not the builder.
 # Before this, the help page read web-ui/package.json and printed `0.2.0` on
 # every release since the version series left 0.2.
-ARG OMADIA_VERSION=
-ENV OMADIA_VERSION=${OMADIA_VERSION}
+ARG IDARIA_VERSION=
+ENV IDARIA_VERSION=${IDARIA_VERSION}
 # Loud but non-fatal: a local `docker compose build` legitimately has no stamp,
 # but a Fly deploy without it ships `/health` version "unknown" (happened
 # 2026-10, see docs/fly-deploy.md). Placed right after the ARG so it adds no
 # cache invalidation beyond what the ENV line already causes.
-RUN if [ -z "$OMADIA_VERSION" ]; then \
+RUN if [ -z "$IDARIA_VERSION" ]; then \
       printf '%s\n' \
         '==============================================================' \
-        'WARNING: OMADIA_VERSION build arg is EMPTY (web-ui image).' \
+        'WARNING: IDARIA_VERSION build arg is EMPTY (web-ui image).' \
         '/health will report version "unknown".' \
         'Fine for a local build. For byte5 Fly use scripts/fly-deploy.sh,' \
-        'otherwise pass --build-arg OMADIA_VERSION=sha-<8>.' \
+        'otherwise pass --build-arg IDARIA_VERSION=sha-<8>.' \
         '==============================================================' >&2; \
     fi
 # Next's standalone server listens on 0.0.0.0 when HOSTNAME is unset or set to 0.0.0.0.
@@ -71,7 +71,7 @@ COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 # The entry point: server.js with the canvas WebSocket relayed to the
 # middleware (spec 2042; Next's route handlers cannot upgrade a connection).
-COPY --from=builder --chown=node:node /app/scripts/runtime/omadia-server.mjs /app/scripts/runtime/canvasWsProxy.mjs ./
+COPY --from=builder --chown=node:node /app/scripts/runtime/idaria-server.mjs /app/scripts/runtime/canvasWsProxy.mjs ./
 
 # Run as the base image's unprivileged `node` user (uid 1000). The middleware
 # image drops privileges in its entrypoint via gosu because it must chown a
@@ -81,4 +81,4 @@ COPY --from=builder --chown=node:node /app/scripts/runtime/omadia-server.mjs /ap
 USER node
 
 EXPOSE 3000
-CMD ["node", "omadia-server.mjs"]
+CMD ["node", "idaria-server.mjs"]

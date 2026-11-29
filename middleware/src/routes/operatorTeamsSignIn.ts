@@ -1,5 +1,5 @@
 /**
- * The TENANT-wide Teams sign-in surface (byte5ai/omadia#924).
+ * The TENANT-wide Teams sign-in surface (byte5ai/idaria#924).
  *
  * WHY ITS OWN ROUTER, AND NOT `/:slug/...` ON `operatorAgents.ts`.
  * The delegated sign-in is not a property of an agent. One admin signs in

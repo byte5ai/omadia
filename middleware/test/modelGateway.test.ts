@@ -11,7 +11,7 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { admitModelCall, isModelCallNotCovered, type ModelOperation } from '@omadia/llm-provider';
+import { admitModelCall, isModelCallNotCovered, type ModelOperation } from '@idaria/llm-provider';
 import {
   currentExecutionContext,
   meterModelCalls,
@@ -23,7 +23,7 @@ import {
   setModelGatewayMode,
   uncoveredModelCalls,
   type ModelExecutionContext,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
 import { gateModelService, inboundProcessing, inboundTranscription } from '../src/platform/modelGatewayServices.js';
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
@@ -238,11 +238,11 @@ describe('model gateway — embedding and transcription services', () => {
       },
     });
     await assert.rejects(gated.transcribeFile(), (err: unknown) => isModelCallNotCovered(err));
-    const channel = inboundTranscription(gated, '@omadia/channel-telegram');
+    const channel = inboundTranscription(gated, '@idaria/channel-telegram');
     const out = (await channel.transcribeFile()) as { text: string; context: ModelExecutionContext };
     assert.equal(out.text, 'hi');
     assert.equal(out.context.kind, 'inbound_processing');
-    assert.equal(out.context.ownerId, '@omadia/channel-telegram');
+    assert.equal(out.context.ownerId, '@idaria/channel-telegram');
     assert.equal(completeRefused, true);
     // Inside an agent turn the call stays the turn's.
     const inTurn = await runInExecutionContext(turn, () => channel.transcribeFile());
@@ -266,11 +266,11 @@ describe('model gateway — embedding and transcription services', () => {
           return { context: currentExecutionContext(), transcribeRefused };
         },
       },
-      '@omadia/channel-teams',
+      '@idaria/channel-teams',
     );
     const out = (await detector.classify()) as { context: ModelExecutionContext; transcribeRefused: boolean };
     assert.equal(out.context.kind, 'inbound_processing');
-    assert.equal(out.context.ownerId, '@omadia/channel-teams');
+    assert.equal(out.context.ownerId, '@idaria/channel-teams');
     assert.equal(out.transcribeRefused, true);
   });
 

@@ -6,7 +6,7 @@ import { createUiRouter } from './routes/uiRouter.js';
 import { createToolkit } from './toolkit.js';
 import type { NoteRecord, PluginContext } from './types.js';
 
-export const PLUGIN_ID = '@omadia/agent-reference-maximum' as const;
+export const PLUGIN_ID = '@idaria/agent-reference-maximum' as const;
 
 const DEFAULT_DIGEST_CRON = '0 8 * * MON';
 const NOTIFICATION_PREVIEW_CHARS = 140;

@@ -1,4 +1,4 @@
-import type { ChatAgent } from '@omadia/channel-sdk';
+import type { ChatAgent } from '@idaria/channel-sdk';
 
 import { systemNoticeAnswer, systemNoticeDone } from './management/managementChatAgent.js';
 import { buildSystemNotice } from './management/systemNotices.js';

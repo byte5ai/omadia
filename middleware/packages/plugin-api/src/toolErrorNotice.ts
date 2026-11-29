@@ -18,7 +18,7 @@
  * debugging their own integration finds it.
  *
  * Two kinds of producer build this notice:
- *  - the kernel's dispatch seams (`@omadia/orchestrator`, `toolErrorRedaction`)
+ *  - the kernel's dispatch seams (`@idaria/orchestrator`, `toolErrorRedaction`)
  *    for an exception a tool handler THREW, with the turn id as the reference;
  *  - tool wrappers that catch an exception themselves and would otherwise
  *    return `Error: ${err.message}` ({@link toolErrorFromException}), with a
@@ -199,7 +199,7 @@ export function toolErrorFromException(
 export const TOOL_REFUSAL_ERROR_NAME = 'ToolRefusalError';
 
 /**
- * The kernel's `ctx.http` permission errors. omadia writes their messages
+ * The kernel's `ctx.http` permission errors. idaria writes their messages
  * itself from the plugin id and the host (`plugin '<id>' is not permitted to
  * reach '<host>' — …`, `plugin '<id>' exceeded its per-minute HTTP request
  * budget`), and each one is thrown before a request leaves the middleware.
@@ -298,13 +298,13 @@ export function refusedToolErrorNotice(toolName: string, message: string): strin
 
 /**
  * The model-facing text for a kernel `ctx.http` block the tool did not catch.
- * omadia refused that request, but the tool may have done something before it
+ * idaria refused that request, but the tool may have done something before it
  * (written a record, then failed to notify a host), so unlike a
  * {@link ToolRefusalError} the outcome stays unknown.
  */
 export function blockedToolErrorNotice(toolName: string, message: string): string {
   return (
-    `${TOOL_ERROR_PREFIX} tool \`${safeToken(toolName, 'unknown')}\` was stopped by omadia: ` +
+    `${TOOL_ERROR_PREFIX} tool \`${safeToken(toolName, 'unknown')}\` was stopped by idaria: ` +
     `${message} ${BLOCKED_NOTICE_TAIL}`
   );
 }
@@ -312,7 +312,7 @@ export function blockedToolErrorNotice(toolName: string, message: string): strin
 const BLOCKED_NOTICE_TAIL =
   'Anything the tool did before this point may have taken effect, so do not ' +
   'repeat a call that changes data.';
-const BLOCKED_NOTICE_HEAD = /^Error: tool `[A-Za-z0-9_.:-]+` was stopped by omadia: /;
+const BLOCKED_NOTICE_HEAD = /^Error: tool `[A-Za-z0-9_.:-]+` was stopped by idaria: /;
 
 /** A readable notice for a caught value, and whether the call was refused
  *  before doing anything (`refused`) or its outcome stays unknown. */

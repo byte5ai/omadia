@@ -5,11 +5,11 @@
  *         transcripts under `/memories/sessions/`: `SessionLogger` writes
  *         them with every turn's real values restored, and `memory` is
  *         intern-exempt, so a `view` handed those values to the model.
- * #1535 — with `OMADIA_PRIVACY_FORCE_GUARDED=true` a turn that would run
+ * #1535 — with `IDARIA_PRIVACY_FORCE_GUARDED=true` a turn that would run
  *         unmasked is refused: no provider running on the in-process path,
  *         and every turn on the subscription-CLI path. (That the canvas
  *         skeleton is then not composed by a model is tested in the
- *         @omadia/ui-orchestrator plugin repo.)
+ *         @idaria/ui-orchestrator plugin repo.)
  */
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -19,15 +19,15 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 import {
   isPromptMaskBlockedNotice,
   PRIVACY_SHIELD_REQUIRED_ANSWER,
-} from '@omadia/orchestrator/dist/orchestrator.js';
-import { createJobPrivacy } from '@omadia/orchestrator-extras/dist/jobPrivacy.js';
-import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@omadia/plugin-api';
+} from '@idaria/orchestrator/dist/orchestrator.js';
+import { createJobPrivacy } from '@idaria/orchestrator-extras/dist/jobPrivacy.js';
+import { PRIVACY_FORCE_GUARDED_ENV_VAR } from '@idaria/plugin-api';
 
 import {
   CliChatAgent,
@@ -169,7 +169,7 @@ function orchestrator(calls: { n: number }, hooks: string[] = []): Orchestrator 
   });
 }
 
-describe('#1535 OMADIA_PRIVACY_FORCE_GUARDED fails closed', () => {
+describe('#1535 IDARIA_PRIVACY_FORCE_GUARDED fails closed', () => {
   let saved: string | undefined;
   beforeEach(() => {
     saved = process.env[PRIVACY_FORCE_GUARDED_ENV_VAR];
@@ -270,7 +270,7 @@ describe('#1535 OMADIA_PRIVACY_FORCE_GUARDED fails closed', () => {
     // The operator learns which switch did it and both ways out.
     assert.equal(warned.length, 1);
     assert.equal(warned[0]?.message, CLI_PRIVACY_SHIELD_REQUIRED_LOG);
-    assert.match(CLI_PRIVACY_SHIELD_REQUIRED_LOG, /OMADIA_PRIVACY_FORCE_GUARDED/);
+    assert.match(CLI_PRIVACY_SHIELD_REQUIRED_LOG, /IDARIA_PRIVACY_FORCE_GUARDED/);
     assert.match(CLI_PRIVACY_SHIELD_REQUIRED_LOG, /API key/);
     assert.deepEqual(warned[0]?.meta, { sessionScope: 's-5' });
   });

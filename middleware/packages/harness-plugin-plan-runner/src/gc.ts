@@ -1,4 +1,4 @@
-import type { GraphNode, KnowledgeGraph, LlmAccessor } from '@omadia/plugin-api';
+import type { GraphNode, KnowledgeGraph, LlmAccessor } from '@idaria/plugin-api';
 
 /**
  * #237 (plan GC) — garbage-collect prior semantic-duplicate plans for a scope.

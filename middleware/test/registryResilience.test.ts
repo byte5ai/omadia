@@ -395,7 +395,7 @@ describe('store router · a hanging registry (#1458)', () => {
 describe('registry install router · a registry that cannot be read (#1482)', () => {
   it('answers 502 registry_unavailable naming the registry, not 404 plugin_not_found', async () => {
     const client = new RegistryClient({
-      registries: [{ name: 'omadia-public', url: 'https://hub.test' }],
+      registries: [{ name: 'idaria-public', url: 'https://hub.test' }],
       log: silent,
       fetchImpl: async () => new Response('nope', { status: 404 }),
     });
@@ -408,13 +408,13 @@ describe('registry install router · a registry that cannot be read (#1482)', ()
         ),
       async (base) => {
         const res = await fetch(
-          `${base}/install/registry/${encodeURIComponent('@omadia/integration-odoo')}`,
+          `${base}/install/registry/${encodeURIComponent('@idaria/integration-odoo')}`,
           { method: 'POST' },
         );
         assert.equal(res.status, 502);
         const body = (await res.json()) as { code: string; message: string };
         assert.equal(body.code, 'registry_install.registry_unavailable');
-        assert.match(body.message, /omadia-public/);
+        assert.match(body.message, /idaria-public/);
         assert.match(body.message, /404/);
       },
     );

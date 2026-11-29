@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Palaia-Excerpt-Extractor (Slice 4a).
+ * @idaria/orchestrator-extras — Palaia-Excerpt-Extractor (Slice 4a).
  *
  * Haiku-backed per-turn enrichment producing a {kind, summary,
  * rationale?, excerpts[]} suggestion that the chat-side save-as-memory
@@ -20,9 +20,9 @@
  * re-classification.
  */
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import { parseLlmJson } from '@omadia/plugin-api';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import { parseLlmJson } from '@idaria/plugin-api';
 
 import type { OpenJobPrivacy } from './jobPrivacy.js';
 import { TURN_PATH_REASONING } from './turnPathReasoning.js';
@@ -32,7 +32,7 @@ import type {
   PalaiaExcerpt,
   PalaiaExcerptExtractInput,
   PalaiaExcerptExtractor,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface HaikuPalaiaExcerptExtractorOptions {
   /** Provider-agnostic LLM (Anthropic adapter today). Was `anthropic` pre-phase-2. */

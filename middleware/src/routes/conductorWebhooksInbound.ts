@@ -82,7 +82,7 @@ import crypto from 'node:crypto';
 import express, { Router } from 'express';
 import type { Request, Response } from 'express';
 
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 import type {
   WebhookClaimResult,
   WebhookInboundOutcome,

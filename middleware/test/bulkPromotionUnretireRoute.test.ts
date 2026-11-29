@@ -9,13 +9,13 @@ import { describe, it } from 'node:test';
 
 import express from 'express';
 
-import type { BulkPromotionService, UnretireOutcome } from '@omadia/plugin-api';
+import type { BulkPromotionService, UnretireOutcome } from '@idaria/plugin-api';
 
 import type { AdminAuditLog } from '../src/auth/adminAuditLog.js';
 import { createBulkPromotionRouter } from '../src/routes/bulkPromotion.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
-const SESSION = { sub: 'op@example.com', uid: '5d2e7a90-2222-4333-8444-a55566667777', omadia_user_id: 'op-1' };
+const SESSION = { sub: 'op@example.com', uid: '5d2e7a90-2222-4333-8444-a55566667777', idaria_user_id: 'op-1' };
 
 function service(outcome: UnretireOutcome, calls: string[]): BulkPromotionService {
   return {

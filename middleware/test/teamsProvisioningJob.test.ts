@@ -364,7 +364,7 @@ describe('TeamsProvisioningJobRunner — chain and resume', () => {
       'installed',
     ]);
     assert.deepEqual(provisioner.calls, [
-      'createAppRegistration:omadia-teams-bot-hr-bot',
+      'createAppRegistration:idaria-teams-bot-hr-bot',
       // app_id reaches the store here, before the chain moves on (#916).
       'registrationCreatedNotified',
       // #921 — ARM gets the QUALIFIED handle; the endpoint keeps the slug.
@@ -524,7 +524,7 @@ describe('TeamsProvisioningJobRunner — chain and resume', () => {
 
   it('resumes from failed by re-running the idempotent registration step', async () => {
     // A 'failed' row ranks below app_registered, so step 1 runs again — and
-    // that is deliberate since byte5ai/omadia#916: app_id alone is no longer
+    // that is deliberate since byte5ai/idaria#916: app_id alone is no longer
     // evidence that the step FINISHED (it is now written the moment the
     // registration exists, before the secret). Re-running is safe: the
     // connector adopts the existing registration by its uniqueName.
@@ -540,7 +540,7 @@ describe('TeamsProvisioningJobRunner — chain and resume', () => {
     assert.equal(result.status, 'installed');
     assert.ok(
       provisioner.calls.some(
-        (c) => c === 'createAppRegistration:omadia-teams-bot-hr-bot',
+        (c) => c === 'createAppRegistration:idaria-teams-bot-hr-bot',
       ),
       'the step re-runs under the same idempotency key',
     );
@@ -1345,7 +1345,7 @@ describe('TeamsProvisioningJobRunner — teams_bots config sync (#910)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// byte5ai/omadia#916 — the first real run against the byte5 tenant created an
+// byte5ai/idaria#916 — the first real run against the byte5 tenant created an
 // Entra app whose id never reached the identity row. The runner could then
 // neither find it nor create it again: every retry collided with the
 // uniqueName of an app it did not know about.
@@ -1367,7 +1367,7 @@ describe('TeamsProvisioningJobRunner — app_id is persisted early (#916)', () =
     );
     // …and it really happened inside the step, not after it returned.
     assert.deepEqual(provisioner.calls.slice(0, 2), [
-      'createAppRegistration:omadia-teams-bot-hr-bot',
+      'createAppRegistration:idaria-teams-bot-hr-bot',
       'registrationCreatedNotified',
     ]);
   });
@@ -1396,7 +1396,7 @@ describe('TeamsProvisioningJobRunner — app_id is persisted early (#916)', () =
     assert.equal(result.status, 'installed');
     assert.ok(
       second.provisioner.calls.some((c) =>
-        c.startsWith('createAppRegistration:omadia-teams-bot-hr-bot'),
+        c.startsWith('createAppRegistration:idaria-teams-bot-hr-bot'),
       ),
       'app_id alone must not be read as "step 1 completed"',
     );
@@ -1415,7 +1415,7 @@ describe('TeamsProvisioningJobRunner — app_id is persisted early (#916)', () =
 });
 
 // ---------------------------------------------------------------------------
-// byte5ai/omadia#921 — the Azure bot handle namespace is GLOBAL
+// byte5ai/idaria#921 — the Azure bot handle namespace is GLOBAL
 // ---------------------------------------------------------------------------
 
 describe('buildBotHandle (#921)', () => {
@@ -1426,7 +1426,7 @@ describe('buildBotHandle (#921)', () => {
 
   it('qualifies the operator slug with the app id — the fix for the reported failure', () => {
     // `test-hr` is the slug that actually collided on the byte5 tenant.
-    assert.equal(buildBotHandle('test-hr', APP_ID), 'omadia-test-hr-7034c271');
+    assert.equal(buildBotHandle('test-hr', APP_ID), 'idaria-test-hr-7034c271');
   });
 
   it('produces a handle the connector accepts', () => {
@@ -1461,7 +1461,7 @@ describe('buildBotHandle (#921)', () => {
   it('folds characters no bot handle may carry into hyphens', () => {
     assert.equal(
       buildBotHandle('Sales & Support (EMEA)!!', APP_ID),
-      'omadia-sales-support-emea-7034c271',
+      'idaria-sales-support-emea-7034c271',
     );
     for (const slug of ['HR_Bot', 'hr.bot', 'hr bot', 'hr---bot', 'Ümläut']) {
       assert.match(buildBotHandle(slug, APP_ID), BOT_HANDLE_RE, `slug ${slug}`);
@@ -1478,7 +1478,7 @@ describe('buildBotHandle (#921)', () => {
   });
 
   it('degrades to prefix+suffix when the slug normalises away entirely', () => {
-    assert.equal(buildBotHandle('!!!', APP_ID), 'omadia-7034c271');
+    assert.equal(buildBotHandle('!!!', APP_ID), 'idaria-7034c271');
   });
 
   it('is deterministic — a re-run keeps the ARM upsert idempotent', () => {
@@ -1525,8 +1525,8 @@ describe('TeamsProvisioningJobRunner — global bot handle (#921)', () => {
           return Promise.reject(
             namedError(
               'BotHandleUnavailableError',
-              "bot_handle_unavailable: Azure bot handle 'omadia-hr-bot-app-123' is already registered to another bot application.",
-              { botName: 'omadia-hr-bot-app-123', status: 400 },
+              "bot_handle_unavailable: Azure bot handle 'idaria-hr-bot-app-123' is already registered to another bot application.",
+              { botName: 'idaria-hr-bot-app-123', status: 400 },
             ),
           );
         },
@@ -1551,8 +1551,8 @@ describe('TeamsProvisioningJobRunner — global bot handle (#921)', () => {
           Promise.reject(
             namedError(
               'BotHandleUnavailableError',
-              'bot_handle_unavailable: taken. Bot handles share ONE global namespace across all Azure customers. omadia qualifies the handle automatically',
-              { botName: 'omadia-hr-bot-app-123', status: 400 },
+              'bot_handle_unavailable: taken. Bot handles share ONE global namespace across all Azure customers. idaria qualifies the handle automatically',
+              { botName: 'idaria-hr-bot-app-123', status: 400 },
             ),
           ),
       },
@@ -1641,9 +1641,9 @@ describe('botHandleUnavailableDetail (#921)', () => {
   });
 
   it('prefixes an older connector sentence so the UI can still switch on it', () => {
-    const detail = botHandleUnavailableDetail('400 InvalidBotData', 'omadia-hr-1a2b3c4d');
+    const detail = botHandleUnavailableDetail('400 InvalidBotData', 'idaria-hr-1a2b3c4d');
     assert.ok(detail.startsWith('bot_handle_unavailable:'));
-    assert.ok(detail.includes('omadia-hr-1a2b3c4d'));
+    assert.ok(detail.includes('idaria-hr-1a2b3c4d'));
     assert.equal(classifyTeamsProvisioningError(detail).code, 'bot_handle_unavailable');
   });
 

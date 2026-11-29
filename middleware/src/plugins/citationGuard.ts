@@ -11,7 +11,7 @@
  * existing correctionPrompt retry loop fires.
  *
  * Pattern parallel to `compileSycophancyGuard` and the
- * Math-Delegation rule shipped by `@omadia/plugin-deterministic-tools`:
+ * Math-Delegation rule shipped by `@idaria/plugin-deterministic-tools`:
  * a small German prompt section the kernel splices into every system
  * prompt. Always-on — no per-agent toggle.
  *

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); design in
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); design in
   `specs/001-multi-orchestrator-runtime/spec.md` (US1–US9) and
   `specs/002-chat-routes-via-registry/spec.md`; later changes #1476, #1598, #2055, #2088
 - **Supersedes:** —

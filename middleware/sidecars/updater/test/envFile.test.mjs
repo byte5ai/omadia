@@ -15,9 +15,9 @@ import {
 describe('updater env-file pinning (#432)', () => {
   it('replaces an existing assignment in place, keeping order and comments', () => {
     const before = [
-      '# omadia stack',
+      '# idaria stack',
       'VAULT_KEY=abc',
-      'OMADIA_VERSION=v0.74.0',
+      'IDARIA_VERSION=v0.74.0',
       'NODE_ENV=production',
       '',
     ].join('\n');
@@ -26,33 +26,33 @@ describe('updater env-file pinning (#432)', () => {
 
     assert.equal(
       after,
-      ['# omadia stack', 'VAULT_KEY=abc', 'OMADIA_VERSION=v0.75.0', 'NODE_ENV=production', ''].join('\n'),
+      ['# idaria stack', 'VAULT_KEY=abc', 'IDARIA_VERSION=v0.75.0', 'NODE_ENV=production', ''].join('\n'),
     );
   });
 
   it('appends when the key is absent, without eating the last line', () => {
-    assert.equal(upsertVersion('VAULT_KEY=abc', 'v1.0.0'), 'VAULT_KEY=abc\nOMADIA_VERSION=v1.0.0\n');
-    assert.equal(upsertVersion('', 'v1.0.0'), 'OMADIA_VERSION=v1.0.0\n');
-    assert.equal(upsertVersion('A=1\n\n\n', 'v1.0.0'), 'A=1\nOMADIA_VERSION=v1.0.0\n');
+    assert.equal(upsertVersion('VAULT_KEY=abc', 'v1.0.0'), 'VAULT_KEY=abc\nIDARIA_VERSION=v1.0.0\n');
+    assert.equal(upsertVersion('', 'v1.0.0'), 'IDARIA_VERSION=v1.0.0\n');
+    assert.equal(upsertVersion('A=1\n\n\n', 'v1.0.0'), 'A=1\nIDARIA_VERSION=v1.0.0\n');
   });
 
   it('leaves a commented-out example untouched and still appends a real pin', () => {
-    const content = '# OMADIA_VERSION=v0.1.0 (example)\nA=1\n';
+    const content = '# IDARIA_VERSION=v0.1.0 (example)\nA=1\n';
     const result = upsertVersion(content, 'v2.0.0');
-    assert.match(result, /# OMADIA_VERSION=v0\.1\.0 \(example\)/);
-    assert.match(result, /^OMADIA_VERSION=v2\.0\.0$/m);
+    assert.match(result, /# IDARIA_VERSION=v0\.1\.0 \(example\)/);
+    assert.match(result, /^IDARIA_VERSION=v2\.0\.0$/m);
   });
 
   it('rewrites only the first assignment when the file has duplicates', () => {
-    const content = 'OMADIA_VERSION=v1.0.0\nA=1\nOMADIA_VERSION=v1.1.0\n';
+    const content = 'IDARIA_VERSION=v1.0.0\nA=1\nIDARIA_VERSION=v1.1.0\n';
     const result = upsertVersion(content, 'v2.0.0');
     // dotenv semantics differ between tools, so the loser is left alone rather
     // than silently deleted — the operator can see both lines and decide.
-    assert.equal(result, 'OMADIA_VERSION=v2.0.0\nA=1\nOMADIA_VERSION=v1.1.0\n');
+    assert.equal(result, 'IDARIA_VERSION=v2.0.0\nA=1\nIDARIA_VERSION=v1.1.0\n');
   });
 
   it('reads the pinned value, tolerating whitespace', () => {
-    assert.equal(readVersion('  OMADIA_VERSION = v0.9.0 \n'), 'v0.9.0');
+    assert.equal(readVersion('  IDARIA_VERSION = v0.9.0 \n'), 'v0.9.0');
     assert.equal(readVersion('A=1\n'), null);
   });
 
@@ -61,7 +61,7 @@ describe('updater env-file pinning (#432)', () => {
     let file;
 
     before(async () => {
-      dir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-updater-'));
+      dir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-updater-'));
       file = path.join(dir, '.env');
     });
 
@@ -70,7 +70,7 @@ describe('updater env-file pinning (#432)', () => {
     });
 
     it('pins, reports the previous value, and restores it on rollback', async () => {
-      await fs.writeFile(file, 'A=1\nOMADIA_VERSION=v0.74.0\n', 'utf8');
+      await fs.writeFile(file, 'A=1\nIDARIA_VERSION=v0.74.0\n', 'utf8');
 
       const { previous } = await pinVersion(file, 'v0.75.0');
       assert.equal(previous, 'v0.74.0');
@@ -88,10 +88,10 @@ describe('updater env-file pinning (#432)', () => {
 
       await restoreVersion(file, previous);
       const content = await fs.readFile(file, 'utf8');
-      // Crucially NOT `OMADIA_VERSION=` — an empty value makes compose resolve
+      // Crucially NOT `IDARIA_VERSION=` — an empty value makes compose resolve
       // the image tag to the empty string instead of defaulting to `latest`.
       assert.equal(readVersion(content), null);
-      assert.ok(!content.includes('OMADIA_VERSION'));
+      assert.ok(!content.includes('IDARIA_VERSION'));
     });
 
     it('refuses at boot when the mount landed as a directory', async () => {

@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 export type MemorySeedMode = 'missing' | 'overwrite' | 'skip';
 

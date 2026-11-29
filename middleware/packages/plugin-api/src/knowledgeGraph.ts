@@ -225,7 +225,7 @@ export interface KnowledgeGraph {
    * ChannelIdentity in the same tenant) or spins up a fresh 1:1 cluster.
    *
    * Idempotent: re-calling with the same `(channelKind, channelUserId)` pair
-   * returns the same `(channelIdentityNodeId, omadiaUserId)` and does NOT
+   * returns the same `(channelIdentityNodeId, idariaUserId)` and does NOT
    * create duplicate edges.
    *
    * Tenant-strict: cross-tenant email matches are NEVER merged — each
@@ -246,25 +246,25 @@ export interface KnowledgeGraph {
   ): Promise<MemorableKnowledgeIngestResult>;
   /**
    * Slice 2 / 3 — read a MemorableKnowledge node by external_id. When
-   * `viewerOmadiaUserId` is provided, the result is gated by the
+   * `viewerIdariaUserId` is provided, the result is gated by the
    * Slice 3 ACL: the viewer must be in `props.acl_owners` or `null`
    * is returned. Pass `undefined` to bypass the ACL gate (internal /
    * admin paths only).
    */
   getMemorableKnowledge(
     memorableKnowledgeNodeId: string,
-    viewerOmadiaUserId?: string,
+    viewerIdariaUserId?: string,
   ): Promise<GraphNode | null>;
   /**
    * Slice 2 / 3 — list MemorableKnowledge nodes the given User is
    * INVOLVED in. Slice 3 adds an additional ACL gate: the caller is
-   * implicitly the viewer (same `omadiaUserId`) and must be in each
+   * implicitly the viewer (same `idariaUserId`) and must be in each
    * MK's `acl_owners` array; rows that fail the check are dropped.
    * MKs with empty `acl_owners` are invisible to everyone (admin-only,
    * see Decision-Lock L_s3.8).
    */
   listMemorableKnowledgeFor(
-    omadiaUserId: string,
+    idariaUserId: string,
     opts?: ListMemorableKnowledgeOptions,
   ): Promise<GraphNode[]>;
   /**
@@ -278,7 +278,7 @@ export interface KnowledgeGraph {
    */
   addOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToAdd: string,
+    idariaUserIdToAdd: string,
     actor: AclMutationOptions,
   ): Promise<string[]>;
   /**
@@ -289,7 +289,7 @@ export interface KnowledgeGraph {
    */
   removeOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToRemove: string,
+    idariaUserIdToRemove: string,
     actor: AclMutationOptions,
   ): Promise<string[]>;
   /**
@@ -351,12 +351,12 @@ export interface KnowledgeGraph {
     filter: MemorableKnowledgePurgeFilter,
   ): Promise<MemorableKnowledgePurgeResult>;
   /**
-   * #1840 / #1843 (1.100.0) — the omadia user id (cluster root) a channel
+   * #1840 / #1843 (1.100.0) — the idaria user id (cluster root) a channel
    * identity belongs to, e.g. `('web', <users.id>)` for an account or
    * `('telegram', <telegram user id>)` for a channel-only user. `null` when
    * no such identity exists. Optional.
    */
-  findOmadiaUserIdByChannelIdentity?(
+  findIdariaUserIdByChannelIdentity?(
     channelKind: ChannelKind,
     channelUserId: string,
   ): Promise<string | null>;
@@ -366,7 +366,7 @@ export interface KnowledgeGraph {
    * its own. Optional; a backend without it cannot link channel accounts.
    *
    * `target` set: the identity (created if missing) leaves its current cluster
-   * and joins `user:<target.omadiaUserId>`, which must exist (`user_not_found`
+   * and joins `user:<target.idariaUserId>`, which must exist (`user_not_found`
    * otherwise). The node records the link as `linkedUserId` / `linkedBy` /
    * `linkedAt`. `target` null: only a linked identity is unlinked
    * (`not_linked` otherwise); it gets a fresh 1:1 cluster and the link props
@@ -379,17 +379,17 @@ export interface KnowledgeGraph {
    * and every `ChannelIdentity` linked to it (they carry display name and
    * e-mail). `count` 0 means no cluster with this id. Optional.
    */
-  countUserIdentity?(omadiaUserId: string): Promise<{ count: number }>;
+  countUserIdentity?(idariaUserId: string): Promise<{ count: number }>;
   /**
    * #2293 (1.108.0) — the channel identities linked to the person's `User`
    * cluster, e.g. `{ channelKind: 'telegram', channelUserId: '42' }`. Lets a
    * user purge reach the per-channel context trees of every identity in one
    * run. Empty when no cluster has this id. Optional.
    */
-  listUserChannelIdentities?(omadiaUserId: string): Promise<readonly UserChannelIdentity[]>;
+  listUserChannelIdentities?(idariaUserId: string): Promise<readonly UserChannelIdentity[]>;
   /** #1843 — delete those identity nodes and their edges. A later login
    *  creates a new cluster with a new id. */
-  purgeUserIdentity?(omadiaUserId: string): Promise<{ deletedNodes: number }>;
+  purgeUserIdentity?(idariaUserId: string): Promise<{ deletedNodes: number }>;
   /**
    * Danger-Zone purge (#1334) — count the conversation-history nodes that
    * {@link purgeConversationHistory} WOULD delete for the same filter.
@@ -479,7 +479,7 @@ export interface KnowledgeGraph {
    * Slice 7 — semantic search over MemorableKnowledge nodes. Cosine
    * similarity on the `embedding` column (Slice-7 backfill writes the
    * `summary + rationale` joint embedding). ACL-gated via
-   * `acl_owners @> [viewerOmadiaUserId]` — non-bypassable, no admin
+   * `acl_owners @> [viewerIdariaUserId]` — non-bypassable, no admin
    * mode. Empty query embedding short-circuits to `[]`.
    */
   searchMemorableKnowledgeByEmbedding(
@@ -513,7 +513,7 @@ export interface KnowledgeGraph {
    */
   getInconsistency(
     inconsistencyExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<InconsistencyNode | null>;
   /**
    * Slice 9 — persist a new Inconsistency between two MKs. Idempotent:
@@ -598,7 +598,7 @@ export interface KnowledgeGraph {
    */
   getMergeCandidate(
     mergeCandidateExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<MergeCandidateNode | null>;
   /**
    * Slice 10 — persist a near-duplicate marker between two MKs.
@@ -671,7 +671,7 @@ export interface KnowledgeGraph {
    */
   getExcerptMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<ExcerptMergeCandidateNode | null>;
   /**
    * Slice 12 — persist a near-duplicate marker between two excerpts.
@@ -851,7 +851,7 @@ export interface KnowledgeGraph {
    * undeletable).
    */
   listDatasets(opts: {
-    ownerOmadiaUserId: string;
+    ownerIdariaUserId: string;
     limit?: number;
     offset?: number;
   }): Promise<DatasetSummary[]>;
@@ -861,7 +861,7 @@ export interface KnowledgeGraph {
    * truncated page. Optional for plugin-api back-compat: implementations
    * that predate it keep working, and callers fall back to the page length.
    */
-  countDatasets?(opts: { ownerOmadiaUserId: string }): Promise<number>;
+  countDatasets?(opts: { ownerIdariaUserId: string }): Promise<number>;
   /**
    * #430 — read one dataset's metadata + inferred schema. Null when
    * missing or the viewer doesn't own it (ACL mirrors `/api/v1/memory`:
@@ -869,7 +869,7 @@ export interface KnowledgeGraph {
    */
   getDataset(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<DatasetSummary | null>;
   /**
    * #430 — filter/aggregate over a dataset's rows via the constrained
@@ -881,7 +881,7 @@ export interface KnowledgeGraph {
    */
   queryDatasetRows(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
     opts?: DatasetQueryOptions,
   ): Promise<DatasetQueryResult | null>;
   /**
@@ -986,7 +986,7 @@ export interface ListMemoriesForScopeOptions {
 export interface MemorableKnowledgeSearchOptions {
   queryEmbedding: number[];
   /** Cluster-root id of the viewer. ACL is non-bypassable. */
-  viewerOmadiaUserId: string;
+  viewerIdariaUserId: string;
   /** Max hits, clamped to [1, 50]. Default 5. */
   limit?: number;
   /** Hits below this cosine similarity dropped. Default 0.3. */
@@ -1061,7 +1061,7 @@ export interface MemorableKnowledgeHit {
  *  the MK search; the JOIN to parent-MK is internal. */
 export interface ExcerptSearchOptions {
   queryEmbedding: number[];
-  viewerOmadiaUserId: string;
+  viewerIdariaUserId: string;
   limit?: number;
   minSimilarity?: number;
   /**
@@ -1116,8 +1116,8 @@ export interface PalaiaExcerptHit {
 // ---------------------------------------------------------------------------
 // Cross-session recall probe — structured payload of what the per-turn probe
 // surfaced from PRIOR sessions. Defined here (the lowest common type package)
-// so both the recall producer (@omadia/orchestrator-extras) and the
-// channel-facing answer contract (@omadia/channel-sdk · SemanticAnswer /
+// so both the recall producer (@idaria/orchestrator-extras) and the
+// channel-facing answer contract (@idaria/channel-sdk · SemanticAnswer /
 // ChatTurnResult) can reference it without a circular dependency.
 // ---------------------------------------------------------------------------
 
@@ -1246,7 +1246,7 @@ export type GraphNodeType =
    *  `props`; the namespace string is what the plugin declared in its
    *  manifest's `permissions.graph.entity_systems`. */
   | 'PluginEntity'
-  /** Slice 1b — channel-agnostic Omadia identity (cluster root). */
+  /** Slice 1b — channel-agnostic idaria identity (cluster root). */
   | 'User'
   /** Slice 1b — channel-bound leaf node carrying raw platform id +
    *  optional verified email for cross-channel cluster-merge. */
@@ -1475,7 +1475,7 @@ export interface ChannelIdentityIngest {
    * (see `middleware/src/auth/sessionIdentity.ts`).
    *
    * Stored so a CHANNEL turn — which only ever knows the KG-canonical
-   * `omadiaUserId` — can find the token an operator authorized in the web
+   * `idariaUserId` — can find the token an operator authorized in the web
    * UI. Without it the two namespaces never meet and every `per_user`
    * server fails closed on Teams/Telegram/Slack.
    *
@@ -1497,10 +1497,10 @@ export interface ChannelIdentityIngest {
 export interface ResolveOrCreateChannelIdentityResult {
   /** External id of the ChannelIdentity node (`<channelKind>:<channelUserId>`). */
   channelIdentityNodeId: string;
-  /** External id of the User-Cluster node (`user:<omadiaUserId>`). */
+  /** External id of the User-Cluster node (`user:<idariaUserId>`). */
   userNodeId: string;
   /** Opaque cluster-root uuid, also stored on `Run.user_id` / `Turn.userId`. */
-  omadiaUserId: string;
+  idariaUserId: string;
   /** True if the ChannelIdentity was newly created in this call. */
   isNewIdentity: boolean;
   /** True if a fresh User-Cluster was spun up (vs. joining an existing one). */
@@ -1542,8 +1542,8 @@ export interface ChannelIdentityLinkInput {
   channelUserId: string;
   /** The account to join, or `null` to unlink. */
   target: {
-    /** Cluster root of the account (`user:<omadiaUserId>` must exist). */
-    omadiaUserId: string;
+    /** Cluster root of the account (`user:<idariaUserId>` must exist). */
+    idariaUserId: string;
     /**
      * The account's `users.id`, stored as `linkedUserId`. Exactly one of
      * `userId` / `directoryPersonId` names the target.
@@ -1561,9 +1561,9 @@ export interface ChannelIdentityLinkInput {
 export interface ChannelIdentityLinkResult {
   channelIdentityNodeId: string;
   /** The cluster the identity belongs to after the call. */
-  omadiaUserId: string;
+  idariaUserId: string;
   /** The cluster it belonged to before; absent for a new identity. */
-  previousOmadiaUserId?: string;
+  previousIdariaUserId?: string;
 }
 
 /** The ChannelIdentity props that carry an operator link (ADR-0225). */
@@ -1599,7 +1599,7 @@ export function authSubjectProps(
 // ---------------------------------------------------------------------------
 
 /** Taxonomy of the curated memory entity. Matches `MEMORABLE_KINDS` in
- *  `@omadia/knowledge-graph-neon` — kept in sync manually for now since
+ *  `@idaria/knowledge-graph-neon` — kept in sync manually for now since
  *  the plugin-api layer is the public contract. */
 export type MemorableKind =
   | 'decision'
@@ -1618,9 +1618,9 @@ export interface MemorableKnowledgeIngest {
   /** ChannelIdentity external_id of the channel-bound identity that
    *  produced this MK (e.g. `web:<users.uuid>` or `teams:<aad-oid>`). */
   createdBy: string;
-  /** Cluster-root `omadiaUserId`s the MK is about. Wired as INVOLVED
+  /** Cluster-root `idariaUserId`s the MK is about. Wired as INVOLVED
    *  edges. Missing User-Clusters are silently skipped + counted. */
-  involvedOmadiaUserIds?: string[];
+  involvedIdariaUserIds?: string[];
   /** External ids of referenced Entities. Wired as REQUIRES edges.
    *  Target node MUST be OdooEntity / ConfluencePage / PluginEntity —
    *  others are silently skipped + counted. */
@@ -1664,12 +1664,12 @@ export interface MemorableKnowledgeIngest {
   unprotected?: boolean;
   /**
    * Slice 3 — cluster-root that triggered the create. Audited as the
-   * `actor_omadia_user_id` of the `create` row. Falls back to
+   * `actor_idaria_user_id` of the `create` row. Falls back to
    * `aclOwners[0]` when omitted; if both are missing, the actor is
    * the zero-uuid (`00000000-…`) which marks the create as
    * system-driven.
    */
-  actorOmadiaUserId?: string;
+  actorIdariaUserId?: string;
   /**
    * Slice 6.5 — verbatim source snippets that underpin this MK,
    * persisted atomically in the same transaction. The Palaia-Excerpt-
@@ -1734,7 +1734,7 @@ export interface PalaiaExcerptUpdate {
 export interface MemorableKnowledgeIngestResult {
   /** External id of the new MK node (`mk:<uuid>`). */
   memorableKnowledgeNodeId: string;
-  /** Cluster-roots in `involvedOmadiaUserIds` that didn't resolve. */
+  /** Cluster-roots in `involvedIdariaUserIds` that didn't resolve. */
   skippedInvolved: number;
   /** Entries in `requiredEntityIds` that didn't resolve OR weren't an
    *  Entity-typed node. */
@@ -1778,7 +1778,7 @@ export type AclAction =
 export interface AclAuditEntry {
   id: string;
   memoryExternalId: string;
-  actorOmadiaUserId: string;
+  actorIdariaUserId: string;
   actorChannelIdentityId?: string;
   action: AclAction;
   beforeOwners: string[];
@@ -1791,10 +1791,10 @@ export interface AclAuditEntry {
 /**
  * ADR-0185 / ADR-0190 — THE actor id every system write records in an audit
  * row (`memory_acl_audit.actor`, a NOT NULL uuid column, and the purge /
- * promotion audit): the nil UUID. No omadia user ever has it, so an audit
+ * promotion audit): the nil UUID. No idaria user ever has it, so an audit
  * filter "acted by the system" is one equality on this value (#2297).
  */
-export const SYSTEM_ACTOR_OMADIA_USER_ID = '00000000-0000-0000-0000-000000000000';
+export const SYSTEM_ACTOR_IDARIA_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 /** Options of {@link KnowledgeGraph.listOwnerlessMemorableKnowledge}. */
 export interface ListOwnerlessMemorableKnowledgeOptions {
@@ -1805,7 +1805,7 @@ export interface ListOwnerlessMemorableKnowledgeOptions {
 /** Args every owner-mutating call shares. Actor must already be in
  *  `acl_owners` of the target MK. */
 export interface AclMutationOptions {
-  actorOmadiaUserId: string;
+  actorIdariaUserId: string;
   /** Optional ChannelIdentity external_id, e.g. `web:<users.uuid>` —
    *  used for audit context only, not for authorisation. */
   actorChannelIdentityId?: string;
@@ -1814,7 +1814,7 @@ export interface AclMutationOptions {
   /**
    * ADR-0190 — the mutation is a kernel job's decision, not the person's
    * (`system:<job>`, e.g. `system:auto-merge`). Audit only: authorisation
-   * still checks `actorOmadiaUserId`, but the audit row names the job (nil
+   * still checks `actorIdariaUserId`, but the audit row names the job (nil
    * actor uuid, `actor_channel_identity_id` = this label) and a resolved
    * pair carries `resolved_by: null` instead of the person's id.
    */
@@ -1825,10 +1825,10 @@ export interface AclMutationOptions {
  * ADR-0190 — the actor uuid an audit row carries when a kernel job acted.
  *
  * @deprecated since 1.108.0 (#2297): the same value as
- * {@link SYSTEM_ACTOR_OMADIA_USER_ID}; use that one. Kept as an alias so
+ * {@link SYSTEM_ACTOR_IDARIA_USER_ID}; use that one. Kept as an alias so
  * plugins compiled against it keep building; removed with the next major.
  */
-export const SYSTEM_AUDIT_ACTOR_UUID: typeof SYSTEM_ACTOR_OMADIA_USER_ID = SYSTEM_ACTOR_OMADIA_USER_ID;
+export const SYSTEM_AUDIT_ACTOR_UUID: typeof SYSTEM_ACTOR_IDARIA_USER_ID = SYSTEM_ACTOR_IDARIA_USER_ID;
 
 /**
  * ADR-0190 — Turn property that keeps a turn out of auto and bulk promotion
@@ -1855,13 +1855,13 @@ export interface MemorableKnowledgePurgeFilter {
    * they own alone is deleted; an entry with other owners stays and only
    * loses them as owner (one `memory_acl_audit` `shrink` row each).
    * #2279: the owner is every id of the person, as for
-   * {@link ConversationHistoryPurgeFilter.userId}: the omadia user id plus
+   * {@link ConversationHistoryPurgeFilter.userId}: the idaria user id plus
    * each channel identity's `<kind>:<id>` and AAD object id.
    */
   aclOwner?: string;
   /** Actor of the `shrink` audit rows an `aclOwner` purge writes. Default:
    *  the nil UUID (system). */
-  actorOmadiaUserId?: string;
+  actorIdariaUserId?: string;
 }
 
 /** {@link KnowledgeGraph.countMemorableKnowledge} result. */
@@ -1898,9 +1898,9 @@ export interface ConversationHistoryPurgeFilter {
    *  legacy unqualified scopes are included too — the same rule the recall
    *  queries use to keep them visible to the default Agent. */
   agentSlug?: string;
-  /** Restrict to one person by their cluster-root `omadiaUserId`. Matches
+  /** Restrict to one person by their cluster-root `idariaUserId`. Matches
    *  nodes whose `user_id` is that id or the AAD object id of one of their
-   *  channel identities (a Teams Turn stores the AAD id, its Run the omadia
+   *  channel identities (a Teams Turn stores the AAD id, its Run the idaria
    *  id), and Turns with a `BELONGS_TO` edge to the user cluster. A `Session`
    *  goes only once none of its Turns remain. */
   userId?: string;
@@ -2051,7 +2051,7 @@ export interface TurnIngest {
    */
   identityGuard?: TurnIdentityGuardVerdict;
   /**
-   * Member-scoped memory — the canonical omadia user ids of everyone present
+   * Member-scoped memory — the canonical idaria user ids of everyone present
    * in the room when the turn happened, sorted and de-duplicated. The turn's
    * knowledge belongs to exactly these people: a later turn may recall it only
    * when everyone present there is one of them (`audienceOwners` on the read
@@ -2427,7 +2427,7 @@ export interface SessionView {
   }>;
   /**
    * Slice 1b-channel-web — User-Cluster the session belongs to. Resolved
-   * via `session.props.userId` (= `omadiaUserId`) so graph viewers and
+   * via `session.props.userId` (= `idariaUserId`) so graph viewers and
    * audit consumers can render the user as a first-class neighbor of the
    * session without an extra round-trip. Undefined when the session has
    * no `userId` (anonymous or pre-Slice-1b).
@@ -2795,10 +2795,10 @@ export function ownersCoverAudience(
 
 /**
  * Slice 1b — User-Cluster external id. Argument is the opaque
- * `omadiaUserId` (uuid), not a channel-bound platform id.
+ * `idariaUserId` (uuid), not a channel-bound platform id.
  */
-export function userNodeId(omadiaUserId: string): string {
-  return `user:${omadiaUserId}`;
+export function userNodeId(idariaUserId: string): string {
+  return `user:${idariaUserId}`;
 }
 
 /** #2293 — one channel identity of a person (`listUserChannelIdentities`). */
@@ -2822,7 +2822,7 @@ export function parseChannelIdentityNodeId(externalId: string): UserChannelIdent
 
 /**
  * Slice 1b — ChannelIdentity external id. Matches the v1
- * `PlatformIdentity.platformId` shape from `@omadia/channel-sdk`
+ * `PlatformIdentity.platformId` shape from `@idaria/channel-sdk`
  * (`${channelKind}:${platformId}`) so channel adapters can pass either
  * verbatim.
  */
@@ -2945,14 +2945,14 @@ export interface DatasetIngest {
    * mirrors the `/api/v1/memory` ACL model (an owners array seeded from
    * the session/turn identity, checked on every read/write).
    */
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   name: string;
   sourceFileName: string;
   /**
    * Tigris object key for the raw uploaded file. Omitted when the dataset
    * was auto-ingested from a chat attachment whose raw bytes aren't
    * separately persisted to Tigris (see `attachmentExtract.ts`'s CSV
-   * branch in `@omadia/orchestrator`).
+   * branch in `@idaria/orchestrator`).
    */
   sourceStorageKey?: string;
   columns: DatasetColumnSchema[];
@@ -2974,7 +2974,7 @@ export interface DatasetSummary {
   id: string;
   name: string;
   sourceFileName: string;
-  ownerOmadiaUserId: string;
+  ownerIdariaUserId: string;
   rowCount: number;
   columns: DatasetColumnSchema[];
   createdAt: string;

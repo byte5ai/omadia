@@ -9,7 +9,7 @@ import { OfficeUnsafeFormulaError } from './types.js';
  * Formulas come from model-authored descriptors, and a model's input can carry
  * text someone else wrote (a mail, a ticket, a web page). The workbook asks the
  * opening application to recalculate everything on load, so a formula that can
- * reach outside the file would do so, under omadia's name, as soon as someone
+ * reach outside the file would do so, under idaria's name, as soon as someone
  * opens the export or refreshes its data. Excel, LibreOffice Calc and Google
  * Sheets all recalculate an .xlsx, so the ways out of each of them count.
  *

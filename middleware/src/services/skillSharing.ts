@@ -31,7 +31,7 @@ import {
   type GrantStore,
   type Principal,
   type RoleSourceRegistry,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** The `Capability` prefix that encodes "read access to this specific skill". */
 const SHARED_SKILL_CAPABILITY_PREFIX = 'skill:read:';

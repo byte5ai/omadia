@@ -24,7 +24,7 @@ const MANIFEST_ACCEPT = [
 ].join(', ');
 
 /**
- * Split `ghcr.io/byte5ai/omadia-middleware` into host + repository. A ref with
+ * Split `ghcr.io/byte5ai/idaria-middleware` into host + repository. A ref with
  * no registry host (`postgres`) is Docker Hub's `library/` namespace.
  *
  * @param {string} repoRef
@@ -54,7 +54,7 @@ export function parseChallenge(header) {
 }
 
 /**
- * @param {string} repoRef  e.g. `ghcr.io/byte5ai/omadia-middleware`
+ * @param {string} repoRef  e.g. `ghcr.io/byte5ai/idaria-middleware`
  * @param {string} tag
  * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number }} [opts]
  * @returns {Promise<{ exists: boolean, reason?: string }>}

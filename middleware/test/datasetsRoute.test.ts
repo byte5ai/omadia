@@ -6,7 +6,7 @@ import { after, before, describe, it } from 'node:test';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { createDatasetsRouter } from '../src/routes/datasets.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
@@ -29,8 +29,8 @@ interface Harness {
 
 function withSession(userId: string | undefined) {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    (req as Request & { session?: { omadia_user_id?: string } }).session = userId
-      ? { omadia_user_id: userId }
+    (req as Request & { session?: { idaria_user_id?: string } }).session = userId
+      ? { idaria_user_id: userId }
       : {};
     next();
   };
@@ -154,7 +154,7 @@ describe('POST /api/v1/datasets', () => {
       await graph.ingestDataset({
         name: `ds-${String(i)}`,
         sourceFileName: `ds-${String(i)}.csv`,
-        ownerOmadiaUserId: 'user-1',
+        ownerIdariaUserId: 'user-1',
         columns: [{ name: 'a', type: 'string' }],
         rows: [{ a: 'x' }],
       });

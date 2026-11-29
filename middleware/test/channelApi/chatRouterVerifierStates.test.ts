@@ -13,8 +13,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import express from 'express';
-import type { IncomingTurn } from '@omadia/channel-sdk';
-import type { VerifierPipeline, VerifierVerdict } from '@omadia/verifier';
+import type { IncomingTurn } from '@idaria/channel-sdk';
+import type { VerifierPipeline, VerifierVerdict } from '@idaria/verifier';
 
 import { createApiKeyStore } from '../../packages/harness-api-key-auth/src/apiKeyStore.js';
 import { createAuditLog } from '../../packages/harness-api-key-auth/src/auditLog.js';
@@ -50,7 +50,7 @@ async function verifierEventOnTheWire(
   app.use(express.json());
   app.use(
     createApiChatRouter({
-      channelId: '@omadia/channel-api',
+      channelId: '@idaria/channel-api',
       apiKeys,
       auditLog: createAuditLog(secrets),
       rateLimiter: createRateLimiter(),

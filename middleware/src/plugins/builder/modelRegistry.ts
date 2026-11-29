@@ -2,7 +2,7 @@ import {
   listModels,
   resolveModelRef,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { BuilderModel, BuilderModelId } from './types.js';
 

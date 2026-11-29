@@ -34,12 +34,12 @@ import type { TrustedTargets } from '../src/navigationPolicy.ts';
 const UI = 'http://127.0.0.1:4567';
 const KERNEL = 'http://127.0.0.1:8769';
 const IDP_PAGE = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=synthetic';
-const RENDERER = path.resolve('/opt/omadia/resources/app.asar/dist/renderer');
+const RENDERER = path.resolve('/opt/idaria/resources/app.asar/dist/renderer');
 /** The bundled wizard as Electron reports it: `loadFile` adds the log path, a recovery the hash. */
 const WIZARD = `${pathToFileURL(path.join(RENDERER, 'wizard.html')).href}?log=%2Ftmp%2Fx.log#recovered`;
 const LOADING = `${pathToFileURL(path.join(RENDERER, 'loading.html')).href}?log=%2Ftmp%2Fx.log`;
 /** Schemes the OS would hand to an installed program. */
-const OS_HANDLED = ['ms-settings:privacy', 'search-ms:query=synthetic', 'facetime:+15550100', 'omadia-custom://open'];
+const OS_HANDLED = ['ms-settings:privacy', 'search-ms:query=synthetic', 'facetime:+15550100', 'idaria-custom://open'];
 
 type NavigationListener = (event: FrameNavigationEvent) => void;
 type PermissionRequestHandler = Parameters<GuardableSession['setPermissionRequestHandler']>[0];
@@ -215,9 +215,9 @@ describe('will-navigate from the app', () => {
   });
 
   it('applies the same rules to navigations from the bundled wizard page', () => {
-    h.current = 'file:///opt/omadia/dist/renderer/wizard.html?log=x';
+    h.current = 'file:///opt/idaria/dist/renderer/wizard.html?log=x';
     assert.equal(h.navigate('https://evil.example/'), true);
-    assert.equal(h.navigate('file:///opt/omadia/dist/renderer/loading.html'), true);
+    assert.equal(h.navigate('file:///opt/idaria/dist/renderer/loading.html'), true);
     assert.deepEqual(h.opened, ['https://evil.example/']);
   });
 
@@ -264,10 +264,10 @@ describe('window.open and target="_blank"', () => {
   });
 
   it('hands a foreign popup to the system browser after refusing it', async () => {
-    assert.deepEqual(h.open('https://github.com/byte5ai/omadia/issues/new?title=x'), { action: 'deny' });
+    assert.deepEqual(h.open('https://github.com/byte5ai/idaria/issues/new?title=x'), { action: 'deny' });
     assert.deepEqual(h.opened, [], 'the hand-off waits until the handler has returned');
     await nextTurn();
-    assert.deepEqual(h.opened, ['https://github.com/byte5ai/omadia/issues/new?title=x']);
+    assert.deepEqual(h.opened, ['https://github.com/byte5ai/idaria/issues/new?title=x']);
   });
 
   it('refuses about:blank and script popups outright', async () => {
@@ -491,7 +491,7 @@ describe("session permissions: deny by default, an allowlist for the app's own m
 describe('the trust set is read per event', () => {
   it('honours a web UI origin learned after the guards were installed', () => {
     // The loading screen is up while the stack boots; the UI origin is unknown.
-    h.current = 'file:///opt/omadia/dist/renderer/loading.html?log=x';
+    h.current = 'file:///opt/idaria/dist/renderer/loading.html?log=x';
     h.trusted = { origins: [KERNEL] };
     assert.equal(h.navigate(`${UI}/chat`), true, 'no web UI is serving yet');
     h.trusted = { origins: [KERNEL, UI] };

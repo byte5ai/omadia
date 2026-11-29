@@ -29,7 +29,7 @@
  * {@link TABLE_MASK_YIELD_EVERY} cells.
  */
 
-import type { PromptPiiDetector } from '@omadia/plugin-api';
+import type { PromptPiiDetector } from '@idaria/plugin-api';
 
 import { collectDetectorSpans, dedupSpans } from './promptMask.js';
 import { isReservedSurrogateShape } from './promptSurrogates.js';

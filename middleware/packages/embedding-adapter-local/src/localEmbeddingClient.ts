@@ -1,15 +1,15 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { EmbeddingError, type EmbeddingProvider } from '@omadia/plugin-api';
+import { EmbeddingError, type EmbeddingProvider } from '@idaria/plugin-api';
 
 /**
  * The keyless transport: a quantized sentence-transformer executed in this
  * process by onnxruntime, via `@huggingface/transformers`.
  *
- * WHY THIS ADAPTER EXISTS (OM-84, byte5ai/omadia#1003)
+ * WHY THIS ADAPTER EXISTS (OM-84, byte5ai/idaria#1003)
  * ---------------------------------------------------
- * omadia has two embedding providers and BOTH have an entry fee. The Ollama
+ * idaria has two embedding providers and BOTH have an entry fee. The Ollama
  * adapter needs a local Ollama installation; the OpenAI-compatible adapter
  * needs an API key. A user on the subscription path has neither — they signed
  * in with a Claude subscription precisely so they would not have to hold a

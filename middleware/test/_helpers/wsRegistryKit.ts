@@ -68,7 +68,7 @@ export async function authCookie(opts: CookieOpts = {}): Promise<string> {
   return `${SESSION_COOKIE}=${token}`;
 }
 
-/** The raw token inside a `omadia_session=<token>` cookie from this kit. */
+/** The raw token inside a `idaria_session=<token>` cookie from this kit. */
 export function tokenOf(cookie: string): string {
   return cookie.slice(`${SESSION_COOKIE}=`.length);
 }

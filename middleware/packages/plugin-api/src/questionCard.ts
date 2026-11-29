@@ -6,7 +6,7 @@
 // with whatever its platform offers (Teams: an Adaptive Card) and emits each
 // submission as a `card_answer` message event with `CardAnswerValue`s, and
 // the kernel validates the card on the way out and the answer on the way in.
-// `@omadia/channel-sdk` re-exports these types; they are defined once, here.
+// `@idaria/channel-sdk` re-exports these types; they are defined once, here.
 //
 // A poll (`SendPoll`) keeps working unchanged. A card is the richer form for
 // a channel that DECLARES it (`CardSupport`); a card sent to a channel that

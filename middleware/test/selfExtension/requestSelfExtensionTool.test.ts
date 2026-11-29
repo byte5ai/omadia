@@ -6,7 +6,7 @@ import { OperatorGate } from '../../src/plugins/selfExtension/operatorGate.js';
 import { SelfExtendRegistry } from '../../src/plugins/selfExtension/selfExtendRegistry.js';
 import type { PluginCatalog } from '../../src/plugins/manifestLoader.js';
 import type { NotificationRouter } from '../../src/platform/notificationRouter.js';
-import type { ExtensionTemplate } from '@omadia/plugin-api';
+import type { ExtensionTemplate } from '@idaria/plugin-api';
 import type { Plugin } from '../../src/api/admin-v1.js';
 
 const AGENT = 'de.byte5.integration.dynamics-crm';

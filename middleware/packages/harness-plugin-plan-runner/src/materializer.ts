@@ -1,4 +1,4 @@
-import type { KnowledgeGraph, LlmAccessor } from '@omadia/plugin-api';
+import type { KnowledgeGraph, LlmAccessor } from '@idaria/plugin-api';
 
 /**
  * #133 (plan-as-data) slice E2 — plan materialisation.

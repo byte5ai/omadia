@@ -36,7 +36,7 @@ export interface LocalSubAgentToolResult {
     readonly issues: readonly string[];
   };
   /**
-   * Optional structured output (Omadia UI, additive). Ignored by the existing
+   * Optional structured output (idaria UI, additive). Ignored by the existing
    * `string | LocalSubAgentToolResult` downcast in the sub-agent runner; the
    * canvas orchestrator (PR-9) is the first consumer that threads it.
    */
@@ -53,7 +53,7 @@ export interface LocalSubAgentToolResult {
 }
 
 /**
- * Optional structured-output envelope (Omadia UI, additive). The typed
+ * Optional structured-output envelope (idaria UI, additive). The typed
  * alternative to embedding a `_pendingStructuredPayload` JSON sentinel inside
  * the `output` string: a canvas-aware tool can hand Tier 2 structured data
  * directly. Classic consumers read `output`; canvas-aware consumers read
@@ -82,7 +82,7 @@ export interface LocalSubAgentTool {
    * tool-spec contract rejects unknown fields and PII metadata is a
    * runtime concern, not a model-facing one.
    *
-   * See `@omadia/plugin-api`'s `piiAnnotation.ts` for the full schema
+   * See `@idaria/plugin-api`'s `piiAnnotation.ts` for the full schema
    * and path-syntax rationale.
    */
   piiFields?: readonly ToolPIIField[];

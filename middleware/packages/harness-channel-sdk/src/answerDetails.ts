@@ -12,7 +12,7 @@
  * Nothing here is rendered into the message body.
  */
 
-import type { Speaker } from '@omadia/plugin-api';
+import type { Speaker } from '@idaria/plugin-api';
 import type { AgentConsultation, SemanticAnswer, VerifierBadge } from './outgoing.js';
 
 export interface AnswerDetails {

@@ -6,14 +6,14 @@
  * updater needs (CONTAINERS + POST) are host-root-equivalent on their own. Its
  * section flags only trim what a compromised updater can do; the boundary is
  * that nothing but the updater can REACH the proxy, because the proxy sits on
- * the internal `omadia-control` network alone (docs/security-architecture.md
+ * the internal `idaria-control` network alone (docs/security-architecture.md
  * §10f). Nothing else inspects these files, so this suite is the regression
  * net for that layout.
  *
  * Every `docker-compose*.yaml` at the repo root is read, so a new overlay is
  * covered without touching this file. Compose MERGES a service's `networks`
  * across `-f` files (a union by name), so network membership is computed over
- * all files together: an overlay that adds `omadia` to the proxy is caught
+ * all files together: an overlay that adds `idaria` to the proxy is caught
  * even though the update overlay on its own still looks right.
  *
  * A parse cannot tell whether compose accepts the merged model. CI renders it
@@ -33,14 +33,14 @@ const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const BASE_FILE = 'docker-compose.yaml';
 const UPDATE_OVERLAY = 'docker-compose.update.yaml';
 
-const APP_NETWORK = 'omadia';
-const CONTROL_NETWORK = 'omadia-control';
+const APP_NETWORK = 'idaria';
+const CONTROL_NETWORK = 'idaria-control';
 const PROXY = 'docker-socket-proxy';
 const UPDATER = 'updater';
 
 /**
  * Who may join each control network. A later control plane (the planned
- * dev-runner daemon stays off `omadia` the same way) adds its network here
+ * dev-runner daemon stays off `idaria` the same way) adds its network here
  * instead of forking this suite.
  */
 const CONTROL_NETWORK_MEMBERS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -271,7 +271,7 @@ describe('compose update overlay — Engine-control boundary (#432)', () => {
     assert.deepEqual(mergedNetworks(PROXY), [CONTROL_NETWORK]);
   });
 
-  it('omadia-control, like every control network, is internal with no host-side address', () => {
+  it('idaria-control, like every control network, is internal with no host-side address', () => {
     for (const network of CONTROL_NETWORK_MEMBERS.keys()) {
       const declared = FILES.flatMap((f) => {
         const def = f.networks.get(network);
@@ -298,7 +298,7 @@ describe('compose update overlay — Engine-control boundary (#432)', () => {
     );
   });
 
-  it('across every docker-compose*.yaml only updater joins omadia-control besides the proxy', () => {
+  it('across every docker-compose*.yaml only updater joins idaria-control besides the proxy', () => {
     for (const [network, allowed] of CONTROL_NETWORK_MEMBERS) {
       const members = allServices().filter((s) => mergedNetworks(s).includes(network));
       assert.deepEqual(members, [...allowed].sort(), `the services on ${network}`);
@@ -392,7 +392,7 @@ describe('compose update overlay — Engine-control boundary (#432)', () => {
 
     const middleware = serviceIn(UPDATE_OVERLAY, 'middleware');
     assert.equal(
-      environmentOf(UPDATE_OVERLAY, 'middleware', middleware).get('OMADIA_UPDATER_URL'),
+      environmentOf(UPDATE_OVERLAY, 'middleware', middleware).get('IDARIA_UPDATER_URL'),
       'http://updater:8090',
     );
   });

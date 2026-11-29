@@ -32,7 +32,7 @@ const TOO_LARGE_CODES: ReadonlySet<string> = new Set([
  *   409 — the package is fine, this host says no: an id is taken, the version
  *         is already there or older than the installed one
  *         (`INGEST_CONFLICT_CODES`), or its `compat.core` range excludes this
- *         host's `@omadia/plugin-api` (`package.incompatible_core`).
+ *         host's `@idaria/plugin-api` (`package.incompatible_core`).
  *   413 — the archive or its extracted content is over a size cap.
  *   422 — everything else: the package itself has to change (bad manifest,
  *         bad zip, path escape, forbidden file, failing `onMigrate`, …).

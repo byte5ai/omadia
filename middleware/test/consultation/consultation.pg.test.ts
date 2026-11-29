@@ -103,7 +103,7 @@ describe('consultation and discretion stores (pg, migrations 0097–0099, 0112)'
     const { after: narrowed } = await consultation.upsertGrant(
       ids['anna']!,
       ids['ben']!,
-      { channelScope: ['teams'], allowedCapabilities: ['@omadia/crm'], memoryAccess: 'discreet', disclosure: { context: 'existence' } },
+      { channelScope: ['teams'], allowedCapabilities: ['@idaria/crm'], memoryAccess: 'discreet', disclosure: { context: 'existence' } },
       'op2@example.test',
     );
     assert.deepEqual(narrowed.channelScope, ['teams']);
@@ -169,30 +169,30 @@ describe('consultation and discretion stores (pg, migrations 0097–0099, 0112)'
   });
 
   it('integration declarations round-trip and the snapshot follows writes', async () => {
-    assert.equal(await discretion.declarationOf('@omadia/crm'), undefined);
+    assert.equal(await discretion.declarationOf('@idaria/crm'), undefined);
     await discretion.upsertReadership(
-      '@omadia/crm',
-      { sensitivity: 'internal', readers: EVERYONE, acceptsSystems: ['@omadia/crm'], acceptsClassifications: [] },
+      '@idaria/crm',
+      { sensitivity: 'internal', readers: EVERYONE, acceptsSystems: ['@idaria/crm'], acceptsClassifications: [] },
       'op',
     );
     await discretion.upsertReadership(
-      '@omadia/odoo-hr',
+      '@idaria/odoo-hr',
       { sensitivity: 'restricted', readers: readersOf(['hr-2', 'hr-1']), acceptsSystems: [], acceptsClassifications: ['personal'] },
       'op',
     );
-    const hr = await discretion.declarationOf('@omadia/odoo-hr');
+    const hr = await discretion.declarationOf('@idaria/odoo-hr');
     assert.deepEqual(hr, {
       sensitivity: 'restricted',
       readership: { readers: { kind: 'set', ids: ['hr-1', 'hr-2'] }, acceptsSystems: [], acceptsClassifications: ['personal'] },
     });
-    assert.ok(await discretion.deleteReadership('@omadia/odoo-hr'));
-    assert.equal(await discretion.declarationOf('@omadia/odoo-hr'), undefined);
+    assert.ok(await discretion.deleteReadership('@idaria/odoo-hr'));
+    assert.equal(await discretion.declarationOf('@idaria/odoo-hr'), undefined);
   });
 
   it('criterion 27: a written turn keeps its labels; a damaged row fails closed', async () => {
     const labels = unionLabels([
       { kind: 'context', key: 'teams:dm-hr', readers: readersOf(['hr-1']) },
-      { kind: 'source', system: '@omadia/odoo-hr', restricted: true },
+      { kind: 'source', system: '@idaria/odoo-hr', restricted: true },
     ]);
     await discretion.persistLabels('turn', 'turn-1', 'anna', labels);
     await pool.query(
@@ -255,10 +255,10 @@ describe('consultation and discretion stores (pg, migrations 0097–0099, 0112)'
       turnId: 't-1',
       agentSlug: 'anna',
       egress: 'integration',
-      target: '@omadia/crm',
+      target: '@idaria/crm',
       allowed: false,
-      labels: ['source:@omadia/odoo-hr'],
-      violations: ['source:@omadia/odoo-hr:integration_readership'],
+      labels: ['source:@idaria/odoo-hr'],
+      violations: ['source:@idaria/odoo-hr:integration_readership'],
     });
     // Fire-and-forget: poll briefly.
     let rows: unknown[] = [];
@@ -269,10 +269,10 @@ describe('consultation and discretion stores (pg, migrations 0097–0099, 0112)'
     assert.deepEqual(rows, [
       {
         egress: 'integration',
-        target: '@omadia/crm',
+        target: '@idaria/crm',
         allowed: false,
-        labels: ['source:@omadia/odoo-hr'],
-        violations: ['source:@omadia/odoo-hr:integration_readership'],
+        labels: ['source:@idaria/odoo-hr'],
+        violations: ['source:@idaria/odoo-hr:integration_readership'],
       },
     ]);
   });

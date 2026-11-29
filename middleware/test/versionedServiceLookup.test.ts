@@ -10,7 +10,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { CapabilityParseError, ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { CapabilityParseError, ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 import {
   createPluginContext,

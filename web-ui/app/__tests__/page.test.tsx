@@ -167,7 +167,7 @@ function providersResponse(providers: AdminProvider[]): ProvidersResponse {
     providers,
     assignments: [
       {
-        pluginId: '@omadia/orchestrator',
+        pluginId: '@idaria/orchestrator',
         label: 'Orchestrator',
         installed: true,
         provider: 'anthropic',
@@ -198,9 +198,9 @@ describe('dashboard — LLM health derivation', () => {
     mockGetCliBackends.mockResolvedValue({ backends: [], generatedAt: Date.now() });
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
     });
   });
 
@@ -365,7 +365,7 @@ describe('dashboard — LLM health derivation', () => {
       ]),
       assignments: [
         {
-          pluginId: '@omadia/orchestrator',
+          pluginId: '@idaria/orchestrator',
           label: 'Orchestrator',
           installed: true,
           provider: 'claude-cli',
@@ -396,7 +396,7 @@ describe('dashboard — LLM health derivation', () => {
       ]),
       assignments: [
         {
-          pluginId: '@omadia/orchestrator',
+          pluginId: '@idaria/orchestrator',
           label: 'Orchestrator',
           installed: true,
           provider: 'openai-chatgpt',
@@ -437,9 +437,9 @@ describe('dashboard — onboarding step 3 counts operator installs (#1089)', () 
     mockGetCliBackends.mockResolvedValue({ backends: [], generatedAt: Date.now() });
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
     });
   });
 
@@ -472,9 +472,9 @@ describe('dashboard — onboarding step 3 counts operator installs (#1089)', () 
   it('stays open when only bundled built-ins are installed', async () => {
     expect(
       await renderWithPlugins([
-        storePlugin('@omadia/memory', 'bundled'),
-        storePlugin('@omadia/orchestrator', 'bundled'),
-        storePlugin('@omadia/verifier', 'bundled'),
+        storePlugin('@idaria/memory', 'bundled'),
+        storePlugin('@idaria/orchestrator', 'bundled'),
+        storePlugin('@idaria/verifier', 'bundled'),
       ]),
     ).toBe('false');
   });
@@ -482,7 +482,7 @@ describe('dashboard — onboarding step 3 counts operator installs (#1089)', () 
   it('ticks as soon as the operator installed one plugin', async () => {
     expect(
       await renderWithPlugins([
-        storePlugin('@omadia/memory', 'bundled'),
+        storePlugin('@idaria/memory', 'bundled'),
         storePlugin('@acme/crm', 'operator'),
       ]),
     ).toBe('true');
@@ -491,7 +491,7 @@ describe('dashboard — onboarding step 3 counts operator installs (#1089)', () 
   it('falls back to any install when the middleware sends no origin', async () => {
     // Version skew: pre-#1089 middleware. Counting zero there would un-tick a
     // step an established operator has long completed.
-    expect(await renderWithPlugins([storePlugin('@omadia/memory')])).toBe(
+    expect(await renderWithPlugins([storePlugin('@idaria/memory')])).toBe(
       'true',
     );
   });
@@ -520,9 +520,9 @@ describe('dashboard — embeddings health card', () => {
   it('reads OK and names the model when the capability is published', async () => {
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
     });
     const text = await renderEmbeddingsCard();
     expect(text).toContain('health.ok');
@@ -558,9 +558,9 @@ describe('dashboard — embeddings health card', () => {
   it('names the LLM provider when all three memory features are active', async () => {
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
       memoryFeatures: {
         factExtractor: 'active',
         topicDetector: 'active',
@@ -578,9 +578,9 @@ describe('dashboard — embeddings health card', () => {
   it('reads WARN and names the disabled features with their reason', async () => {
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
       memoryFeatures: {
         factExtractor: 'disabled',
         topicDetector: 'disabled',
@@ -609,9 +609,9 @@ describe('dashboard — embeddings health card', () => {
   it('stays OK when only non-LLM causes disabled a feature', async () => {
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
       memoryFeatures: {
         factExtractor: 'active',
         topicDetector: 'active',
@@ -628,9 +628,9 @@ describe('dashboard — embeddings health card', () => {
   it('stays silent about memory features when the middleware predates OM-102', async () => {
     mockGetEmbeddingStatus.mockResolvedValue({
       capabilityPublished: true,
-      activeProviderId: '@omadia/embeddings',
+      activeProviderId: '@idaria/embeddings',
       activeModel: { modelId: 'ollama:nomic-embed-text', dimensions: 768 },
-      installedProviderIds: ['@omadia/embeddings'],
+      installedProviderIds: ['@idaria/embeddings'],
     });
     const text = await renderEmbeddingsCard();
     expect(text).toContain('health.ok');
@@ -784,7 +784,7 @@ describe('dashboard — Privacy Shield off (#1507)', () => {
     mockGetPrivacyPosture.mockResolvedValueOnce({
       shield_active: true,
       force_guarded: false,
-      provider_ids: ['@omadia/plugin-privacy-guard'],
+      provider_ids: ['@idaria/plugin-privacy-guard'],
     });
     render(await DashboardPage());
     expect(screen.queryByTestId('privacy-shield-banner')).toBeNull();

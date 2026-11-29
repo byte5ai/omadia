@@ -5,15 +5,15 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #188 (plan-as-data, issue #133, slices E0–E5), #241 (duplicate
+- **Deciders:** idaria maintainers; #188 (plan-as-data, issue #133, slices E0–E5), #241 (duplicate
   plan GC), #276 (process reuse), #1522/#1610 (step outcomes and turn-end mapping, issue #1502)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-For multi-step requests omadia keeps an explicit plan: a `Plan` node with `PlanStep` nodes in the
+For multi-step requests idaria keeps an explicit plan: a `Plan` node with `PlanStep` nodes in the
 knowledge graph, shown as a live card and recalled by later turns. The plan is produced by the
-plugin `@omadia/plugin-plan-runner`, which needs to see a turn's start, its tool calls and its
+plugin `@idaria/plugin-plan-runner`, which needs to see a turn's start, its tool calls and its
 end. This record is retroactive.
 
 Two questions follow. How may a plugin take part in a turn without being able to break it? And

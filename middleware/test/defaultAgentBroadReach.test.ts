@@ -12,7 +12,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { InstalledRegistry } from '../src/plugins/installedRegistry.js';

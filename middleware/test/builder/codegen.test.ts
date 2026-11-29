@@ -45,18 +45,18 @@ describe('codegen.generate', () => {
     registerServiceType('odoo.client', {
       providedBy: 'de.byte5.integration.odoo',
       major: 1,
-      typeImport: { from: '@omadia/integration-odoo', name: 'OdooClient' },
+      typeImport: { from: '@idaria/integration-odoo', name: 'OdooClient' },
     });
     registerServiceType('odoo.cache', {
       providedBy: 'de.byte5.integration.odoo',
       major: 1,
-      typeImport: { from: '@omadia/integration-odoo', name: 'OdooResponseCache' },
+      typeImport: { from: '@idaria/integration-odoo', name: 'OdooResponseCache' },
     });
     registerServiceType('confluence.client', {
       providedBy: 'de.byte5.integration.confluence',
       major: 1,
       typeImport: {
-        from: '@omadia/integration-confluence',
+        from: '@idaria/integration-confluence',
         name: 'ConfluenceClient',
       },
     });
@@ -64,7 +64,7 @@ describe('codegen.generate', () => {
       providedBy: 'de.byte5.integration.confluence',
       major: 1,
       typeImport: {
-        from: '@omadia/integration-confluence',
+        from: '@idaria/integration-confluence',
         name: 'LocalSubAgentTool[]',
       },
     });
@@ -72,7 +72,7 @@ describe('codegen.generate', () => {
       providedBy: 'de.byte5.integration.microsoft365',
       major: 1,
       typeImport: {
-        from: '@omadia/integration-microsoft365',
+        from: '@idaria/integration-microsoft365',
         name: 'Microsoft365Accessor',
       },
     });
@@ -131,24 +131,24 @@ describe('codegen.generate', () => {
     assert.doesNotMatch(anonManifest, /byte5 GmbH/);
   });
 
-  it('generates a valid package for an npm-scoped agent id (`@omadia/agent-*`)', async () => {
+  it('generates a valid package for an npm-scoped agent id (`@idaria/agent-*`)', async () => {
     const { spec: base, slots } = loadFixture();
     const spec = parseAgentSpec({
       ...base,
-      id: '@omadia/agent-monty-python',
+      id: '@idaria/agent-monty-python',
       name: 'Entertainer',
     });
     const out = await generate({ spec, slots });
 
     // Manifest carries the scoped id verbatim; the `agent:<id>:*` permission
-    // scopes derive from it (mirrors the hand-coded @omadia/agent-seo-analyst).
+    // scopes derive from it (mirrors the hand-coded @idaria/agent-seo-analyst).
     const manifestText = out.get('manifest.yaml')!.toString('utf-8');
-    assert.match(manifestText, /id:\s*"@omadia\/agent-monty-python"/);
-    assert.match(manifestText, /agent:@omadia\/agent-monty-python:\*/);
+    assert.match(manifestText, /id:\s*"@idaria\/agent-monty-python"/);
+    assert.match(manifestText, /agent:@idaria\/agent-monty-python:\*/);
 
     // plugin.ts PLUGIN_ID constant gets the scoped id.
     const pluginText = out.get('plugin.ts')!.toString('utf-8');
-    assert.match(pluginText, /PLUGIN_ID = '@omadia\/agent-monty-python'/);
+    assert.match(pluginText, /PLUGIN_ID = '@idaria\/agent-monty-python'/);
   });
 
   it('injects the toolkit-impl slot between markers', async () => {
@@ -638,7 +638,7 @@ describe('codegen.generate', () => {
       name: 'Odoo Consumer',
       description: 'reads odoo via the odoo.client service, no direct egress',
       category: 'other',
-      depends_on: ['@omadia/integration-odoo'],
+      depends_on: ['@idaria/integration-odoo'],
       tools: [{ id: 'do_thing', description: 'x', input: { type: 'object' } }],
       playbook: { when_to_use: 'x', not_for: ['x'], example_prompts: ['x', 'y'] },
       network: { outbound: [] },
@@ -795,7 +795,7 @@ describe('codegen.generate', () => {
     const out = await generate({ spec, slots });
     const manifestText = out.get('manifest.yaml')!.toString('utf-8');
 
-    const dir = mkdtempSync(path.join(os.tmpdir(), 'omadia-oauth-params-'));
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'idaria-oauth-params-'));
     try {
       const manifestPath = path.join(dir, 'plugin.manifest.yaml');
       writeFileSync(manifestPath, manifestText, 'utf-8');
@@ -869,7 +869,7 @@ describe('codegen.generate', () => {
     const out = await generate({ spec, slots });
     const manifestText = out.get('manifest.yaml')!.toString('utf-8');
 
-    const dir = mkdtempSync(path.join(os.tmpdir(), 'omadia-oauth-e2e-'));
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'idaria-oauth-e2e-'));
     try {
       const manifestPath = path.join(dir, 'plugin.manifest.yaml');
       writeFileSync(manifestPath, manifestText, 'utf-8');
@@ -1114,7 +1114,7 @@ describe('codegen.generate', () => {
           writes: [],
         },
         subAgents: {
-          calls: ['@omadia/agent-seo-analyst'],
+          calls: ['@idaria/agent-seo-analyst'],
           calls_per_invocation: 3,
         },
         llm: {
@@ -1156,7 +1156,7 @@ describe('codegen.generate', () => {
   it('#1620 — ui_routes add the Teams-tab declaration after the spec entries', async () => {
     const { slots } = loadFixture();
     const spec = parseAgentSpec({
-      id: '@omadia/agent-hr-dash',
+      id: '@idaria/agent-hr-dash',
       name: 'HR Dash',
       description: 'absences tab',
       category: 'other',
@@ -1380,7 +1380,7 @@ describe('codegen.generate', () => {
     assert.deepEqual(pkgJson.peerDependencies, {
       zod: '^4.0.0',
       express: '^5.1.0',
-      '@omadia/plugin-ui-helpers': '*',
+      '@idaria/plugin-ui-helpers': '*',
     });
   });
 
@@ -1413,7 +1413,7 @@ describe('codegen.generate', () => {
     assert.match(pluginText, /import \{ z \} from 'zod';/);
     assert.match(
       pluginText,
-      /import type \{ OdooClient \} from '@omadia\/integration-odoo';/,
+      /import type \{ OdooClient \} from '@idaria\/integration-odoo';/,
     );
     assert.match(
       pluginText,
@@ -1433,7 +1433,7 @@ describe('codegen.generate', () => {
       peerDependencies?: Record<string, string>;
     };
     assert.equal(
-      pkgJson.peerDependencies?.['@omadia/integration-odoo'],
+      pkgJson.peerDependencies?.['@idaria/integration-odoo'],
       '*',
     );
     assert.equal(pkgJson.peerDependencies?.['zod'], '^4.0.0');
@@ -1448,7 +1448,7 @@ describe('codegen.generate', () => {
   it('#1779 — refuses an external_read whose provider declares no major', async () => {
     registerServiceType('legacy.client', {
       providedBy: 'de.byte5.integration.odoo',
-      typeImport: { from: '@omadia/integration-odoo', name: 'OdooClient' },
+      typeImport: { from: '@idaria/integration-odoo', name: 'OdooClient' },
     });
     const { slots } = loadFixture();
     const spec = parseAgentSpec({

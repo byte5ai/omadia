@@ -63,7 +63,7 @@ describe('platformIssueTriage — classifyByGate', () => {
     const ctx: TriageContext = {
       summary: 'build failed',
       stderrTail:
-        'src/slots/foo.ts: Forbidden import: @omadia/plugin-api is not shipped',
+        'src/slots/foo.ts: Forbidden import: @idaria/plugin-api is not shipped',
     };
     const gate = classifyByGate(ctx);
     assert.equal(gate.kind, 'platform-candidate');
@@ -304,12 +304,12 @@ describe('platformIssueTriage — computeFingerprint', () => {
     const a = computeFingerprint({
       installFailure: { reason: 'pipeline_failed', code: 'x' },
       stderrTail:
-        'at runTurn (/Users/alice/work/omadia/middleware/src/plugins/builder/builderAgent.ts:42:5)',
+        'at runTurn (/Users/alice/work/idaria/middleware/src/plugins/builder/builderAgent.ts:42:5)',
     });
     const b = computeFingerprint({
       installFailure: { reason: 'pipeline_failed', code: 'x' },
       stderrTail:
-        'at runTurn (/home/bob/repos/omadia/middleware/src/plugins/builder/builderAgent.ts:42:5)',
+        'at runTurn (/home/bob/repos/idaria/middleware/src/plugins/builder/builderAgent.ts:42:5)',
     });
     assert.equal(a, b);
   });

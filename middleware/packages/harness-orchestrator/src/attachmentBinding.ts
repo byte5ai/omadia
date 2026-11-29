@@ -40,7 +40,7 @@ import {
   isAddressableScope,
   parseSessionScope,
   type ScopeId,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** The room a handle belongs to, as stored. */
 export interface AttachmentScopeBinding {

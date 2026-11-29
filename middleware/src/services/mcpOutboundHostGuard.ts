@@ -20,7 +20,7 @@
 
 import { isIP } from 'node:net';
 
-import type { McpServerConfig } from '@omadia/orchestrator';
+import type { McpServerConfig } from '@idaria/orchestrator';
 
 import { parseIpv6 } from '../platform/ssrfGuard.js';
 import type { McpStdioIsolationProbe } from './mcpStdioIsolationProbe.js';
@@ -175,7 +175,7 @@ const REFUSAL_CODES: ReadonlySet<string> = new Set<McpEndpointRefusalCode>([
 /**
  * Thrown by the connect guard before any transport is built. Callers match on
  * `code` rather than `instanceof`, so the check survives the error crossing the
- * `@omadia/orchestrator` package boundary.
+ * `@idaria/orchestrator` package boundary.
  */
 export class McpEndpointRefusedError extends Error {
   constructor(

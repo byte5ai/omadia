@@ -1,4 +1,4 @@
-import type { TargetRef } from '@omadia/plugin-api';
+import type { TargetRef } from '@idaria/plugin-api';
 
 /**
  * Inbound message shape. Populated by the channel adapter from the native
@@ -45,13 +45,13 @@ export interface IncomingTurn {
   /** The original platform event, for adapters that need it on the way back. */
   rawEvent?: unknown;
   /**
-   * Per-deployment tenant id. Additive (Omadia UI). Classic channels leave it
+   * Per-deployment tenant id. Additive (idaria UI). Classic channels leave it
    * unset; the canvas channel populates it, and the core defaults it to
    * `"default"` at the call site, not here.
    */
   tenantId?: string;
   /**
-   * Canvas target for this turn (Omadia UI). Absent (or a
+   * Canvas target for this turn (idaria UI). Absent (or a
    * `{ kind: 'canvas', canvasSessionId }` target) means a canvas-level prompt;
    * any other `kind` scopes the turn to that target's subtree (container-scoped
    * prompt / beam granularity). Classic channels never set it.
@@ -59,13 +59,13 @@ export interface IncomingTurn {
   target?: TargetRef;
   /**
    * Per-container client view-state snapshot (sort / filter / group / selection
-   * / …) carried for referential continuity (Omadia UI). Tier 2 reads it,
+   * / …) carried for referential continuity (idaria UI). Tier 2 reads it,
    * never writes it. Classic channels never set it.
    */
   viewState?: CanvasViewState;
   /**
    * `true` when the `viewState` blob (or a container's `selection`) was
-   * truncated to stay within the payload budget (Omadia UI). Tier 2's skill
+   * truncated to stay within the payload budget (idaria UI). Tier 2's skill
    * requires explicit confirmation before mutating across a truncated
    * selection. Classic channels never set it.
    */
@@ -89,7 +89,7 @@ export type CanvasSelection =
     };
 
 /**
- * Per-container view-state the Omadia UI client ships alongside a turn so the
+ * Per-container view-state the idaria UI client ships alongside a turn so the
  * agent can resolve references ("of them", "this row") against stable ids. Keyed
  * by `containerId`. Selection lives here (each entry is a {@link TargetRef}), not
  * in the agent-owned tree.

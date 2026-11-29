@@ -14,8 +14,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ProfileQualityConfig } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { ProfileQualityConfig } from '@idaria/plugin-api';
 import {
   NativeToolRegistry,
   Orchestrator,

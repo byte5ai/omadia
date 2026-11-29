@@ -19,13 +19,13 @@
 import { strict as assert } from 'node:assert';
 import { after, afterEach, before, describe, it } from 'node:test';
 
-import { admitModelCall } from '@omadia/llm-provider';
-import { KnowledgeGraphTool } from '@omadia/orchestrator';
-import type { EmbeddingClient, KnowledgeGraph } from '@omadia/plugin-api';
-import { currentExecutionContext, resetModelGatewayForTests, runInExecutionContext, setModelGatewayMode } from '@omadia/usage-telemetry';
+import { admitModelCall } from '@idaria/llm-provider';
+import { KnowledgeGraphTool } from '@idaria/orchestrator';
+import type { EmbeddingClient, KnowledgeGraph } from '@idaria/plugin-api';
+import { currentExecutionContext, resetModelGatewayForTests, runInExecutionContext, setModelGatewayMode } from '@idaria/usage-telemetry';
 import { Pool } from 'pg';
 
-import { startEmbeddingBackfill } from '@omadia/knowledge-graph-neon/dist/embeddingBackfill.js';
+import { startEmbeddingBackfill } from '@idaria/knowledge-graph-neon/dist/embeddingBackfill.js';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 

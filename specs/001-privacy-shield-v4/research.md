@@ -154,7 +154,7 @@ satisfied without a `plugin-api` entry.
 
 ## Out of scope — unchanged or consumed from elsewhere
 
-- **`ensureWellFormedParams`** (outbound surrogate hardening, `omadia` PR #118):
+- **`ensureWellFormedParams`** (outbound surrogate hardening, `idaria` PR #118):
   fully orthogonal to the data-plane boundary. Stays exactly as-is; US9
   explicitly verifies it survives the cleanup.
 - **Per-record / per-user authorization**: unchanged. v4 protects the LLM wire;

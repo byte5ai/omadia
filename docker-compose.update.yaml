@@ -1,6 +1,6 @@
 # Optional overlay — operator-triggered rolling self-update (issue #432).
 #
-# Without this overlay omadia runs in NOTIFY-ONLY mode: Admin → Update still
+# Without this overlay idaria runs in NOTIFY-ONLY mode: Admin → Update still
 # shows the running version and flags when a newer release exists, it just
 # cannot apply one. That is the default on purpose — the ability to replace
 # running containers requires Docker Engine access, which is host-root
@@ -20,7 +20,7 @@
 # not 1000 — the sidecar has to be able to write that .env file.
 #
 # Adds two services and one network: `docker-socket-proxy` and `updater`, and
-# the internal `omadia-control` network that only those two join. Always pass
+# the internal `idaria-control` network that only those two join. Always pass
 # both `-f` files: a plain `docker compose up -d` leaves an already running
 # proxy and updater exactly as they were.
 
@@ -29,12 +29,12 @@ services:
     environment:
       # Presence of this URL is what flips the admin page from notify-only to
       # "Update"-capable. The token is the same secret the sidecar demands.
-      OMADIA_UPDATER_URL: http://updater:8090
-      OMADIA_UPDATER_TOKEN: ${UPDATER_TOKEN:?UPDATER_TOKEN must be set in the project-root .env}
+      IDARIA_UPDATER_URL: http://updater:8090
+      IDARIA_UPDATER_TOKEN: ${UPDATER_TOKEN:?UPDATER_TOKEN must be set in the project-root .env}
 
   # --- Docker Engine API proxy ---------------------------------------------
   # The ONLY container with the socket mounted. Exposes a narrowed HTTP API to
-  # the internal `omadia-control` network, which only the updater joins; the
+  # the internal `idaria-control` network, which only the updater joins; the
   # updater talks to this, never to the socket.
   #
   # Trust model: whoever can reach this proxy owns the host. It has no
@@ -45,10 +45,10 @@ services:
   # not bind mounts; EXEC=0 blocks `/exec/{id}/start`, while
   # `POST /containers/{id}/exec` still creates exec instances. The flags below
   # therefore only shrink what a compromised updater can do. The boundary is
-  # reachability: the proxy is on `omadia-control` alone, so middleware,
-  # web-ui, postgres and every overlay sidecar on `omadia` can neither resolve
+  # reachability: the proxy is on `idaria-control` alone, so middleware,
+  # web-ui, postgres and every overlay sidecar on `idaria` can neither resolve
   # nor route to it (docs/security-architecture.md §10f). Never attach an
-  # application service to `omadia-control`.
+  # application service to `idaria-control`.
   #
   # Engine calls the updater makes — audit against this list before you change
   # a flag:
@@ -114,8 +114,8 @@ services:
       # Read-only mount: the proxy only needs to read/write the socket stream,
       # and :ro prevents the socket file itself from being replaced.
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    # No ports:, and not on `omadia`: the control network is the only way in.
-    networks: [omadia-control]
+    # No ports:, and not on `idaria`: the control network is the only way in.
+    networks: [idaria-control]
 
   # --- Updater sidecar ------------------------------------------------------
   updater:
@@ -123,7 +123,7 @@ services:
     # middleware it updates, so a self-hoster needs no source checkout.
     #
     # To run a locally built one instead, build it under the same name first:
-    #   docker build -t ghcr.io/byte5ai/omadia-updater:latest \
+    #   docker build -t ghcr.io/byte5ai/idaria-updater:latest \
     #     middleware/sidecars/updater
     # (deliberately NOT a `build:` section here: this service is also absent
     # from docker-compose.build.yaml, so that overlay cannot accidentally
@@ -133,7 +133,7 @@ services:
     # container cannot recreate the process doing the recreating), so after an
     # update it keeps running the old image until the operator's next
     # `docker compose up -d` picks up the new pin from .env.
-    image: ghcr.io/byte5ai/omadia-updater:${OMADIA_VERSION:-latest}
+    image: ghcr.io/byte5ai/idaria-updater:${IDARIA_VERSION:-latest}
     restart: unless-stopped
     # Must be able to write the project .env. Override in .env when the host
     # user is not uid 1000.
@@ -146,18 +146,18 @@ services:
       UPDATER_HEALTH_URL: http://middleware:8080/health
     volumes:
       # Single-file bind mount of the compose project's .env — the updater
-      # rewrites OMADIA_VERSION in place so the operator's next manual
+      # rewrites IDARIA_VERSION in place so the operator's next manual
       # `docker compose up -d` keeps the version they chose. `touch .env`
       # first; Docker creates a DIRECTORY for a missing bind source.
       - ./.env:/workspace/.env
     depends_on:
       - docker-socket-proxy
     # No ports: — the control plane is compose-network only and bearer-authed.
-    # The only service on both networks: `omadia` so the middleware can reach
-    # it (OMADIA_UPDATER_URL) and its health gate can reach the middleware
-    # (UPDATER_HEALTH_URL); `omadia-control` for the Engine proxy
+    # The only service on both networks: `idaria` so the middleware can reach
+    # it (IDARIA_UPDATER_URL) and its health gate can reach the middleware
+    # (UPDATER_HEALTH_URL); `idaria-control` for the Engine proxy
     # (UPDATER_DOCKER_API).
-    networks: [omadia, omadia-control]
+    networks: [idaria, idaria-control]
     healthcheck:
       test:
         - 'CMD'
@@ -172,7 +172,7 @@ services:
 networks:
   # Engine-control network: `docker-socket-proxy` and `updater`, nothing else.
   # Whatever joins it can drive the Docker Engine, so never attach an
-  # application service to it. Three settings keep `omadia` out:
+  # application service to it. Three settings keep `idaria` out:
   #   - a separate bridge: Docker's DNS answers `docker-socket-proxy` only to
   #     containers on this network;
   #   - `internal: true`: no route off the host, nothing published;
@@ -183,7 +183,7 @@ networks:
   #     setting stops. Accepted by every engine tested, 20.10 to 29.
   # IPv6 stays off explicitly, so a daemon-wide IPv6 default cannot open a
   # second path around `inhibit_ipv4`.
-  omadia-control:
+  idaria-control:
     driver: bridge
     internal: true
     enable_ipv6: false

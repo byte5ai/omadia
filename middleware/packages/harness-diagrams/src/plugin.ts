@@ -5,7 +5,7 @@ import {
   type GeneratedObjectsService,
   type NativeToolAttachment,
   type PluginContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { DiagramService } from './diagramService.js';
 import { DiagramTool, diagramToolSpec, type DiagramBrandMemory } from './diagramTool.js';
@@ -16,10 +16,10 @@ import { configFlag, isInternalKrokiEndpoint } from './krokiEndpoint.js';
 import { createTigrisStore } from './tigrisStore.js';
 
 /** The producer id the kernel files this plugin's renders under (ADR-0187). */
-const PRODUCER_ID = '@omadia/diagrams';
+const PRODUCER_ID = '@idaria/diagrams';
 
 /**
- * @omadia/diagrams — plugin entry point for kind: tool packages.
+ * @idaria/diagrams — plugin entry point for kind: tool packages.
  *
  * Wires the DiagramService (Kroki client + Tigris signed-URL store), exposes
  * `render_diagram` as a native tool and mounts `/diagrams/dl/<signed-key>` as
@@ -154,7 +154,7 @@ export async function activate(ctx: PluginContext): Promise<DiagramsPluginHandle
   );
 
   const router = createDiagramsRouter({ store, secret: signingSecret });
-  // `auth: 'custom'` — same posture as `@omadia/plugin-office`'s `/documents`:
+  // `auth: 'custom'` — same posture as `@idaria/plugin-office`'s `/documents`:
   // the router verifies the HMAC-signed, expiring URL on every request, and
   // the channel users who open these PNG links have no operator session. Only
   // served session-less once the operator grants `/diagrams/dl` (manifest

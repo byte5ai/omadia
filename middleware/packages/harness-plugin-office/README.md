@@ -1,8 +1,8 @@
-# Headless Office (`@omadia/plugin-office`)
+# Headless Office (`@idaria/plugin-office`)
 
 Deterministic `.xlsx` / `.docx` generation from JSON descriptors, persisted to
 Tigris under a content-addressed key and delivered to channels via signed
-`/documents/dl/<key>` URLs. Mirrors the `@omadia/diagrams` artifact pipeline: bytes live
+`/documents/dl/<key>` URLs. Mirrors the `@idaria/diagrams` artifact pipeline: bytes live
 in object storage, never in the LLM context; the tool returns a compact URL +
 metadata.
 
@@ -90,7 +90,7 @@ cells show depends on where the file is opened:
 | LibreOffice Calc | whatever *Tools ▸ Options ▸ LibreOffice Calc ▸ Formula ▸ Recalculation on File Load* says; set it to *Always recalculate* if cells stay empty |
 | Quick Look, Teams and Outlook previews | empty, because previews do not calculate |
 | openpyxl with `data_only=True`, pandas | `None` / `NaN` |
-| omadia's dataset upload (`datasetImportXlsx.ts`) | empty strings, unless the file was saved in Excel first, since the importer reads cached results |
+| idaria's dataset upload (`datasetImportXlsx.ts`) | empty strings, unless the file was saved in Excel first, since the importer reads cached results |
 
 ### Formulas stay inside the workbook
 
@@ -200,7 +200,7 @@ HMAC-signed `/documents` URLs.
 
 The version lives in `manifest.yaml` (`identity.version`) **and**
 `package.json` — bump both. The Hub ZIP is cut only by
-`npm run package -w @omadia/plugin-office` (→
+`npm run package -w @idaria/plugin-office` (→
 `middleware/scripts/build-plugin-zip.mjs`, output in `<repo>/out/`), from a
 clean, committed tree. Publish steps: `docs/creating-plugins.md` §8
 ("In-tree-Pakete").

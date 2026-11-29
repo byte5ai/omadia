@@ -5,15 +5,15 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); diagrams
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); diagrams
   since the initial public release, office files in #161, provenance marking in #656 (epic #642)
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
 Two built-in tool plugins produce binary artifacts from model-authored descriptions:
-`@omadia/diagrams` renders Mermaid, PlantUML, Graphviz and Vega-Lite to PNG through a Kroki
-gateway, `@omadia/plugin-office` renders `.xlsx` and `.docx`. The bytes must not enter the
+`@idaria/diagrams` renders Mermaid, PlantUML, Graphviz and Vega-Lite to PNG through a Kroki
+gateway, `@idaria/plugin-office` renders `.xlsx` and `.docx`. The bytes must not enter the
 model context, must reach people in Teams or Telegram who have no operator session, and must
 not be re-rendered and re-stored on every repeat. This record is retroactive. Where do the
 bytes live, how are they addressed, and how does a channel user get them?

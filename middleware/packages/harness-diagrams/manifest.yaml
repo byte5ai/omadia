@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/diagrams"
+  id: "@idaria/diagrams"
   name: "Diagrams"
   version: "0.2.6"
   kind: "tool"
@@ -11,8 +11,8 @@ identity:
     de: "Wandelt Beschreibungen in Mermaid, Graphviz, PlantUML und Vega-Lite in Diagramm-Bilder um und liefert einen Link, der weitergegeben werden kann."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "visualization"
@@ -27,7 +27,7 @@ compat:
 # LLM forgot to pass `brand_logo_storage_key`. The feature degrades cleanly
 # when the service is absent (the LLM must pass the key itself), so it is an
 # optional capability, not a dependency on one provider plugin (#1973,
-# ADR-0053): `@omadia/memory` and `@omadia/memory-postgres` both provide it,
+# ADR-0053): `@idaria/memory` and `@idaria/memory-postgres` both provide it,
 # and only one of them is ever active. Resolved at first use.
 #
 # #1961 (ADR-0177): renders are filed under the id of the turn that made them,
@@ -75,8 +75,8 @@ setup:
         en: "Public middleware base URL"
         de: "Öffentliche Middleware-Base-URL"
       help:
-        en: "Used in signed image URLs, e.g. https://bot.omadia.ai"
-        de: "Wird in signierten Bild-URLs verwendet, z.B. https://bot.omadia.ai"
+        en: "Used in signed image URLs, e.g. https://bot.idaria.ai"
+        de: "Wird in signierten Bild-URLs verwendet, z.B. https://bot.idaria.ai"
       required: true
 
     - key: "tigris_endpoint"

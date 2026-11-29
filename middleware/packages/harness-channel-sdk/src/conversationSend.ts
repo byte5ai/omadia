@@ -5,7 +5,7 @@
 // deny-by-default service over it, and unreachability is RETURNED, never
 // thrown.
 
-import type { CardUpdate, CardUpdateOutcome, ConversationReaction } from '@omadia/plugin-api';
+import type { CardUpdate, CardUpdateOutcome, ConversationReaction } from '@idaria/plugin-api';
 
 import type {
   SendProviderCapabilities,

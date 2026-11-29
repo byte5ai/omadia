@@ -5,7 +5,7 @@
 Accepted — superseded in part by [ADR-0355](0355-credential-broker-tools-run-as-the-turns-account.md) (the broker's principal is the turn's account; without one, service credentials are refused too)
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for the agent-tool half of #778
+- **Deciders:** idaria maintainers. Design record for the agent-tool half of #778
   (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
 
 ## Context and Problem Statement
@@ -30,11 +30,11 @@ The question: in what form do agents reach the broker, and how is an ask deliver
 - Calls run in the calling agent's envelope; nothing is attached without an operator
   choice ([ADR-0016](0016-least-privilege-and-the-agent-envelope.md)).
 - The asking principal comes from the session or turn, never from the caller's input
-  (ADR-0102). ADR-0102's asks and owners are omadia users (`user:<omadia_user_id>`); the
+  (ADR-0102). ADR-0102's asks and owners are idaria users (`user:<idaria_user_id>`); the
   tool call context carries the conversation form `user:<channel-user-id>`
   ([ADR-0032](0032-tool-caller-principal-is-the-conversation-form.md)). On a channel turn
   the two meet only through a channel-account link, which
-  [ADR-0225](0225-channel-account-links-to-an-omadia-user-only-through-the-kernel.md)
+  [ADR-0225](0225-channel-account-links-to-an-idaria-user-only-through-the-kernel.md)
   decides and which is not built.
 - Only agents and `system` speak to people ([ADR-0012](0012-agents-are-virtual-employees.md)).
 
@@ -54,13 +54,13 @@ Chosen option: **A** (owner decision 2026-11-27).
 - **A capability, not a global tool.** The broker is offered as `credentialBroker@1`; an
   agent gets the tools only through an explicit grant, and the grant can be narrowed to
   named credentials. Grant and use are audited; the agent's reach lists the declared hosts.
-- **The caller is the turn's omadia user.** The kernel resolves it, never the tool input:
-  on a web-chat turn from the session (`omadia_user_id`); on a channel turn from the
+- **The caller is the turn's idaria user.** The kernel resolves it, never the tool input:
+  on a web-chat turn from the session (`idaria_user_id`); on a channel turn from the
   channel-account link of ADR-0225. A principal in the tool input is refused, as in
   ADR-0102.
 - **No link, no personal credential.** Until ADR-0225 is built, or when a channel account
   has no link, `credential_ask` and personal credentials are refused with a typed reason
-  ("this account is not linked to an omadia user"); service credentials, which need no
+  ("this account is not linked to an idaria user"); service credentials, which need no
   owner, still work under the agent's grant.
 - **Results are untrusted tool output.** Broker responses pass the same screening and privacy
   shield as every tool result; the secret scrubbing of ADR-0102 stays the first line.
@@ -101,7 +101,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 
 ## More Information
 
-- Issues: [#778](https://github.com/byte5ai/omadia/issues/778), split into
-  [#2319](https://github.com/byte5ai/omadia/issues/2319) (agent tool, this record) and
-  [#2320](https://github.com/byte5ai/omadia/issues/2320) (admin UI).
+- Issues: [#778](https://github.com/byte5ai/idaria/issues/778), split into
+  [#2319](https://github.com/byte5ai/idaria/issues/2319) (agent tool, this record) and
+  [#2320](https://github.com/byte5ai/idaria/issues/2320) (admin UI).
 - Related: ADR-0102, ADR-0225, ADR-0012, ADR-0014, ADR-0016, ADR-0032.

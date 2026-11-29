@@ -15,7 +15,7 @@ import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { blockRetiredAgentPlugins, noRuntimeError, RetiredPluginKindError } from '../src/plugins/retiredAgentPlugins.js';
 
 const AGENT = 'de.byte5.agent.legacy';
-const TOOL = '@omadia/integration-odoo';
+const TOOL = '@idaria/integration-odoo';
 
 function catalog(kinds: Record<string, string>) {
   return {

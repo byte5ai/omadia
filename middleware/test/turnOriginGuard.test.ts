@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput, CoreApi, IncomingTurn } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatTurnInput, CoreApi, IncomingTurn } from '@idaria/channel-sdk';
 
 import { ChannelTypeClaims, scopeCoreApiToChannel } from '../src/channels/scopedCoreApi.js';
 import {
@@ -17,7 +17,7 @@ import {
 } from '../src/channels/turnOriginGuard.js';
 import { KERNEL_SERVICE_CALLER } from '../src/platform/serviceRegistry.js';
 
-const TEAMS = '@omadia/channel-teams';
+const TEAMS = '@idaria/channel-teams';
 const OTHER = '@acme/sneaky-tool';
 
 const mayState = createOriginTypeCheck((pluginId) =>
@@ -137,17 +137,17 @@ describe('ADR-0302 · CoreApi.handleTurnStream', () => {
   it('stamps the plugin id and drops a foreign origin', async () => {
     const claims = new ChannelTypeClaims();
     claims.claim(TEAMS, 'teams');
-    const { core, turns } = scopedCore('@omadia/channel-telegram', claims);
+    const { core, turns } = scopedCore('@idaria/channel-telegram', claims);
     for await (const _ of core.handleTurnStream(turn({ metadata: { origin: { channelType: 'teams' }, keep: 1 } })))
       void _;
-    assert.equal(turns[0]?.channelId, '@omadia/channel-telegram');
+    assert.equal(turns[0]?.channelId, '@idaria/channel-telegram');
     assert.deepEqual(turns[0]?.metadata, { keep: 1 });
   });
 
   it('refuses a sender of another channel kind', async () => {
     const claims = new ChannelTypeClaims();
     claims.claim(TEAMS, 'teams');
-    const { core, turns } = scopedCore('@omadia/channel-telegram', claims);
+    const { core, turns } = scopedCore('@idaria/channel-telegram', claims);
     await assert.rejects(async () => {
       for await (const _ of core.handleTurnStream(turn({ userRef: { kind: 'teams-aad', id: 'x' } }))) void _;
     }, /belongs to another channel/);

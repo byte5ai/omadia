@@ -1,7 +1,7 @@
 /**
  * #1008 / #1017 item 4 — the chat route's handling of FOREIGN tool calls.
  *
- * A foreign call is one the subscription-CLI agent made outside omadia's
+ * A foreign call is one the subscription-CLI agent made outside idaria's
  * loopback MCP server, i.e. one of the CLI's own built-ins. OM-81 (#991)
  * removes those at spawn time, so a foreign event means the gate leaked.
  * Before this, the flag reached the wire and nothing acted on it: no log, no
@@ -19,7 +19,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ChatAgent } from '@omadia/orchestrator';
+import type { ChatAgent } from '@idaria/orchestrator';
 import { createChatRouter } from '../src/routes/chat.js';
 import { routeTurnFrom } from './_helpers/webRouteTurn.js';
 import {
@@ -103,9 +103,9 @@ describe('chat route — foreign tool calls (#1008)', () => {
     assert.deepEqual(m.byAgent, { [SLUG]: 1 });
   });
 
-  it('leaves an omadia tool call untouched and uncounted', async () => {
+  it('leaves an idaria tool call untouched and uncounted', async () => {
     const lines = await collectStream([
-      { type: 'tool_use', id: 'call-1', name: 'mcp__omadia__manage_routine', input: {} },
+      { type: 'tool_use', id: 'call-1', name: 'mcp__idaria__manage_routine', input: {} },
       { type: 'tool_result', id: 'call-1', output: 'created', durationMs: 5 },
       { type: 'done', answer: 'ok', toolCalls: 1, iterations: 1 },
     ]);
@@ -120,7 +120,7 @@ describe('chat route — foreign tool calls (#1008)', () => {
   it('stamps only the result whose id was foreign, not every later result', async () => {
     const lines = await collectStream([
       { type: 'tool_use', id: 'bad', name: 'Bash', input: {}, foreign: true },
-      { type: 'tool_use', id: 'good', name: 'mcp__omadia__canvas_publish', input: {} },
+      { type: 'tool_use', id: 'good', name: 'mcp__idaria__canvas_publish', input: {} },
       { type: 'tool_result', id: 'good', output: 'published', durationMs: 3 },
       { type: 'tool_result', id: 'bad', output: 'silviolange', durationMs: 9 },
       { type: 'done', answer: 'ok', toolCalls: 2, iterations: 1 },
@@ -129,7 +129,7 @@ describe('chat route — foreign tool calls (#1008)', () => {
     const results = lines.filter((l) => l['type'] === 'tool_result');
     const good = results.find((r) => r['id'] === 'good');
     const bad = results.find((r) => r['id'] === 'bad');
-    assert.equal(good?.['foreign'], undefined, 'an omadia result must stay unmarked');
+    assert.equal(good?.['foreign'], undefined, 'an idaria result must stay unmarked');
     assert.equal(bad?.['foreign'], true);
     assert.equal(getForeignToolMetrics().calls, 1);
   });

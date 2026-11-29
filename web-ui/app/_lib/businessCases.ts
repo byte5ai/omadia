@@ -36,40 +36,40 @@ export const BUSINESS_CASES: readonly BusinessCase[] = [
   {
     id: 'sales',
     plugins: [
-      { id: '@omadia/channel-teams', category: 'channels' },
-      { id: '@omadia/channel-telegram', category: 'channels' },
-      { id: '@omadia/integration-odoo', category: 'erp' },
-      { id: '@omadia/integration-microsoft365', category: 'knowledge' },
-      { id: '@omadia/integration-confluence', category: 'knowledge' },
+      { id: '@idaria/channel-teams', category: 'channels' },
+      { id: '@idaria/channel-telegram', category: 'channels' },
+      { id: '@idaria/integration-odoo', category: 'erp' },
+      { id: '@idaria/integration-microsoft365', category: 'knowledge' },
+      { id: '@idaria/integration-confluence', category: 'knowledge' },
     ],
   },
   {
     id: 'hr',
     plugins: [
-      { id: '@omadia/channel-teams', category: 'channels' },
-      { id: '@omadia/agent-odoo-hr', category: 'erp' },
-      { id: '@omadia/integration-odoo', category: 'erp' },
-      { id: '@omadia/integration-confluence', category: 'knowledge' },
-      { id: '@omadia/integration-microsoft365', category: 'knowledge' },
+      { id: '@idaria/channel-teams', category: 'channels' },
+      { id: '@idaria/agent-odoo-hr', category: 'erp' },
+      { id: '@idaria/integration-odoo', category: 'erp' },
+      { id: '@idaria/integration-confluence', category: 'knowledge' },
+      { id: '@idaria/integration-microsoft365', category: 'knowledge' },
     ],
   },
   {
     id: 'finance',
     plugins: [
-      { id: '@omadia/channel-teams', category: 'channels' },
-      { id: '@omadia/agent-odoo-accounting', category: 'erp' },
-      { id: '@omadia/integration-odoo', category: 'erp' },
-      { id: '@omadia/integration-microsoft365', category: 'knowledge' },
+      { id: '@idaria/channel-teams', category: 'channels' },
+      { id: '@idaria/agent-odoo-accounting', category: 'erp' },
+      { id: '@idaria/integration-odoo', category: 'erp' },
+      { id: '@idaria/integration-microsoft365', category: 'knowledge' },
     ],
   },
   {
     id: 'devteam',
     plugins: [
-      { id: '@omadia/channel-teams', category: 'channels' },
-      { id: '@omadia/channel-telegram', category: 'channels' },
-      { id: '@omadia/integration-confluence', category: 'knowledge' },
-      { id: '@omadia/integration-github', category: 'devtools' },
-      { id: '@omadia/agent-github', category: 'devtools' },
+      { id: '@idaria/channel-teams', category: 'channels' },
+      { id: '@idaria/channel-telegram', category: 'channels' },
+      { id: '@idaria/integration-confluence', category: 'knowledge' },
+      { id: '@idaria/integration-github', category: 'devtools' },
+      { id: '@idaria/agent-github', category: 'devtools' },
     ],
   },
 ] as const;
@@ -81,15 +81,15 @@ export const BUSINESS_CASES: readonly BusinessCase[] = [
  * wins. Falls back to the raw id for anything unmapped.
  */
 export const PLUGIN_LABELS: Readonly<Record<string, string>> = {
-  '@omadia/channel-teams': 'Microsoft Teams',
-  '@omadia/channel-telegram': 'Telegram',
-  '@omadia/integration-odoo': 'Odoo',
-  '@omadia/agent-odoo-hr': 'Odoo HR',
-  '@omadia/agent-odoo-accounting': 'Odoo Accounting',
-  '@omadia/integration-microsoft365': 'Microsoft 365',
-  '@omadia/integration-confluence': 'Confluence',
-  '@omadia/integration-github': 'GitHub',
-  '@omadia/agent-github': 'GitHub Agent',
+  '@idaria/channel-teams': 'Microsoft Teams',
+  '@idaria/channel-telegram': 'Telegram',
+  '@idaria/integration-odoo': 'Odoo',
+  '@idaria/agent-odoo-hr': 'Odoo HR',
+  '@idaria/agent-odoo-accounting': 'Odoo Accounting',
+  '@idaria/integration-microsoft365': 'Microsoft 365',
+  '@idaria/integration-confluence': 'Confluence',
+  '@idaria/integration-github': 'GitHub',
+  '@idaria/agent-github': 'GitHub Agent',
 };
 
 export function pluginLabel(id: string): string {
@@ -98,7 +98,7 @@ export function pluginLabel(id: string): string {
 
 /**
  * Normalize a plugin id for catalog matching. The catalog/hub publishes
- * npm-style ids (`@omadia/channel-teams`); some sources use the canonical
+ * npm-style ids (`@idaria/channel-teams`); some sources use the canonical
  * reverse-DNS form (`de.byte5.channel.teams`). Both reduce to the same key
  * (`channel-teams`) so a recommendation resolves regardless of which form the
  * catalog returns.
@@ -106,7 +106,7 @@ export function pluginLabel(id: string): string {
 export function normalizePluginId(id: string): string {
   return id
     .toLowerCase()
-    .replace(/^@omadia\//, '')
+    .replace(/^@idaria\//, '')
     .replace(/^de\.byte5\./, '')
     .replace(/\./g, '-');
 }

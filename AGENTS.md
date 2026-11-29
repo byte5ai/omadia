@@ -94,7 +94,7 @@ statt einen Lauf zu starten, den `assertChannelOriginAllows` am Agent-Schritt oh
 Die Schritt-Regel bleibt als zweite Linie.
 
 **Facilitator-Abnahme und Audio (ADR 0029, ADR 0031, #2068):** Die Abnahmematrix für Spec B §9
-(Kriterien 1–64) liegt in `omadia-agent-facilitator` (`docs/acceptance-matrix.md`, geprüft von
+(Kriterien 1–64) liegt in `idaria-agent-facilitator` (`docs/acceptance-matrix.md`, geprüft von
 `scripts/check-acceptance-matrix.mjs` in dessen CI). Wer ein Kriterium ändert oder einen
 Kernel-Test aus der Matrix umbenennt, passt die Matrix an. #584 (Audio-Meeting-Source: Sidecar
 als Tenant-User mit eigener Lizenz pro Agent, GPT-Live-Transcribe) gehört seit der Owner-
@@ -103,7 +103,7 @@ Entscheidung vom 2026-11-22 nicht mehr zum Epic #2043, sondern ist ein eigenes F
 **Aufrufer eines Tools (ADR 0032):** `NativeToolCallContext.callerPrincipalId` ist die
 Gesprächs-Form `user:<Kanal-User-Id>`, dieselbe wie `author.principalId` gespeicherter
 Nachrichten und die Teilnehmer der Mitgliederliste. Beide Wege nutzen den einen Helfer
-`conversationPrincipal` (`@omadia/orchestrator`); `buildToolCallContext` wendet ihn auf Sprecher bzw.
+`conversationPrincipal` (`@idaria/orchestrator`); `buildToolCallContext` wendet ihn auf Sprecher bzw.
 Kanal-Identität an. `TurnOrigin.principal` ist bei Discord, Slack und Telegram die
 Routing-Form aus Spec 2042 §5.3 (`user:discord-user:<id>`, `user:<e-mail>`) und zählt nur ohne
 Kanal-User (Web-Chat). Wer die Routing-Form im Tool braucht, bildet sie mit
@@ -126,7 +126,7 @@ Bevor eine Aufgabe begonnen wird: welche Größenordnung hat sie, und passt eine
 | Umfang | Beispiel | Werkzeug |
 |---|---|---|
 | Einzeldatei / triviale Änderung | Typo-Fix, eine Funktion anpassen | Inline in der aktuellen Session — kein Workflow nötig |
-| Ein Issue, wenige Dateien, ein Package | Bugfix in einem `middleware/packages/@omadia/*`-Package | `issue-triage.workflow.mjs` (Plan/Checklist) → `issue-implement.workflow.mjs` (Umsetzung, worktree-isoliert, zwei unabhängige Reviewer) |
+| Ein Issue, wenige Dateien, ein Package | Bugfix in einem `middleware/packages/@idaria/*`-Package | `issue-triage.workflow.mjs` (Plan/Checklist) → `issue-implement.workflow.mjs` (Umsetzung, worktree-isoliert, zwei unabhängige Reviewer) |
 | Mehrere zusammenhängende Issues / Epic | Cross-Package-Feature | `issue-cluster.workflow.mjs` (Gruppierung nach Datei-Overlap) → `wave-decompose.workflow.mjs` → `wave-implement.workflow.mjs` (cross-family adversarial review, Cato für Security) → `wave-verify.workflow.mjs` |
 | Feature von woanders adaptieren | Existierendes Muster aus anderem Projekt übernehmen | `issue-adapt-plan.workflow.mjs` → `issue-adapt-build.workflow.mjs` |
 
@@ -169,13 +169,13 @@ Build artefacts (`target/`, `node_modules/`, etc.) live per worktree — first b
 
 ## Parallele Arbeit — Kollisionen vermeiden
 
-- **Fly-Deploys sind nicht atomar.** Wenn ein anderer Agent gerade deployt, abwarten, sonst trittst du ihm auf den Zeh. Der gemeinsame Lock `/tmp/omadia-fly-deploy.lock` regelt das (siehe unten).
+- **Fly-Deploys sind nicht atomar.** Wenn ein anderer Agent gerade deployt, abwarten, sonst trittst du ihm auf den Zeh. Der gemeinsame Lock `/tmp/idaria-fly-deploy.lock` regelt das (siehe unten).
 - **Secrets-Rotation synchronisieren.** Nicht unangekündigt Secrets überschreiben — ein Agent deployt einen Proxy-Token-Rename, ein anderer Agent hält noch den alten im Skill. Kommuniziere solche Änderungen im CHANGELOG, bevor du die `fly secrets set`-Kommandos tippst.
-- **Git-Workflow ernst nehmen.** Das Repo liegt seit `2026-05` öffentlich auf `github.com/byte5ai/omadia`. Keine direkten Pushes auf `main` (lokal vom `.hooks/pre-push`-Guard blockiert, serverseitig von Branch Protection). Alle Änderungen über Feature-Branch + PR. Conventional-Commits-Konvention gilt (siehe unten). Niemals zwei große Änderungen in einem Commit mischen — kleine, verifizierbare Schritte sind weiterhin Pflicht.
+- **Git-Workflow ernst nehmen.** Das Repo liegt seit `2026-05` öffentlich auf `github.com/byte5ai/idaria`. Keine direkten Pushes auf `main` (lokal vom `.hooks/pre-push`-Guard blockiert, serverseitig von Branch Protection). Alle Änderungen über Feature-Branch + PR. Conventional-Commits-Konvention gilt (siehe unten). Niemals zwei große Änderungen in einem Commit mischen — kleine, verifizierbare Schritte sind weiterhin Pflicht.
 
 ### Deploy unserer Fly-Instanz
 
-**Einziger Weg:** `scripts/fly-deploy.sh` aus einem sauberen, verlinkten Worktree, nie aus `~/sources/odoo-bot`. Doku: [`docs/fly-deploy.md`](docs/fly-deploy.md). Das Skript nimmt den Lock, baut aus einem frischen detached Worktree am Ziel-Commit, stempelt `OMADIA_VERSION=sha-<8>`, verweigert bei Config-Diff (`middleware/sidecars`, `fly/`, `middleware/.env.example`) seit dem Live-Sha und verifiziert `/health`-Version, `wss://` und `Secure`-Cookies auf beiden Apps.
+**Einziger Weg:** `scripts/fly-deploy.sh` aus einem sauberen, verlinkten Worktree, nie aus `~/sources/odoo-bot`. Doku: [`docs/fly-deploy.md`](docs/fly-deploy.md). Das Skript nimmt den Lock, baut aus einem frischen detached Worktree am Ziel-Commit, stempelt `IDARIA_VERSION=sha-<8>`, verweigert bei Config-Diff (`middleware/sidecars`, `fly/`, `middleware/.env.example`) seit dem Live-Sha und verifiziert `/health`-Version, `wss://` und `Secure`-Cookies auf beiden Apps.
 
 ```bash
 scripts/fly-deploy.sh --dry-run      # erst ansehen
@@ -183,7 +183,7 @@ scripts/fly-deploy.sh                # origin/main deployen + verifizieren
 scripts/fly-deploy.sh --only-verify  # nur Live-Checks
 ```
 
-Handgetippte `fly deploy`-Aufrufe für `odoo-bot-middleware` / `odoo-bot-harness` sind nicht mehr vorgesehen: ohne Build-Arg meldet `/health` `version: "unknown"` (Oktober 2026 mehrfach passiert), und der Build-Log zeigt dann einen `WARNING: OMADIA_VERSION build arg is EMPTY`-Banner.
+Handgetippte `fly deploy`-Aufrufe für `odoo-bot-middleware` / `odoo-bot-harness` sind nicht mehr vorgesehen: ohne Build-Arg meldet `/health` `version: "unknown"` (Oktober 2026 mehrfach passiert), und der Build-Log zeigt dann einen `WARNING: IDARIA_VERSION build arg is EMPTY`-Banner.
 
 ## Anti-Pattern, die wir schon bezahlt haben
 

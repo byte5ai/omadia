@@ -1,7 +1,7 @@
 /**
  * Upstream-repo configuration for native issue-reporting.
  *
- * Defaults to `byte5ai/omadia` with the standard
+ * Defaults to `byte5ai/idaria` with the standard
  * `from-builder-bot` + `needs-triage` labels. Env-overrides let
  * Forks point at a different upstream — but the operator-facing
  * allowlist + setup-wizard warning lands in Block 10 of the plan
@@ -16,7 +16,7 @@ export interface UpstreamIssueConfig {
 }
 
 const DEFAULT_OWNER = 'byte5ai';
-const DEFAULT_REPO = 'omadia';
+const DEFAULT_REPO = 'idaria';
 const DEFAULT_LABELS = ['from-builder-bot', 'needs-triage'] as const;
 
 export function loadUpstreamIssueConfig(
@@ -42,7 +42,7 @@ export function loadUpstreamIssueConfig(
 export const UPSTREAM_ALLOWLIST: ReadonlyArray<{
   owner: string;
   repo: string;
-}> = [{ owner: 'byte5ai', repo: 'omadia' }];
+}> = [{ owner: 'byte5ai', repo: 'idaria' }];
 
 export function isUpstreamAllowlisted(config: UpstreamIssueConfig): boolean {
   return UPSTREAM_ALLOWLIST.some(

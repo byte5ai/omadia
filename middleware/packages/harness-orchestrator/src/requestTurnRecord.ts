@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { CaptureDisclosure, EntityRef, PalaiaExcerpt } from '@omadia/plugin-api';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { CaptureDisclosure, EntityRef, PalaiaExcerpt } from '@idaria/plugin-api';
 
 /**
  * The recorded turn of ONE user request that ran in several passes —

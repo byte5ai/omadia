@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { Readable } from 'node:stream';
-import { DiagramService, type DiagramKind } from '@omadia/diagrams';
+import { DiagramService, type DiagramKind } from '@idaria/diagrams';
 
 // --- Minimal stubs -------------------------------------------------------
 

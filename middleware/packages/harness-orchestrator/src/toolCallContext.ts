@@ -14,15 +14,15 @@
  * (`CliChatAgent.captureTurnContext`).
  */
 
-import { formatPrincipal, type ChatTurnInput } from '@omadia/channel-sdk';
-import type { NativeToolCallContext } from '@omadia/plugin-api';
+import { formatPrincipal, type ChatTurnInput } from '@idaria/channel-sdk';
+import type { NativeToolCallContext } from '@idaria/plugin-api';
 
 import { channelConversationId } from './channelConversationId.js';
 import { conversationPrincipal } from './conversationPrincipal.js';
 import { currentEngineTurn, processWideStore } from './facilitatorAgent.js';
 import { turnContext } from './turnContext.js';
 
-const toolCalls = processWideStore<NativeToolCallContext>('omadia.toolCallContext');
+const toolCalls = processWideStore<NativeToolCallContext>('idaria.toolCallContext');
 
 /** The context of the turn this code runs in, if it runs in one. */
 export function currentToolCallContext(): NativeToolCallContext | undefined {

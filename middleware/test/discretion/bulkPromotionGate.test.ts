@@ -8,8 +8,8 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { createBulkPromotionService } from '@omadia/orchestrator-extras/dist/bulkPromotion.js';
-import type { BulkPromotionService, KnowledgeGraph } from '@omadia/plugin-api';
+import { createBulkPromotionService } from '@idaria/orchestrator-extras/dist/bulkPromotion.js';
+import type { BulkPromotionService, KnowledgeGraph } from '@idaria/plugin-api';
 
 import {
   createBulkPromotionGate,

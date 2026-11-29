@@ -21,9 +21,9 @@ import {
   getSecurityScreenMetrics,
   resetSecurityScreenMetrics,
   UNSCREENABLE_STREAK_ALERT,
-} from '@omadia/orchestrator';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { ProvenancePair } from '@omadia/channel-sdk';
+} from '@idaria/orchestrator';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { ProvenancePair } from '@idaria/channel-sdk';
 
 /** A provider that always refuses, the way the pre-#748 400 did. */
 function refusingProvider(opts: { retryable: boolean; message: string }): LlmProvider {

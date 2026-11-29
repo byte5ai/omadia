@@ -21,7 +21,7 @@ import { resolvePluginLlmReadiness } from '../src/platform/pluginLlmReadiness.js
 import type { ProviderVerification } from '../src/platform/providerCredentialVerifier.js';
 
 const PLUGIN_ID = 'de.byte5.integration.google-workspace';
-const LLM_PLUGIN_ID = '@omadia/orchestrator';
+const LLM_PLUGIN_ID = '@idaria/orchestrator';
 
 function field(over: Partial<PluginSetupField> & { key: string }): PluginSetupField {
   return {

@@ -14,7 +14,7 @@ import {
   createPiiSchemaClassifier,
   parseClassifierVerdict,
   schemaFingerprint,
-} from '@omadia/plugin-privacy-guard/dist/v4/piiClassifier.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/piiClassifier.js';
 
 const HR_LEAVE_FIELDS = [
   { path: 'employee', type: 'string' },

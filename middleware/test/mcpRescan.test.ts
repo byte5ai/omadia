@@ -5,7 +5,7 @@ import { resetMcpGrantPolicyForTests, isMcpGrantBlocked } from '../src/services/
 import { rescanAllMcpServers } from '../src/services/mcpRescan.js';
 import { CURRENT_VERIFIER_VERSION } from '../src/services/skillVerdict.js';
 
-import type { AgentGraphStore, McpManager, McpServerRow, McpToolVerdictRow } from '@omadia/orchestrator';
+import type { AgentGraphStore, McpManager, McpServerRow, McpToolVerdictRow } from '@idaria/orchestrator';
 
 const GOOD = '00000000-0000-4000-8000-0000000000aa';
 const DEAD = '00000000-0000-4000-8000-0000000000bb';

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
-import type { MemoryStore } from '@omadia/plugin-api';
+import type { MemoryStore } from '@idaria/plugin-api';
 
 /**
  * Per-user UI preferences — the server-side home for the Lume palette +
@@ -47,7 +47,7 @@ function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** Map a session user id onto a path-safe MemoryStore segment. `omadia_user_id`
+/** Map a session user id onto a path-safe MemoryStore segment. `idaria_user_id`
  *  is a KG cluster id, but escaping keeps the path valid regardless of the id
  *  shape the provider mints. The escaping is INJECTIVE — every char outside
  *  `[A-Za-z0-9-]`, including `.` and `_` themselves, becomes `_<4-hex code
@@ -83,14 +83,14 @@ async function readPrefs(store: MemoryStore, path: string): Promise<UiPrefs> {
 }
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  // `omadia_user_id` (the KG cluster id) is OPTIONAL on a live session — it is
+  // `idaria_user_id` (the KG cluster id) is OPTIONAL on a live session — it is
   // only set when resolveChannelIdentity resolves, which returns undefined in
   // the eventual-consistency window of a new user's first OIDC login and on any
   // KG hiccup. Falling back to `sub` (a required claim, guaranteed by
   // requireAuth) keys the store on an id that is always present, so a live
   // session never 401s here and the client is never bounced to /login. The 401
   // then only fires for a genuinely session-less request.
-  const id = req.session?.omadia_user_id ?? req.session?.sub;
+  const id = req.session?.idaria_user_id ?? req.session?.sub;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;

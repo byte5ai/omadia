@@ -6,7 +6,7 @@ import {
   type SkillInput,
   type SkillResourceInput,
   type SkillRow,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import {
   detectAndNormalize,
@@ -291,7 +291,7 @@ describe('importSkillMarkdown', () => {
 
 describe('unparsed frontmatter is surfaced, not silently dropped', () => {
   // A skill authored against a richer frontmatter dialect (agentskills.io,
-  // Hermes). omadia's frontmatter is flat `key: scalar`, so the list entries
+  // Hermes). idaria's frontmatter is flat `key: scalar`, so the list entries
   // cannot be represented — the import must say so instead of truncating.
   const LIST_FRONTMATTER =
     '---\nname: Ported skill\ndescription: From another ecosystem.\nallowed-tools:\n  - read\n  - write\n---\n\n# Body\n';
@@ -347,7 +347,7 @@ describe('unparsed frontmatter is surfaced, not silently dropped', () => {
     );
   });
 
-  it('is empty for frontmatter omadia represents fully', async () => {
+  it('is empty for frontmatter idaria represents fully', async () => {
     const res = await importSkillMarkdown(
       store,
       { raw: '---\nname: Clean\ndescription: d\n---\n\nBody.\n' },

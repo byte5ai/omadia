@@ -6,7 +6,7 @@ Accepted; Superseded in part by [ADR-0261](0261-agents-on-memory-off-move-to-mem
 origin, so they are no longer context-free)
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); epic #860 with design spec #870,
+- **Deciders:** idaria maintainers (recorded retroactively); epic #860 with design spec #870,
   implemented in #881 (`off`, `enforce`, `enforce-strict`), #1340 (`members`) and #2138 (default
   `members` for new agents).
 - **Supersedes:** —

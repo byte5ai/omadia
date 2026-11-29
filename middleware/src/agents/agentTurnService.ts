@@ -21,7 +21,7 @@ import {
   withoutFoldedAiDisclosure,
   type ChatTurnInput,
   type ConversationRoster,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import {
   archetypeAdds,
   archetypeOf,
@@ -32,7 +32,7 @@ import {
   runAsEngineTurn,
   turnContext,
   type OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   ExecutionAuthorizationService,
   ExecutionRefusalCode,
@@ -43,7 +43,7 @@ import type {
   AgentTurnOutcome,
   AgentTurnRequest,
   ConversationMessageRecord,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { ConversationMessageHub } from '../channels/conversationMessages/hub.js';
 
@@ -200,7 +200,7 @@ export function createAgentTurnService(deps: AgentTurnServiceDeps): GuardedAgent
       }
       const resolved = bound(request.agentSlug);
       if ('outcome' in resolved) return resolved;
-      const pluginId = deps.callerPluginId ?? '@omadia/core';
+      const pluginId = deps.callerPluginId ?? '@idaria/core';
 
       // The inbound event is read from the kernel's own record: the caller of
       // the turn is whoever the PLATFORM said wrote the message.

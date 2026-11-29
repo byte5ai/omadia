@@ -7,7 +7,7 @@
  * static plugin metadata, re-read from the live module on every activation.
  */
 
-import type { ExtensionTemplate } from '@omadia/plugin-api';
+import type { ExtensionTemplate } from '@idaria/plugin-api';
 
 export class SelfExtendRegistry {
   private readonly byPlugin = new Map<string, readonly ExtensionTemplate[]>();

@@ -102,7 +102,7 @@ async function makeHarness(): Promise<Harness> {
       uid: '00000000-0000-4000-8000-000000000100',
       sub: 'local@example.com',
       email: 'operator@example.com',
-      omadia_user_id: 'knowledge-graph-id',
+      idaria_user_id: 'knowledge-graph-id',
     } as typeof req.session;
     next();
   });

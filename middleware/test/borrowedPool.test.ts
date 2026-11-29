@@ -17,7 +17,7 @@ import {
 } from '../src/platform/borrowedPool.js';
 import { SqlTableRefusedError } from '../src/platform/sqlTableGuard.js';
 
-const PLUGIN = '@omadia/verifier';
+const PLUGIN = '@idaria/verifier';
 
 /** A stand-in with the only surface these cases exercise. Deliberately not a
  *  real Pool: the guard must hold for the shape, not for one pg version. */

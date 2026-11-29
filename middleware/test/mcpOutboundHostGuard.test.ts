@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { McpManager, type McpServerConfig, type McpServerRow } from '@omadia/orchestrator';
+import { McpManager, type McpServerConfig, type McpServerRow } from '@idaria/orchestrator';
 
 import {
   checkOperatorOutboundUrl,

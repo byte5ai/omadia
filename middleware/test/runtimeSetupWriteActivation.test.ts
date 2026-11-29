@@ -7,7 +7,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { MissingSecretError } from '@omadia/plugin-api';
+import { MissingSecretError } from '@idaria/plugin-api';
 
 import { describeActivationFailure } from '../src/plugins/activationFailure.js';
 import { FileInstalledRegistry } from '../src/plugins/fileInstalledRegistry.js';
@@ -29,7 +29,7 @@ import { InMemorySecretVault } from '../src/secrets/vault.js';
  * real `MissingSecretError` a plugin's `ctx.secrets.require()` throws.
  */
 
-const ID = '@omadia/integration-odoo';
+const ID = '@idaria/integration-odoo';
 const KEY = 'odoo_api_key';
 
 interface Harness {

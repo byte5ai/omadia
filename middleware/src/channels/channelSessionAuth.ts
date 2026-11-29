@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders, IncomingMessage } from 'node:http';
 
-import type { ChannelSessionClaims } from '@omadia/channel-sdk';
+import type { ChannelSessionClaims } from '@idaria/channel-sdk';
 
 import {
   SESSION_COOKIE,
@@ -75,7 +75,7 @@ export async function authenticateChannelSession(
         email: verified.email,
         displayName: verified.display_name,
         provider: verified.provider,
-        ...(verified.omadia_user_id ? { omadiaUserId: verified.omadia_user_id } : {}),
+        ...(verified.idaria_user_id ? { idariaUserId: verified.idaria_user_id } : {}),
         expiresAt: verified.exp,
       },
     },

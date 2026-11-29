@@ -12,13 +12,13 @@ import { refreshDmgEntries } from './refresh-mac-feed-dmg.mjs';
 
 const FEED = `version: 1.2.3
 files:
-  - url: omadia-1.2.3-arm64-mac.zip
+  - url: idaria-1.2.3-arm64-mac.zip
     sha512: zipHash==
     size: 10
-  - url: omadia-1.2.3-arm64.dmg
+  - url: idaria-1.2.3-arm64.dmg
     sha512: staleHash==
     size: 20
-path: omadia-1.2.3-arm64-mac.zip
+path: idaria-1.2.3-arm64-mac.zip
 sha512: zipHash==
 releaseDate: '2026-11-04T00:00:00.000Z'
 `;
@@ -27,7 +27,7 @@ describe('refreshDmgEntries', () => {
   it('rewrites only the DMG entry, from the stapled file', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-'));
     const stapled = Buffer.from('stapled dmg bytes');
-    fs.writeFileSync(path.join(dir, 'omadia-1.2.3-arm64.dmg'), stapled);
+    fs.writeFileSync(path.join(dir, 'idaria-1.2.3-arm64.dmg'), stapled);
 
     const feed = parseFeed(refreshDmgEntries(FEED, dir), 'out');
 
@@ -36,13 +36,13 @@ describe('refreshDmgEntries', () => {
     assert.equal(dmg.size, String(stapled.length));
     const zip = feed.files.find((f) => f.url.endsWith('.zip'));
     assert.deepEqual([zip.sha512, zip.size], ['zipHash==', '10']);
-    assert.equal(feed.scalars.path, 'omadia-1.2.3-arm64-mac.zip');
+    assert.equal(feed.scalars.path, 'idaria-1.2.3-arm64-mac.zip');
     assert.equal(feed.scalars.sha512, 'zipHash==');
   });
 
   it('rewrites the file when run as a script, also through a symlinked path', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feed-'));
-    fs.writeFileSync(path.join(dir, 'omadia-1.2.3-arm64.dmg'), 'stapled');
+    fs.writeFileSync(path.join(dir, 'idaria-1.2.3-arm64.dmg'), 'stapled');
     const feedFile = path.join(dir, 'latest-mac.yml');
     fs.writeFileSync(feedFile, FEED);
     const link = path.join(dir, 'refresh-link.mjs');

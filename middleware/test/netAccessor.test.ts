@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import net from 'node:net';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
-import { NetForbiddenError, NetRateLimitError } from '@omadia/plugin-api';
+import { NetForbiddenError, NetRateLimitError } from '@idaria/plugin-api';
 
 import { createNetAccessor } from '../src/platform/netAccessor.js';
 

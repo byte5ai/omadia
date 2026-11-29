@@ -28,12 +28,12 @@ interface KeywordRule {
 const RULES: readonly KeywordRule[] = [
   {
     keywords: [/\bodoo\b/i, /\baccounting\b/i, /\bbuchhalt/i, /\binvoice/i, /\brechnung/i],
-    agentId: '@omadia/integration-odoo',
+    agentId: '@idaria/integration-odoo',
     reason: 'intent mentions Odoo / accounting / invoicing',
   },
   {
     keywords: [/\bconfluence\b/i, /\bplaybook\b/i, /\bwiki\b/i],
-    agentId: '@omadia/integration-confluence',
+    agentId: '@idaria/integration-confluence',
     reason: 'intent mentions Confluence / playbooks / wiki',
   },
   {
@@ -46,12 +46,12 @@ const RULES: readonly KeywordRule[] = [
       /\bcalendar\b/i,
       /\bkalender\b/i,
     ],
-    agentId: '@omadia/integration-microsoft365',
+    agentId: '@idaria/integration-microsoft365',
     reason: 'intent mentions Microsoft 365 / Outlook / Teams / calendar / email',
   },
   {
     keywords: [/\bsearch the web\b/i, /\bsearch web\b/i, /\bweb search/i, /\bgoogle/i],
-    agentId: '@omadia/plugin-web-search',
+    agentId: '@idaria/plugin-web-search',
     reason: 'intent mentions web search',
   },
 ];

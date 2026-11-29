@@ -24,12 +24,12 @@ const OTHER_KEY = new Uint8Array(crypto.randomBytes(64));
 
 describe('Spec 004 — flow-state round-trip', () => {
   it('verifies a token signed for the same plugin and returns the claims', async () => {
-    const token = await signFlowState('@omadia/integration-github', { nonce: 'abc', n: 1 }, KEY);
-    const claims = await verifyFlowState('@omadia/integration-github', token, KEY);
+    const token = await signFlowState('@idaria/integration-github', { nonce: 'abc', n: 1 }, KEY);
+    const claims = await verifyFlowState('@idaria/integration-github', token, KEY);
     assert.equal(claims['nonce'], 'abc');
     assert.equal(claims['n'], 1);
-    assert.equal(claims['aud'], 'plugin:@omadia/integration-github');
-    assert.equal(claims['iss'], 'omadia');
+    assert.equal(claims['aud'], 'plugin:@idaria/integration-github');
+    assert.equal(claims['iss'], 'idaria');
   });
 });
 
@@ -59,7 +59,7 @@ describe('Spec 004 — flow-state expiry (SC3a)', () => {
     const past = Math.floor(Date.now() / 1000) - 120;
     const expired = await new SignJWT({ nonce: 'x' })
       .setProtectedHeader({ alg: 'HS512' })
-      .setIssuer('omadia')
+      .setIssuer('idaria')
       .setAudience(flowAudience('plugin-a'))
       .setIssuedAt(past - 60)
       .setExpirationTime(past)

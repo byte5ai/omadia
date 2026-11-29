@@ -1,7 +1,7 @@
 /**
  * Tests for the `teamsProvisioner@1` choke point
  * (`middleware/src/platform/teamsProvisionerService.ts`, wave W1a,
- * epic byte5ai/omadia#860).
+ * epic byte5ai/idaria#860).
  *
  * The connector plugin is not vendored in this checkout, so everything runs
  * against `createStubTeamsProvisioner` (test/_helpers), which implements the
@@ -12,7 +12,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { perCallerService, type ServiceCaller } from '@omadia/plugin-api';
+import { perCallerService, type ServiceCaller } from '@idaria/plugin-api';
 
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 import {
@@ -36,7 +36,7 @@ import { createStubTeamsProvisioner } from './_helpers/stubTeamsProvisioner.js';
 
 function registryWith(accessor: TeamsProvisionerAccessor): ServiceRegistry {
   const registry = new ServiceRegistry();
-  registry.provide(TEAMS_PROVISIONER_SERVICE_NAME, accessor, '@omadia/integration-microsoft365');
+  registry.provide(TEAMS_PROVISIONER_SERVICE_NAME, accessor, '@idaria/integration-microsoft365');
   return registry;
 }
 
@@ -56,7 +56,7 @@ describe('teamsProvisioner resolution', () => {
         assert.ok(err instanceof TeamsProvisionerUnavailableError);
         assert.equal(err.code, 'teams_provisioner_unavailable');
         assert.match(err.message, /teamsProvisioner@1 is not published/);
-        assert.match(err.message, /@omadia\/integration-microsoft365/);
+        assert.match(err.message, /@idaria\/integration-microsoft365/);
         return true;
       },
     );
@@ -100,8 +100,8 @@ describe('teamsProvisioner resolution', () => {
     const provisioner = getTeamsProvisioner(registry);
     assert.notEqual(provisioner, undefined);
     assert.equal(seen.length, 1);
-    assert.equal(seen[0]?.agentId, '@omadia/core');
-    assert.equal(seen[0]?.pluginId, '@omadia/core');
+    assert.equal(seen[0]?.agentId, '@idaria/core');
+    assert.equal(seen[0]?.pluginId, '@idaria/core');
   });
 
   it('duplicate providers stay a registry-level error (operator must uninstall one)', () => {
@@ -230,7 +230,7 @@ describe('single-tenant guard', () => {
       const result = await provisioner.createAppRegistration({
         displayName: 'HR Agent',
         tenantMode,
-        uniqueName: 'omadia-hr-agent',
+        uniqueName: 'idaria-hr-agent',
       });
       assert.equal(result.value.registration.signInAudience, 'AzureADMyOrg');
     }
@@ -443,8 +443,8 @@ describe('buildTeamsBotMessagingEndpoint', () => {
 
   it('keeps a base path prefix intact', () => {
     assert.equal(
-      buildTeamsBotMessagingEndpoint('https://example.com/omadia/', 'hr-agent'),
-      'https://example.com/omadia/api/teams/hr-agent/messages',
+      buildTeamsBotMessagingEndpoint('https://example.com/idaria/', 'hr-agent'),
+      'https://example.com/idaria/api/teams/hr-agent/messages',
     );
   });
 

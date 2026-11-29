@@ -1,9 +1,9 @@
 import type { Pool } from 'pg';
 
 /**
- * Who an omadia user id is, for the operator's memory browser.
+ * Who an idaria user id is, for the operator's memory browser.
  *
- * `members` notes are owned by KG user clusters (`omadiaUserId`), not by rows
+ * `members` notes are owned by KG user clusters (`idariaUserId`), not by rows
  * of the `users` table. A cluster carries an optional `displayName`; its
  * channel identities may carry their own name and an email. The first
  * non-empty of those is shown — read-only, never used for access.
@@ -26,7 +26,7 @@ export function createMemberNameResolver(pool: Pool, tenantId: string): ResolveM
       identity_names: string[] | null;
       emails: string[] | null;
     }>(
-      `SELECT u.properties->>'omadiaUserId' AS id,
+      `SELECT u.properties->>'idariaUserId' AS id,
               u.properties->>'displayName' AS user_name,
               array_remove(array_agg(DISTINCT ci.properties->>'displayName'), NULL) AS identity_names,
               array_remove(array_agg(DISTINCT ci.properties->>'email'), NULL) AS emails
@@ -35,7 +35,7 @@ export function createMemberNameResolver(pool: Pool, tenantId: string): ResolveM
          LEFT JOIN graph_nodes ci ON ci.id = e.from_node AND ci.type = 'ChannelIdentity'
         WHERE u.tenant_id = $1
           AND u.type = 'User'
-          AND u.properties->>'omadiaUserId' = ANY($2::text[])
+          AND u.properties->>'idariaUserId' = ANY($2::text[])
         GROUP BY u.id`,
       [tenantId, [...ids]],
     );

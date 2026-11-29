@@ -1,10 +1,10 @@
 /**
- * omadia-ui#5 — LLM-free refresh recipes (@omadia/fast-path refreshRecipes.ts,
+ * idaria-ui#5 — LLM-free refresh recipes (@idaria/fast-path refreshRecipes.ts,
  * recipeStore.ts): a whitelisted RefreshSource maps a tool's output onto a
  * canvas container, keyed by canvas session and container.
  *
  * deriveDataRequirements and composeStructuredPayloadPatch are tested in the
- * @omadia/ui-orchestrator plugin repo.
+ * @idaria/ui-orchestrator plugin repo.
  */
 
 import { strict as assert } from 'node:assert';

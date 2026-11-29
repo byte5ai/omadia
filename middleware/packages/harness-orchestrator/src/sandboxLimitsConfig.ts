@@ -1,8 +1,8 @@
-import { resolveSandboxResourceLimits, type SandboxResourceLimits } from '@omadia/sandbox';
+import { resolveSandboxResourceLimits, type SandboxResourceLimits } from '@idaria/sandbox';
 
 /**
  * Operator setting for the sandbox container ceilings (see
- * `@omadia/sandbox`'s `resourceLimits.ts`). The keys are orchestrator setup
+ * `@idaria/sandbox`'s `resourceLimits.ts`). The keys are orchestrator setup
  * fields in `manifest.yaml`; `plugin.ts` reads them ONCE and hands the result
  * to both Docker paths (`execute` and `publish`), so the two cannot drift.
  */
@@ -14,7 +14,7 @@ export const SANDBOX_LIMIT_CONFIG_KEYS: Readonly<Record<keyof SandboxResourceLim
   });
 
 /**
- * Per field: a valid setup-field value, else the `OMADIA_SANDBOX_*` env
+ * Per field: a valid setup-field value, else the `IDARIA_SANDBOX_*` env
  * variable, else the built-in default. Same order as `cli_turn_seconds`
  * (OM-104), so an operator raising a limit in the UI is not overruled by a
  * stale deployment variable. Empty, `0` and junk count as "not set"; there is

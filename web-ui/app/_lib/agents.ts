@@ -492,7 +492,7 @@ export interface ToggleAgentPluginResponse {
 
 /**
  * Enable/disable ONE plugin on an agent (issue #861). The plugin id travels
- * in the body, not the path: plugin ids contain `/` (`@omadia/odoo`), which
+ * in the body, not the path: plugin ids contain `/` (`@idaria/odoo`), which
  * an Express path segment cannot carry without double-encoding. Server-side
  * the toggle preserves the row's existing per-agent config; disabling a
  * plugin that was never assigned yields a 404 with `error:
@@ -1293,7 +1293,7 @@ export function parseTeamsBotsSync(value: unknown): TeamsBotsSyncDto {
     plugin_id:
       typeof pluginId === 'string' && pluginId !== ''
         ? pluginId
-        : '@omadia/channel-teams',
+        : '@idaria/channel-teams',
     config_key:
       typeof configKey === 'string' && configKey !== '' ? configKey : 'teams_bots',
   };

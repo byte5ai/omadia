@@ -1,5 +1,5 @@
 // #2312 / ADR-0301 — a directory person connects a per-person MCP server
-// without an omadia web session, bound to their Teams SSO token. There is no
+// without an idaria web session, bound to their Teams SSO token. There is no
 // bearer link: starting AND completing need the person's own SSO token
 // (kernel-verified, ADR-0114), and the flow key is their AAD object id
 // (ADR-0300). Mounted at `/api/v1/directory/connect` behind the Teams SSO
@@ -8,7 +8,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 
-import type { McpServerRow } from '@omadia/orchestrator';
+import type { McpServerRow } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../auth/adminAuditLog.js';
 import { resolveMcpUserKey } from '../services/mcpDelegation.js';

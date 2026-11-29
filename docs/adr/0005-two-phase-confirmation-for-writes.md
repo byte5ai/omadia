@@ -101,7 +101,7 @@ unchanged. The preview, confirm and draft flow runs in the write-capable
 connector plugins that adopted it. The core does not enforce it across
 connectors and inserts no confirmation step before a tool runs:
 
-- The core's write contract is `writeCapabilities` (`@omadia/plugin-api`). It
+- The core's write contract is `writeCapabilities` (`@idaria/plugin-api`). It
   adds no confirmation, and a write tool without the annotation counts as
   read-only. On the public MCP endpoint, a caller-supplied idempotency key gives
   a declared write tool process-local deduplication while its record is cached

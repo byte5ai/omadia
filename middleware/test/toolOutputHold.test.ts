@@ -5,7 +5,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 
 import { ToolOutputHold } from '../packages/harness-orchestrator/src/toolOutputHold.js';
 

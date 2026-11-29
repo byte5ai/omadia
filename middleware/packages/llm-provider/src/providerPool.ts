@@ -25,7 +25,7 @@
  * can be more than one, addressed by id.
  */
 
-import type { LlmProvider } from '@omadia/llm-provider-api';
+import type { LlmProvider } from '@idaria/llm-provider-api';
 
 import { resolveLlmProvider, type ResolveLlmProviderOptions } from './providerFactory.js';
 import { createProviderHealth, type ProviderHealth } from './providerHealth.js';

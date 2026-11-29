@@ -18,12 +18,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import {
@@ -97,7 +97,7 @@ const baseSnapshot: ConfigSnapshot = {
   agentPlugins: [
     {
       agentId: '00000000-0000-0000-0000-000000000001',
-      pluginId: '@omadia/agent-seo-analyst',
+      pluginId: '@idaria/agent-seo-analyst',
       config: {},
       enabled: true,
       createdAt: new Date(0),
@@ -151,7 +151,7 @@ test('T024: captureSnapshot pins on first use; second call reuses the same snaps
   assert.ok(second);
   assert.equal(first.agentSlug, 'public');
   assert.equal(second.capturedAt, first.capturedAt, 'second call must reuse');
-  assert.deepEqual(second.pluginIds, ['@omadia/agent-seo-analyst']);
+  assert.deepEqual(second.pluginIds, ['@idaria/agent-seo-analyst']);
 });
 
 test('SC-006: a registry rebuild does NOT mutate the snapshot pinned on an existing session', async () => {
@@ -162,7 +162,7 @@ test('SC-006: a registry rebuild does NOT mutate the snapshot pinned on an exist
     Promise.resolve(registry.snapshotForAgent('public')!),
   );
   assert.ok(pinned);
-  assert.deepEqual(pinned.pluginIds, ['@omadia/agent-seo-analyst']);
+  assert.deepEqual(pinned.pluginIds, ['@idaria/agent-seo-analyst']);
 
   // Mutate the DB: add a second plugin to public (a grant change rebuilds).
   cfgStore.set({
@@ -171,7 +171,7 @@ test('SC-006: a registry rebuild does NOT mutate the snapshot pinned on an exist
       ...baseSnapshot.agentPlugins,
       {
         agentId: '00000000-0000-0000-0000-000000000001',
-        pluginId: '@omadia/agent-odoo-hr',
+        pluginId: '@idaria/agent-odoo-hr',
         config: {},
         enabled: true,
         createdAt: new Date(0),
@@ -185,7 +185,7 @@ test('SC-006: a registry rebuild does NOT mutate the snapshot pinned on an exist
   const reread = await chatSessionStore.captureSnapshot('sess1', () =>
     Promise.resolve(registry.snapshotForAgent('public')!),
   );
-  assert.deepEqual(reread!.pluginIds, ['@omadia/agent-seo-analyst']);
+  assert.deepEqual(reread!.pluginIds, ['@idaria/agent-seo-analyst']);
   assert.equal(reread!.capturedAt, pinned.capturedAt);
 });
 
@@ -198,7 +198,7 @@ test('SC-006: a NEW session reflects the post-reload config', async () => {
       ...baseSnapshot.agentPlugins,
       {
         agentId: '00000000-0000-0000-0000-000000000001',
-        pluginId: '@omadia/agent-odoo-hr',
+        pluginId: '@idaria/agent-odoo-hr',
         config: {},
         enabled: true,
         createdAt: new Date(0),
@@ -212,8 +212,8 @@ test('SC-006: a NEW session reflects the post-reload config', async () => {
     Promise.resolve(registry.snapshotForAgent('public')!),
   );
   assert.deepEqual(fresh!.pluginIds.sort(), [
-    '@omadia/agent-odoo-hr',
-    '@omadia/agent-seo-analyst',
+    '@idaria/agent-odoo-hr',
+    '@idaria/agent-seo-analyst',
   ]);
 });
 

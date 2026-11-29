@@ -12,7 +12,7 @@
  * privacy service's per-turn maps until restart, no receipt was kept, and the
  * auth context stayed installed on the calendar tools.
  *
- * Imported from SOURCE, not from the `@omadia/orchestrator` barrel (which
+ * Imported from SOURCE, not from the `@idaria/orchestrator` barrel (which
  * resolves to `dist/`), so the mutation check sees the code under test.
  * All values are synthetic.
  */
@@ -20,7 +20,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { TurnReceiptRecordInput } from '@omadia/plugin-api';
+import type { TurnReceiptRecordInput } from '@idaria/plugin-api';
 
 import {
   InMemoryPendingMcpInputStore,

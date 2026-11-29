@@ -1,9 +1,9 @@
 // ===========================================================================
-// Registry API v1 — the `index.json` contract shared between omadia Core and
-// a remote plugin registry (hub.omadia.ai and any private/customer hub).
+// Registry API v1 — the `index.json` contract shared between idaria Core and
+// a remote plugin registry (hub.idaria.ai and any private/customer hub).
 // ---------------------------------------------------------------------------
 // The registry is intentionally DUMB (npm-style): it serves a machine-readable
-// catalog + ZIP artifacts. The smart client is omadia Core (`RegistryClient`),
+// catalog + ZIP artifacts. The smart client is idaria Core (`RegistryClient`),
 // which fetches this index, verifies sha256 on download, and feeds the ZIP
 // into the EXISTING `PackageUploadService.ingest` pipeline.
 //
@@ -56,7 +56,7 @@ export interface RegistryManifestSummary {
    *  (e.g. "how to create a Discord bot", "how to get Microsoft 365
    *  credentials"). A `{ <locale>: markdown }` map from the manifest's
    *  `setup.guide`. Display-only — rendered on the hub detail page and the
-   *  Omadia store; never parsed for behaviour. */
+   *  idaria store; never parsed for behaviour. */
   setup_guide?: LocalizedMarkdown;
   /** OM-15 (#602) — installation-effort profile for the store card (audience,
    *  time, a key prerequisite). Kept loose; the store re-validates it through
@@ -99,7 +99,7 @@ export interface RegistryIndexV1 {
  * is consumed.
  */
 export interface RegistryConfigEntry {
-  /** Base URL, e.g. `https://hub.omadia.ai`. Doubles as the host allowlist. */
+  /** Base URL, e.g. `https://hub.idaria.ai`. Doubles as the host allowlist. */
   url: string;
   /** Stable short name used to namespace entries + label the source. */
   name: string;

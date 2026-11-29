@@ -39,7 +39,7 @@ function connect(fake: FakePgWire, password = PASSWORD): Promise<pg.Client> {
   return connectScramOnly({
     host: '127.0.0.1',
     port: fake.port,
-    user: 'omadia',
+    user: 'idaria',
     password,
     database: 'postgres',
     connectionTimeoutMillis: 5_000,
@@ -56,7 +56,7 @@ const refusal = (pattern: RegExp) => (err: unknown): boolean =>
 describe('a stock pg client against a listener that asks for cleartext', () => {
   it('hands it the password (what the guard exists to prevent)', async () => {
     const fake = await listener({ kind: 'cleartext' });
-    const client = new pg.Client({ host: '127.0.0.1', port: fake.port, user: 'omadia', password: PASSWORD, database: 'postgres' });
+    const client = new pg.Client({ host: '127.0.0.1', port: fake.port, user: 'idaria', password: PASSWORD, database: 'postgres' });
     await assert.rejects(client.connect(), (err: { code?: string }) => err.code === '28P01');
     await client.end().catch(() => {});
     assert.ok(fake.received().includes(Buffer.from(PASSWORD)), 'the fake listener collected the password');
@@ -116,7 +116,7 @@ describe('a refused connect reports once', () => {
       const late: Error[] = [];
       await assert.rejects(
         connectScramOnly(
-          { host: '127.0.0.1', port: fake.port, user: 'omadia', password: PASSWORD, database: 'postgres', connectionTimeoutMillis: 5_000 },
+          { host: '127.0.0.1', port: fake.port, user: 'idaria', password: PASSWORD, database: 'postgres', connectionTimeoutMillis: 5_000 },
           (err) => late.push(err),
         ),
         (err: unknown) => isScramRefusal(err),
@@ -157,7 +157,7 @@ describe("the shell's connections use the guard", () => {
     const fake = await listener({ kind: 'cleartext' });
     await assert.rejects(
       connectShellClient({ transport: 'tcp', host: '127.0.0.1', port: fake.port }, {
-        user: 'omadia',
+        user: 'idaria',
         password: PASSWORD,
         database: 'postgres',
       }),
@@ -170,9 +170,9 @@ describe("the shell's connections use the guard", () => {
     const fake = await listener({ kind: 'no-auth' });
     await assert.rejects(
       connectShellClient({ transport: 'tcp', host: '127.0.0.1', port: fake.port }, {
-        user: 'omadia_kernel',
+        user: 'idaria_kernel',
         password: PASSWORD,
-        database: 'omadia',
+        database: 'idaria',
       }),
       refusal(/without a SCRAM exchange/),
     );

@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — Topic clustering capability (KG-ACL Slice 11).
+ * @idaria/plugin-api — Topic clustering capability (KG-ACL Slice 11).
  *
  * Operator-triggered pass that clusters MemorableKnowledge nodes by
  * their embedding (connected-components on cosine similarity above a
@@ -69,11 +69,11 @@ export interface TopicClusteringRunResult {
 
 export interface TopicClusteringService {
   /** Topics whose every member the viewer may read, with live counts. */
-  list(viewerOmadiaUserId: string): Promise<TopicNode[]>;
+  list(viewerIdariaUserId: string): Promise<TopicNode[]>;
   /** `null` when the topic is unknown or the viewer cannot read every member. */
   getWithMembers(
     topicExternalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<TopicDetail | null>;
   recluster(opts?: TopicClusteringRunOptions): Promise<TopicClusteringRunResult>;
 }

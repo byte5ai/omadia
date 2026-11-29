@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Golden `.d.ts` API snapshot for `@omadia/plugin-api` (epic #470, item C1).
+ * Golden `.d.ts` API snapshot for `@idaria/plugin-api` (epic #470, item C1).
  *
  * WHY THIS EXISTS
  * ---------------
@@ -234,7 +234,7 @@ function normalizeDeclaration(source) {
 /** Build the full snapshot text for an emitted declaration tree. */
 function buildSnapshot(outDir, declarationFiles) {
   const lines = [
-    '// Golden API snapshot for @omadia/plugin-api — generated, do not hand-edit.',
+    '// Golden API snapshot for @idaria/plugin-api — generated, do not hand-edit.',
     '// Regenerate deliberately: npm run api:update -w packages/plugin-api',
   ];
   for (const file of declarationFiles) {
@@ -344,7 +344,7 @@ function main() {
   const args = new Set(process.argv.slice(2));
   const doUpdate = args.has('--update');
 
-  const outDir = mkdtempSync(path.join(os.tmpdir(), 'omadia-plugin-api-dts-'));
+  const outDir = mkdtempSync(path.join(os.tmpdir(), 'idaria-plugin-api-dts-'));
   let snapshot;
   try {
     emitDeclarations(outDir);
@@ -385,7 +385,7 @@ function main() {
   }
 
   console.error(
-    `\n✗ The public type surface of @omadia/plugin-api changed.\n\n` +
+    `\n✗ The public type surface of @idaria/plugin-api changed.\n\n` +
       unifiedDiff(
         committed.split('\n'),
         snapshot.split('\n'),

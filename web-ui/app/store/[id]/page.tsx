@@ -596,7 +596,7 @@ export default async function PluginDetailPage({
           {isLegacy ? t('footerManifestLegacy') : t('footerManifestSchema', { version: 1 })}
         </span>
         {/* #1383 — the running build, as on /help; this used to be a literal `v1`. */}
-        <span className="font-mono-num normal-case">omadia · {APP_VERSION}</span>
+        <span className="font-mono-num normal-case">idaria · {APP_VERSION}</span>
       </footer>
     </main>
   );

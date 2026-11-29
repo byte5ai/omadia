@@ -2,7 +2,7 @@ import {
   withConcurrencyLimit,
   type EmbeddingClient,
   type PluginContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   createEmbeddingClient,
@@ -10,7 +10,7 @@ import {
 } from './embeddingClient.js';
 
 /**
- * @omadia/embeddings — plugin entry point.
+ * @idaria/embeddings — plugin entry point.
  *
  * **S+9.1 Sub-Commit 2b: capability lifetime flipped.** activate() now
  * constructs the Ollama-wrapped EmbeddingClient (with a concurrency

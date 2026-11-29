@@ -1,6 +1,6 @@
 <svg width="236" height="236" viewBox="0 0 236 236" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-  <title id="title">omadia tray template</title>
-  <desc id="desc">Monochrome silhouette of the omadia mark for the macOS menu bar.</desc>
+  <title id="title">idaria tray template</title>
+  <desc id="desc">Monochrome silhouette of the idaria mark for the macOS menu bar.</desc>
 
   <!--
     macOS TEMPLATE image: black shape plus alpha ONLY. macOS tints a template
@@ -9,7 +9,7 @@
     calls `setTemplateImage(true)` on it.
 
     Same geometry as `icon.svg` (both derived from the mark in
-    `logo-concepts/omadia-logo-concept.svg`), with two changes forced by the
+    `logo-concepts/idaria-logo-concept.svg`), with two changes forced by the
     16px menu-bar size rather than by taste:
       * stroke-width 26 instead of 18 — an 18-unit stroke on a 236 canvas is
         1.2px at 16px, which renders as a grey smear; 26 gives ~1.8px.

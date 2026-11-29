@@ -16,8 +16,8 @@ import { FakeConfigRevisions } from './_helpers/fakeConfigRevisions.js';
 
 const AGENT = { id: 'a-1', slug: 'fallback', name: 'Standard', archetype: 'standard', status: 'enabled' };
 const ROWS = [
-  { agentId: 'a-1', pluginId: '@omadia/ui-orchestrator', config: {}, enabled: true },
-  { agentId: 'a-1', pluginId: '@omadia/odoo', config: { x: 1 }, enabled: true },
+  { agentId: 'a-1', pluginId: '@idaria/ui-orchestrator', config: {}, enabled: true },
+  { agentId: 'a-1', pluginId: '@idaria/odoo', config: { x: 1 }, enabled: true },
 ];
 
 const store = {
@@ -49,10 +49,10 @@ async function pluginsOf(hasPackage?: (id: string) => boolean): Promise<Array<Re
 
 describe('#1942 assigned plugins without a package', () => {
   it('GET /:slug/plugins marks each assignment with package_missing', async () => {
-    const plugins = await pluginsOf((id) => id === '@omadia/odoo');
+    const plugins = await pluginsOf((id) => id === '@idaria/odoo');
     assert.deepEqual(plugins, [
-      { id: '@omadia/ui-orchestrator', config: {}, enabled: true, package_missing: true },
-      { id: '@omadia/odoo', config: { x: 1 }, enabled: true, package_missing: false },
+      { id: '@idaria/ui-orchestrator', config: {}, enabled: true, package_missing: true },
+      { id: '@idaria/odoo', config: { x: 1 }, enabled: true, package_missing: false },
     ]);
   });
 

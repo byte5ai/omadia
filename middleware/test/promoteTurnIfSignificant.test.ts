@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { promoteTurnIfSignificant } from '@omadia/orchestrator-extras/dist/promotion.js';
+import { promoteTurnIfSignificant } from '@idaria/orchestrator-extras/dist/promotion.js';
 import type {
   KnowledgeGraph,
   MemorableKnowledgeIngest,
   MemorableKnowledgeIngestResult,
   PalaiaExcerpt,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 // Mock pg.Pool — captures executed SQL + returns scripted rows for
 // each `query()` call. The promoter runs at most 3 SELECTs (significance
@@ -132,7 +132,7 @@ describe('Slice 4b · promoteTurnIfSignificant', () => {
     assert.equal(createCalls[0]!.summary, 'Migration 0007 ist live.');
     assert.equal(createCalls[0]!.rationale, 'Pgvector + voyage-3-lite.');
     assert.deepEqual(createCalls[0]!.aclOwners, [USER_ID]);
-    assert.deepEqual(createCalls[0]!.involvedOmadiaUserIds, [USER_ID]);
+    assert.deepEqual(createCalls[0]!.involvedIdariaUserIds, [USER_ID]);
     assert.deepEqual(createCalls[0]!.derivedFromTurnIds, [TURN_ID]);
     assert.equal(createCalls[0]!.createdBy, `auto:${USER_ID}`);
     assert.equal(calls.length, 2); // significance + idempotency

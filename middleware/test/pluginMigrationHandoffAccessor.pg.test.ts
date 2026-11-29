@@ -33,8 +33,8 @@ import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
 import type {
   LedgerSeedReport,
   SeedLedgerOptions,
-} from '@omadia/plugin-api';
-import { SqlMigrationError } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { SqlMigrationError } from '@idaria/plugin-api';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

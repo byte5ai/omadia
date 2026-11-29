@@ -1,13 +1,13 @@
 /**
  * LAN zero-config advertisement for friction-free pairing (#293).
  *
- * Advertises the Omadia host as a `_omadia._tcp` mDNS/Bonjour service so a
+ * Advertises the idaria host as a `_idaria._tcp` mDNS/Bonjour service so a
  * desktop client on the same network can discover it with zero typing — the
  * pattern self-hosters already know from Home Assistant, Plex, Syncthing and
  * Jellyfin. The TXT record carries everything the client needs to assemble the
  * same descriptor the HTTP discovery path returns:
  *
- *   path  → canvas WS path (e.g. `/omadia-ui/canvas`)
+ *   path  → canvas WS path (e.g. `/idaria-ui/canvas`)
  *   proto → canvas protocol version (e.g. `1.0`)
  *   auth  → auth mode (`none` | `password` | `oidc`)
  *   name  → human instance label
@@ -15,7 +15,7 @@
  * Best-effort and fully optional: any failure to publish is logged and
  * swallowed (a host with no LAN reachability — e.g. a Fly machine — simply
  * never gets discovered this way, which is correct). Toggle with
- * `OMADIA_UI_MDNS_ENABLED`. The desktop app turns it off: user and kernel sit
+ * `IDARIA_UI_MDNS_ENABLED`. The desktop app turns it off: user and kernel sit
  * on one machine, so there is nobody to discover it.
  *
  * The advertised HOST is never the machine's own name (OM-70 / #1004).
@@ -23,7 +23,7 @@
  * to `os.hostname()`. On macOS that is the same `<LocalHostName>.local` the
  * system responder defends, so every start produced a name conflict and macOS
  * renamed the Mac (`-8` → `-9` → `-10`). A derived host such as
- * `omadia-<machine>.local` is unique per machine and cannot collide with it.
+ * `idaria-<machine>.local` is unique per machine and cannot collide with it.
  *
  * `bonjour-service` is imported lazily so the dependency is only loaded when
  * advertising is actually enabled.
@@ -71,15 +71,15 @@ function clampLabel(label: string, max: number): string {
 }
 
 /**
- * The host name omadia advertises for itself: `<name>-<machine>.local`, with
+ * The host name idaria advertises for itself: `<name>-<machine>.local`, with
  * both parts reduced to DNS labels and a trailing `.local` on the machine name
- * dropped first. Falls back to `omadia` for an unusable instance name and to
+ * dropped first. Falls back to `idaria` for an unusable instance name and to
  * `<name>.local` for an empty machine name, so the result is always a valid,
  * non-empty host that differs from the machine's own. The label is capped at
  * 63 octets by shortening the machine part first, then the instance part.
  */
 export function deriveAdvertisedHost(name: string, machineHostName: string): string {
-  const instance = clampLabel(dnsLabel(name) || 'omadia', MAX_DNS_LABEL_OCTETS) || 'omadia';
+  const instance = clampLabel(dnsLabel(name) || 'idaria', MAX_DNS_LABEL_OCTETS) || 'idaria';
   const machineBudget = MAX_DNS_LABEL_OCTETS - instance.length - 1;
   const machine = clampLabel(
     dnsLabel(machineHostName.replace(/\.local\.?$/i, '')),
@@ -93,7 +93,7 @@ export interface MdnsAdvertisement {
 }
 
 /**
- * Start advertising `_omadia._tcp`. Returns a handle whose `stop()` tears the
+ * Start advertising `_idaria._tcp`. Returns a handle whose `stop()` tears the
  * advertisement down (and destroys the responder). Never throws — on any
  * failure it logs and returns an inert handle.
  */
@@ -110,7 +110,7 @@ export async function startMdnsAdvertiser(
     const host = opts.host ?? deriveAdvertisedHost(opts.name, opts.machineHostName ?? os.hostname());
     const service = bonjour.publish({
       name: opts.name,
-      type: 'omadia',
+      type: 'idaria',
       protocol: 'tcp',
       port: opts.port,
       host,
@@ -125,7 +125,7 @@ export async function startMdnsAdvertiser(
       log(`[pairing/mdns] advertisement error: ${String(err)}`);
     });
     log(
-      `[pairing/mdns] advertising _omadia._tcp "${opts.name}" on :${opts.port} ` +
+      `[pairing/mdns] advertising _idaria._tcp "${opts.name}" on :${opts.port} ` +
         `(host=${host}, auth=${opts.authMode}, proto=${opts.protocolVersion})`,
     );
     return {

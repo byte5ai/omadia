@@ -16,7 +16,7 @@
  *     plugin's object instead;
  *   - read `LEGACY_UNDECLARED_SERVICE_GRANTS_2026_08_20[agentId]` directly
  *     instead of going through `legacyServiceGrantsFor` → §2's shadowing cases
- *     inherit every one of `@omadia/orchestrator`'s grandfathered names;
+ *     inherit every one of `@idaria/orchestrator`'s grandfathered names;
  *   - delete the `isBundledId` branch in `PackageUploadService.ingest` → §3's
  *     upload lands.
  *
@@ -34,7 +34,7 @@ import { describe, it, afterEach } from 'node:test';
 
 import yazl from 'yazl';
 
-import { ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import { adaptManifestV1 } from '../src/plugins/manifestLoader.js';
@@ -420,7 +420,7 @@ describe('#788 — a `provides:` entry is a claim, not a grant', () => {
   it('does not credit core\'s own unowned registrations to any plugin', () => {
     const registry = new ServiceRegistry();
     registry.provide('graphPool', { core: true });
-    assert.equal(registry.providedBy('@omadia/core', 'graphPool'), false);
+    assert.equal(registry.providedBy('@idaria/core', 'graphPool'), false);
     assert.equal(registry.providedBy(CLAIMANT, 'graphPool'), false);
   });
 });
@@ -428,8 +428,8 @@ describe('#788 — a `provides:` entry is a claim, not a grant', () => {
 // --- 2. #789: the legacy allowlist is not inheritable by id ----------------
 
 describe('#789 — the dated legacy allowlist is keyed by more than an id', () => {
-  const BUNDLED_ID = '@omadia/orchestrator';
-  const STANDALONE_ID = '@omadia/channel-teams';
+  const BUNDLED_ID = '@idaria/orchestrator';
+  const STANDALONE_ID = '@idaria/channel-teams';
 
   it('grants a bundled package its bundled row', () => {
     const catalog = catalogOf([pluginOf({ id: BUNDLED_ID })], {
@@ -484,8 +484,8 @@ describe('#789 — the dated legacy allowlist is keyed by more than an id', () =
     }
   });
 
-  it('the standalone ramp is retired: a Hub plugin gets nothing from it (omadia#838)', () => {
-    // `@omadia/channel-teams` was the last standalone row (`graphPool`, the C7
+  it('the standalone ramp is retired: a Hub plugin gets nothing from it (idaria#838)', () => {
+    // `@idaria/channel-teams` was the last standalone row (`graphPool`, the C7
     // SQL ramp). It declares `permissions.sql` since 0.46.0 and is granted by
     // the operator, so the table is empty and the Hub plugin gets no ramp.
     assert.deepEqual(Object.keys(STANDALONE_LEGACY_SERVICE_GRANTS_2026_08_20), []);
@@ -497,7 +497,7 @@ describe('#789 — the dated legacy allowlist is keyed by more than an id', () =
   });
 
   it('grants nothing to a bundled package sitting on a standalone-only id', () => {
-    // The reverse carry-over. If `@omadia/channel-teams` ever moved back
+    // The reverse carry-over. If `@idaria/channel-teams` ever moved back
     // in-tree it would need a fresh audit, not an inherited row.
     const catalog = catalogOf([pluginOf({ id: STANDALONE_ID })], {
       origin: 'bundled',
@@ -547,7 +547,7 @@ describe('#789 — the dated legacy allowlist is keyed by more than an id', () =
 
 describe('#789 — uploads may not claim a bundled plugin id', () => {
   const OVERRIDE_ENV = 'PLUGIN_ALLOW_BUNDLED_ID_OVERRIDE';
-  const BUNDLED_ID = '@omadia/orchestrator';
+  const BUNDLED_ID = '@idaria/orchestrator';
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -600,7 +600,7 @@ describe('#789 — uploads may not claim a bundled plugin id', () => {
     pluginId: string,
     bundledIds: readonly string[],
   ): Promise<{ ok: boolean; code?: string }> {
-    const packagesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'omadia-789-'));
+    const packagesDir = await fs.mkdtemp(path.join(os.tmpdir(), 'idaria-789-'));
     tempDirs.push(packagesDir);
     const bundled = new Set(bundledIds);
     const stored = new Map<string, UploadedPackage>();
@@ -824,7 +824,7 @@ describe('#788 follow-up — `replace` may not take a name the plugin cannot rea
   });
 
   it('leaves the decorator pattern working — the wrapping plugin declares the name', () => {
-    // THE NARROWNESS PROOF. `@omadia/orchestrator-extras` wraps
+    // THE NARROWNESS PROOF. `@idaria/orchestrator-extras` wraps
     // `knowledgeGraph` and declares `knowledgeGraph@^1` under `requires:`.
     // A gate that broke this would have to be reverted, so assert the real
     // shape: read the original, wrap it, replace, and unwind cleanly.
@@ -889,9 +889,9 @@ describe('#788 follow-up — `replace` may not take a name the plugin cannot rea
     // A grandfathered plugin resolves these names today; refusing it the
     // `replace` half while granting the `get` half would be an inconsistency
     // the ramp cannot explain. It retires the same way: one manifest line.
-    // The standalone table is empty since omadia#838; a bundled row (the
+    // The standalone table is empty since idaria#838; a bundled row (the
     // orchestrator's) still exercises the ramp.
-    const rampId = '@omadia/orchestrator';
+    const rampId = '@idaria/orchestrator';
     const catalog = catalogOf([pluginOf({ id: rampId })], {
       origin: 'bundled',
     });

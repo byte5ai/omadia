@@ -2,7 +2,7 @@
  * #361 — C1 transformer PII detector over the GLiNER inference sidecar
  * (`middleware/sidecars/pii-detector/`).
  *
- * Implements the shipped `PromptPiiDetector` seam (`@omadia/plugin-api`)
+ * Implements the shipped `PromptPiiDetector` seam (`@idaria/plugin-api`)
  * as a thin, FAIL-CLOSED HTTP client. Division of labor with the service:
  *
  *   - URL unresolved            ⇒ `detect()` returns `[]` — C1 is simply
@@ -27,7 +27,7 @@
  * status codes, counts, and offsets.
  */
 
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
 
 import { isRoleNounOnly } from './roleNouns.js';
 

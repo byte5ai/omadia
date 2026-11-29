@@ -5,12 +5,12 @@
 Accepted
 
 - **Date:** 2026-07-30
-- **Deciders:** omadia maintainers
+- **Deciders:** idaria maintainers
 - **Supersedes:** —
 
 ## Context and Problem Statement
 
-omadia has shipped a provider-agnostic MCP OAuth 2.1 + PKCE stack since epic
+idaria has shipped a provider-agnostic MCP OAuth 2.1 + PKCE stack since epic
 #459 W9. To obtain the OAuth client it presents to an authorization server it
 had two paths: RFC 7591 Dynamic Client Registration (DCR), and a client an
 operator registers once by hand. The MCP authorization spec now deprecates DCR
@@ -19,7 +19,7 @@ an https URL the authorization server *dereferences* to read `redirect_uris`
 and `client_name`.
 
 Issue #546 framed CIMD as "the enterprise answer" and implied the manual client
-was a stopgap. Should omadia adopt CIMD as the new default and sunset the manual
+was a stopgap. Should idaria adopt CIMD as the new default and sunset the manual
 path?
 
 ## Decision Drivers
@@ -27,17 +27,17 @@ path?
 - **The two real IdPs in enterprise deployments — Microsoft Entra ID and Okta —
   do not support CIMD.** They use pre-registered app registrations. For them the
   manual client is not a workaround; it is the protocol-correct path.
-- **CIMD inverts the network direction.** Every other mode only requires omadia
+- **CIMD inverts the network direction.** Every other mode only requires idaria
   to reach *out*: a redirect the operator's browser follows, an outbound token
   POST. CIMD requires the identity provider to reach *in* and GET a URL on
-  omadia's own host. That is a strictly stronger requirement.
-- Many omadia installs are on-premises or behind a corporate firewall and have
+  idaria's own host. That is a strictly stronger requirement.
+- Many idaria installs are on-premises or behind a corporate firewall and have
   **no inbound HTTPS route at all**. A design that needs one cannot be the only
   path.
 - DCR's deprecation is on a 12-month clock, and brokers that only offer DCR must
   keep working throughout.
 - Single tenancy: **no table in any migration carries a tenant column.** One
-  omadia install serves one organization, so a CIMD `client_id` identifies the
+  idaria install serves one organization, so a CIMD `client_id` identifies the
   whole install.
 
 ## Considered Options
@@ -95,7 +95,7 @@ would deprecate the only mode Entra ID and Okta can use.
 
 **CIMD requires inbound HTTPS reachability.** Set `FLOW_PUBLIC_BASE_URL` to an
 https origin this deployment is reachable at **from the internet**. The identity
-provider fetches `GET {FLOW_PUBLIC_BASE_URL}/.well-known/omadia-mcp-client`
+provider fetches `GET {FLOW_PUBLIC_BASE_URL}/.well-known/idaria-mcp-client`
 itself; an origin that only resolves inside your network will not do.
 
 - The metadata URL is derived from `FLOW_PUBLIC_BASE_URL` **alone** —

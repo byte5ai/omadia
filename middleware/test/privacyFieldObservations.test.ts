@@ -12,25 +12,25 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
 import {
   createPrivacyGuardService,
   createPrivacyGuardServices,
-} from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   MAX_SAMPLE_VALUES,
   SAMPLE_TTL_MS,
   createFieldObservationRecorder,
   isObservedTool,
-} from '@omadia/plugin-privacy-guard/dist/fieldObservations.js';
-import { maskedPreview, shapeMask } from '@omadia/plugin-privacy-guard/dist/fieldVetting.js';
+} from '@idaria/plugin-privacy-guard/dist/fieldObservations.js';
+import { maskedPreview, shapeMask } from '@idaria/plugin-privacy-guard/dist/fieldVetting.js';
 import {
   MODELS_PER_CALL,
   classifyModelsSchemaOnly,
-} from '@omadia/plugin-privacy-guard/dist/v4/modelClassifier.js';
-import { buildDigest } from '@omadia/plugin-privacy-guard/dist/v4/digest.js';
-import { createDatasetStore } from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
-import { createShapeClassifier } from '@omadia/plugin-privacy-guard/dist/v4/shapeClassifier.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/modelClassifier.js';
+import { buildDigest } from '@idaria/plugin-privacy-guard/dist/v4/digest.js';
+import { createDatasetStore } from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
+import { createShapeClassifier } from '@idaria/plugin-privacy-guard/dist/v4/shapeClassifier.js';
 
 const RND = 'Research & Development';
 const NAMES = ['Paul Williams', 'Beth Evans', 'Anna Rüsche', 'Thomas Görres'];

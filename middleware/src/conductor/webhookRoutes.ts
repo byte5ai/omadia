@@ -26,7 +26,7 @@
 
 import type { Request, Response, Router } from 'express';
 
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 import { auditActorFromRequest } from '../auth/adminAuditLog.js';
 import type { WebhookAuditChange } from '../auth/adminAuditLog.js';
 import type { ConductorRouterDeps } from './routes.js';

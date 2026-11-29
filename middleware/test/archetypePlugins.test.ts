@@ -23,7 +23,7 @@ import {
   getArchetype,
   listArchetypes,
   roleContractOf,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import {
@@ -44,7 +44,7 @@ import { adaptManifestV1 } from '../src/plugins/manifestLoader.js';
 import { buildOperatorArchetypes } from '../src/routes/operatorArchetypes.js';
 import { syncArchetypesAndAttachEngine } from '../src/platform/facilitatorEngineAttach.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const CONTRACT = '## Neutrality contract (plugin)\nYou moderate. You hold no opinion on the content.';
 
 const FACILITATOR_BLOCK = {
@@ -102,7 +102,7 @@ describe('manifest kind', () => {
     for (const kind of ['archetyp', 'systemmodule', 'provider', 'ui', 'Agent', 42, '']) {
       const { plugin, warnings } = load(manifest({ kind, archetype: undefined }));
       assert.equal(plugin, null, `kind ${JSON.stringify(kind)} must be rejected`);
-      assert.match(warnings, /manifest rejected: plugin '@omadia\/agent-facilitator' has identity\.kind .* which this kernel does not know \(it knows: integration, tool, skill, channel, model, archetype, system-module, agent-template, agent, extension\)/);
+      assert.match(warnings, /manifest rejected: plugin '@idaria\/agent-facilitator' has identity\.kind .* which this kernel does not know \(it knows: integration, tool, skill, channel, model, archetype, system-module, agent-template, agent, extension\)/);
     }
   });
 
@@ -169,7 +169,7 @@ describe('the archetype descriptor of a manifest', () => {
     // And the manifest as a whole is rejected for it.
     const { plugin, warnings } = load(manifest({ archetype: { id: 'coach', omits: ['web_access'] } }));
     assert.equal(plugin, null);
-    assert.match(warnings, /manifest rejected: plugin '@omadia\/agent-facilitator': archetype\.omits names "web_access"/);
+    assert.match(warnings, /manifest rejected: plugin '@idaria\/agent-facilitator': archetype\.omits names "web_access"/);
     assert.equal(load(manifest({ archetype: undefined })).plugin, null, 'kind archetype without a descriptor');
   });
 });
@@ -382,7 +382,7 @@ describe('the facilitation engine: found by the archetype it delivers', () => {
 
   it('an archetype plugin for another archetype, or any other plugin, is not the engine', () => {
     const coach = { id: '@acme/archetype-coach', doc: manifest({ id: '@acme/archetype-coach', archetype: { id: 'coach', omits: [] } }) };
-    const odoo = { id: '@omadia/integration-odoo', doc: manifest({ id: '@omadia/integration-odoo', kind: 'integration', archetype: undefined }) };
+    const odoo = { id: '@idaria/integration-odoo', doc: manifest({ id: '@idaria/integration-odoo', kind: 'integration', archetype: undefined }) };
     assert.deepEqual(facilitationEnginePluginIds(sources([coach, odoo])), []);
     assert.deepEqual(resolveFacilitationEngine(sources([coach, odoo])), { state: 'none' });
     assert.deepEqual(installedArchetypePlugins(sources([coach, odoo])).map((p) => p.pluginId), ['@acme/archetype-coach']);
@@ -414,15 +414,15 @@ describe('an archetype plugin is attached only to agents of its archetype', () =
       () => assertEngineOnlyForFacilitators({ slug: 'mara', archetype: 'facilitator' }, grant('@acme/archetype-coach'), s),
       /archetype 'facilitator'.*refused: @acme\/archetype-coach/,
     );
-    assert.throws(() => assertEngineOnlyForFacilitators({ slug: 'cora', archetype: 'coach' }, grant(ENGINE), s), /refused: @omadia\/agent-facilitator/);
+    assert.throws(() => assertEngineOnlyForFacilitators({ slug: 'cora', archetype: 'coach' }, grant(ENGINE), s), /refused: @idaria\/agent-facilitator/);
   });
 
   it('is no capability plugin: never offered for a grant to agents (#2054)', () => {
-    const odoo = { id: '@omadia/integration-odoo', doc: manifest({ id: '@omadia/integration-odoo', kind: 'integration', archetype: undefined }) };
+    const odoo = { id: '@idaria/integration-odoo', doc: manifest({ id: '@idaria/integration-odoo', kind: 'integration', archetype: undefined }) };
     const all = sources([coach, facilitation, odoo]);
     assert.deepEqual(
-      capabilityPluginIds(['@acme/archetype-coach', ENGINE, '@omadia/integration-odoo'], all.catalog),
-      ['@omadia/integration-odoo'],
+      capabilityPluginIds(['@acme/archetype-coach', ENGINE, '@idaria/integration-odoo'], all.catalog),
+      ['@idaria/integration-odoo'],
     );
   });
 

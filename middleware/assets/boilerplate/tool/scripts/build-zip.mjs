@@ -75,7 +75,7 @@ if (!existsSync(entryAbs) || !statSync(entryAbs).isFile()) {
 // --- 3) Stage runtime artefacts ----------------------------------------
 // Sanitize the package name for filesystem use the same way `npm pack`
 // does: strip the leading `@` and replace `/` with `-`. Scoped names like
-// `@omadia/agent-foo` would otherwise produce a wrapper path with an
+// `@idaria/agent-foo` would otherwise produce a wrapper path with an
 // embedded slash, which makes the host extractor see TWO nested levels
 // instead of one and fail to locate package.json.
 const safeName = pkg.name.replace(/^@/, '').replace(/\//g, '-');

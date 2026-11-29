@@ -1,7 +1,7 @@
 import {
   parseCapabilityRef,
   type CapabilityRef,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type {
   Plugin,

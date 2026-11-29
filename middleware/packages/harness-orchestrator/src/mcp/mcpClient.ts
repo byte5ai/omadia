@@ -59,7 +59,7 @@ import type {
   LocalSubAgentTool,
   NativeTextToolHandler,
   NativeToolSpec,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { turnContext } from '../turnContext.js';
 import { currentDispatchCaller } from '../toolCallerContext.js';
@@ -143,7 +143,7 @@ export type McpTransportKind = 'stdio' | 'http' | 'sse';
  * endpoint for messages) as **Deprecated**, with a minimum 12-month removal
  * window. Streamable HTTP (our `'http'`) is the migration target.
  *
- * omadia therefore *discourages* `'sse'` for NEW registrations — the operator
+ * idaria therefore *discourages* `'sse'` for NEW registrations — the operator
  * picker hides it behind a "show deprecated transports" toggle, and the
  * marketplace importer prefers an `http` remote when a catalog entry offers
  * both. Nothing is hard-blocked: the removal window is open, existing rows
@@ -488,7 +488,7 @@ export interface McpManagerOptions {
   readonly idleTtlMs?: number;
   /** Issue #545 — TTL applied to a cached tool list whose server sent no
    *  `ttlMs` (ADR-0009). Same optional-dependency shape as `idleTtlMs`: wins
-   *  over the `OMADIA_MCP_TOOLLIST_TTL_MS` env override, defaults to
+   *  over the `IDARIA_MCP_TOOLLIST_TTL_MS` env override, defaults to
    *  `MCP_TOOLLIST_DEFAULT_TTL_MS`. `0` (or negative) restores the
    *  spec-strict reading — absent `ttlMs` means no caching. */
   readonly toolListTtlMs?: number;
@@ -516,7 +516,7 @@ export const MCP_POOL_IDLE_TTL_MS = 300_000;
  * ecosystem we connect to today speaks ≤ 2025-11-25 and never sends the field,
  * so the spec-strict reading would make the cache a no-op and forfeit the
  * discovery round-trips the cache exists to save. Deliberate client-side
- * deviation, recorded in ADR-0009; `OMADIA_MCP_TOOLLIST_TTL_MS=0` (or
+ * deviation, recorded in ADR-0009; `IDARIA_MCP_TOOLLIST_TTL_MS=0` (or
  * `toolListTtlMs: 0`) opts back into spec-strict behaviour.
  */
 export const MCP_TOOLLIST_DEFAULT_TTL_MS = 60_000;
@@ -622,7 +622,7 @@ function looksTransient(text: string): boolean {
   // W0-5 — auth wins. `-32001` used to be matched as a bare numeric code here,
   // which contradicted this function's own contract: the code is only
   // *implementation-defined*, and servers legitimately use it for Unauthorized
-  // (omadia's own LoopbackMcpServer does, see its 401 branch). A genuine
+  // (idaria's own LoopbackMcpServer does, see its 401 branch). A genuine
   // Unauthorized was therefore retried once — an extra doomed round trip that
   // delayed the auth prompt. A real SDK request timeout still retries: it
   // carries "Request timed out" and matches the timeout pattern below.
@@ -797,7 +797,7 @@ interface McpCallParams {
  * The 2026-07-28 revision answers an `input_required` result by re-issuing the
  * ORIGINAL request on a fresh id with two extra params: `inputResponses`, one
  * entry per embedded request, and a byte-exact echo of the server's opaque
- * `requestState`. omadia's own 2025-era dialect instead puts the collected
+ * `requestState`. idaria's own 2025-era dialect instead puts the collected
  * answers inside `arguments` under {@link REPLAY_ARG_KEY}; that form is
  * untouched, and `planMcpInputReplay` picks per record which one applies.
  *
@@ -846,7 +846,7 @@ interface McpListToolsResult {
 /**
  * One pooled connection, reduced to the three verbs the manager actually uses.
  *
- * Issue #562 phase 2 — omadia now speaks TWO SDK families at once, and this is
+ * Issue #562 phase 2 — idaria now speaks TWO SDK families at once, and this is
  * the seam between them: `http` connects with `@modelcontextprotocol/client@2`
  * (which can negotiate the 2026-07-28 era), `stdio` and `sse` stay on the v1
  * `@modelcontextprotocol/sdk`. Everything above this interface — pooling,
@@ -912,7 +912,7 @@ function legacySdkSession(client: Client): McpSession {
  *    exactly the peers that work today.
  *  - **`inputRequired: { autoFulfill: false }`.** v2's driver would otherwise
  *    fulfil an `input_required` result IN-PROCESS against a round limit.
- *    omadia does not answer these itself — it parks the call and asks a HUMAN
+ *    idaria does not answer these itself — it parks the call and asks a HUMAN
  *    over a channel, possibly hours later. Auto-fulfilment is not a faster
  *    version of that; it is a different behaviour in which the human is never
  *    asked and nothing turns red. Manual mode is the only correct setting here.
@@ -1012,7 +1012,7 @@ function isRequestTimeout(err: unknown): boolean {
   return /timed?\s*out/i.test(msg(err));
 }
 
-const CLIENT_INFO = { name: 'omadia-agent-builder', version: '0.1.0' } as const;
+const CLIENT_INFO = { name: 'idaria-agent-builder', version: '0.1.0' } as const;
 
 /**
  * Client options for the v2 (`http`) family. Rationale for each field is on
@@ -1030,7 +1030,7 @@ const MODERN_CLIENT_OPTIONS = {
    * `allowInputRequired` has nothing to hand back and every modern-era MRTR
    * call fails instead of parking.
    *
-   * Declaring it is honest here: omadia genuinely does serve elicitation — by
+   * Declaring it is honest here: idaria genuinely does serve elicitation — by
    * parking the call and asking a human over a channel. What it does not do is
    * answer one IN-PROCESS, which is why `autoFulfill` stays off and why the
    * decline handler below exists for the one path that can still reach it.
@@ -1051,7 +1051,7 @@ const MODERN_CLIENT_OPTIONS = {
  *
  * ── ORDERING INVARIANT (W3-A) ───────────────────────────────────────────────
  * These are the INNER bounds. The orchestrator's per-tool dispatch deadline
- * (`OMADIA_TOOL_DISPATCH_TIMEOUT_MS`, see `DEFAULT_TOOL_DISPATCH_TIMEOUT_MS` in
+ * (`IDARIA_TOOL_DISPATCH_TIMEOUT_MS`, see `DEFAULT_TOOL_DISPATCH_TIMEOUT_MS` in
  * `orchestrator.ts`) is the OUTER bound and must stay strictly LOOSER than
  * `maxTotalTimeout` here. It used to default to 120 s — i.e. INSIDE this 180 s
  * ceiling — so an MCP-backed sub-agent legitimately streaming progress for its
@@ -1100,14 +1100,14 @@ function envMs(name: string, fallback: number): number {
   return parsed;
 }
 
-/** `OMADIA_MCP_TOOLLIST_TTL_MS`, resolved per Listing (an operator change
+/** `IDARIA_MCP_TOOLLIST_TTL_MS`, resolved per Listing (an operator change
  *  applies without a restart, like the dispatch timeout). NOT `envMs`: there
  *  `<= 0` is a config mistake, here `0` is the deliberate spec-strict opt-out
  *  (ADR-0009) and must survive parsing. A negative value reads as 0 too — the
  *  same rule `mcpToolListTtlMs` applies to the `toolListTtlMs` option, so the
  *  two config paths cannot disagree about what a negative default means. */
 function envToolListTtlMs(): number {
-  const raw = process.env['OMADIA_MCP_TOOLLIST_TTL_MS'];
+  const raw = process.env['IDARIA_MCP_TOOLLIST_TTL_MS'];
   if (raw === undefined || raw.trim() === '') return MCP_TOOLLIST_DEFAULT_TTL_MS;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return MCP_TOOLLIST_DEFAULT_TTL_MS;
@@ -1133,11 +1133,11 @@ export function resolveMcpCallTimeouts(): {
   readonly worstCaseTotalMs: number;
 } {
   const maxTotalTimeoutMs = envMs(
-    'OMADIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS',
+    'IDARIA_MCP_CALL_MAX_TOTAL_TIMEOUT_MS',
     DEFAULT_MCP_CALL_MAX_TOTAL_TIMEOUT_MS,
   );
   return {
-    timeoutMs: envMs('OMADIA_MCP_CALL_TIMEOUT_MS', DEFAULT_MCP_CALL_TIMEOUT_MS),
+    timeoutMs: envMs('IDARIA_MCP_CALL_TIMEOUT_MS', DEFAULT_MCP_CALL_TIMEOUT_MS),
     maxTotalTimeoutMs,
     worstCaseTotalMs: maxTotalTimeoutMs,
   };
@@ -2144,7 +2144,7 @@ export class McpManager {
       // and `allowInputRequired` returns the result first — but a server may
       // still open a server→client `elicitation/create` request, and a declared
       // capability with no handler answers that with "method not found", which
-      // reads as a broken client rather than a deliberate policy. omadia does
+      // reads as a broken client rather than a deliberate policy. idaria does
       // not answer elicitation in-process by design, so it says so.
       client.setRequestHandler('elicitation/create', async () => ({ action: 'decline' as const }));
       const transport = this.makeModernHttpTransport(cfg, token);
@@ -2488,7 +2488,7 @@ export interface McpInputReplayPlan {
  * TWO dialects, and the RECORD decides — not the era, not a flag. A field that
  * remembers its `requestKey` was parsed out of a spec-shaped embedded request,
  * so its answer belongs in that request's own `inputResponses` entry as an
- * `ElicitResult`; a field without one came from omadia's flat array dialect and
+ * `ElicitResult`; a field without one came from idaria's flat array dialect and
  * replays exactly as it has since #544, inside `arguments`. Deriving it from
  * the record is what keeps a card parked before an upgrade replayable after
  * one.

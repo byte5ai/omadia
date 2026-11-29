@@ -18,13 +18,13 @@
  * layer sees the text with the restored values masked again.
  */
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@idaria/channel-sdk';
 import {
   SYSTEM_SPEAKER,
   type AgentSpeaker,
   type SystemNotice,
   type TurnIdentityGuardVerdict,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { AgentAnswerEmitter } from '../management/answerEmitter.js';
 import { buildSystemNotice } from '../management/systemNotices.js';

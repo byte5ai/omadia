@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main)
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -29,7 +29,7 @@ This record is retroactive. Where does the package contract live, and what keeps
 - **A — Contract in the boilerplate (`CLAUDE.md`, ten points) plus two runnable reference
   plugins in the repository, flagged reference-only**
 - **B — Contract only as prose in `docs/`**
-- **C — Publish `@omadia/plugin-api` to npm and let packages depend on it**
+- **C — Publish `@idaria/plugin-api` to npm and let packages depend on it**
 
 ## Decision Outcome
 
@@ -51,7 +51,7 @@ Chosen option: **A**.
   9. Lifecycle budgets: `activate` 10 s, optional `verifyConnection` 5 s, `close` 5 s.
   10. The shipped `scripts/build-zip.mjs` produces `out/<id>-<version>.zip`.
 - **Standalone compile is enforced for generated code.** `forbiddenInternalPackages.ts` lists
-  `@omadia/plugin-api` and `@omadia/channel-sdk` as packages a slot must never import;
+  `@idaria/plugin-api` and `@idaria/channel-sdk` as packages a slot must never import;
   `workspaceImportResolver.ts` refuses them before `tsc`, and `list_package_types` answers with
   the hint to read `./types.ts`. Integration packages offered through `serviceTypeRegistry`
   stay importable on purpose.
@@ -78,7 +78,7 @@ Chosen option: **A**.
   every external plugin ("Absicht nicht Bug", checklist point 1).
 - 🔴 **Bad:** The contract text is not fully consistent: point 1 forbids importing the host
   contract, while the `verifyConnection` example under point 9 imports
-  `classifyHttpAuthFailure` from `@omadia/plugin-api`, which the slot import gate refuses.
+  `classifyHttpAuthFailure` from `@idaria/plugin-api`, which the slot import gate refuses.
 - 🔴 **Bad:** The contract is written in German, the code base and ADRs in English.
 - ⚪ **Neutral:** Both reference packages keep the historical `agent-` prefix because installed
   instances reference the ids (`agent-reference-maximum/README.md`).
@@ -98,7 +98,7 @@ Chosen option: **A**.
 ### C — Published plugin-api dependency
 
 - 🟢 No duplicated types.
-- 🔴 `@omadia/plugin-api` is `private: true` and not published; a registry dependency at
+- 🔴 `@idaria/plugin-api` is `private: true` and not published; a registry dependency at
   build time contradicts the self-contained ZIP of ADR-0001.
 
 ## More Information

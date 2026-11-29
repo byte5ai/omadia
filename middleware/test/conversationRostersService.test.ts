@@ -14,7 +14,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ConversationRoster } from '@omadia/channel-sdk';
+import type { ConversationRoster } from '@idaria/channel-sdk';
 
 import { ConversationRosterRegistry } from '../src/channels/rosterRegistry.js';
 import {
@@ -23,7 +23,7 @@ import {
 } from '../src/channels/rosterService.js';
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 
-const ENGINE = '@omadia/agent-facilitator';
+const ENGINE = '@idaria/agent-facilitator';
 const MONA_KEY = '28:6e7d5e84-1c2d-4e3f-8a9b-0c1d2e3f4a5b';
 const CHAT = '19:meeting_abc@thread.v2';
 
@@ -38,7 +38,7 @@ function setup(opts: { engine?: string | null } = {}) {
   const asked: unknown[][] = [];
   const logs: string[] = [];
   const registry = new ConversationRosterRegistry();
-  registry.register('@omadia/channel-teams', {
+  registry.register('@idaria/channel-teams', {
     channelType: 'teams',
     // Declared with rest arguments so the test sees EXACTLY what arrives.
     getRoster: (...args: unknown[]) => {

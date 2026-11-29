@@ -15,7 +15,7 @@ import {
   MCP_TOOLLIST_MAX_TTL_MS,
   type McpAuthProvider,
   type McpServerConfig,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * Tool-list caching rules (#545, MCP 2026-07-28 `CacheableResult`; ADR-0009).
@@ -116,7 +116,7 @@ describe('McpManager tool-list cache (stdio fixture)', { concurrency: 1 }, () =>
   const managers: McpManager[] = [];
 
   async function bench(): Promise<(name: string) => string> {
-    const dir = await mkdtemp(join(tmpdir(), 'omadia-mcp-toollist-'));
+    const dir = await mkdtemp(join(tmpdir(), 'idaria-mcp-toollist-'));
     dirs.push(dir);
     return (name: string) => join(dir, `${name}.marker`);
   }
@@ -162,16 +162,16 @@ describe('McpManager tool-list cache (stdio fixture)', { concurrency: 1 }, () =>
     assert.equal(await listCalls(marker), 2);
   });
 
-  it('OMADIA_MCP_TOOLLIST_TTL_MS=0 opts the env path into spec-strict too', async () => {
+  it('IDARIA_MCP_TOOLLIST_TTL_MS=0 opts the env path into spec-strict too', async () => {
     const marker = (await bench())('env-strict');
     const cfg = stdioServer('cache-env-strict', marker);
     const m = manager(); // no option → the env var decides
-    process.env['OMADIA_MCP_TOOLLIST_TTL_MS'] = '0';
+    process.env['IDARIA_MCP_TOOLLIST_TTL_MS'] = '0';
     try {
       await m.listTools(cfg);
       await m.listTools(cfg);
     } finally {
-      delete process.env['OMADIA_MCP_TOOLLIST_TTL_MS'];
+      delete process.env['IDARIA_MCP_TOOLLIST_TTL_MS'];
     }
     assert.equal(await listCalls(marker), 2);
   });
@@ -217,16 +217,16 @@ describe('McpManager tool-list cache (stdio fixture)', { concurrency: 1 }, () =>
     assert.equal(await listCalls(marker), 2);
   });
 
-  it('OMADIA_MCP_TOOLLIST_TTL_MS with a negative value reads as 0 — same rule as the option path', async () => {
+  it('IDARIA_MCP_TOOLLIST_TTL_MS with a negative value reads as 0 — same rule as the option path', async () => {
     const marker = (await bench())('env-negative');
     const cfg = stdioServer('cache-env-negative', marker);
     const m = manager();
-    process.env['OMADIA_MCP_TOOLLIST_TTL_MS'] = '-5';
+    process.env['IDARIA_MCP_TOOLLIST_TTL_MS'] = '-5';
     try {
       await m.listTools(cfg);
       await m.listTools(cfg);
     } finally {
-      delete process.env['OMADIA_MCP_TOOLLIST_TTL_MS'];
+      delete process.env['IDARIA_MCP_TOOLLIST_TTL_MS'];
     }
     assert.equal(await listCalls(marker), 2);
   });

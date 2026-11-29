@@ -15,7 +15,7 @@ import { listenLoopback } from '../_helpers/listenLoopback.js';
 /**
  * Issue #439 — the reusable half of the story: any route, kernel or plugin,
  * can mount `requireApiKey` and be authenticated by a server-to-server bearer
- * key instead of the `omadia_session` cookie. Mirrors the router-level
+ * key instead of the `idaria_session` cookie. Mirrors the router-level
  * fixture style of `test/channelApi/chatRouter.test.ts`.
  */
 async function startGuardedServer(opts: {

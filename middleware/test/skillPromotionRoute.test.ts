@@ -25,7 +25,7 @@ import express, { type Express } from 'express';
 import { createSkillPromotionRouter, type SkillPromotionRouteDeps } from '../src/routes/skillPromotion.js';
 import { SkillAutomationWriteBlocked } from '../src/services/skillLifecycle.js';
 import type { PgSkillOwnershipLifecycleStore } from '../src/services/skillLifecycleStore.js';
-import type { ScopeId } from '@omadia/channel-sdk';
+import type { ScopeId } from '@idaria/channel-sdk';
 
 type PromoteArgs = Parameters<PgSkillOwnershipLifecycleStore['promoteSkillOwnerScope']>;
 
@@ -105,7 +105,7 @@ function buildApp(store: FakeSkillLifecycleStore, deps: Partial<SkillPromotionRo
   const app = express();
   app.use(express.json());
   app.use('/api/v1/admin/skills', (req, _res, next) => {
-    const withSession = req as typeof req & { session?: { omadia_user_id?: string } };
+    const withSession = req as typeof req & { session?: { idaria_user_id?: string } };
     // Stand in for requireAuth, which the real mount puts in front of this
     // router — a query flag lets individual tests exercise the "no session"
     // (401) path without a second app instance.
@@ -116,7 +116,7 @@ function buildApp(store: FakeSkillLifecycleStore, deps: Partial<SkillPromotionRo
         display_name: 'Operator One',
         provider: 'local',
         role: 'admin',
-        omadia_user_id: 'op-1',
+        idaria_user_id: 'op-1',
       };
     }
     next();

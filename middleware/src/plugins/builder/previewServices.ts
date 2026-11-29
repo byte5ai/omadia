@@ -22,7 +22,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import { RawModelServiceRefusedError, ServiceNotDeclaredError, SharedPoolRefusedError } from '@omadia/plugin-api';
+import { RawModelServiceRefusedError, ServiceNotDeclaredError, SharedPoolRefusedError } from '@idaria/plugin-api';
 import yaml from 'yaml';
 
 import {

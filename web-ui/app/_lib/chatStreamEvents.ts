@@ -29,7 +29,7 @@ import { parseTurnIncomplete } from './turnIncomplete';
 
 /**
  * Wire-format for chat stream events. Mirrors `ChatStreamEvent` in
- * `@omadia/channel-sdk` (`middleware/packages/harness-channel-sdk/src/chatAgent.ts`)
+ * `@idaria/channel-sdk` (`middleware/packages/harness-channel-sdk/src/chatAgent.ts`)
  * — keep the two in sync, or a field the server sends is silently dropped
  * here. Validation is lax on purpose — the server is trusted and any shape
  * drift should surface as an obvious UI bug rather than a silent drop.
@@ -68,7 +68,7 @@ export type ChatStreamEvent =
       input: unknown;
       /** Server-resolved agent metadata; absent for helper tools. */
       agent?: ToolEvent['agent'];
-      /** OM-81 / #1008 — call did not go through omadia's loopback MCP
+      /** OM-81 / #1008 — call did not go through idaria's loopback MCP
        *  server, i.e. a CLI built-in slipped past the spawn gate. */
       foreign?: true;
     }
@@ -171,7 +171,7 @@ export type ChatStreamEvent =
        * committed. The terminal stays `done` on purpose (an `error` would make
        * the next turn re-invoke the committed tool, #506); this flag is what
        * stops the UI from rendering the turn as an ordinary answer. Mirrors
-       * the `done` variant in `@omadia/channel-sdk`'s `ChatStreamEvent`.
+       * the `done` variant in `@idaria/channel-sdk`'s `ChatStreamEvent`.
        *
        * Optional because middleware older than this change does not send it;
        * `parseTurnIncomplete` then recovers the same facts from the answer.
@@ -186,7 +186,7 @@ export type ChatStreamEvent =
        *  carries (#641). */
       correlationId?: string;
       /**
-       * Where `answer` comes from (`AnswerSource` in `@omadia/channel-sdk`).
+       * Where `answer` comes from (`AnswerSource` in `@idaria/channel-sdk`).
        * `'verifier-blocked'`: the answer verifier withheld the answer in
        * `enforce` mode and `answer` is the server's notice saying so; the
        * model's text never reached the stream.
@@ -213,7 +213,7 @@ export type ChatStreamEvent =
    * #641 — `correlationId` is the orchestrator's per-turn id, the same value it
    * writes into its own `console.error` line, so a support query by the token
    * the user was shown finds the log entry exactly. Mirrors the `error` variant
-   * in `@omadia/channel-sdk`'s `ChatStreamEvent`.
+   * in `@idaria/channel-sdk`'s `ChatStreamEvent`.
    *
    * Optional because middleware older than this change does not send it; the
    * renderer then behaves exactly as before.

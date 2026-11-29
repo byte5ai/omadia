@@ -1,5 +1,5 @@
 /**
- * @omadia/plugin-api — Bulk-Promotion capability contract (Slice 8).
+ * @idaria/plugin-api — Bulk-Promotion capability contract (Slice 8).
  *
  * Operator-triggered retrospective pass over historical Turns:
  *   1. SCORE — every Turn with `significance IS NULL` is fed through
@@ -19,7 +19,7 @@ export interface BulkPromotePreview {
   /** Turns that would be SCORED on a run (significance IS NULL). */
   nullSignificanceCount: number;
   /** Turns at or above threshold that aren't promoted yet and still can be:
-   *  not retired from promotion (ADR-0190) and owned by an omadia user. */
+   *  not retired from promotion (ADR-0190) and owned by an idaria user. */
   eligibleForPromoteCount: number;
   /** Already-promoted Turns at or above threshold (context only). */
   alreadyPromotedCount: number;

@@ -55,7 +55,7 @@ function nowS(): number {
 async function legacyCookie(email: string, signedInAt: number): Promise<string> {
   const token = await new SignJWT({ sub: email, email, display_name: 'Legacy', role: 'admin', provider: 'local' })
     .setProtectedHeader({ alg: 'HS512' })
-    .setIssuer('omadia')
+    .setIssuer('idaria')
     .setIssuedAt(signedInAt)
     .setExpirationTime(nowS() + 3600)
     .sign(KEY);

@@ -10,15 +10,15 @@ import {
  * #1818 — the knowledge graph's `process_dedup_threshold`, with provenance.
  *
  * ADR-0080: a cosine threshold belongs to the model whose vector space it
- * scores, not to the knowledge graph. omadia writes an adapter's recommended
+ * scores, not to the knowledge graph. idaria writes an adapter's recommended
  * value into the KG config (the KG reads the plain key at activation). It used
  * to write that value as a bare string and then could not tell it apart from a
  * value the operator typed: the threshold of an uninstalled model stayed, a
  * switch never replaced it, and the Store form showed it as the operator's.
  *
- * THE MARKER. Next to the value omadia records which provider it recommended
+ * THE MARKER. Next to the value idaria records which provider it recommended
  * the value for, under {@link DEDUP_THRESHOLD_SOURCE_CONFIG_KEY}. A value is
- * omadia's own exactly when the marker names a provider AND the stored value
+ * idaria's own exactly when the marker names a provider AND the stored value
  * is still that provider's recommendation. Any edit of the value through the
  * Store form (a shallow config merge, so the marker survives) makes the two
  * disagree, and from then on the value is the operator's and is never touched.
@@ -29,7 +29,7 @@ import {
  * string. A stored value without a marker that equals exactly ONE provider's
  * current recommendation is read as that provider's recommendation (the same
  * legacy rule ADR-0193 uses for boot-seeded defaults): an operator who typed
- * that very number gets the same behaviour they would get from omadia's own
+ * that very number gets the same behaviour they would get from idaria's own
  * value, and without the rule the old model's threshold stays after a switch on
  * every install that predates the marker (#1818). A value that matches no
  * recommendation, or more than one, stays the operator's.
@@ -43,7 +43,7 @@ export const DEDUP_THRESHOLD_SOURCE_CONFIG_KEY = '_process_dedup_threshold_recom
 export type DedupThresholdSource =
   /** No value stored: the knowledge graph's compiled-in default applies. */
   | 'default'
-  /** omadia wrote it as the recommendation of `recommendedBy`. */
+  /** idaria wrote it as the recommendation of `recommendedBy`. */
   | 'recommended'
   /** The operator set it (or it predates the marker). */
   | 'operator';
@@ -63,7 +63,7 @@ export interface DedupThresholdOutcome {
   readonly previous: string | null;
   readonly reason:
     | 'applied'
-    /** omadia's own recommendation was removed; the KG default applies again. */
+    /** idaria's own recommendation was removed; the KG default applies again. */
     | 'cleared'
     /** The recommendation for this provider is already in place. */
     | 'unchanged'
@@ -129,8 +129,8 @@ function withoutRecommendation(config: Record<string, unknown>): Record<string, 
  * `embeddingClient@1` (`/reactivate` and `/switch`).
  *
  * - operator value → untouched (a stale marker is dropped);
- * - unset or omadia's own → the provider's recommendation, with marker;
- * - provider without a recommendation → omadia's own value is removed, so the
+ * - unset or idaria's own → the provider's recommendation, with marker;
+ * - provider without a recommendation → idaria's own value is removed, so the
  *   KG default applies again instead of another model's number.
  *
  * Like the plain key it writes, the result takes effect the next time the
@@ -181,7 +181,7 @@ export async function reconcileRecommendedDedupThreshold(
 
 /**
  * The provider `providerId` was uninstalled: if the stored threshold is
- * omadia's recommendation FOR IT, remove it so the next KG activation uses the
+ * idaria's recommendation FOR IT, remove it so the next KG activation uses the
  * default (or the next provider's recommendation, written on its reactivation
  * or switch). An operator value, or another provider's recommendation, stays.
  * Returns whether the config changed.

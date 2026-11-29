@@ -273,7 +273,7 @@ describe('McpOAuthClient', () => {
 
   it('registerClient returns null when there is no registration endpoint', async () => {
     const client = new McpOAuthClient({ fetchImpl: jsonResponder({}) });
-    assert.equal(await client.registerClient(AS, 'https://host/cb', 'omadia'), null);
+    assert.equal(await client.registerClient(AS, 'https://host/cb', 'idaria'), null);
   });
 
   it('registerClient performs DCR when a registration endpoint exists', async () => {
@@ -282,7 +282,7 @@ describe('McpOAuthClient', () => {
     const reg = await client.registerClient(
       { ...AS, registrationEndpoint: 'https://as.example/register' },
       'https://host/cb',
-      'omadia',
+      'idaria',
     );
     assert.equal(reg?.clientId, 'newcid');
     assert.equal(reg?.clientSecret, 'newsec');
@@ -1160,7 +1160,7 @@ describe('W0-1 D5 — no token, code, or code_verifier can reach a log line', ()
 // ─────────────────────────────────────────────────────────────────────────────
 // W2-4 — Client ID Metadata Documents (issue #546, CIMD half)
 //
-// The issue body claims omadia "only supports static headers with secretRef".
+// The issue body claims idaria "only supports static headers with secretRef".
 // It does not: the whole provider-agnostic OAuth 2.1 + PKCE stack exercised
 // above shipped in epic #459 W9. These tests cover the DELTA — a third
 // client-acquisition mode that coexists PERMANENTLY with the manual path,
@@ -1212,7 +1212,7 @@ function cimdServing(metadataUrl: string, redirectUri = 'https://host/cb'): type
       return new Response(
         JSON.stringify({
           client_id: metadataUrl,
-          client_name: 'omadia MCP',
+          client_name: 'idaria MCP',
           redirect_uris: [redirectUri],
           token_endpoint_auth_method: 'none',
         }),
@@ -1223,11 +1223,11 @@ function cimdServing(metadataUrl: string, redirectUri = 'https://host/cb'): type
   }) as typeof fetch;
 }
 
-// `omadia.example` is a reserved-TLD name: the SSRF guard's DNS lookup cannot
+// `idaria.example` is a reserved-TLD name: the SSRF guard's DNS lookup cannot
 // resolve it, and `assertPublicHttpsUrl` deliberately does not hard-block an
 // unresolvable host (the fetch would fail loudly anyway) — so the stubbed fetch
 // is what decides reachability in these tests, which is the point.
-const MD_URL = 'https://omadia.example/.well-known/omadia-mcp-client';
+const MD_URL = 'https://idaria.example/.well-known/idaria-mcp-client';
 const SERVER_ROW = { id: 's', name: 'srv', endpoint: 'https://srv.example/mcp' } as never;
 
 const AUTHORIZE_STUB = {
@@ -1494,7 +1494,7 @@ describe('W2-4 — SSRF guard on the CIMD metadata URL', () => {
     const { probeCimdReachable } = await import('../src/services/mcpCimd.js');
     let fetched = 0;
     const r = await probeCimdReachable({
-      metadataUrl: 'https://127.0.0.1/.well-known/omadia-mcp-client',
+      metadataUrl: 'https://127.0.0.1/.well-known/idaria-mcp-client',
       fetchImpl: (async () => {
         fetched += 1;
         return new Response('{}', { status: 200 });
@@ -1508,7 +1508,7 @@ describe('W2-4 — SSRF guard on the CIMD metadata URL', () => {
   it('refuses an RFC1918 metadata URL', async () => {
     const { probeCimdReachable } = await import('../src/services/mcpCimd.js');
     const r = await probeCimdReachable({
-      metadataUrl: 'https://10.1.2.3/.well-known/omadia-mcp-client',
+      metadataUrl: 'https://10.1.2.3/.well-known/idaria-mcp-client',
     });
     assert.equal(r.reason, 'not_public_https');
   });
@@ -1516,7 +1516,7 @@ describe('W2-4 — SSRF guard on the CIMD metadata URL', () => {
   it('refuses a link-local (cloud metadata service) URL', async () => {
     const { probeCimdReachable } = await import('../src/services/mcpCimd.js');
     const r = await probeCimdReachable({
-      metadataUrl: 'https://169.254.169.254/.well-known/omadia-mcp-client',
+      metadataUrl: 'https://169.254.169.254/.well-known/idaria-mcp-client',
     });
     assert.equal(r.reason, 'not_public_https');
   });
@@ -1524,7 +1524,7 @@ describe('W2-4 — SSRF guard on the CIMD metadata URL', () => {
   it('refuses a non-https metadata URL', async () => {
     const { probeCimdReachable } = await import('../src/services/mcpCimd.js');
     const r = await probeCimdReachable({
-      metadataUrl: 'http://omadia.example/.well-known/omadia-mcp-client',
+      metadataUrl: 'http://idaria.example/.well-known/idaria-mcp-client',
     });
     assert.equal(r.reason, 'not_public_https');
   });
@@ -1553,7 +1553,7 @@ describe('W2-4 — SSRF guard on the CIMD metadata URL', () => {
   });
 });
 
-describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
+describe('W2-4 — GET /.well-known/idaria-mcp-client', () => {
   async function serve(opts: {
     metadataUrl: string | null;
     redirectUri: string | null;
@@ -1577,7 +1577,7 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
   it('serves the document shape a CIMD-aware AS expects', async () => {
     const h = await serve({ metadataUrl: MD_URL, redirectUri: 'https://host/cb' });
     try {
-      const res = await fetch(`${h.baseUrl}/.well-known/omadia-mcp-client`);
+      const res = await fetch(`${h.baseUrl}/.well-known/idaria-mcp-client`);
       assert.equal(res.status, 200);
       const doc = (await res.json()) as Record<string, unknown>;
       assert.equal(doc['client_id'], MD_URL, 'client_id must be self-referential');
@@ -1592,7 +1592,7 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
   it('answers 501 with an actionable message when FLOW_PUBLIC_BASE_URL is unset', async () => {
     const h = await serve({ metadataUrl: null, redirectUri: 'https://host/cb' });
     try {
-      const res = await fetch(`${h.baseUrl}/.well-known/omadia-mcp-client`);
+      const res = await fetch(`${h.baseUrl}/.well-known/idaria-mcp-client`);
       // 501, not 500: this is a configuration state, not a fault. A firewalled
       // install lives here permanently and the manual path still works.
       assert.equal(res.status, 501);
@@ -1614,7 +1614,7 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
   it('answers 501 when no redirect URI is configured (nothing valid to advertise)', async () => {
     const h = await serve({ metadataUrl: MD_URL, redirectUri: null });
     try {
-      assert.equal((await fetch(`${h.baseUrl}/.well-known/omadia-mcp-client`)).status, 501);
+      assert.equal((await fetch(`${h.baseUrl}/.well-known/idaria-mcp-client`)).status, 501);
     } finally {
       await h.close();
     }
@@ -1626,7 +1626,7 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
     // exchange fails — at the provider, far from the cause. Both are wired from
     // one variable in index.ts; this pins that they stay one value.
     const { McpOAuthService } = await import('../src/services/mcpOAuthService.js');
-    const redirectUri = 'https://omadia.example/api/v1/operator/mcp-oauth/callback';
+    const redirectUri = 'https://idaria.example/api/v1/operator/mcp-oauth/callback';
     const svc = new McpOAuthService({
       graph: { getMcpOAuthClient: async () => undefined } as never,
       vault: {} as never,
@@ -1635,7 +1635,7 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
     });
     const h = await serve({ metadataUrl: MD_URL, redirectUri: svc.redirectUri });
     try {
-      const doc = (await (await fetch(`${h.baseUrl}/.well-known/omadia-mcp-client`)).json()) as {
+      const doc = (await (await fetch(`${h.baseUrl}/.well-known/idaria-mcp-client`)).json()) as {
         redirect_uris: string[];
       };
       assert.deepEqual(doc.redirect_uris, [svc.redirectUri]);
@@ -1649,8 +1649,8 @@ describe('W2-4 — GET /.well-known/omadia-mcp-client', () => {
     const { cimdMetadataUrl } = await import('../src/services/mcpCimd.js');
     // Same config in, same client_id out — including across a trailing-slash
     // difference, which would otherwise mint two client_ids for one install.
-    assert.equal(cimdMetadataUrl('https://omadia.example'), MD_URL);
-    assert.equal(cimdMetadataUrl('https://omadia.example/'), MD_URL);
+    assert.equal(cimdMetadataUrl('https://idaria.example'), MD_URL);
+    assert.equal(cimdMetadataUrl('https://idaria.example/'), MD_URL);
     assert.equal(cimdMetadataUrl(undefined), null);
     assert.equal(cimdMetadataUrl(null), null);
   });

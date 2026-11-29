@@ -6,7 +6,7 @@ Accepted — refined in part by [ADR-0310](0310-web-chat-uploads-are-stated-by-t
 (the web chat's kernel route states uploads from keys a request names, checked against their binding)
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (wave 5, W00 security fast track; issues #1960, #1962)
+- **Deciders:** idaria maintainers (wave 5, W00 security fast track; issues #1960, #1962)
 - **Supersedes:** bind-on-first-read of #575; refines [ADR-0162](0162-scope-id-typed-session-scope.md), which describes attachment bindings as part of the audience floor
 
 ## Context and Problem Statement
@@ -45,7 +45,7 @@ from, and when does a conversation own it?
 Chosen option: **A**.
 
 - **Structured field.** `ChatTurnInput.storedAttachments` (`StoredTurnAttachment`: `fileName`,
-  `contentType`, `storageKey`, optional `signedUrl`, `sizeBytes`; `@omadia/channel-sdk` 0.3.16) is
+  `contentType`, `storageKey`, optional `signedUrl`, `sizeBytes`; `@idaria/channel-sdk` 0.3.16) is
   the only source the kernel ingests storage keys from. Channel adapters set it; HTTP routes never
   fill it from a request. The text parser (`attachmentsInfo.ts`) is removed. The adapter may keep a
   human-readable block in the message for the model; the kernel ignores it.
@@ -75,7 +75,7 @@ Chosen option: **A**.
 - 🟢 **Good:** A typed block, a copied download link or another chat's key reads nothing.
 - 🟢 **Good:** The binding no longer depends on the audience floor setting.
 - 🔴 **Bad:** A channel plugin that still only writes the text block gets no auto-ingest until it
-  sets `storedAttachments` (the next omadia-channel-teams release after 0.45.1 does).
+  sets `storedAttachments` (the next idaria-channel-teams release after 0.45.1 does).
 - 🔴 **Bad:** The model cannot re-read an Office file it produced; it has to work from the data it
   used to build it.
 - 🔴 **Bad:** HTTP callers on the shared `http-default` scope can read no attachment.
@@ -107,5 +107,5 @@ Chosen option: **A**.
   `middleware/packages/harness-orchestrator/src/attachmentReaderFactory.ts`, `ingestAttachments` in
   `orchestrator.ts`, `middleware/src/index.ts` (store wiring),
   `middleware/migrations/0114_attachment_bindings_drop_generated_outputs.sql`; Teams adapter
-  `omadia-channel-teams` `teamsBot.ts`.
+  `idaria-channel-teams` `teamsBot.ts`.
 - Related: #575 (room binding), [ADR-0177](0177-tool-outputs-are-delivered-per-turn.md).

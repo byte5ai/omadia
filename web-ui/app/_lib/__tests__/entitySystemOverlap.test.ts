@@ -34,7 +34,7 @@ describe('entitySystemOverlaps', () => {
   it('names the installed plugins that already declare a system', () => {
     const subject = plugin('@x/second-odoo', ['odoo', 'crm'], 'available');
     const catalog = [
-      plugin('@omadia/integration-odoo', ['odoo']),
+      plugin('@idaria/integration-odoo', ['odoo']),
       plugin('@x/b', ['odoo'], 'update-available'),
       plugin('@x/crm', ['crm'], 'available'),
       subject,
@@ -42,18 +42,18 @@ describe('entitySystemOverlaps', () => {
     expect(entitySystemOverlaps(subject, catalog)).toEqual([
       {
         system: 'odoo',
-        pluginNames: ['Name of @omadia/integration-odoo', 'Name of @x/b'],
+        pluginNames: ['Name of @idaria/integration-odoo', 'Name of @x/b'],
       },
     ]);
   });
 
   it('never counts the subject itself', () => {
-    const subject = plugin('@omadia/integration-odoo', ['odoo']);
+    const subject = plugin('@idaria/integration-odoo', ['odoo']);
     expect(entitySystemOverlaps(subject, [subject])).toEqual([]);
   });
 
   it('returns nothing when the subject declares no system', () => {
-    const catalog = [plugin('@omadia/integration-odoo', ['odoo'])];
+    const catalog = [plugin('@idaria/integration-odoo', ['odoo'])];
     expect(entitySystemOverlaps(plugin('@x/a', undefined), catalog)).toEqual([]);
     expect(entitySystemOverlaps(plugin('@x/a', []), catalog)).toEqual([]);
   });

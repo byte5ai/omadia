@@ -3,12 +3,12 @@
  *
  * Ported from `byte5ai/kemia@main:src/lib/templates.ts`. kemia's full
  * template carries `role.{jobTitle,tasks,boundaries,behaviorRules}`
- * which lives under `spec.skill` in omadia — that block is captured
+ * which lives under `spec.skill` in idaria — that block is captured
  * here as `suggested_skill` so the UI can offer "Also prefill skill
  * fields?" while keeping the persona-only path additive.
  *
  * Axis keys mechanically converted from kemia camelCase
- * (`riskTolerance`) to omadia snake_case (`risk_tolerance`).
+ * (`riskTolerance`) to idaria snake_case (`risk_tolerance`).
  *
  * @see Issue #53
  */

@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   DatasetQueryValidationError,
   datasetDateTime,
   validateDatasetQueryOptions,
   type DatasetColumnSchema,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 // Same relative source paths `queryDatasetTool.ts` uses (see
 // queryDatasetTool.test.ts: one module instance of turnContext).
@@ -25,7 +25,7 @@ const OWNER = 'user-1';
 
 function asUser(fn: () => Promise<string>): Promise<string> {
   return turnContext.run(
-    { turnId: 't', turnDate: '2026-11-27', userId: OWNER, resolvedOmadiaUserId: OWNER },
+    { turnId: 't', turnDate: '2026-11-27', userId: OWNER, resolvedIdariaUserId: OWNER },
     fn,
   );
 }
@@ -39,7 +39,7 @@ const COLUMNS: DatasetColumnSchema[] = [
 async function seededGraph(): Promise<{ graph: InMemoryKnowledgeGraph; datasetId: string }> {
   const graph = new InMemoryKnowledgeGraph();
   const { datasetId } = await graph.ingestDataset({
-    ownerOmadiaUserId: OWNER,
+    ownerIdariaUserId: OWNER,
     name: 'Invoices',
     sourceFileName: 'invoices.csv',
     columns: COLUMNS,
@@ -130,7 +130,7 @@ describe('InMemoryKnowledgeGraph — date range filters (#2302)', () => {
   it('keeps refusing every filter on a date column holding encrypted cells', async () => {
     const graph = new InMemoryKnowledgeGraph();
     const { datasetId } = await graph.ingestDataset({
-      ownerOmadiaUserId: OWNER,
+      ownerIdariaUserId: OWNER,
       name: 'People',
       sourceFileName: 'people.csv',
       columns: [{ name: 'birthday', type: 'date' }],

@@ -6,9 +6,9 @@ import {
   type EvidenceSnippet,
   type SoftClaim,
   type VerifierPrivacy,
-} from '@omadia/verifier';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+} from '@idaria/verifier';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 
 // --- Stubs ---------------------------------------------------------------
 

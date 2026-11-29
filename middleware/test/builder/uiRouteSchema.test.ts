@@ -431,7 +431,7 @@ describe('validateSpecForCodegen — ui_routes cross-checks', () => {
           interactive: true,
         },
       ],
-      slots: { 'ui-inbox-component': 'export default () => <div data-omadia-page="inbox"/>;' },
+      slots: { 'ui-inbox-component': 'export default () => <div data-idaria-page="inbox"/>;' },
     });
     const issues = validateSpecForCodegen(spec);
     assert.equal(

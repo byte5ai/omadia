@@ -2,7 +2,7 @@ import type {
   PrivacyNameDetectorTurnState,
   PrivacyReceipt,
   VerifierEgressSummary,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * The privacy receipt of ONE user request that ran in several passes.

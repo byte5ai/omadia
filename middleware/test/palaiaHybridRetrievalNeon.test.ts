@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon';
+} from '@idaria/knowledge-graph-neon';
 
 /**
  * Live-Neon integration test for the OB-72 hybrid SQL. Gated on

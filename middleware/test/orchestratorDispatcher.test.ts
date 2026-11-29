@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgentBundle, ChatStreamEvent } from '@omadia/channel-sdk';
-import { buildSystemNotice } from '@omadia/orchestrator';
+import type { ChatAgentBundle, ChatStreamEvent } from '@idaria/channel-sdk';
+import { buildSystemNotice } from '@idaria/orchestrator';
 
 import { managementChatAgent } from '../packages/harness-orchestrator/src/management/managementChatAgent.js';
 
@@ -73,7 +73,7 @@ describe('createOrchestratorDispatcher', () => {
         return stubBundle([{ type: 'text_delta', text: 'x' }]);
       },
     });
-    const events = await collect(dispatcher.streamTurn({ ...turn, channelId: 'de.byte5.channel.omadia-ui' }));
+    const events = await collect(dispatcher.streamTurn({ ...turn, channelId: 'de.byte5.channel.idaria-ui' }));
     assert.deepEqual(asked, ['canvasChatAgent']);
     assert.equal(events[0]?.type, 'text_delta');
   });
@@ -97,7 +97,7 @@ describe('createOrchestratorDispatcher', () => {
       dispatcher.streamTurn({
         ...turn,
         text: '',
-        channelId: 'de.byte5.channel.omadia-ui',
+        channelId: 'de.byte5.channel.idaria-ui',
         target: { kind: 'element', elementId: 'choice_1' },
         metadata: {
           canvasSessionId: 'cs-1',
@@ -134,7 +134,7 @@ describe('createOrchestratorDispatcher', () => {
       dispatcher.streamTurn({
         ...turn,
         text: 'Zeige die Teilnehmerliste zu diesem Kurs',
-        channelId: 'de.byte5.channel.omadia-ui',
+        channelId: 'de.byte5.channel.idaria-ui',
         target: { kind: 'item', containerId: 'courses', itemKey: 'k-7' },
         metadata: { canvasSessionId: 'cs-1' },
       }),
@@ -277,7 +277,7 @@ describe('createOrchestratorDispatcher', () => {
     await collect(
       dispatcher.streamTurn({
         ...turn,
-        channelId: 'de.byte5.channel.omadia-ui',
+        channelId: 'de.byte5.channel.idaria-ui',
         channelKey: 'canvas-1',
       }),
     );
@@ -393,7 +393,7 @@ describe('createOrchestratorDispatcher', () => {
     });
     // The shared `turn` fixture uses `kind: 'custom'` (e.g. the canvas
     // channel) — no ChannelKind counterpart, so no identity is guessed.
-    await collect(dispatcher.streamTurn({ ...turn, channelId: 'de.byte5.channel.omadia-ui' }));
+    await collect(dispatcher.streamTurn({ ...turn, channelId: 'de.byte5.channel.idaria-ui' }));
     const input = seen[0] as { channelIdentity?: unknown };
     assert.equal(input.channelIdentity, undefined);
   });
@@ -428,12 +428,12 @@ describe('#1774 / #1826 — reserved origin types at intake (ADR-0182)', () => {
 
   it('no channel plugin may state the kernel web origin `http`', async () => {
     assert.equal(await originSeen('de.byte5.channel.teams', 'http'), undefined);
-    assert.equal(await originSeen('@omadia/channel-api', 'HTTP'), undefined);
+    assert.equal(await originSeen('@idaria/channel-api', 'HTTP'), undefined);
   });
 
   it('only the Public API channel may state `api`', async () => {
     assert.equal(await originSeen('de.byte5.channel.teams', 'api'), undefined);
-    assert.deepEqual(await originSeen('@omadia/channel-api', 'api'), {
+    assert.deepEqual(await originSeen('@idaria/channel-api', 'api'), {
       channelType: 'api',
       scope: { kind: 'personal', userId: 'victim' },
     });

@@ -55,7 +55,7 @@ describe('shouldRecoverFromLoadFailure', () => {
 
   it('does not try to recover the fallback page with itself', () => {
     const failed = event({
-      validatedURL: 'file:///Applications/omadia.app/Contents/dist/renderer/loading.html',
+      validatedURL: 'file:///Applications/idaria.app/Contents/dist/renderer/loading.html',
     });
     assert.equal(shouldRecoverFromLoadFailure(failed, LOADING_PAGE), false);
   });

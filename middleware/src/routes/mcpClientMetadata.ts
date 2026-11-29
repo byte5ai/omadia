@@ -1,8 +1,8 @@
 /**
  * The Client ID Metadata Document endpoint (W2-4, issue #546).
  *
- * `GET /.well-known/omadia-mcp-client` serves the JSON an authorization server
- * dereferences when omadia hands it a CIMD `client_id`. Public by design and by
+ * `GET /.well-known/idaria-mcp-client` serves the JSON an authorization server
+ * dereferences when idaria hands it a CIMD `client_id`. Public by design and by
  * necessity: an IdP fetches it with no credential of ours, exactly like
  * `/.well-known/oauth-protected-resource` on the other side of the protocol.
  * It contains no secret — only the redirect URI and a display name, both of
@@ -12,7 +12,7 @@
  * When no inbound-reachable public base origin is configured, this route answers
  * **501 Not Implemented** with an actionable message instead of serving a
  * document with a wrong or unreachable `client_id`. That is deliberate: CIMD
- * requires the IdP to reach IN to omadia, which is strictly stronger than the
+ * requires the IdP to reach IN to idaria, which is strictly stronger than the
  * outbound-redirect-only requirement every other mode has, and impossible on a
  * firewalled or air-gapped install. Those installs keep working through the
  * manual client path — a 501 here breaks nothing.

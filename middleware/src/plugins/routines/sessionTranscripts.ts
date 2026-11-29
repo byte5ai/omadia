@@ -9,9 +9,9 @@
  * backfill would replay into the graph.
  */
 
-import { scopeGraphKey } from '@omadia/channel-sdk';
-import { graphScopeKeysFor, sessionTranscriptDir } from '@omadia/orchestrator';
-import type { KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import { scopeGraphKey } from '@idaria/channel-sdk';
+import { graphScopeKeysFor, sessionTranscriptDir } from '@idaria/orchestrator';
+import type { KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 export async function purgeSessionTranscripts(store: Pick<MemoryStore, 'directoryExists' | 'delete'>, scope: string): Promise<void> {
   const dir = sessionTranscriptDir(scope);
@@ -65,7 +65,7 @@ export async function purgeConversationRecords(
   },
   scope: string,
   /**
-   * The deleting person's omadia user id, for a scope the client named (a web
+   * The deleting person's idaria user id, for a scope the client named (a web
    * chat id): only that person's turns go. A client-chosen id can share a
    * graph key with a conversation that is not theirs; a routine's scope is
    * minted by the server and needs no owner.
@@ -79,7 +79,7 @@ export async function purgeConversationRecords(
     await purgeSessionTranscripts(deps.store, scope);
   }
   if (owner && owner.userId === undefined) {
-    console.warn(`[conversation-purge] '${scope}': no omadia user id for the deleting account; graph history kept`);
+    console.warn(`[conversation-purge] '${scope}': no idaria user id for the deleting account; graph history kept`);
     return;
   }
   try {

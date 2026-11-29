@@ -18,7 +18,7 @@ import {
   ExtensionStore,
 } from '../../src/plugins/selfExtension/index.js';
 import type { PluginCatalog } from '../../src/plugins/manifestLoader.js';
-import type { ExtensionTemplate } from '@omadia/plugin-api';
+import type { ExtensionTemplate } from '@idaria/plugin-api';
 import type { Plugin } from '../../src/api/admin-v1.js';
 import { BASE_SPEC_INPUT } from './_fixtures.js';
 

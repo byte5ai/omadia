@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { parseSessionTranscript } from '@omadia/orchestrator-extras';
+import { parseSessionTranscript } from '@idaria/orchestrator-extras';
 
 // Minimal renderer matching SessionLogger.renderTurn() — kept tiny on purpose
 // so the round-trip is obvious. Any drift between parser and renderer should

@@ -1,4 +1,4 @@
-# omadia UI glossary — which terms stay English in German
+# idaria UI glossary — which terms stay English in German
 
 The product vocabulary itself is defined in [`docs/terminology.md`](../../docs/terminology.md)
 and is binding for every UI text. This file adds the translation layer on top:
@@ -23,7 +23,7 @@ points here.
 
 ## The rule
 
-**Translate the sentence. Keep the noun that names a thing in omadia.**
+**Translate the sentence. Keep the noun that names a thing in idaria.**
 
 A German business user reading "Der Agent hat den Turn abgebrochen"
 understands the sentence and learns two product nouns. The same user reading
@@ -41,7 +41,7 @@ So: **grammar, verbs, and connective prose go to German. Product nouns stay.**
 | **Turn** | One request/response cycle. "Runde"/"Zug" both mean something else in German business software. Appears in traces the operator correlates against logs. |
 | **Run** | A single execution of a routine or job. Same reason as Turn — it is a log/trace identifier before it is a word. |
 | **Tool** | Already the standard German loanword in this domain, and the API field is `tools`. |
-| **Skill** | Standard loanword, and an omadia object type with its own admin surface. |
+| **Skill** | Standard loanword, and an idaria object type with its own admin surface. |
 | **Guard** | A named object in the conductor spec, not a description. |
 | **Sycophancy** | A persona metric with a defined scale. No German term exists that a user would recognise; translating it would invent one. |
 | **Privacy Shield** | Product name. |
@@ -69,7 +69,7 @@ German word, never the English one.
 | model plugin | Modell-Plugin | Delivers a model. |
 | channel | Kanal | Teams, Slack, Telegram, web chat. |
 | model | Modell | The AI an agent thinks with. |
-| system module | Systemmodul | Infrastructure of omadia itself (Conductor, memory, omadia Proof). |
+| system module | Systemmodul | Infrastructure of idaria itself (Conductor, memory, idaria Proof). |
 | management layer | Verwaltungsebene | The deterministic layer below the agents: routing, permissions, discretion, audit. Never answers. Formerly "orchestrator" in the product sense. |
 | agent runtime | Agentenlaufzeit | The code that runs one agent's turns. |
 | availability | Verfügbarkeit | Which users may use an agent, in which channels. |

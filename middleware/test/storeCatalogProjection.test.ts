@@ -56,13 +56,13 @@ function hubEntry(
   };
 }
 
-const CONFLUENCE = '@omadia/agent-confluence';
-const TODOIST = '@omadia/agent-todoist';
-const DEV = '@omadia/dev-platform';
+const CONFLUENCE = '@idaria/agent-confluence';
+const TODOIST = '@idaria/agent-todoist';
+const DEV = '@idaria/dev-platform';
 
 const INDEX = JSON.stringify({
   schema_version: '1',
-  registry: { name: 'omadia-public', url: HUB },
+  registry: { name: 'idaria-public', url: HUB },
   generated_at: '2026-10-16T00:00:00Z',
   plugins: [
     hubEntry(CONFLUENCE, 'Confluence Agent', [
@@ -89,7 +89,7 @@ const INDEX = JSON.stringify({
       'Dev Platform',
       [
         hubVersion(DEV, '0.3.5', HUB_SHA_033, {
-          sql: { migrations: 'migrations', ledger: 'plg_omadia_dev_platform_migrations' },
+          sql: { migrations: 'migrations', ledger: 'plg_idaria_dev_platform_migrations' },
           secrets: { runtime_write: true },
           public_paths: ['/api/v1/dev-platform'],
           network: { outbound: ['api.github.com'] },
@@ -98,8 +98,8 @@ const INDEX = JSON.stringify({
       { kind: 'extension' },
     ),
     // A malformed teaser must degrade to "declared none", never 500.
-    hubEntry('@omadia/broken', 'Broken Teaser', [
-      hubVersion('@omadia/broken', '1.0.0', HUB_SHA_033, ['not', 'an', 'object']),
+    hubEntry('@idaria/broken', 'Broken Teaser', [
+      hubVersion('@idaria/broken', '1.0.0', HUB_SHA_033, ['not', 'an', 'object']),
     ]),
   ],
 });
@@ -197,7 +197,7 @@ async function withStore(
   fn: (base: string) => Promise<void>,
 ): Promise<void> {
   const client = new RegistryClient({
-    registries: [{ name: 'omadia-public', url: HUB }],
+    registries: [{ name: 'idaria-public', url: HUB }],
     log: () => {},
     fetchImpl: fetchImpl(),
   });
@@ -262,11 +262,11 @@ describe('store · hub source provenance (#1459)', () => {
       {
         catalog: [plugin(CONFLUENCE, { version: '0.3.0' })],
         installed: { [CONFLUENCE]: '0.3.0' },
-        packages: [pkg(CONFLUENCE, '0.3.0', 'registry:omadia-public', HUB_SHA_030)],
+        packages: [pkg(CONFLUENCE, '0.3.0', 'registry:idaria-public', HUB_SHA_030)],
       },
       async (base) => {
         const item = (await list(base)).find((p) => p.id === CONFLUENCE)!;
-        assert.equal(item.source?.registry, 'omadia-public');
+        assert.equal(item.source?.registry, 'idaria-public');
         assert.equal(item.source?.sha256, HUB_SHA_030);
         assert.match(item.source?.download_url ?? '', /\/0\.3\.0\/plugin\.zip$/);
         assert.equal(item.install_state, 'update-available');
@@ -279,7 +279,7 @@ describe('store · hub source provenance (#1459)', () => {
     await withStore(
       {
         catalog: [plugin(CONFLUENCE, { version: '0.3.3' })],
-        packages: [pkg(CONFLUENCE, '0.3.3', 'registry:omadia-public', HUB_SHA_033)],
+        packages: [pkg(CONFLUENCE, '0.3.3', 'registry:idaria-public', HUB_SHA_033)],
       },
       async (base) => {
         const item = (await list(base)).find((p) => p.id === CONFLUENCE)!;
@@ -328,7 +328,7 @@ describe('store · hub source provenance (#1459)', () => {
 describe('store · an uninstalled hub download the hub has moved past', () => {
   const stale = {
     catalog: [plugin(CONFLUENCE, { version: '0.3.0', setup_fields: [] })],
-    packages: [pkg(CONFLUENCE, '0.3.0', 'registry:omadia-public', HUB_SHA_030)],
+    packages: [pkg(CONFLUENCE, '0.3.0', 'registry:idaria-public', HUB_SHA_030)],
   };
 
   it('the list offers the hub version, the old package stays removable', async () => {
@@ -381,7 +381,7 @@ describe('store · one tab per plugin (#1469)', () => {
       plugin(CONFLUENCE, { version: '0.3.3' }),
       plugin('@x/local-only', { name: 'Local Only' }),
     ];
-    const packages = [pkg(CONFLUENCE, '0.3.3', 'registry:omadia-public', HUB_SHA_033)];
+    const packages = [pkg(CONFLUENCE, '0.3.3', 'registry:idaria-public', HUB_SHA_033)];
 
     let before: Record<string, number> = {};
     await withStore({ catalog, packages }, async (base) => {
@@ -399,7 +399,7 @@ describe('store · one tab per plugin (#1469)', () => {
         assert.equal(after.installed, before.installed! + 1);
         const item = items.find((p) => p.id === CONFLUENCE)!;
         // The hub origin stays visible on the installed card.
-        assert.equal(item.source?.registry, 'omadia-public');
+        assert.equal(item.source?.registry, 'idaria-public');
       },
     );
 
@@ -427,9 +427,9 @@ describe('store · hub-only permissions (#1457)', () => {
       const dev = ((await res.json()) as { plugin: Plugin }).plugin;
       assert.equal(dev.permissions_summary.secrets_runtime_write, true);
       assert.deepEqual(dev.permissions_summary.public_paths, ['/api/v1/dev-platform']);
-      assert.equal(dev.permissions_summary.sql?.ledger, 'plg_omadia_dev_platform_migrations');
+      assert.equal(dev.permissions_summary.sql?.ledger, 'plg_idaria_dev_platform_migrations');
 
-      const broken = items.find((p) => p.id === '@omadia/broken')!;
+      const broken = items.find((p) => p.id === '@idaria/broken')!;
       assert.deepEqual(broken.permissions_summary.memory_reads, []);
       assert.deepEqual(broken.permissions_summary.public_paths, []);
     });
@@ -502,7 +502,7 @@ describe('store · retired kinds', () => {
     await withStore(
       {
         catalog: [plugin(CONFLUENCE, { version: '0.3.0', kind: 'agent', setup_fields: [] })],
-        packages: [pkg(CONFLUENCE, '0.3.0', 'registry:omadia-public', HUB_SHA_030)],
+        packages: [pkg(CONFLUENCE, '0.3.0', 'registry:idaria-public', HUB_SHA_030)],
       },
       async (base) => {
         const item = (await list(base)).find((p) => p.id === CONFLUENCE)!;

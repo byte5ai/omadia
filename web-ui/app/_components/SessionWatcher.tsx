@@ -16,7 +16,7 @@ import {
  * SessionWatcher — turns the previously *silent* session logout into a
  * visible one, and lets an active operator extend it explicitly.
  *
- * The `omadia_session` cookie is a 4h JWT. The edge proxy catches an expired
+ * The `idaria_session` cookie is a 4h JWT. The edge proxy catches an expired
  * cookie on navigation and `api.ts` catches it on a 401 from an API call —
  * but a tab that is sitting idle (no navigation, no API call) just goes dead
  * with no signal. This component closes that gap:

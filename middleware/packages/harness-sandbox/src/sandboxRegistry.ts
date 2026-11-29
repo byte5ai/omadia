@@ -5,7 +5,7 @@ import type { AgentComputerProfile } from './agentComputerProfile.js';
  * for free: which scope owns which backend-specific sandbox reference, when
  * it was last used (for the reaper), and the RO-layer content hash last
  * synced into it. `DockerSandboxBackend`'s deterministic container naming
- * (`omadia-sbx-<sha256(scopeKey)>`) already makes a SINGLE backend instance
+ * (`idaria-sbx-<sha256(scopeKey)>`) already makes a SINGLE backend instance
  * durable across process restarts without this — a registry is what turns
  * that into something operable at fleet scale: idle-scope reaping, RO-layer
  * re-sync decisions, and (once a second backend exists) scope→backend

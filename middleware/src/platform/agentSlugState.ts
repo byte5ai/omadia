@@ -26,7 +26,7 @@
 // `retire` never throws: a part that fails is in the report, and the create
 // check catches what it left behind.
 
-import type { KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import type { KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import type { PublicMcpKeyBindingAdminStore } from '../mcp/publicMcpKeyBindingsAdmin.js';
 

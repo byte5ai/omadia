@@ -11,7 +11,7 @@
  * This package is the contract a provider compiles against, so the call
  * lives here: a provider cannot be written without seeing it, and no caller
  * of a provider has to remember it. What the gate DOES is the host's: the
- * kernel (`meterModelCalls` in `@omadia/usage-telemetry`) installs the check in a
+ * kernel (`meterModelCalls` in `@idaria/usage-telemetry`) installs the check in a
  * process-wide slot. Without a host that installed one, the gate is a no-op.
  */
 
@@ -43,7 +43,7 @@ export class ModelCallNotCoveredError extends Error {
 
 /** The process-wide slot the host installs its check in. `Symbol.for`, so a
  *  package that got loaded twice still reaches the one check. */
-export const MODEL_CALL_GATE_SLOT = Symbol.for('omadia.llm.modelCallGate');
+export const MODEL_CALL_GATE_SLOT = Symbol.for('idaria.llm.modelCallGate');
 
 /**
  * Spec 2042 §5.10 — the operations of the model gateway. `complete` is text

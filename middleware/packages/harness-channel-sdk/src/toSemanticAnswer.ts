@@ -119,7 +119,7 @@ function connectorVerifierBadge(
 
 /**
  * Humanize a run-trace `agentName` (which is the invoked tool name, e.g.
- * `ask_strategist` / `@omadia/agent-strategist`) into a footer label. Mirrors
+ * `ask_strategist` / `@idaria/agent-strategist`) into a footer label. Mirrors
  * the middleware-side `labelFromAgentId` (agents/resolveAgentForTool.ts) but
  * stays local — channel-sdk has no access to the kernel's tool registry. Strips
  * an `ask_`/`consult_` verb prefix and any npm-scope / legacy-namespace, then
@@ -185,7 +185,7 @@ export function deriveAgentsConsulted(
  *
  * Field names and labels only, never values (there are none yet) — and the
  * server's own `prompt` is included but clearly attributed, so untrusted prose
- * cannot read as omadia speaking.
+ * cannot read as idaria speaking.
  */
 export function withMcpInputPrompt(
   answer: string,
@@ -388,7 +388,7 @@ export function toSemanticAnswer(
     ...(r.answerSource && r.answerSource !== 'model'
       ? { answerSource: r.answerSource }
       : {}),
-    // Omadia UI: forward the canvas surface payload so converter-based channels
+    // idaria UI: forward the canvas surface payload so converter-based channels
     // reach the initial primitive tree. Sidecar — ignored by non-canvas channels.
     ...(r.surface ? { surface: r.surface } : {}),
     // Cross-session recall probe — forward to connectors that render a recall

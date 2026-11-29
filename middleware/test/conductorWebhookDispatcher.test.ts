@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import crypto from 'node:crypto';
 import { describe, it } from 'node:test';
 
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 import { ConductorWebhookDispatcher } from '../src/conductor/webhookDispatcher.js';
 import { runEndedEvent } from '../src/conductor/webhookEvents.js';
@@ -149,8 +149,8 @@ describe('ConductorWebhookDispatcher', () => {
     assert.equal(fake.createCalls.length, 1);
     assert.equal(fake.successes.length, 1);
     assert.ok(seenBody);
-    assert.equal(seenHeaders?.['x-omadia-signature'], `sha256=${crypto.createHmac('sha256', SECRET).update(seenBody!).digest('hex')}`);
-    assert.equal(seenHeaders?.['x-omadia-event'], 'run.completed');
+    assert.equal(seenHeaders?.['x-idaria-signature'], `sha256=${crypto.createHmac('sha256', SECRET).update(seenBody!).digest('hex')}`);
+    assert.equal(seenHeaders?.['x-idaria-event'], 'run.completed');
   });
 
   // #1705 — a cancelled run used to be dispatched under 'run.failed' (the inline
@@ -183,7 +183,7 @@ describe('ConductorWebhookDispatcher', () => {
       ['sub-cancelled'],
       'only the run.cancelled subscription may receive a cancel',
     );
-    assert.equal(seenHeaders?.['x-omadia-event'], 'run.cancelled');
+    assert.equal(seenHeaders?.['x-idaria-event'], 'run.cancelled');
     assert.equal((JSON.parse(seenBody ?? '{}') as { event?: string }).event, 'run.cancelled');
   });
 

@@ -18,8 +18,8 @@
  * fire-and-forget caller (the write hook) can ignore the result.
  */
 import type { Pool } from 'pg';
-import { SYSTEM_ACTOR_OMADIA_USER_ID, type KnowledgeGraph } from '@omadia/plugin-api';
-import type { EmbeddingClient } from '@omadia/embeddings';
+import { SYSTEM_ACTOR_IDARIA_USER_ID, type KnowledgeGraph } from '@idaria/plugin-api';
+import type { EmbeddingClient } from '@idaria/embeddings';
 
 import { isUnprotectedNote, stripUnprotectedNoteMarker } from './noteProvenance.js';
 
@@ -57,7 +57,7 @@ export interface PromoteRuleResult {
   mkId?: string;
 }
 
-export { SYSTEM_ACTOR_OMADIA_USER_ID };
+export { SYSTEM_ACTOR_IDARIA_USER_ID };
 
 /** The `source-memory-path:` line a rule's rationale starts with. */
 function sourceMarker(virtualPath: string): string {
@@ -166,7 +166,7 @@ export async function promoteRuleFileToDurable(
       manuallyAuthored: true,
       significance: 1,
       createdBy: 'system:rules-hook',
-      involvedOmadiaUserIds: [],
+      involvedIdariaUserIds: [],
       aclOwners: [], // team-visible curated rule (no per-user ownership)
       visibility: 'team',
       ...(unprotected ? { unprotected: true } : {}),
@@ -246,7 +246,7 @@ export async function syncDurableRules(
     }
     try {
       await input.kg.deleteOwnerlessMemory(row.external_id, {
-        actorOmadiaUserId: SYSTEM_ACTOR_OMADIA_USER_ID,
+        actorIdariaUserId: SYSTEM_ACTOR_IDARIA_USER_ID,
         reason: `rule file ${row.path} no longer exists`,
       });
       result.removed++;

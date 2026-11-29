@@ -161,8 +161,8 @@ function harness(opts: {
   };
 }
 
-const TEAMS = '@omadia/channel-teams';
-const M365 = '@omadia/integration-microsoft365';
+const TEAMS = '@idaria/channel-teams';
+const M365 = '@idaria/integration-microsoft365';
 
 describe('resolveDependencyParents (C5)', () => {
   it('returns an empty chain when the target has no depends_on', async () => {

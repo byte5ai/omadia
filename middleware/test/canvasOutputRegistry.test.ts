@@ -42,29 +42,29 @@ test('registry register/has/unregister lifecycle', () => {
   const reg = new CanvasOutputRegistry();
   assert.equal(reg.has('x_studio_show_wizard'), false);
 
-  reg.register('@omadia/agent-x-studio', ['x_studio_show_wizard', 'x_studio_list_drafts']);
-  reg.register('@omadia/agent-other', ['other_tool']);
+  reg.register('@idaria/agent-x-studio', ['x_studio_show_wizard', 'x_studio_list_drafts']);
+  reg.register('@idaria/agent-other', ['other_tool']);
   assert.equal(reg.has('x_studio_show_wizard'), true);
   assert.equal(reg.has('other_tool'), true);
   assert.equal(reg.has('x_studio_save_draft'), false);
   assert.deepEqual(reg.list(), ['other_tool', 'x_studio_list_drafts', 'x_studio_show_wizard']);
 
-  reg.unregister('@omadia/agent-x-studio');
+  reg.unregister('@idaria/agent-x-studio');
   assert.equal(reg.has('x_studio_show_wizard'), false);
   assert.equal(reg.has('other_tool'), true);
 });
 
 test('hot-upgrade overwrites a plugin registration instead of accumulating', () => {
   const reg = new CanvasOutputRegistry();
-  reg.register('@omadia/agent-x-studio', ['old_tool']);
-  reg.register('@omadia/agent-x-studio', ['new_tool']);
+  reg.register('@idaria/agent-x-studio', ['old_tool']);
+  reg.register('@idaria/agent-x-studio', ['new_tool']);
   assert.equal(reg.has('old_tool'), false);
   assert.equal(reg.has('new_tool'), true);
 });
 
 test('registering an empty id list clears the plugin entry', () => {
   const reg = new CanvasOutputRegistry();
-  reg.register('@omadia/agent-x-studio', ['a_tool']);
-  reg.register('@omadia/agent-x-studio', []);
+  reg.register('@idaria/agent-x-studio', ['a_tool']);
+  reg.register('@idaria/agent-x-studio', []);
   assert.equal(reg.has('a_tool'), false);
 });

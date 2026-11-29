@@ -6,7 +6,7 @@ import { after, before, describe, it } from 'node:test';
 import {
   createOpenAiEmbeddingClient,
   defaultDimensionsForModel,
-} from '@omadia/embedding-adapter-openai/dist/openaiEmbeddingClient.js';
+} from '@idaria/embedding-adapter-openai/dist/openaiEmbeddingClient.js';
 
 // A real loopback server rather than a fetch stub: the point of these tests is
 // the wire mapping (path, auth header, body shape, response parsing), and a

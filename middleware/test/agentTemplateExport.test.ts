@@ -21,7 +21,7 @@ import type { Server } from 'node:http';
 import express from 'express';
 import { parse as parseYaml } from 'yaml';
 
-import type { ChatSessionStore, ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ChatSessionStore, ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import { templateIdFromSlug } from '../src/agents/agentTemplateExport.js';

@@ -8,7 +8,7 @@ import { BOUNDARY_PRESETS } from '../boundaryPresets';
 /**
  * #1104 — the web UI renders the "Boundaries" tab from its own copy of the
  * preset library (web-ui has no runtime dependency on middleware packages).
- * The library of record is `BOUNDARY_PRESETS` in `@omadia/plugin-api`, which
+ * The library of record is `BOUNDARY_PRESETS` in `@idaria/plugin-api`, which
  * both the builder and the Quality Guard plugin read. The copy is pinned here,
  * the same way `pluginId.test.ts` pins the id gate: the source is read as
  * text, so an id, category or label key that drifts fails this test instead

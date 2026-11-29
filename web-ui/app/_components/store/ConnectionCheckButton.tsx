@@ -11,7 +11,7 @@ import { Button } from '../ui/Button';
  *
  * The probe behind it also runs at every activation, so most of the time this
  * button is not needed. It exists for the case nothing else covers: a key
- * revoked or repaired UPSTREAM, with nothing on the omadia side changed. Before
+ * revoked or repaired UPSTREAM, with nothing on the idaria side changed. Before
  * it, the only way to re-check was to save a setup field you did not want to
  * change.
  *

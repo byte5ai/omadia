@@ -5,17 +5,17 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers. Design record for #1031 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
+- **Deciders:** idaria maintainers. Design record for #1031 (wave 6, W36). Accepted by the owner on 2026-11-27; implementation is not planned yet.
 
 ## Context and Problem Statement
 
-#1031 asks for Linear as a conversation surface (mention or delegate an omadia agent in an
+#1031 asks for Linear as a conversation surface (mention or delegate an idaria agent in an
 issue, answer in the thread), as a tool set, and as a tracker for dev-platform. Phase 1 is
 built outside core as two public plugins (comment of 2026-11-25 on #1031):
 
-- `byte5ai/omadia-integration-linear` (`kind: integration`, v0.3.2): a personal Linear API
+- `byte5ai/idaria-integration-linear` (`kind: integration`, v0.3.2): a personal Linear API
   key in the vault, the typed client as capability `linear.api@2`, requests via `ctx.http`.
-- `byte5ai/omadia-plugin-linear` (`kind: tool`, v0.6.0): issue tools granted per agent,
+- `byte5ai/idaria-plugin-linear` (`kind: tool`, v0.6.0): issue tools granted per agent,
   writes as two-phase previews ([ADR-0005](0005-two-phase-confirmation-for-writes.md)), two
   agent templates.
 
@@ -41,7 +41,7 @@ delivered?
 
 ## Considered Options
 
-- **A — Third plugin, one Linear OAuth app per agent.** `omadia-channel-linear`
+- **A — Third plugin, one Linear OAuth app per agent.** `idaria-channel-linear`
   (`kind: channel`) registers an `AgentIdentityProvider`. The operator connects one Linear
   app (OAuth, `actor=app`) per agent; the app's own user is mentionable and assignable in
   Linear, and its writes show the agent.
@@ -88,7 +88,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 - 🔴 **Bad:** Needs a per-agent extension of the ADR-0164 OAuth broker (own ADR) and a new
   capability between the channel and tool plugins.
 - 🔴 **Bad:** The operator creates one Linear app per agent that should be present in Linear.
-- ⚪ **Neutral:** Linear beyond phase 1 stays on the roadmap (owner, 2026-11-27). Follow-ups when planned: repository `omadia-channel-linear`, OAuth in
+- ⚪ **Neutral:** Linear beyond phase 1 stays on the roadmap (owner, 2026-11-27). Follow-ups when planned: repository `idaria-channel-linear`, OAuth in
   the tool path, tracker contract issue in dev-platform.
 
 ## Pros and Cons of the Options
@@ -111,5 +111,5 @@ Chosen option: **A** (owner decision 2026-11-27).
 
 ## More Information
 
-- Issue: [#1031](https://github.com/byte5ai/omadia/issues/1031)
+- Issue: [#1031](https://github.com/byte5ai/idaria/issues/1031)
 - Related: ADR-0005, ADR-0012, ADR-0014, ADR-0134, ADR-0164.

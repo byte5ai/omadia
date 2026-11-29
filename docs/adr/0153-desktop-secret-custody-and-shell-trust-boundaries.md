@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from
+- **Deciders:** idaria maintainers (recorded retroactively from
   `docs/security-architecture.md` §8a, §8b, §10i, §10j and `desktop/src/`)
 
 ## Context and Problem Statement
@@ -46,14 +46,14 @@ Chosen option: **A**.
   New keys are created only when the file is missing; an existing file that cannot be read
   throws `SecretsUnreadableError` and is never replaced. Every rewrite is backup, temp file,
   rename (`desktop/src/secretsBlob.ts`, `secretsStore.ts`).
-- **Two database roles, SCRAM only.** `omadia` (bootstrap superuser) is used by the shell
+- **Two database roles, SCRAM only.** `idaria` (bootstrap superuser) is used by the shell
   alone and its password never leaves the shell process. The kernel connects as
-  `omadia_kernel`, which owns the database but is `NOSUPERUSER NOCREATEDB NOCREATEROLE
+  `idaria_kernel`, which owns the database but is `NOSUPERUSER NOCREATEDB NOCREATEROLE
   NOREPLICATION NOBYPASSRLS`. The shell owns `pg_hba.conf` (`scram-sha-256` rules for exactly
   these roles) and rewrites it only while the server is stopped.
 - **A private endpoint.** On macOS and Linux the server listens only on a Unix socket in a
   directory no other OS user can enter; on Windows on loopback TCP. Clients accept SCRAM only
-  (`desktop/src/scramOnlyConnect.ts`, `OMADIA_DB_REQUIRE_SCRAM=1` for the kernel).
+  (`desktop/src/scramOnlyConnect.ts`, `IDARIA_DB_REQUIRE_SCRAM=1` for the kernel).
 - **The renderer bridge is gated twice.** The preload classifies the document
   (`bridgeSurface.ts`: `wizard`, `boot`, `app`, `none`) as defence in depth. The boundary is
   the main process: every channel is registered for one surface and checked against

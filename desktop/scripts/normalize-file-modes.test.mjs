@@ -18,13 +18,13 @@ import { ensureOwnerWritable, findReadOnlyEntries } from './normalize-file-modes
 const OWNER_WRITE = 0o200;
 
 function makeTree() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-modes-'));
-  const libDir = path.join(root, 'omadia-pg', 'lib', 'postgresql');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-modes-'));
+  const libDir = path.join(root, 'idaria-pg', 'lib', 'postgresql');
   fs.mkdirSync(libDir, { recursive: true });
   const dylib = path.join(libDir, 'vector.dylib');
   fs.writeFileSync(dylib, 'not really a dylib');
   fs.chmodSync(dylib, 0o444);
-  const normal = path.join(root, 'omadia-pg', 'lib', 'libpq.dylib');
+  const normal = path.join(root, 'idaria-pg', 'lib', 'libpq.dylib');
   fs.writeFileSync(normal, 'writable');
   fs.chmodSync(normal, 0o644);
   return { root, dylib, normal, libDir };
@@ -33,7 +33,7 @@ function makeTree() {
 test('finds the one read-only file the release archive shipped', () => {
   const { root } = makeTree();
   assert.deepEqual(findReadOnlyEntries(root), {
-    offenders: [path.join('omadia-pg', 'lib', 'postgresql', 'vector.dylib')],
+    offenders: [path.join('idaria-pg', 'lib', 'postgresql', 'vector.dylib')],
     unreadable: [],
   });
 });
@@ -42,7 +42,7 @@ test('adds the owner-write bit and keeps every other permission bit', () => {
   const { root, dylib, normal } = makeTree();
   const { fixed } = ensureOwnerWritable(root);
 
-  assert.deepEqual(fixed, [path.join('omadia-pg', 'lib', 'postgresql', 'vector.dylib')]);
+  assert.deepEqual(fixed, [path.join('idaria-pg', 'lib', 'postgresql', 'vector.dylib')]);
   assert.equal(fs.statSync(dylib).mode & 0o777, 0o644, 'r--r--r-- becomes rw-r--r--');
   assert.equal(fs.statSync(normal).mode & 0o777, 0o644, 'already-writable files are untouched');
   assert.deepEqual(

@@ -16,7 +16,7 @@ ADR-0165 refused CLI turns under a privacy guard, but only for top-level agents:
 `createCliSubAgent` passes no `privacyGuarded`. Two operator tools use it outside any chat
 turn: the plugin Builder agent (`src/plugins/builder/builderAgent.ts`) and the Builder preview
 chat (`previewChatService.ts`). Their API-key path (`LocalSubAgent`) runs outside the shield as
-well; only `OMADIA_PRIVACY_FORCE_GUARDED` refuses them (#1540). ADR-0195 now masks the CLI path
+well; only `IDARIA_PRIVACY_FORCE_GUARDED` refuses them (#1540). ADR-0195 now masks the CLI path
 through a turn's privacy handle, but an operator job has no turn and so no handle. Separately,
 the workflow builder runs on the instance's default agent (ADR-0012) and read a privacy
 refusal as the model's reply.
@@ -29,7 +29,7 @@ outside the shield? And how does the workflow builder treat a refusal?
 - The same rule for an operator tool on either provider; the API-key path is the precedent.
 - The shield guards end-user conversations; Builder and preview are admin tools over the
   operator's own draft (ADR-0056, ADR-0059).
-- The org policy `OMADIA_PRIVACY_FORCE_GUARDED` must keep refusing everything unguarded.
+- The org policy `IDARIA_PRIVACY_FORCE_GUARDED` must keep refusing everything unguarded.
 - A refusal must never be parsed as a workflow graph.
 
 ## Considered Options
@@ -43,7 +43,7 @@ outside the shield? And how does the workflow builder treat a refusal?
 Chosen option: **A** (decision after recommendation, reversible).
 
 - The Builder agent and the preview chat are operator jobs. Their CLI sub-agents run outside
-  the Privacy Shield, exactly like their API-key sub-agents; `OMADIA_PRIVACY_FORCE_GUARDED`
+  the Privacy Shield, exactly like their API-key sub-agents; `IDARIA_PRIVACY_FORCE_GUARDED`
   refuses them (the preview before anything runs, the CLI sub-agent before the spawn).
 - A CLI sub-agent asked inside a guarded turn (`ask_<slug>` on a CLI host) is not an operator
   job: it masks through the calling turn's handle (ADR-0195).

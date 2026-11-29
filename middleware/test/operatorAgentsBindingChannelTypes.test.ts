@@ -1,7 +1,7 @@
 /**
  * #1879 — the agent card's binding editor and the routing tester accepted any
  * channel type. The agents page once offered `channel-api` for the Public API
- * channel, whose routing type is its plugin id `@omadia/channel-api`
+ * channel, whose routing type is its plugin id `@idaria/channel-api`
  * (ADR-0141); a binding saved under the guess never matched a turn, and the
  * tester answered "fallback" for every bound key. The routes now accept only
  * the types the installed channel plugins route (the list the dashboard
@@ -68,16 +68,16 @@ const registry = {
 const plugin = (id: string, kind: string) => ({ plugin: { id, name: id, kind, version: '1.0.0' } });
 const catalog = {
   list: () => [
-    plugin('@omadia/channel-api', 'channel'),
-    plugin('@omadia/channel-discord', 'channel'),
-    plugin('@omadia/channel-slack', 'channel'),
-    plugin('@omadia/odoo', 'tool'),
+    plugin('@idaria/channel-api', 'channel'),
+    plugin('@idaria/channel-discord', 'channel'),
+    plugin('@idaria/channel-slack', 'channel'),
+    plugin('@idaria/odoo', 'tool'),
   ],
 };
 // Slack is in the catalog but not installed: its type is not offered.
-const installed = { list: () => [{ id: '@omadia/channel-api' }, { id: '@omadia/channel-discord' }, { id: '@omadia/odoo' }] };
+const installed = { list: () => [{ id: '@idaria/channel-api' }, { id: '@idaria/channel-discord' }, { id: '@idaria/odoo' }] };
 const channelTypesOf = (id: string): readonly string[] =>
-  id === '@omadia/channel-discord' ? ['discord'] : id === '@omadia/channel-slack' ? ['slack'] : [id];
+  id === '@idaria/channel-discord' ? ['discord'] : id === '@idaria/channel-slack' ? ['slack'] : [id];
 
 describe('#1879 channel types on the binding and routing-tester routes', () => {
   let store: FakeStore;
@@ -116,14 +116,14 @@ describe('#1879 channel types on the binding and routing-tester routes', () => {
 
   it('the known types are those of the installed channel plugins plus the kernel web chat', () => {
     const known = registeredChannelTypes({ catalog, installed, channelTypesOf });
-    assert.deepEqual([...(known ?? [])].sort(), ['@omadia/channel-api', 'discord', 'web']);
+    assert.deepEqual([...(known ?? [])].sort(), ['@idaria/channel-api', 'discord', 'web']);
     assert.equal(registeredChannelTypes({ catalog: undefined, installed, channelTypesOf }), undefined);
   });
 
   it('stores a binding under a registered type', async () => {
-    const res = await put([{ channel_type: '@omadia/channel-api', channel_key: 'key:k1' }]);
+    const res = await put([{ channel_type: '@idaria/channel-api', channel_key: 'key:k1' }]);
     assert.equal(res.status, 200);
-    assert.deepEqual(store.bindings, [{ agentId: 'a-1', channelType: '@omadia/channel-api', channelKey: 'key:k1' }]);
+    assert.deepEqual(store.bindings, [{ agentId: 'a-1', channelType: '@idaria/channel-api', channelKey: 'key:k1' }]);
   });
 
   it('refuses a new binding under a guessed type with 400 and the accepted list', async () => {
@@ -132,7 +132,7 @@ describe('#1879 channel types on the binding and routing-tester routes', () => {
     const body = (await res.json()) as { error: string; channel_type: string; known_channel_types: string[] };
     assert.equal(body.error, 'unknown_channel_type');
     assert.equal(body.channel_type, 'channel-api');
-    assert.deepEqual(body.known_channel_types, ['@omadia/channel-api', 'discord', 'web']);
+    assert.deepEqual(body.known_channel_types, ['@idaria/channel-api', 'discord', 'web']);
     assert.deepEqual(store.bindings, []);
   });
 
@@ -176,7 +176,7 @@ describe('#1879 channel types on the binding and routing-tester routes', () => {
 
   it('migration 0117 rewrites only unambiguous `channel-api` rows of the API key form', () => {
     const sql = readFileSync(new URL('../migrations/0117_channel_api_binding_type.sql', import.meta.url), 'utf8');
-    assert.match(sql, /SET channel_type = '@omadia\/channel-api'/);
+    assert.match(sql, /SET channel_type = '@[a-z]+\/channel-api'/);
     assert.match(sql, /channel_key LIKE 'key:%'/);
     assert.match(sql, /NOT EXISTS/);
   });

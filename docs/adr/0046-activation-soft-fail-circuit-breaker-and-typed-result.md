@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); circuit breaker and auto-reset from S+8.5, truthful recording #1452, failure codes #1456, shared result #1497, dependents #1462, process-local reset #1860
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); circuit breaker and auto-reset from S+8.5, truthful recording #1452, failure codes #1456, shared result #1497, dependents #1462, process-local reset #1860
 - **Supersedes:** —
 
 ## Context and Problem Statement

@@ -4,7 +4,7 @@
 // preload only gets a limited `require` (electron + a small polyfill set) — it
 // CANNOT `require('./ipcTypes')` or any other local module. tsc emits a preload
 // that does exactly that, so the script fails to load with
-// "Error: module not found: ./ipcTypes", `window.omadia` is never exposed, and
+// "Error: module not found: ./ipcTypes", `window.idaria` is never exposed, and
 // every wizard/loading bridge call silently hangs (key test stuck on "Testing…",
 // folder picker never opens, completion stalls).
 //

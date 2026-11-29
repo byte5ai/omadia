@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { DirectorySource } from '@omadia/channel-sdk';
+import type { DirectorySource } from '@idaria/channel-sdk';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { DirectoryService } from '../src/directory/directoryService.js';
@@ -88,7 +88,7 @@ describe('ADR-0300 · directory service', () => {
     assert.equal(audit[0]?.action, 'directory_person.deprovision');
     assert.deepEqual(marks, [{ id: 'p1', pending: true }]);
 
-    service.register('@omadia/channel-teams', source);
+    service.register('@idaria/channel-teams', source);
     const out = await service.sync('entra', TENANT);
     service.stop();
     assert.equal(out?.outcome, 'completed');
@@ -125,10 +125,10 @@ describe('ADR-0300 · directory service', () => {
       log: () => undefined,
       intervalMs: 60_000,
     });
-    service.register('@omadia/channel-teams', source);
+    service.register('@idaria/channel-teams', source);
     assert.throws(() => service.register('@acme/other', source), /already belongs/);
     assert.throws(() => service.register('@acme/other', { ...source, tenantId: 'not-a-guid' }), /unknown kind or tenant/);
-    service.unregisterChannel('@omadia/channel-teams');
+    service.unregisterChannel('@idaria/channel-teams');
     service.register('@acme/other', source);
     service.stop();
     assert.equal(service.registeredSources()[0]?.channelId, '@acme/other');
@@ -142,11 +142,11 @@ describe('ADR-0300 · directory service', () => {
       revokePersonConnections: async () => ({ revoked: 0, failed: 0 }),
       unlinkPersonIdentities: async () => 0,
       accountStatus: async () => undefined,
-      mayRegister: (channelId) => channelId === '@omadia/channel-teams',
+      mayRegister: (channelId) => channelId === '@idaria/channel-teams',
       log: () => undefined,
     });
-    assert.throws(() => service.register('@omadia/channel-telegram', source), /does not serve/);
-    service.register('@omadia/channel-teams', source);
+    assert.throws(() => service.register('@idaria/channel-telegram', source), /does not serve/);
+    service.register('@idaria/channel-teams', source);
     service.stop();
   });
 });

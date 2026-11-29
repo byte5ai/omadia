@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import type { LlmProvider, LlmResponse } from '@omadia/llm-provider';
+import type { LlmProvider, LlmResponse } from '@idaria/llm-provider';
 import type {
   PrivacyGuardService,
   PrivacyToolErrorRequest,
-} from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 /**
  * The chat path's handling of a THROWN tool exception.
@@ -283,8 +283,8 @@ describe('chat path — a thrown tool exception is withheld from the model', () 
   });
 
   it('withholds the message on the legacy no-deadline path too (dispatch timeout 0)', async () => {
-    const previous = process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'];
-    process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = '0';
+    const previous = process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'];
+    process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = '0';
     try {
       const { provider, seen } = recordingProvider([
         toolCallResponse('odoo_search_partner'),
@@ -302,8 +302,8 @@ describe('chat path — a thrown tool exception is withheld from the model', () 
       assert.equal(notice.includes(EMAIL), false, `raw text on the no-deadline path: ${notice}`);
       assert.match(notice, /^Error: tool `odoo_search_partner` failed with Error \[ref /);
     } finally {
-      if (previous === undefined) delete process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'];
-      else process.env['OMADIA_TOOL_DISPATCH_TIMEOUT_MS'] = previous;
+      if (previous === undefined) delete process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'];
+      else process.env['IDARIA_TOOL_DISPATCH_TIMEOUT_MS'] = previous;
     }
   });
 

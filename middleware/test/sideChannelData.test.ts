@@ -15,9 +15,9 @@ import {
   withDataText,
   withoutDataText,
   type AiDisclosure,
-} from '@omadia/channel-sdk';
-import { MAX_DATA_PAYLOADS_PER_TURN, TurnDataCollector, turnContext } from '@omadia/orchestrator';
-import type { TableData } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { MAX_DATA_PAYLOADS_PER_TURN, TurnDataCollector, turnContext } from '@idaria/orchestrator';
+import type { TableData } from '@idaria/plugin-api';
 
 import { createDataActionRunner } from '../src/triggers/dataActions.js';
 import { createDeliverDataHandler } from '../src/triggers/deliverDataTool.js';

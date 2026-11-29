@@ -1,6 +1,6 @@
 # Database Migrations
 
-Forward-only SQL migrations for the Omadia middleware (Neon Postgres).
+Forward-only SQL migrations for the idaria middleware (Neon Postgres).
 
 ## Convention
 

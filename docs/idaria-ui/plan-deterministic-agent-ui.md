@@ -11,7 +11,7 @@ An agent's canvas interaction splits into two fundamentally different modes:
 1. **Generative** — the model must *create* the view from data it just fetched
    or reasoned about (the variant cards, a one-off summary table). The shape is
    not known ahead of time. This is the compose/skeleton path — *the real magic
-   of Omadia UI*: the orchestrator composes a skeleton, the agent fills it, the
+   of idaria UI*: the orchestrator composes a skeleton, the agent fills it, the
    model decides the layout.
 
 2. **Deterministic** — the result is **fully determined by the plugin**. A
@@ -95,8 +95,8 @@ Tools live in two places, so dispatch tries both in order:
 | Runtime | `middleware/src/plugins/toolPluginRuntime.ts` | register ids on activate (S3c; before, the retired agent runtime) |
 | Invoker | `middleware/src/platform/pluginToolInvoker.ts` | `invokePluginTool(tools, toolId, input)` runs one plugin-registered tool directly |
 | Wiring | `middleware/src/index.ts` | provide `deterministicActionRegistry` + `agentToolInvoker` services |
-| Orchestrator | `packages/omadia-ui-orchestrator/src/plugin.ts` | deterministic branch: native invoke → `agentToolInvoker` fallback |
-| Consumer | `omadia-x-studio` (`load_page`, nav shell) | first agent shipping a deterministic UI |
+| Orchestrator | `packages/idaria-ui-orchestrator/src/plugin.ts` | deterministic branch: native invoke → `agentToolInvoker` fallback |
+| Consumer | `idaria-x-studio` (`load_page`, nav shell) | first agent shipping a deterministic UI |
 
 ## Authoring a deterministic UI in a new agent (recipe)
 

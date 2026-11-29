@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
 import type { Pool } from 'pg';
-import type { WorkflowGraph } from '@omadia/conductor-core';
+import type { WorkflowGraph } from '@idaria/conductor-core';
 
 import { ConductorWorkflowStore, WorkflowSlugExistsError } from '../src/conductor/workflowStore.js';
 

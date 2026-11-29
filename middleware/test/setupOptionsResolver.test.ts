@@ -10,13 +10,13 @@ import { createSetupOptionsResolver, SetupOptionsResolveError } from '../src/plu
 
 const options = [{ value: 'root-1', label: 'Wiki' }];
 const tools = new Map([
-  ['list_notion_roots', { agentId: '@omadia/integration-notion', handler: async () => JSON.stringify(options) }],
+  ['list_notion_roots', { agentId: '@idaria/integration-notion', handler: async () => JSON.stringify(options) }],
 ]);
 
 describe('setup options resolver', () => {
   it('answers from the plugin’s registered tool, parsing its JSON text', async () => {
     const resolver = createSetupOptionsResolver({ tools });
-    assert.deepEqual(await resolver.resolveSetupOptions('@omadia/integration-notion', 'list_notion_roots', {}), options);
+    assert.deepEqual(await resolver.resolveSetupOptions('@idaria/integration-notion', 'list_notion_roots', {}), options);
   });
 
   it('never asks another plugin’s tool of the same name', async () => {

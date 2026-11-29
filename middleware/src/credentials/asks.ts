@@ -57,7 +57,7 @@ import {
   type CredentialStore,
   type NewCredentialGrantInput,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /** Why a store refused to create (or validate) an ask. */
 export type CredentialAskRejection = 'invalid_input' | 'unknown_credential' | 'not_askable' | 'revoked' | 'owner_mismatch';

@@ -14,10 +14,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { StoredTurnAttachment } from '@omadia/channel-sdk';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { StoredTurnAttachment } from '@idaria/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const TERM = 'Projekt Falkenstein';
 const PLACEHOLDER = /PLATZHALTER-CUSTOM-\d+/;
@@ -162,7 +162,7 @@ describe('ADR-0197 — query_dataset metadata operations reach the model in clea
 
 describe('#1967 — render_diagram result in clear, handler on the user value', () => {
   it('hands the model the diagram metadata and the handler the restored title', async () => {
-    const url = 'https://omadia.example/diagrams/dl/abc?sig=xyz';
+    const url = 'https://idaria.example/diagrams/dl/abc?sig=xyz';
     const { afterTool, seen } = await runOne({
       toolName: 'render_diagram',
       input: (first) => {

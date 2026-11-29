@@ -3,13 +3,13 @@
 // without a database (readiness and snapshots are asked live); only the
 // pushes need message subscriptions and are delivered to nobody without them.
 
-import type { ChannelReadinessProvider, MeetingSourceProvider } from '@omadia/channel-sdk';
-import { archetypeAdds, type OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ChannelReadinessProvider, MeetingSourceProvider } from '@idaria/channel-sdk';
+import { archetypeAdds, type OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   CHANNEL_READINESS_SERVICE_NAME,
   SESSION_CAPABILITIES_SERVICE_NAME,
   perCallerService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   resolveFacilitationEngine,

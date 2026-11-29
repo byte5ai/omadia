@@ -12,7 +12,7 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
-import type { ModelPolicy } from '@omadia/plugin-api';
+import type { ModelPolicy } from '@idaria/plugin-api';
 
 import type {
   AgentIdentityComposedPrompt,

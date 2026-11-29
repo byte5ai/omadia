@@ -21,7 +21,7 @@ import { shellLocale } from './shellLocale';
 import { decideNoUpdate, type HoldBack } from './updateHoldBack';
 
 /** Where a user is sent when the automatic path has given up. */
-const RELEASES_URL = 'https://github.com/byte5ai/omadia/releases';
+const RELEASES_URL = 'https://github.com/byte5ai/idaria/releases';
 
 /**
  * The shell's translator (OM-91, #1074).
@@ -117,7 +117,7 @@ export function initUpdater(): void {
       void showUpdaterDialog({
         type: 'error',
         title: t('updater.checkFailed.title', 'Update check failed'),
-        message: t('updater.checkFailed.message', 'omadia could not check for updates.'),
+        message: t('updater.checkFailed.message', 'idaria could not check for updates.'),
         detail: String(err),
       });
       return;
@@ -133,14 +133,14 @@ export function initUpdater(): void {
       message: fillPlaceholders(
         t(
           'updater.unreachable.message',
-          'omadia could not fetch an update on the last {count} starts.',
+          'idaria could not fetch an update on the last {count} starts.',
         ),
         { count: String(consecutiveFailures) },
       ),
       detail: fillPlaceholders(
         t(
           'updater.unreachable.detail',
-          'You are still running {version}. omadia will keep trying in the background. If this persists, download the current version from:\n{releasesUrl}\n\nLast error: {error}',
+          'You are still running {version}. idaria will keep trying in the background. If this persists, download the current version from:\n{releasesUrl}\n\nLast error: {error}',
         ),
         {
           version: app.getVersion(),
@@ -158,7 +158,7 @@ export function initUpdater(): void {
       type: 'info',
       title: t('updater.available.title', 'Update found'),
       message: fillPlaceholders(
-        t('updater.available.message', 'omadia {version} is downloading now.'),
+        t('updater.available.message', 'idaria {version} is downloading now.'),
         { version: info.version },
       ),
       detail: t(
@@ -183,7 +183,7 @@ export function initUpdater(): void {
       title: t('updater.upToDate.title', 'No update available'),
       message: t(
         'updater.upToDate.message',
-        "You're already on the latest version of omadia.",
+        "You're already on the latest version of idaria.",
       ),
       detail: fillPlaceholders(
         t('updater.upToDate.detail', 'Current version: {version}'),
@@ -219,13 +219,13 @@ export function initUpdater(): void {
         type: 'warning',
         title: t('updater.installFailed.title', 'Update could not be applied'),
         message: fillPlaceholders(
-          t('updater.installFailed.message', 'omadia could not install {version}.'),
+          t('updater.installFailed.message', 'idaria could not install {version}.'),
           { version: info.version },
         ),
         detail: fillPlaceholders(
           t(
             'updater.installFailed.detail',
-            'The update was downloaded and applied {attempts} times, but omadia is still running {current}. Something is preventing the installed application from being replaced.\n\nPlease install {version} manually from the omadia releases page, and attach this log if you report it:\n{logFile}',
+            'The update was downloaded and applied {attempts} times, but idaria is still running {current}. Something is preventing the installed application from being replaced.\n\nPlease install {version} manually from the idaria releases page, and attach this log if you report it:\n{logFile}',
           ),
           {
             attempts: String(history?.attempts ?? 0),
@@ -251,12 +251,12 @@ export function initUpdater(): void {
       cancelId: 1,
       title: t('updater.ready.title', 'Update ready'),
       message: fillPlaceholders(
-        t('updater.ready.message', 'omadia {version} is ready to install.'),
+        t('updater.ready.message', 'idaria {version} is ready to install.'),
         { version: info.version },
       ),
       detail: t(
         'updater.ready.detail',
-        'omadia will close, back up your local data, and restart to apply the update.',
+        'idaria will close, back up your local data, and restart to apply the update.',
       ),
     });
     if (response !== 0) return;
@@ -321,7 +321,7 @@ export async function checkForUpdatesManually(): Promise<void> {
     await showUpdaterDialog({
       type: 'error',
       title: t('updater.checkFailed.title', 'Update check failed'),
-      message: t('updater.checkFailed.message', 'omadia could not check for updates.'),
+      message: t('updater.checkFailed.message', 'idaria could not check for updates.'),
       detail: String(err),
     });
   }
@@ -342,12 +342,12 @@ function holdBackDialog(
       ? fillPlaceholders(
           t(
             'updater.osTooOld.messageGeneric',
-            "omadia {version} needs a newer version of this computer's operating system.",
+            "idaria {version} needs a newer version of this computer's operating system.",
           ),
           { version: holdBack.version },
         )
       : fillPlaceholders(
-          t('updater.osTooOld.message', 'omadia {version} needs macOS {macos} or later.'),
+          t('updater.osTooOld.message', 'idaria {version} needs macOS {macos} or later.'),
           { version: holdBack.version, macos: holdBack.macos },
         );
   return {
@@ -357,7 +357,7 @@ function holdBackDialog(
     detail: fillPlaceholders(
       t(
         'updater.osTooOld.detail',
-        'This computer stays on omadia {current} and gets no further updates, security fixes included, until its operating system is updated. After that, omadia offers {version} on its own.',
+        'This computer stays on idaria {current} and gets no further updates, security fixes included, until its operating system is updated. After that, idaria offers {version} on its own.',
       ),
       { current, version: holdBack.version },
     ),
@@ -403,7 +403,7 @@ async function quiesceForInstall(version: string): Promise<boolean> {
   // them looking at a dead window.
   const relaunch = t(
     'updater.notApplied.relaunch',
-    'Your data was not changed. Quit omadia completely and start it again, then retry the update.',
+    'Your data was not changed. Quit idaria completely and start it again, then retry the update.',
   );
   const title = t('updater.notApplied.title', 'Update not applied');
 
@@ -417,14 +417,14 @@ async function quiesceForInstall(version: string): Promise<boolean> {
       message: fillPlaceholders(
         t(
           'updater.notApplied.uncleanMessage',
-          'omadia could not shut down cleanly, so {version} was not installed.',
+          'idaria could not shut down cleanly, so {version} was not installed.',
         ),
         { version },
       ),
       detail: fillPlaceholders(
         t(
           'updater.notApplied.uncleanDetail',
-          'These parts of omadia did not stop: {survivors}.\n\n{relaunch}\n\nIf it keeps happening, attach this log:\n{logFile}',
+          'These parts of idaria did not stop: {survivors}.\n\n{relaunch}\n\nIf it keeps happening, attach this log:\n{logFile}',
         ),
         { survivors: result.survivors.join(', '), relaunch, logFile: logFile() },
       ),
@@ -439,7 +439,7 @@ async function quiesceForInstall(version: string): Promise<boolean> {
     message: fillPlaceholders(
       t(
         'updater.notApplied.prepareMessage',
-        'omadia could not prepare for the update, so {version} was not installed.',
+        'idaria could not prepare for the update, so {version} was not installed.',
       ),
       { version },
     ),

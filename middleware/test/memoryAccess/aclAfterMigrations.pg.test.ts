@@ -33,9 +33,9 @@ import { after, before, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 
 import { probePgTest } from '../_helpers/pgTestDb.js';
 import { runAclContract } from './aclContract.js';
@@ -50,7 +50,7 @@ import { TENANTS, buildWorld, type Item, type MkItem, type TenantKey, type World
 const BASE = '0036_token_usage_cache_write_1h.sql';
 
 const MIGRATIONS_DIR = path.join(
-  path.dirname(createRequire(import.meta.url).resolve('@omadia/knowledge-graph-neon/dist/migrator.js')),
+  path.dirname(createRequire(import.meta.url).resolve('@idaria/knowledge-graph-neon/dist/migrator.js')),
   'migrations',
 );
 

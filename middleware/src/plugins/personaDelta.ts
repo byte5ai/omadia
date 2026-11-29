@@ -2,7 +2,7 @@ import {
   inferPersonaFamily,
   type ClaudePersonaTier,
   type PersonaModelFamily,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { getBaseProfile } from './basePersonas.js';
 import {
@@ -41,7 +41,7 @@ import {
  * mapper ({@link inferFamilyFromModel}), because the turn loop picks the
  * per-family prompt by the same keys.
  */
-export type { PersonaModelFamily } from '@omadia/orchestrator';
+export type { PersonaModelFamily } from '@idaria/orchestrator';
 
 /**
  * Per-family baseline. Every axis carries a 0–100 estimate of the

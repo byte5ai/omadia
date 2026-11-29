@@ -10,24 +10,24 @@
  * Registering a provider also registers its models into the model-registry
  * overlay (so admin/class/role resolution sees them); unregistering cleans both
  * up. A descriptor names a `wireFormat`; the matching adapter (registered into
- * the `LlmAdapterRegistry` by a `@omadia/llm-adapter-*` package) builds the
+ * the `LlmAdapterRegistry` by a `@idaria/llm-adapter-*` package) builds the
  * concrete provider — so a declarative descriptor (no plugin code) drives an
  * existing adapter via baseURL + quirk flags.
  */
-import type { LlmProviderDescriptor } from '@omadia/llm-provider-api';
+import type { LlmProviderDescriptor } from '@idaria/llm-provider-api';
 
 import { registerExternalModels } from './modelRegistry.js';
 
 // The descriptor contract (LlmProviderDescriptor, ProviderQuirks, ProviderPolicy,
 // WireFormat) now lives in the versioned contract package. Re-export it here so
-// existing `@omadia/llm-provider` consumers are unaffected; the runtime catalog
+// existing `@idaria/llm-provider` consumers are unaffected; the runtime catalog
 // below is unchanged.
 export type {
   LlmProviderDescriptor,
   ProviderPolicy,
   ProviderQuirks,
   WireFormat,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 export class LlmProviderCatalog {
   private readonly entries = new Map<
@@ -43,7 +43,7 @@ export class LlmProviderCatalog {
    * descriptor is remembered as the base layer for its id.
    *
    * A plugin may contribute a provider under a built-in id (the Hub's
-   * `@omadia/plugin-llm-anthropic` ships `id: anthropic`) and legitimately
+   * `@idaria/plugin-llm-anthropic` ships `id: anthropic`) and legitimately
    * replaces the bundled entry while installed. Before #1451 its UNINSTALL
    * left the id with no entry at all until the next restart, which took the
    * built-in provider down with it: no Anthropic model in the registry, every

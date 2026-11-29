@@ -1,6 +1,6 @@
 # docs/ — Navigations-Index
 
-Dieser Ordner ist das kollektive Gedächtnis des Omadia-Projekts. Mehrere Agents (Claude Code, teilweise parallel) arbeiten am Projekt — **verbindliche Regeln stehen in [`/AGENTS.md`](../AGENTS.md)**. Dieses README hilft dir, das richtige Dokument in Sekunden zu finden.
+Dieser Ordner ist das kollektive Gedächtnis des idaria-Projekts. Mehrere Agents (Claude Code, teilweise parallel) arbeiten am Projekt — **verbindliche Regeln stehen in [`/AGENTS.md`](../AGENTS.md)**. Dieses README hilft dir, das richtige Dokument in Sekunden zu finden.
 
 ## Einstiegsreihenfolge (neue Session, neuer Agent)
 
@@ -24,8 +24,8 @@ Dieser Ordner ist das kollektive Gedächtnis des Omadia-Projekts. Mehrere Agents
 | [`security-architecture.md`](security-architecture.md) | Security-Design-Patterns (Vault-Credentials, Proxy-Routes, Scope-Locked Sub-Agents, signed URLs) | Bei Security-Architektur-Änderungen | Security-Thread |
 | [`model-gateway-call-sites.md`](model-gateway-call-sites.md) | Jede Modell-Aufrufstelle mit ihrem Ausführungskontext (Spec 2042 §5.10, #2053) und die Lücken bis zum `enforce`-Schritt | Bei jeder neuen Modell-Aufrufstelle | Wer die Aufrufstelle einführt |
 | [`creating-plugins.md`](creating-plugins.md) | HowTo: Plugin bauen (Scaffold → Manifest → ZIP) + Publish auf den Hub | Bei Änderungen am Package-Contract / Publish-Flow | Plugin-/Registry-Thread |
-| [`teams-multi-agent-identities.md`](teams-multi-agent-identities.md) | HowTo: mehrere omadia-Agenten als eigene benannte Bots in Microsoft Teams (Provisionierung, Team-Zuordnung, Rechte, Persona, Kontext-Memory-ACL) | Bei Änderungen an der Teams-Identitäts-Provisionierung oder an `teamsProvisioner@1` | Epic-#860-Thread |
-| [`ai-act-transparency.md`](ai-act-transparency.md) | Was omadia bei KI-Antworten kennzeichnet und was **nicht** (EU AI Act Art. 50) + DE/EN-Textbausteine für die Transparenzseite. Bindend: keine Aussage ohne Codestelle | Bei jeder Änderung an Kennzeichnung oder Provenienz-Markierung | Epic-#642-Thread |
+| [`teams-multi-agent-identities.md`](teams-multi-agent-identities.md) | HowTo: mehrere idaria-Agenten als eigene benannte Bots in Microsoft Teams (Provisionierung, Team-Zuordnung, Rechte, Persona, Kontext-Memory-ACL) | Bei Änderungen an der Teams-Identitäts-Provisionierung oder an `teamsProvisioner@1` | Epic-#860-Thread |
+| [`ai-act-transparency.md`](ai-act-transparency.md) | Was idaria bei KI-Antworten kennzeichnet und was **nicht** (EU AI Act Art. 50) + DE/EN-Textbausteine für die Transparenzseite. Bindend: keine Aussage ohne Codestelle | Bei jeder Änderung an Kennzeichnung oder Provenienz-Markierung | Epic-#642-Thread |
 | [`getting-started.md`](getting-started.md) | Lokale Installation, erster Lauf, optionale Features, Troubleshooting (öffentlich, Englisch, aus dem README ausgelagert) | Bei Änderungen an Quickstart, Overlays oder Setup-Wizard | Feature-Agents |
 | [`deployment.md`](deployment.md) | Render, Fly.io, eigener Host, Pflicht-Secrets für Produktion (öffentlich, Englisch) | Bei neuen Deploy-Zielen oder Boot-Pflicht-Secrets | Feature-Agents |
 | [`fly-deploy.md`](fly-deploy.md) | Deploy **unserer** Fly-Instanz (`odoo-bot-middleware` + `odoo-bot-harness`) via `scripts/fly-deploy.sh`: Flags, Env-Vars, Lock, Live-Verifikation | Bei Änderungen am Skript oder am Deploy-Rezept | Wer das Skript ändert |

@@ -147,12 +147,12 @@ jobs:
           # Use the GitHub Actions bot so the tagger is attributable.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$new" -m "omadia $new"
+          git tag -a "$new" -m "idaria $new"
           git push origin "$new"
           # --draft, NOT --latest: see TWO-PHASE PUBLISH at the top of this file.
           # The `promote-release` job below publishes it once macOS clients can
           # actually resolve an update for it.
-          gh release create "$new" --notes-file /tmp/release-notes.md --title "omadia $new" --draft
+          gh release create "$new" --notes-file /tmp/release-notes.md --title "idaria $new" --draft
           # Hand the new tag to the publish-images job below. A GITHUB_TOKEN
           # release does not fire a `release` event, so the image build must run
           # here in the same workflow rather than via an event trigger.

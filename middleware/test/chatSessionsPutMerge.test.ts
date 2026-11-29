@@ -13,9 +13,9 @@ import type { AddressInfo } from 'node:net';
 import type { Server } from 'node:http';
 
 import express from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { ChatSessionStore } from '@omadia/orchestrator';
-import type { ChatMessage, ChatSession } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { ChatSessionStore } from '@idaria/orchestrator';
+import type { ChatMessage, ChatSession } from '@idaria/orchestrator';
 
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';

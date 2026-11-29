@@ -18,8 +18,8 @@ import {
   speakerLine,
   type OutgoingInteractive,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import { CARD_QUESTION_KINDS, type AgentSpeaker, type CardQuestion, type CardQuestionKind, type QuestionCard } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { CARD_QUESTION_KINDS, type AgentSpeaker, type CardQuestion, type CardQuestionKind, type QuestionCard } from '@idaria/plugin-api';
 
 const mira: AgentSpeaker = { kind: 'agent', agentId: 'a-mira', slug: 'mira', displayName: 'Mira' };
 const jonas: AgentSpeaker = { kind: 'agent', agentId: 'a-jonas', slug: 'jonas', displayName: 'Jonas' };

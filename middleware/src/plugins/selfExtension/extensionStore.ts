@@ -14,7 +14,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-import type { ApprovedExtension } from '@omadia/plugin-api';
+import type { ApprovedExtension } from '@idaria/plugin-api';
 
 interface ExtensionIndex {
   version: 1;

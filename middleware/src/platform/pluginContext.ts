@@ -64,15 +64,15 @@ import {
   LlmScopeRequiredError,
   RawModelServiceRefusedError,
   GraphServiceRefusedError,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool } from 'pg';
-import type { DomainTool } from '@omadia/orchestrator';
+import type { DomainTool } from '@idaria/orchestrator';
 import {
   MEMORY_TOOL_NAME,
   today,
   turnContext,
-} from '@omadia/orchestrator';
-import { MemoryToolHandler } from '@omadia/memory';
+} from '@idaria/orchestrator';
+import { MemoryToolHandler } from '@idaria/memory';
 import {
   isClassRef,
   modelForClass,
@@ -81,7 +81,7 @@ import {
   resolveModelRefStrict,
   type ModelClass,
   type ProviderId,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import type { JobScheduler } from '../plugins/jobScheduler.js';
@@ -102,7 +102,7 @@ import { createLlmProviderFromNeutral } from './anthropicLlmProvider.js';
 import { pluginLlmUsageSource, recordPluginLlmUsage } from './pluginLlmUsage.js';
 import { shieldPluginLlmCall } from './pluginLlmPrivacy.js';
 import { builtinClassDefault } from './builtinLlmProviders.js';
-import type { NativeToolRegistry } from '@omadia/orchestrator';
+import type { NativeToolRegistry } from '@idaria/orchestrator';
 import type { PluginRouteRegistry } from './pluginRouteRegistry.js';
 import type { NotificationRouter } from './notificationRouter.js';
 import type { UiRouteCatalog } from './uiRouteCatalog.js';
@@ -132,7 +132,7 @@ import {
   rawModelServiceAccess,
   versionedServiceRef,
 } from './pluginServiceGrants.js';
-import { executionContextChain } from '@omadia/usage-telemetry';
+import { executionContextChain } from '@idaria/usage-telemetry';
 import { inboundProcessing, isInboundProcessingService } from './modelGatewayServices.js';
 import {
   createSqlGate,
@@ -150,7 +150,7 @@ import {
 
 /**
  * The plugin-facing types (PluginContext, SecretsAccessor, ConfigAccessor,
- * MissingSecretError, MissingConfigError) live in @omadia/plugin-api so
+ * MissingSecretError, MissingConfigError) live in @idaria/plugin-api so
  * that every plugin package can import them without reaching back into the
  * middleware kernel. This file re-exports them so existing host-side imports
  * keep working, and hosts the runtime implementation (createPluginContext)
@@ -173,8 +173,8 @@ export {
   type ServicesAccessor,
   type ToolsAccessor,
   type UiRoutesAccessor,
-} from '@omadia/plugin-api';
-import { nativeToolResultText } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { nativeToolResultText } from '@idaria/plugin-api';
 
 export interface CreatePluginContextOptions {
   agentId: string;
@@ -481,7 +481,7 @@ export function createPluginContext(
     // Same gate as `get` on purpose: a name a plugin may not read is a name it
     // may not redefine. The legal wrapping pattern is unaffected — a decorator
     // declares the name it wraps under `requires:`/`optional_requires:`
-    // (`@omadia/orchestrator-extras` declares `knowledgeGraph@^1`), and a
+    // (`@idaria/orchestrator-extras` declares `knowledgeGraph@^1`), and a
     // plugin re-wrapping its OWN registration is already 'self-provided'.
     replace<T>(name: string, impl: T): () => void {
       assertServiceGranted(name, 'replace');
@@ -508,7 +508,7 @@ export function createPluginContext(
   // raw-TCP `outbound_tcp` path. See the `http`/`net` block below.)
 
   // Memory accessor: present when the manifest declares memory permissions
-  // AND the memory provider plugin (`@omadia/memory`) has published its store
+  // AND the memory provider plugin (`@idaria/memory`) has published its store
   // into the service registry. The accessor is scoped per-plugin AND
   // per-orchestrator to /memories/orchestrators/<agentSlug>/plugins/<pluginId>/
   // — the active Agent slug is resolved from the turn context at call time, so
@@ -1743,7 +1743,7 @@ function resolveActiveProvider(
   if (typeof pinned === 'string' && pinned.trim().length > 0) {
     return pinned.trim();
   }
-  const global = registry.get('@omadia/orchestrator')?.config?.['llm_provider'];
+  const global = registry.get('@idaria/orchestrator')?.config?.['llm_provider'];
   return typeof global === 'string' && global.trim().length > 0
     ? global.trim()
     : 'anthropic';
@@ -2269,7 +2269,7 @@ function manifestRecord(value: unknown): Readonly<Record<string, unknown>> | und
 
 function createScratchAccessor(agentId: string): ScratchDirAccessor {
   // Sanitise the agentId for use as a directory name. Dot-separated ids
-  // (@omadia/agent-seo-analyst) are already safe on posix filesystems, but
+  // (@idaria/agent-seo-analyst) are already safe on posix filesystems, but
   // we paranoia-clamp anyway — a future upload validator that accepts
   // looser ids should not turn into a path-traversal vector.
   const safe = agentId.replace(/[^A-Za-z0-9._-]/g, '_');

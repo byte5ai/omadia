@@ -23,7 +23,7 @@ const NVM_VERSIONS_MARKER = path.join('.nvm', 'versions', 'node');
 const createdHomes: string[] = [];
 
 function makeHome(): string {
-  const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'omadia-pathenv-'));
+  const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'idaria-pathenv-'));
   createdHomes.push(homeDir);
   return homeDir;
 }

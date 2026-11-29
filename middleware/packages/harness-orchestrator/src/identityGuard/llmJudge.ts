@@ -7,9 +7,9 @@
  * guard as `unavailable` (fail-closed).
  */
 
-import type { LlmProvider } from '@omadia/llm-provider';
-import { collectText, textMessage } from '@omadia/llm-provider';
-import { recordUsage, usageTokensFromLlm } from '@omadia/usage-telemetry';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { collectText, textMessage } from '@idaria/llm-provider';
+import { recordUsage, usageTokensFromLlm } from '@idaria/usage-telemetry';
 
 import { VERDICT_JUDGE_MAX_TOKENS, VERDICT_JUDGE_REASONING } from '../classifierBudgets.js';
 

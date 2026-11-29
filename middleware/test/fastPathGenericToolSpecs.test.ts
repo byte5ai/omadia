@@ -1,5 +1,5 @@
 /**
- * Generic planner specs (`@omadia/fast-path` genericToolSpecs.ts): the read
+ * Generic planner specs (`@idaria/fast-path` genericToolSpecs.ts): the read
  * tools of EVERY plugin become plannable from their own registry definition.
  *
  *   1. spec derivation — only `isRowTool` names, catalog wins, name order,
@@ -18,14 +18,14 @@
  *   8. an itemsPath that resolves to nothing uses the one record array.
  *
  * The canvas side (a generic or sub-agent tool fills a canvas table) is tested
- * in the @omadia/ui-orchestrator plugin repo.
+ * in the @idaria/ui-orchestrator plugin repo.
  */
 
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import {
   type ChatStreamEvent,
@@ -441,7 +441,7 @@ const entry = (def: FastPathToolDefinition, over: Partial<Entry> = {}): Entry =>
   name: def.name,
   spec: { name: def.name, description: def.description ?? '', input_schema: def.input_schema as Record<string, unknown> },
   handler: () => Promise.resolve('{}'),
-  agentId: '@omadia/test-plugin',
+  agentId: '@idaria/test-plugin',
   ...over,
 });
 
@@ -528,7 +528,7 @@ describe('generic tool specs — orchestrator wiring', () => {
 
 // ── 7. sub-agent tools (`via` their domain tool) ───────────────────────────
 
-const AGENT_ID = '@omadia/agent-crm';
+const AGENT_ID = '@idaria/agent-crm';
 const VIA = 'query_crm';
 /** the sub-agent's own read tool, as the orchestrator offers it */
 const viaDef = (invoked: string[]): FastPathToolDefinition => ({

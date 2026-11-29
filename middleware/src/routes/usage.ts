@@ -3,12 +3,12 @@ import type { Request, Response } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 
-import { createEcbEurRateSource, getUsageDashboard, type FxRate } from '@omadia/usage-telemetry';
+import { createEcbEurRateSource, getUsageDashboard, type FxRate } from '@idaria/usage-telemetry';
 
 /**
  * Cost-telemetry read surface for the web-ui dashboard. Mounted at
  * `/api/usage`. Read-only aggregations over the append-only `token_usage`
- * ledger written by @omadia/usage-telemetry.
+ * ledger written by @idaria/usage-telemetry.
  *
  *   GET /dashboard?since&until&bucket&tz   totals + per-model + per-source + series
  *                                          + `fx` (ECB USD→EUR rate, or null)
@@ -54,7 +54,7 @@ const QuerySchema = z.object({
 const PG_INVALID_PARAMETER_VALUE = '22023';
 
 function requireSessionUserId(req: Request, res: Response): string | null {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id) {
     res.status(401).json({ code: 'auth.required', message: 'login required' });
     return null;

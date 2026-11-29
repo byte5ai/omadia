@@ -143,7 +143,7 @@ export interface Workaround {
   id: string;
   issueRef: IssueRef;
   /** Stacktrace-hash + error-code, also embedded in the issue body as
-   *  `<!-- omadia-fingerprint: <hash> -->` so we can dedupe and validate
+   *  `<!-- idaria-fingerprint: <hash> -->` so we can dedupe and validate
    *  operator-supplied issue numbers in browser-submit mode. */
   fingerprint: string;
   /** One- or two-sentence operator-facing summary of what the workaround

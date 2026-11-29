@@ -15,9 +15,9 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, it } from 'node:test';
 
-import { admitModelCall } from '@omadia/llm-provider';
-import type { AgentGraphStore, ConfigStore } from '@omadia/orchestrator';
-import { resetModelGatewayForTests, setModelGatewayMode } from '@omadia/usage-telemetry';
+import { admitModelCall } from '@idaria/llm-provider';
+import type { AgentGraphStore, ConfigStore } from '@idaria/orchestrator';
+import { resetModelGatewayForTests, setModelGatewayMode } from '@idaria/usage-telemetry';
 import express from 'express';
 
 import { PLUGIN_BUILDER_PREVIEW, PLUGIN_BUILDER_TURN, SKILL_VERIFICATION } from '../src/platform/modelWorkKinds.js';
@@ -104,7 +104,7 @@ describe('criterion 37: the builders are operator jobs, not agents', () => {
     try {
       const res = await mounted.scan();
       assert.equal(res.status, 200, await res.clone().text());
-      assert.ok(res.headers.get('x-omadia-operator-job'), 'named as an operator job');
+      assert.ok(res.headers.get('x-idaria-operator-job'), 'named as an operator job');
       assert.deepEqual(mounted.calls, ['complete']);
       // The run is recorded as finished once the response went out.
       let run = (await mounted.runs.list())[0];

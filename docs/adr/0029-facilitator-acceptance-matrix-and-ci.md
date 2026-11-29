@@ -12,7 +12,7 @@ Accepted
 Spec B §9 lists 64 acceptance criteria for native facilitators. #2068 asks for an end-to-end
 and race acceptance suite: every criterion mapped to an automated test that fails on
 regression, with a simulated channel and a fake clock, in CI. By 2026-11-21 most criteria had
-tests, spread over some 70 files in `omadia-agent-facilitator` and over the kernel's suite,
+tests, spread over some 70 files in `idaria-agent-facilitator` and over the kernel's suite,
 but nothing said which test proves which criterion, several criteria had only parts tested,
 and the plugin repository had no CI at all: its gates ran only on a developer's machine.
 Criteria 23 to 28 cross the kernel/plugin boundary (scopes, grants, process-bound reads),
@@ -25,13 +25,13 @@ and criterion 13 asks for a manual check on a real Teams instance.
 - The engine lives in the plugin (ADR 0022), so the end-to-end proof lives there too; the
   kernel proves its contract half in its own suite.
 - The mapping must not rot: a renamed or deleted test has to break something.
-- `@omadia/plugin-api` is not published to npm; the plugin builds against a kernel checkout.
+- `@idaria/plugin-api` is not published to npm; the plugin builds against a kernel checkout.
 
 ## Decision Outcome
 
 - **One matrix, in the plugin repository:** `docs/acceptance-matrix.md` in
-  `omadia-agent-facilitator` maps each criterion 1 to 64 to its plugin tests and, where the
-  criterion crosses a boundary, to the kernel's (`omadia:`) and the Teams channel's
+  `idaria-agent-facilitator` maps each criterion 1 to 64 to its plugin tests and, where the
+  criterion crosses a boundary, to the kernel's (`idaria:`) and the Teams channel's
   (`teams:`) tests. The plugin side is end to end on the fake kernel (a simulated channel per
   transport: Teams, Slack, Discord, Telegram), a fake clock and a real Postgres, restarts as a
   new engine on the same database.
@@ -45,14 +45,14 @@ and criterion 13 asks for a manual check on a real Teams instance.
   no row or more than one, a row names no plugin test, a referenced test title no longer
   exists, or a test named after a criterion ("21. ...") is missing from that row.
 - **CI for the plugin:** a GitHub Actions workflow checks the plugin out next to
-  byte5ai/omadia (sparse: the plugin-api package and the zip extractor the package test
-  mirrors), builds `@omadia/plugin-api`, and runs typecheck, build, the matrix check and the
+  byte5ai/idaria (sparse: the plugin-api package and the zip extractor the package test
+  mirrors), builds `@idaria/plugin-api`, and runs typecheck, build, the matrix check and the
   whole suite on a throwaway Postgres. `FACILITATOR_TEST_REQUIRE_PG=1` turns "Postgres-backed
   tests skipped" into a failed run. A manual run can name a kernel ref to test against an
   unreleased contract.
 - **Criterion 13:** the §6.2 contract tests run on the simulated Bot Framework/Graph transport
-  in `omadia-channel-teams`; the manual checklist on a real instance
-  (`docs/facilitator-live-verification.md` there) is recorded in omadia-channel-teams#43. The
+  in `idaria-channel-teams`; the manual checklist on a real instance
+  (`docs/facilitator-live-verification.md` there) is recorded in idaria-channel-teams#43. The
   field scenario in Slack, Discord and Telegram is a plugin test. The two placeholder tests that
   were always skipped (13, and the kernel half of 10) are removed; the matrix points to where
   each is proven.
@@ -72,6 +72,6 @@ and criterion 13 asks for a manual check on a real Teams instance.
 
 ## More Information
 
-- byte5ai/omadia#2068; spec `specs/2043-native-facilitators/spec.md` §9.
+- byte5ai/idaria#2068; spec `specs/2043-native-facilitators/spec.md` §9.
 - Plugin: `docs/acceptance-matrix.md`, `scripts/check-acceptance-matrix.mjs`,
   `.github/workflows/ci.yml`, `AGENTS.md` ("Acceptance matrix and CI").

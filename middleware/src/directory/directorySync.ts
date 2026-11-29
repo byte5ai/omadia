@@ -8,7 +8,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { DirectoryDeltaResult, DirectoryPersonChange, DirectorySource } from '@omadia/channel-sdk';
+import type { DirectoryDeltaResult, DirectoryPersonChange, DirectorySource } from '@idaria/channel-sdk';
 
 import type { DirectoryPerson, DirectoryStore } from './directoryStore.js';
 

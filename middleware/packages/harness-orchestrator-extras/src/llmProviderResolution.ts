@@ -43,7 +43,7 @@
  * significance scorer — issue a plain `complete()` with a JSON/keyword
  * instruction and no `tools`, so they are inside that envelope.
  */
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 
 /** The historical default, kept as the last candidate. */
 export const DEFAULT_EXTRAS_PROVIDER_ID = 'anthropic';

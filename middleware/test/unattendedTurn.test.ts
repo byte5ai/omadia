@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   UNATTENDED_DROPPED_TOOLS,
   toolsForTurn,
-} from '@omadia/orchestrator/dist/toolsOffTurn.js';
+} from '@idaria/orchestrator/dist/toolsOffTurn.js';
 
 describe('#1770 / ADR 0242 — tool list of an unattended turn', () => {
   const build = () => [{ name: 'memory' }, { name: 'ask_user_choice' }, { name: 'suggest_follow_ups' }, { name: 'odoo_search' }];

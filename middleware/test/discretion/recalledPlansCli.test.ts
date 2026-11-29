@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PassThrough } from 'node:stream';
 
-import type { KnowledgeGraph, ProcessMemoryService, ProcessRecord, RecalledContext } from '@omadia/plugin-api';
+import type { KnowledgeGraph, ProcessMemoryService, ProcessRecord, RecalledContext } from '@idaria/plugin-api';
 
 import type { ChatStreamEvent, ChatTurnInput } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { CliChatAgent, type CliChatAgentDeps } from '../../packages/harness-orchestrator/src/cliChatAgent.js';
@@ -66,7 +66,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },
@@ -310,11 +310,11 @@ const CLI_LINES = [
 ];
 
 const SIGNED_LINK = 'https://files.example.test/hr.xlsx?sig=w42-cli-signed';
-/** #2342 — a turn that called one omadia tool before answering. */
+/** #2342 — a turn that called one idaria tool before answering. */
 const CLI_TOOL_LINES = [
   line({
     type: 'assistant',
-    message: { content: [{ type: 'tool_use', id: 'tu-1', name: 'mcp__omadia__report_tool', input: {} }] },
+    message: { content: [{ type: 'tool_use', id: 'tu-1', name: 'mcp__idaria__report_tool', input: {} }] },
   }),
   line({
     type: 'user',

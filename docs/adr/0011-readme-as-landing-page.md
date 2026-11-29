@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-10-09
-- **Deciders:** Product owner (omadia), docs maintainers
+- **Deciders:** Product owner (idaria), docs maintainers
 - **Supersedes:** the section order agreed in issue #400 (quickstart above the
   pitch video)
 
@@ -29,11 +29,11 @@ guides go so that they stay accurate and tested?**
 
 ## Decision Drivers
 
-- The README has to explain and sell omadia to someone who arrives cold, and
+- The README has to explain and sell idaria to someone who arrives cold, and
   hand them a working install.
 - Every security statement stays true and stays tied to the code by a test.
 - The shape must hold over time, so a later change does not regrow the walls.
-- omadia's copy voice: calm, declarative, short sentences, no em dash, no
+- idaria's copy voice: calm, declarative, short sentences, no em dash, no
   middle dot, no negation-reveal hook.
 
 ## Sources
@@ -43,17 +43,17 @@ Benchmark READMEs, fetched on 2026-10-09 through the GitHub API
 mastra-ai/mastra, twentyhq/twenty, langgenius/dify, PostHog/posthog,
 supabase/supabase, open-webui/open-webui, langfuse/langfuse, calcom/cal.com,
 activepieces/activepieces. They were picked as widely starred open-source
-projects in omadia's space (agents, AI apps, self-hosted business software).
+projects in idaria's space (agents, AI apps, self-hosted business software).
 
-Earlier omadia README work this decision builds on: #211 and #212
+Earlier idaria README work this decision builds on: #211 and #212
 (conversion-focused hero, capability list), #369 and #373 to #375
 (differentiators, wordmark banner, inline pitch video, copy cleanup), #377
 (multiplayer in the opening sentence), #400 (quickstart order), #408 (table
 label layout).
 
-Facts used in the README copy: the plugin catalog of the omadia hub
-(`https://hub.omadia.ai/registry/index.json`, 30 plugins on 2026-10-09),
-the pilot page `https://omadia.ai/contact`, and the existing docs.
+Facts used in the README copy: the plugin catalog of the idaria hub
+(`https://hub.idaria.ai/registry/index.json`, 30 plugins on 2026-10-09),
+the pilot page `https://idaria.ai/contact`, and the existing docs.
 
 ## Method
 
@@ -87,7 +87,7 @@ For each README, code blocks and HTML comments were removed first. Then:
 | Langfuse | 392 | 3,138 | 55 | 22 | 0.5 | 3.2 |
 | cal.com² | 837 | 4,197 | 251 | 31 | 2.5 | 2.2 |
 | Activepieces | 488 | 4,291 | 55 | none | 0.5 | 2.2 |
-| **omadia before** | **612** | **5,300** | **822** | **308** | **3.5** | **2.0** |
+| **idaria before** | **612** | **5,300** | **822** | **308** | **3.5** | **2.0** |
 
 ¹ Mostly the translations list. ² The README of a community fork that doubles
 as its developer guide; an outlier, not a model.
@@ -103,7 +103,7 @@ capabilities, call to action, depth, community.
 
 - **Identity in one sentence.** "Supabase is the Postgres development
   platform." "PostHog is your product's context layer." "Twenty is the CRM you
-  build, ship, and version like the rest of your stack." omadia's own sentence
+  build, ship, and version like the rest of your stack." idaria's own sentence
   ("a self-hostable, multiplayer agentic OS that makes AI dependable enough
   for real work") already met this standard.
 - **Visual proof right after the opening.** n8n, Supabase, PostHog, Langfuse
@@ -115,7 +115,7 @@ capabilities, call to action, depth, community.
 - **Depth on demand.** Documentation index, community channels, license, each
   short.
 
-omadia before: Prerequisites and a production-secrets warning came first, and
+idaria before: Prerequisites and a production-secrets warning came first, and
 the opening sentence was followed by 33 lines of exceptions.
 
 ### Wording
@@ -123,7 +123,7 @@ the opening sentence was followed by 33 lines of exceptions.
 - **Capabilities lead with the outcome and an active verb.** n8n: "Connect to
   OpenAI, Anthropic, Google, or open-source models and switch providers
   without changing your architecture." mastra: "Connect to 40+ providers
-  through one standard interface." omadia before: "Optional and off by
+  through one standard interface." idaria before: "Optional and off by
   default. Once switched on, it checks …"
 - **Concrete numbers as proof.** "1500+ integrations", "40+ providers",
   "self-hosted in minutes", "in under a minute".
@@ -145,7 +145,7 @@ the opening sentence was followed by 33 lines of exceptions.
 
 Chosen option: **C**, because it is the only option that serves both the
 reader and the guard. Option A keeps the walls: every limit sentence must stay
-somewhere, and the README is the wrong place for it. Option B hides omadia's
+somewhere, and the README is the wrong place for it. Option B hides idaria's
 strongest differentiators, the Privacy Shield and the answer verifier.
 
 The rules that follow from it are written down in
@@ -156,7 +156,7 @@ The rules that follow from it are written down in
    community, license.
 2. Each capability is one bold label linked to its doc, then one or two
    sentences that open with what the reader gets, as an active verb.
-3. A default is written as an action ("Switch it on, and omadia checks …"),
+3. A default is written as an action ("Switch it on, and idaria checks …"),
    not as a qualifier ("Opt-in.").
 4. Numbers only where they are true and sourced (hub catalog, container count).
 5. Defaults and limits go to `docs/trust-and-privacy.md`; install and

@@ -17,7 +17,7 @@ import { directDatabaseUrl, isPooledDatabaseUrl } from '../packages/harness-orch
 
 const POOLED = 'postgres://app:pw@ep-cool-moon-123456-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require';
 const DIRECT = 'postgres://app:pw@ep-cool-moon-123456.eu-central-1.aws.neon.tech/neondb?sslmode=require';
-const LOCAL = 'postgres://omadia:pw@127.0.0.1:5432/omadia';
+const LOCAL = 'postgres://idaria:pw@127.0.0.1:5432/idaria';
 
 describe('direct database address for session state', () => {
   it('recognises a Neon pooled address and nothing else', () => {

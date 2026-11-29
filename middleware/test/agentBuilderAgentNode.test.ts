@@ -16,7 +16,7 @@ import type {
   AgentRow,
   BuiltOrchestrator,
   OrchestratorRegistry,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { agentNode } from '../src/routes/agentBuilder.js';
 

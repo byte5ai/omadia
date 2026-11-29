@@ -1,7 +1,7 @@
 /**
  * #2310 / ADR-0273 — a deleted API key takes its public MCP binding with it.
  *
- * API keys live in `@omadia/channel-api`'s vault namespace, the bindings in
+ * API keys live in `@idaria/channel-api`'s vault namespace, the bindings in
  * Postgres (`public_mcp_key_bindings`, no foreign key possible). The plugin's
  * key-delete route calls this kernel service (`publicMcpKeyBindings`) after a
  * delete. The kernel removes the binding only when the key is really gone from

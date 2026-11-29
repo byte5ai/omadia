@@ -2,7 +2,7 @@
 #
 # Builds + pushes the multi-arch (amd64+arm64) middleware + web-ui images to
 # GHCR. Two modes via the `version` input:
-#   - version == ''  -> edge build: ghcr.io/byte5ai/omadia-*:edge + :sha-<short>
+#   - version == ''  -> edge build: ghcr.io/byte5ai/idaria-*:edge + :sha-<short>
 #   - version set     -> release build: :X.Y.Z + :vX.Y.Z + :X.Y + :vX.Y + :latest
 #
 # Lives as a reusable `workflow_call` so the edge path (release.yml, on push to
@@ -53,7 +53,7 @@ jobs:
       matrix:
         include:
           - name: middleware
-            image: ghcr.io/byte5ai/omadia-middleware
+            image: ghcr.io/byte5ai/idaria-middleware
             context: .
             dockerfile: ./Dockerfile
             # Bundle the official Claude CLI into the published middleware image
@@ -63,7 +63,7 @@ jobs:
             build_args: |
               INSTALL_SUBSCRIPTION_CLIS=true
           - name: web-ui
-            image: ghcr.io/byte5ai/omadia-web-ui
+            image: ghcr.io/byte5ai/idaria-web-ui
             context: ./web-ui
             dockerfile: ./web-ui/Dockerfile
             # MIDDLEWARE_URL is a runtime setting since the /bot-api and /p
@@ -73,10 +73,10 @@ jobs:
           # Updater sidecar (#432) — the opt-in self-update executor. Rides
           # THIS workflow so its tag moves in lockstep with the middleware it
           # updates, which is what lets docker-compose.update.yaml pull it by
-          # the same ${OMADIA_VERSION} as everything else. Zero npm deps, so
+          # the same ${IDARIA_VERSION} as everything else. Zero npm deps, so
           # the build is seconds; context is the sidecar dir alone.
           - name: updater
-            image: ghcr.io/byte5ai/omadia-updater
+            image: ghcr.io/byte5ai/idaria-updater
             context: ./middleware/sidecars/updater
             dockerfile: ./middleware/sidecars/updater/Dockerfile
     steps:
@@ -138,7 +138,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            OMADIA_VERSION=${{ steps.guard.outputs.stamp }}
+            IDARIA_VERSION=${{ steps.guard.outputs.stamp }}
             ${{ matrix.build_args }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

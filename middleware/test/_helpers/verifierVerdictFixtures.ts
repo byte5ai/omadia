@@ -9,7 +9,7 @@ import type {
   ClaimVerdict,
   VerifierSkipReason,
   VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 /** The claim every fixture verdict is about; its text is the figure the
  *  scripted answers state. */

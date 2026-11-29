@@ -46,7 +46,7 @@ them twice, the count stayed at "1 of 2", and "everyone voted" never closed a vo
    the web chat;
 4. then the turn's user id.
 
-One helper, `conversationPrincipal` (`@omadia/orchestrator`), produces the conversation form
+One helper, `conversationPrincipal` (`@idaria/orchestrator`), produces the conversation form
 for every path that names a person to a facilitation:
 - the caller of a tool call (`buildToolCallContext`);
 - the author of a stored message and a roster participant (`principalOfChannelUser`).
@@ -66,7 +66,7 @@ unchanged.
 
 ## More Information
 
-- Live findings: byte5ai/omadia-channel-discord#6, byte5ai/omadia-channel-telegram#8.
+- Live findings: byte5ai/idaria-channel-discord#6, byte5ai/idaria-channel-telegram#8.
 - Test: `middleware/test/toolCallCallerPrincipal.test.ts`, one case each for Teams, Slack, Discord and
   Telegram.
 - Related: ADR 0026 (authorship of spoken contributions), spec 2042 §5.3 (routing principal).

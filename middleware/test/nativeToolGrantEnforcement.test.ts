@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import Anthropic from '@anthropic-ai/sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -21,7 +21,7 @@ import { ToolDispatchService } from '../packages/harness-orchestrator/src/toolDi
  * the real one, shared by every agent, exactly as in production.
  */
 
-const ODOO_PLUGIN = '@omadia/integration-odoo';
+const ODOO_PLUGIN = '@idaria/integration-odoo';
 const TOOL = 'odoo_version';
 const RUNTIME = { model: 'm', maxTokens: 100, maxToolIterations: 4 };
 
@@ -136,7 +136,7 @@ test('kernel-registered tools (no owning plugin) and memory stay available to ev
   assert.equal(orch.isToolGranted('run_stored_process', undefined), true);
   // The memory provider only backs the store; the kernel scopes what each
   // Agent sees, so un-granting the provider must not take memory away.
-  assert.equal(orch.isToolGranted('memory', '@omadia/memory'), true);
+  assert.equal(orch.isToolGranted('memory', '@idaria/memory'), true);
   assert.equal(orch.isToolGranted(TOOL, ODOO_PLUGIN), false);
 });
 

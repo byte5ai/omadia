@@ -41,7 +41,7 @@ import {
   LedgerNameError,
   SqlPermissionError,
   type SqlPermission,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { PluginCatalog } from '../plugins/manifestLoader.js';
 
@@ -56,7 +56,7 @@ import type { PluginCatalog } from '../plugins/manifestLoader.js';
  * asks "this plugin did not declare `permissions.sql`". For a plugin that has
  * done C2b's work the two sets are DISJOINT, so borrowing the list produced a
  * rule with a perverse shape: doing the C2b migration correctly is what
- * removed a plugin from C7's ramp. `@omadia/memory-postgres` had done exactly
+ * removed a plugin from C7's ramp. `@idaria/memory-postgres` had done exactly
  * that, and the middleware stopped booting.
  *
  * The fix is not a wider gate — it is a ramp keyed on the right question. This
@@ -71,7 +71,7 @@ import type { PluginCatalog } from '../plugins/manifestLoader.js';
  * ---------------------------------
  *  1. Consulted ONLY for `origin === 'bundled'` (see {@link
  *     bundledSqlRampCapabilities}). An uploaded package that names itself
- *     `@omadia/memory-postgres` inherits nothing — origin is derived by the
+ *     `@idaria/memory-postgres` inherits nothing — origin is derived by the
  *     loader from where the package was found, never from the manifest.
  *  2. CLOSED SET. Adding a row means a bundled plugin regressed and needs a
  *     manifest fix plus an operator grant, not a wider gate. It retires when
@@ -80,8 +80,8 @@ import type { PluginCatalog } from '../plugins/manifestLoader.js';
  *     why `granted` cannot yet be true for anyone, which is why a ramp is
  *     needed at all.
  *
- * `@omadia/channel-teams` is deliberately ABSENT: it left this repository for
- * `byte5ai/omadia-channel-teams` and is no longer bundled, so it arrives as an
+ * `@idaria/channel-teams` is deliberately ABSENT: it left this repository for
+ * `byte5ai/idaria-channel-teams` and is no longer bundled, so it arrives as an
  * installed package and stays on C2b's list. Adding it here would be a grant
  * this repo cannot honour and a claim it cannot audit.
  */
@@ -91,14 +91,14 @@ export const LEGACY_SQL_GRANTS_2026_08_20: Readonly<
   // Declares `permissions.sql` and `requires: graphPool@^1`, runs its own
   // migrator (`_memory_migrations`). The one whose absence was a hard startup
   // error — see issue #794.
-  '@omadia/memory-postgres': Object.freeze(['graphPool']),
+  '@idaria/memory-postgres': Object.freeze(['graphPool']),
   // The remaining three bundled pool consumers. All three are on C2b's list
   // TODAY, so they are not currently reachable through this branch; they are
   // listed so that finishing their C2b migration cannot break boot.
-  // (@omadia/memory-postgres above is NOT on C2b's list — that is issue #794.)
-  '@omadia/orchestrator': Object.freeze(['graphPool']),
-  '@omadia/orchestrator-extras': Object.freeze(['graphPool']),
-  '@omadia/verifier': Object.freeze(['graphPool']),
+  // (@idaria/memory-postgres above is NOT on C2b's list — that is issue #794.)
+  '@idaria/orchestrator': Object.freeze(['graphPool']),
+  '@idaria/orchestrator-extras': Object.freeze(['graphPool']),
+  '@idaria/verifier': Object.freeze(['graphPool']),
 });
 
 /**
@@ -153,8 +153,8 @@ export const PLUGIN_LEDGER_NAMESPACE = 'plg_';
  * The folded plugin-id segment that sits INSIDE the kernel-owned
  * `plg_<sanitized-plugin-id>_<suffix>` namespace.
  *
- * `@omadia/verifier` → `omadia_verifier`. The full id is folded, not just the
- * last segment: `@omadia/verifier` and `@acme/verifier` must not derive the
+ * `@idaria/verifier` → `idaria_verifier`. The full id is folded, not just the
+ * last segment: `@idaria/verifier` and `@acme/verifier` must not derive the
  * same middle segment, or the syntactic half of the ownership check would be
  * blind to exactly the collision it exists to catch.
  */

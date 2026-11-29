@@ -1,4 +1,4 @@
-import type { Predicate } from '@omadia/conductor-core';
+import type { Predicate } from '@idaria/conductor-core';
 
 import { postWebhook } from './webhookOutbound.js';
 
@@ -70,7 +70,7 @@ function normalizeHeaders(v: unknown): Record<string, string> {
     if (key.length > MAX_HEADER_LEN || value.length > MAX_HEADER_LEN) continue;
     // The signature/delivery-id headers are dispatcher-owned; an ad-hoc step must
     // never spoof them on an unrelated request.
-    if (key.toLowerCase().startsWith('x-omadia-')) continue;
+    if (key.toLowerCase().startsWith('x-idaria-')) continue;
     out[key] = value;
     n += 1;
   }

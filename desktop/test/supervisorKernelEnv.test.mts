@@ -45,25 +45,25 @@ function kernelEnv(uiPort = UI_PORT): NodeJS.ProcessEnv {
   return (new Supervisor() as unknown as WithKernelEnv).kernelEnv(8769, uiPort);
 }
 
-const saved = process.env['OMADIA_UI_MDNS_ENABLED'];
+const saved = process.env['IDARIA_UI_MDNS_ENABLED'];
 afterEach(() => {
-  if (saved === undefined) delete process.env['OMADIA_UI_MDNS_ENABLED'];
-  else process.env['OMADIA_UI_MDNS_ENABLED'] = saved;
+  if (saved === undefined) delete process.env['IDARIA_UI_MDNS_ENABLED'];
+  else process.env['IDARIA_UI_MDNS_ENABLED'] = saved;
 });
 
 describe('Supervisor.kernelEnv mDNS wiring (OM-70)', () => {
-  it('hands the kernel OMADIA_UI_MDNS_ENABLED=false by default', () => {
-    delete process.env['OMADIA_UI_MDNS_ENABLED'];
+  it('hands the kernel IDARIA_UI_MDNS_ENABLED=false by default', () => {
+    delete process.env['IDARIA_UI_MDNS_ENABLED'];
     const env = kernelEnv();
-    assert.equal(env['OMADIA_UI_MDNS_ENABLED'], 'false');
+    assert.equal(env['IDARIA_UI_MDNS_ENABLED'], 'false');
     // Sanity: this is the real kernel env, not a partial object.
     assert.equal(env['PORT'], '8769');
     assert.equal(env['HOST'], '127.0.0.1');
   });
 
   it("keeps the user's explicit opt-in", () => {
-    process.env['OMADIA_UI_MDNS_ENABLED'] = 'true';
-    assert.equal(kernelEnv()['OMADIA_UI_MDNS_ENABLED'], 'true');
+    process.env['IDARIA_UI_MDNS_ENABLED'] = 'true';
+    assert.equal(kernelEnv()['IDARIA_UI_MDNS_ENABLED'], 'true');
   });
 });
 
@@ -77,18 +77,18 @@ describe('Supervisor.kernelEnv mDNS wiring (OM-70)', () => {
 describe('Supervisor.kernelEnv first-user setup exemption', () => {
   it('marks the kernel as the desktop kernel, bound to loopback', () => {
     const env = kernelEnv();
-    assert.equal(env['OMADIA_DESKTOP_EMBEDDED'], 'true');
+    assert.equal(env['IDARIA_DESKTOP_EMBEDDED'], 'true');
     assert.equal(env['HOST'], '127.0.0.1');
   });
 
   it('is not overridden by an inherited value', () => {
-    const saved = process.env['OMADIA_DESKTOP_EMBEDDED'];
-    process.env['OMADIA_DESKTOP_EMBEDDED'] = 'false';
+    const saved = process.env['IDARIA_DESKTOP_EMBEDDED'];
+    process.env['IDARIA_DESKTOP_EMBEDDED'] = 'false';
     try {
-      assert.equal(kernelEnv()['OMADIA_DESKTOP_EMBEDDED'], 'true');
+      assert.equal(kernelEnv()['IDARIA_DESKTOP_EMBEDDED'], 'true');
     } finally {
-      if (saved === undefined) delete process.env['OMADIA_DESKTOP_EMBEDDED'];
-      else process.env['OMADIA_DESKTOP_EMBEDDED'] = saved;
+      if (saved === undefined) delete process.env['IDARIA_DESKTOP_EMBEDDED'];
+      else process.env['IDARIA_DESKTOP_EMBEDDED'] = saved;
     }
   });
 });
@@ -171,7 +171,7 @@ describe('Supervisor.kernelEnv login-redirect base (OM-90)', () => {
 
 /**
  * The embedded Postgres has two roles: the bootstrap superuser, whose password
- * never leaves the shell, and the restricted `omadia_kernel` the kernel runs
+ * never leaves the shell, and the restricted `idaria_kernel` the kernel runs
  * as. The kernel's environment carries the second and never the first.
  */
 describe('Supervisor.kernelEnv database credentials', () => {
@@ -180,7 +180,7 @@ describe('Supervisor.kernelEnv database credentials', () => {
     const supervisor = new Supervisor();
     const db: EmbeddedDb = {
       // On macOS/Linux the host is the server's private socket directory.
-      databaseUrl: kernelDatabaseUrl({ host: '/synthetic/omadia/pg-socket', port: 54_321 }, creds.kernelPassword),
+      databaseUrl: kernelDatabaseUrl({ host: '/synthetic/idaria/pg-socket', port: 54_321 }, creds.kernelPassword),
       port: 54_321,
       stop: async () => true,
     };
@@ -188,7 +188,7 @@ describe('Supervisor.kernelEnv database credentials', () => {
     const env = (supervisor as unknown as WithKernelEnv).kernelEnv(8769, UI_PORT);
 
     assert.equal(env['DATABASE_URL'], db.databaseUrl);
-    assert.equal(new URL(env['DATABASE_URL'] ?? '').username, 'omadia_kernel');
+    assert.equal(new URL(env['DATABASE_URL'] ?? '').username, 'idaria_kernel');
     for (const [name, value] of Object.entries(env)) {
       assert.ok(!value?.includes(creds.superuserPassword), `${name} must not carry the bootstrap password`);
     }
@@ -198,14 +198,14 @@ describe('Supervisor.kernelEnv database credentials', () => {
   // like the shell's own connections: on Windows the server listens on
   // loopback TCP, which another local user can bind while it is down.
   it('makes every kernel pool SCRAM-only, whatever the inherited environment says', () => {
-    assert.equal(kernelEnv()['OMADIA_DB_REQUIRE_SCRAM'], '1');
-    const saved = process.env['OMADIA_DB_REQUIRE_SCRAM'];
-    process.env['OMADIA_DB_REQUIRE_SCRAM'] = '0';
+    assert.equal(kernelEnv()['IDARIA_DB_REQUIRE_SCRAM'], '1');
+    const saved = process.env['IDARIA_DB_REQUIRE_SCRAM'];
+    process.env['IDARIA_DB_REQUIRE_SCRAM'] = '0';
     try {
-      assert.equal(kernelEnv()['OMADIA_DB_REQUIRE_SCRAM'], '1');
+      assert.equal(kernelEnv()['IDARIA_DB_REQUIRE_SCRAM'], '1');
     } finally {
-      if (saved === undefined) delete process.env['OMADIA_DB_REQUIRE_SCRAM'];
-      else process.env['OMADIA_DB_REQUIRE_SCRAM'] = saved;
+      if (saved === undefined) delete process.env['IDARIA_DB_REQUIRE_SCRAM'];
+      else process.env['IDARIA_DB_REQUIRE_SCRAM'] = saved;
     }
   });
 });

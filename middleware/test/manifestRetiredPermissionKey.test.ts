@@ -23,7 +23,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 import type { Plugin } from '../src/api/admin-v1.js';
 import { adaptManifestV1 } from '../src/plugins/manifestLoader.js';
@@ -63,7 +63,7 @@ describe('manifests declaring a retired permission key stay loadable', () => {
 
   it('adapts the block form (`{ repos_hint: [...] }`) too', () => {
     const plugin = adaptManifestV1(
-      manifest({ [RETIRED_KEY]: { some_hint: ['omadia/omadia'] } }),
+      manifest({ [RETIRED_KEY]: { some_hint: ['idaria/idaria'] } }),
     );
     assert.ok(plugin);
     assert.equal(plugin.id, LEGACY_ID);

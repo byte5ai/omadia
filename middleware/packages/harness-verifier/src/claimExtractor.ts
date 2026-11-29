@@ -1,5 +1,5 @@
-import type { LlmProvider, LlmResponse, ToolSpec } from '@omadia/llm-provider';
-import { textMessage } from '@omadia/llm-provider';
+import type { LlmProvider, LlmResponse, ToolSpec } from '@idaria/llm-provider';
+import { textMessage } from '@idaria/llm-provider';
 import { VERIFIER_REASONING } from './verifierReasoning.js';
 import { claimContext, claimLocation } from './claimContext.js';
 import { isRecordHandle, isSystemRecordHandle, parseEntityHandle } from './entityHandle.js';

@@ -18,7 +18,7 @@ import type {
   RecalledContext,
   Speaker,
   SystemNotice,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { OutgoingSurface } from './surface.js';
 import type { AiDisclosure } from './aiDisclosure.js';
 import type { AnswerVerbosityInfo } from './chatAgent.js';
@@ -33,7 +33,7 @@ export type {
   SystemNotice,
   SystemSpeaker,
   TableData,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 export type { AiDisclosure } from './aiDisclosure.js';
 
 /**
@@ -239,7 +239,7 @@ export interface SemanticAnswer {
   answerIsError?: boolean;
 
   /**
-   * Omadia UI canvas surface payload (omadia-canvas-protocol/1.0). Present when a
+   * idaria UI canvas surface payload (idaria-canvas-protocol/1.0). Present when a
    * canvas-aware turn produced an initial primitive tree. Channels not declaring
    * the `'canvas'` capability ignore it. Additive optional field (see stability
    * contract above) — sidecar, does NOT short-circuit the answer.
@@ -363,7 +363,7 @@ export type OutgoingInteractive =
  *
  * `serverName` MUST be rendered. A server can put arbitrary prose in `prompt`
  * and collect arbitrary text; a card that does not name the asker lets a hostile
- * server phish credentials behind omadia's own chrome. Connectors that cannot
+ * server phish credentials behind idaria's own chrome. Connectors that cannot
  * render a form MUST still show the plain-text prompt `toSemanticAnswer` folds
  * into `text` — never silently drop the request.
  */

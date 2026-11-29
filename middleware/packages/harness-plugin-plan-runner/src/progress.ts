@@ -1,4 +1,4 @@
-import { PLAN_STEP_ANSWER_EVIDENCE, type KnowledgeGraph } from '@omadia/plugin-api';
+import { PLAN_STEP_ANSWER_EVIDENCE, type KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * #133 (plan-as-data) slice E3 — in-turn progress tracking.

@@ -114,7 +114,7 @@ describe('CLI tool-less turn (#2217)', () => {
   });
 
   it('a normal turn still runs with the loopback server and its tools', async () => {
-    const { agent, spawned, loopbackStarts } = makeAgent(['mcp__omadia__ask_user_choice']);
+    const { agent, spawned, loopbackStarts } = makeAgent(['mcp__idaria__ask_user_choice']);
     await drain(agent, { userMessage: 'x' });
     assert.equal(loopbackStarts(), 1);
     assert.ok(spawned[0]!.argv.includes('--allowedTools'));

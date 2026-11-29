@@ -17,8 +17,8 @@ import {
   type ChatAgent,
   type ChatStreamEvent,
   type SemanticAnswer,
-} from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER, type NoticeAgentRef, type SystemNotice } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER, type NoticeAgentRef, type SystemNotice } from '@idaria/plugin-api';
 
 import { buildSystemNotice } from './systemNotices.js';
 

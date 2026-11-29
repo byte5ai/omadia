@@ -14,7 +14,7 @@ import type { Express, Request, Response, NextFunction } from 'express';
  */
 type FetchResponse = Awaited<ReturnType<typeof fetch>>;
 
-import { SqlPermissionError } from '@omadia/plugin-api';
+import { SqlPermissionError } from '@idaria/plugin-api';
 
 import { createRuntimeRouter } from '../src/routes/runtime.js';
 import { InstallService } from '../src/plugins/installService.js';

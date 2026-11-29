@@ -11,7 +11,7 @@ import {
   runWithDispatchCaller,
   type LongRunningToolHandle,
   type TaskOutcomeLostRecord,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 /**
  * W2-2 — the non-blocking contract: a long-running tool returns a HANDLE in

@@ -11,8 +11,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import type { LlmRequest } from '@omadia/llm-provider';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import type { LlmRequest } from '@idaria/llm-provider';
 
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import {
@@ -23,7 +23,7 @@ import {
   ContextRetriever,
   RECALL_HEADINGS,
   USER_CORRECTED_MARKER,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import { graphScopeFor } from '../packages/harness-orchestrator/src/sessionLogger.js';
 import { scriptedModel, text } from './_helpers/replayTurnFixture.js';
 

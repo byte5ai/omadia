@@ -20,7 +20,7 @@ import type {
   ChatStreamEvent,
   ChatTurnInput,
   ChatTurnResult,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createChatRouter } from '../../src/routes/chat.js';
 import { routeTurnFrom } from '../_helpers/webRouteTurn.js';

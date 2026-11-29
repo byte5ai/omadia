@@ -8,7 +8,7 @@ import type {
 } from './accessTracker.js';
 
 /**
- * @omadia/knowledge-graph-neon — LifecycleService (palaia Phase 4 /
+ * @idaria/knowledge-graph-neon — LifecycleService (palaia Phase 4 /
  * OB-73, Slice D).
  *
  * Service capability published as `graphLifecycle@1` so kernel-side admin

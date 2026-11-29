@@ -16,7 +16,7 @@ import {
   type AgentIdentityField,
   type AgentIdentityProvider,
   type AgentIdentityStatus,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import {
   AgentChannelIdentityConflict,

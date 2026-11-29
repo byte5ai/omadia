@@ -20,7 +20,7 @@
  * persist or build anything.
  */
 
-import type { ExtensionTemplate } from '@omadia/plugin-api';
+import type { ExtensionTemplate } from '@idaria/plugin-api';
 
 import {
   applySpecPatches,

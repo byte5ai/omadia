@@ -61,7 +61,7 @@ describe('#578 resolveCredentialMasterKey', () => {
   const originalEnv = process.env.CREDENTIAL_KEYCHAIN_KEY;
 
   beforeEach(async () => {
-    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'omadia-credential-key-'));
+    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'idaria-credential-key-'));
     delete process.env.CREDENTIAL_KEYCHAIN_KEY;
   });
 

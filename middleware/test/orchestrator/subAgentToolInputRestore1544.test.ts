@@ -10,7 +10,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 
 import { LocalSubAgent } from '../../packages/harness-orchestrator/src/localSubAgent.js';
 import type { PrivacyTurnHandle } from '../../packages/harness-orchestrator/src/privacyHandle.js';

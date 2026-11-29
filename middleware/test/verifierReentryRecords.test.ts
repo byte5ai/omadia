@@ -29,7 +29,7 @@ import type {
   NativeToolAttachment,
   PrivacyGuardService,
   TurnReceiptRecordInput,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { setMcpKgIngestServers } from '../packages/harness-orchestrator/src/mcpKgIngest.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';

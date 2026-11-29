@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 import {
   classifyServiceGrant,
@@ -94,7 +94,7 @@ describe('plugin UI trust model — tripwires for the C8b trade', () => {
   });
 
   it('keeps the deny-by-default service-grant model real: undeclared services classify as undeclared and throw ServiceNotDeclaredError', () => {
-    const agentId = '@omadia/example-ui';
+    const agentId = '@idaria/example-ui';
     const catalog = {
       get(id: string) {
         if (id !== agentId) return undefined;

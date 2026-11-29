@@ -19,15 +19,15 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 import {
   PROMPT_MASK_BLOCKED_ANSWER,
   PSEUDONYM_UNRESOLVED_NOTICE,
   isPromptMaskBlockedNotice,
   localizeRefusalNotice,
-} from '@omadia/orchestrator/dist/orchestrator.js';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/orchestrator/dist/orchestrator.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const SURROGATE_EMAIL = /[\w.]+@example\.net/;
 

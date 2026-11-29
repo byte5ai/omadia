@@ -37,7 +37,7 @@ vi.mock('../../admin/SkillImportModal', () => ({
 
 function plugin(over: Partial<Plugin> = {}): Plugin {
   return {
-    id: '@omadia/channel-telegram',
+    id: '@idaria/channel-telegram',
     kind: 'channel',
     name: 'Telegram',
     version: '1.0.0',
@@ -393,12 +393,12 @@ describe('<DashboardOnboarding /> — round-4 readiness truth', () => {
     renderCard({
       hasInstalledPlugin: true,
       plugins: [
-        plugin({ id: '@omadia/channel-telegram', install_state: 'installed' }),
+        plugin({ id: '@idaria/channel-telegram', install_state: 'installed' }),
         plugin({
-          id: '@omadia/integration-odoo',
+          id: '@idaria/integration-odoo',
           install_state: 'update-available',
         }),
-        plugin({ id: '@omadia/notion', install_state: 'available' }),
+        plugin({ id: '@idaria/notion', install_state: 'available' }),
       ],
     });
 
@@ -418,8 +418,8 @@ describe('<DashboardOnboarding /> — round-4 readiness truth', () => {
     renderCard({
       hasInstalledPlugin: true,
       plugins: [
-        plugin({ id: '@omadia/memory', install_origin: 'bundled' }),
-        plugin({ id: '@omadia/orchestrator', install_origin: 'bundled' }),
+        plugin({ id: '@idaria/memory', install_origin: 'bundled' }),
+        plugin({ id: '@idaria/orchestrator', install_origin: 'bundled' }),
         plugin({ id: '@acme/crm', install_origin: 'operator' }),
       ],
     });

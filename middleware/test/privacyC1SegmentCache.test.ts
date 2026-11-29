@@ -27,13 +27,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PromptPiiDetector, PromptPiiSpan } from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import type { PromptPiiDetector, PromptPiiSpan } from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   c1SegmentKey,
   createC1SegmentCache,
-} from '@omadia/plugin-privacy-guard/dist/c1SegmentCache.js';
-import { propagatePersonNames } from '@omadia/plugin-privacy-guard/dist/c1NamePropagation.js';
+} from '@idaria/plugin-privacy-guard/dist/c1SegmentCache.js';
+import { propagatePersonNames } from '@idaria/plugin-privacy-guard/dist/c1NamePropagation.js';
 
 const NAMES = ['Anna Schmidt', 'Marvin Vomberg', 'Jens Kowalski'];
 

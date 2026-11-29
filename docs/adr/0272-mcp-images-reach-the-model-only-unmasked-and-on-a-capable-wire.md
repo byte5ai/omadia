@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (Welle 6, W33; decided after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 6, W33; decided after the recheck recommendation, reversible)
 - **Supersedes:** — (carries out the follow-up named in [ADR-0207](0207-binary-mcp-content-and-one-tool-result-cap.md))
 
 ## Context and Problem Statement
@@ -50,7 +50,7 @@ Chosen option: **A**.
   and `chatStream`) to the copy of the `tool_result` that is pushed into `messages`: text first,
   with each attached image's placeholder reading `— attached as an image]`, then one image block
   per image. Every scan before and after keeps reading the text.
-- New optional provider capability `toolResultImages` (`@omadia/llm-provider-api`). The
+- New optional provider capability `toolResultImages` (`@idaria/llm-provider-api`). The
   Anthropic adapter sets it; unset means text only. Images are attached only when the agent's
   vision setting and `toolResultImages` of the provider **this turn runs on** (routed primary or
   fallback, `orchestratorExecution`) are both true; an unknown execution attaches none.

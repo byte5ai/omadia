@@ -7,9 +7,9 @@ import type {
   VerifierPrivacy,
   VerifierStore,
   VerifierVerdict,
-} from '@omadia/verifier';
-import { runWithUsageContext } from '@omadia/usage-telemetry';
-import { bindVerdictToClaims } from '@omadia/verifier';
+} from '@idaria/verifier';
+import { runWithUsageContext } from '@idaria/usage-telemetry';
+import { bindVerdictToClaims } from '@idaria/verifier';
 import { privacyShieldVerdict, systemDataVerdict } from './verifierDelivery.js';
 import {
   modelFacingUserMessage,

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 import { resolveClaudeCliBin } from '../../platform/cliBinary.js';
 import {
   LocalSubAgent,
@@ -13,7 +13,7 @@ import {
   type AskObserver,
   type AskOptions,
   type LocalSubAgentTool,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { ASSETS } from '../../platform/assets.js';
 import { recordForeignToolCall } from '../../platform/foreignToolMetrics.js';
@@ -345,7 +345,7 @@ export interface BuilderAgentDeps {
   lastSmokeStatus?: (draftId: string) => SmokeStatusSnapshot | undefined;
   /**
    * Issue #227 — one-line platform-version banner prepended to the system
-   * prompt (e.g. `omadia platform: omadia-middleware 0.2.0 (process booted
+   * prompt (e.g. `idaria platform: idaria-middleware 0.2.0 (process booted
    * 2026-06-05T…Z)`). Lets the Builder notice the platform changed between
    * turns (a redeploy bumps the boot timestamp) and proactively re-verify
    * earlier bug hypotheses. Wired by `index.ts`; omitted in tests → no banner.
@@ -1026,7 +1026,7 @@ async function runBridgedTool(
 function defaultBuildSubAgent(opts: BuilderSubAgentBuildOptions): Askable {
   // ADR-0196 (#2241, Entscheidung nach Empfehlung, umkehrbar) — an operator
   // job outside the Privacy Shield, like the `LocalSubAgent` below; only
-  // OMADIA_PRIVACY_FORCE_GUARDED refuses it (the CLI agent before the spawn).
+  // IDARIA_PRIVACY_FORCE_GUARDED refuses it (the CLI agent before the spawn).
   if (opts.cliModel) {
     return createCliSubAgent({
       name: opts.name,
@@ -1224,7 +1224,7 @@ function expandUiRouteSlots(
         target_file: `routes/${r.id}UiRouter.ts`,
         description:
           'html-template-literal body returning an `HtmlFragment` from ' +
-          '`@omadia/plugin-ui-helpers` (use `html` + `safe` helpers).',
+          '`@idaria/plugin-ui-helpers` (use `html` + `safe` helpers).',
       });
     }
     // library-mode: no slot needed.

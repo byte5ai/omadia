@@ -1,4 +1,4 @@
-import type { PluginConnectionVerdict, PluginContext } from '@omadia/plugin-api';
+import type { PluginConnectionVerdict, PluginContext } from '@idaria/plugin-api';
 
 import type { ProviderId } from './types.js';
 
@@ -17,7 +17,7 @@ import type { ProviderId } from './types.js';
 
 /** The kernel waits 5 s; give up before that. */
 const PROBE_TIMEOUT_MS = 4_000;
-const PROBE_QUERY = 'omadia';
+const PROBE_QUERY = 'idaria';
 
 const INCONCLUSIVE: PluginConnectionVerdict = { status: 'inconclusive' };
 
@@ -48,7 +48,7 @@ function probeRequest(providerId: ProviderId, apiKey: string): ProbeRequest {
 }
 
 /**
- * Same rule as `classifyHttpAuthFailure` in `@omadia/plugin-api`, kept local
+ * Same rule as `classifyHttpAuthFailure` in `@idaria/plugin-api`, kept local
  * because this plugin also runs on hosts that predate that export
  * (`toolErrorCompat.ts`).
  */

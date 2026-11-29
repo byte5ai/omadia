@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #1021 (two agents as their own Teams bots), #1026 (start
+- **Deciders:** idaria maintainers; #1021 (two agents as their own Teams bots), #1026 (start
   from the chat), #1032 (any number of participants, dynamic length), #1037 (#1018 peer
   gate), #2067 (operator view) (recorded retroactively from the code on main)
 

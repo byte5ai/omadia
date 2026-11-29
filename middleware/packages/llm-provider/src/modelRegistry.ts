@@ -12,7 +12,7 @@
  *
  * Scope boundary: this registry holds *resolution* metadata (provider, vendor
  * id, class, output cap, context window, vision). It deliberately does NOT hold
- * pricing — that lives in `@omadia/usage-telemetry` (the existing Anthropic
+ * pricing — that lives in `@idaria/usage-telemetry` (the existing Anthropic
  * price tables; OpenAI tables land in phase 5) and must not be duplicated here.
  *
  * The data below is maintained reference data (last reviewed 2026-06-13).
@@ -27,11 +27,11 @@ import type {
   ModelInfo,
   ModelRole,
   ProviderId,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
-// Re-export the contract types so existing `@omadia/llm-provider` consumers keep
+// Re-export the contract types so existing `@idaria/llm-provider` consumers keep
 // importing them from here (and via the package index). The declarations moved to
-// the versioned contract package `@omadia/llm-provider-api`; the runtime registry
+// the versioned contract package `@idaria/llm-provider-api`; the runtime registry
 // below (validation, indices, overlay, resolution) is unchanged.
 export type { ModelClass, ModelInfo, ModelRole, ProviderId };
 
@@ -44,7 +44,7 @@ export type { ModelClass, ModelInfo, ModelRole, ProviderId };
 // contributed at runtime through the `LlmProviderCatalog` overlay
 // (`registerExternalModels`) — by the app's bundled built-in providers
 // (middleware `platform/builtinLlmProviders.ts`: anthropic/openai/mistral) and by
-// installed provider plugins (e.g. byte5ai/omadia-llm-minimax). All lookups below
+// installed provider plugins (e.g. byte5ai/idaria-llm-minimax). All lookups below
 // fall through to the overlay. Tests register their own fixtures/built-ins.
 const RAW_MODELS: ReadonlyArray<ModelInfo> = [];
 
@@ -167,7 +167,7 @@ for (const m of MODELS) {
 // External overlay — plugin-contributed models (provider-plugin seam).
 //
 // The frozen core `MODELS` above is NEVER mutated. Plugin providers (e.g.
-// @omadia/plugin-llm-minimax) register their models here at manifest-load; the
+// @idaria/plugin-llm-minimax) register their models here at manifest-load; the
 // lookups below consult core first, then this overlay. The same invariants are
 // enforced against the COMBINED set, so an external model can't collide with a
 // core id/alias or break class-default resolution.

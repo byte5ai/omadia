@@ -1,6 +1,6 @@
-import { isNoReply, logNoReplyDrop } from '@omadia/channel-sdk';
-import { ToolRefusalError } from '@omadia/plugin-api';
-import { isValidSessionId, type ChatSessionStore } from '@omadia/orchestrator';
+import { isNoReply, logNoReplyDrop } from '@idaria/channel-sdk';
+import { ToolRefusalError } from '@idaria/plugin-api';
+import { isValidSessionId, type ChatSessionStore } from '@idaria/orchestrator';
 
 import { ProactiveTargetGoneError, type ProactiveSender } from './proactiveSender.js';
 

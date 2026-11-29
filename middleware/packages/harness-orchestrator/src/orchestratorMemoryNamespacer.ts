@@ -1,12 +1,12 @@
 import { posix } from 'node:path';
 
-import { MemoryInvalidPathError } from '@omadia/memory';
-import type { MemoryEntry, MemoryStore } from '@omadia/plugin-api';
+import { MemoryInvalidPathError } from '@idaria/memory';
+import type { MemoryEntry, MemoryStore } from '@idaria/plugin-api';
 import {
   isUnprotectedNote,
   markUnprotectedNote,
   stripUnprotectedNoteMarker,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 import { currentTurnIsShielded, isCurrentTurnUnprotected } from './turnProtection.js';
 

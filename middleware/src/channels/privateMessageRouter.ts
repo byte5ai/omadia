@@ -16,7 +16,7 @@ import type {
   ExecutionAuthorizationService,
   PrivateMessageReply,
   PrivateMessageRequest,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export const PRIVATE_MESSAGE_TIMEOUT_MS = 20_000;
 const MAX_ANSWER_LENGTH = 20_000;

@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore, MemoryToolHandler } from '@omadia/memory';
-import { MemoryBinder, type ContextMemoryMode } from '@omadia/orchestrator';
+import { InMemoryMemoryStore, MemoryToolHandler } from '@idaria/memory';
+import { MemoryBinder, type ContextMemoryMode } from '@idaria/orchestrator';
 import {
   MemoryPathDenied,
   OrchestratorMemoryNamespacer,

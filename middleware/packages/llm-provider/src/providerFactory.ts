@@ -7,7 +7,7 @@
  * provider's wire format (from a catalog descriptor, or the `anthropic` default)
  * and the matching adapter from an `LlmAdapterRegistry`, then calls
  * `adapter.build(...)`. The concrete adapters (and their SDKs) live in
- * `@omadia/llm-adapter-*` packages and are registered into the default registry
+ * `@idaria/llm-adapter-*` packages and are registered into the default registry
  * at boot — so THIS package imports no vendor SDK and contains no provider switch.
  *
  * It returns the RAW provider; callers keep their own concerns on top (e.g.
@@ -22,7 +22,7 @@
 import type {
   LlmAdapterRegistry,
   LlmProvider,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 import { defaultLlmAdapters } from './adapterRegistry.js';
 import type { ProviderId } from './modelRegistry.js';
@@ -139,7 +139,7 @@ export async function resolveLlmProvider(
   if (adapter === undefined) {
     throw new Error(
       `No LLM adapter registered for wire format '${wireFormat}' (provider '${opts.providerId}'). ` +
-        `Register an @omadia/llm-adapter-* package for it at boot (e.g. registerAnthropicAdapter / registerOpenAiAdapter).`,
+        `Register an @idaria/llm-adapter-* package for it at boot (e.g. registerAnthropicAdapter / registerOpenAiAdapter).`,
     );
   }
 

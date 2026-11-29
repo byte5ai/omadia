@@ -266,12 +266,12 @@ export interface McpOAuthTokenStoredBy {
 }
 
 /**
- * How omadia acquired the OAuth client it uses at an authorization server
+ * How idaria acquired the OAuth client it uses at an authorization server
  * (migration 0032, W2-4). All three modes are first-class and PERMANENT:
  *
  *  - `cimd`   Client ID Metadata Document — the client_id is an https URL the
  *             AS dereferences. Replaces DCR at MCP-native brokers only, and
- *             requires the AS to reach omadia INBOUND.
+ *             requires the AS to reach idaria INBOUND.
  *  - `dcr`    RFC 7591 Dynamic Client Registration. Deprecated by the MCP spec
  *             on a 12-month clock; still fully supported here.
  *  - `manual` An operator-registered app. This is the Entra ID / Okta path —
@@ -399,7 +399,7 @@ export interface McpRegistryRow {
   readonly authKind: 'none' | 'bearer';
   // NOTE: the bearer token is intentionally absent from the persisted row.
   // It is a secret-at-rest and lives ONLY in the SecretVault (namespace
-  // `@omadia/mcp-registry`, key = id) — see McpRegistrySecretService and
+  // `@idaria/mcp-registry`, key = id) — see McpRegistrySecretService and
   // migration 0020 (issue #463 item 5). Resolve it at runtime when building
   // the McpRegistryClient's McpRegistryConfig.
   /** Catalog-API dialect selecting the client normalizer (issue #455 W7). */

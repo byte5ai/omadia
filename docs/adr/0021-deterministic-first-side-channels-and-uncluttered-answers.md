@@ -10,7 +10,7 @@ Accepted
 
 ## Context and Problem Statement
 
-Many harnesses route nearly everything through a model. In omadia, data answers still
+Many harnesses route nearly everything through a model. In idaria, data answers still
 often pass rows through the model, the fast path runs planner and router models before
 the agent, and answers carry a growing set of chips, footers and buttons (AI chip,
 verifier badge, system-data chip, "Direkte Antwort von", "Konsultiert", length buttons,

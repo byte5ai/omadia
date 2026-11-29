@@ -1,5 +1,5 @@
 /**
- * Omadia UI — write-tool capability contract (additive, plugin-api).
+ * idaria UI — write-tool capability contract (additive, plugin-api).
  *
  * A Tier-3 tool that mutates data declares its write capabilities in its
  * manifest so Tier 2 can derive inline-edit affordances (`editable` /

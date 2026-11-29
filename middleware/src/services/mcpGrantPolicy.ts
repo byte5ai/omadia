@@ -23,8 +23,8 @@
  */
 import { CURRENT_VERIFIER_VERSION, type Severity } from './skillVerdict.js';
 
-import type { AgentGraphStore } from '@omadia/orchestrator';
-import { setMcpPrivacyBypassServers, setMcpKgIngestServers } from '@omadia/orchestrator';
+import type { AgentGraphStore } from '@idaria/orchestrator';
+import { setMcpPrivacyBypassServers, setMcpKgIngestServers } from '@idaria/orchestrator';
 
 /** Severities that must be explicitly acknowledged before a grant is usable.
  *  `scan_failed`/`too_large_to_scan` are "not scanned clean" — treating them

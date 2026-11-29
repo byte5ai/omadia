@@ -25,7 +25,7 @@ describe('workspaceImportResolver', () => {
         "import { z } from 'zod';",
         "import * as fs from 'node:fs';",
         '',
-        "import type { OdooClient } from '@omadia/integration-odoo';",
+        "import type { OdooClient } from '@idaria/integration-odoo';",
       ].join('\n');
       const found = extractImports(src);
       assert.deepEqual(
@@ -33,7 +33,7 @@ describe('workspaceImportResolver', () => {
         [
           { specifier: 'zod', line: 1 },
           { specifier: 'node:fs', line: 2 },
-          { specifier: '@omadia/integration-odoo', line: 4 },
+          { specifier: '@idaria/integration-odoo', line: 4 },
         ],
       );
     });
@@ -76,9 +76,9 @@ describe('workspaceImportResolver', () => {
         '/**',
         ' * Read-only: full-text Turn search. Returns implementation-specific',
         ' * hits — the boilerplate keeps the row type opaque (`unknown`) to',
-        ' * avoid pulling in the whole KG type surface from `@omadia/plugin-api`.',
+        ' * avoid pulling in the whole KG type surface from `@idaria/plugin-api`.',
         " * Plugins that need the structured shape: `import type { TurnSearchHit }",
-        " * from '@omadia/plugin-api'` and add the package as a peerDep.",
+        " * from '@idaria/plugin-api'` and add the package as a peerDep.",
         ' */',
         "import { z } from 'zod';",
       ].join('\n');
@@ -89,7 +89,7 @@ describe('workspaceImportResolver', () => {
 
     it('does not match imports referenced in line comments', () => {
       const src = [
-        "// see also: import { foo } from '@omadia/plugin-api'",
+        "// see also: import { foo } from '@idaria/plugin-api'",
         "import { real } from 'lodash';",
       ].join('\n');
       assert.deepEqual(extractImports(src), [
@@ -109,7 +109,7 @@ describe('workspaceImportResolver', () => {
       assert.equal(packageRootOf('lodash/fp/get.js'), 'lodash');
     });
     it('returns scoped name unchanged when no subpath', () => {
-      assert.equal(packageRootOf('@omadia/plugin-api'), '@omadia/plugin-api');
+      assert.equal(packageRootOf('@idaria/plugin-api'), '@idaria/plugin-api');
     });
   });
 
@@ -124,7 +124,7 @@ describe('workspaceImportResolver', () => {
         [
           'plugin.ts',
           Buffer.from(
-            "import type { PluginContext } from '@omadia/plugin-api';\n",
+            "import type { PluginContext } from '@idaria/plugin-api';\n",
           ),
         ],
       ]);
@@ -218,7 +218,7 @@ describe('workspaceImportResolver', () => {
       );
     });
 
-    it('does not flag the boilerplate types.ts JSDoc that documents @omadia/plugin-api as a peer', async () => {
+    it('does not flag the boilerplate types.ts JSDoc that documents @idaria/plugin-api as a peer', async () => {
       // End-to-end reproducer for the IMPORT_FORBIDDEN types.ts(307,1)
       // false-positive: scan the on-disk boilerplate file via the bundle
       // gate and assert no issues — proves the strip pass shields legit
@@ -266,9 +266,9 @@ describe('workspaceImportResolver', () => {
           'plugin.ts',
           Buffer.from(
             [
-              "import { a } from '@omadia/plugin-api';",
-              "import { b } from '@omadia/plugin-api/sub';",
-              "import { c } from '@omadia/plugin-api/other';",
+              "import { a } from '@idaria/plugin-api';",
+              "import { b } from '@idaria/plugin-api/sub';",
+              "import { c } from '@idaria/plugin-api/other';",
             ].join('\n'),
           ),
         ],
@@ -348,12 +348,12 @@ describe('workspaceImportResolver', () => {
     it('detects unscoped + scoped packages', async () => {
       seedNodeModules({
         zod: null,
-        '@omadia/integration-odoo': null,
+        '@idaria/integration-odoo': null,
         '@anthropic-ai/sdk': null,
       });
       const lookup = await loadInstalledPackagesLookup(tmp);
       assert.equal(lookup.isInstalled('zod'), true);
-      assert.equal(lookup.isInstalled('@omadia/integration-odoo'), true);
+      assert.equal(lookup.isInstalled('@idaria/integration-odoo'), true);
       assert.equal(lookup.isInstalled('@anthropic-ai/sdk'), true);
       assert.equal(lookup.isInstalled('not-installed'), false);
     });
@@ -369,7 +369,7 @@ describe('workspaceImportResolver', () => {
 
     // TODO: pre-existing workshop failure, predates single-repo consolidation.
     // Symlink detection in node_modules returns false where true expected;
-    // likely needs update after `@byte5/` → `@omadia/` workspace rename.
+    // likely needs update after `@byte5/` → `@idaria/` workspace rename.
     it.skip('treats workspace symlinks as installed', async () => {
       const target = path.join(tmp, 'fake-pkg');
       mkdirSync(target, { recursive: true });
@@ -379,7 +379,7 @@ describe('workspaceImportResolver', () => {
       symlinkSync(target, path.join(nm, 'harness-integration-odoo'), 'dir');
 
       const lookup = await loadInstalledPackagesLookup(tmp);
-      assert.equal(lookup.isInstalled('@omadia/integration-odoo'), true);
+      assert.equal(lookup.isInstalled('@idaria/integration-odoo'), true);
 
       rmSync(tmp, { recursive: true, force: true });
     });

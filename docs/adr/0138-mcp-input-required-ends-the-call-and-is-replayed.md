@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #544 (client and server half, #550), #562 phase 3
+- **Deciders:** idaria maintainers; issue #544 (client and server half, #550), #562 phase 3
   (2026-07-28 dialect on the client), #700 (2026-07-28 dialect on the public endpoint, #704)
 - **Supersedes:** —
 
@@ -13,10 +13,10 @@ Accepted
 
 An MCP tool can answer `tools/call` with `resultType: "input_required"`: it cannot finish
 without one more value from a human. The protocol imagines the client collecting the input and
-retrying while the call is logically still in flight. omadia meets this shape twice: as a
+retrying while the call is logically still in flight. idaria meets this shape twice: as a
 client of remote MCP servers during a chat turn, and as a server on the public MCP endpoint.
 The orchestrator has no turn suspend/resume store, and the public endpoint is stateless. The
-2026-07-28 revision then standardised a different wire shape than the one omadia had shipped.
+2026-07-28 revision then standardised a different wire shape than the one idaria had shipped.
 This record is retroactive. How is mid-call input handled in both directions, and in which
 dialect? (Border: orchestrator.)
 
@@ -51,7 +51,7 @@ Chosen option: **A**.
   renders it as `input_required` and also fills `content`, so an older client shows the
   question. The client retries the original request with `inputResponses`; the server parks
   nothing.
-- **Two dialects, chosen by era, not by configuration.** A 2025-era request gets omadia's
+- **Two dialects, chosen by era, not by configuration.** A 2025-era request gets idaria's
   original shape (a flat array of fields, answers in `arguments.inputResponses`), byte for
   byte. A 2026-07-28 request gets the revision's shape (a map with one embedded
   `elicitation/create` request, answers as top-level `inputResponses`). The translation stops

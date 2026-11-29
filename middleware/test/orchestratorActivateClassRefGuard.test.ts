@@ -19,8 +19,8 @@ import {
   clearExternalModels,
   type LlmProvider,
   type LlmProviderPool,
-} from '@omadia/llm-provider';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import { activate } from '../packages/harness-orchestrator/src/plugin.js';
 import { registerBuiltinProvidersIntoOverlay } from './_helpers/builtinProviders.js';

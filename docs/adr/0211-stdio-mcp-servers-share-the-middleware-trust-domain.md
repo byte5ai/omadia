@@ -5,14 +5,14 @@
 Accepted — superseded in part by [ADR-0270](0270-stdio-mcp-servers-run-as-their-own-os-user.md) (trust model: stdio children run as their own OS user)
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers; Welle 5 cluster W11-12, issue #1914 (owner decision taken
+- **Deciders:** idaria maintainers; Welle 5 cluster W11-12, issue #1914 (owner decision taken
   by recommendation, reversible)
 - **Supersedes:** [ADR-0139](0139-mcp-operator-targets-outbound-host-rule-and-stdio-switch.md) in
   part (the stdio trust model, and the Compose default it left open)
 
 ## Context and Problem Statement
 
-A stdio MCP server is a child process of the middleware. omadia hands it a minimal environment
+A stdio MCP server is a child process of the middleware. idaria hands it a minimal environment
 (the SDK defaults plus the server's own config values), but it runs under the same OS user as
 the middleware, which is PID 1 of its container. It can therefore read `/proc/1/environ`
 (`VAULT_KEY`, `CREDENTIAL_KEYCHAIN_KEY`, `DATABASE_URL`, provider keys) and the data directory
@@ -43,7 +43,7 @@ Chosen option: **A**, because it closes the default path today without a new pri
 component, and B stays possible later behind the same switch.
 
 - **Trust model.** A stdio MCP server is inside the middleware's trust domain: it can read the
-  middleware's environment and data directory and so every secret omadia stores. Saving or
+  middleware's environment and data directory and so every secret idaria stores. Saving or
   importing one is a decision to trust that code with all of it.
 - **Compose ships `MCP_STDIO_ENABLED=false`** in `middleware/compose.defaults.env` (overridable
   from `middleware/.env`, pinned by `composePublicUrls.test.ts`). The built-in default in

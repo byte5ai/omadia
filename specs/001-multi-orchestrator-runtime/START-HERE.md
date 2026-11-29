@@ -38,7 +38,7 @@ privacy profile; hot-reloadable; operator-managed via UI.
    `privacyClass` manifest extension.
 6. `tasks.md` — 46 tasks (T001–T046) grouped by user story with a dependency
    graph.
-7. `../../.specify/memory/constitution.md` — the Omadia engineering constitution
+7. `../../.specify/memory/constitution.md` — the idaria engineering constitution
    the plan is checked against.
 
 ## Clarifications — resolved 2026-05-21

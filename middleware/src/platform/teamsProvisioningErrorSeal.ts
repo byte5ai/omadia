@@ -1,7 +1,7 @@
 /**
  * The seal that binds `agent_teams_identities.error_code` / `error_detail`
  * to the ONE `last_error` sentence they were written with
- * (byte5ai/omadia#897, migration 0060).
+ * (byte5ai/idaria#897, migration 0060).
  *
  * WHY A SEAL. `AgentTeamsIdentityStore.update` writes the three columns
  * together, but only builds from #897 on know the two new ones exist. An

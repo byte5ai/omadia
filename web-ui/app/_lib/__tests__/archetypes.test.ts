@@ -62,7 +62,7 @@ describe('archetypes', () => {
         { id: 'standard', source: 'kernel', built_in: true, omits: [], adds: [], requires: [], plugin: null, agent_count: 12 },
         {
           id: 'facilitator',
-          source: '@omadia/agent-facilitator',
+          source: '@idaria/agent-facilitator',
           built_in: false,
           label: { en: 'Facilitator' },
           label_plural: { en: 'Facilitators', de: 'Facilitatoren' },
@@ -70,7 +70,7 @@ describe('archetypes', () => {
           omits: ['memory'],
           adds: ['agent_turn'],
           requires: [],
-          plugin: { id: '@omadia/agent-facilitator', status: 'active' },
+          plugin: { id: '@idaria/agent-facilitator', status: 'active' },
           agent_count: 1,
         },
         { source: 'kernel' },
@@ -80,7 +80,7 @@ describe('archetypes', () => {
     expect(list.map((a) => a.id)).toEqual(['standard', 'facilitator']);
     expect(list[0]).toMatchObject({ built_in: true, plugin: null, agent_count: 12, label: null });
     expect(list[1]).toMatchObject({
-      plugin: { id: '@omadia/agent-facilitator', status: 'active' },
+      plugin: { id: '@idaria/agent-facilitator', status: 'active' },
       label_plural: { en: 'Facilitators', de: 'Facilitatoren' },
     });
     expect(parseOperatorArchetypes({})).toEqual([]);

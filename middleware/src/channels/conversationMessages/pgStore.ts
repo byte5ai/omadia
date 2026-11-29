@@ -3,10 +3,10 @@
 // revision is assigned inside the INSERT so two machines storing edits of the
 // same message cannot hand out the same number unnoticed.
 
-import { ofLiveAgent } from '@omadia/orchestrator';
+import { ofLiveAgent } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
-import type { ConversationMessageKind, ConversationMessageRecord } from '@omadia/plugin-api';
+import type { ConversationMessageKind, ConversationMessageRecord } from '@idaria/plugin-api';
 
 import {
   dedupeKeyFor,

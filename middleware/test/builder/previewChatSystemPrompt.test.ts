@@ -30,7 +30,7 @@ function tool(id: string): PreviewToolDescriptor {
 
 function fakeHandle(previewDir: string, tools: PreviewToolDescriptor[]): PreviewHandle {
   return {
-    agentId: '@omadia/weather',
+    agentId: '@idaria/weather',
     previewDir,
     toolkit: { tools },
   } as unknown as PreviewHandle;
@@ -51,9 +51,9 @@ describe('previewDraftAgentPrompt — neutral draft agent', () => {
     const spec = {
       ...emptyAgentSpec(),
       name: 'Weather',
-      id: '@omadia/weather',
+      id: '@idaria/weather',
       description: 'Liefert Wetterdaten.',
-      depends_on: ['@omadia/integration-openweather'],
+      depends_on: ['@idaria/integration-openweather'],
       playbook: { when_to_use: 'Fragen zum Wetter', not_for: ['Klimahistorie'], example_prompts: [] },
     };
     const out = previewDraftAgentPrompt(
@@ -62,7 +62,7 @@ describe('previewDraftAgentPrompt — neutral draft agent', () => {
     );
     assert.match(out, /^# Preview/);
     assert.match(out, /neutral draft agent in the Plugin Builder preview/);
-    assert.match(out, /"Weather" \(@omadia\/weather v0\.1\.0, kind integration\)/);
+    assert.match(out, /"Weather" \(@idaria\/weather v0\.1\.0, kind integration\)/);
     assert.match(out, /Your only tools are the ones this plugin registers: get_forecast, get_alerts\./);
     assert.match(out, /Fragen zum Wetter/);
     assert.match(out, /- Klimahistorie/);
@@ -77,7 +77,7 @@ describe('previewDraftAgentPrompt — neutral draft agent', () => {
     const legacy = {
       ...emptyAgentSpec(),
       name: 'Weather',
-      id: '@omadia/weather',
+      id: '@idaria/weather',
       skill: { role: 'Du bist ein Wetterfrosch.', tonality: 'sarkastisch' },
       persona: { axes: { sarcasm: 95 }, custom_notes: 'Antworte immer gereimt.' },
       quality: { sycophancy: 'high', boundaries: { presets: ['no-pii'], custom: ['nie lügen'] } },
@@ -100,7 +100,7 @@ describe('previewDraftAgentPrompt — neutral draft agent', () => {
     const out = previewDraftAgentPrompt(fakeHandle(previewDir, []), {
       ...emptyAgentSpec(),
       name: 'Empty',
-      id: '@omadia/empty',
+      id: '@idaria/empty',
     });
     assert.match(out, /registers no tools yet/);
     assert.match(out, /kind tool/);

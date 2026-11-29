@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { GeneratedObjectDeleter, GeneratedObjectsService } from '@omadia/plugin-api';
+import type { GeneratedObjectDeleter, GeneratedObjectsService } from '@idaria/plugin-api';
 
 /**
  * ADR-0187 (#1986) — the kernel's record of generated files.
@@ -17,15 +17,15 @@ export interface GeneratedObjectRow {
   readonly storageKey: string;
   readonly producer: string;
   /** '' when the turn had no resolved person. */
-  readonly ownerOmadiaUserId: string;
+  readonly ownerIdariaUserId: string;
   /** '' when the turn had no chat scope. */
   readonly scope: string;
 }
 
 /** What a release selects. `scope` alone or with its owner; `all` for a full purge. */
 export type GeneratedObjectFilter =
-  | { readonly ownerOmadiaUserId: string }
-  | { readonly scope: string; readonly ownerOmadiaUserId?: string }
+  | { readonly ownerIdariaUserId: string }
+  | { readonly scope: string; readonly ownerIdariaUserId?: string }
   | { readonly all: true };
 
 export interface GeneratedObjectStore {
@@ -42,7 +42,7 @@ export class InMemoryGeneratedObjectStore implements GeneratedObjectStore {
   readonly #rows = new Map<string, GeneratedObjectRow>();
 
   static #id(r: GeneratedObjectRow): string {
-    return [r.storageKey, r.producer, r.ownerOmadiaUserId, r.scope].join('\u0000');
+    return [r.storageKey, r.producer, r.ownerIdariaUserId, r.scope].join('\u0000');
   }
 
   insert(row: GeneratedObjectRow): Promise<void> {
@@ -75,22 +75,22 @@ function matches(r: GeneratedObjectRow, filter: GeneratedObjectFilter): boolean 
   if ('all' in filter) return true;
   if ('scope' in filter) {
     return r.scope === filter.scope &&
-      (filter.ownerOmadiaUserId === undefined || r.ownerOmadiaUserId === filter.ownerOmadiaUserId);
+      (filter.ownerIdariaUserId === undefined || r.ownerIdariaUserId === filter.ownerIdariaUserId);
   }
-  return r.ownerOmadiaUserId === filter.ownerOmadiaUserId;
+  return r.ownerIdariaUserId === filter.ownerIdariaUserId;
 }
 
 interface DbRow {
   storage_key: string;
   producer: string;
-  owner_omadia_user_id: string;
+  owner_idaria_user_id: string;
   scope: string;
 }
 
 const fromDb = (r: DbRow): GeneratedObjectRow => ({
   storageKey: r.storage_key,
   producer: r.producer,
-  ownerOmadiaUserId: r.owner_omadia_user_id,
+  ownerIdariaUserId: r.owner_idaria_user_id,
   scope: r.scope,
 });
 
@@ -100,29 +100,29 @@ export class PostgresGeneratedObjectStore implements GeneratedObjectStore {
 
   async insert(row: GeneratedObjectRow): Promise<void> {
     await this.pool.query(
-      `INSERT INTO generated_objects (storage_key, producer, owner_omadia_user_id, scope)
+      `INSERT INTO generated_objects (storage_key, producer, owner_idaria_user_id, scope)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT DO NOTHING`,
-      [row.storageKey, row.producer, row.ownerOmadiaUserId, row.scope],
+      [row.storageKey, row.producer, row.ownerIdariaUserId, row.scope],
     );
   }
 
   async select(filter: GeneratedObjectFilter): Promise<GeneratedObjectRow[]> {
-    const cols = 'storage_key, producer, owner_omadia_user_id, scope';
+    const cols = 'storage_key, producer, owner_idaria_user_id, scope';
     if ('all' in filter) {
       return (await this.pool.query<DbRow>(`SELECT ${cols} FROM generated_objects`)).rows.map(fromDb);
     }
     if ('scope' in filter) {
       const res = await this.pool.query<DbRow>(
         `SELECT ${cols} FROM generated_objects
-          WHERE scope = $1 AND ($2::text IS NULL OR owner_omadia_user_id = $2)`,
-        [filter.scope, filter.ownerOmadiaUserId ?? null],
+          WHERE scope = $1 AND ($2::text IS NULL OR owner_idaria_user_id = $2)`,
+        [filter.scope, filter.ownerIdariaUserId ?? null],
       );
       return res.rows.map(fromDb);
     }
     const res = await this.pool.query<DbRow>(
-      `SELECT ${cols} FROM generated_objects WHERE owner_omadia_user_id = $1`,
-      [filter.ownerOmadiaUserId],
+      `SELECT ${cols} FROM generated_objects WHERE owner_idaria_user_id = $1`,
+      [filter.ownerIdariaUserId],
     );
     return res.rows.map(fromDb);
   }
@@ -132,12 +132,12 @@ export class PostgresGeneratedObjectStore implements GeneratedObjectStore {
     const res = await this.pool.query<{ producer: string; storage_key: string }>(
       `WITH sel AS (
          SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::text[])
-           AS s(storage_key, producer, owner_omadia_user_id, scope)
+           AS s(storage_key, producer, owner_idaria_user_id, scope)
        )
        SELECT DISTINCT g.producer, g.storage_key
          FROM generated_objects g
         WHERE (g.producer, g.storage_key) IN (SELECT producer, storage_key FROM sel)
-          AND (g.storage_key, g.producer, g.owner_omadia_user_id, g.scope) NOT IN (SELECT * FROM sel)`,
+          AND (g.storage_key, g.producer, g.owner_idaria_user_id, g.scope) NOT IN (SELECT * FROM sel)`,
       columns(rows),
     );
     return new Set(res.rows.map((r) => refKey(r.producer, r.storage_key)));
@@ -148,9 +148,9 @@ export class PostgresGeneratedObjectStore implements GeneratedObjectStore {
     await this.pool.query(
       `DELETE FROM generated_objects g
         USING unnest($1::text[], $2::text[], $3::text[], $4::text[])
-          AS s(storage_key, producer, owner_omadia_user_id, scope)
+          AS s(storage_key, producer, owner_idaria_user_id, scope)
         WHERE g.storage_key = s.storage_key AND g.producer = s.producer
-          AND g.owner_omadia_user_id = s.owner_omadia_user_id AND g.scope = s.scope`,
+          AND g.owner_idaria_user_id = s.owner_idaria_user_id AND g.scope = s.scope`,
       columns(rows),
     );
   }
@@ -160,7 +160,7 @@ function columns(rows: readonly GeneratedObjectRow[]): [string[], string[], stri
   return [
     rows.map((r) => r.storageKey),
     rows.map((r) => r.producer),
-    rows.map((r) => r.ownerOmadiaUserId),
+    rows.map((r) => r.ownerIdariaUserId),
     rows.map((r) => r.scope),
   ];
 }
@@ -177,7 +177,7 @@ export interface GeneratedObjectRelease {
 
 /** The turn the kernel files a record under. */
 export interface GeneratedObjectTurn {
-  readonly ownerOmadiaUserId?: string;
+  readonly ownerIdariaUserId?: string;
   readonly scope?: string;
 }
 
@@ -246,7 +246,7 @@ export function createGeneratedObjectsRegistry(deps: GeneratedObjectsRegistryDep
         await store.insert({
           storageKey,
           producer,
-          ownerOmadiaUserId: turn?.ownerOmadiaUserId ?? '',
+          ownerIdariaUserId: turn?.ownerIdariaUserId ?? '',
           scope: turn?.scope ?? '',
         });
       } catch (err) {
@@ -260,7 +260,7 @@ export function createGeneratedObjectsRegistry(deps: GeneratedObjectsRegistryDep
       await store.insert({
         storageKey,
         producer,
-        ownerOmadiaUserId: turn.ownerOmadiaUserId ?? '',
+        ownerIdariaUserId: turn.ownerIdariaUserId ?? '',
         scope: turn.scope ?? '',
       });
     },

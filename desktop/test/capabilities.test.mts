@@ -19,7 +19,7 @@ import {
   withoutCapabilityEnv,
 } from '../src/capabilities.ts';
 
-const DIRS = { attachments: '/Users/someone/omadia/attachments' };
+const DIRS = { attachments: '/Users/someone/idaria/attachments' };
 
 describe('parseCapabilities', () => {
   it('accepts a selection with a boolean attachments switch', () => {

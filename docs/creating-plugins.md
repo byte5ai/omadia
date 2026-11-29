@@ -8,13 +8,13 @@ ADR-0014); ein Plugin liefert genau eines davon:
 
 | kind | Liefert | `activate()` gibt zurück | Beispiel |
 |---|---|---|---|
-| `integration` | Capability: Zugang zu einem System (Credentials, Client, Tools) | `{ close }`; Tools per `ctx.tools.register` | `@omadia/integration-odoo` |
-| `tool` | Capability: ein Werkzeug (Zod-Tools) | `{ close }`; Tools per `ctx.tools.register` | `@omadia/plugin-web-search` |
+| `integration` | Capability: Zugang zu einem System (Credentials, Client, Tools) | `{ close }`; Tools per `ctx.tools.register` | `@idaria/integration-odoo` |
+| `tool` | Capability: ein Werkzeug (Zod-Tools) | `{ close }`; Tools per `ctx.tools.register` | `@idaria/plugin-web-search` |
 | `skill` | Capability: Know-how, auch ohne Code | – (reine Daten möglich) | |
-| `channel` | Wo Menschen Agenten erreichen (Transport + Adapter) | **`ChannelHandle` über `activate(ctx, core)`** | `@omadia/channel-whatsapp` |
-| `model` | Ein Modell (Text, Embeddings, Transkription); nur der Modell-Gateway ruft es | Provider über `llm_provider:` / `ctx.services.provide` | `omadia-llm-mistral` |
-| `archetype` | Ein Agenten-Archetyp (§1) | Prozess-Dienste | `omadia-agent-facilitator` |
-| `system-module` | Infrastruktur von omadia selbst | beliebig | `@omadia/verifier` |
+| `channel` | Wo Menschen Agenten erreichen (Transport + Adapter) | **`ChannelHandle` über `activate(ctx, core)`** | `@idaria/channel-whatsapp` |
+| `model` | Ein Modell (Text, Embeddings, Transkription); nur der Modell-Gateway ruft es | Provider über `llm_provider:` / `ctx.services.provide` | `idaria-llm-mistral` |
+| `archetype` | Ein Agenten-Archetyp (§1) | Prozess-Dienste | `idaria-agent-facilitator` |
+| `system-module` | Infrastruktur von idaria selbst | beliebig | `@idaria/verifier` |
 | `agent-template` | Vorlagen für Agenten (inaktive Metadaten, §1) | – (reine Daten, kein Code) | |
 
 Kein Plugin ist ein Akteur: keine Persona, kein Speaker, keine eigene Identität.
@@ -40,11 +40,11 @@ keine Persona und keinen System-Prompt; Persona-Vorlagen liefert es als
 >   `middleware/assets/boilerplate/{integration,tool}/`,
 >   Package-Contract (10 Punkte) `…/integration/CLAUDE.md`.
 > - Channel: SDK-Contract `middleware/packages/harness-channel-sdk/src/`,
->   öffentliches Referenz-Plugin **`byte5ai/omadia-channel-whatsapp`**
+>   öffentliches Referenz-Plugin **`byte5ai/idaria-channel-whatsapp`**
 >   (Teams/Telegram-Quelle liegt privat). Resolver
 >   `middleware/src/channels/dynamicChannelResolver.ts`.
 > - Runtime-Contract `middleware/packages/plugin-api/src/pluginContext.ts`
->   (das Package `@omadia/plugin-api`).
+>   (das Package `@idaria/plugin-api`).
 > - Manifest-Schema `docs/harness-platform/manifest-schema.v1.yaml`
 >   (`channel:`-Block = Section 14).
 
@@ -54,7 +54,7 @@ keine Persona und keinen System-Prompt; Persona-Vorlagen liefert es als
 
 - Node `>=20` (das Repo pinnt die genaue Version in `.nvmrc` → `nvm use`).
 - Zugang zur Admin-UI (lokal `http://localhost:3333`, sonst der Host der eigenen
-  omadia-Instanz) für den lokalen Upload.
+  idaria-Instanz) für den lokalen Upload.
 - Zum **Publishen** auf den Hub: das `HUB_PUBLISH_TOKEN` (Bearer-Token; liegt im
   Vercel-Env des Hub-Projekts bzw. lokal in `hub/.env.local` — **write-only,
   nie im Chat/Log leaken**).
@@ -82,7 +82,7 @@ Bei vagem „Plugin" zuerst klären, was es liefern soll (Tabelle oben):
   ausdrückliche Bestätigung, ebenso ein Update, das ein Plugin zum
   System-Modul macht (`becomes_system_module`). Ein System-Modul, das für
   einen bestimmten Agenten arbeitet (etwa der Canvas-Helfer
-  `@omadia/ui-orchestrator`), holt dessen Hülle über `agentEnvelope@1`
+  `@idaria/ui-orchestrator`), holt dessen Hülle über `agentEnvelope@1`
   (`AGENT_ENVELOPE_SERVICE_NAME`): `resolve(agentId)` liefert den Chat-Agenten
   genau dieses Agenten oder `undefined`, ohne Modell. Andere Kinds bekommen
   den Service nicht. Ein Plugin, das ihn nutzt, deklariert
@@ -149,7 +149,7 @@ agent_templates:
     verbosity: "brief"            # Antwortumfang: tldr | brief | standard | detailed | max
     persona: { axes: { warmth: 80, formality: 40 } }   # wie im Agent Builder
     quality: { sycophancy: "low" }
-    capabilities: ["@omadia/integration-odoo"]         # nur Vorschläge
+    capabilities: ["@idaria/integration-odoo"]         # nur Vorschläge
 ```
 
 Der Kern liest den Block **streng**: ein unbekanntes Feld oder ein Wert über
@@ -251,7 +251,7 @@ Package-Layout (flach, am Root):
 ```
 
 > Ein **Channel** wird i.d.R. NICHT aus der Agent-Boilerplate gescaffoldet —
-> es gibt (noch) keine Channel-Boilerplate. Nimm `byte5ai/omadia-channel-whatsapp`
+> es gibt (noch) keine Channel-Boilerplate. Nimm `byte5ai/idaria-channel-whatsapp`
 > als Vorlage; das Layout steht in §4b.
 
 ---
@@ -267,7 +267,7 @@ schema_version: "1"
 
 identity:
   id: "de.byte5.agent.<slug>"      # === package.json "name". byte5-privat: reverse-DNS;
-                                   # public OSS: "@omadia/<slug>" (wie @omadia/plugin-office)
+                                   # public OSS: "@idaria/<slug>" (wie @idaria/plugin-office)
   kind: "integration"              # integration | tool | skill | channel | model | archetype
                                    # | system-module | agent-template (agent/extension: Upload abgelehnt)
   domain: "<domain>"               # z.B. coaching, m365.sharepoint, whatsapp — lowercase, dotted
@@ -278,7 +278,7 @@ identity:
     de: "<Beschreibung DE>"        # deutscher Text dort landet im en-Slot.
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
+      email: "info@idaria.ai"
   license: "Proprietary"           # oder MIT (public OSS)
   icon: "./assets/icon.png"        # PNG oder SVG
   categories: ["<kategorie>"]
@@ -370,9 +370,9 @@ npm run lint:fix && npm run typecheck   # nicht bauen — nur prüfen
 
 Ein Channel ist ein **Plattform-Adapter**: er hält Transport (WebSocket /
 Webhook / Long-Poll) offen, übersetzt native Events in `IncomingTurn`, fährt den
-Orchestrator-Turn und rendert die Antwort zurück. Quelle: `@omadia/channel-sdk`
+Orchestrator-Turn und rendert die Antwort zurück. Quelle: `@idaria/channel-sdk`
 (`middleware/packages/harness-channel-sdk/src/`). Öffentliche Referenz:
-**`byte5ai/omadia-channel-whatsapp`**.
+**`byte5ai/idaria-channel-whatsapp`**.
 
 **Export-Contract (≠ agent!).** Der Kernel-Resolver
 (`middleware/src/channels/dynamicChannelResolver.ts` → `pickChannelPlugin`)
@@ -391,8 +391,8 @@ import {
   getChatAgent,                 // SDK-Helper: löst den Orchestrator auf
   isNoReply,
   type CoreApi, type ChannelHandle, type IncomingTurn,
-} from '@omadia/channel-sdk';
-import type { PluginContext } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { PluginContext } from '@idaria/plugin-api';
 
 export async function activate(ctx: PluginContext, core: CoreApi): Promise<ChannelHandle> {
   // 1. Transport öffnen (NICHT awaiten bis "verbunden" — activate-Budget = 10s).
@@ -491,13 +491,13 @@ Folge — **zwei disjunkte Klassen von Deps:**
 
 | Klasse | Wohin in `package.json` | Beim Build |
 |---|---|---|
-| **Host-bereitgestellt** (`@omadia/*`, `express`, `zod`, …) | `peerDependencies` | `external` lassen (NICHT bundeln) |
+| **Host-bereitgestellt** (`@idaria/*`, `express`, `zod`, …) | `peerDependencies` | `external` lassen (NICHT bundeln) |
 | **Eigene, nicht-Host** (`@whiskeysockets/baileys`, `qrcode`, …) | `dependencies` | **in `dist/` bundeln** |
 
 Ein Plugin, das eine Dep importiert, die der Host **nicht** schon hat, crasht
 zur Laufzeit mit `Cannot find package 'X'` — **`tsc` allein reicht dann nicht**,
 weil `tsc` nur transpiliert, nicht bündelt. Lösung: ein `esbuild`-Bundle-Step im
-Build (siehe `omadia-channel-whatsapp/scripts/build-zip.mjs`):
+Build (siehe `idaria-channel-whatsapp/scripts/build-zip.mjs`):
 
 ```js
 import { build } from 'esbuild';
@@ -506,7 +506,7 @@ await build({
   outfile: 'dist/plugin.js',
   bundle: true, platform: 'node', format: 'esm', target: 'node20',
   // Host-Peers NICHT inlinen; alles andere (Baileys, qrcode, …) wird gebundelt:
-  external: ['@omadia/channel-sdk', '@omadia/plugin-api', 'express'],
+  external: ['@idaria/channel-sdk', '@idaria/plugin-api', 'express'],
   // ESM-Banner, damit gebundelter CJS-Code require/__dirname hat:
   banner: { js: "import{createRequire}from'node:module';const require=createRequire(import.meta.url);" },
 });
@@ -514,12 +514,12 @@ await build({
 
 Hinweise:
 - **Type-only Imports** (`import type { … }`) verschwinden im Bundle von selbst —
-  `@omadia/plugin-api` taucht z.B. gar nicht als Runtime-Import auf, wenn nur Typen
+  `@idaria/plugin-api` taucht z.B. gar nicht als Runtime-Import auf, wenn nur Typen
   daraus genutzt werden.
 - `typecheck` läuft separat (`tsc --noEmit`). Für ein standalone-Repo, das nicht
-  neben dem Core-Checkout liegt, die `@omadia/*`-Typen via `tsconfig.paths` auf die
+  neben dem Core-Checkout liegt, die `@idaria/*`-Typen via `tsconfig.paths` auf die
   gebauten `.d.ts` mappen (siehe channel-whatsapp `tsconfig.json`).
-- Peer-`@omadia/*` sind nicht auf npm → `npm install` mit
+- Peer-`@idaria/*` sind nicht auf npm → `npm install` mit
   `legacy-peer-deps=true` (`.npmrc`), sonst 404 beim Peer-Auto-Install.
 
 ---
@@ -529,7 +529,7 @@ Hinweise:
 ```bash
 node scripts/build-zip.mjs
 # agent (tsc):     ▶ tsc … ✓ built out/de.byte5.agent.<slug>-0.1.0.zip
-# channel (esbuild): ▶ esbuild bundle … ✓ built out/omadia-channel-whatsapp-0.1.0.zip
+# channel (esbuild): ▶ esbuild bundle … ✓ built out/idaria-channel-whatsapp-0.1.0.zip
 ```
 
 Das Script: kompiliert/bundelt nach `dist/`, kopiert Runtime-Artefakte
@@ -538,7 +538,7 @@ Das Script: kompiliert/bundelt nach `dist/`, kopiert Runtime-Artefakte
 existiert, und zippt nach `out/<id>-<version>.zip`. **Im ZIP sind nur
 Runtime-Artefakte** — keine `*.ts`-Quellen außerhalb `dist/`, kein
 `node_modules`, kein `.env`. Der `safeName` strippt `@` und ersetzt `/` durch `-`
-(`@omadia/channel-whatsapp` → `omadia-channel-whatsapp`).
+(`@idaria/channel-whatsapp` → `idaria-channel-whatsapp`).
 
 Extension-Allowlist im Host-Extractor: `.yaml .md .json .js .mjs .cjs .map .png
 .svg .jpg .txt` + `LICENSE / README / NOTICE`. Ein gebundeltes `dist/plugin.js`
@@ -561,7 +561,7 @@ Detailseite → **Jetzt installieren** (Setup-Felder rendern automatisch aus
 
 ## 8. Auf den Hub veröffentlichen (Deployment)
 
-Der Hub (`hub.omadia.ai`) ist eine **dumme Registry**: ein Publish schreibt nur
+Der Hub (`hub.idaria.ai`) ist eine **dumme Registry**: ein Publish schreibt nur
 Artefakt + `index.json` um, **kein Redeploy**. Der nächste Index-Read enthält das
 Plugin. Versionen sind **immutable**. Contract: `hub/app/api/publish/route.ts`
 (Service-Seite) ↔ `middleware/src/plugins/registryClient.ts` (Core-Konsum).
@@ -571,14 +571,14 @@ Plugin. Versionen sind **immutable**. Contract: `hub/app/api/publish/route.ts`
 ```bash
 # 1. Token bereitstellen — NICHT echoen. Aus dem Hub-Env lesen:
 export HUB_PUBLISH_TOKEN="$(grep -E '^HUB_PUBLISH_TOKEN=' hub/.env.local | cut -d= -f2-)"
-export HUB=https://hub.omadia.ai
-export ZIP=out/omadia-channel-whatsapp-0.1.0.zip
+export HUB=https://hub.idaria.ai
+export ZIP=out/idaria-channel-whatsapp-0.1.0.zip
 
 # 2. Publish (multipart):
 curl -sS -X POST "$HUB/api/publish" \
   -H "Authorization: Bearer $HUB_PUBLISH_TOKEN" \
   -F "file=@${ZIP}"
-# → 201 { "ok": true, "id": "@omadia/channel-whatsapp", "kind": "channel",
+# → 201 { "ok": true, "id": "@idaria/channel-whatsapp", "kind": "channel",
 #         "storage": "blob", "version": { "version": "0.1.0", "sha256": "…", … } }
 
 # 3. Verifizieren, dass der Index das Plugin trägt:
@@ -599,7 +599,7 @@ curl -sS "$HUB/registry/index.json" | jq '.plugins[].id'
   **exakten** Upload-Bytes und legt/aktualisiert den Index-Eintrag.
 
 > **Prod-Token (CI/headless):** der echte `HUB_PUBLISH_TOKEN` liegt im
-> Vercel-Env des `omadia-hub`-Projekts (das `hub/.env.local` enthält nur den
+> Vercel-Env des `idaria-hub`-Projekts (das `hub/.env.local` enthält nur den
 > **lokalen** Dev-Token für `localhost:3100`). Ziehen via
 > `cd hub && vercel env pull <tmp> --environment=production --yes`, Wert
 > rausgreifen, danach Tmp-File löschen — nie echoen.
@@ -610,7 +610,7 @@ Artefakt-URL (host-gepinnt, wird beim Read auf `HUB_PUBLIC_URL` umgeschrieben):
 ### In-tree-Pakete (`plugin-office`, `plugin-web-search`)
 
 Zwei Pakete unter `middleware/packages/` werden zusätzlich auf den Hub
-publiziert: `@omadia/plugin-office` und `@omadia/plugin-web-search`. Ihr ZIP
+publiziert: `@idaria/plugin-office` und `@idaria/plugin-web-search`. Ihr ZIP
 entsteht **ausschließlich** über das gemeinsame, geguardete Script
 `middleware/scripts/build-plugin-zip.mjs` — nie per Hand gezippt. Hintergrund
 (#1075): office 0.1.2 wurde aus einem nie committeten Working-Tree publiziert,
@@ -619,8 +619,8 @@ der Hub trug danach einen Setup-Guide, den das Repo nicht hatte.
 ```bash
 cd middleware
 npm ci && npm run build                     # Peers (plugin-api, …) brauchen dist/
-npm run package -w @omadia/plugin-office    # → <repo>/out/omadia-plugin-office-<version>.zip
-npm run package -w @omadia/plugin-web-search
+npm run package -w @idaria/plugin-office    # → <repo>/out/idaria-plugin-office-<version>.zip
+npm run package -w @idaria/plugin-web-search
 ```
 
 Das Script bricht hart ab, wenn `manifest.yaml` `identity.version`/`identity.id`
@@ -669,7 +669,7 @@ Vor dem Publish:
 
 ## 9. Im Hub-Tab erscheinen lassen
 
-In der Admin-UI ist die Default-Registry `hub.omadia.ai` bereits geseedet
+In der Admin-UI ist die Default-Registry `hub.idaria.ai` bereits geseedet
 (verwalten unter **Admin → Registries**). **Store → Tab „Hub"** zieht
 `index.json` und zeigt dein Plugin als **Verfügbar** mit dem Badge
 `Hub · <registry>`. „Jetzt installieren" lädt das ZIP, prüft sha256, ingestet es
@@ -691,8 +691,8 @@ lokal und startet dann den normalen Install-Job.
 | Channel ackt Nachrichten, antwortet aber nie | Turn wird ins Leere gefahren. Über `getChatAgent(ctx).chat(...)` ODER `core.handleTurnStream(turn)` fahren (beides an den aktiven Orchestrator gebunden) — und sicherstellen, dass das Orchestrator-Plugin aktiv ist (`anthropic_api_key` gesetzt). |
 | Plugin crasht zur Laufzeit mit `Cannot find package 'X'` | `X` ist nicht im Host-`node_modules` und wurde nicht gebundelt. Entweder `X` in `dist/` bundeln (esbuild, §5) oder — wenn host-bereitgestellt — als `peerDependencies` deklarieren. |
 | Ingest warnt `peers_missing` | Eine deklarierte Peer-Dep fehlt im Host. Host-Dep ergänzen, oder (für eigene Deps) auf `dependencies` + Bundle umstellen. |
-| `npm install` schlägt mit 404 auf `@omadia/*` fehl | Peers sind privat/nicht-npm. `.npmrc` mit `legacy-peer-deps=true`; `@omadia/*`-Typen via `tsconfig.paths` resolven. |
-| Plugin taucht nicht im **Hub**-Tab auf, obwohl publiziert | Eine **lokale** Kopie gleicher `id` ist installiert → Merge bevorzugt lokal (local-wins). Built-ins (z.B. `@omadia/plugin-office`) sind deshalb nie im Hub-Tab — zum Test ein Nicht-Built-in publishen. Ein Hub-Install einer Built-in-ID scheitert mit `package.id_conflict_bundled` (#789, Override nur via `PLUGIN_ALLOW_BUNDLED_ID_OVERRIDE=1`), siehe §8 „In-tree-Pakete". |
+| `npm install` schlägt mit 404 auf `@idaria/*` fehl | Peers sind privat/nicht-npm. `.npmrc` mit `legacy-peer-deps=true`; `@idaria/*`-Typen via `tsconfig.paths` resolven. |
+| Plugin taucht nicht im **Hub**-Tab auf, obwohl publiziert | Eine **lokale** Kopie gleicher `id` ist installiert → Merge bevorzugt lokal (local-wins). Built-ins (z.B. `@idaria/plugin-office`) sind deshalb nie im Hub-Tab — zum Test ein Nicht-Built-in publishen. Ein Hub-Install einer Built-in-ID scheitert mit `package.id_conflict_bundled` (#789, Override nur via `PLUGIN_ALLOW_BUNDLED_ID_OVERRIDE=1`), siehe §8 „In-tree-Pakete". |
 | `409 publish.version_exists` | Version existiert (immutable). Version bumpen oder `?overwrite=true` (dev). |
 | `401 publish.unauthorized` / `503 publish.disabled` | `HUB_PUBLISH_TOKEN` falsch/fehlt bzw. im Hub-Env nicht gesetzt. |
 | Admin-UI/QR lädt nicht im Store-iframe | `fetch()` war absolut statt relativ, oder Response ohne `{ ok }`, oder `admin_ui_path` zeigt nicht auf `…/index.html`. Siehe §4b + admin-ui CLAUDE.md. |
@@ -705,10 +705,10 @@ lokal und startet dann den normalen Install-Job.
 - Package-Contract Capability-Plugin (10 Punkte): `middleware/assets/boilerplate/integration/CLAUDE.md`
 - Admin-UI-Constraints: `middleware/assets/boilerplate/integration/assets/admin-ui/CLAUDE.md`
 - Kanonischer Agent: `middleware/packages/agent-seo-analyst/`
-- Channel-SDK: `middleware/packages/harness-channel-sdk/src/` (`@omadia/channel-sdk`) — inkl. `getChatAgent(ctx)`
-- API-Key-Auth (server-to-server Bearer statt Session-Cookie): `middleware/packages/harness-api-key-auth/src/` (`@omadia/api-key-auth`) — `requireApiKey(...)` als mountbare Express-Middleware, inkl. Key-Store, Scopes, Rate-Limit, Audit-Log
-- Öffentliches Channel-Referenz-Plugin: `byte5ai/omadia-channel-whatsapp`
-- Runtime-Contract: `middleware/packages/plugin-api/src/pluginContext.ts` (`@omadia/plugin-api`)
+- Channel-SDK: `middleware/packages/harness-channel-sdk/src/` (`@idaria/channel-sdk`) — inkl. `getChatAgent(ctx)`
+- API-Key-Auth (server-to-server Bearer statt Session-Cookie): `middleware/packages/harness-api-key-auth/src/` (`@idaria/api-key-auth`) — `requireApiKey(...)` als mountbare Express-Middleware, inkl. Key-Store, Scopes, Rate-Limit, Audit-Log
+- Öffentliches Channel-Referenz-Plugin: `byte5ai/idaria-channel-whatsapp`
+- Runtime-Contract: `middleware/packages/plugin-api/src/pluginContext.ts` (`@idaria/plugin-api`)
 - Manifest-Schema (inkl. `channel:`-Block §14): `docs/harness-platform/manifest-schema.v1.yaml`
 - Channel-Resolver (Export-Shapes): `middleware/src/channels/dynamicChannelResolver.ts`
 - Turn-Dispatcher (CoreApi → Orchestrator): `middleware/src/channels/coreApi.ts` + `middleware/src/index.ts`

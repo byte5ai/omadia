@@ -8,9 +8,9 @@ weaponise the disclosure before a fix lands.
 
 Instead, report privately via either channel:
 
-- **Email** — `info@omadia.ai` (preferred). PGP key on request.
+- **Email** — `info@idaria.ai` (preferred). PGP key on request.
 - **GitHub Security Advisory** — open a [private
-  advisory](https://github.com/byte5ai/omadia/security/advisories/new)
+  advisory](https://github.com/byte5ai/idaria/security/advisories/new)
   on this repository.
 
 Please include:
@@ -30,7 +30,7 @@ you ask to remain anonymous.
 
 In scope:
 
-- The `omadia` platform code in this repository (middleware, web-ui,
+- The `idaria` platform code in this repository (middleware, web-ui,
   plugin-api, channel-sdk, orchestrator, knowledge-graph, embeddings,
   diagrams, verifier).
 - The reference capability plugins shipped in-tree (`agent-reference-maximum`,
@@ -58,7 +58,7 @@ into the repository. The development workflow exclusively uses
 
 If you discover a secret in the git history, please:
 
-1. Notify `info@omadia.ai` immediately so the secret can be rotated.
+1. Notify `info@idaria.ai` immediately so the secret can be rotated.
 2. Open a private advisory if the secret has been pushed to the public
    remote.
 

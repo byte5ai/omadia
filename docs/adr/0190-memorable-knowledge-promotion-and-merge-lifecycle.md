@@ -72,7 +72,7 @@ The rules:
    retired turn (`reason='retired'`). A manual save from the turn stays possible. Bulk
    promotion also retires a turn whose outcome cannot change on a later run: no person
    owns it (`no_person_owner`) or the answer was agent narration (`hygiene`).
-2. **Only people own memorable knowledge.** A turn whose user or owners are no omadia
+2. **Only people own memorable knowledge.** A turn whose user or owners are no idaria
    user ids (Public API turns run as `key:<keyId>`) is not promoted
    (`no-person-owner`). Bulk promotion leaves such turns out of its candidate query
    and its "eligible" count. Mapping an API key to its owning user was not chosen: it

@@ -11,8 +11,8 @@
  * like any tool the model dispatches there.
  */
 
-import { guardToolEgress, MAX_DATA_PAYLOADS_PER_TURN, personalFieldsWithheld, turnContext } from '@omadia/orchestrator';
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import { guardToolEgress, MAX_DATA_PAYLOADS_PER_TURN, personalFieldsWithheld, turnContext } from '@idaria/orchestrator';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 
 import { MAX_TABLE_ROWS, toTableData, type DataActionRunner } from './dataActions.js';
 import type { DataActionSpec } from './types.js';

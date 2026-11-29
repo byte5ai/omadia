@@ -4,7 +4,7 @@
  * "Attachments" switch points `ATTACHMENT_STORE_DIR` at the user's data
  * folder; `attachmentStore.ts` decides when this store is used.
  *
- * It implements the S3 store's contract from `@omadia/diagrams`
+ * It implements the S3 store's contract from `@idaria/diagrams`
  * (`exists` / `put` / `getStream`), so every consumer of the `tigrisStore`
  * service (the orchestrator's attachment reader, the Teams attachment store)
  * works against it unchanged. That includes the edges: the same default
@@ -31,7 +31,7 @@ import { accessSync, constants as fsConstants, mkdirSync } from 'node:fs';
 import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { TigrisStore } from '@omadia/diagrams';
+import type { TigrisStore } from '@idaria/diagrams';
 
 /** S3's own key limit. A longer key is not one any caller mints. */
 const MAX_KEY_BYTES = 1024;
@@ -154,7 +154,7 @@ function isMissing(err: unknown): boolean {
   return (err as NodeJS.ErrnoException | null)?.code === 'ENOENT';
 }
 
-/** Shaped so `isNotFound()` from `@omadia/diagrams` recognises it, like an S3 404. */
+/** Shaped so `isNotFound()` from `@idaria/diagrams` recognises it, like an S3 404. */
 function notFound(): Error {
   const err = new Error('object not found');
   err.name = 'NotFound';

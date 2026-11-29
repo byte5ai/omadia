@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import {
   V4_RENDER_KERNEL_NOTE,
   splitV4ToolResult,
-} from '@omadia/orchestrator/dist/v4RenderSideChannel.js';
+} from '@idaria/orchestrator/dist/v4RenderSideChannel.js';
 
 const SNAPSHOT = JSON.stringify({
   _pendingCanvasTree: { tree: { type: 'table', rows: [{ cells: { name: 'Paul Williams' } }] } },

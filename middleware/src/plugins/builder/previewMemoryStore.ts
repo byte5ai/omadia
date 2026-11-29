@@ -4,7 +4,7 @@
  * Why this exists
  * ---------------
  * In a *real* install the kernel hands plugins a `ctx.memory` accessor backed
- * by the `@omadia/memory` provider plugin's MemoryStore (see
+ * by the `@idaria/memory` provider plugin's MemoryStore (see
  * `platform/memoryAccessor.ts` + `platform/pluginContext.ts`). The preview
  * runtime, by design, wires NONE of the real platform services — it stands in
  * its own in-memory replacements for secrets and config and a no-op stub for
@@ -28,7 +28,7 @@
  * the preview handle and its context go away; no explicit teardown needed.
  */
 
-/** Mirror of `MemoryAccessor` from `@omadia/plugin-api` (and the boilerplate's
+/** Mirror of `MemoryAccessor` from `@idaria/plugin-api` (and the boilerplate's
  *  `types.ts`). Inline-copied to keep the preview runtime free of a plugin-api
  *  dependency. */
 export interface PreviewMemoryAccessor {

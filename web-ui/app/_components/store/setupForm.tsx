@@ -324,7 +324,7 @@ export function FieldRow({
       {/* OM-17 — unconditional caution under EVERY secret input, in both
           renderers. A customer typed their real Google account password into a
           masked field that wanted a service-account private key, and the system
-          accepted it silently. omadia never asks for an account password. */}
+          accepted it silently. idaria never asks for an account password. */}
       {field.type === 'secret' ? (
         <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-medium leading-relaxed text-[color:var(--warning)]">
           <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />

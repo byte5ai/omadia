@@ -29,7 +29,7 @@ import type {
   NativeToolSpec,
   ToolPIIField,
   WriteCapability,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 export interface NativeToolRegistration {
   readonly name: string;

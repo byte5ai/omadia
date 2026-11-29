@@ -23,7 +23,7 @@ import { describe, it } from 'node:test';
 import {
   PRIVACY_BYPASS_SCOPES_CONFIG_KEY,
   PRIVACY_MODE_CONFIG_KEY,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { loadManifestFromPath } from '../src/plugins/manifestLoader.js';
 

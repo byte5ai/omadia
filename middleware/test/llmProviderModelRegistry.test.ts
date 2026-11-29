@@ -19,7 +19,7 @@ import {
   resolveModelRef,
   resolveRole,
   ROLE_DEFAULT_CLASS,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { useBuiltinProviders } from './_helpers/builtinProviders.js';
 

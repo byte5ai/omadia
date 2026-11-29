@@ -6,10 +6,10 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
-import { NativeToolRegistry, Orchestrator } from '@omadia/orchestrator';
+} from '@idaria/llm-provider';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
+import { NativeToolRegistry, Orchestrator } from '@idaria/orchestrator';
 
 /** A scripted stream: the ordered neutral `LlmStreamEvent`s the fake provider
  *  yields for one `stream()` call. The terminal `final` event carries the full

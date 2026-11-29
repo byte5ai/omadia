@@ -20,7 +20,7 @@ import { after, before, describe, it } from 'node:test';
 
 import express from 'express';
 
-import type { ConfigStore, OrchestratorRegistry } from '@omadia/orchestrator';
+import type { ConfigStore, OrchestratorRegistry } from '@idaria/orchestrator';
 
 import { createOperatorAgentsRouter } from '../src/routes/operatorAgents.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
@@ -73,7 +73,7 @@ describe('GET /:slug/teams/targets with a slow tenant (#2043 D8, D14)', () => {
               ({
                 listTeams: async () => {
                   teamEnumerations += 1;
-                  return [{ id: 'c6031502-025c-4297-92c6-b734e17e46c5', displayName: 'omadia facilitator test team' }];
+                  return [{ id: 'c6031502-025c-4297-92c6-b734e17e46c5', displayName: 'idaria facilitator test team' }];
                 },
                 listChats: () => {
                   chatEnumerations += 1;

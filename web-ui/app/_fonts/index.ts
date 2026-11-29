@@ -90,7 +90,7 @@ export const mono = localFont({
 });
 
 /**
- * Brand wordmark only — the omadia logo (header + login card) keeps the
+ * Brand wordmark only — the idaria logo (header + login card) keeps the
  * original Days One face. Lume headings elsewhere stay on Geist per §2.7
  * (see globals.css .font-display); this is a separate `.font-logo` class
  * so the wordmark can diverge without reopening that decision sitewide.

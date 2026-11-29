@@ -1,6 +1,6 @@
 /**
  * AI-Act Art. 50 — machine-readable provenance marking for the two public
- * egress paths whose ENVELOPE omadia controls end to end: the public chat API
+ * egress paths whose ENVELOPE idaria controls end to end: the public chat API
  * (`POST /api/public/v1/chat`) and the public MCP server. Issue #647.
  *
  * These two differ from the messenger connectors (Teams, Slack, Telegram,
@@ -13,7 +13,7 @@
  * channel-agnostic disclosure carrier (#643) or the per-turn resolution in the
  * orchestrator (#644), both of which land separately — which is what makes #647
  * parallelizable, as the epic states. The marker asserts exactly one thing a
- * caller may rely on — the response is served by an omadia AI system — and
+ * caller may rely on — the response is served by an idaria AI system — and
  * nothing it may not: it does NOT name the model (that rides the `done` event's
  * existing `model` field, and the persisted RunTrace extension is #650), and on
  * the MCP path it is an envelope-level Art. 50 §1 disclosure ("you are
@@ -62,4 +62,4 @@ export const ENVELOPE_PROVENANCE: EnvelopeProvenance = Object.freeze({ aiGenerat
  * the `/`, per the MCP `_meta` key-naming rule, so it can never collide with the
  * SDK's own `modelcontextprotocol.io/…` reserved keys.
  */
-export const AI_PROVENANCE_META_KEY = 'omadia.ai/provenance';
+export const AI_PROVENANCE_META_KEY = 'idaria.ai/provenance';

@@ -1,4 +1,4 @@
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 import { z } from 'zod';
 
 import {

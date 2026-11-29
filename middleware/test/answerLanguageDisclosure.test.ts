@@ -6,9 +6,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import type { LlmProvider, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import { detectAnswerLocale } from '../packages/harness-orchestrator/src/answerLanguage.js';
 import {

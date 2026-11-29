@@ -1,8 +1,8 @@
 /**
  * The narrow bridge the desktop shell's preload exposes to the web UI.
  *
- * Only present when the page runs inside the omadia desktop app; in a browser
- * `window.omadia` is undefined and every call here is a no-op. Keep this the
+ * Only present when the page runs inside the idaria desktop app; in a browser
+ * `window.idaria` is undefined and every call here is a no-op. Keep this the
  * single place that knows the bridge's shape so a renamed channel breaks one
  * file, not a scattered set of `(window as any)` casts.
  */
@@ -15,7 +15,7 @@ interface DesktopBridge {
 }
 
 interface BridgeHost {
-  readonly omadia?: DesktopBridge;
+  readonly idaria?: DesktopBridge;
 }
 
 /**
@@ -24,7 +24,7 @@ interface BridgeHost {
  * was there to tell. Never throws: a broken bridge must not take the page down.
  */
 export function signalDesktopUiReady(host: BridgeHost | undefined = bridgeHost()): boolean {
-  const ping = host?.omadia?.uiReady;
+  const ping = host?.idaria?.uiReady;
   if (typeof ping !== 'function') return false;
   try {
     ping();
@@ -45,7 +45,7 @@ export function pushDesktopUiLocale(
   locale: string,
   host: BridgeHost | undefined = bridgeHost(),
 ): boolean {
-  const push = host?.omadia?.setUiLocale;
+  const push = host?.idaria?.setUiLocale;
   if (typeof push !== 'function') return false;
   try {
     push(locale);

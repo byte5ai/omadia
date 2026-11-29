@@ -14,7 +14,7 @@
 // What the plugin stored (its process tables) keeps its last state for the
 // operator; the kernel does not touch it.
 
-import { archetypeOf } from '@omadia/orchestrator';
+import { archetypeOf } from '@idaria/orchestrator';
 
 import { systemAuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { AgentEndOfService, EndOfServiceAgent, EndOfServiceReport } from './agentEndOfService.js';

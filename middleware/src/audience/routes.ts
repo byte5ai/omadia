@@ -26,7 +26,7 @@
 
 import { Router, type Request, type Response } from 'express';
 
-import { makePrincipal, type Principal } from '@omadia/channel-sdk';
+import { makePrincipal, type Principal } from '@idaria/channel-sdk';
 
 import type { PostgresGrantStore } from './postgresGrantStore.js';
 

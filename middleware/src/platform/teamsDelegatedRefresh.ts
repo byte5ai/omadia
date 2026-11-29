@@ -1,6 +1,6 @@
 /**
  * ONE piece of refresh arithmetic, for every caller that holds a delegated
- * token set (byte5ai/omadia#924/#949).
+ * token set (byte5ai/idaria#924/#949).
  *
  * WHY THIS MODULE EXISTS AT ALL
  * -----------------------------

@@ -10,7 +10,7 @@ import * as http from 'node:http';
  * the admin origin would honor. `PublishGateway` therefore:
  *
  *  1. Only ever serves a request whose `Host` header ends in a dedicated
- *     apps suffix (`appsHostSuffix`, e.g. `.apps.omadia.internal`) that is
+ *     apps suffix (`appsHostSuffix`, e.g. `.apps.idaria.internal`) that is
  *     NEVER also the admin/portal's own host — any other `Host`, INCLUDING
  *     an exact match on the admin host, is rejected outright before any
  *     app backend is even resolved.

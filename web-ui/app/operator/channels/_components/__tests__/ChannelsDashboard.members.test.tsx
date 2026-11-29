@@ -22,7 +22,7 @@ function channel(over: Partial<OperatorChannelDto>): OperatorChannelDto {
     channel_type: 'teams',
     channel_key: '19:chat@thread.skype',
     label: 'Project Group',
-    origin_plugin_id: '@omadia/channel-teams',
+    origin_plugin_id: '@idaria/channel-teams',
     bound_agent_slug: null,
     bound_agent_status: null,
     bound_agent_name: null,

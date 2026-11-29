@@ -3,7 +3,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 import express from 'express';
 import type { Pool, PoolClient, QueryResult } from 'pg';
 import { Agent, fetch as undiciFetch } from 'undici';
@@ -28,8 +28,8 @@ import { createAdminEmbeddingProviderRouter } from '../src/routes/adminEmbedding
  * two-provider fixture cannot express.
  */
 
-const LOCAL = '@omadia/embedding-adapter-local';
-const KG_NEON = '@omadia/knowledge-graph-neon';
+const LOCAL = '@idaria/embedding-adapter-local';
+const KG_NEON = '@idaria/knowledge-graph-neon';
 
 const LOCAL_MODEL_ID = 'local:paraphrase-multilingual-MiniLM-L12-v2';
 const LOCAL_CLIENT = {
@@ -38,7 +38,7 @@ const LOCAL_CLIENT = {
   embed: async () => [],
 } as unknown as EmbeddingClient;
 
-const OLLAMA = '@omadia/embeddings';
+const OLLAMA = '@idaria/embeddings';
 
 const CATALOG = [
   {
@@ -340,7 +340,7 @@ describe('OM-98 POST /reactivate', () => {
     }
   });
 
-  it('marks the written threshold as omadia’s recommendation (#1818)', async () => {
+  it('marks the written threshold as idaria’s recommendation (#1818)', async () => {
     const h = await makeHarness({ vectors: 0 });
     try {
       const res = await h.post();

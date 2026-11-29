@@ -105,8 +105,8 @@ describe('who makes the request', () => {
   it('takes the kernel’s own packages for kernel code, wherever they are installed', () => {
     const stack = [
       'Error',
-      '    at Anthropic.post (/opt/omadia/node_modules/@anthropic-ai/sdk/client.js:1:1)',
-      '    at async chat (/opt/omadia/node_modules/@omadia/orchestrator/dist/orchestrator.js:9:1)',
+      '    at Anthropic.post (/opt/idaria/node_modules/@anthropic-ai/sdk/client.js:1:1)',
+      '    at async chat (/opt/idaria/node_modules/@idaria/orchestrator/dist/orchestrator.js:9:1)',
       '    at async onMessage (/data/plugins/@acme/notion/1.0.0/dist/plugin.js:3:1)',
     ].join('\n');
     assert.equal(attributeStack(stack, roots), undefined);

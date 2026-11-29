@@ -246,7 +246,7 @@ describe('lintSpecTool', () => {
       {
         slotKey: 'activate-body',
         source:
-          "const answer = await ctx.subAgent.ask('@omadia/agent-seo-analyst', 'q');",
+          "const answer = await ctx.subAgent.ask('@idaria/agent-seo-analyst', 'q');",
       },
       harness.context(),
     );
@@ -262,7 +262,7 @@ describe('lintSpecTool', () => {
     await patchSpecTool.run({ patches: validBaseline }, harness.context());
     const refused = await patchSpecTool.run(
       {
-        patches: [{ op: 'add', path: '/permissions', value: { subAgents: { calls: ['@omadia/agent-seo-analyst'] } } }],
+        patches: [{ op: 'add', path: '/permissions', value: { subAgents: { calls: ['@idaria/agent-seo-analyst'] } } }],
       },
       harness.context(),
     );
@@ -393,7 +393,7 @@ describe('lintSpecTool', () => {
     await harness.draftStore.update(harness.userEmail, harness.draftId, {
       slots: {
         'ui-inbox-component':
-          'export default function Page() { return <main data-omadia-page="inbox" />; }',
+          'export default function Page() { return <main data-idaria-page="inbox" />; }',
       },
     });
 

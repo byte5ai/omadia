@@ -6,8 +6,8 @@ import type {
   ChatTurnInput,
   ChatTurnResult,
   SemanticAnswer,
-} from '@omadia/channel-sdk';
-import type { JobHandler, JobSpec } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { JobHandler, JobSpec } from '@idaria/plugin-api';
 
 import {
   InMemoryProactiveSenderRegistry,
@@ -32,8 +32,8 @@ import {
 import { resolveRoutineAgent } from '../src/plugins/routines/routineAgentBinding.js';
 import { RoutineNameConflictError } from '../src/plugins/routines/routineStore.js';
 import { routineTurnContext } from '../src/plugins/routines/routineTurnContext.js';
-import { turnContext } from '@omadia/orchestrator';
-import { currentExecutionContext, runInExecutionContext, type ModelExecutionContext } from '@omadia/usage-telemetry';
+import { turnContext } from '@idaria/orchestrator';
+import { currentExecutionContext, runInExecutionContext, type ModelExecutionContext } from '@idaria/usage-telemetry';
 import type { RoutineOutputTemplate } from '../src/plugins/routines/routineOutputTemplate.js';
 import type {
   CreateRoutineInput,
@@ -1975,7 +1975,7 @@ describe('#1759 / #1760 / #1761 — template run outcomes', () => {
 
 describe('#1776 — what a routine run cost', () => {
   it('records the metered cost on the run, also for a failed turn, and books a manual run on its trigger', async () => {
-    const { addMeteredCost } = await import('@omadia/usage-telemetry');
+    const { addMeteredCost } = await import('@idaria/usage-telemetry');
     const booked: Array<{ id: string; cost: number }> = [];
     let fail = false;
     const orchestrator: OrchestratorLike = {

@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/channel-api",
+  "name": "@idaria/channel-api",
   "version": "0.1.1",
   "private": true,
   "type": "module",
@@ -12,9 +12,9 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/api-key-auth": "^0.1.0",
-    "@omadia/channel-sdk": "^0.3.0",
-    "@omadia/plugin-api": "*",
+    "@idaria/api-key-auth": "^0.1.0",
+    "@idaria/channel-sdk": "^0.3.0",
+    "@idaria/plugin-api": "*",
     "express": "^5.1.0",
     "zod": "^4.0.0"
   },

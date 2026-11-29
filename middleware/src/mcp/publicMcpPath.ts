@@ -20,10 +20,10 @@ export const PUBLIC_MCP_PATH = '/api/v1/mcp';
 /**
  * Denormalized `server_name` for the `mcp_call_log` rows this endpoint writes.
  *
- * Public MCP calls have no upstream MCP server — omadia IS the server here, and
+ * Public MCP calls have no upstream MCP server — idaria IS the server here, and
  * the call goes inward to a local tool rather than outward to a vendor. The
  * `server_id` FK stays NULL (0009 made it nullable precisely so audit rows
  * survive without a server row) and this literal is what an operator sees in
  * the call-log UI's Server column.
  */
-export const PUBLIC_MCP_SERVER_NAME = 'omadia-public-mcp';
+export const PUBLIC_MCP_SERVER_NAME = 'idaria-public-mcp';

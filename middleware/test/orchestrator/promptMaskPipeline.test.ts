@@ -20,21 +20,21 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { InMemoryMemoryStore } from '@omadia/memory';
+} from '@idaria/llm-provider';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   NativeToolRegistry,
   Orchestrator,
   SessionLogger,
   steeringBus,
-} from '@omadia/orchestrator';
-import { PROMPT_MASK_BLOCKED_ANSWER } from '@omadia/orchestrator/dist/orchestrator.js';
+} from '@idaria/orchestrator';
+import { PROMPT_MASK_BLOCKED_ANSWER } from '@idaria/orchestrator/dist/orchestrator.js';
 import {
   CaptureFilter,
   CaptureFilteringKnowledgeGraph,
   FactExtractor,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 import type {
   FactIngest,
   KnowledgeGraph,
@@ -42,8 +42,8 @@ import type {
   PromptPiiDetector,
   PromptPiiSpan,
   TurnIngest,
-} from '@omadia/plugin-api';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+} from '@idaria/plugin-api';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 const providerCapabilities = {
   tools: true,

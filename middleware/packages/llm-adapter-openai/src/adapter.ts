@@ -2,7 +2,7 @@
  * OpenAI (Chat Completions) wire-format adapter registration.
  *
  * Wraps `createOpenAiProvider` in the neutral `LlmAdapter` contract so the
- * resolution seam in `@omadia/llm-provider` can build an OpenAI-compatible
+ * resolution seam in `@idaria/llm-provider` can build an OpenAI-compatible
  * provider from resolved credentials + descriptor quirks without importing the
  * SDK. This one adapter serves the whole OpenAI-compatible family — `id` +
  * `baseURL` + `quirks` (from the descriptor) specialise it per provider.
@@ -13,7 +13,7 @@ import type {
   LlmAdapterBuildOptions,
   LlmAdapterRegistry,
   LlmProvider,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 import { listOpenAiCompatibleModels } from './modelDiscovery.js';
 import { createOpenAiClient } from './openaiClient.js';

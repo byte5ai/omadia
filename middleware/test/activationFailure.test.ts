@@ -6,7 +6,7 @@ import {
   MissingSecretError,
   ServiceNotDeclaredError,
   SqlPermissionError,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   activationResultOf,
@@ -26,7 +26,7 @@ import { computeReadiness } from '../src/plugins/readiness.js';
  * to the raw developer message, classified from the error object.
  */
 
-const ID = '@omadia/integration-odoo';
+const ID = '@idaria/integration-odoo';
 
 function entry(over: Partial<InstalledAgent> = {}): InstalledAgent {
   return {
@@ -204,8 +204,8 @@ describe('readiness.error_code (#1456)', () => {
 describe('readiness × keyless LLM provider (#1460)', () => {
   async function readinessWith(verdict: { status: 'unverified'; reason: 'not_checked' | 'network_error' }) {
     const registry = new InMemoryInstalledRegistry();
-    await registry.register(entry({ id: '@omadia/orchestrator' }));
-    return computeReadiness({ id: '@omadia/orchestrator', setup_fields: [] }, registry, undefined, {
+    await registry.register(entry({ id: '@idaria/orchestrator' }));
+    return computeReadiness({ id: '@idaria/orchestrator', setup_fields: [] }, registry, undefined, {
       resolve: async () => verdict,
     });
   }

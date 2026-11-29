@@ -14,7 +14,7 @@ import {
   providerOAuthVaultKeys,
   type OAuthClientConfig,
   __resetProviderOAuthTokenStore,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import express from 'express';
 import type { Express } from 'express';
 
@@ -23,9 +23,9 @@ import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { InMemorySecretVault } from '../src/secrets/vault.js';
 import { registerBuiltinLlmProviders } from '../src/platform/builtinLlmProviders.js';
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 const PROVIDER = 'openai-chatgpt';
 const CFG: OAuthClientConfig = {
   issuer: 'https://issuer.test',

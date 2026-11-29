@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main); status contract from #1477, downgrade consent #1455, bundled-id refusal #789, activation result #1452/#1497, boundary check from spec 2042 §5.10
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main); status contract from #1477, downgrade consent #1455, bundled-id refusal #789, activation result #1452/#1497, boundary check from spec 2042 §5.10
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -76,7 +76,7 @@ Chosen option: **A**.
 
 - 🟢 **Good:** A check added to the pipeline holds at every door at once.
 - 🟢 **Good:** The UI can word every refusal in the operator's language and offer the
-  right next step (confirm a downgrade, update omadia, fix the package).
+  right next step (confirm a downgrade, update idaria, fix the package).
 - 🔴 **Bad:** The fixed-language `message` is German in places (the size-cap text), so a
   client that shows it unlocalized mixes languages.
 - 🔴 **Bad:** Ingest hashes the ZIP but verifies no publisher signature; the header of

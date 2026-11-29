@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatStreamEvent, ChatTurnInput, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatStreamEvent, ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
 
 import { wrapChatAgentWithConversationContext } from '../packages/harness-orchestrator/src/conversationContextAgent.js';
 import {

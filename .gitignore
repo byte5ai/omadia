@@ -82,55 +82,55 @@ tmp/
 .notion-sync-cursor
 
 # ─── Marketing site (NEVER commit — separate from product/OSS scope) ──────
-# Omadia public marketing site lives here. Intentionally outside the
+# idaria public marketing site lives here. Intentionally outside the
 # OSS-Core export scope (OB-30) and must never be checked in alongside the
 # harness platform sources. See marketing-site/docs/00-isolation.md.
 marketing-site/
 
 # ─── Plugin hub / registry service (NEVER commit — separate repo) ─────────
-# hub.omadia.ai — the registry SERVICE (Blob + metadata + /api/publish) and
+# hub.idaria.ai — the registry SERVICE (Blob + metadata + /api/publish) and
 # its human storefront UI. byte5-hosted, outside OSS-Core scope. Lives in its
-# own repo (byte5ai/omadia-hub), mirrored here as a gitignored folder exactly
+# own repo (byte5ai/idaria-hub), mirrored here as a gitignored folder exactly
 # like marketing-site. NOTE: the registry *client* (RegistryClient, remote
 # install, store merge) IS OSS-Core and lives in middleware/src/ — only the
 # hosted service is private.
 hub/
 
 # ─── WhatsApp channel plugin (separate PUBLIC repo) ───────────────────────
-# @omadia/channel-whatsapp — a standalone WhatsApp Web channel (Baileys +
+# @idaria/channel-whatsapp — a standalone WhatsApp Web channel (Baileys +
 # QR-linked-device). Unlike hub/ and marketing-site/ this one is a PUBLIC
-# OSS repo (byte5ai/omadia-channel-whatsapp), but it is still developed in
+# OSS repo (byte5ai/idaria-channel-whatsapp), but it is still developed in
 # its own git repo and shipped as a Hub ZIP, so it is mirrored here as a
 # gitignored folder exactly like the others — never committed into core.
 channel-whatsapp/
 
 # ─── Slack channel plugin (separate PUBLIC repo) ──────────────────────────
-# @omadia/channel-slack — a standalone Slack Socket Mode channel. Like
-# channel-whatsapp it is a PUBLIC OSS repo (byte5ai/omadia-channel-slack)
+# @idaria/channel-slack — a standalone Slack Socket Mode channel. Like
+# channel-whatsapp it is a PUBLIC OSS repo (byte5ai/idaria-channel-slack)
 # developed in its own git repo and shipped as a Hub ZIP, so it is mirrored
 # here as a gitignored folder — never committed into core.
 channel-slack/
 
 # ─── Discord channel plugin (separate PUBLIC repo) ────────────────────────
-# @omadia/channel-discord — a standalone Discord Gateway channel (discord.js,
+# @idaria/channel-discord — a standalone Discord Gateway channel (discord.js,
 # bot-token auth). Like channel-whatsapp it is a PUBLIC OSS repo
-# (byte5ai/omadia-channel-discord) developed in its own git repo and shipped
+# (byte5ai/idaria-channel-discord) developed in its own git repo and shipped
 # as a Hub ZIP, so it is mirrored here as a gitignored folder — never
 # committed into core.
 channel-discord/
 
 # ─── Plugin/channel starter template (separate PUBLIC repo) ───────────────
-# omadia-plugin-starter — a fork-ready template for third parties to build
-# their own Omadia plugins/channels, with a one-command ZIP build. Like the
-# channel repos above it is a PUBLIC OSS repo (byte5ai/omadia-plugin-starter)
+# idaria-plugin-starter — a fork-ready template for third parties to build
+# their own idaria plugins/channels, with a one-command ZIP build. Like the
+# channel repos above it is a PUBLIC OSS repo (byte5ai/idaria-plugin-starter)
 # developed in its own git repo, so it is mirrored here as a gitignored
 # folder — never committed into core.
-omadia-plugin-starter/
+idaria-plugin-starter/
 
 # ─── byte5-specific agent + deployment configs (private) ──────────────────
 # These describe a specific byte5 deployment (Fly app, Neon project, kroki
 # sidecars, customer-specific agent configs) and must never land in public
-# Omadia. Generic equivalents ship with the OSS docs (see docs/).
+# idaria. Generic equivalents ship with the OSS docs (see docs/).
 agent-config.yaml
 agent-config-*.yaml
 fly.toml
@@ -174,7 +174,7 @@ middleware/scripts/smoke-*.mjs
 # (Confluence, MS365, Odoo). Canonical source lives in the separate private
 # repo ~/sources/omadia-byte5-plugins (workspace: packages/channel-*,
 # packages/integration-*). The copies here are working-dev mirrors and
-# must never reach the public Omadia repo. Reconciliation between the two
+# must never reach the public idaria repo. Reconciliation between the two
 # locations is a separate cleanup (see HANDOFF when scheduled).
 middleware/packages/harness-channel-teams/
 middleware/packages/harness-channel-telegram/
@@ -183,8 +183,8 @@ middleware/packages/harness-integration-microsoft365/
 middleware/packages/harness-integration-odoo/
 
 # ─── Hub-distributed plugins ──────────────────────────────────────────────
-# GitHub integration + agent. Distributed via the Omadia Hub
-# (hub.omadia.ai), not committed here — the published .zip is the source of
+# GitHub integration + agent. Distributed via the idaria Hub
+# (hub.idaria.ai), not committed here — the published .zip is the source of
 # truth. Kept on disk as a working-dev copy for local build/test/publish.
 middleware/packages/integration-github/
 middleware/packages/agent-github/

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in #119 (Privacy Shield v4), follow-ups #126, #153, #242, #431, #1402.
 - **Supersedes:** —
 
@@ -21,7 +21,7 @@ as an address).
 
 How does personal data from a data source stay out of a model request without depending
 on a probabilistic detector? This record is written retroactively; the decision is
-implemented in `@omadia/plugin-privacy-guard`.
+implemented in `@idaria/plugin-privacy-guard`.
 
 ## Decision Drivers
 

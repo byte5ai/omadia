@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator-extras — Bulk-Promotion (KG-ACL Slice 8).
+ * @idaria/orchestrator-extras — Bulk-Promotion (KG-ACL Slice 8).
  *
  * Retrospective two-phase pass over historical Turns:
  *   1. SCORE — Turns with `graph_nodes.significance IS NULL` go
@@ -30,7 +30,7 @@
  */
 
 import type { Pool } from 'pg';
-import { AGENT_SCOPE_SEP, PROMOTION_RETIRED_PROP } from '@omadia/plugin-api';
+import { AGENT_SCOPE_SEP, PROMOTION_RETIRED_PROP } from '@idaria/plugin-api';
 import type {
   BulkPromotePreview,
   BulkPromoteRunOptions,
@@ -41,11 +41,11 @@ import type {
   PalaiaExcerptExtractor,
   RetiredTurn,
   UnretireOutcome,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import type { SignificanceScorer } from './captureFilter.js';
 import {
-  OMADIA_USER_ID_SQL,
+  IDARIA_USER_ID_SQL,
   promoteTurnIfSignificant,
   retireTurnFromPromotion,
   type PromoteTurnResult,
@@ -112,7 +112,7 @@ const PROMOTABLE_TURN_SQL = `
             -- discarded or merged away, or the turn proved unpromotable.
             AND NOT (t.properties ? '${PROMOTION_RETIRED_PROP}')
             -- ADR-0190 (#1864) — only people own memorable knowledge.
-            AND t.user_id ${OMADIA_USER_ID_SQL}`;
+            AND t.user_id ${IDARIA_USER_ID_SQL}`;
 
 const HAS_PROMOTED_MK_SQL = `EXISTS (
               SELECT 1 FROM graph_edges e
@@ -424,7 +424,7 @@ export function createBulkPromotionService(
    */
   async function unretire(turnId: string): Promise<UnretireOutcome> {
     const found = await deps.pool.query<{ person: boolean }>(
-      `SELECT (t.user_id ${OMADIA_USER_ID_SQL}) AS person
+      `SELECT (t.user_id ${IDARIA_USER_ID_SQL}) AS person
          FROM graph_nodes t
         WHERE t.tenant_id = $1 AND t.external_id = $2 AND t.type = 'Turn'
           AND t.properties ? '${PROMOTION_RETIRED_PROP}'`,

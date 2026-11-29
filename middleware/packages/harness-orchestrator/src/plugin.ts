@@ -12,7 +12,7 @@ import {
   type ChatTurnInput,
   type GrantStore,
   type SecurityPosture,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import { KernelAgentSelectionService } from './management/agentSelection.js';
 import type { FacilitatorRuntimeLookup } from './facilitatorAgent.js';
 import type { ConversationContextLookup } from './conversationContextAgent.js';
@@ -20,15 +20,15 @@ import type {
   SecurityPostureSetup,
   SecurityScreenMode,
 } from './securityScreener.js';
-import type { EmbeddingClient } from '@omadia/embeddings';
+import type { EmbeddingClient } from '@idaria/embeddings';
 import {
   createLlmProviderPool,
   isClassRef,
   UnresolvedModelRefError,
   type LlmProviderCatalog,
   type LlmProviderPool,
-} from '@omadia/llm-provider';
-// Phase 5B: structural shim — `@omadia/integration-microsoft365` lives
+} from '@idaria/llm-provider';
+// Phase 5B: structural shim — `@idaria/integration-microsoft365` lives
 // in the byte5-plugins backup repo. The orchestrator types against a
 // narrow accessor shape that matches what the plugin publishes under
 // `microsoft365.graph`.
@@ -50,7 +50,7 @@ import type {
   ProcessMemoryService,
   ResponseGuardService,
   SessionBriefingService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   InMemoryNudgeRegistry,
   NUDGE_PROVIDERS_SERVICE_NAME,
@@ -58,12 +58,12 @@ import {
   NUDGE_STATE_SERVICE_NAME,
   PALAIA_EXCERPT_SERVICE_NAME,
   PROCESS_MEMORY_SERVICE_NAME,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type {
   ContextRetriever,
   FactExtractor,
-} from '@omadia/orchestrator-extras';
-import type { MemoryStore, PluginContext } from '@omadia/plugin-api';
+} from '@idaria/orchestrator-extras';
+import type { MemoryStore, PluginContext } from '@idaria/plugin-api';
 import {
   PRIVACY_REDACT_SERVICE_NAME,
   RESPONSE_GUARD_SERVICE_NAME,
@@ -72,11 +72,11 @@ import {
   type PrivacyGuardService,
   type TranscriptionService,
   type TurnReceiptStore,
-} from '@omadia/plugin-api';
-import type { VerifierBundle } from '@omadia/verifier';
+} from '@idaria/plugin-api';
+import type { VerifierBundle } from '@idaria/verifier';
 
 import type { Pool } from 'pg';
-import { initUsageRecorder, setAmbientExecutionContext, setUsageContextProvider } from '@omadia/usage-telemetry';
+import { initUsageRecorder, setAmbientExecutionContext, setUsageContextProvider } from '@idaria/usage-telemetry';
 import { currentAgentTurnExecutionContext, currentUsageContext } from './turnContext.js';
 import { turnMayCarryUploads } from './attachmentToolAvailability.js';
 
@@ -164,11 +164,11 @@ import {
   createGrantCheckedPublishHandler,
   createGrantCheckedPublishRollbackHandler,
 } from './tools/publishGrantedTools.js';
-import { DockerSandboxBackend, PostgresSandboxRegistry } from '@omadia/sandbox';
-import { DockerPublishRuntime, InMemoryPublishStore, PostgresPublishStore, type PublishStore } from '@omadia/publish';
+import { DockerSandboxBackend, PostgresSandboxRegistry } from '@idaria/sandbox';
+import { DockerPublishRuntime, InMemoryPublishStore, PostgresPublishStore, type PublishStore } from '@idaria/publish';
 import { describeSandboxResourceLimits, readSandboxResourceLimits } from './sandboxLimitsConfig.js';
 /**
- * @omadia/orchestrator — plugin entry point.
+ * @idaria/orchestrator — plugin entry point.
  *
  * **S+10-4a: capability lifetime flipped from kernel-bridge to
  * plugin-owned.** activate() reads its setup-fields, late-resolves the
@@ -215,7 +215,7 @@ import { describeSandboxResourceLimits, readSandboxResourceLimits } from './sand
  */
 
 const CHAT_AGENT_SERVICE = 'chatAgent';
-/** `fastPath@1` (@omadia/fast-path) — bare registry key. */
+/** `fastPath@1` (@idaria/fast-path) — bare registry key. */
 const FAST_PATH_SERVICE_NAME = 'fastPath';
 const NATIVE_TOOL_REGISTRY_SERVICE = 'nativeToolRegistry';
 const ORCHESTRATOR_REGISTRY_SERVICE = 'orchestratorRegistry';
@@ -360,7 +360,7 @@ function parseNumberOrDefault(raw: unknown, fallback: number): number {
 }
 
 /** AI-Act Art. 50 (#644) — the tokens the per-channel override map may key on:
- *  the full `ChannelKind` set from `@omadia/plugin-api`. An override for any
+ *  the full `ChannelKind` set from `@idaria/plugin-api`. An override for any
  *  other token is dropped with a warning so a typo never silently disables the
  *  marking. NOTE: today only `teams`/`slack`/`telegram`/`api` are ever produced
  *  as a per-turn `channelKind` (`orchestratorDispatcher.toChannelKind`); `email`
@@ -1102,7 +1102,7 @@ export async function activate(
   }
 
   // #576 P2 — `execute` native tool: a shell command runner backed by a
-  // durable per-scope sandbox (`@omadia/sandbox`). Off by default — same
+  // durable per-scope sandbox (`@idaria/sandbox`). Off by default — same
   // honest-inert opt-in convention as the #575 audience floor and #580
   // command policy, and for the sharpest reason of all of them: this tool's
   // entire job is running arbitrary commands, so a deployment that hasn't
@@ -1113,7 +1113,7 @@ export async function activate(
   // `guardToolCommands` choke point in `orchestrator.ts`'s `dispatchTool`.
   //
   // Container ceilings for BOTH Docker paths below (execute + publish), read
-  // once so they cannot drift: setup field > OMADIA_SANDBOX_* env > default
+  // once so they cannot drift: setup field > IDARIA_SANDBOX_* env > default
   // (see sandboxLimitsConfig.ts).
   const sandboxLimits = readSandboxResourceLimits((key) => ctx.config.get<unknown>(key));
   const sandboxLimitsSummary = describeSandboxResourceLimits(sandboxLimits);
@@ -1285,7 +1285,7 @@ export async function activate(
     turnReceiptStore: turnReceiptStoreGetter,
     ...(pluginConfigGet ? { pluginConfigGet } : {}),
     ...(isPluginToolsReady ? { isPluginToolsReady } : {}),
-    // The deterministic fast path (@omadia/fast-path) — resolved PER TURN: an
+    // The deterministic fast path (@idaria/fast-path) — resolved PER TURN: an
     // optional plugin service that may activate after this plugin, or never.
     fastPath: () => ctx.services.getOptional<FastPathTriagePort>(FAST_PATH_SERVICE_NAME),
     ...(turnOwnerGuard ? { turnOwnerGuard } : {}),

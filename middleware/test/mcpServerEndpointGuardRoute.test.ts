@@ -237,13 +237,13 @@ describe('MCP outbound host guard + stdio switch — routes (#1341 / #1342)', ()
     assert.equal('stdioIsolationError' in body, false);
     await h.close();
     h = await makeHarness({
-      stdioIsolation: { runAsUser: 'omadia-mcp', probe: () => Promise.resolve('sudo: unknown user omadia-mcp') },
+      stdioIsolation: { runAsUser: 'idaria-mcp', probe: () => Promise.resolve('sudo: unknown user idaria-mcp') },
     });
     body = (await (await fetch(`${h.baseUrl}/mcp-servers`)).json()) as Record<string, unknown>;
     assert.equal(body['stdioIsolated'], true);
-    assert.equal(body['stdioIsolationError'], 'sudo: unknown user omadia-mcp');
+    assert.equal(body['stdioIsolationError'], 'sudo: unknown user idaria-mcp');
     await h.close();
-    h = await makeHarness({ stdioIsolation: { runAsUser: 'omadia-mcp', probe: () => Promise.resolve(null) } });
+    h = await makeHarness({ stdioIsolation: { runAsUser: 'idaria-mcp', probe: () => Promise.resolve(null) } });
     body = (await (await fetch(`${h.baseUrl}/mcp-servers`)).json()) as Record<string, unknown>;
     assert.equal(body['stdioIsolated'], true);
     assert.equal('stdioIsolationError' in body, false);

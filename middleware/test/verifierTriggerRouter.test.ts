@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { shouldTriggerVerifier } from '@omadia/verifier';
+import { shouldTriggerVerifier } from '@idaria/verifier';
 
 describe('verifier/triggerRouter', () => {
   it('returns false on empty input', () => {

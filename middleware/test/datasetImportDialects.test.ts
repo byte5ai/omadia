@@ -15,7 +15,7 @@ import {
   dateOrderForColumn,
   normaliseDateCell,
 } from '../packages/harness-orchestrator/src/datasetDates.js';
-import { createBaselineDetector, maskTableCells } from '@omadia/plugin-privacy-guard';
+import { createBaselineDetector, maskTableCells } from '@idaria/plugin-privacy-guard';
 
 const csv = (text: string): Buffer => Buffer.from(text, 'utf8');
 

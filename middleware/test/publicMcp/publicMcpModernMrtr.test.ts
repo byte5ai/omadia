@@ -2,7 +2,7 @@
  * Issue #700 — MRTR on the public MCP endpoint, 2026-07-28 era.
  *
  * `publicMcpInputRequired.test.ts` is the 2025-era half: it drives the same
- * endpoint with plain JSON-RPC and asserts omadia's flat `inputRequests` array
+ * endpoint with plain JSON-RPC and asserts idaria's flat `inputRequests` array
  * dialect, unchanged. This file is the other half, and it drives a REAL
  * `@modelcontextprotocol/client@2` against the SAME mounted route.
  *
@@ -10,7 +10,7 @@
  * generations, chosen by the protocol era of the request. Neither can serve the
  * other's era — the v1 line never answers `server/discover` (so a modern client
  * negotiating against it falls back to legacy, where it strips `resultType` and
- * MRTR becomes invisible), and the v2 line refuses to emit omadia's array
+ * MRTR becomes invisible), and the v2 line refuses to emit idaria's array
  * dialect at all. A suite covering one era would report green while the other
  * was entirely broken.
  *
@@ -34,8 +34,8 @@ import {
   StreamableHTTPClientTransport,
   isInputRequiredResult,
 } from '@modelcontextprotocol/client';
-import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@omadia/api-key-auth';
-import type { ToolDispatchResult } from '@omadia/orchestrator';
+import { MCP_INVOKE_SCOPE, MCP_LIST_SCOPE } from '@idaria/api-key-auth';
+import type { ToolDispatchResult } from '@idaria/orchestrator';
 
 import { PENDING_INPUT_REQUEST_KEY } from '../../src/mcp/publicMcpInputRequired.js';
 import { MODERN_INPUT_REQUEST_KEY } from '../../src/mcp/publicMcpModernMrtr.js';
@@ -48,7 +48,7 @@ import {
 } from './harness.js';
 
 const TOOL = 'book_room';
-const KEY_TOKEN = 'omadia_ak_test_token_cccccccccccccccc';
+const KEY_TOKEN = 'idaria_ak_test_token_cccccccccccccccc';
 const KEY_ID = 'key-modern-mrtr';
 
 /** Every argument object the dispatcher was handed, in order. */
@@ -151,7 +151,7 @@ async function connect(harness: Harness): Promise<Client> {
     { name: 'modern-integration', version: '0.0.0' },
     {
       versionNegotiation: { mode: 'auto' },
-      // omadia parks and asks a human; it never fulfils in-process.
+      // idaria parks and asks a human; it never fulfils in-process.
       inputRequired: { autoFulfill: false },
       capabilities: { elicitation: {} },
     },

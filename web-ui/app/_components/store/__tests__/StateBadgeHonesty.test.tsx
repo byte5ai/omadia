@@ -9,7 +9,7 @@ import { StateBadge } from '../StateBadge';
  * Issue #1453 — the badge must not claim more than the kernel knows.
  *
  * `readiness.verified_at` is the time of the plugin's last ACTIVATION, not of
- * a credential check: nothing in omadia contacted the target system. The badge
+ * a credential check: nothing in idaria contacted the target system. The badge
  * used to render it as "Active · configured {time}", which reads as a check
  * that never happened — and it kept reading that way while the plugin's own
  * status said the API key had been refused.

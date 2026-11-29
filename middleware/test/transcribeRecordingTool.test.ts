@@ -1,21 +1,21 @@
 import { describe, it, mock } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 import {
   MAX_RECORDING_BYTES,
   SessionLogger,
   TranscribeRecordingTool,
   turnContext,
   type AttachmentReader,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   TranscriptionQuotaExceededError,
   type Transcript,
   type TranscribeOpts,
   type TranscriptionService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * `transcribe_recording` (#584 WS I) — the artifact-convergence tool: a
@@ -102,7 +102,7 @@ describe('transcribe_recording', () => {
         turnDate: '2026-08-21',
         sessionScope: 'meeting-42',
         agentSlug: 'facilitator',
-        resolvedOmadiaUserId: 'user-uuid-1',
+        resolvedIdariaUserId: 'user-uuid-1',
       },
       () => tool.handle({ storage_key: AUDIO_KEY }),
     );
@@ -144,12 +144,12 @@ describe('transcribe_recording', () => {
       storage_key: AUDIO_KEY,
       language_hints: ['de'],
       keyword_hints: ['Anna', 'Facilitator'],
-      context: 'Daily Standup des omadia-Teams',
+      context: 'Daily Standup des idaria-Teams',
     });
     assert.deepEqual(service.seenOpts[0], {
       languageHints: ['de'],
       keywordHints: ['Anna', 'Facilitator'],
-      context: 'Daily Standup des omadia-Teams',
+      context: 'Daily Standup des idaria-Teams',
     });
   });
 

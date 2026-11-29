@@ -1,4 +1,4 @@
-import { isEvidencedPlanStepDone, type KnowledgeGraph } from '@omadia/plugin-api';
+import { isEvidencedPlanStepDone, type KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * #133 (plan-as-data) slice E5 — resume semantics.

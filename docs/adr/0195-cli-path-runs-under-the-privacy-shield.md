@@ -17,7 +17,7 @@ every tool result reached the CLI child unmasked (#1087). The consequence was th
 the subscription could not answer at all on a guarded instance. The pieces an in-process turn
 uses exist and are provider-neutral: the per-turn privacy handle, prompt masking and restore
 (ADR-0095), tool-result interning and the v4 verb/render tools (ADR-0094), and the receipt.
-The CLI reaches omadia's tools only through the loopback MCP server, which dispatches through
+The CLI reaches idaria's tools only through the loopback MCP server, which dispatches through
 `ToolDispatchService`, and that service already interns results through the ambient handle.
 
 Can the CLI path carry the shield, so that a guarded instance can run CLI agents?
@@ -67,7 +67,7 @@ Chosen option: **A**.
   prompt through the calling turn's handle and returns its answer unrestored, because that
   answer goes back to the calling model. A blocked mask is not spawned.
 - **Fail closed.** A turn that must be guarded (an installed guard, or
-  `OMADIA_PRIVACY_FORCE_GUARDED`) and has neither its own handle nor a caller's is refused
+  `IDARIA_PRIVACY_FORCE_GUARDED`) and has neither its own handle nor a caller's is refused
   before the spawn, as ADR-0165 required for every CLI turn (`CLI_PRIVACY_GUARD_ACTIVE_LOG`,
   `CLI_PRIVACY_SHIELD_REQUIRED_LOG`).
 

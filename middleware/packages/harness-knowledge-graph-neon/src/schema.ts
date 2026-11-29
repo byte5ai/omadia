@@ -11,7 +11,7 @@ export const GRAPH_NODE_TYPES = [
   // permissions.graph.entity_systems.
   'PluginEntity',
   // Slice 1b — User-Cluster + ChannelIdentity. `User` is now the
-  // channel-agnostic Omadia identity (cluster root, opaque omadiaUserId).
+  // channel-agnostic idaria identity (cluster root, opaque idariaUserId).
   // `ChannelIdentity` is the channel-bound leaf that carries the raw
   // platform id (AAD oid, Telegram chat-id, …) plus optional verified email
   // for cross-channel cluster-merge.
@@ -152,13 +152,13 @@ const PluginEntityPropsSchema = z
   })
   .passthrough();
 
-// Slice 1b — User is now a channel-agnostic cluster root. `omadiaUserId` is
+// Slice 1b — User is now a channel-agnostic cluster root. `idariaUserId` is
 // an opaque uuid the host generates on first identity-resolve (not derived
 // from any platform id). `displayName` is seeded from the first
 // ChannelIdentity that joins the cluster and is otherwise user-controlled.
 const UserPropsSchema = z
   .object({
-    omadiaUserId: z.string().uuid(),
+    idariaUserId: z.string().uuid(),
     firstSeenAt: z.string().datetime(),
     lastSeenAt: z.string().datetime(),
     displayName: z.string().min(1).optional(),
@@ -214,7 +214,7 @@ const ChannelIdentityPropsSchema = z
      * `authProviderUserId` is the auth provider's own subject for the user,
      * i.e. the session JWT's `sub`, i.e. the key a `per_user` MCP OAuth
      * token is stored under. Lets a CHANNEL turn (which knows only the
-     * canonical `omadiaUserId`) find a token the same human authorized in
+     * canonical `idariaUserId`) find a token the same human authorized in
      * the web UI.
      *
      * Declared rather than left to `.passthrough()` on purpose: the schema
@@ -342,7 +342,7 @@ const MemorableKnowledgePropsSchema = z
      *  ships before the Slice-4 promotion pipeline — early creators
      *  may write MK without a score. */
     significance: z.number().min(0).max(1).optional(),
-    /** Cluster-root omadiaUserIds (uuid) that count as owners. Empty
+    /** Cluster-root idariaUserIds (uuid) that count as owners. Empty
      *  in Slice 2; populated by Slice 3 from the involved-Users
      *  snapshot at creation time. */
     acl_owners: z.array(z.string().uuid()).default([]),

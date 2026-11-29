@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { providerApiKeyVaultKey } from '@omadia/llm-provider';
+import { providerApiKeyVaultKey } from '@idaria/llm-provider';
 
 import {
   DEFAULT_PROVIDER,
@@ -103,18 +103,18 @@ test('default provider falls back to anthropic when llm_provider is absent, empt
   const calls: string[] = [];
   const catalog = catalogRecording(calls);
 
-  await resolvePluginLlmReadiness('@omadia/orchestrator', {}, {
+  await resolvePluginLlmReadiness('@idaria/orchestrator', {}, {
     vault: { get: async (): Promise<string | undefined> => undefined },
     llmProviderCatalog: catalog,
     cliSnapshot: undefined,
   });
-  await resolvePluginLlmReadiness('@omadia/orchestrator', { llm_provider: '' }, {
+  await resolvePluginLlmReadiness('@idaria/orchestrator', { llm_provider: '' }, {
     vault: { get: async (): Promise<string | undefined> => undefined },
     llmProviderCatalog: catalog,
     cliSnapshot: undefined,
   });
   await resolvePluginLlmReadiness(
-    '@omadia/orchestrator',
+    '@idaria/orchestrator',
     { llm_provider: 42 },
     {
       vault: { get: async (): Promise<string | undefined> => undefined },
@@ -134,7 +134,7 @@ test('an explicit llm_provider value is the provider that gets probed', async ()
   __clearVerificationCache();
   const calls: string[] = [];
   const verdict = await resolvePluginLlmReadiness(
-    '@omadia/orchestrator',
+    '@idaria/orchestrator',
     { llm_provider: 'openai' },
     {
       vault: { get: async (): Promise<string | undefined> => undefined },
@@ -173,7 +173,7 @@ test('resolveProviderVerification maps claude-cli snapshots to verified or no_ke
 test('resolvePluginLlmReadiness calls detectCli once when claude-cli is assigned and no cliSnapshot key is present', async () => {
   let detectCalls = 0;
   const verdict = await resolvePluginLlmReadiness(
-    '@omadia/orchestrator',
+    '@idaria/orchestrator',
     { llm_provider: 'claude-cli' },
     {
       detectCli: async () => {
@@ -260,7 +260,7 @@ test('a key-based provider with no stored key returns no_key', async () => {
 test('a stored key with no probe history returns unverified, which the Hub must not treat as ready', async () => {
   __clearVerificationCache();
   const vault = new InMemorySecretVault();
-  await vault.set('@omadia/orchestrator', providerApiKeyVaultKey('anthropic'), 'sk-ant');
+  await vault.set('@idaria/orchestrator', providerApiKeyVaultKey('anthropic'), 'sk-ant');
 
   const verdict = await resolveProviderVerification('anthropic', {
     vault,
@@ -272,11 +272,11 @@ test('a stored key with no probe history returns unverified, which the Hub must 
 test('findProviderKey returns a key stored in a later LLM-plugin scope and reports that scope', async () => {
   __clearVerificationCache();
   const vault = new InMemorySecretVault();
-  await vault.set('@omadia/verifier', providerApiKeyVaultKey('anthropic'), 'sk-verifier');
+  await vault.set('@idaria/verifier', providerApiKeyVaultKey('anthropic'), 'sk-verifier');
 
   const found = await findProviderKey(vault, 'anthropic');
   assert.deepEqual(found, {
-    scope: '@omadia/verifier',
+    scope: '@idaria/verifier',
     apiKey: 'sk-verifier',
   });
 });

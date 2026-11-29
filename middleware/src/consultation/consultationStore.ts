@@ -10,7 +10,7 @@ import {
   liveAgentRow,
   parseDisclosurePolicy,
   type DisclosurePolicy,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 export type ConsultationMemoryAccess = 'none' | 'discreet';
 

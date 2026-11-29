@@ -40,8 +40,8 @@
  * guard re-evaluate per tool call (spec §5.2).
  */
 
-import { floorAllowsHost, floorDeniesHost, type AudienceFloor } from '@omadia/channel-sdk';
-import { turnContext } from '@omadia/orchestrator';
+import { floorAllowsHost, floorDeniesHost, type AudienceFloor } from '@idaria/channel-sdk';
+import { turnContext } from '@idaria/orchestrator';
 
 import { config } from '../config.js';
 

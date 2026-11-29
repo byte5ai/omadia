@@ -2,9 +2,9 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { Readable } from 'node:stream';
 import ExcelJS from 'exceljs';
-import type { TigrisStore } from '@omadia/diagrams';
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard';
-import { OfficeService, OfficeTool } from '@omadia/plugin-office';
+import type { TigrisStore } from '@idaria/diagrams';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard';
+import { OfficeService, OfficeTool } from '@idaria/plugin-office';
 
 const SECRET = 'z'.repeat(32);
 

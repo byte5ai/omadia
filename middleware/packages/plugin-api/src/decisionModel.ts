@@ -5,7 +5,7 @@
  * how sure it is — a classification, not text generation. Decisions that
  * today cost a forced-tool LLM call (the fast-path router: deterministic vs
  * agent, which tool) run on it far faster and cheaper when one is installed.
- * The first provider is TypeSafe AI's Jev (`@omadia/decision-jev`, own repo);
+ * The first provider is TypeSafe AI's Jev (`@idaria/decision-jev`, own repo);
  * any classifier that returns calibrated probabilities fits.
  *
  * Adapter plugins publish ONE implementation of {@link DecisionModelService}

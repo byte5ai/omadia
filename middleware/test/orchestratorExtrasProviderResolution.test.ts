@@ -10,12 +10,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider } from '@omadia/llm-provider';
+import type { LlmProvider } from '@idaria/llm-provider';
 import {
   buildProviderCandidates,
   resolveExtrasLlmProvider,
   type ProviderSource,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 /** A provider stub — the chain only ever checks presence, never calls it. */
 const fakeProvider = (id: string): LlmProvider =>

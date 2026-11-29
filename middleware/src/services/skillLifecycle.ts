@@ -5,7 +5,7 @@
  * `skills` row, see `skillImport.ts`) into a scope-owned artifact with a
  * tamper-evident lifecycle:
  *
- *  - `SkillOwnerScope` restricts `ScopeId` (from `@omadia/channel-sdk`, #575)
+ *  - `SkillOwnerScope` restricts `ScopeId` (from `@idaria/channel-sdk`, #575)
  *    to the three kinds that can own a skill: `personal`, `group` (= team)
  *    and `org`. A skill cannot be owned by a `conversation`, a `system`
  *    origin or `unscoped` — those aren't homes, they're turn-scoped or absent.
@@ -36,7 +36,7 @@
  */
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { ScopeId } from '@omadia/channel-sdk';
+import type { ScopeId } from '@idaria/channel-sdk';
 
 // ── Ownership ────────────────────────────────────────────────────────────
 
@@ -197,7 +197,7 @@ export interface SkillManifestInput {
   /** Wire form of the owner `ScopeId` (`formatSessionScope` output). */
   readonly ownerScope: string;
   readonly status: SkillLifecycleStatus;
-  /** sha256 over {frontmatter, body} — see `@omadia/orchestrator` `computeSkillHash`. */
+  /** sha256 over {frontmatter, body} — see `@idaria/orchestrator` `computeSkillHash`. */
   readonly contentHash: string;
   readonly requiredCapabilities: readonly string[];
 }

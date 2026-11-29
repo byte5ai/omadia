@@ -17,7 +17,7 @@ import {
   missingSlotMappings,
   resolveLocalizedText,
   templateManifestVersion,
-} from '@omadia/conductor-core';
+} from '@idaria/conductor-core';
 import type {
   JsonObject,
   LocalizedText,
@@ -25,7 +25,7 @@ import type {
   TemplateSlotMapping,
   ValidationWarning,
   WorkflowGraph,
-} from '@omadia/conductor-core';
+} from '@idaria/conductor-core';
 
 import { reservedWorkflowSlugCode } from './workflowSlug.js';
 import { WorkflowSlugExistsError } from './workflowStore.js';

@@ -25,25 +25,25 @@ describe('GithubIssueCreator', () => {
       capturedInit = init;
       return jsonResponse(201, {
         number: 314,
-        html_url: 'https://github.com/byte5ai/omadia/issues/314',
+        html_url: 'https://github.com/byte5ai/idaria/issues/314',
       });
     };
     const creator = new GithubIssueCreator({ tokenProvider, fetch });
 
     const result = await creator.createIssue({
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       title: 'Codegen emits invalid TS',
-      body: 'repro\n\n<!-- omadia-fingerprint: abc123 -->\n',
+      body: 'repro\n\n<!-- idaria-fingerprint: abc123 -->\n',
       labels: ['from-builder-bot', 'needs-triage'],
     });
 
     assert.deepEqual(result, {
       ok: true,
       number: 314,
-      url: 'https://github.com/byte5ai/omadia/issues/314',
+      url: 'https://github.com/byte5ai/idaria/issues/314',
     });
-    assert.match(capturedUrl, /\/repos\/byte5ai\/omadia\/issues$/);
+    assert.match(capturedUrl, /\/repos\/byte5ai\/idaria\/issues$/);
     assert.ok(capturedInit);
     const init = capturedInit as Parameters<CreatorFetch>[1];
     assert.equal(init.method, 'POST');
@@ -64,7 +64,7 @@ describe('GithubIssueCreator', () => {
     });
     const result = await creator.createIssue({
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       title: 't',
       body: 'b',
       labels: [],
@@ -79,7 +79,7 @@ describe('GithubIssueCreator', () => {
     });
     const result = await creator.createIssue({
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       title: 't',
       body: 'b',
       labels: [],
@@ -96,7 +96,7 @@ describe('GithubIssueCreator', () => {
     });
     const result = await creator.createIssue({
       owner: 'byte5ai',
-      repo: 'omadia',
+      repo: 'idaria',
       title: 't',
       body: 'b',
       labels: [],

@@ -47,7 +47,7 @@ for (const variant of variants) {
     let dir = '';
 
     beforeEach(async () => {
-      dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'omadia-vault-1080-'));
+      dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'idaria-vault-1080-'));
     });
 
     afterEach(async () => {
@@ -57,15 +57,15 @@ for (const variant of variants) {
     it('set, setMany and deleteKey emit the touched keys; purge emits purged', async () => {
       const vault = await variant.make(dir);
       const events = record(vault);
-      await vault.set('@omadia/orchestrator', 'a', '1');
-      await vault.setMany('@omadia/orchestrator', { b: '2', c: '3' });
-      await vault.deleteKey('@omadia/orchestrator', 'a');
-      await vault.purge('@omadia/orchestrator');
+      await vault.set('@idaria/orchestrator', 'a', '1');
+      await vault.setMany('@idaria/orchestrator', { b: '2', c: '3' });
+      await vault.deleteKey('@idaria/orchestrator', 'a');
+      await vault.purge('@idaria/orchestrator');
       assert.deepEqual(events, [
-        { scope: '@omadia/orchestrator', keys: ['a'] },
-        { scope: '@omadia/orchestrator', keys: ['b', 'c'] },
-        { scope: '@omadia/orchestrator', keys: ['a'] },
-        { scope: '@omadia/orchestrator', purged: true },
+        { scope: '@idaria/orchestrator', keys: ['a'] },
+        { scope: '@idaria/orchestrator', keys: ['b', 'c'] },
+        { scope: '@idaria/orchestrator', keys: ['a'] },
+        { scope: '@idaria/orchestrator', purged: true },
       ]);
     });
 
@@ -116,7 +116,7 @@ describe('#1080 — FileSecretVault emits even when persisting fails', () => {
   let dir = '';
 
   beforeEach(async () => {
-    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'omadia-vault-1080-'));
+    dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'idaria-vault-1080-'));
   });
 
   afterEach(async () => {
@@ -133,8 +133,8 @@ describe('#1080 — FileSecretVault emits even when persisting fails', () => {
     (fsp as any).writeFile = async (): Promise<never> => {
       throw new Error('disk full');
     };
-    await assert.rejects(vault.set('@omadia/orchestrator', 'k', 'v'), /disk full/);
-    assert.equal(await vault.get('@omadia/orchestrator', 'k'), 'v');
-    assert.deepEqual(events, [{ scope: '@omadia/orchestrator', keys: ['k'] }]);
+    await assert.rejects(vault.set('@idaria/orchestrator', 'k', 'v'), /disk full/);
+    assert.equal(await vault.get('@idaria/orchestrator', 'k'), 'v');
+    assert.deepEqual(events, [{ scope: '@idaria/orchestrator', keys: ['k'] }]);
   });
 });

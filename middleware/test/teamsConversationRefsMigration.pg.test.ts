@@ -11,7 +11,7 @@ import { probePgTest } from './_helpers/pgTestDb.js';
  *
  * The table's original DDL (graph migration "0009", #841) landed in
  * `src/services/graph/migrations/` — a directory nothing applies since graph
- * migrations were consolidated into the @omadia/knowledge-graph-neon series.
+ * migrations were consolidated into the @idaria/knowledge-graph-neon series.
  * 0031 is the rescue (CREATE in the series that runs) plus the multi-bot
  * re-key: `bot_app_id TEXT NOT NULL DEFAULT ''` with a composite primary key
  * `(conversation_id, bot_app_id)`, where `''` is the legacy/default bot.

@@ -2,7 +2,7 @@ import type {
   KnowledgeGraph,
   MemorableKnowledgeIngest,
   MemorableKnowledgeIngestResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 // Fakes shared by `scratchPromotionReaper.test.ts` (no database) and
 // `scratchPromotionReaper.pg.test.ts` (real Postgres).

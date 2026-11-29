@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   implemented in PR #1262 (setup token, atomic creation) and PR #1263 (argon2 capacity).
 
 ## Context and Problem Statement
@@ -48,7 +48,7 @@ Chosen option: **A**.
   boot and deleted in the transaction that creates the first admin. Body only; no header
   spelling.
 - **One exemption.** The desktop supervisor starts the kernel with
-  `OMADIA_DESKTOP_EMBEDDED=true` and `HOST=127.0.0.1`. Only that pair, decided at boot from
+  `IDARIA_DESKTOP_EMBEDDED=true` and `HOST=127.0.0.1`. Only that pair, decided at boot from
   configuration, opens the wizard without a token. Compose installs get a token: the kernel
   in the container binds `::` and cannot see how its port is published.
 - **One predicate.** `resolveSetupState` (`available`, `disabled_at_boot`,

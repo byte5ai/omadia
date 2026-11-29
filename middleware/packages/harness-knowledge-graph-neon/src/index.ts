@@ -4,7 +4,7 @@ export { activate } from './plugin.js';
 export type { NeonKnowledgeGraphPluginHandle } from './plugin.js';
 
 // Concrete Neon-Postgres + pgvector backend, the pool factory, and the
-// migration runner. Constructed by the old @omadia/knowledge-graph
+// migration runner. Constructed by the old @idaria/knowledge-graph
 // plugin's activate() in S+11-2a until S+11-2b flips capability-ownership
 // and the local activate() takes over.
 export {
@@ -18,7 +18,7 @@ export type {
 } from './neonKnowledgeGraph.js';
 export { runGraphMigrations } from './migrator.js';
 // SCRAM-only connections for every kernel pool when the process requires it
-// (`OMADIA_DB_REQUIRE_SCRAM=1`, set by the desktop shell). Core's own pools
+// (`IDARIA_DB_REQUIRE_SCRAM=1`, set by the desktop shell). Core's own pools
 // take the same option.
 export {
   DB_REQUIRE_SCRAM_ENV,

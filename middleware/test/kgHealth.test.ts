@@ -6,10 +6,10 @@ import type { EmbeddingGateStatus } from '../src/health/kgHealth.js';
 import type { InstalledRegistry } from '../src/plugins/installedRegistry.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 
-const KG_NEON = '@omadia/knowledge-graph-neon';
-const KG_INMEMORY = '@omadia/knowledge-graph-inmemory';
-const EMBEDDINGS = '@omadia/embeddings';
-const EMBEDDINGS_OPENAI = '@omadia/embedding-adapter-openai';
+const KG_NEON = '@idaria/knowledge-graph-neon';
+const KG_INMEMORY = '@idaria/knowledge-graph-inmemory';
+const EMBEDDINGS = '@idaria/embeddings';
+const EMBEDDINGS_OPENAI = '@idaria/embedding-adapter-openai';
 
 async function reg(
   entries: Array<{ id: string; status?: 'active' | 'inactive' | 'errored'; config?: Record<string, unknown> }>,
@@ -247,7 +247,7 @@ describe('buildKgHealth', () => {
  * can contradict the registry.
  */
 describe('buildKgHealth — published embedding client (#1816)', () => {
-  const EMBEDDINGS_LOCAL = '@omadia/embedding-adapter-local';
+  const EMBEDDINGS_LOCAL = '@idaria/embedding-adapter-local';
 
   it('an active keyless adapter with no published client reports embeddings OFF with its own warning', async () => {
     const h = buildKgHealth(
@@ -261,7 +261,7 @@ describe('buildKgHealth — published embedding client (#1816)', () => {
     assert.equal(h.durableTier, false);
     assert.equal(h.processReuse, false);
     assert.equal(h.warnings.length, 1);
-    assert.match(h.warnings[0]!, /'@omadia\/embedding-adapter-local' is active but publishes no embedding client/);
+    assert.match(h.warnings[0]!, /'@idaria\/embedding-adapter-local' is active but publishes no embedding client/);
     assert.match(h.warnings[0]!, /model weights/);
   });
 

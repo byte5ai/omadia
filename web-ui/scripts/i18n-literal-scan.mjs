@@ -81,7 +81,7 @@ const SPEC_KEYWORDS = new Set([
 
 /** Product nouns from `messages/GLOSSARY.md` — English by decision, not by neglect. */
 const BRAND_TERMS = new Set([
-  'omadia', 'byte5', 'privacy shield',
+  'idaria', 'byte5', 'privacy shield',
   'conductor', 'turn', 'run', 'tool', 'tools', 'skill', 'skills', 'guard',
   'trace', 'token', 'tokens', 'cache', 'stream', 'sycophancy',
 ]);
@@ -170,8 +170,8 @@ function classify(text) {
   // `HOT`, `WARM | COLD`, `PENDING/DONE` — API enum values echoed into a badge.
   if (/^[A-Z][A-Z0-9_]*([\s]*[|/,][\s]*[A-Z][A-Z0-9_]*)*$/.test(t)) return 'api-enum';
 
-  // A version, phase or build stamp: `omadia · v1`, `B.0 Draft-Store`,
-  // `Phase B.5 (Workspace-UI)`, `omadia · v1 · Slice 1.1`. These sit in product
+  // A version, phase or build stamp: `idaria · v1`, `B.0 Draft-Store`,
+  // `Phase B.5 (Workspace-UI)`, `idaria · v1 · Slice 1.1`. These sit in product
   // footers and read like prose, but localising them changes an identifier an
   // operator quotes back in a bug report. Whether they belong in the UI at all
   // is a product question — the scan's job is only to keep them out of the

@@ -27,7 +27,7 @@ const fetchMock = vi.fn((url: string) =>
           {
             id: `audit-${url}`,
             memoryExternalId: url,
-            actorOmadiaUserId: 'u1',
+            actorIdariaUserId: 'u1',
             action: url.includes('mk%3Aa') ? 'edit' : 'create',
             beforeOwners: ['u1'],
             afterOwners: ['u1'],
@@ -64,7 +64,7 @@ describe('DetailPanel memory owner section (#1854)', () => {
 
   it('shows the selected entry’s own audit and empty inputs after a switch', async () => {
     const view = renderWithIntl(panel(memory('mk:a')));
-    fireEvent.change(screen.getByPlaceholderText(/omadiaUserId/), {
+    fireEvent.change(screen.getByPlaceholderText(/idariaUserId/), {
       target: { value: 'typed-for-a' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Audit' }));
@@ -73,7 +73,7 @@ describe('DetailPanel memory owner section (#1854)', () => {
     view.rerender(panel(memory('mk:b')));
 
     // A fresh section: back on the owners tab, inputs empty.
-    expect(screen.getByPlaceholderText(/omadiaUserId/)).toHaveValue('');
+    expect(screen.getByPlaceholderText(/idariaUserId/)).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: 'Audit' }));
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(

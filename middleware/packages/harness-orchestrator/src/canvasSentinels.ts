@@ -1,5 +1,5 @@
 /**
- * Omadia UI canvas sentinels (PR-7a) — pure parsers + the `canvas-output` gate.
+ * idaria UI canvas sentinels (PR-7a) — pure parsers + the `canvas-output` gate.
  *
  * Tier-3 tools (and, for `_pendingMutation`, the canvas client) emit structured
  * canvas payloads as in-band JSON sentinels embedded in their result string —

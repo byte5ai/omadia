@@ -12,7 +12,7 @@ import {
 } from '../teamsSignIn';
 
 /**
- * The client boundary of the tenant Teams sign-in (byte5ai/omadia#924).
+ * The client boundary of the tenant Teams sign-in (byte5ai/idaria#924).
  *
  * These parsers sit between a middleware that may be older or newer than this
  * build and a panel an operator opens precisely when something is wrong. So

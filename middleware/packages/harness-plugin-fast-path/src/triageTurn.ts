@@ -1,4 +1,4 @@
-import type { DecisionModelService } from '@omadia/plugin-api';
+import type { DecisionModelService } from '@idaria/plugin-api';
 
 import type { AnswerCache, CacheTicket } from './answerCache.js';
 import {

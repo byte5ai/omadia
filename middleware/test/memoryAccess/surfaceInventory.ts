@@ -12,7 +12,7 @@
  *             `registerNativeTool(name, …)`, and the kernel tools the
  *             orchestrator dispatches itself (`name === X_TOOL_NAME`)
  *   accessors every method of every object-typed member of `PluginContext`
- *             (type checker over `@omadia/plugin-api`)
+ *             (type checker over `@idaria/plugin-api`)
  *
  * Keys are stable across line moves: file, verb and the argument as written.
  */
@@ -128,7 +128,7 @@ export function pluginContextAccessors(): string[] {
   const checker = program.getTypeChecker();
   const mod = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!;
   const pc = checker.getExportsOfModule(mod).find((s) => s.name === 'PluginContext');
-  if (!pc) throw new Error('PluginContext is no longer exported by @omadia/plugin-api');
+  if (!pc) throw new Error('PluginContext is no longer exported by @idaria/plugin-api');
   const out: string[] = [];
   for (const prop of checker.getDeclaredTypeOfSymbol(pc).getProperties()) {
     const type = checker.getNonNullableType(checker.getTypeOfSymbol(prop));

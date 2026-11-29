@@ -1,6 +1,6 @@
 # Plan — Propagate capability output-schemas through the canvas pipeline (general)
 
-Status: proposed · Scope: `omadia-ui-orchestrator` (generic) + `@omadia/agent-seo-analyst`
+Status: proposed · Scope: `idaria-ui-orchestrator` (generic) + `@idaria/agent-seo-analyst`
 (first consumer) · Anchor PR: #277 (`fix/ui-orchestrator-skeleton-fallback`)
 
 > **Design principle (per product owner):** This is a GENERAL solution, not a SEO hack.
@@ -21,7 +21,7 @@ problem, and it is generic.
 ## Why
 
 PR #277 introduced the Tier-2 canvas pipeline. The flow (verified in
-`omadia-ui-orchestrator/src/plugin.ts` + `composition.ts`):
+`idaria-ui-orchestrator/src/plugin.ts` + `composition.ts`):
 
 1. **Skeleton composition** — one fast-model (Haiku) call (`composeSkeleton`) turns the
    user text into a schema-valid skeleton tree **and** a `dataRequirements` contract
@@ -38,7 +38,7 @@ So the orchestrator **already exposes every plugin capability to the main turn**
 is no capability-access gap, and no "native tool" needs inventing. Yet a live canvas
 turn against the SEO Analyst publishes **nothing**.
 
-## Live evidence (2026-06-10, middleware `omadia-test-middleware-1`)
+## Live evidence (2026-06-10, middleware `idaria-test-middleware-1`)
 
 Two back-to-back canvas turns, same session:
 
@@ -83,7 +83,7 @@ renders + refreshes and SEO does not. Concrete consequences:
    (`patchComposition.ts:81`); runtime registers two producer tools (rows + choice). SEO
    category scores have no first-class producer path.
 6. **Blocked-host = hard throw.** `analyze_page` throws on any host outside the allow-list
-   (`omadia.ai`, `*.omadia.ai`) → `turn_error` / stuck skeleton for non-omadia asks.
+   (`idaria.ai`, `*.idaria.ai`) → `turn_error` / stuck skeleton for non-idaria asks.
 7. **Public-PR hygiene.** `manifest.yaml` still carries `license: "Proprietary"` + byte5
    copy despite the OSS genericization.
 
@@ -158,7 +158,7 @@ the first to exercise it. No `query_*`-vs-integration boundary change, no per-ag
 
 ### Phase 5 — Public-PR hygiene
 - `manifest.yaml`: `license` → `MIT`, genericize description/defaults to match the OSS
-  release; keep `omadia.ai` as the example target.
+  release; keep `idaria.ai` as the example target.
 
 ## Validation process (per repo convention)
 
@@ -168,7 +168,7 @@ the first to exercise it. No `query_*`-vs-integration boundary change, no per-ag
    (`uiCanvasRefresh.test.ts`, `uiOrchestratorComposition.test.ts`, new SEO toolkit tests).
 3. Rebuild + redeploy the **middleware** container; confirm a canvas turn against the SEO
    Analyst now logs (today it logs none of these — see Live evidence):
-   - `tool=canvas_publish_rows plugin=@omadia/ui-orchestrator` for the SEO turn (skeleton
+   - `tool=canvas_publish_rows plugin=@idaria/ui-orchestrator` for the SEO turn (skeleton
      resolves into an `issues` table), and
    - a second `canvas_refresh` → `[canvas-refresh] deterministic: … (no LLM)` naming the
      SEO tool — the exact success signal turn `b9425508` produced for Dynamics.
@@ -176,9 +176,9 @@ the first to exercise it. No `query_*`-vs-integration boundary change, no per-ag
 5. Update PR #277 (or open the follow-up PR) with the scope delta; PR/issue text in
    English, commits without the Claude co-author trailer.
 
-## Repo scope — omadia vs. omadia-ui
+## Repo scope — idaria vs. idaria-ui
 
-**The core fix is omadia (middleware) only.** Verified:
+**The core fix is idaria (middleware) only.** Verified:
 - The client applies **generic JSON-Patch by `path`** (`canvasStore.ts`) — it can fill any
   node field. The "array/rows-only" limit lives **server-side** in `patchComposition`, not
   in the renderer.
@@ -187,17 +187,17 @@ the first to exercise it. No `query_*`-vs-integration boundary change, no per-ag
   to emit the value patch.
 
 → As long as scalar values are patched into **already-rendered** primitives
-(`text`/`heading`/`status`), the entire fix ships in **omadia**. Keep Phase 2's producer
+(`text`/`heading`/`status`), the entire fix ships in **idaria**. Keep Phase 2's producer
 targeting these.
 
-**omadia-ui IS required only if** we introduce a primitive the M1 renderer doesn't handle
+**idaria-ui IS required only if** we introduce a primitive the M1 renderer doesn't handle
 yet — notably **`chart`** (in the protocol schema, but no `case 'chart'` in
 `PrimitiveNode.tsx`), `progress`, or a **new `metric`/scorecard primitive**. Any of these
-means: shared protocol schema (defined in omadia) → regenerate the validator
-(`npm run gen:validator`) + add a render branch in `PrimitiveNode.tsx` (omadia-ui), and
-possibly an ops-catalog version bump. **Recommendation: stay omadia-only** by rendering the
+means: shared protocol schema (defined in idaria) → regenerate the validator
+(`npm run gen:validator`) + add a render branch in `PrimitiveNode.tsx` (idaria-ui), and
+possibly an ops-catalog version bump. **Recommendation: stay idaria-only** by rendering the
 score into text/heading/status cards; defer a dedicated score chart to an explicit
-omadia-ui slice.
+idaria-ui slice.
 
 ## Open decisions
 

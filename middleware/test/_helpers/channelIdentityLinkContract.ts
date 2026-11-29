@@ -6,7 +6,7 @@
  */
 import { strict as assert } from 'node:assert';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 const ACCOUNT = '7d1c2b3a-0000-4000-8000-00000000a001';
 const OPERATOR = '7d1c2b3a-0000-4000-8000-00000000b002';
@@ -20,29 +20,29 @@ async function accountCluster(kg: KnowledgeGraph): Promise<string> {
     emailVerified: true,
     authSubject: { provider: 'local', providerUserId: 'anna@example.com' },
   });
-  return web.omadiaUserId;
+  return web.idariaUserId;
 }
 
 export async function linkJoinsAnExistingIdentityToTheAccount(kg: KnowledgeGraph): Promise<void> {
   const own = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '4711' });
   const account = await accountCluster(kg);
-  assert.notEqual(own.omadiaUserId, account);
+  assert.notEqual(own.idariaUserId, account);
   assert.equal(own.linkedUserId, undefined);
 
   const result = await kg.linkChannelIdentity!({
     channelKind: 'telegram',
     channelUserId: '4711',
-    target: { omadiaUserId: account, userId: ACCOUNT, linkedBy: OPERATOR },
+    target: { idariaUserId: account, userId: ACCOUNT, linkedBy: OPERATOR },
   });
-  assert.equal(result.omadiaUserId, account);
-  assert.equal(result.previousOmadiaUserId, own.omadiaUserId);
+  assert.equal(result.idariaUserId, account);
+  assert.equal(result.previousIdariaUserId, own.idariaUserId);
 
   const after = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '4711' });
-  assert.equal(after.omadiaUserId, account);
+  assert.equal(after.idariaUserId, account);
   assert.equal(after.linkedUserId, ACCOUNT);
   // The account's IdP subject now reaches the Telegram turn (per_user MCP tokens).
   assert.deepEqual(after.clusterAuthSubject, { provider: 'local', providerUserId: 'anna@example.com' });
-  assert.equal(await kg.findOmadiaUserIdByChannelIdentity?.('telegram', '4711'), account);
+  assert.equal(await kg.findIdariaUserIdByChannelIdentity?.('telegram', '4711'), account);
 }
 
 export async function linkCreatesAMissingIdentity(kg: KnowledgeGraph): Promise<void> {
@@ -50,12 +50,12 @@ export async function linkCreatesAMissingIdentity(kg: KnowledgeGraph): Promise<v
   const result = await kg.linkChannelIdentity!({
     channelKind: 'telegram',
     channelUserId: '815',
-    target: { omadiaUserId: account, userId: ACCOUNT },
+    target: { idariaUserId: account, userId: ACCOUNT },
     displayName: 'Anna T',
   });
-  assert.equal(result.previousOmadiaUserId, undefined);
+  assert.equal(result.previousIdariaUserId, undefined);
   const after = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '815' });
-  assert.equal(after.omadiaUserId, account);
+  assert.equal(after.idariaUserId, account);
   assert.equal(after.linkedUserId, ACCOUNT);
   assert.equal(after.isNewIdentity, false);
 }
@@ -65,7 +65,7 @@ export async function linkRefusesAnUnknownCluster(kg: KnowledgeGraph): Promise<v
     kg.linkChannelIdentity!({
       channelKind: 'telegram',
       channelUserId: '4712',
-      target: { omadiaUserId: '00000000-0000-4000-8000-000000000000', userId: ACCOUNT },
+      target: { idariaUserId: '00000000-0000-4000-8000-000000000000', userId: ACCOUNT },
     }),
     (err: unknown) => (err as { code?: string }).code === 'user_not_found',
   );
@@ -76,17 +76,17 @@ export async function unlinkGivesTheIdentityAClusterOfItsOwn(kg: KnowledgeGraph)
   await kg.linkChannelIdentity!({
     channelKind: 'telegram',
     channelUserId: '4713',
-    target: { omadiaUserId: account, userId: ACCOUNT },
+    target: { idariaUserId: account, userId: ACCOUNT },
   });
   const result = await kg.linkChannelIdentity!({ channelKind: 'telegram', channelUserId: '4713', target: null });
-  assert.notEqual(result.omadiaUserId, account);
-  assert.equal(result.previousOmadiaUserId, account);
+  assert.notEqual(result.idariaUserId, account);
+  assert.equal(result.previousIdariaUserId, account);
   const after = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '4713' });
-  assert.equal(after.omadiaUserId, result.omadiaUserId);
+  assert.equal(after.idariaUserId, result.idariaUserId);
   assert.equal(after.linkedUserId, undefined);
   assert.equal(after.clusterAuthSubject, undefined);
   // The account keeps its own identity.
-  assert.equal(await kg.findOmadiaUserIdByChannelIdentity?.('web', ACCOUNT), account);
+  assert.equal(await kg.findIdariaUserIdByChannelIdentity?.('web', ACCOUNT), account);
 }
 
 export async function unlinkRefusesAnIdentityNobodyLinked(kg: KnowledgeGraph): Promise<void> {
@@ -106,21 +106,21 @@ export async function linkToADirectoryPersonRecordsThePerson(kg: KnowledgeGraph)
   await kg.linkChannelIdentity!({
     channelKind: 'telegram',
     channelUserId: '4720',
-    target: { omadiaUserId: teams.omadiaUserId, directoryPersonId: 'person-1', linkedBy: OPERATOR },
+    target: { idariaUserId: teams.idariaUserId, directoryPersonId: 'person-1', linkedBy: OPERATOR },
   });
   const linked = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '4720' });
-  assert.equal(linked.omadiaUserId, teams.omadiaUserId);
+  assert.equal(linked.idariaUserId, teams.idariaUserId);
   assert.equal(linked.linkedDirectoryPersonId, 'person-1');
   assert.equal(linked.linkedUserId, undefined);
   await kg.linkChannelIdentity!({ channelKind: 'telegram', channelUserId: '4720', target: null });
   const unlinked = await kg.resolveOrCreateChannelIdentity({ channelKind: 'telegram', channelUserId: '4720' });
-  assert.notEqual(unlinked.omadiaUserId, teams.omadiaUserId);
+  assert.notEqual(unlinked.idariaUserId, teams.idariaUserId);
   assert.equal(unlinked.linkedDirectoryPersonId, undefined);
   await assert.rejects(
     kg.linkChannelIdentity!({
       channelKind: 'telegram',
       channelUserId: '4721',
-      target: { omadiaUserId: teams.omadiaUserId, userId: ACCOUNT, directoryPersonId: 'person-1' },
+      target: { idariaUserId: teams.idariaUserId, userId: ACCOUNT, directoryPersonId: 'person-1' },
     }),
     (err: unknown) => (err as { code?: string }).code === 'invalid_link_target',
   );

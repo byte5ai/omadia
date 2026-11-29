@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { EmbeddingClient } from '@omadia/embeddings';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { ContextRetriever } from '@omadia/orchestrator-extras';
-import type { RecallRelevanceJudge } from '@omadia/orchestrator-extras';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { ContextRetriever } from '@idaria/orchestrator-extras';
+import type { RecallRelevanceJudge } from '@idaria/orchestrator-extras';
 
 // B1 · durable-curation tier.
 //
@@ -44,7 +44,7 @@ async function seedDurableMk(
     kind,
     summary,
     createdBy: 'web:bob',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: ['bob'], // non-owner viewer ⇒ needs teamVisibility
     manuallyAuthored: true,
   });
@@ -65,7 +65,7 @@ async function seedFuzzyMk(
     kind: 'reference',
     summary,
     createdBy: 'web:bob',
-    involvedOmadiaUserIds: [],
+    involvedIdariaUserIds: [],
     aclOwners: ['bob'],
   });
   kg.setEmbedding(created.memorableKnowledgeNodeId, [...QUERY_VEC]);

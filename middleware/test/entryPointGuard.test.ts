@@ -26,7 +26,7 @@ import { describe, it } from 'node:test';
  * nothing and exits 0.
  *
  * The consequence shipped: every Windows installer up to and including
- * v0.149.2 was named `omadia.Setup.0.1.0.exe`, because
+ * v0.149.2 was named `idaria.Setup.0.1.0.exe`, because
  * `desktop/scripts/set-desktop-version.mjs` never rewrote the version on the
  * Windows runner — while CI reported the step as a success and the macOS and
  * Linux artifacts of the same release carried the real version.
@@ -285,7 +285,7 @@ describe('entry-point guards compare paths as paths', () => {
     // works — only a planted sample is. Fixtures are written to disk rather
     // than passed as strings so they go through the very same read + strip +
     // scan path as real files.
-    const dir = mkdtempSync(join(tmpdir(), 'omadia-entryguard-'));
+    const dir = mkdtempSync(join(tmpdir(), 'idaria-entryguard-'));
     const cases: [string, string, boolean][] = [
       // [filename, body, should be flagged]
       [

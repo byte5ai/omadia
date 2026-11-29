@@ -73,7 +73,7 @@ describe('scaffolded description locales (#1022)', () => {
     _resetServiceTypeRegistryForTests();
     registerServiceType('odoo.client', {
       providedBy: 'de.byte5.integration.odoo',
-      typeImport: { from: '@omadia/integration-odoo', name: 'OdooAccessor' },
+      typeImport: { from: '@idaria/integration-odoo', name: 'OdooAccessor' },
     });
   });
 

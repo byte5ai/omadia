@@ -6,7 +6,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { SemanticAnswer } from '@omadia/channel-sdk';
+import type { SemanticAnswer } from '@idaria/channel-sdk';
 
 import { createRoutinesIntegration } from '../src/plugins/routines/integration.js';
 import type { RoutinesHandle } from '../src/plugins/routines/initRoutines.js';
@@ -79,7 +79,7 @@ function gateWith(ownKey: string | undefined) {
 }
 
 describe('proactive gate and an own bot', () => {
-  const viaMira = { kind: 'channel', channelId: '@omadia/channel-telegram', conversationId: '42', asChannelKey: MIRA_BOT };
+  const viaMira = { kind: 'channel', channelId: '@idaria/channel-telegram', conversationId: '42', asChannelKey: MIRA_BOT };
 
   it("delivers through the agent's own bot while it is still the agent's", async () => {
     const { gate, sent } = gateWith(MIRA_BOT);

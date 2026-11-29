@@ -9,7 +9,7 @@ import {
   modelForClass,
   providerApiKeyVaultKey,
   registerExternalModels,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 import express from 'express';
 import type { Express } from 'express';
 
@@ -42,9 +42,9 @@ import type {
  * model/provider mismatch guard).
  */
 
-const ORCH = '@omadia/orchestrator';
-const VERIFIER = '@omadia/verifier';
-const EXTRAS = '@omadia/orchestrator-extras';
+const ORCH = '@idaria/orchestrator';
+const VERIFIER = '@idaria/verifier';
+const EXTRAS = '@idaria/orchestrator-extras';
 
 interface Harness {
   server: Server;
@@ -838,7 +838,7 @@ describe('admin providers route — POST /assignment', () => {
 
   it('400 for a non-LLM plugin, 404 for not-installed', async () => {
     h = await makeHarness([{ id: VERIFIER }, { id: EXTRAS }]);
-    const unknown = await assign(h, { pluginId: '@omadia/diagrams', provider: 'openai', model: 'gpt-5.5' });
+    const unknown = await assign(h, { pluginId: '@idaria/diagrams', provider: 'openai', model: 'gpt-5.5' });
     assert.equal(unknown.status, 400);
     assert.equal(unknown.json['code'], 'providers.unknown_plugin');
     const notInstalled = await assign(h, { pluginId: ORCH, provider: 'openai', model: 'gpt-5.5' });
@@ -1002,7 +1002,7 @@ describe('admin providers route — after a shadowing provider plugin is uninsta
     __clearVerificationCache();
   });
 
-  /** The `llm_provider` block a plugin like `@omadia/plugin-llm-anthropic`
+  /** The `llm_provider` block a plugin like `@idaria/plugin-llm-anthropic`
    *  ships: the provider id the bundled descriptor already owns. */
   const SHADOWING_MANIFEST = {
     kind: 'extension',

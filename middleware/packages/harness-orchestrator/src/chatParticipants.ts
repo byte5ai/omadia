@@ -19,7 +19,7 @@ export interface ChatParticipant {
   userPrincipalName: string | null;
   /**
    * #1018 — who this participant IS. Absent = `'human'` (every roster provider
-   * predates the field and lists people only). `'agent'` marks another omadia
+   * predates the field and lists people only). `'agent'` marks another idaria
    * agent's bot, merged in by the kernel ONLY when agent-to-agent is enabled
    * for both the calling agent and the peer in this chat; `agentSlug` is the
    * name the discussion tools accept.

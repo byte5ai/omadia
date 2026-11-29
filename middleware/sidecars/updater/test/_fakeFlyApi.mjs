@@ -9,8 +9,8 @@
 export function createFakeFlyApi(options = {}) {
   const {
     apps = {
-      'omadia-middleware-x': 'ghcr.io/byte5ai/omadia-middleware:v0.74.0',
-      'omadia-web-ui-x': 'ghcr.io/byte5ai/omadia-web-ui:v0.74.0',
+      'idaria-middleware-x': 'ghcr.io/byte5ai/idaria-middleware:v0.74.0',
+      'idaria-web-ui-x': 'ghcr.io/byte5ai/idaria-web-ui:v0.74.0',
     },
     failUpdateFor = null,
     leaseThrows = false,
@@ -37,7 +37,7 @@ export function createFakeFlyApi(options = {}) {
         // The fields the update endpoint would silently drop if the caller
         // built its request body from scratch instead of reading first.
         env: { PLATFORM_DATA_DIR: '/data' },
-        mounts: [{ volume: 'vol_123', path: '/data', name: 'omadia_data' }],
+        mounts: [{ volume: 'vol_123', path: '/data', name: 'idaria_data' }],
         checks: { health: { type: 'http', port: 8080, path: '/health' } },
         services: [{ internal_port: 8080, protocol: 'tcp', ports: [{ port: 443 }] }],
         restart: { policy: 'always' },

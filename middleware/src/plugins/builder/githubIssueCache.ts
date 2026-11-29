@@ -172,7 +172,7 @@ export class GithubIssueCache {
     // Refresh against GitHub. Use ETag for cheap 304s.
     const headers: Record<string, string> = {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'omadia-builder/1',
+      'User-Agent': 'idaria-builder/1',
     };
     if (row?.etag) headers['If-None-Match'] = row.etag;
     const url = `https://api.github.com/repos/${owner}/${repo}/issues/${String(issueNumber)}`;
@@ -317,7 +317,7 @@ export class GithubIssueCache {
    *
    * Validation rules:
    *   - Issue exists (200 response from the issue REST endpoint).
-   *   - Body contains the fingerprint marker `<!-- omadia-fingerprint:
+   *   - Body contains the fingerprint marker `<!-- idaria-fingerprint:
    *     <hash> -->`.
    *   - Every label in `requiredLabels` is present on the issue.
    *   - State is 'open' or 'closed' (no other values exist on REST,
@@ -350,7 +350,7 @@ export class GithubIssueCache {
     const response = await this.fetchImpl(url, {
       headers: {
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'omadia-builder/1',
+        'User-Agent': 'idaria-builder/1',
       },
     });
     if (response.status === 404) return { ok: false, reason: 'not_found' };
@@ -368,7 +368,7 @@ export class GithubIssueCache {
       html_url?: string;
       labels?: Array<{ name?: string } | string>;
     };
-    const marker = `<!-- omadia-fingerprint: ${fingerprint} -->`;
+    const marker = `<!-- idaria-fingerprint: ${fingerprint} -->`;
     const body = payload.body ?? '';
     if (!body.includes(marker)) {
       return { ok: false, reason: 'fingerprint_mismatch' };
@@ -454,7 +454,7 @@ export class GithubIssueCache {
       const response = await this.fetchImpl(url, {
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'omadia-builder/1',
+          'User-Agent': 'idaria-builder/1',
         },
       });
 

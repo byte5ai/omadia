@@ -15,7 +15,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 import {
   type AttachmentReader,
   NativeToolRegistry,
@@ -24,7 +24,7 @@ import {
   ReadAttachmentTool,
   runWithToolCallContext,
   turnMayCarryUploads,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 function recordingProvider(requests: LlmRequest[]): LlmProvider {
   const response: LlmResponse = {

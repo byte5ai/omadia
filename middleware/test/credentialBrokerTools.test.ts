@@ -6,9 +6,9 @@
 import { strict as assert } from 'node:assert';
 import { beforeEach, describe, it } from 'node:test';
 
-import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { turnContext, type TurnContextValue } from '@omadia/orchestrator';
+import { InMemoryCredentialStore, makePrincipal, type EncryptedSecretMaterial, type Principal } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { turnContext, type TurnContextValue } from '@idaria/orchestrator';
 
 import { InMemoryCredentialAskStore } from '../src/credentials/asks.js';
 import {
@@ -289,9 +289,9 @@ describe('ADR-0355 · the account a turn speaks for', () => {
     await kg.linkChannelIdentity({
       channelKind: 'telegram',
       channelUserId: 'telegram:4711',
-      target: { omadiaUserId: web.omadiaUserId, userId: 'users-id-1' },
+      target: { idariaUserId: web.idariaUserId, userId: 'users-id-1' },
     });
-    assert.equal(turnAccountUserId(turn, await resolveTurnOwnerIdentity(kg, turn)), web.omadiaUserId);
+    assert.equal(turnAccountUserId(turn, await resolveTurnOwnerIdentity(kg, turn)), web.idariaUserId);
   });
 
   it('is nothing for a channel identity linked to a disabled account', async () => {
@@ -301,7 +301,7 @@ describe('ADR-0355 · the account a turn speaks for', () => {
       userId: 'telegram:4712',
       origin: { channelType: 'telegram', scope: { kind: 'personal', userId: '4712' } },
     } as Parameters<typeof resolveTurnOwnerIdentity>[1];
-    await kg.linkChannelIdentity({ channelKind: 'telegram', channelUserId: 'telegram:4712', target: { omadiaUserId: web.omadiaUserId, userId: 'users-id-2' } });
+    await kg.linkChannelIdentity({ channelKind: 'telegram', channelUserId: 'telegram:4712', target: { idariaUserId: web.idariaUserId, userId: 'users-id-2' } });
     const directory = {
       isAccountActive: async () => false,
       activePersonKeyByObjectId: async () => undefined,
@@ -314,15 +314,15 @@ describe('ADR-0355 · the account a turn speaks for', () => {
     const kg = new InMemoryKnowledgeGraph();
     const web = await kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'users-id-3', emailVerified: true });
     await kg.resolveOrCreateChannelIdentity({ channelKind: 'slack', channelUserId: 'U77' });
-    await kg.linkChannelIdentity({ channelKind: 'slack', channelUserId: 'U77', target: { omadiaUserId: web.omadiaUserId, userId: 'users-id-3' } });
+    await kg.linkChannelIdentity({ channelKind: 'slack', channelUserId: 'U77', target: { idariaUserId: web.idariaUserId, userId: 'users-id-3' } });
     const turn = { userId: 'U77', channelIdentity: { channelKind: 'slack', channelUserId: 'U77' } } as Parameters<typeof resolveTurnOwnerIdentity>[1];
     const owner = await resolveTurnOwnerIdentity(kg, turn);
     assert.equal(owner.linkedUserId, 'users-id-3');
-    assert.equal(turnAccountUserId(turn, owner), web.omadiaUserId);
+    assert.equal(turnAccountUserId(turn, owner), web.idariaUserId);
   });
 
   it('is nothing for an HTTP turn without the session origin', () => {
-    assert.equal(turnAccountUserId({ userId: 'whoever' } as Parameters<typeof turnAccountUserId>[0], { omadiaUserId: 'whoever' }), undefined);
+    assert.equal(turnAccountUserId({ userId: 'whoever' } as Parameters<typeof turnAccountUserId>[0], { idariaUserId: 'whoever' }), undefined);
   });
 });
 

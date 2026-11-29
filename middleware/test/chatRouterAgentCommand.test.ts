@@ -12,7 +12,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import { buildSystemNotice, type ChatAgent, type ChatSession, type ChatSessionStore } from '@omadia/orchestrator';
+import { buildSystemNotice, type ChatAgent, type ChatSession, type ChatSessionStore } from '@idaria/orchestrator';
 import { createChatRouter, type WebRouteRequest } from '../src/routes/chat.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 

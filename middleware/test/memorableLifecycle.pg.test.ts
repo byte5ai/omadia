@@ -15,14 +15,14 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
-import { createBulkPromotionService } from '@omadia/orchestrator-extras';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
+import { createBulkPromotionService } from '@idaria/orchestrator-extras';
 import {
   INCONSISTENCY_MAX_LOST_VERDICTS,
   PROMOTION_RETIRED_PROP,
   type PalaiaExcerptExtractor,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
@@ -103,7 +103,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
         kind: 'reference',
         summary,
         createdBy: `auto:${OWNER}`,
-        involvedOmadiaUserIds: [OWNER],
+        involvedIdariaUserIds: [OWNER],
         aclOwners: [OWNER],
       });
       const id = created.memorableKnowledgeNodeId;
@@ -151,7 +151,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
       kind: 'reference',
       summary: 'Test server Ibis has 64 GB of RAM.',
       createdBy: `auto:${OWNER}`,
-      involvedOmadiaUserIds: [OWNER],
+      involvedIdariaUserIds: [OWNER],
       aclOwners: [OWNER],
       derivedFromTurnIds: [turnId],
     });
@@ -159,7 +159,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
       kind: 'reference',
       summary: 'Test server Ibis has 8 GB of RAM.',
       createdBy: `web:${OWNER}`,
-      involvedOmadiaUserIds: [OWNER],
+      involvedIdariaUserIds: [OWNER],
       aclOwners: [OWNER],
     });
     const aId = a.memorableKnowledgeNodeId;
@@ -168,7 +168,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
     const dup = await kg.createMergeCandidate({ mkAExternalId: aId, mkBExternalId: bId, cosineSim: 0.93 });
     assert.ok(inc && dup);
 
-    await kg.deleteMemory(aId, { actorOmadiaUserId: OWNER });
+    await kg.deleteMemory(aId, { actorIdariaUserId: OWNER });
 
     const turnProps = await propsOf(pool, turnId);
     assert.equal((turnProps?.[PROMOTION_RETIRED_PROP] as { reason?: string })?.reason, 'memory_deleted');
@@ -186,7 +186,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
     );
     const keepGone = inc.conflictsWith[0] === aId ? 'a_wins' : 'b_wins';
     await assert.rejects(
-      kg.resolveInconsistency(inc.id, keepGone, { actorOmadiaUserId: OWNER }),
+      kg.resolveInconsistency(inc.id, keepGone, { actorIdariaUserId: OWNER }),
       (err: unknown) => (err as { code?: string }).code === 'keeper_missing',
     );
     assert.ok(await kg.getMemorableKnowledge(bId), 'the last copy survives');
@@ -312,7 +312,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
       kind: 'reference',
       summary: 'Ibis RAM',
       createdBy: `web:${OWNER}`,
-      involvedOmadiaUserIds: [OWNER],
+      involvedIdariaUserIds: [OWNER],
       aclOwners: [OWNER],
       palaiaExcerpts: { texts: ['Ibis has 64 GB', 'Ibis has 64GB of RAM', 'Ibis runs Debian'], source: 'hint' },
     });
@@ -322,7 +322,7 @@ describe('ADR-0190 memorable lifecycle (real PG)', { skip: !pool }, () => {
     const pair = await kg.createExcerptMergeCandidate({ excerptAExternalId: x0.id, excerptBExternalId: x1.id, cosineSim: 0.98 });
     const other = await kg.createExcerptMergeCandidate({ excerptAExternalId: x1.id, excerptBExternalId: x2.id, cosineSim: 0.97 });
     assert.ok(pair && other);
-    await kg.deleteExcerpt(mk, x0.props.position, { actorOmadiaUserId: OWNER });
+    await kg.deleteExcerpt(mk, x0.props.position, { actorIdariaUserId: OWNER });
     const props = await propsOf(pool, pair.id);
     assert.equal(props?.['status'], 'dismissed');
     assert.equal(props?.['closed_reason'], 'excerpt_deleted');

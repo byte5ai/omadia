@@ -95,7 +95,7 @@ export interface RenderReactRouteOptions<P> {
    */
   readonly hydration?: {
     /** Stable id for the hydration root container. Matches the
-     *  `data-omadia-page` attribute that codegen adds at the component
+     *  `data-idaria-page` attribute that codegen adds at the component
      *  root — used by the client script to find the mount node. */
     readonly pageId: string;
     /** Absolute URL where the plugin serves the compiled component
@@ -171,7 +171,7 @@ export function buildHydrationScripts<P>(
     .replace(/</g, '\\u003c')
     .replace(/>/g, '\\u003e');
   return [
-    `<script type="application/json" id="__OMADIA_PROPS_${escapeHtml(hydration.pageId)}">${propsJson}</script>`,
+    `<script type="application/json" id="__IDARIA_PROPS_${escapeHtml(hydration.pageId)}">${propsJson}</script>`,
     '<script type="importmap">',
     JSON.stringify({
       imports: {
@@ -187,14 +187,14 @@ export function buildHydrationScripts<P>(
     `  import('react-dom/client'),`,
     `  import(${JSON.stringify(hydration.componentUrl)}),`,
     `]).then(([React, ReactDOMClient, PageModule]) => {`,
-    `  const propsEl = document.getElementById('__OMADIA_PROPS_${hydration.pageId}');`,
+    `  const propsEl = document.getElementById('__IDARIA_PROPS_${hydration.pageId}');`,
     `  const props = propsEl ? JSON.parse(propsEl.textContent || '{}') : {};`,
-    `  const root = document.querySelector('[data-omadia-page=' + JSON.stringify(${JSON.stringify(hydration.pageId)}) + ']');`,
+    `  const root = document.querySelector('[data-idaria-page=' + JSON.stringify(${JSON.stringify(hydration.pageId)}) + ']');`,
     `  if (root) {`,
     `    ReactDOMClient.hydrateRoot(root, React.createElement(PageModule.default, props));`,
     `  }`,
     `}).catch((err) => {`,
-    `  console.error('[omadia] hydration failed', err);`,
+    `  console.error('[idaria] hydration failed', err);`,
     `});`,
     `</script>`,
   ].join('');

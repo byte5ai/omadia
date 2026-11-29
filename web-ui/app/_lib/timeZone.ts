@@ -13,7 +13,7 @@
 /** Non-secret cookie the client mirrors its IANA zone into for the RSC to read
  *  on the next request. Value: `encodeURIComponent(zone)`. Not httpOnly — the
  *  client writes it and the server (via SSR) consumes it; it carries no secret. */
-export const TIME_ZONE_COOKIE = 'omadia-tz';
+export const TIME_ZONE_COOKIE = 'idaria-tz';
 
 /** Last-resort zone: cookie absent or invalid, and the server has nothing
  *  better to offer either. A fixed literal on purpose — silently resolving the

@@ -7,8 +7,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import type { DecisionBatchRequest, DecisionModelService } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import type { DecisionBatchRequest, DecisionModelService } from '@idaria/plugin-api';
 
 import { createJobPrivacy } from '../packages/harness-orchestrator-extras/src/jobPrivacy.js';
 import {

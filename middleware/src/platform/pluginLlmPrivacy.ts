@@ -19,8 +19,8 @@
  * request passes byte-identical.
  */
 
-import type { PrivacyTurnHandle } from '@omadia/orchestrator';
-import type { LlmCompleteRequest, LlmCompleteResult } from '@omadia/plugin-api';
+import type { PrivacyTurnHandle } from '@idaria/orchestrator';
+import type { LlmCompleteRequest, LlmCompleteResult } from '@idaria/plugin-api';
 
 /** Thrown when the privacy shield refuses to let a `ctx.llm` prompt leave. */
 export class LlmPrivacyBlockedError extends Error {

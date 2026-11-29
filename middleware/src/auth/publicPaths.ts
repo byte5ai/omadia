@@ -40,7 +40,7 @@ export const STATIC_PUBLIC_PATHS: readonly RegExp[] = [
   // the round-trip, so the route self-secures via the signed, single-use
   // `state` token. `/oauth/start` is NOT listed — it stays behind the gate.
   /^\/api\/v1\/install\/oauth\/callback(?:\/|$|\?)/,
-  // #2312 / ADR-0301 — a directory person (no omadia login) starts and
+  // #2312 / ADR-0301 — a directory person (no idaria login) starts and
   // completes a per_user MCP connect from Teams. Every route under it sits
   // behind the kernel's Teams SSO gate (ADR-0114); no session is read.
   /^\/api\/v1\/directory\/connect\/(?:go|mcp)\//,
@@ -101,8 +101,8 @@ export const STATIC_PUBLIC_PATHS: readonly RegExp[] = [
   // `platform/publicPathGrants.ts` is built for.
   // Issue #438 — the public API channel's chat ingress. A caller presents a
   // per-key API key (Authorization: Bearer) instead of a session cookie; the
-  // `@omadia/channel-api` plugin mounts `requireApiKey` from
-  // `@omadia/api-key-auth` (issue #439 — constant-time hash compare, per-key
+  // `@idaria/channel-api` plugin mounts `requireApiKey` from
+  // `@idaria/api-key-auth` (issue #439 — constant-time hash compare, per-key
   // rate limit, `chat:write` scope) on this route, and that IS its
   // authentication.
   // Deliberately narrow to `/chat` only: the sibling `/admin/keys` key-
@@ -122,7 +122,7 @@ export const STATIC_PUBLIC_PATHS: readonly RegExp[] = [
   // ONE path — not `/api/v1/mcp/anything` and not a sibling like
   // `/api/v1/mcp-servers`. No regex bypass, no prefix that catches neighbours.
   //
-  // Its authentication is `requireApiKey` from `@omadia/api-key-auth`, mounted
+  // Its authentication is `requireApiKey` from `@idaria/api-key-auth`, mounted
   // by `mcp/publicMcpRouter.ts`. That is necessary but NOT the whole gate: the
   // key must additionally hold `mcp:list`/`mcp:invoke` (and the exact
   // `mcp:write:<tool>` for a write), AND have an enabled

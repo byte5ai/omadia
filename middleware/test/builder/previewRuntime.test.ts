@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { RawModelServiceRefusedError, ServiceNotDeclaredError, SharedPoolRefusedError } from '@omadia/plugin-api';
+import { RawModelServiceRefusedError, ServiceNotDeclaredError, SharedPoolRefusedError } from '@idaria/plugin-api';
 
 import {
   PreviewRuntime,
@@ -105,11 +105,11 @@ describe('PreviewRuntime', () => {
   const MEMORY_MANIFEST = [
     'schema_version: "1"',
     'identity:',
-    '  id: "@omadia/agent-test"',
+    '  id: "@idaria/agent-test"',
     'permissions:',
     '  memory:',
-    '    reads: ["session:*", "agent:@omadia/agent-test:*"]',
-    '    writes: ["agent:@omadia/agent-test:*"]',
+    '    reads: ["session:*", "agent:@idaria/agent-test:*"]',
+    '    writes: ["agent:@idaria/agent-test:*"]',
     '',
   ].join('\n');
 
@@ -413,7 +413,7 @@ describe('PreviewRuntime', () => {
     const LLM_MANIFEST = [
       'schema_version: "1"',
       'identity:',
-      '  id: "@omadia/agent-test"',
+      '  id: "@idaria/agent-test"',
       'permissions:',
       '  llm:',
       '    models_allowed: ["claude-sonnet-4-6"]',

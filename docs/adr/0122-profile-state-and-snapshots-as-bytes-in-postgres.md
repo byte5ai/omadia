@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); Kemia integration phases 2.1.5
+- **Deciders:** idaria maintainers (recorded retroactively); Kemia integration phases 2.1.5
   (profile storage), 2.2 (snapshots, OB-64) and 2.3 (drift worker, OB-65). The handoff notes the
   code cites are not in this repository.
 - **Supersedes:** —

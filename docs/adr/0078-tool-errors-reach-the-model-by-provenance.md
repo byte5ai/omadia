@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; implemented in #1265 and #1284 (shielded tool errors),
+- **Deciders:** idaria maintainers; implemented in #1265 and #1284 (shielded tool errors),
   `ToolRefusalError` and kernel `ctx.http` refusals in #1423 (#1343)
 - **Supersedes:** —
 
@@ -51,7 +51,7 @@ and `ToolDispatchService`).
   ended that way is refused for the rest of a sub-agent run (`subAgentUnknownOutcome.ts`) and,
   through the request's replay ledger (`turnContext.toolReplayLedger`), for the whole request,
   except for a kernel tool known to be read-only.
-- **Thrown refusal:** a `ToolRefusalError` (`@omadia/plugin-api`, `toolErrorNotice.ts`) or a
+- **Thrown refusal:** a `ToolRefusalError` (`@idaria/plugin-api`, `toolErrorNotice.ts`) or a
   kernel `ctx.http` permission error carries a message written for the model. It becomes
   `Error: tool \`<name>\` refused the call: <message>` and then takes the returned-error policy.
   The message is cut at `MAX_REFUSAL_MESSAGE_CHARS` (600). `ToolRefusalError` is recognised by
@@ -73,7 +73,7 @@ and `ToolDispatchService`).
   `ToolDispatchService`, `LocalSubAgent.dispatch`): after the operator bypass and before
   interning; for an intern-exempt tool before the exemption.
 - **Wrappers** that catch an exception themselves return the same withheld notice through
-  `toolErrorFromException` (`@omadia/plugin-api`) instead of forwarding foreign text.
+  `toolErrorFromException` (`@idaria/plugin-api`) instead of forwarding foreign text.
 - **`Error:` prefix is the convention** (`TOOL_ERROR_PREFIX`): both loops key `is_error` off it,
   and a policy refusal (audience floor, dispatch deadline, replay miss) is a tool result, not an
   exception, so the model can explain it or take another route.
@@ -97,7 +97,7 @@ and `ToolDispatchService`).
   bypassed tool's returned error the text passes raw; two server-side sinks
   (`captureRawToolResult` for routine templates, and the MCP → Knowledge-Graph path) read the
   raw result before the seam.
-- ⚪ **Neutral:** Returned-error redaction needs a provider on the `@omadia/plugin-api` 1.20.0
+- ⚪ **Neutral:** Returned-error redaction needs a provider on the `@idaria/plugin-api` 1.20.0
   contract; an older provider causes withholding.
 
 ## Pros and Cons of the Options

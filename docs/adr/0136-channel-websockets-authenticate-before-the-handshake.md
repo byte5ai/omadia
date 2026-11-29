@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; WebSocket transport for channel plugins in #205, per-route
+- **Deciders:** idaria maintainers; WebSocket transport for channel plugins in #205, per-route
   authentication and frame caps in #1201, session-bound sockets in #1262
 - **Supersedes:** —
 

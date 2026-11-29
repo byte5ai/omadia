@@ -79,7 +79,7 @@ async function createTestApp(fetch: CacheFetch): Promise<TestApp> {
         githubIssueCache: cache,
         upstream: {
           owner: 'byte5ai',
-          repo: 'omadia',
+          repo: 'idaria',
           requiredLabels: ['from-builder-bot', 'needs-triage'],
         },
       },
@@ -174,8 +174,8 @@ describe('builderIssueReporting — confirm-issue route', () => {
           body: {
             state: 'open',
             closed_at: null,
-            html_url: 'https://github.com/byte5ai/omadia/issues/123',
-            body: `repro\n\n<!-- omadia-fingerprint: ${fingerprint} -->\n`,
+            html_url: 'https://github.com/byte5ai/idaria/issues/123',
+            body: `repro\n\n<!-- idaria-fingerprint: ${fingerprint} -->\n`,
             labels: [
               { name: 'from-builder-bot' },
               { name: 'needs-triage' },
@@ -220,7 +220,7 @@ describe('builderIssueReporting — confirm-issue route', () => {
           body: {
             state: 'open',
             closed_at: null,
-            html_url: 'https://github.com/byte5ai/omadia/issues/124',
+            html_url: 'https://github.com/byte5ai/idaria/issues/124',
             body: 'just an unrelated issue',
             labels: [{ name: 'from-builder-bot' }, { name: 'needs-triage' }],
           },
@@ -253,8 +253,8 @@ describe('builderIssueReporting — confirm-issue route', () => {
           body: {
             state: 'open',
             closed_at: null,
-            html_url: 'https://github.com/byte5ai/omadia/issues/125',
-            body: `body\n<!-- omadia-fingerprint: ${fingerprint} -->`,
+            html_url: 'https://github.com/byte5ai/idaria/issues/125',
+            body: `body\n<!-- idaria-fingerprint: ${fingerprint} -->`,
             labels: [{ name: 'bug' }],
           },
         }),
@@ -335,9 +335,9 @@ describe('builderIssueReporting — resume-from-issue route', () => {
           paused_on_issue: {
             issueRef: {
               owner: 'byte5ai',
-              repo: 'omadia',
+              repo: 'idaria',
               number: opts.issueNumber,
-              url: `https://github.com/byte5ai/omadia/issues/${String(opts.issueNumber)}`,
+              url: `https://github.com/byte5ai/idaria/issues/${String(opts.issueNumber)}`,
             },
             fingerprint: 'aabbccdd',
             pausedAt: Date.now() - 1000,

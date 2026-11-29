@@ -15,13 +15,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatTurnInput } from '@idaria/channel-sdk';
 import {
   buildToolCallContext,
   channelConversationId,
   conversationIdCandidates,
   wrapFacilitatorAgent,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 const BOT_KEY = '28:6e7d5e84-1c2d-4e3f-8a9b-0c1d2e3f4a5b';
 const MEETING = '19:meeting_Mzc1NTYtYWJj-ZGVm@thread.v2';

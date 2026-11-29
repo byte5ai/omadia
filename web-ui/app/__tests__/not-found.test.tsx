@@ -5,7 +5,7 @@ import deMessages from '../../messages/de.json';
 import enMessages from '../../messages/en.json';
 
 /**
- * #1398 — omadia's own 404. Next's built-in page was always English, had no
+ * #1398 — idaria's own 404. Next's built-in page was always English, had no
  * way back into the app and overrode the theme. Messages come from the REAL
  * catalogs, so a renamed or missing key fails here.
  */
@@ -41,7 +41,7 @@ describe('root not-found page (#1398)', () => {
       'href',
       '/',
     );
-    expect((await generateMetadata()).title).toBe('Page not found · omadia');
+    expect((await generateMetadata()).title).toBe('Page not found · idaria');
   });
 
   it('renders in German', async () => {

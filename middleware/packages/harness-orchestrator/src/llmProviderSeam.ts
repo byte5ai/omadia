@@ -5,7 +5,7 @@
  * (`ContentBlock = any`) tool loop that BUILDS Anthropic-shaped request params
  * and READS Anthropic-shaped responses (`response.content` blocks,
  * `stop_reason`, snake_case `usage`). Rewriting that loop to speak the neutral
- * `@omadia/llm-provider` DTOs natively would mean editing dozens of untyped
+ * `@idaria/llm-provider` DTOs natively would mean editing dozens of untyped
  * read/write sites with no compiler safety net — exactly where a
  * zero-behavior-change refactor goes wrong.
  *
@@ -41,8 +41,8 @@ import type {
   ToolChoice,
   ToolResultPart,
   ToolSpec,
-} from '@omadia/llm-provider';
-import { isClassRef, resolveModelRef } from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
+import { isClassRef, resolveModelRef } from '@idaria/llm-provider';
 
 // The orchestrator's loosely-typed Anthropic shapes. Mirrors its own
 // `type ContentBlock = any` — we narrow structurally inside the mappers.

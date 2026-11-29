@@ -1,6 +1,6 @@
 import type { Request } from 'express';
-import type { ChatSessionStore } from '@omadia/orchestrator';
-import { chatSessionOwnedBy, isCanonicalChatSessionId } from '@omadia/orchestrator';
+import type { ChatSessionStore } from '@idaria/orchestrator';
+import { chatSessionOwnedBy, isCanonicalChatSessionId } from '@idaria/orchestrator';
 
 // Session claims (`req.session`) come from requireAuth's augmentation.
 import '../auth/requireAuth.js';
@@ -9,7 +9,7 @@ import '../auth/requireAuth.js';
  * #1762 (ADR-0180) — web chats belong to the account that created them.
  *
  * The owner key is the session's `sub` (`users.id`): present on every
- * authenticated session, unlike `omadia_user_id`, and never taken from the
+ * authenticated session, unlike `idaria_user_id`, and never taken from the
  * request body or a header. A request without one owns no chat.
  */
 export function chatViewer(req: Request): string | undefined {

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { log } from './log';
 
 /**
- * Consecutive failed *silent* update checks before omadia says so once (#928).
+ * Consecutive failed *silent* update checks before idaria says so once (#928).
  *
  * A failed check is not the same state as "you are up to date", but until now
  * both looked identical to anyone who never opens the tray menu: the startup

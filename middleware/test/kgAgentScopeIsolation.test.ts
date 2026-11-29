@@ -11,8 +11,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
-import { qualifyScope, type EntityRef } from '@omadia/plugin-api';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
+import { qualifyScope, type EntityRef } from '@idaria/plugin-api';
 
 const widget = (): EntityRef => ({
   system: 'odoo',

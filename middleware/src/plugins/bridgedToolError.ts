@@ -20,7 +20,7 @@
  *    upstream response reports upstream values, not the model's input.
  */
 
-import { TOOL_ERROR_PREFIX, toolErrorFromException } from '@omadia/plugin-api';
+import { TOOL_ERROR_PREFIX, toolErrorFromException } from '@idaria/plugin-api';
 
 /** Which step of a bridged call failed. */
 export type BridgeStage = 'input' | 'run';

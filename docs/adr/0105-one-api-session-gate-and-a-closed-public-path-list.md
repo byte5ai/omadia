@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main). The
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main). The
   blanket gate is OB-106; the closed list and plugin grants come from epic #470 (C4, C6,
   C12); `/api/dev` from #669 (PR #674, #1409); plugin `'session'` routes from #1596 (PR #1608).
 

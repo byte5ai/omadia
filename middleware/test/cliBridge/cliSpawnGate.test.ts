@@ -60,7 +60,7 @@ describe('cliSpawnGate', () => {
   it('builds the whole gate, in a stable order', () => {
     const argv = buildCliToolGateArgv({
       mcpConfigPath: '/tmp/x/mcp-config.json',
-      allowedTools: 'mcp__omadia__*',
+      allowedTools: 'mcp__idaria__*',
       cliVersion: '2.1.259',
     });
 
@@ -78,7 +78,7 @@ describe('cliSpawnGate', () => {
       '--disallowedTools',
       ...CLI_BUILTIN_TOOL_DENYLIST,
       '--allowedTools',
-      'mcp__omadia__*',
+      'mcp__idaria__*',
     ]);
   });
 
@@ -294,7 +294,7 @@ describe('cliSpawnGate', () => {
       'LS',
       'NotebookEdit',
       'NotebookRead',
-      // 2.1.286+: the CLI's own memory store, outside omadia's control.
+      // 2.1.286+: the CLI's own memory store, outside idaria's control.
       'memory_read',
       'memory_write',
       // Network egress.

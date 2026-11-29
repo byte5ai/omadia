@@ -8,8 +8,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createHaikuPalaiaExcerptExtractor } from '@omadia/orchestrator-extras/dist/excerptExtractor.js';
-import { createRecallRelevanceJudge } from '@omadia/orchestrator-extras/dist/recallRelevanceJudge.js';
+import { createHaikuPalaiaExcerptExtractor } from '@idaria/orchestrator-extras/dist/excerptExtractor.js';
+import { createRecallRelevanceJudge } from '@idaria/orchestrator-extras/dist/recallRelevanceJudge.js';
 
 function recordingLlm(reply: string, seen: Array<Record<string, unknown>>) {
   return {

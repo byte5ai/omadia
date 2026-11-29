@@ -1,5 +1,5 @@
 /**
- * `agent_teams_identities` store (epic byte5ai/omadia#860, wave W1a) —
+ * `agent_teams_identities` store (epic byte5ai/idaria#860, wave W1a) —
  * backing migration 0049. Sibling of `pluginSqlGrantStore.ts` (0047) and
  * `publicPathGrantStore.ts` (0046) in shape, with one deliberate posture
  * difference: those stores are fail-closed on read because an unread row
@@ -17,7 +17,7 @@
  * values mirror the CHECK constraint of migration 0049 exactly, and both the
  * runner and the operator router import it from here.
  *
- * `error_code` / `error_detail` (migration 0060, byte5ai/omadia#897) travel
+ * `error_code` / `error_detail` (migration 0060, byte5ai/idaria#897) travel
  * WITH `last_error`: the runner writes the typed failure it holds next to
  * the human-facing sentence, so nothing downstream has to parse English.
  * {@link AgentTeamsIdentityStore.update} writes all three columns together
@@ -43,7 +43,7 @@
  * share one bot identity and credential namespace.
  */
 
-import { ofLiveAgent } from '@omadia/orchestrator';
+import { ofLiveAgent } from '@idaria/orchestrator';
 import type { Pool } from 'pg';
 
 import type { TeamsTargetKind } from './teamsInstallTarget.js';
@@ -145,7 +145,7 @@ export interface EnsureAgentTeamsIdentityInput {
 export interface AgentTeamsIdentityUpdate {
   readonly state?: TeamsProvisioningState;
   /** `null` clears the recorded install target — what an uninstall leaves
-   *  behind (byte5ai/omadia#900). The column is nullable (migration 0049). */
+   *  behind (byte5ai/idaria#900). The column is nullable (migration 0049). */
   readonly teamId?: string | null;
   /** Set together with {@link teamId} when a request re-targets the row. */
   readonly targetKind?: TeamsTargetKind;
@@ -400,7 +400,7 @@ export class AgentTeamsIdentityStore {
 
   /**
    * Forget the recorded team install after the connector removed the app
-   * from the team (byte5ai/omadia#900).
+   * from the team (byte5ai/idaria#900).
    *
    * The row drops back to `catalog_uploaded`, NOT to `pending`: the Entra
    * app, the Azure bot and the tenant catalog entry all still exist and are

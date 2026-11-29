@@ -4,16 +4,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { createProviderHealth } from '@omadia/llm-provider';
-import { turnContext } from '@omadia/orchestrator';
-import type { LlmProvider as PluginLlmProvider } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { createProviderHealth } from '@idaria/llm-provider';
+import { turnContext } from '@idaria/orchestrator';
+import type { LlmProvider as PluginLlmProvider } from '@idaria/plugin-api';
 import {
   flushUsageRecorder,
   initUsageRecorder,
   recordUsage,
   setUsageContextProvider,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 import type { Pool } from 'pg';
 
 import { completeWithFallback, streamMessageEvents } from '../../packages/harness-orchestrator/src/streaming.js';
@@ -252,7 +252,7 @@ function pluginCtx(services: ServiceRegistry, globalProvider?: string) {
       has: () => true,
       list: () => [],
       get: (id: string) =>
-        id === '@omadia/orchestrator' && globalProvider
+        id === '@idaria/orchestrator' && globalProvider
           ? { config: { llm_provider: globalProvider } }
           : undefined,
     }),

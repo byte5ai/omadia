@@ -2,7 +2,7 @@ import {
   withConcurrencyLimit,
   type EmbeddingProvider,
   type PluginContext,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   DEFAULT_OPENAI_EMBEDDING_MODEL,
@@ -12,9 +12,9 @@ import {
 import { parseAllowedHosts, undeclaredHost } from './endpointHosts.js';
 
 /**
- * @omadia/embedding-adapter-openai — second `embeddingClient@1` provider (#440).
+ * @idaria/embedding-adapter-openai — second `embeddingClient@1` provider (#440).
  *
- * Same capability, different transport: where `@omadia/embeddings` talks to
+ * Same capability, different transport: where `@idaria/embeddings` talks to
  * Ollama's `/api/embeddings`, this one talks to the OpenAI `/v1/embeddings`
  * wire format (OpenAI, Azure via gateway, vLLM, LM Studio, LiteLLM, …).
  *

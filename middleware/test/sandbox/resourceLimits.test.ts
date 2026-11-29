@@ -29,9 +29,9 @@ describe('DEFAULT_SANDBOX_RESOURCE_LIMITS', () => {
 
   it('pins the documented env variable names', () => {
     assert.deepEqual(SANDBOX_RESOURCE_LIMIT_ENV_KEYS, {
-      memoryMb: 'OMADIA_SANDBOX_MEMORY_MB',
-      cpus: 'OMADIA_SANDBOX_CPUS',
-      pidsLimit: 'OMADIA_SANDBOX_PIDS_LIMIT',
+      memoryMb: 'IDARIA_SANDBOX_MEMORY_MB',
+      cpus: 'IDARIA_SANDBOX_CPUS',
+      pidsLimit: 'IDARIA_SANDBOX_PIDS_LIMIT',
     });
   });
 });
@@ -75,15 +75,15 @@ describe('resolveSandboxResourceLimits', () => {
 
   it('takes a field from its env variable when there is no setting for it', () => {
     const env = {
-      OMADIA_SANDBOX_MEMORY_MB: '768',
-      OMADIA_SANDBOX_CPUS: '2',
-      OMADIA_SANDBOX_PIDS_LIMIT: '128',
+      IDARIA_SANDBOX_MEMORY_MB: '768',
+      IDARIA_SANDBOX_CPUS: '2',
+      IDARIA_SANDBOX_PIDS_LIMIT: '128',
     };
     assert.deepEqual(resolveSandboxResourceLimits({}, env), { memoryMb: 768, cpus: 2, pidsLimit: 128 });
   });
 
   it('lets a valid setting win over env, and an invalid setting fall through to env', () => {
-    const env = { OMADIA_SANDBOX_MEMORY_MB: '768', OMADIA_SANDBOX_CPUS: '2', OMADIA_SANDBOX_PIDS_LIMIT: 'lots' };
+    const env = { IDARIA_SANDBOX_MEMORY_MB: '768', IDARIA_SANDBOX_CPUS: '2', IDARIA_SANDBOX_PIDS_LIMIT: 'lots' };
     assert.deepEqual(resolveSandboxResourceLimits({ memoryMb: 1024, cpus: 0, pidsLimit: '' }, env), {
       memoryMb: 1024,
       cpus: 2,
@@ -92,13 +92,13 @@ describe('resolveSandboxResourceLimits', () => {
   });
 
   it('reads process.env when no env is passed', () => {
-    const saved = process.env['OMADIA_SANDBOX_PIDS_LIMIT'];
-    process.env['OMADIA_SANDBOX_PIDS_LIMIT'] = '99';
+    const saved = process.env['IDARIA_SANDBOX_PIDS_LIMIT'];
+    process.env['IDARIA_SANDBOX_PIDS_LIMIT'] = '99';
     try {
       assert.equal(resolveSandboxResourceLimits().pidsLimit, 99);
     } finally {
-      if (saved === undefined) delete process.env['OMADIA_SANDBOX_PIDS_LIMIT'];
-      else process.env['OMADIA_SANDBOX_PIDS_LIMIT'] = saved;
+      if (saved === undefined) delete process.env['IDARIA_SANDBOX_PIDS_LIMIT'];
+      else process.env['IDARIA_SANDBOX_PIDS_LIMIT'] = saved;
     }
   });
 });
@@ -157,12 +157,12 @@ describe('resolveSandboxResourceLimits — only values Docker applies as a real 
   });
 
   it('an out-of-range env value falls back to the default as well', () => {
-    const env = { OMADIA_SANDBOX_MEMORY_MB: '1e21', OMADIA_SANDBOX_CPUS: '0.000001', OMADIA_SANDBOX_PIDS_LIMIT: '4194305' };
+    const env = { IDARIA_SANDBOX_MEMORY_MB: '1e21', IDARIA_SANDBOX_CPUS: '0.000001', IDARIA_SANDBOX_PIDS_LIMIT: '4194305' };
     assert.deepEqual(resolveSandboxResourceLimits({}, env), DEFAULT_SANDBOX_RESOURCE_LIMITS);
   });
 
   it('an out-of-range setting falls through to a valid env value', () => {
-    assert.equal(resolveSandboxResourceLimits({ cpus: 1e-7 }, { OMADIA_SANDBOX_CPUS: '2' }).cpus, 2);
+    assert.equal(resolveSandboxResourceLimits({ cpus: 1e-7 }, { IDARIA_SANDBOX_CPUS: '2' }).cpus, 2);
   });
 });
 

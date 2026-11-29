@@ -19,7 +19,7 @@ Phase A is deployed:
 - `https://<middleware-app>.fly.dev` — v224+ (per-deploy bumps), routes
   every chat turn through `OrchestratorRegistry` via the new
   `resolveAgentForRequest()`.
-- `https://<your-omadia-host>` — Agent picker in the chat header,
+- `https://<your-idaria-host>` — Agent picker in the chat header,
   empty-config CTA, 503-recovery banner, /operator/agents dashboard.
 
 ### Commit chain on `001-multi-orchestrator-runtime`
@@ -90,7 +90,7 @@ degrade as the platform installs new plugins.
   currently-installed plugin to the fallback Agent on creation.
 - The wizard introduced in B3 below offers a "Reset fallback to
   all-plugins" button so an operator who pruned the fallback can rehydrate.
-- Plugin-install flow (`@omadia/store` package install path) adds
+- Plugin-install flow (`@idaria/store` package install path) adds
   newly-installed plugins to the fallback automatically — operator
   can opt-out per install.
 

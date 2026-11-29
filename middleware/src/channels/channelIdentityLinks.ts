@@ -1,4 +1,4 @@
-// ADR-0225 / ADR-0280 — the kernel's link from a channel account to an omadia
+// ADR-0225 / ADR-0280 — the kernel's link from a channel account to an idaria
 // account (`CoreApi.channelIdentityLinks`).
 //
 // Two steps, both kernel-checked:
@@ -23,8 +23,8 @@ import {
   type ChannelIdentityLinkRefusal,
   type ChannelIdentityLinks,
   type LinkableAccount,
-} from '@omadia/channel-sdk';
-import type { ChannelKind, KnowledgeGraph, OperatorPrincipal } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { ChannelKind, KnowledgeGraph, OperatorPrincipal } from '@idaria/plugin-api';
 
 import type { AuditEntryInput } from '../auth/adminAuditLog.js';
 import { ENTRA_PROVIDER_ID } from '../auth/providers/EntraProvider.js';
@@ -147,7 +147,7 @@ export function createChannelIdentityLinks(deps: ChannelIdentityLinkDeps): Chann
     await kg.linkChannelIdentity({
       channelKind,
       channelUserId,
-      target: { omadiaUserId: web.omadiaUserId, userId: account.id, ...(linkedBy ? { linkedBy } : {}) },
+      target: { idariaUserId: web.idariaUserId, userId: account.id, ...(linkedBy ? { linkedBy } : {}) },
       ...(displayName ? { displayName } : {}),
     });
   }
@@ -180,7 +180,7 @@ export function createChannelIdentityLinks(deps: ChannelIdentityLinkDeps): Chann
     await kg.linkChannelIdentity({
       channelKind,
       channelUserId,
-      target: { omadiaUserId: cluster, directoryPersonId: person.id, ...(linkedBy ? { linkedBy } : {}) },
+      target: { idariaUserId: cluster, directoryPersonId: person.id, ...(linkedBy ? { linkedBy } : {}) },
       ...(displayName ? { displayName } : {}),
     });
   }

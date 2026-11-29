@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 
 import express, { type Express } from 'express';
 
-import { InMemoryPublishStore } from '@omadia/publish';
+import { InMemoryPublishStore } from '@idaria/publish';
 
 import { createAdminPublishRouter, type AdminPublishRouteDeps } from '../src/routes/adminPublish.js';
 

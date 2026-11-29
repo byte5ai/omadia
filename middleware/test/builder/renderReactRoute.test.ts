@@ -124,7 +124,7 @@ describe('renderReactRoute / wrapInHtmlDocument', () => {
   });
 
   it('B.13 — wraps in hydration scripts when hydration option set', () => {
-    const html = wrapInHtmlDocument('<div data-omadia-page="inbox"/>', {
+    const html = wrapInHtmlDocument('<div data-idaria-page="inbox"/>', {
       props: { items: [1, 2] },
       pageTitle: 'Inbox',
       hydration: {
@@ -135,7 +135,7 @@ describe('renderReactRoute / wrapInHtmlDocument', () => {
     assert.ok(html.includes('<script type="importmap">'));
     assert.ok(html.includes('https://esm.sh/react@18.3.1'));
     assert.ok(html.includes('react-dom@18.3.1/client'));
-    assert.ok(html.includes('__OMADIA_PROPS_inbox'));
+    assert.ok(html.includes('__IDARIA_PROPS_inbox'));
     // The componentUrl is embedded via JSON.stringify → double-quoted.
     assert.ok(html.includes('"/p/foo/static/components/inboxPage.js"'));
     assert.ok(html.includes('ReactDOMClient.hydrateRoot'));

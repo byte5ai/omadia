@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { checkTemplateManifest } from '@omadia/conductor-core';
+import { checkTemplateManifest } from '@idaria/conductor-core';
 
 import { loadPatternCatalog } from '../src/conductor/patternCatalog.js';
 

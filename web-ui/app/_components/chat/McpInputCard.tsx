@@ -17,16 +17,16 @@ import type { PendingMcpInput } from '../../_lib/chatSessions';
  *
  * ## Server attribution is a security control, not a label
  *
- * An MCP server can now make omadia render arbitrary prose and collect arbitrary
+ * An MCP server can now make idaria render arbitrary prose and collect arbitrary
  * free text mid-conversation. Without naming the asker, a hostile server could
- * phish credentials behind omadia's own chrome. So this card:
+ * phish credentials behind idaria's own chrome. So this card:
  *
  *   - names the server in the heading, prominently, always;
  *   - renders the server's `prompt` inside a visually distinct quote block, so
- *     untrusted prose cannot read as omadia speaking;
+ *     untrusted prose cannot read as idaria speaking;
  *   - carries an explicit warning that the values go to that external server;
  *   - uses a neutral/warning treatment rather than the accent colour the rest of
- *     omadia's own UI uses for its own questions.
+ *     idaria's own UI uses for its own questions.
  *
  * `secret: true` masks the input, but the hint says plainly that the value still
  * reaches the server — claiming otherwise would be worse than not masking.
@@ -116,7 +116,7 @@ export function McpInputCard({
         })}
       </div>
       {request.prompt !== undefined && request.prompt.length > 0 && (
-        // Quoted + attributed: untrusted server prose must not read as omadia's
+        // Quoted + attributed: untrusted server prose must not read as idaria's
         // own copy.
         <blockquote className="mb-2 border-l-2 border-[color:var(--edge)] pl-2 text-xs text-[color:var(--fg-muted)]">
           {request.prompt}

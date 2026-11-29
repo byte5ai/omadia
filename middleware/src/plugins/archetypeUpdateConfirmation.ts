@@ -14,7 +14,7 @@
 //                        are moved once and the installed version cannot
 //                        read them afterwards;
 //   becomes_system_module  (spec 2042 §5.10) the plugin was a capability,
-//                        channel or model and now is infrastructure of omadia
+//                        channel or model and now is infrastructure of idaria
 //                        itself, which a fresh install confirms too. The
 //                        retired `extension` already is a system module, so
 //                        its move to `system-module` needs none.

@@ -11,7 +11,7 @@ import {
   ResponsesHttpError,
   SseParser,
 } from '../packages/llm-adapter-openai-responses/dist/index.js';
-import type { LlmRequest } from '@omadia/llm-provider-api';
+import type { LlmRequest } from '@idaria/llm-provider-api';
 
 /** Build a fetch double that streams the given raw SSE text, chunked at `every`
  *  characters to exercise the parser's cross-chunk frame handling. */

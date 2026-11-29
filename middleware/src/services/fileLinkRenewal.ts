@@ -1,4 +1,4 @@
-import type { FileLinkRenewalService, FileLinkRenewer } from '@omadia/plugin-api';
+import type { FileLinkRenewalService, FileLinkRenewer } from '@idaria/plugin-api';
 
 /**
  * ADR-0266 (#1964) — the kernel's registry of signed-link renewers.
@@ -43,7 +43,7 @@ export function createFileLinkRenewalRegistry(): FileLinkRenewalRegistry {
 
     resolve(pathname: string): ResolvedRenewer | undefined {
       for (const [routePrefix, renewer] of renewers) {
-        // A `public_base_url` with a path (`https://host/omadia`) puts the
+        // A `public_base_url` with a path (`https://host/idaria`) puts the
         // route prefix behind it; the signature binds prefix + key, so the
         // segment before it carries nothing the renewer trusts.
         const head = `${routePrefix}/`;

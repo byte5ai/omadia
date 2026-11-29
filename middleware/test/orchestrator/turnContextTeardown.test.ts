@@ -17,7 +17,7 @@
 import { afterEach, describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { onTurnTeardownError, turnContext } from '@omadia/orchestrator';
+import { onTurnTeardownError, turnContext } from '@idaria/orchestrator';
 
 const TURN = { turnId: 'turn-teardown', turnDate: '2026-07-30' };
 

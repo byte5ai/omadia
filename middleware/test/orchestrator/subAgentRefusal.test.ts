@@ -10,7 +10,7 @@
  * then turned the error into the withheld notice, so the parent only learned
  * that "a tool failed".
  *
- * Imported from SOURCE, not from the `@omadia/orchestrator` barrel: the barrel
+ * Imported from SOURCE, not from the `@idaria/orchestrator` barrel: the barrel
  * resolves to `dist/`, and `instanceof SubAgentRefusalError` must see the same
  * class the loop throws.
  */
@@ -23,8 +23,8 @@ import type {
   LlmRequest,
   LlmResponse,
   LlmStreamEvent,
-} from '@omadia/llm-provider';
-import { TOOL_ERROR_PREFIX, isWithheldToolErrorNotice } from '@omadia/plugin-api';
+} from '@idaria/llm-provider';
+import { TOOL_ERROR_PREFIX, isWithheldToolErrorNotice } from '@idaria/plugin-api';
 
 import { fromLlmResponse } from '../../packages/harness-orchestrator/src/llmProviderSeam.js';
 import { LocalSubAgent } from '../../packages/harness-orchestrator/src/localSubAgent.js';

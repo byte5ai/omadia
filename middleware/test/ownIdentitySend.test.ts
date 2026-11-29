@@ -16,7 +16,7 @@ import type {
   TargetedDeliveryOutcome,
   TargetedMessage,
   TargetedSendOptions,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { ConversationSendRegistry } from '../src/channels/conversationSendRegistry.js';
 import { createConversationSendService } from '../src/channels/conversationSendService.js';
@@ -85,7 +85,7 @@ describe('own-identity sends', () => {
       },
     };
     const conversationProviders = new ConversationSendRegistry();
-    conversationProviders.register('@omadia/channel-teams', {
+    conversationProviders.register('@idaria/channel-teams', {
       channelType: 'teams',
       supports: { asChannelKey: true, mentions: true, poll: true },
       sendToConversation: (conversationId, message, opts) => {
@@ -94,7 +94,7 @@ describe('own-identity sends', () => {
       },
     });
     const targetedProviders = new TargetedSendRegistry();
-    targetedProviders.register('@omadia/channel-teams', {
+    targetedProviders.register('@idaria/channel-teams', {
       channelType: 'teams',
       supports: { asChannelKey: true },
       sendToUser: (target, message, opts?: TargetedSendOptions) => {
@@ -285,7 +285,7 @@ describe('own-identity sends', () => {
       // answer `delivered` after posting through its default bot.
       const legacySent: string[] = [];
       const legacy = new ConversationSendRegistry();
-      legacy.register('@omadia/channel-teams', {
+      legacy.register('@idaria/channel-teams', {
         channelType: 'teams',
         sendToConversation: (conversationId) => {
           legacySent.push(conversationId);
@@ -443,7 +443,7 @@ describe('own-identity sends', () => {
     it('a provider that does not declare asChannelKey is never asked for a direct message', async () => {
       const legacySent: string[] = [];
       const legacy = new TargetedSendRegistry();
-      legacy.register('@omadia/channel-teams', {
+      legacy.register('@idaria/channel-teams', {
         channelType: 'teams',
         sendToUser: (target) => {
           legacySent.push(target.principalId);

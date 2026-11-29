@@ -18,7 +18,7 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { turnNodeId } from '@omadia/plugin-api';
+import { turnNodeId } from '@idaria/plugin-api';
 import { InMemoryMemoryStore } from '../packages/harness-memory/src/inMemoryMemoryStore.js';
 import { InMemoryKnowledgeGraph } from '../packages/harness-knowledge-graph-inmemory/src/inMemoryKnowledgeGraph.js';
 import { CaptureFilter } from '../packages/harness-orchestrator-extras/src/captureFilter.js';

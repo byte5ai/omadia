@@ -15,7 +15,7 @@ import {
 export const NON_PERSONAL_FIELDS_KEY = NON_PERSONAL_FIELDS_CONFIG_KEY;
 
 /** The bundled guard's id — the fallback when no catalog is wired. */
-export const DEFAULT_PRIVACY_GUARD_ID = '@omadia/plugin-privacy-guard';
+export const DEFAULT_PRIVACY_GUARD_ID = '@idaria/plugin-privacy-guard';
 
 /**
  * The installed id of the privacy guard: an ACTIVE capability provider

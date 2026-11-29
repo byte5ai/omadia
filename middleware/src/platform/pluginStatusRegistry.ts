@@ -1,4 +1,4 @@
-import type { PluginActionStatus } from '@omadia/plugin-api';
+import type { PluginActionStatus } from '@idaria/plugin-api';
 
 /**
  * Kernel-held, in-memory store of each plugin's operator-facing action status

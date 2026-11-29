@@ -15,7 +15,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 
 import { activate, type VerifierBundle } from '../packages/harness-verifier/src/plugin.js';
 import type { Config } from '../src/config.js';
@@ -30,7 +30,7 @@ useBuiltinProviders();
 async function publishedBundle(config: Record<string, string>): Promise<VerifierBundle | undefined> {
   let bundle: VerifierBundle | undefined;
   const ctx = {
-    agentId: '@omadia/verifier',
+    agentId: '@idaria/verifier',
     config: { get: (key: string) => config[key] },
     secrets: { get: async () => 'sk-test' },
     services: {
@@ -74,7 +74,7 @@ describe('first boot seeds verifier_resample_on_borderline from the environment'
     const registry = new InMemoryInstalledRegistry();
     const catalog = {
       get: (id: string) =>
-        id === '@omadia/verifier' ? { plugin: { id, version: '0.1.0' } } : undefined,
+        id === '@idaria/verifier' ? { plugin: { id, version: '0.1.0' } } : undefined,
       list: () => [],
     } as unknown as PluginCatalog;
     const vault = new Proxy({} as Record<string, unknown>, {
@@ -96,7 +96,7 @@ describe('first boot seeds verifier_resample_on_borderline from the environment'
     for (const resample of [true, false]) {
       const d = deps(resample);
       await bootstrapVerifierFromEnv(d);
-      const entry = d.registry.get('@omadia/verifier');
+      const entry = d.registry.get('@idaria/verifier');
       assert.equal(
         entry?.config['verifier_resample_on_borderline'],
         resample ? 'true' : 'false',

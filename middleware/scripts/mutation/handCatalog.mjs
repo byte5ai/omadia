@@ -14,8 +14,8 @@ const EX = 'async searchExcerptsByEmbedding(';
 
 export const MUTANTS = [
   // ── In-memory graph: memorable knowledge + excerpt search ─────────────
-  { id: 'IM01', layer: 'in-memory graph', what: 'memory search: owner check dropped', file: IM, after: MK, find: 'owners.includes(opts.viewerOmadiaUserId) && agentMatch;', replace: 'agentMatch;' },
-  { id: 'IM02', layer: 'in-memory graph', what: 'excerpt search: owner check dropped', file: IM, after: EX, find: 'owners.includes(opts.viewerOmadiaUserId) && agentMatch;', replace: 'agentMatch;' },
+  { id: 'IM01', layer: 'in-memory graph', what: 'memory search: owner check dropped', file: IM, after: MK, find: 'owners.includes(opts.viewerIdariaUserId) && agentMatch;', replace: 'agentMatch;' },
+  { id: 'IM02', layer: 'in-memory graph', what: 'excerpt search: owner check dropped', file: IM, after: EX, find: 'owners.includes(opts.viewerIdariaUserId) && agentMatch;', replace: 'agentMatch;' },
   { id: 'IM03', layer: 'in-memory graph', what: 'memory search: origin-agent isolation dropped', file: IM, after: MK, find: 'opts.viewerAgentSlug === undefined ||', replace: 'true ||' },
   { id: 'IM04', layer: 'in-memory graph', what: 'excerpt search: origin-agent isolation dropped', file: IM, after: EX, find: 'opts.viewerAgentSlug === undefined ||', replace: 'true ||' },
   { id: 'IM05', layer: 'in-memory graph', what: 'memory search: team branch on without teamVisibility', file: IM, after: MK, find: "(opts.teamVisibility === true || opts.sharedOnly === true) &&\n        ['team', 'public'].includes(node.visibility ?? 'team');", replace: "['team', 'public'].includes(node.visibility ?? 'team');" },
@@ -29,7 +29,7 @@ export const MUTANTS = [
   { id: 'IM13', layer: 'in-memory graph', what: 'excerpt search: Privacy Shield skip dropped', file: IM, find: 'if (opts.excludeUnprotected === true && !this.isProtectedMemory(parent)) continue;', replace: '' },
   { id: 'IM14', layer: 'in-memory graph', what: 'shield: DERIVED_FROM unprotected-turn check dropped', file: IM, find: "if (turn?.type === 'Turn' && turn.props['unprotected'] === true) return false;", replace: '' },
   { id: 'IM15', layer: 'in-memory graph', what: 'empty audience no longer matches nothing', file: IM, find: 'return audience !== undefined && canonicalOwners(audience).length === 0;', replace: 'return false;' },
-  { id: 'IM16', layer: 'in-memory graph', what: 'getMemorableKnowledge(id, viewer): owner check dropped', file: IM, find: 'if (!owners.includes(viewerOmadiaUserId)) return null;', replace: '' },
+  { id: 'IM16', layer: 'in-memory graph', what: 'getMemorableKnowledge(id, viewer): owner check dropped', file: IM, find: 'if (!owners.includes(viewerIdariaUserId)) return null;', replace: '' },
   // ── In-memory graph: turns, sessions, plans, datasets, duplicates ─────
   { id: 'IM17', layer: 'in-memory graph', what: 'turn search: user filter dropped', file: IM, after: 'async searchTurns(', find: "if (opts.userId && node.props['userId'] !== opts.userId) continue;", replace: '' },
   { id: 'IM18', layer: 'in-memory graph', what: 'turn search: members audience filter dropped', file: IM, after: 'async searchTurns(', find: 'if (opts.audienceOwners !== undefined && !visibleToAudience(node, opts.audienceOwners)) continue;', replace: '' },
@@ -41,9 +41,9 @@ export const MUTANTS = [
   { id: 'IM24', layer: 'in-memory graph', what: 'room owners check admits every node', file: IM, find: "return Array.isArray(owners) && ownersCoverAudience(owners as string[], canonicalOwners(audience));", replace: 'return true;' },
   { id: 'IM25', layer: 'in-memory graph', what: 'entity-captured turns: user filter dropped', file: IM, find: "if (opts.userId && turnNode.props['userId'] !== opts.userId) continue;", replace: '' },
   { id: 'IM26', layer: 'in-memory graph', what: 'recent plans: user filter dropped', file: IM, find: "plans = plans.filter((n) => n.props['userId'] === opts.userId);", replace: '' },
-  { id: 'IM27', layer: 'in-memory graph', what: 'getDataset: owner check dropped', file: IM, after: 'async getDataset(', find: 'if (!d || d.ownerOmadiaUserId !== viewerOmadiaUserId) return null;', replace: 'if (!d) return null;' },
-  { id: 'IM28', layer: 'in-memory graph', what: 'queryDatasetRows: owner check dropped', file: IM, after: 'async queryDatasetRows(', find: 'if (!d || d.ownerOmadiaUserId !== viewerOmadiaUserId) return null;', replace: 'if (!d) return null;' },
-  { id: 'IM29', layer: 'in-memory graph', what: 'listDatasets: owner filter dropped', file: IM, find: '.filter((d) => d.ownerOmadiaUserId === opts.ownerOmadiaUserId)', replace: '' },
+  { id: 'IM27', layer: 'in-memory graph', what: 'getDataset: owner check dropped', file: IM, after: 'async getDataset(', find: 'if (!d || d.ownerIdariaUserId !== viewerIdariaUserId) return null;', replace: 'if (!d) return null;' },
+  { id: 'IM28', layer: 'in-memory graph', what: 'queryDatasetRows: owner check dropped', file: IM, after: 'async queryDatasetRows(', find: 'if (!d || d.ownerIdariaUserId !== viewerIdariaUserId) return null;', replace: 'if (!d) return null;' },
+  { id: 'IM29', layer: 'in-memory graph', what: 'listDatasets: owner filter dropped', file: IM, find: '.filter((d) => d.ownerIdariaUserId === opts.ownerIdariaUserId)', replace: '' },
   { id: 'IM30', layer: 'in-memory graph', what: 'duplicate list: viewer must own one side, dropped', file: IM, after: 'hydrateMergeCandidate(node.id)', find: 'if (!ownsAtLeastOne) continue;', replace: '' },
 
   // ── Neon graph (SQL) ────────────────────────────────────────────────────
@@ -68,7 +68,7 @@ export const MUTANTS = [
   { id: 'NE16', layer: 'Neon graph', set: 'pg', what: 'hybrid turn search: user filter dropped', file: NEON, after: "coalesce(properties->>'assistantAnswer','')\n                ),\n                to_tsquery('simple', $6)", find: 'AND ($3::text IS NULL OR user_id = $3)', replace: "AND ($3::text IS NULL OR user_id = $3 OR TRUE)" },
   { id: 'NE17', layer: 'Neon graph', set: 'pg', what: 'hybrid turn search: members audience dropped', file: NEON, after: "coalesce(properties->>'assistantAnswer','')\n                ),\n                to_tsquery('simple', $6)", find: "AND ($15::jsonb IS NULL OR properties @> jsonb_build_object('owners', $15::jsonb))", replace: "AND ($15::jsonb IS NULL OR properties @> jsonb_build_object('owners', $15::jsonb) OR TRUE)" },
   { id: 'NE18', layer: 'Neon graph', set: 'pg', what: 'hybrid turn search: agent prefix dropped', file: NEON, after: "coalesce(properties->>'assistantAnswer','')\n                ),\n                to_tsquery('simple', $6)", find: 'AND ($14::text IS NULL\n            OR scope LIKE $14', replace: "AND ($14::text IS NULL OR TRUE\n            OR scope LIKE $14" },
-  { id: 'NE19', layer: 'Neon graph', set: 'pg', what: 'getDataset: owner check dropped', file: NEON, after: 'async getDataset(', find: 'if (!row || row.owner_omadia_user_id !== viewerOmadiaUserId) return null;', replace: 'if (!row) return null;' },
+  { id: 'NE19', layer: 'Neon graph', set: 'pg', what: 'getDataset: owner check dropped', file: NEON, after: 'async getDataset(', find: 'if (!row || row.owner_idaria_user_id !== viewerIdariaUserId) return null;', replace: 'if (!row) return null;' },
 
   // ── Turn graph view (#2204): what the graph tool may show ──────────────
   { id: 'GV01', layer: 'graph view', set: 'both', what: 'user turn: memory owner check dropped', file: VIEW, find: '(agentOk && owners.some((o) => viewer.viewerIds.includes(o))) ||', replace: 'agentOk ||' },

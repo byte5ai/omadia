@@ -1,4 +1,4 @@
-// Golden API snapshot for @omadia/plugin-api — generated, do not hand-edit.
+// Golden API snapshot for @idaria/plugin-api — generated, do not hand-edit.
 // Regenerate deliberately: npm run api:update -w packages/plugin-api
 
 // ===== agentDirectory.d.ts =====
@@ -9,7 +9,7 @@ readonly channelId: string;
 readonly tenantId?: string;
 readonly subject: string;
 readonly email?: string;
-readonly omadiaUserId?: string;
+readonly idariaUserId?: string;
 readonly provider: string;
 }
 export interface AgentDirectoryAgent {
@@ -898,7 +898,7 @@ resolved_by: string | null;
 duplicateExcerptOf: [string, string];
 }
 export interface ListExcerptMergeCandidatesOptions {
-viewerOmadiaUserId: string;
+viewerIdariaUserId: string;
 status?: ExcerptMergeStatus;
 limit?: number;
 }
@@ -1247,7 +1247,7 @@ resolved_by: string | null;
 conflictsWith: [string, string];
 }
 export interface ListInconsistenciesOptions {
-viewerOmadiaUserId: string;
+viewerIdariaUserId: string;
 status?: InconsistencyStatus;
 limit?: number;
 }
@@ -1372,22 +1372,22 @@ searchTurnsByEmbedding(opts: SearchTurnsByEmbeddingOptions): Promise<TurnSearchH
 findEntities(opts: FindEntitiesOptions): Promise<GraphNode[]>;
 resolveOrCreateChannelIdentity(ingest: ChannelIdentityIngest): Promise<ResolveOrCreateChannelIdentityResult>;
 createMemorableKnowledge(input: MemorableKnowledgeIngest): Promise<MemorableKnowledgeIngestResult>;
-getMemorableKnowledge(memorableKnowledgeNodeId: string, viewerOmadiaUserId?: string): Promise<GraphNode | null>;
-listMemorableKnowledgeFor(omadiaUserId: string, opts?: ListMemorableKnowledgeOptions): Promise<GraphNode[]>;
-addOwner(memorableKnowledgeNodeId: string, omadiaUserIdToAdd: string, actor: AclMutationOptions): Promise<string[]>;
-removeOwner(memorableKnowledgeNodeId: string, omadiaUserIdToRemove: string, actor: AclMutationOptions): Promise<string[]>;
+getMemorableKnowledge(memorableKnowledgeNodeId: string, viewerIdariaUserId?: string): Promise<GraphNode | null>;
+listMemorableKnowledgeFor(idariaUserId: string, opts?: ListMemorableKnowledgeOptions): Promise<GraphNode[]>;
+addOwner(memorableKnowledgeNodeId: string, idariaUserIdToAdd: string, actor: AclMutationOptions): Promise<string[]>;
+removeOwner(memorableKnowledgeNodeId: string, idariaUserIdToRemove: string, actor: AclMutationOptions): Promise<string[]>;
 deleteMemory(memorableKnowledgeNodeId: string, actor: AclMutationOptions): Promise<void>;
 listOwnerlessMemorableKnowledge?(opts?: ListOwnerlessMemorableKnowledgeOptions): Promise<GraphNode[]>;
 deleteOwnerlessMemory?(memorableKnowledgeNodeId: string, actor: AclMutationOptions): Promise<void>;
 countMemorableKnowledge(filter: MemorableKnowledgePurgeFilter): Promise<MemorableKnowledgeCount>;
 purgeMemorableKnowledge(filter: MemorableKnowledgePurgeFilter): Promise<MemorableKnowledgePurgeResult>;
-findOmadiaUserIdByChannelIdentity?(channelKind: ChannelKind, channelUserId: string): Promise<string | null>;
+findIdariaUserIdByChannelIdentity?(channelKind: ChannelKind, channelUserId: string): Promise<string | null>;
 linkChannelIdentity?(input: ChannelIdentityLinkInput): Promise<ChannelIdentityLinkResult>;
-countUserIdentity?(omadiaUserId: string): Promise<{
+countUserIdentity?(idariaUserId: string): Promise<{
 count: number;
 }>;
-listUserChannelIdentities?(omadiaUserId: string): Promise<readonly UserChannelIdentity[]>;
-purgeUserIdentity?(omadiaUserId: string): Promise<{
+listUserChannelIdentities?(idariaUserId: string): Promise<readonly UserChannelIdentity[]>;
+purgeUserIdentity?(idariaUserId: string): Promise<{
 deletedNodes: number;
 }>;
 countConversationHistory?(filter: ConversationHistoryPurgeFilter): Promise<{
@@ -1406,7 +1406,7 @@ deleteExcerpt(memorableKnowledgeNodeId: string, position: number, actor: AclMuta
 searchMemorableKnowledgeByEmbedding(opts: MemorableKnowledgeSearchOptions): Promise<MemorableKnowledgeHit[]>;
 searchExcerptsByEmbedding(opts: ExcerptSearchOptions): Promise<PalaiaExcerptHit[]>;
 listInconsistencies(opts: ListInconsistenciesOptions): Promise<InconsistencyNode[]>;
-getInconsistency(inconsistencyExternalId: string, viewerOmadiaUserId: string): Promise<InconsistencyNode | null>;
+getInconsistency(inconsistencyExternalId: string, viewerIdariaUserId: string): Promise<InconsistencyNode | null>;
 createInconsistency(input: CreateInconsistencyInput): Promise<InconsistencyNode | null>;
 resolveInconsistency(inconsistencyExternalId: string, resolution: InconsistencyResolution, actor: AclMutationOptions): Promise<InconsistencyNode>;
 listMemorableKnowledgeIdsForBulkInconsistencyCheck(opts: {
@@ -1421,7 +1421,7 @@ markMemorableKnowledgeInconsistencyChecked(memorableKnowledgeNodeId: string, opt
 verdictLost?: boolean;
 }): Promise<void>;
 listMergeCandidates(opts: ListMergeCandidatesOptions): Promise<MergeCandidateNode[]>;
-getMergeCandidate(mergeCandidateExternalId: string, viewerOmadiaUserId: string): Promise<MergeCandidateNode | null>;
+getMergeCandidate(mergeCandidateExternalId: string, viewerIdariaUserId: string): Promise<MergeCandidateNode | null>;
 createMergeCandidate(input: CreateMergeCandidateInput): Promise<MergeCandidateNode | null>;
 resolveMergeCandidate(mergeCandidateExternalId: string, resolution: MergeCandidateResolution, actor: AclMutationOptions): Promise<MergeCandidateNode>;
 listMemorableKnowledgeIdsForBulkMergeCheck(opts: {
@@ -1434,7 +1434,7 @@ withoutEmbedding: number;
 }>;
 markMemorableKnowledgeMergeChecked(memorableKnowledgeNodeId: string): Promise<void>;
 listExcerptMergeCandidates(opts: ListExcerptMergeCandidatesOptions): Promise<ExcerptMergeCandidateNode[]>;
-getExcerptMergeCandidate(externalId: string, viewerOmadiaUserId: string): Promise<ExcerptMergeCandidateNode | null>;
+getExcerptMergeCandidate(externalId: string, viewerIdariaUserId: string): Promise<ExcerptMergeCandidateNode | null>;
 createExcerptMergeCandidate(input: CreateExcerptMergeCandidateInput): Promise<ExcerptMergeCandidateNode | null>;
 resolveExcerptMergeCandidate(externalId: string, resolution: ExcerptMergeResolution, actor: AclMutationOptions): Promise<ExcerptMergeCandidateNode>;
 listPalaiaExcerptIdsForBulkMergeCheck(opts: {
@@ -1486,15 +1486,15 @@ edges: KgWalkEdge[];
 }>;
 ingestDataset(input: DatasetIngest): Promise<DatasetIngestResult>;
 listDatasets(opts: {
-ownerOmadiaUserId: string;
+ownerIdariaUserId: string;
 limit?: number;
 offset?: number;
 }): Promise<DatasetSummary[]>;
 countDatasets?(opts: {
-ownerOmadiaUserId: string;
+ownerIdariaUserId: string;
 }): Promise<number>;
-getDataset(datasetId: string, viewerOmadiaUserId: string): Promise<DatasetSummary | null>;
-queryDatasetRows(datasetId: string, viewerOmadiaUserId: string, opts?: DatasetQueryOptions): Promise<DatasetQueryResult | null>;
+getDataset(datasetId: string, viewerIdariaUserId: string): Promise<DatasetSummary | null>;
+queryDatasetRows(datasetId: string, viewerIdariaUserId: string, opts?: DatasetQueryOptions): Promise<DatasetQueryResult | null>;
 deleteDataset(datasetId: string, actor: AclMutationOptions): Promise<boolean>;
 }
 export interface KgWalkNode {
@@ -1536,7 +1536,7 @@ includeExcerpts?: boolean;
 }
 export interface MemorableKnowledgeSearchOptions {
 queryEmbedding: number[];
-viewerOmadiaUserId: string;
+viewerIdariaUserId: string;
 limit?: number;
 minSimilarity?: number;
 teamVisibility?: boolean;
@@ -1552,7 +1552,7 @@ cosineSim: number;
 }
 export interface ExcerptSearchOptions {
 queryEmbedding: number[];
-viewerOmadiaUserId: string;
+viewerIdariaUserId: string;
 limit?: number;
 minSimilarity?: number;
 audienceOwners?: readonly string[];
@@ -1691,7 +1691,7 @@ internalChannelData?: Record<string, unknown>;
 export interface ResolveOrCreateChannelIdentityResult {
 channelIdentityNodeId: string;
 userNodeId: string;
-omadiaUserId: string;
+idariaUserId: string;
 isNewIdentity: boolean;
 isNewCluster: boolean;
 clusterAuthSubject?: {
@@ -1705,7 +1705,7 @@ export interface ChannelIdentityLinkInput {
 channelKind: ChannelKind;
 channelUserId: string;
 target: {
-omadiaUserId: string;
+idariaUserId: string;
 userId?: string;
 directoryPersonId?: string;
 linkedBy?: string;
@@ -1714,8 +1714,8 @@ displayName?: string;
 }
 export interface ChannelIdentityLinkResult {
 channelIdentityNodeId: string;
-omadiaUserId: string;
-previousOmadiaUserId?: string;
+idariaUserId: string;
+previousIdariaUserId?: string;
 }
 export declare const CHANNEL_IDENTITY_LINK_PROPS: readonly ["linkedUserId", "linkedDirectoryPersonId", "linkedBy", "linkedAt"];
 export declare function authSubjectProps(ingest: Pick<ChannelIdentityIngest, 'authSubject'>): Record<string, string>;
@@ -1726,14 +1726,14 @@ summary: string;
 rationale?: string;
 significance?: number;
 createdBy: string;
-involvedOmadiaUserIds?: string[];
+involvedIdariaUserIds?: string[];
 requiredEntityIds?: string[];
 derivedFromTurnIds?: string[];
 aclOwners?: string[];
 visibility?: Visibility;
 originAgent?: string;
 unprotected?: boolean;
-actorOmadiaUserId?: string;
+actorIdariaUserId?: string;
 palaiaExcerpts?: PalaiaExcerptInput;
 manuallyAuthored?: boolean;
 }
@@ -1772,7 +1772,7 @@ export type AclAction = 'create' | 'expand' | 'shrink' | 'delete' | 'edit' | 'ed
 export interface AclAuditEntry {
 id: string;
 memoryExternalId: string;
-actorOmadiaUserId: string;
+actorIdariaUserId: string;
 actorChannelIdentityId?: string;
 action: AclAction;
 beforeOwners: string[];
@@ -1780,23 +1780,23 @@ afterOwners: string[] | null;
 reason?: string;
 createdAt: string;
 }
-export declare const SYSTEM_ACTOR_OMADIA_USER_ID = "00000000-0000-0000-0000-000000000000";
+export declare const SYSTEM_ACTOR_IDARIA_USER_ID = "00000000-0000-0000-0000-000000000000";
 export interface ListOwnerlessMemorableKnowledgeOptions {
 limit?: number;
 }
 export interface AclMutationOptions {
-actorOmadiaUserId: string;
+actorIdariaUserId: string;
 actorChannelIdentityId?: string;
 reason?: string;
 systemActor?: string;
 }
-export declare const SYSTEM_AUDIT_ACTOR_UUID: typeof SYSTEM_ACTOR_OMADIA_USER_ID;
+export declare const SYSTEM_AUDIT_ACTOR_UUID: typeof SYSTEM_ACTOR_IDARIA_USER_ID;
 export declare const PROMOTION_RETIRED_PROP = "promotionRetired";
 export interface MemorableKnowledgePurgeFilter {
 tenantId: string;
 originAgent?: string;
 aclOwner?: string;
-actorOmadiaUserId?: string;
+actorIdariaUserId?: string;
 }
 export interface MemorableKnowledgeCount {
 count: number;
@@ -2087,7 +2087,7 @@ export declare function isEvidencedPlanStepDone(props: Readonly<Record<string, u
 export declare function entityNodeId(ref: EntityRef): string;
 export declare function canonicalOwners(ids: readonly string[]): string[];
 export declare function ownersCoverAudience(owners: readonly string[] | undefined, audience: readonly string[]): boolean;
-export declare function userNodeId(omadiaUserId: string): string;
+export declare function userNodeId(idariaUserId: string): string;
 export interface UserChannelIdentity {
 readonly channelKind: ChannelKind;
 readonly channelUserId: string;
@@ -2111,7 +2111,7 @@ type: DatasetColumnType;
 sample?: string;
 }
 export interface DatasetIngest {
-ownerOmadiaUserId: string;
+ownerIdariaUserId: string;
 name: string;
 sourceFileName: string;
 sourceStorageKey?: string;
@@ -2127,7 +2127,7 @@ export interface DatasetSummary {
 id: string;
 name: string;
 sourceFileName: string;
-ownerOmadiaUserId: string;
+ownerIdariaUserId: string;
 rowCount: number;
 columns: DatasetColumnSchema[];
 createdAt: string;
@@ -2261,7 +2261,7 @@ resolved_by: string | null;
 duplicateOf: [string, string];
 }
 export interface ListMergeCandidatesOptions {
-viewerOmadiaUserId: string;
+viewerIdariaUserId: string;
 status?: MergeCandidateStatus;
 limit?: number;
 }
@@ -3135,7 +3135,7 @@ readonly limit?: number;
 // ===== privacyMode.d.ts =====
 export declare const PRIVACY_MODE_CONFIG_KEY = "_privacy_mode";
 export declare const PRIVACY_BYPASS_SCOPES_CONFIG_KEY = "_privacy_bypass_scopes";
-export declare const PRIVACY_FORCE_GUARDED_ENV_VAR = "OMADIA_PRIVACY_FORCE_GUARDED";
+export declare const PRIVACY_FORCE_GUARDED_ENV_VAR = "IDARIA_PRIVACY_FORCE_GUARDED";
 export declare const PRIVACY_MODE_VALUES: readonly ["guarded", "bypass", "per_tool"];
 export type PrivacyMode = (typeof PRIVACY_MODE_VALUES)[number];
 export declare const PRIVACY_MODE_DEFAULT: PrivacyMode;
@@ -3433,7 +3433,7 @@ readonly steps: readonly string[];
 readonly scope: string;
 readonly visibility?: string;
 readonly unprotected?: boolean;
-readonly createdByOmadiaUserId?: string;
+readonly createdByIdariaUserId?: string;
 }
 export type WriteProcessResult = {
 ok: true;
@@ -3493,10 +3493,10 @@ edit(input: EditProcessInput): Promise<EditProcessResult>;
 query(input: QueryProcessesInput): Promise<readonly ProcessQueryHit[]>;
 get(id: string): Promise<ProcessRecord | null>;
 history(id: string): Promise<readonly ProcessRecord[]>;
-countByCreator?(omadiaUserId: string): Promise<{
+countByCreator?(idariaUserId: string): Promise<{
 count: number;
 }>;
-purgeByCreator?(omadiaUserId: string): Promise<{
+purgeByCreator?(idariaUserId: string): Promise<{
 deleted: number;
 }>;
 }
@@ -4164,8 +4164,8 @@ haikuCalls: number;
 durationMs: number;
 }
 export interface TopicClusteringService {
-list(viewerOmadiaUserId: string): Promise<TopicNode[]>;
-getWithMembers(topicExternalId: string, viewerOmadiaUserId: string): Promise<TopicDetail | null>;
+list(viewerIdariaUserId: string): Promise<TopicNode[]>;
+getWithMembers(topicExternalId: string, viewerIdariaUserId: string): Promise<TopicDetail | null>;
 recluster(opts?: TopicClusteringRunOptions): Promise<TopicClusteringRunResult>;
 }
 export declare const TOPIC_CLUSTERING_SERVICE_NAME = "topicClustering";

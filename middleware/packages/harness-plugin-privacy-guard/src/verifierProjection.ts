@@ -25,7 +25,7 @@ import type {
   PromptPiiDetector,
   PromptPiiSpan,
   UnresolvedSurrogateCountOptions,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { detectBaselineSync } from './promptMask.js';
 import { countUnresolvedForms, reservedSurrogateShapesIn } from './promptSurrogates.js';

@@ -8,7 +8,7 @@ import {
 
 /**
  * Which Teams SSO audiences the kernel accepts for `auth: 'teams-sso'`
- * routes (#1620): the bots of the INSTALLED, ACTIVE `@omadia/channel-teams`.
+ * routes (#1620): the bots of the INSTALLED, ACTIVE `@idaria/channel-teams`.
  *
  * Mirrors how channel-teams itself assembles its bots in `activate()`:
  *
@@ -28,7 +28,7 @@ export interface TeamsSsoAudienceSourceDeps {
   readonly registry: () => InstalledRegistry | undefined;
   /** channel-teams' config resolution chain, own id first. */
   readonly configChain: (pluginId: string) => readonly string[];
-  /** Override for tests; defaults to `@omadia/channel-teams`. */
+  /** Override for tests; defaults to `@idaria/channel-teams`. */
   readonly pluginId?: string;
 }
 

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; issue #669, implemented in #674; loopback guard widened
+- **Deciders:** idaria maintainers; issue #669, implemented in #674; loopback guard widened
   to the whole prefix in #1350. Recorded retroactively.
 - **Supersedes:** —
 
@@ -67,7 +67,7 @@ Chosen option: **A**.
   operator.
 - 🟢 **Good:** Operators no longer enable scaffolding to reach product features.
 - 🔴 **Bad:** With the flag on, any operator session reads raw knowledge-graph state (sessions,
-  turns, memories, plans) through `/api/dev/graph`; omadia has no role below "operator" that
+  turns, memories, plans) through `/api/dev/graph`; idaria has no role below "operator" that
   could narrow this. The guidance is to keep the flag off on deployed environments.
 - 🔴 **Bad:** The loopback guard is off by default, because a compose setup proxies through
   the Next.js server from a container address; behind a reverse proxy on the same host every

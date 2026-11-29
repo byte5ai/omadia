@@ -37,7 +37,7 @@ function provisionedCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluste
     hba: renderHba(),
     superuserPassword: CREDS.superuserPassword,
     kernelRole: { password: CREDS.kernelPassword },
-    databases: ['omadia'],
+    databases: ['idaria'],
     ...extra,
   });
 }
@@ -48,13 +48,13 @@ function strangerCluster(extra: Partial<FakeClusterOptions> = {}): FakeCluster {
     hba: renderHba(),
     superuserPassword: OLD.superuserPassword,
     kernelRole: { password: OLD.kernelPassword },
-    databases: ['omadia'],
+    databases: ['idaria'],
     ...extra,
   });
 }
 
 const kernelConnects = (cluster: FakeCluster): string[] =>
-  cluster.calls.filter((call) => call.startsWith('connect(omadia_kernel@'));
+  cluster.calls.filter((call) => call.startsWith('connect(idaria_kernel@'));
 /** Statements other than the identity check: provisioning, verification. */
 const workStatements = (cluster: FakeCluster): string[] =>
   cluster.statements().filter((statement) => !statement.endsWith(': data directory?'));
@@ -73,12 +73,12 @@ describe('ensureClusterAuth — the server proves it is this cluster first', () 
     await ensureClusterAuth(cluster, CREDS);
     const calls = cluster.calls;
     const started = calls.indexOf('startServer(scram)');
-    const identity = calls.indexOf('sql omadia@postgres: data directory?');
-    const firstKernel = calls.findIndex((call) => call.startsWith('connect(omadia_kernel@'));
+    const identity = calls.indexOf('sql idaria@postgres: data directory?');
+    const firstKernel = calls.findIndex((call) => call.startsWith('connect(idaria_kernel@'));
     assert.ok(started !== -1 && identity > started, calls.join('\n'));
     assert.equal(
       calls.slice(started + 1, identity).filter((call) => call.startsWith('connect(')).join(),
-      'connect(omadia@postgres)',
+      'connect(idaria@postgres)',
       'the first connection after the start is the shell login',
     );
     assert.ok(identity < firstKernel, 'the kernel password is offered only to a server that proved itself');
@@ -94,7 +94,7 @@ describe('ensureClusterAuth — the server proves it is this cluster first', () 
   it('after a password repair, the restarted server still has to prove it is this cluster', async () => {
     const cluster = strangerCluster({ reportsDataDirectory: ELSEWHERE });
     await assert.rejects(ensureClusterAuth(cluster, CREDS), /not this cluster/);
-    assert.deepEqual(singleUserRuns(cluster), ['singleUser: password(omadia)'], 'the repair ran');
+    assert.deepEqual(singleUserRuns(cluster), ['singleUser: password(idaria)'], 'the repair ran');
     assert.deepEqual(kernelConnects(cluster), []);
     assert.deepEqual(workStatements(cluster), []);
   });
@@ -102,7 +102,7 @@ describe('ensureClusterAuth — the server proves it is this cluster first', () 
 
 describe('ensureClusterAuth — a server that will not do SCRAM', () => {
   it('is not taken for one that refused the password: no repair, no restart, no kernel login', async () => {
-    const cluster = provisionedCluster({ refusesScramFor: ['omadia'] });
+    const cluster = provisionedCluster({ refusesScramFor: ['idaria'] });
     await assert.rejects(ensureClusterAuth(cluster, CREDS), (err: unknown) => isScramRefusal(err));
     assert.ok(!cluster.calls.includes('stopServer'));
     assert.deepEqual(singleUserRuns(cluster), []);
@@ -110,7 +110,7 @@ describe('ensureClusterAuth — a server that will not do SCRAM', () => {
   });
 
   it('on the kernel login, stops the start instead of provisioning', async () => {
-    const cluster = provisionedCluster({ refusesScramFor: ['omadia_kernel'] });
+    const cluster = provisionedCluster({ refusesScramFor: ['idaria_kernel'] });
     await assert.rejects(ensureClusterAuth(cluster, CREDS), (err: unknown) => isScramRefusal(err));
     assert.deepEqual(workStatements(cluster), [], 'nothing provisioned, no password set');
   });
@@ -121,13 +121,13 @@ describe('ensureClusterAuth — the server must still hold its endpoint', () => 
     const cluster = freshCluster();
     await ensureClusterAuth(cluster, CREDS);
     const calls = cluster.calls;
-    const kernelLoginFailed = calls.indexOf('connect(omadia_kernel@omadia)');
-    const provisioning = calls.indexOf('sql omadia@postgres: role exists?');
+    const kernelLoginFailed = calls.indexOf('connect(idaria_kernel@idaria)');
+    const provisioning = calls.indexOf('sql idaria@postgres: role exists?');
     assert.ok(
       calls.slice(kernelLoginFailed, provisioning).includes('confirmServing'),
       `confirmed between the kernel login and provisioning:\n${calls.join('\n')}`,
     );
-    const kernelPassword = calls.indexOf('sql omadia@omadia: password(omadia_kernel)');
+    const kernelPassword = calls.indexOf('sql idaria@idaria: password(idaria_kernel)');
     const nextConnect = indexAfter(calls, kernelPassword, (call) => call.startsWith('connect('));
     assert.ok(
       calls.slice(kernelPassword, nextConnect).includes('confirmServing'),

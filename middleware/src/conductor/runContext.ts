@@ -28,7 +28,7 @@
 // Only the top level is filtered, because only the top level is what the
 // executor reads: a payload's own `{ nested: { steps: … } }` is ordinary data.
 
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
 export const RESERVED_CONTEXT_KEYS: ReadonlySet<string> = new Set([
   'steps',

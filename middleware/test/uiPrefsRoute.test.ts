@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 
 import { createUiPrefsRouter } from '../src/routes/uiPrefs.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
@@ -32,11 +32,11 @@ interface Harness {
 async function makeHarness(
   userId: string | null,
   sharedStore?: InMemoryMemoryStore,
-  // Which session claim carries the id. `omadia_user_id` is the happy path;
+  // Which session claim carries the id. `idaria_user_id` is the happy path;
   // `sub` exercises the fallback for a live session in the first-login /
-  // KG-degraded window where `omadia_user_id` is absent (a required claim, so
+  // KG-degraded window where `idaria_user_id` is absent (a required claim, so
   // it must still key the store instead of 401-ing the user to /login).
-  claim: 'omadia_user_id' | 'sub' = 'omadia_user_id',
+  claim: 'idaria_user_id' | 'sub' = 'idaria_user_id',
 ): Promise<Harness> {
   const store = sharedStore ?? new InMemoryMemoryStore();
 
@@ -222,7 +222,7 @@ describe('ui-prefs router', () => {
     }
   });
 
-  it('keys the store on sub when omadia_user_id is absent (live session, no 401)', async () => {
+  it('keys the store on sub when idaria_user_id is absent (live session, no 401)', async () => {
     const h = await makeHarness('sub-only-user', undefined, 'sub');
     try {
       const put = await req(h.baseUrl, 'PUT', { palette: 'petrol' });

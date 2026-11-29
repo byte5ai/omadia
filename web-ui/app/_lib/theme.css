@@ -1,8 +1,8 @@
 /* ==========================================================================
-   omadia operator UI — Design Tokens (CSS source of truth)
+   idaria operator UI — Design Tokens (CSS source of truth)
    --------------------------------------------------------------------------
-   Design language: **Lume** (omadia visual spec v0.4).
-   Spec: byte5ai/omadia-ui · docs/visual-spec.md
+   Design language: **Lume** (idaria visual spec v0.4).
+   Spec: byte5ai/idaria-ui · docs/visual-spec.md
 
    Lume treats light as the material: UI reads as condensed out of light, with
    the agent's attention visible as accent-tinted illumination. Four recipes

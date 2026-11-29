@@ -15,15 +15,15 @@ import type {
   KnowledgeGraph,
   MemoryEntry,
   MemoryStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import {
   currentEmbeddingClient,
   type EmbeddingClientSource,
-} from '@omadia/embeddings';
+} from '@idaria/embeddings';
 import {
   isDurableRulePath,
   promoteRuleFileToDurable,
-} from '@omadia/orchestrator-extras';
+} from '@idaria/orchestrator-extras';
 
 import { isCurrentTurnUnprotected } from './turnProtection.js';
 

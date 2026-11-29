@@ -1,7 +1,7 @@
 /**
  * Graceful-degradation tests for the chat-sessions router.
  *
- * The middleware now boots WITHOUT an ANTHROPIC_API_KEY: @omadia/orchestrator
+ * The middleware now boots WITHOUT an ANTHROPIC_API_KEY: @idaria/orchestrator
  * publishes the ChatSessionStore only once the key is set (on the LLM access
  * page). The router therefore takes a LIVE `getStore` resolver instead of a
  * captured store and must:
@@ -18,7 +18,7 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 
-import type { ChatSession, ChatSessionStore } from '@omadia/orchestrator';
+import type { ChatSession, ChatSessionStore } from '@idaria/orchestrator';
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 

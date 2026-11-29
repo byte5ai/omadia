@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); plugin runner in #787 (epic #470
+- **Deciders:** idaria maintainers (recorded retroactively); plugin runner in #787 (epic #470
   C7/G4), core schema applied by core in #796, legacy graph directory pinned in #875. Locking
   is [ADR-0034](0034-no-session-state-behind-a-transaction-pooler.md).
 - **Supersedes:** —
@@ -76,7 +76,7 @@ Chosen option: **A**.
 - 🔴 **Bad:** Kernel files carry no checksum, so an edited applied file goes unnoticed; only
   plugin migrations are checked.
 - ⚪ **Neutral:** Exceptions exist: `memory_purge_audit` is created by its service
-  (`services/memoryPurgeAudit.ts`), not by a series, and `@omadia/memory-postgres` still runs
+  (`services/memoryPurgeAudit.ts`), not by a series, and `@idaria/memory-postgres` still runs
   its own migrator although its manifest reserves a kernel ledger name. The header of
   `pluginMigrations.ts` still describes the core migrators as session-locked, which ADR-0034
   ended. `middleware/migrations/README.md` lists five of the seven other series.

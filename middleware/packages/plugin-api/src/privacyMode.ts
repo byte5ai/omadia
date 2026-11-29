@@ -13,7 +13,7 @@
  *                control-flow results (an `Error:` text is redacted or
  *                withheld instead, an MCP connect prompt passes as it is),
  *                see `privacyInternPolicy.ts` and `toolErrorRedaction.ts`
- *                in `@omadia/orchestrator`.
+ *                in `@idaria/orchestrator`.
  *   - `bypass`   the orchestrator passes raw results through unmasked;
  *                the LLM sees real values. Operator opt-in for sources
  *                the operator trusts AND whose shape v4 cannot usefully
@@ -28,7 +28,7 @@
  *                (document bodies) tools.
  *
  * Compliance override — the org-level env var
- * `OMADIA_PRIVACY_FORCE_GUARDED=true` clamps every plugin to `guarded`
+ * `IDARIA_PRIVACY_FORCE_GUARDED=true` clamps every plugin to `guarded`
  * regardless of operator settings, for the results the model gets — and for
  * the orchestrator's MCP-to-knowledge-graph ingestion: a server flagged for
  * both ingestion and privacy bypass then stores a value-free digest of each
@@ -51,7 +51,7 @@ export const PRIVACY_BYPASS_SCOPES_CONFIG_KEY = '_privacy_bypass_scopes';
 
 /** Org-policy env var. When `'true'`, every plugin is clamped to
  *  `guarded` regardless of the operator's per-plugin setting. */
-export const PRIVACY_FORCE_GUARDED_ENV_VAR = 'OMADIA_PRIVACY_FORCE_GUARDED';
+export const PRIVACY_FORCE_GUARDED_ENV_VAR = 'IDARIA_PRIVACY_FORCE_GUARDED';
 
 /** Allowed values for `_privacy_mode`. Order is the UI-display order. */
 export const PRIVACY_MODE_VALUES = ['guarded', 'bypass', 'per_tool'] as const;

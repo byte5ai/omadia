@@ -28,7 +28,7 @@ import type { Pool } from 'pg';
 import type {
   AttachmentBindingStore,
   AttachmentScopeBinding,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 export class PostgresAttachmentBindingStore implements AttachmentBindingStore {
   constructor(private readonly pool: Pool) {}

@@ -3,7 +3,7 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * Until this module, nothing in omadia ever asked an integration's target
+ * Until this module, nothing in idaria ever asked an integration's target
  * system whether its credentials work. `activate()` builds a client and
  * publishes services without a single request, so a wrong, revoked or expired
  * API key activated cleanly and the store rendered "Active · configured
@@ -63,7 +63,7 @@ import type {
   ConnectionRejectionCause,
   PluginActionStatus,
   PluginConnectionVerdict,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /** Default budget for one plugin's probe. Deliberately well under the 10s
  *  `activate()` cap: the probe is a diagnostic running after a plugin is

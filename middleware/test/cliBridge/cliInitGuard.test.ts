@@ -19,9 +19,9 @@ import type { ChatStreamEvent } from '../../packages/harness-channel-sdk/src/cha
  * its first model request without the loopback MCP tools whenever the
  * handshake took longer than a few seconds (measured: 3 × 1.5 s handshake
  * steps ⇒ `tools: []`, server `pending`). The model then wrote
- * `<function_calls><invoke name="mcp__omadia__memory_write">…` as answer text
+ * `<function_calls><invoke name="mcp__idaria__memory_write">…` as answer text
  * and told the user the file was created. The CLI's `system`/`init` line says
- * what it actually loaded; a turn whose CLI loaded none of omadia's tools now
+ * what it actually loaded; a turn whose CLI loaded none of idaria's tools now
  * ends with an honest error instead of the fake success.
  */
 
@@ -36,7 +36,7 @@ function initLine(tools: readonly string[], status: string): string {
     type: 'system',
     subtype: 'init',
     tools,
-    mcp_servers: [{ name: 'omadia', status }],
+    mcp_servers: [{ name: 'idaria', status }],
   });
 }
 
@@ -109,34 +109,34 @@ async function collect(agent: CliChatAgent): Promise<ChatStreamEvent[]> {
 }
 
 describe('CLI init guard (#1581)', () => {
-  it('reads tools and the omadia server state from the init line', () => {
+  it('reads tools and the idaria server state from the init line', () => {
     const parser = new StreamJsonParser(() => 0);
-    parser.push(initLine(['mcp__omadia__memory'], 'connected'));
+    parser.push(initLine(['mcp__idaria__memory'], 'connected'));
     assert.deepEqual(parser.takeInit(), {
-      tools: ['mcp__omadia__memory'],
-      omadiaServerStatus: 'connected',
+      tools: ['mcp__idaria__memory'],
+      idariaServerStatus: 'connected',
     });
     assert.equal(parser.takeInit(), undefined, 'the report is handed out once');
   });
 
   it('flags a CLI that loaded none of the offered tools', () => {
-    const err = checkCliInit({ tools: [], omadiaServerStatus: 'pending' }, 18, 'en-US');
+    const err = checkCliInit({ tools: [], idariaServerStatus: 'pending' }, 18, 'en-US');
     assert.ok(err);
-    assert.match(err.message, /without omadia's tools \(MCP server pending\)/);
+    assert.match(err.message, /without idaria's tools \(MCP server pending\)/);
     assert.match(err.message, /nothing was saved/);
     // German by default, like every notice.
     assert.match(
-      checkCliInit({ tools: [], omadiaServerStatus: 'failed' }, 18)!.message,
+      checkCliInit({ tools: [], idariaServerStatus: 'failed' }, 18)!.message,
       /nichts gespeichert/,
     );
   });
 
-  it('lets a turn through when omadia tools loaded, or when none were offered', () => {
+  it('lets a turn through when idaria tools loaded, or when none were offered', () => {
     assert.equal(
-      checkCliInit({ tools: ['mcp__omadia__memory'], omadiaServerStatus: 'connected' }, 18),
+      checkCliInit({ tools: ['mcp__idaria__memory'], idariaServerStatus: 'connected' }, 18),
       undefined,
     );
-    assert.equal(checkCliInit({ tools: [], omadiaServerStatus: 'absent' }, 0), undefined);
+    assert.equal(checkCliInit({ tools: [], idariaServerStatus: 'absent' }, 0), undefined);
   });
 
   it('ends the turn with an error instead of the fake "file created" answer', async () => {
@@ -146,14 +146,14 @@ describe('CLI init guard (#1581)', () => {
     assert.ok(!events.some((e) => e.type === 'done'), 'no success may reach the user');
     const error = events.find((e) => e.type === 'error');
     assert.ok(error && error.type === 'error');
-    assert.match(JSON.stringify(error), /ohne die Werkzeuge von omadia/);
+    assert.match(JSON.stringify(error), /ohne die Werkzeuge von idaria/);
     assert.ok(killed(), 'the child is stopped before it answers');
-    assert.ok(logged.some((l) => l.message === 'claude CLI started without omadia tools'));
+    assert.ok(logged.some((l) => l.message === 'claude CLI started without idaria tools'));
   });
 
-  it('runs the turn normally when the CLI loaded omadia tools', async () => {
+  it('runs the turn normally when the CLI loaded idaria tools', async () => {
     const { agent, logged } = makeAgent([
-      initLine(['mcp__omadia__ask_user_choice'], 'connected'),
+      initLine(['mcp__idaria__ask_user_choice'], 'connected'),
       FAKE_SUCCESS,
     ]);
     const events = await collect(agent);
@@ -162,7 +162,7 @@ describe('CLI init guard (#1581)', () => {
     const spawn = logged.find((l) => l.message === 'spawning claude CLI');
     assert.deepEqual(spawn?.meta?.toolNames, ['ask_user_choice'], 'the spawn log names the tools');
     const loaded = logged.find((l) => l.message === 'claude CLI loaded tools');
-    assert.deepEqual(loaded?.meta, { omadiaServer: 'connected', omadiaTools: 1 });
+    assert.deepEqual(loaded?.meta, { idariaServer: 'connected', idariaTools: 1 });
   });
 
   it('switches tool search off, because the gate denies ToolSearch', () => {

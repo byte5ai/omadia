@@ -90,7 +90,7 @@ vi.mock('../../_components/PluginsDnd', () => ({
   PluginsDnd: () => <div data-testid="plugins-dnd" />,
 }));
 
-const ENGINE = { id: '@omadia/agent-facilitator', name: 'Facilitation Engine' };
+const ENGINE = { id: '@idaria/agent-facilitator', name: 'Facilitation Engine' };
 
 function agent(over: Partial<OperatorAgentDto> = {}): OperatorAgentDto {
   return {

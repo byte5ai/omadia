@@ -36,7 +36,7 @@
  * (agent()/parallel()/pipeline()/phase()/log() are provided by that runtime).
  *
  *   Workflow({ scriptPath: "scripts/wave-implement.workflow.mjs", args: {
- *     repo:       "byte5ai/omadia",
+ *     repo:       "byte5ai/idaria",
  *     repoPath:   "/abs/path/to/checkout",
  *     baseSha:    "<sha>",                  // every branch is cut from this
  *     baseBranch: "main",

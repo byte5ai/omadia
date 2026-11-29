@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   createHaikuSessionSummaryGenerator,
   SESSION_SUMMARY_MARKER,
-} from '@omadia/orchestrator-extras/dist/sessionSummaryGenerator.js';
+} from '@idaria/orchestrator-extras/dist/sessionSummaryGenerator.js';
 
 // Minimal Anthropic-stub. Captures the `messages.create` payload + returns
 // a scripted reply. Exercises the JSON-prompt + truncate paths without

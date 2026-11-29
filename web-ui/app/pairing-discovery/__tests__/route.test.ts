@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 /**
- * The pairing-discovery handler (`/.well-known/omadia-ui`, rewritten to
+ * The pairing-discovery handler (`/.well-known/idaria-ui`, rewritten to
  * `/pairing-discovery`) answers a client that has no session yet.
  *
  * A desktop client fetches this descriptor BEFORE it signs in (the descriptor
@@ -117,8 +117,8 @@ describe('GET /pairing-discovery', () => {
   it('returns the JSON descriptor without any cookie', async () => {
     const GET = await loadHandler({
       MIDDLEWARE_URL: middlewareUrl,
-      OMADIA_UI_PUBLIC_WS_URL: undefined,
-      OMADIA_UI_INSTANCE_NAME: undefined,
+      IDARIA_UI_PUBLIC_WS_URL: undefined,
+      IDARIA_UI_INSTANCE_NAME: undefined,
       // The scheme is declared, not read off the request (#1310): Fly and
       // Render set this, and without it the forwarded header below buys the
       // caller nothing — see the case after this one.
@@ -136,7 +136,7 @@ describe('GET /pairing-discovery', () => {
       name: 'ops.example.com',
       protocolVersion: '1.0',
       protocolVersions: ['1.0'],
-      wsUrl: 'wss://ops.example.com/omadia-ui/canvas',
+      wsUrl: 'wss://ops.example.com/idaria-ui/canvas',
       auth: {
         mode: 'password',
         providers: [LOCAL_PROVIDER],
@@ -155,8 +155,8 @@ describe('GET /pairing-discovery', () => {
     // declaration the answer is plain http, whatever the request claims.
     const GET = await loadHandler({
       MIDDLEWARE_URL: middlewareUrl,
-      OMADIA_UI_PUBLIC_WS_URL: undefined,
-      OMADIA_UI_INSTANCE_NAME: undefined,
+      IDARIA_UI_PUBLIC_WS_URL: undefined,
+      IDARIA_UI_INSTANCE_NAME: undefined,
       WEB_UI_PUBLIC_SCHEME: undefined,
     });
 
@@ -165,10 +165,10 @@ describe('GET /pairing-discovery', () => {
       auth: { loginStartUrl: string };
     };
 
-    expect(body.wsUrl).toBe('ws://ops.example.com/omadia-ui/canvas');
+    expect(body.wsUrl).toBe('ws://ops.example.com/idaria-ui/canvas');
     expect(body.auth.loginStartUrl).toBe('http://ops.example.com/bot-api/v1/auth');
     // The host half is unchanged — a split deployment needs it to advertise a
-    // reachable host, and OMADIA_UI_PUBLIC_WS_URL overrides the whole URL.
+    // reachable host, and IDARIA_UI_PUBLIC_WS_URL overrides the whole URL.
     expect(body.wsUrl).toContain('ops.example.com');
   });
 
@@ -190,8 +190,8 @@ describe('GET /pairing-discovery', () => {
     upstream = providersAnswer({ providers: [], setup_required: false });
     const GET = await loadHandler({
       MIDDLEWARE_URL: middlewareUrl,
-      OMADIA_UI_PUBLIC_WS_URL: 'wss://canvas.example.com/omadia-ui/canvas',
-      OMADIA_UI_INSTANCE_NAME: 'Synthetic Ops',
+      IDARIA_UI_PUBLIC_WS_URL: 'wss://canvas.example.com/idaria-ui/canvas',
+      IDARIA_UI_INSTANCE_NAME: 'Synthetic Ops',
     });
 
     const res = await GET(discoveryRequest());
@@ -202,7 +202,7 @@ describe('GET /pairing-discovery', () => {
       name: 'Synthetic Ops',
       protocolVersion: '1.0',
       protocolVersions: ['1.0'],
-      wsUrl: 'wss://canvas.example.com/omadia-ui/canvas',
+      wsUrl: 'wss://canvas.example.com/idaria-ui/canvas',
       auth: { mode: 'none' },
     });
   });

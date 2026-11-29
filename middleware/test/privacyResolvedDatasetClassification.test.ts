@@ -16,14 +16,14 @@
  * would only prove that the fake forwards it.
  *
  * Note for future mutation runs: this suite imports
- * `@omadia/plugin-privacy-guard/dist`, so a `src`-only mutation is invisible
+ * `@idaria/plugin-privacy-guard/dist`, so a `src`-only mutation is invisible
  * until the package is rebuilt.
  */
 
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 
 interface DigestField {
   path: string;

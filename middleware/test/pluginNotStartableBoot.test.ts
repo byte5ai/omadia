@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it, type TestContext } from 'node:test';
 
-import { NativeToolRegistry } from '@omadia/orchestrator';
+import { NativeToolRegistry } from '@idaria/orchestrator';
 
 import { ServiceRegistry } from '../src/platform/serviceRegistry.js';
 import { UiRouteCatalog } from '../src/platform/uiRouteCatalog.js';
@@ -31,7 +31,7 @@ import {
 } from '../src/plugins/toolPluginRuntime.js';
 import { newTestRouteRegistry } from './_helpers/routeRegistry.js';
 
-const PLUGIN = '@omadia/agent-facilitator';
+const PLUGIN = '@idaria/agent-facilitator';
 const RAN_FLAG = '__notStartableActivateRan';
 
 async function harness(t: TestContext, version: string) {
@@ -101,8 +101,8 @@ describe('a plugin version this core refuses to start (#2043 D3)', () => {
     const entry = h.registry.get(PLUGIN);
     assert.equal(entry?.status, 'errored', 'terminal on the first boot, not after three');
     assert.match(entry?.last_activation_error ?? '', /cannot start on this host/);
-    assert.match(entry?.last_activation_error ?? '', /Install @omadia\/agent-facilitator 1\.0\.0 or newer/);
-    assert.match(h.logs.join('\n'), /activate FAILED for @omadia\/agent-facilitator/);
+    assert.match(entry?.last_activation_error ?? '', /Install @idaria\/agent-facilitator 1\.0\.0 or newer/);
+    assert.match(h.logs.join('\n'), /activate FAILED for @idaria\/agent-facilitator/);
   });
 
   it('a direct activation (re-activation after a config edit) is refused the same way', async (t) => {

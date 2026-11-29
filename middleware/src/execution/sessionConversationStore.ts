@@ -13,7 +13,7 @@
 import {
   SESSION_CONVERSATION_TRANSITIONS,
   type SessionConversationState,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 import type { Pool, PoolClient } from 'pg';
 
 import { RESERVATION_COLS, toReservation, type ReservationDbRow, type ReservationRow } from './scopeStore.js';

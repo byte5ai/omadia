@@ -18,7 +18,7 @@
  * logger and MCP call auditing key on, so the token joins records that already
  * exist.
  *
- * Imported from SOURCE, not the `@omadia/orchestrator` barrel — the barrel
+ * Imported from SOURCE, not the `@idaria/orchestrator` barrel — the barrel
  * resolves to `dist/`, so a mutation in `src/` would otherwise be invisible
  * without a rebuild and a mutation check could report GREEN over stale code.
  */
@@ -26,8 +26,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { LlmProvider, LlmStreamEvent } from '@omadia/llm-provider';
-import type { ChatStreamEvent } from '@omadia/channel-sdk';
+import type { LlmProvider, LlmStreamEvent } from '@idaria/llm-provider';
+import type { ChatStreamEvent } from '@idaria/channel-sdk';
 
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { Orchestrator } from '../../packages/harness-orchestrator/src/orchestrator.js';

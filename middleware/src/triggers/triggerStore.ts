@@ -15,7 +15,7 @@
 
 import type { Pool, PoolClient } from 'pg';
 
-import { parseLabelSet, parseStoredReaders, serializeLabelSet, UNKNOWN_READERS } from '@omadia/orchestrator';
+import { parseLabelSet, parseStoredReaders, serializeLabelSet, UNKNOWN_READERS } from '@idaria/orchestrator';
 
 import type {
   NewTrigger,

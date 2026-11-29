@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { attachCanvasWsProxy, isCanvasUpgrade, upstreamHeaders } from '../runtime/canvasWsProxy.mjs';
 
 /**
- * Spec 2042 — the harness host advertises `wss://<front>/omadia-ui/canvas`,
+ * Spec 2042 — the harness host advertises `wss://<front>/idaria-ui/canvas`,
  * and the upgrade used to hang in Next. The front relays exactly that path to
  * the middleware, with the session cookie, and passes a refusal through.
  */
@@ -39,7 +39,7 @@ function fakeMiddleware(seen: Array<IncomingMessage['headers']>): Server {
   const server = createServer((_req, res) => res.end('http'));
   server.on('upgrade', (req: IncomingMessage, socket: Duplex) => {
     seen.push(req.headers);
-    if (req.headers.cookie !== 'omadia_session=ok') {
+    if (req.headers.cookie !== 'idaria_session=ok') {
       socket.end('HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\nConnection: close\r\n\r\n');
       return;
     }
@@ -96,7 +96,7 @@ describe('canvas WebSocket relay on the web-ui front', () => {
     const seen: Array<IncomingMessage['headers']> = [];
     const nextSaw: string[] = [];
     const port = await front(await listen(fakeMiddleware(seen)), nextSaw);
-    const result = await upgrade(port, '/omadia-ui/canvas?v=1', 'omadia_session=ok');
+    const result = await upgrade(port, '/idaria-ui/canvas?v=1', 'idaria_session=ok');
     expect(result.kind).toBe('upgrade');
     if (result.kind !== 'upgrade') return;
     const echoed = new Promise<string>((resolve) => result.socket.once('data', (b: Buffer) => resolve(b.toString())));
@@ -112,7 +112,7 @@ describe('canvas WebSocket relay on the web-ui front', () => {
   it('passes a refusal through instead of hanging', async () => {
     const nextSaw: string[] = [];
     const port = await front(await listen(fakeMiddleware([])), nextSaw);
-    expect(await upgrade(port, '/omadia-ui/canvas')).toEqual({ kind: 'response', status: 401 });
+    expect(await upgrade(port, '/idaria-ui/canvas')).toEqual({ kind: 'response', status: 401 });
   });
 
   it('answers 502 when the middleware is unreachable', async () => {
@@ -121,7 +121,7 @@ describe('canvas WebSocket relay on the web-ui front', () => {
     await new Promise<void>((resolve) => closed.close(() => resolve()));
     servers.splice(servers.indexOf(closed), 1);
     const port = await front(deadPort, []);
-    expect(await upgrade(port, '/omadia-ui/canvas', 'omadia_session=ok')).toEqual({ kind: 'response', status: 502 });
+    expect(await upgrade(port, '/idaria-ui/canvas', 'idaria_session=ok')).toEqual({ kind: 'response', status: 502 });
   });
 
   it('leaves every other upgrade to Next', async () => {
@@ -129,15 +129,15 @@ describe('canvas WebSocket relay on the web-ui front', () => {
     const seen: Array<IncomingMessage['headers']> = [];
     const port = await front(await listen(fakeMiddleware(seen)), nextSaw);
     await upgrade(port, '/_next/webpack-hmr');
-    await upgrade(port, '/omadia-ui/canvas/other');
-    expect(nextSaw).toEqual(['/_next/webpack-hmr', '/omadia-ui/canvas/other']);
+    await upgrade(port, '/idaria-ui/canvas/other');
+    expect(nextSaw).toEqual(['/_next/webpack-hmr', '/idaria-ui/canvas/other']);
     expect(seen).toEqual([]);
   });
 
   it('matches the canvas path exactly', () => {
-    expect(isCanvasUpgrade('/omadia-ui/canvas')).toBe(true);
-    expect(isCanvasUpgrade('/omadia-ui/canvas?x=1')).toBe(true);
-    expect(isCanvasUpgrade('/omadia-ui/canvasx')).toBe(false);
+    expect(isCanvasUpgrade('/idaria-ui/canvas')).toBe(true);
+    expect(isCanvasUpgrade('/idaria-ui/canvas?x=1')).toBe(true);
+    expect(isCanvasUpgrade('/idaria-ui/canvasx')).toBe(false);
     expect(isCanvasUpgrade(undefined)).toBe(false);
   });
 

@@ -7,9 +7,9 @@ import express from 'express';
 import type { Express, Request } from 'express';
 import type { PoolClient } from 'pg';
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
-import type { TemplateManifest, WorkflowGraph } from '@omadia/conductor-core';
+import type { TemplateManifest, WorkflowGraph } from '@idaria/conductor-core';
 
-import { applyTemplateSlots } from '@omadia/conductor-core';
+import { applyTemplateSlots } from '@idaria/conductor-core';
 
 import { createConductorRouter } from '../src/conductor/routes.js';
 import type { ConductorRouterDeps } from '../src/conductor/routes.js';

@@ -9,7 +9,7 @@
  * the speaker changed. Never on every message of a one-agent conversation.
  */
 
-import type { Speaker } from '@omadia/plugin-api';
+import type { Speaker } from '@idaria/plugin-api';
 
 /** What a channel knows about the conversation when it renders one answer. */
 export interface SpeakerLineContext {

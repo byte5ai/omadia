@@ -31,7 +31,7 @@ vi.mock('../../../../_lib/agents', async (importOriginal) => ({
 const scope = (over: Partial<ExecutionScopeDto> = {}): ExecutionScopeDto => ({
   id: 'scope-1',
   agent_slug: 'mara',
-  plugin_id: '@omadia/agent-facilitator',
+  plugin_id: '@idaria/agent-facilitator',
   process_id: 'fac-7',
   kind: 'active',
   event_id: null,
@@ -245,7 +245,7 @@ describe('<ExecutionControlSection />', () => {
             conversation_id: '19:offsite@thread.v2',
             holder_kind: 'archetype_process',
             agent_slug: 'mara',
-            plugin_id: '@omadia/agent-facilitator',
+            plugin_id: '@idaria/agent-facilitator',
             process_id: 'fac-7',
             role: 'home',
             reserved_at: '2026-11-19T06:00:00.000Z',

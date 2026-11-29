@@ -14,7 +14,7 @@ import 'dotenv/config';
 
 import { Pool } from 'pg';
 
-import { NeonKnowledgeGraph } from '@omadia/knowledge-graph-neon';
+import { NeonKnowledgeGraph } from '@idaria/knowledge-graph-neon';
 
 const TENANT = 'slice-5-smoke';
 
@@ -43,15 +43,15 @@ async function main(): Promise<void> {
       emailVerified: true,
       aadObjectId: 's5-aad',
     });
-    console.log(`[slice-5] seeded user cluster=${cluster.omadiaUserId}`);
+    console.log(`[slice-5] seeded user cluster=${cluster.idariaUserId}`);
 
     const created = await kg.createMemorableKnowledge({
       kind: 'insight',
       summary: 'Original summary',
       rationale: 'Original rationale',
-      createdBy: `web:${cluster.omadiaUserId}`,
-      involvedOmadiaUserIds: [cluster.omadiaUserId],
-      aclOwners: [cluster.omadiaUserId],
+      createdBy: `web:${cluster.idariaUserId}`,
+      involvedIdariaUserIds: [cluster.idariaUserId],
+      aclOwners: [cluster.idariaUserId],
     });
     const mkId = created.memorableKnowledgeNodeId;
     console.log(`[slice-5] created mk=${mkId}`);
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
     const patched = await kg.updateMemorableKnowledge(
       mkId,
       { kind: 'decision', summary: 'Patched summary' },
-      { actorOmadiaUserId: cluster.omadiaUserId, reason: 'fixing classification' },
+      { actorIdariaUserId: cluster.idariaUserId, reason: 'fixing classification' },
     );
     if (patched.props['kind'] !== 'decision') {
       failures.push(
@@ -83,7 +83,7 @@ async function main(): Promise<void> {
     const patched2 = await kg.updateMemorableKnowledge(
       mkId,
       { rationale: null },
-      { actorOmadiaUserId: cluster.omadiaUserId },
+      { actorIdariaUserId: cluster.idariaUserId },
     );
     if (patched2.props['rationale'] !== undefined) {
       failures.push(
@@ -97,7 +97,7 @@ async function main(): Promise<void> {
       await kg.updateMemorableKnowledge(
         mkId,
         {},
-        { actorOmadiaUserId: cluster.omadiaUserId },
+        { actorIdariaUserId: cluster.idariaUserId },
       );
       failures.push('empty patch should throw');
     } catch (err) {
@@ -115,7 +115,7 @@ async function main(): Promise<void> {
         mkId,
         { summary: 'should fail' },
         {
-          actorOmadiaUserId: '00000000-0000-0000-0000-000000000000',
+          actorIdariaUserId: '00000000-0000-0000-0000-000000000000',
         },
       );
       failures.push('non-owner patch should throw not_an_owner');

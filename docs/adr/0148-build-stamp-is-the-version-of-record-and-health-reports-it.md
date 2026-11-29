@@ -1,11 +1,11 @@
-# 0148 — The build stamp `OMADIA_VERSION` is the running version; `/health` reports it without a session
+# 0148 — The build stamp `IDARIA_VERSION` is the running version; `/health` reports it without a session
 
 ## Status
 
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively; #432 slice 1 for the stamp, #1382
+- **Deciders:** idaria maintainers (recorded retroactively; #432 slice 1 for the stamp, #1382
   for the web-ui `/health`, #665 and #1385 for the database verdict; the byte5 deploy script
   after the unstamped Fly deploys of October 2026)
 
@@ -31,7 +31,7 @@ running process learn its version, and where does it publish it?
 
 ## Considered Options
 
-- **A — Stamp the build with `OMADIA_VERSION` (build arg → image env); report `unknown` when
+- **A — Stamp the build with `IDARIA_VERSION` (build arg → image env); report `unknown` when
   unstamped; expose it on the public `/health` of both services.**
 - **B — Read `package.json` and bump it on every release.**
 - **C — An authenticated version endpoint only.**
@@ -41,19 +41,19 @@ running process learn its version, and where does it publish it?
 Chosen option: **A**.
 
 - **One source.** `resolveAppVersion` (`middleware/src/update/version.ts`) and
-  `web-ui/app/_lib/appVersion.ts` read the `OMADIA_VERSION` environment variable.
+  `web-ui/app/_lib/appVersion.ts` read the `IDARIA_VERSION` environment variable.
   `package.json` is deliberately not a fallback.
 - **Three kinds.** `release` (a semver tag, comparable against GitHub), `floating` (`latest`,
   `edge`, `sha-<short>`: "newer release available" is undecidable) and `unknown` (unstamped).
 - **Stamped at build.** `publish-images.yml` passes the release tag, or `sha-<short>` for an
-  edge build, as the `OMADIA_VERSION` build arg; both Dockerfiles turn it into image `ENV` in
+  edge build, as the `IDARIA_VERSION` build arg; both Dockerfiles turn it into image `ENV` in
   the runtime stage. An empty arg prints a warning banner and does not fail the build, because
   a local `docker compose build` legitimately has no stamp.
-- **Compose does not pass it through.** `OMADIA_VERSION` selects the image tag but is not
+- **Compose does not pass it through.** `IDARIA_VERSION` selects the image tag but is not
   listed under any service's `environment:`; passing it would override the baked stamp with an
   empty string when the variable is unset. The updater likewise drops a stale
-  `OMADIA_VERSION` env entry when it recreates a container.
-- **Desktop.** The shell sets `OMADIA_VERSION=v<app version>` for the packaged app
+  `IDARIA_VERSION` env entry when it recreates a container.
+- **Desktop.** The shell sets `IDARIA_VERSION=v<app version>` for the packaged app
   (`desktop/src/kernelEnvDefaults.ts`); a dev run reports nothing.
 - **`/health` contract, middleware.** Unauthenticated. `200` with `status: 'ok'`, or `503` with
   `status: 'error'` when the graph pool is dead. Body: `status`, `version`, `checks` (database

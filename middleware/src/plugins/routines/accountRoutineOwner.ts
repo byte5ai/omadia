@@ -1,7 +1,7 @@
 /**
  * #1765 — which routine owner ids an admin-deleted account stands for.
  *
- * Web and API routines are owned by the session's `omadia_user_id`: the
+ * Web and API routines are owned by the session's `idaria_user_id`: the
  * person's User cluster in the knowledge graph, reached from the login
  * through its `web:<users.id>` ChannelIdentity — not `users.id` itself. The
  * cluster is the PERSON: other logins and channel identities of the same
@@ -29,8 +29,8 @@ export async function routineOwnerIdsForAccount(
   usersId: string,
   isLiveAccount?: IsLiveAccount,
 ): Promise<string[]> {
-  const { rows } = await pool.query<{ omadia_user_id: string | null; other_web_logins: string[] | null }>(
-    `SELECT (u.properties->>'omadiaUserId') AS omadia_user_id,
+  const { rows } = await pool.query<{ idaria_user_id: string | null; other_web_logins: string[] | null }>(
+    `SELECT (u.properties->>'idariaUserId') AS idaria_user_id,
             ARRAY(SELECT ci2.external_id FROM graph_edges e2
                JOIN graph_nodes ci2 ON ci2.id = e2.from_node
               WHERE e2.to_node = u.id AND e2.type = 'IS_IDENTITY_OF'
@@ -46,11 +46,11 @@ export async function routineOwnerIdsForAccount(
   );
   const row = rows[0];
   const ids = [usersId];
-  if (!row?.omadia_user_id || row.omadia_user_id === usersId) return ids;
+  if (!row?.idaria_user_id || row.idaria_user_id === usersId) return ids;
   const others = (row.other_web_logins ?? []).map((ext) => ext.slice(WEB_PREFIX.length));
   const live = isLiveAccount
     ? (await Promise.all(others.map((id) => isLiveAccount(id)))).filter(Boolean).length
     : others.length;
-  if (live === 0) ids.push(row.omadia_user_id);
+  if (live === 0) ids.push(row.idaria_user_id);
   return ids;
 }

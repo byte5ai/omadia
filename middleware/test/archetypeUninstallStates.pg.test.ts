@@ -15,7 +15,7 @@ import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { it } from 'node:test';
 
-import type { ExecutionPhase, ExecutionPurpose, ExecutionScopeKind } from '@omadia/plugin-api';
+import type { ExecutionPhase, ExecutionPurpose, ExecutionScopeKind } from '@idaria/plugin-api';
 
 import { CHAT, CHAT_2, CHAT_3, contractSuite } from './_helpers/facilitatorContractSuite.js';
 import { bootFacilitatorKernel, BUSINESS_PLUGIN, CHANNEL_TYPE, ENGINE_PLUGIN } from './_helpers/facilitatorKernelHarness.js';

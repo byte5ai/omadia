@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { TranscriptDelta } from '@omadia/plugin-api';
+import type { TranscriptDelta } from '@idaria/plugin-api';
 
 import {
   createOpenAiRealtimeTranscriber,
@@ -51,7 +51,7 @@ describe('sessionUpdateEvent', () => {
   it('declares a transcription session with pcm audio and maps every hint onto the wire names', () => {
     const event = sessionUpdateEvent('gpt-live-transcribe', {
       context: 'Kundencall zu Vertrag AC-42',
-      keywordHints: ['AC-42', 'omadia'],
+      keywordHints: ['AC-42', 'idaria'],
       languageHints: ['de'],
     });
     assert.deepEqual(event, {
@@ -64,7 +64,7 @@ describe('sessionUpdateEvent', () => {
             transcription: {
               model: 'gpt-live-transcribe',
               prompt: 'Kundencall zu Vertrag AC-42',
-              keywords: ['AC-42', 'omadia'],
+              keywords: ['AC-42', 'idaria'],
               languages: ['de'],
             },
             turn_detection: null,

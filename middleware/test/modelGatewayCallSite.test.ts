@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { callSiteOf } from '@omadia/usage-telemetry';
+import { callSiteOf } from '@idaria/usage-telemetry';
 
 // Spec 2042 §5.10 — a call outside any execution context is reported under
 // the frame of its real caller, not under a kernel bridge every caller of a
@@ -27,7 +27,7 @@ describe('model gateway call site', () => {
 
   it('strips the checkout prefix as well as the image prefix', () => {
     assert.equal(
-      callSiteOf(stack('run (file:///Users/x/omadia/middleware/src/privacy/recompute.ts:10:1)')),
+      callSiteOf(stack('run (file:///Users/x/idaria/middleware/src/privacy/recompute.ts:10:1)')),
       'run (src/privacy/recompute.ts:10:1)',
     );
   });

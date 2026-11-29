@@ -6,7 +6,7 @@
  * The answer is a deleted-but-not-purged Entra application, which keeps
  * reserving its `uniqueName` for 30 days and makes the operator's next attempt
  * with the same bot slug collide with the corpse of the previous one
- * (byte5ai/omadia#916). So the suite is built around three claims:
+ * (byte5ai/idaria#916). So the suite is built around three claims:
  *
  *   1. the ORDER never lets an abort leave a worse state than it found —
  *      the irreversible step is last, and the step whose failure would
@@ -231,7 +231,7 @@ function options(
   return {
     store,
     getProvisioner: () => provisioner,
-    buildBotHandle: (slug, appId) => `omadia-${slug}-${appId.slice(0, 8)}`,
+    buildBotHandle: (slug, appId) => `idaria-${slug}-${appId.slice(0, 8)}`,
     delegatedTokens: { read: async () => TOKENS },
     ...extra,
   };
@@ -261,7 +261,7 @@ describe('teams identity reset — the partial states', () => {
       provisioner.calls.filter((c) => !c.startsWith('getAppRegistration')),
       [
         'removeFromCatalog:catalog-1',
-        'deleteBot:omadia-acme-app-1111',
+        'deleteBot:idaria-acme-app-1111',
         'deleteAppRegistration:app-1111',
         `purge:${OBJECT_ID}`,
       ],
@@ -639,7 +639,7 @@ describe('teams identity reset — the #916 trap, closed from both sides', () =>
     // the purge is confirmed.
     //
     // If this test goes red, a deleted-but-not-purged application keeps
-    // reserving `omadia-teams-bot-<botSlug>` for 30 days, and the operator
+    // reserving `idaria-teams-bot-<botSlug>` for 30 days, and the operator
     // finds out only when their retry collides with it.
     const store = memoryStore({});
     const first = stubProvisioner({ failOn: 'purge' });
@@ -724,7 +724,7 @@ describe('teams identity reset — the full reset', () => {
       provisioner.calls.filter((c) => !c.startsWith('getAppRegistration')),
       [
         'removeFromCatalog:catalog-1',
-        'deleteBot:omadia-acme-app-1111',
+        'deleteBot:idaria-acme-app-1111',
         'deleteAppRegistration:app-1111',
         `purge:${OBJECT_ID}`,
       ],

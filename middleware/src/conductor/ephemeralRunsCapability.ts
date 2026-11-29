@@ -14,7 +14,7 @@
 // another agent's existing runs (it only spends quota under the named id).
 // A mismatching create is logged so a misbehaving plugin is visible.
 
-import type { ServiceCaller } from '@omadia/plugin-api';
+import type { ServiceCaller } from '@idaria/plugin-api';
 
 import type {
   CancelOwnRunInput,

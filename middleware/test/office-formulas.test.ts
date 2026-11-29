@@ -5,11 +5,11 @@ import {
   OfficeUnsafeFormulaError,
   XlsxToolInputSchema,
   type XlsxDescriptor,
-} from '@omadia/plugin-office';
-import { computedColumnReason } from '@omadia/plugin-office/dist/formulaPolicy.js';
+} from '@idaria/plugin-office';
+import { computedColumnReason } from '@idaria/plugin-office/dist/formulaPolicy.js';
 import { unzipToText } from './_helpers/unzipToText.js';
 
-// omadia evaluates no formulas. A formula cell's displayed value has to come
+// idaria evaluates no formulas. A formula cell's displayed value has to come
 // from the application that opens the file, and a formula may only compute over
 // cells of its own workbook. The storage tests read the parts back out of the
 // produced file (`xl/worksheets/sheet1.xml`, `xl/workbook.xml`) rather than

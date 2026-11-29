@@ -34,7 +34,7 @@ the tool say which case applies?
 - **A — Effect declared at registration.** `ToolRegistrationOptions.sideEffects` (plugin-api
   1.111.0) carries `read | write | none` from the plugin at activation; Diagrams sets `none` only
   for an internal endpoint.
-- **B — Operator readership row for `@omadia/diagrams`.** Works with the existing egress, but every
+- **B — Operator readership row for `@idaria/diagrams`.** Works with the existing egress, but every
   instance must declare readers by hand, and the check would not follow a changed endpoint.
 - **C — A kernel special case for Diagrams.** The kernel would parse a plugin's config; no other
   plugin could use it.

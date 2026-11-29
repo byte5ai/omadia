@@ -1,4 +1,4 @@
-# electron-builder configuration for the omadia desktop installer.
+# electron-builder configuration for the idaria desktop installer.
 # Produces signed/notarizable installers for macOS and Windows from one config.
 #
 # Prerequisites for a *signed* build (unsigned builds work for local testing):
@@ -8,12 +8,12 @@
 #            desktop-apps.yml (preferred); legacy CSC_LINK + CSC_KEY_PASSWORD
 #            only for Authenticode certs issued before 2023-06-01.
 #
-# The omadia runtime (middleware dist + node_modules, web-ui standalone) is shipped
+# The idaria runtime (middleware dist + node_modules, web-ui standalone) is shipped
 # as unpacked extraResources so the kernel can be forked as a child process and so
 # the WASM/native bits are not trapped inside the asar archive.
 
-appId: ai.omadia.desktop
-productName: omadia
+appId: ai.idaria.desktop
+productName: idaria
 copyright: Copyright © 2026 byte5 GmbH
 
 directories:
@@ -27,7 +27,7 @@ directories:
 # All of them are generated from `buildResources/icon.svg` by `npm run icons`.
 
 # Only the compiled desktop app + its own node_modules go into the app bundle.
-# The ~130MB Postgres engine ships via extraResources (staged to runtime/omadia-pg),
+# The ~130MB Postgres engine ships via extraResources (staged to runtime/idaria-pg),
 # so exclude its node_modules copy to avoid duplicating it inside the asar.
 files:
   - dist/**/*
@@ -36,7 +36,7 @@ files:
   - "!**/node_modules/@embedded-postgres/**"
   - "!**/node_modules/embedded-postgres/**"
 
-# The omadia stack lives outside the asar so child processes can execute it. These
+# The idaria stack lives outside the asar so child processes can execute it. These
 # paths are produced by `scripts/stage-runtime.mjs` (run before electron-builder),
 # which copies the built middleware + web-ui + the bundled Postgres engine here.
 # electron-builder 26 leaves out the top-level node_modules of every
@@ -49,21 +49,21 @@ files:
 # electron-builder's own copy code.
 extraResources:
   - from: runtime/middleware
-    to: omadia/middleware
+    to: idaria/middleware
     filter:
       - "**/*"
       - "!node_modules{,/**/*}"
   - from: runtime/middleware/node_modules
-    to: omadia/middleware/node_modules
+    to: idaria/middleware/node_modules
   - from: runtime/web-ui
-    to: omadia/web-ui
+    to: idaria/web-ui
     filter:
       - "**/*"
       - "!node_modules{,/**/*}"
   - from: runtime/web-ui/node_modules
-    to: omadia/web-ui/node_modules
-  - from: runtime/omadia-pg
-    to: omadia-pg
+    to: idaria/web-ui/node_modules
+  - from: runtime/idaria-pg
+    to: idaria-pg
 
 asar: true
 
@@ -82,7 +82,7 @@ mac:
   # Architecture is NOT pinned here — CI passes `--arm64` or `--x64` explicitly
   # and each arch is built on a runner of that architecture.
   #
-  # It has to work that way: the omadia runtime ships as unpacked extraResources
+  # It has to work that way: the idaria runtime ships as unpacked extraResources
   # (middleware node_modules with better-sqlite3/argon2/sharp, plus the embedded
   # Postgres engine), and extraResources are copied verbatim — they cannot be
   # arch-split within one bundle. Building x64 on an arm64 host would therefore
@@ -95,7 +95,7 @@ mac:
     - target: dmg
     - target: zip          # required by electron-updater on macOS
   # Always carry the arch in the filename — electron-builder omits it for x64 by
-  # default, which would drop a nondescript `omadia-<version>.zip` next to the
+  # default, which would drop a nondescript `idaria-<version>.zip` next to the
   # arm64 one. This is the ZIP name (electron-updater's payload); the DMG name is
   # set under `dmg:` below. Both keep the existing arm64 filenames unchanged.
   artifactName: ${productName}-${version}-${arch}-mac.${ext}
@@ -106,7 +106,7 @@ mac:
 
 dmg:
   # Target-level name wins over mac.artifactName, keeping the DMG exactly as it
-  # was for arm64 (`omadia-<version>-arm64.dmg`) while x64 gets `-x64`.
+  # was for arm64 (`idaria-<version>-arm64.dmg`) while x64 gets `-x64`.
   artifactName: ${productName}-${version}-${arch}.${ext}
   title: ${productName} ${version}
   contents:
@@ -142,7 +142,7 @@ nsis:
   # every argument).
   # The name is still load-bearing for Windows auto-update: latest.yml's `url`
   # (and electron-updater's request) use the dash form, while GitHub stores a
-  # spaced upload as `omadia.Setup.X.exe` — the feed then 404s. Keep it.
+  # spaced upload as `idaria.Setup.X.exe` — the feed then 404s. Keep it.
   artifactName: ${productName}-Setup-${version}.${ext}
 
 linux:

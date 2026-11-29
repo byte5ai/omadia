@@ -29,7 +29,7 @@ export interface PluginContext {
   /** Cross-plugin service registry. Used by `spec.external_reads` (Theme A)
    *  to consume typed surfaces from depends_on plugins (e.g.
    *  `ctx.services.get<OdooClient>('odoo.client')`). Hosted by
-   *  `@omadia/plugin-api`'s `ServicesAccessor`. */
+   *  `@idaria/plugin-api`'s `ServicesAccessor`. */
   readonly services: {
     get<T>(name: string): T | undefined;
     has(name: string): boolean;
@@ -74,7 +74,7 @@ export interface PluginContext {
   /** Namespaced knowledge-graph accessor. Present iff the manifest
    *  declares `permissions.graph.entity_systems` with at least one
    *  namespace string AND a `knowledgeGraph` provider is installed (e.g.
-   *  `@omadia/knowledge-graph-inmemory` or `-neon`).
+   *  `@idaria/knowledge-graph-inmemory` or `-neon`).
    *
    *  `ingestEntities` / `ingestFacts` validate the `system` field against
    *  the namespace whitelist — typo-protection for `'odoo'` vs `'odooo'`.
@@ -150,7 +150,7 @@ export interface PluginContext {
 
 /**
  * Per-plugin memory store (mirror of `MemoryAccessor` from
- * `@omadia/plugin-api`). All paths are relative — the kernel pins the
+ * `@idaria/plugin-api`). All paths are relative — the kernel pins the
  * accessor to the plugin's `/memories/agents/<agentId>/` subtree.
  */
 export interface MemoryAccessor {
@@ -172,7 +172,7 @@ export interface MemoryEntryInfo {
 
 /**
  * Spec 004 — flow toolkit (mirror of `FlowsAccessor` from
- * `@omadia/plugin-api`). For plugins that run a redirect/callback flow on
+ * `@idaria/plugin-api`). For plugins that run a redirect/callback flow on
  * their own route. The kernel owns the public-URL topology and the HS512
  * state-signing key; the plugin owns its route handler. The state token's
  * audience is auto-bound to this plugin id, so it cannot be replayed against
@@ -194,7 +194,7 @@ export interface FlowsAccessor {
   verifyState(token: string): Promise<Record<string, unknown>>;
 }
 
-/** Operator-facing plugin health (mirror of `@omadia/plugin-api`). */
+/** Operator-facing plugin health (mirror of `@idaria/plugin-api`). */
 export type PluginActionState = 'ok' | 'needs_action' | 'error';
 
 export interface PluginActionStatus {
@@ -210,7 +210,7 @@ export interface StatusAccessor {
 
 /**
  * Spec 005 — read-side of the kernel OAuth broker (mirror of
- * `OAuthTokensAccessor` from `@omadia/plugin-api`). `get(fieldKey)` returns a
+ * `OAuthTokensAccessor` from `@idaria/plugin-api`). `get(fieldKey)` returns a
  * valid access token for a `type:oauth` connection, refreshed kernel-side; the
  * refresh token never reaches plugin code. Throws an `OAuthTokenError` with
  * `code: 'not_connected'` (no token yet) or `'refresh_failed'` (re-connect).
@@ -382,9 +382,9 @@ export interface KnowledgeGraphAccessor {
 
   /** Read-only: full-text Turn search. Returns implementation-specific hits
    *  — the boilerplate keeps the row type opaque (`unknown`) to avoid
-   *  pulling in the whole KG type surface from `@omadia/plugin-api`.
+   *  pulling in the whole KG type surface from `@idaria/plugin-api`.
    *  Plugins that need the structured shape: `import type { TurnSearchHit }
-   *  from '@omadia/plugin-api'` and add the package as a peerDep. */
+   *  from '@idaria/plugin-api'` and add the package as a peerDep. */
   searchTurns(opts: Readonly<Record<string, unknown>>): Promise<readonly unknown[]>;
 
   /** Read-only: turns mentioning a given entity. */
@@ -403,7 +403,7 @@ export interface KnowledgeGraphAccessor {
   readonly entitySystems: readonly string[];
 }
 
-/** Mirror of `@omadia/plugin-api` `RouteRegisterOptions` (see CLAUDE.md
+/** Mirror of `@idaria/plugin-api` `RouteRegisterOptions` (see CLAUDE.md
  *  „Routen-Optionen“). `'public'`, `'custom'` and `'teams-sso'` need a
  *  `permissions.public_paths` declaration covering the prefix and the
  *  operator's grant; `'teams-sso'` hands the handler `req.teamsSsoUser`. */
@@ -421,7 +421,7 @@ export interface TeamsSsoUser {
   readonly upn?: string;
 }
 
-/** Mirror of `NativeToolSpec` from `@omadia/plugin-api`. */
+/** Mirror of `NativeToolSpec` from `@idaria/plugin-api`. */
 export interface NativeToolSpec {
   readonly name: string;
   readonly description: string;
@@ -435,7 +435,7 @@ export interface NativeToolSpec {
 /** Mirror of `NativeToolHandler`: returns the tool result as text. */
 export type NativeToolHandler = (input: unknown) => Promise<string>;
 
-/** Mirror of `ToolPIIField` from `@omadia/plugin-api`: one PII-bearing field
+/** Mirror of `ToolPIIField` from `@idaria/plugin-api`: one PII-bearing field
  *  of a tool's result. `path` names the field (`[].name`, `employees[].name`),
  *  `idPath` the stable id of the same row (`[].id`). */
 export interface ToolPIIField {
@@ -451,7 +451,7 @@ export interface ToolRegistrationOptions {
   readonly piiFields?: readonly ToolPIIField[];
 }
 
-/** Mirror of the `register` part of `ToolsAccessor` from `@omadia/plugin-api`. */
+/** Mirror of the `register` part of `ToolsAccessor` from `@idaria/plugin-api`. */
 export interface ToolsAccessor {
   register(spec: NativeToolSpec, handler: NativeToolHandler, options?: ToolRegistrationOptions): () => void;
 }

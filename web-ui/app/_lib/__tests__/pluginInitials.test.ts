@@ -100,7 +100,7 @@ describe('deriveInitialsForSet (OM-31)', () => {
 
 describe('toneIndex', () => {
   it('is deterministic and within range', () => {
-    for (const id of ['@omadia/a', 'de.byte5.integration.odoo', '']) {
+    for (const id of ['@idaria/a', 'de.byte5.integration.odoo', '']) {
       const v = toneIndex(id, 4);
       expect(v).toBe(toneIndex(id, 4));
       expect(v).toBeGreaterThanOrEqual(0);

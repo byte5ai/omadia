@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 
-import { makePrincipal, type Principal } from '@omadia/channel-sdk';
+import { makePrincipal, type Principal } from '@idaria/channel-sdk';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

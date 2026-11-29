@@ -2,7 +2,7 @@ import type { IncomingMessage } from 'node:http';
 
 import { WebSocket, type RawData } from 'ws';
 
-import type { ChannelSessionClaims, ChannelSocket } from '@omadia/channel-sdk';
+import type { ChannelSessionClaims, ChannelSocket } from '@idaria/channel-sdk';
 
 import type { SessionEvaluation } from '../auth/requireAuth.js';
 import type { SessionRevocation } from '../auth/sessionRevocation.js';

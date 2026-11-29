@@ -5,8 +5,8 @@ import {
   ContextRetriever,
   RECALL_HEADINGS,
   extractCandidateTerms,
-} from '@omadia/orchestrator-extras';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+} from '@idaria/orchestrator-extras';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 describe('extractCandidateTerms', () => {
   it('keeps uppercase tokens, digit-bearing ids, and long lowercase tokens', () => {

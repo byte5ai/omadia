@@ -20,8 +20,8 @@ import {
 } from '../src/platform/facilitatorGuard.js';
 import { capabilityPluginIds } from '../src/plugins/capabilityPlugins.js';
 
-const ENGINE = '@omadia/agent-facilitator';
-const ODOO = '@omadia/integration-odoo';
+const ENGINE = '@idaria/agent-facilitator';
+const ODOO = '@idaria/integration-odoo';
 
 interface Row {
   agentId: string;

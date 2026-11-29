@@ -37,7 +37,7 @@ export interface ChannelKeyEntry {
   readonly key: string;
   /** Operator-facing label for the picker. Should be self-describing
    *  enough that two adjacent rows are distinguishable without consulting
-   *  the key (e.g. "Omadia Production Bot · Marketing team" rather than
+   *  the key (e.g. "idaria Production Bot · Marketing team" rather than
    *  bare "Production Bot"). */
   readonly label: string;
   /** Free-form context shown beside the label — environment, tenant
@@ -61,7 +61,7 @@ export interface ChannelKeyDirectory {
    *  from the plugin id. */
   readonly channelType: string;
   /** Display name of the contributing plugin, for the dashboard's
-   *  per-row "via @omadia/channel-teams" hint. */
+   *  per-row "via @idaria/channel-teams" hint. */
   readonly originPluginId: string;
   /** Returns the keys this plugin can route. Called once per
    *  `/operator/channels` page load — keep it synchronous-fast (read

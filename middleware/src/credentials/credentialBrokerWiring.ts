@@ -11,9 +11,9 @@
 
 import type { Pool } from 'pg';
 
-import { formatPrincipal, type CredentialStore, type EncryptedSecretMaterial } from '@omadia/channel-sdk';
-import { turnContext, type ConfigStore } from '@omadia/orchestrator';
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import { formatPrincipal, type CredentialStore, type EncryptedSecretMaterial } from '@idaria/channel-sdk';
+import { turnContext, type ConfigStore } from '@idaria/orchestrator';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 import type { Router } from 'express';
 
 import { systemAuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';

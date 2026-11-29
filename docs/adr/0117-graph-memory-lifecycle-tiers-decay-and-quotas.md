@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively); Palaia integration phases 1 and 4
+- **Deciders:** idaria maintainers (recorded retroactively); Palaia integration phases 1 and 4
   (OB-73). The code cites "palaia ADR-004" as the source of the defaults; that document is not
   in this repository.
 - **Supersedes:** —
@@ -53,7 +53,7 @@ Chosen option: **A**, in the Postgres graph provider only.
   (`graph_gc_hot_max_entries`) and 500,000 characters (`graph_gc_max_total_chars`). Eviction
   order: tail-only turns first (#1096), then `type_weight × decay_score` ascending with weights
   process 2.0, task 1.5, memory 1.0.
-- **Operator surface.** All thresholds are setup fields of `@omadia/knowledge-graph-neon`;
+- **Operator surface.** All thresholds are setup fields of `@idaria/knowledge-graph-neon`;
   `graph_decay_enabled` and `graph_gc_enabled` switch the jobs off. `graphLifecycle@1` backs
   `/api/v1/admin/kg-lifecycle/*` (tier histogram, manual sweeps). Jobs run single-flight
   (`overlap: 'skip'`).

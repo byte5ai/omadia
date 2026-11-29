@@ -12,9 +12,9 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import Anthropic from '@anthropic-ai/sdk';
-import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
-import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
+import type { EntityRefBus, KnowledgeGraph, MemoryStore } from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import {
@@ -35,8 +35,8 @@ import { OrchestratorRegistry } from '../packages/harness-orchestrator/src/regis
 import { createPeerGate } from '../src/conductor/peerPolicy.js';
 import { RealStepEffects } from '../src/conductor/realStepEffects.js';
 
-const ENGINE = '@omadia/agent-facilitator';
-const ODOO = '@omadia/integration-odoo';
+const ENGINE = '@idaria/agent-facilitator';
+const ODOO = '@idaria/integration-odoo';
 const RUNTIME = { model: 'm', maxTokens: 100, maxToolIterations: 4 };
 
 function row(overrides: Partial<AgentRow> = {}): AgentRow {
@@ -76,7 +76,7 @@ function setup(): { registry: NativeToolRegistry; calls: string[]; deps: Orchest
       calls.push('memory');
       return 'root store';
     },
-    agentId: '@omadia/memory',
+    agentId: '@idaria/memory',
   } as never);
   const fastPathAsked = { value: 0 };
   const deps = {
@@ -122,8 +122,8 @@ describe('facilitator runtime omissions', () => {
     const { deps, calls } = setup();
     const fac = buildForAgent(row(), deps, RUNTIME, undefined, [ENGINE]);
     const std = buildForAgent(row({ slug: 'hr', archetype: 'standard' }), deps, RUNTIME, undefined, []);
-    assert.equal(probe(fac).isToolGranted('memory', '@omadia/memory'), false);
-    assert.equal(probe(std).isToolGranted('memory', '@omadia/memory'), true, 'unchanged for a standard agent');
+    assert.equal(probe(fac).isToolGranted('memory', '@idaria/memory'), false);
+    assert.equal(probe(std).isToolGranted('memory', '@idaria/memory'), true, 'unchanged for a standard agent');
     assert.equal(probe(fac).offeredToolNames().has('memory'), false);
     const result = await probe(fac).dispatchTool('memory', { command: 'view', path: '/memories' });
     assert.match(result, /not available to this agent/);
@@ -430,7 +430,7 @@ describe('facilitator: no kernel turn where the engine drives the conversation',
       userMessage: '@Mara my vote: A > C > B',
       origin: { channelType: 'teams', scope: { kind: 'conversation', conversationId }, conversationType: 'group' },
     });
-    for (const id of ['19:offsite@thread.v2', 'teams-19:offsite@thread.v2', '@omadia/channel-teams::19:offsite@thread.v2']) {
+    for (const id of ['19:offsite@thread.v2', 'teams-19:offsite@thread.v2', '@idaria/channel-teams::19:offsite@thread.v2']) {
       assert.equal((await wrapped.chat(mention(id))).text, '', `no second answer for ${id}`);
     }
     const events: ChatStreamEvent[] = [];

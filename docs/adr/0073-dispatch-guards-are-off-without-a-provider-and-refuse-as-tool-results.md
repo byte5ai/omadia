@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; #731 (audience-floor egress guard, issue #575), #736
+- **Deciders:** idaria maintainers; #731 (audience-floor egress guard, issue #575), #736
   (command-policy seam, issue #580), #681 and #750 (inbound screening, issues #579 and #749)
 - **Supersedes:** —
 

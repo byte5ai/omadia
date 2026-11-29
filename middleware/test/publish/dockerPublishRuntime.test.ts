@@ -3,7 +3,7 @@ import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 
 import { DockerPublishRuntime, _internal } from '../../packages/harness-publish/src/dockerPublishRuntime.js';
-import type { DockerExec, DockerExecContext, DockerExecResult } from '@omadia/sandbox';
+import type { DockerExec, DockerExecContext, DockerExecResult } from '@idaria/sandbox';
 
 /**
  * Issue #581 P1 — `DockerPublishRuntime` tests, same two-tier split as
@@ -118,7 +118,7 @@ describe('DockerPublishRuntime.deploy — wiring (stub)', () => {
   });
 
   describe('resource limits', () => {
-    const LIMIT_ENV_KEYS = ['OMADIA_SANDBOX_MEMORY_MB', 'OMADIA_SANDBOX_CPUS', 'OMADIA_SANDBOX_PIDS_LIMIT'] as const;
+    const LIMIT_ENV_KEYS = ['IDARIA_SANDBOX_MEMORY_MB', 'IDARIA_SANDBOX_CPUS', 'IDARIA_SANDBOX_PIDS_LIMIT'] as const;
     const saved = new Map<string, string | undefined>();
     beforeEach(() => {
       for (const key of LIMIT_ENV_KEYS) {
@@ -233,7 +233,7 @@ describeIfDocker('DockerPublishRuntime — real Docker (SANDBOX_DOCKER_TEST=1)',
   });
 
   it('the daemon applies the default ceilings to the app container', async () => {
-    const limitEnv = ['OMADIA_SANDBOX_MEMORY_MB', 'OMADIA_SANDBOX_CPUS', 'OMADIA_SANDBOX_PIDS_LIMIT'];
+    const limitEnv = ['IDARIA_SANDBOX_MEMORY_MB', 'IDARIA_SANDBOX_CPUS', 'IDARIA_SANDBOX_PIDS_LIMIT'];
     const saved = limitEnv.map((key) => [key, process.env[key]] as const);
     for (const key of limitEnv) delete process.env[key];
     try {

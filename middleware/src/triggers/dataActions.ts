@@ -9,7 +9,7 @@
  * model gets only a status (row count, columns).
  */
 
-import { describeToolCall, type DataPlanGuard, type TableData } from '@omadia/plugin-api';
+import { describeToolCall, type DataPlanGuard, type TableData } from '@idaria/plugin-api';
 
 import type { DataActionResult } from './triggerChain.js';
 import type { DataActionSpec } from './types.js';

@@ -49,8 +49,8 @@ vi.mock('../../../_lib/api', () => ({
   reactivateEmbeddingProvider: mockReactivateEmbeddingProvider,
 }));
 
-const OLLAMA = '@omadia/embeddings';
-const OPENAI = '@omadia/embedding-adapter-openai';
+const OLLAMA = '@idaria/embeddings';
+const OPENAI = '@idaria/embedding-adapter-openai';
 
 function baseState(overrides: Record<string, unknown> = {}) {
   return {
@@ -379,7 +379,7 @@ describe('keyless embedder — weight download', () => {
  * that exists so nobody needs one — and offered a provider switch to a
  * provider #1053 had already removed at boot.
  */
-const LOCAL = '@omadia/embedding-adapter-local';
+const LOCAL = '@idaria/embedding-adapter-local';
 
 /** A single-provider install with the keyless adapter and nothing published. */
 function keylessState(overrides: Record<string, unknown> = {}) {

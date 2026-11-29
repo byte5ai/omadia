@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { InMemoryGrantStore, RoleSourceRegistry, makePrincipal } from '@omadia/channel-sdk';
+import { InMemoryGrantStore, RoleSourceRegistry, makePrincipal } from '@idaria/channel-sdk';
 import { resolveAgentComputerProfile } from '../../packages/harness-sandbox/src/agentComputerProfile.js';
 import type { Sandbox, SandboxBackend } from '../../packages/harness-sandbox/src/sandbox.js';
 import { InMemoryPublishStore } from '../../packages/harness-publish/src/publishStore.js';

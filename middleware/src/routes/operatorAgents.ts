@@ -3,13 +3,13 @@ import { Router, raw } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 
-import type { AgentTombstone } from '@omadia/orchestrator';
+import type { AgentTombstone } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
-import { formatPrincipal, parsePrincipal } from '@omadia/channel-sdk';
+import { formatPrincipal, parsePrincipal } from '@idaria/channel-sdk';
 import {
   AGENT_SLUG_RE,
   ChannelResolver,
@@ -45,7 +45,7 @@ import {
   type AgentRow,
   type OrchestratorRegistry,
   tombstoneSlug,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import {
   isChatTarget,
@@ -193,7 +193,7 @@ interface AgentPluginCatalogEntry {
   readonly depends_on: readonly string[];
   /**
    * A channel plugin's channel types as the kernel routes them (`discord`,
-   * not the plugin id `@omadia/channel-discord`): what the default-agent
+   * not the plugin id `@idaria/channel-discord`): what the default-agent
    * table, bindings and the routing tester offer. Channel plugins only.
    */
   readonly channel_types?: readonly string[];
@@ -340,7 +340,7 @@ const AgentPluginsSchema = z.object({
 });
 
 /** W0c (#861) — single-plugin toggle. The plugin id lives in the BODY, not
- *  the path: plugin ids contain `/` (`@omadia/odoo`), which an Express path
+ *  the path: plugin ids contain `/` (`@idaria/odoo`), which an Express path
  *  segment cannot carry without double-encoding. */
 const AgentPluginToggleSchema = z.object({
   id: z.string().min(1).max(200),
@@ -554,7 +554,7 @@ export interface OperatorTeamsIdentityStore {
   recordEnqueueFailure?(agentId: string, message: string): Promise<void>;
   /**
    * Forget the recorded team install after a successful uninstall
-   * (byte5ai/omadia#900) — the row drops back to `catalog_uploaded` with a
+   * (byte5ai/idaria#900) — the row drops back to `catalog_uploaded` with a
    * null `team_id`.
    *
    * Optional so a store implementation that predates the uninstall route
@@ -641,7 +641,7 @@ export interface OperatorTeamsIdentityDeps {
   readonly isProvisionerInstalled: () => boolean;
   /**
    * The live provisioner, for the operations the ROUTE performs itself
-   * (today: the team uninstall of byte5ai/omadia#900). Everything in the
+   * (today: the team uninstall of byte5ai/idaria#900). Everything in the
    * provisioning CHAIN still belongs to the job runner — this is not a
    * second path into it.
    *
@@ -684,7 +684,7 @@ export interface OperatorTeamsIdentityDeps {
    */
   readonly resolveTeamName?: (teamId: string) => Promise<string | null>;
   /**
-   * Render this identity's Teams app package ON DEMAND (byte5ai/omadia#924).
+   * Render this identity's Teams app package ON DEMAND (byte5ai/idaria#924).
    *
    * BUILT PER REQUEST, NEVER STORED. A package saved at provisioning time
    * starts drifting the moment the agent's identity is edited — name,
@@ -751,7 +751,7 @@ export interface OperatorTeamsIdentityDeps {
 
 /**
  * The subset of `TeamsProvisioningEventStore` this router uses (migration
- * 0053, byte5ai/omadia#915) — read-only. The runner is the only writer.
+ * 0053, byte5ai/idaria#915) — read-only. The runner is the only writer.
  *
  * Optional on the deps for the same reason `installs` is: a middleware whose
  * migrations have not reached 0053 answers the status endpoint without a
@@ -777,7 +777,7 @@ export interface OperatorTeamsProvisioningEventRecord {
 }
 
 /**
- * Filename stem for a downloaded Teams app package (byte5ai/omadia#924).
+ * Filename stem for a downloaded Teams app package (byte5ai/idaria#924).
  *
  * Derived from the BOT slug, because that is the name the package carries into
  * the Teams catalogue — an operator comparing a download against what is live
@@ -797,7 +797,7 @@ export function teamsPackageFilenameFor(record: {
     .replace(/[^a-z0-9._-]+/g, '-')
     .replace(/^[-.]+|[-.]+$/g, '')
     .slice(0, 64);
-  return `omadia-teams-${safe.length > 0 ? safe : 'app'}`;
+  return `idaria-teams-${safe.length > 0 ? safe : 'app'}`;
 }
 
 /** How many events the status endpoint publishes. A run emits roughly a
@@ -948,7 +948,7 @@ async function projectProvisioningEvents(
 // same fact rather than being a constant.
 //
 // The SECOND half stands: there is still no live enumeration, because the
-// connector publishes no listing method. The list is what omadia recorded
+// connector publishes no listing method. The list is what idaria recorded
 // doing, and `capabilities.enumerate` stays false so the UI can say so.
 // ---------------------------------------------------------------------------
 
@@ -982,12 +982,12 @@ export interface InstalledTeamProjection {
    * Where the entry comes from.
    *
    * `install_row` — a persisted binding (`agent_teams_installs`, migration
-   * 0051): omadia performed this install and recorded it.
+   * 0051): idaria performed this install and recorded it.
    * `identity_row` — the legacy single-column derivation, still used while no
    * installs store is bound.
    *
    * Neither is an enumeration: the connector publishes no listing method, so
-   * both answer "what omadia did", never "what Graph currently holds".
+   * both answer "what idaria did", never "what Graph currently holds".
    */
   readonly evidence: 'identity_row' | 'install_row';
 }
@@ -1139,19 +1139,19 @@ export const TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION = '0.4.0';
  *  is too old — a version skew an operator can fix, unlike the structural
  *  gaps below. */
 export const TEAMS_UNINSTALL_UNSUPPORTED_REASON =
-  `the installed teamsProvisioner@1 publishes no uninstallFromTeam method — upgrade @omadia/integration-microsoft365 to >= ${TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION}; until then removing the app from a team is a manual Teams-admin step.`;
+  `the installed teamsProvisioner@1 publishes no uninstallFromTeam method — upgrade @idaria/integration-microsoft365 to >= ${TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION}; until then removing the app from a team is a manual Teams-admin step.`;
 
 /** Reason text for the chat direction against a connector that predates it —
  *  a version skew an operator can fix, so the sentence names the version. */
 export const TEAMS_CHAT_INSTALL_UNSUPPORTED_REASON =
-  `the installed teamsProvisioner@1 publishes no installToChat method — upgrade @omadia/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then an agent can only be installed into a team, not into a group chat.`;
+  `the installed teamsProvisioner@1 publishes no installToChat method — upgrade @idaria/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then an agent can only be installed into a team, not into a group chat.`;
 
 /** Reason text for the chat REMOVAL direction. Same version as the chat
  *  install — `installToChat` and `uninstallFromChat` shipped together — but
  *  its own sentence, because an operator reading it is looking at an install
  *  they cannot remove, not one they cannot create. */
 export const TEAMS_CHAT_UNINSTALL_UNSUPPORTED_REASON =
-  `the installed teamsProvisioner@1 publishes no uninstallFromChat method — upgrade @omadia/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then removing the app from a chat is a manual Teams step.`;
+  `the installed teamsProvisioner@1 publishes no uninstallFromChat method — upgrade @idaria/integration-microsoft365 to >= ${TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION}; until then removing the app from a chat is a manual Teams step.`;
 
 /** Minimum connector that can tear a provisioning run down without making
  *  things worse — see `platform/teamsProvisionerCleanup.ts` on the purge. */
@@ -1162,11 +1162,11 @@ export const TEAMS_RESET_MIN_CONNECTOR_VERSION = '0.8.0';
  *  `resetForRetry`. Both mean the same thing to the operator — the cleanup is
  *  still a manual Azure-portal step. */
 export const TEAMS_RESET_UNSUPPORTED_REASON =
-  `resetting a Teams provisioning run needs teamsProvisioner@1 and an identity store that can return the row to 'pending' — upgrade @omadia/integration-microsoft365 to >= ${TEAMS_RESET_MIN_CONNECTOR_VERSION} and apply migration 0055; until then the Entra app, the Azure bot and the catalog entry have to be removed by hand.`;
+  `resetting a Teams provisioning run needs teamsProvisioner@1 and an identity store that can return the row to 'pending' — upgrade @idaria/integration-microsoft365 to >= ${TEAMS_RESET_MIN_CONNECTOR_VERSION} and apply migration 0055; until then the Entra app, the Azure bot and the catalog entry have to be removed by hand.`;
 
 const STRUCTURAL_UNSUPPORTED_REASONS: Readonly<Record<string, string>> = {
   enumerate:
-    'teamsProvisioner@1 publishes no installation-listing method — the team list is what omadia recorded when it installed (agent_teams_installs), not a live enumeration from Graph.',
+    'teamsProvisioner@1 publishes no installation-listing method — the team list is what idaria recorded when it installed (agent_teams_installs), not a live enumeration from Graph.',
 };
 
 /** Reason for a mount that has no installs table bound yet — the pre-0051
@@ -1180,7 +1180,7 @@ const MULTI_TEAM_UNSUPPORTED_REASON =
  *
  * `uninstall` and `chat_install` are the entries that vary at runtime: each
  * mirrors whether the connector installed RIGHT NOW publishes the method
- * behind it (`uninstallFromTeam`, byte5ai/omadia#900; `installToChat`, the
+ * behind it (`uninstallFromTeam`, byte5ai/idaria#900; `installToChat`, the
  * chat targets). Everything else is a structural property of this
  * middleware's schema and the capability contract, so it stays constant.
  *
@@ -1402,7 +1402,7 @@ function resolveInstallTargetOrRefuse(
     // answered in the first request instead of at step five.
     res.status(400).json({
       error: 'teams_target_ambiguous',
-      message: `'${raw.trim()}' is 32 hex digits, which is BOTH a team (group) id without its dashes AND the stem of a group chat id — omadia will not guess. Paste '${target.asTeamId}' for the team, or '${target.asGroupChatId}' for the group chat.`,
+      message: `'${raw.trim()}' is 32 hex digits, which is BOTH a team (group) id without its dashes AND the stem of a group chat id — idaria will not guess. Paste '${target.asTeamId}' for the team, or '${target.asGroupChatId}' for the group chat.`,
       target_id: raw.trim(),
       /** The two ways out, ready to paste — the UI offers them as choices. */
       as_team_id: target.asTeamId,
@@ -4378,7 +4378,7 @@ export function createOperatorAgentsRouter(
   }
 
   /**
-   * Download this agent's Teams app package (byte5ai/omadia#924).
+   * Download this agent's Teams app package (byte5ai/idaria#924).
    *
    * A FALLBACK, NOT THE PATH. Provisioning uploads the package itself — since
    * #924 through the tenant's delegated sign-in, which is what made the
@@ -4860,7 +4860,7 @@ export function createOperatorAgentsRouter(
   });
 
   /**
-   * Remove the agent's Teams app from one team (byte5ai/omadia#900).
+   * Remove the agent's Teams app from one team (byte5ai/idaria#900).
    *
    * FEATURE-DETECTED, not assumed. The middleware mirrors the connector
    * contract structurally rather than importing it, so a connector below
@@ -4933,7 +4933,7 @@ export function createOperatorAgentsRouter(
       // The read model only ever reports `row.teamId` on an `installed` row
       // (projectInstalledTeams), so anything else addresses an install this
       // middleware does not have. Saying so beats issuing a Graph delete for
-      // a team the operator never installed into through omadia.
+      // a team the operator never installed into through idaria.
       // With migration 0051 the addressable set is the BINDINGS table; the
       // identity's single `team_id` is only a fallback for a mount without it.
       const binding =

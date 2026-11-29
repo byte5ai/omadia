@@ -1,10 +1,10 @@
-import type { PluginContext } from '@omadia/plugin-api';
-import { EntityRefBus } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
+import { EntityRefBus } from '@idaria/plugin-api';
 
 import { InMemoryKnowledgeGraph } from './inMemoryKnowledgeGraph.js';
 
 /**
- * @omadia/knowledge-graph-inmemory — plugin entry point.
+ * @idaria/knowledge-graph-inmemory — plugin entry point.
  *
  * `kind: extension`. Provides on activate():
  *   - `knowledgeGraph` — in-memory entity store (process RAM, lost on restart).
@@ -19,7 +19,7 @@ import { InMemoryKnowledgeGraph } from './inMemoryKnowledgeGraph.js';
  *     `beginCollection` window are dropped (acceptable for in-memory).
  *
  * S+11-2b: capability ownership flipped here from the legacy
- * @omadia/knowledge-graph plugin. Mutual exclusion with the
+ * @idaria/knowledge-graph plugin. Mutual exclusion with the
  * `*-neon` sibling — both plugins declare `provides: knowledgeGraph@1`,
  * the operator picks one (RequiresWizard / install UI), `ctx.services.provide`
  * throws on a duplicate so two-active is structurally impossible.

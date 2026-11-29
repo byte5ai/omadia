@@ -9,7 +9,7 @@ import { after, describe, it } from 'node:test';
 
 import { Pool } from 'pg';
 
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 
 import {
   ProvenanceDetectorError,

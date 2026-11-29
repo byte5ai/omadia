@@ -45,7 +45,7 @@ const SUCCESS = [
     type: 'assistant',
     message: {
       content: [
-        { type: 'tool_use', id: 'tu_1', name: 'mcp__omadia__query_knowledge_graph', input: {} },
+        { type: 'tool_use', id: 'tu_1', name: 'mcp__idaria__query_knowledge_graph', input: {} },
       ],
     },
   }),
@@ -367,7 +367,7 @@ describe('CliToolTrace (#1391)', () => {
   it('times a call whose result never streamed until the turn ended', () => {
     let clock = 1_000;
     const trace = new CliToolTrace(() => clock);
-    trace.observe({ type: 'tool_use', id: 'a', name: 'mcp__omadia__ask_user_choice', input: {} });
+    trace.observe({ type: 'tool_use', id: 'a', name: 'mcp__idaria__ask_user_choice', input: {} });
     clock = 1_250;
     const payload = trace.finish({ scope: 's', iterations: 1, model: 'sonnet' });
     assert.equal(payload.durationMs, 250);

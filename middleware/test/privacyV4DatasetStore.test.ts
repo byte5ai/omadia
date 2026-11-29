@@ -13,12 +13,12 @@ import { describe, it } from 'node:test';
 import {
   createDatasetStore,
   parseToolResult,
-} from '@omadia/plugin-privacy-guard/dist/v4/datasetStore.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/datasetStore.js';
 import type {
   Classifier,
   Dataset,
   Digest,
-} from '@omadia/plugin-privacy-guard/dist/v4/types.js';
+} from '@idaria/plugin-privacy-guard/dist/v4/types.js';
 
 // --- stubs -----------------------------------------------------------------
 
@@ -148,7 +148,7 @@ describe('parseToolResult', () => {
   });
 
   it('interns an odoo_query envelope as its records; model/scope/count/truncated are metadata', () => {
-    // The exact odoo_query result shape (omadia-integration-odoo
+    // The exact odoo_query result shape (idaria-integration-odoo
     // odooReadTools.ts). v414 bug: the envelope scalars were broadcast onto
     // every record, so a canvas table published from the dataset showed
     // `model, scope, count, truncated` as columns.

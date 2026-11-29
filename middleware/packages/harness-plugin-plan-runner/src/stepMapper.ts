@@ -2,7 +2,7 @@ import {
   PLAN_STEP_ANSWER_EVIDENCE,
   type KnowledgeGraph,
   type LlmAccessor,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { NOT_REACHED_SUMMARY } from './progress.js';
 import { REPLAN_MODEL } from './replanner.js';

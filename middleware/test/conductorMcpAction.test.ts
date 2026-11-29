@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { McpCallResult, McpServerConfig, McpServerRow } from '@omadia/orchestrator';
+import type { McpCallResult, McpServerConfig, McpServerRow } from '@idaria/orchestrator';
 
 import { mcpActionId, parseMcpActionId } from '../src/conductor/mcpActionId.js';
 import { createMcpActionInvoker, listMcpActions } from '../src/conductor/mcpActionInvoker.js';

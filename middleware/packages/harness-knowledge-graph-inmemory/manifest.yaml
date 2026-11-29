@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/knowledge-graph-inmemory"
+  id: "@idaria/knowledge-graph-inmemory"
   name: "Knowledge Graph (in-memory)"
   version: "0.1.0"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Hält den Wissensgraphen nur im Arbeitsspeicher, ohne Datenbank und ohne Embeddings. Nach einem Neustart ist alles weg, was für eine Demo, für lokale Entwicklung oder für einen Testlauf passt. Aktiv sein darf immer nur ein Wissensgraph-Anbieter."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"
@@ -31,7 +31,7 @@ lifecycle:
 # and publishes both via ctx.services.provide. No graphPool — there is no Pool
 # to publish.
 #
-# Mutual exclusion: the sibling @omadia/knowledge-graph-neon plugin
+# Mutual exclusion: the sibling @idaria/knowledge-graph-neon plugin
 # declares the same `provides:` set. Both are eligible providers for
 # `knowledgeGraph@1`. The S+8.5 capability-resolver lets one provider win
 # at activate-time; ServicesAccessor.provide() throws on a second registration.
@@ -59,7 +59,7 @@ playbook:
   when_to_use: |
     Empty-Middleware-Setup ohne Postgres (Demos, CI, lokales Dev). Kein
     Persistence-Layer — auf Restart sind alle Sessions/Turns/Entities weg.
-    Für Produktion stattdessen @omadia/knowledge-graph-neon installieren.
+    Für Produktion stattdessen @idaria/knowledge-graph-neon installieren.
 
 permissions:
   memory:

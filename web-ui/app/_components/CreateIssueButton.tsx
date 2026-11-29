@@ -44,11 +44,11 @@ function apiErrorCode(err: unknown): string | null {
 }
 
 /**
- * Global header action: file a GitHub issue without leaving omadia.
+ * Global header action: file a GitHub issue without leaving idaria.
  *
  * Flow: pick a category + describe the problem in any language → the
  * operator's primary connected LLM phrases it into a clean English issue
- * → review/edit → file to byte5ai/omadia as the operator's own GitHub
+ * → review/edit → file to byte5ai/idaria as the operator's own GitHub
  * account (connected on demand via the device flow).
  *
  * The dialog is portalled to <body>: the app header carries a

@@ -33,11 +33,11 @@ describe('<AdminRegistriesPage /> status (#1482)', () => {
       respond({
         registries: [
           {
-            name: 'omadia-public',
-            url: 'https://hub.omadia.ai',
+            name: 'idaria-public',
+            url: 'https://hub.idaria.ai',
             has_token: false,
             status: {
-              name: 'omadia-public',
+              name: 'idaria-public',
               ok: true,
               checked_at: '2026-10-28T08:00:00.000Z',
               plugin_count: 12,

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { ChatSession, ChatSessionStore } from '@omadia/orchestrator';
+import type { ChatSession, ChatSessionStore } from '@idaria/orchestrator';
 import {
   ChatSessionNotOwnedError,
   InvalidSessionIdError,
@@ -11,7 +11,7 @@ import {
   isValidSessionId,
   isWebChatSessionId,
   scrubMcpInputEnvelopes as scrubStoredEnvelopes,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { recordOperatorAudit, type AdminAuditLog } from '../auth/adminAuditLog.js';
 import { LLM_SETUP_HINT } from '../llmSetupHint.js';
@@ -242,9 +242,9 @@ interface ChatSessionDeps {
    * this chat; files no other chat or person references are deleted. Runs
    * after the transcript is gone; a failure is logged, never fails the delete.
    */
-  releaseGenerated?: (scope: string, ownerOmadiaUserId: string | undefined) => Promise<unknown>;
+  releaseGenerated?: (scope: string, ownerIdariaUserId: string | undefined) => Promise<unknown>;
   /** #1753 — remove the markdown transcripts of the chat's scope when it is deleted. */
-  purgeTranscripts?: (sessionScope: string, ownerOmadiaUserId: string | undefined) => Promise<void>;
+  purgeTranscripts?: (sessionScope: string, ownerIdariaUserId: string | undefined) => Promise<void>;
   /** #1757 — the routines that deliver into a chat; absent = no routines feature. */
   routines?: () => ChatRoutinesPort | undefined;
   /**
@@ -461,7 +461,7 @@ export function createChatSessionsRouter(deps: ChatSessionDeps): Router {
       // ADR-0187 (#1986) — the caller's records of generated files made in this
       // chat; only their own rows, so it is safe for a chat that never existed.
       // A failure is logged and never fails the delete.
-      await deps.releaseGenerated?.(id, req.session?.omadia_user_id).catch((err: unknown) => {
+      await deps.releaseGenerated?.(id, req.session?.idaria_user_id).catch((err: unknown) => {
         console.error('[chat-sessions] generated files not released:', err instanceof Error ? err.message : err);
       });
       if (!existed) {
@@ -477,7 +477,7 @@ export function createChatSessionsRouter(deps: ChatSessionDeps): Router {
       if (deps.purgeTranscripts) {
         // ADR-0323 — the graph side keeps to the deleting person's turns: the
         // id was chosen by a client and may share a key with another chat.
-        await deps.purgeTranscripts(id, req.session?.omadia_user_id).then(
+        await deps.purgeTranscripts(id, req.session?.idaria_user_id).then(
           () => {
             transcriptsPurged = true;
           },

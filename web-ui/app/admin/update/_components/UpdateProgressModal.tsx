@@ -39,7 +39,7 @@ import {
  */
 
 const DOCS_UPGRADING_URL =
-  'https://github.com/byte5ai/omadia/blob/main/docs/upgrading.md';
+  'https://github.com/byte5ai/idaria/blob/main/docs/upgrading.md';
 /** After this long without a terminal state the dialog offers a way out; the
  *  sidecar's own health gate is 5 min, so 12 min covers pull + gate + rollback. */
 const STALL_AFTER_MS = 12 * 60_000;

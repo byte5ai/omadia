@@ -2,7 +2,7 @@
  * CLI subscription-backend detection (#309, Phase B).
  *
  * Detects whether a vendor LLM CLI (Claude / Codex / Gemini) is installed on
- * the host AND logged in, so omadia can offer subscription-backed agents and
+ * the host AND logged in, so idaria can offer subscription-backed agents and
  * surface a clear "backend available?" status in the Web UI. This is the
  * "auth = host capability, not a vault secret" model from the #309 plan: the
  * relevant CLI must be installed and authenticated on the host, never an API
@@ -27,7 +27,7 @@
 import { execFile } from 'node:child_process';
 import { accessSync, constants as fsConstants } from 'node:fs';
 import path from 'node:path';
-import { CLI_ENV_SCRUB_KEYS, applyCliProfile } from '@omadia/orchestrator';
+import { CLI_ENV_SCRUB_KEYS, applyCliProfile } from '@idaria/orchestrator';
 
 /** Tri-state: we are honest about what a read-only probe can actually prove. */
 export type CliLoginState = 'yes' | 'no' | 'unknown';

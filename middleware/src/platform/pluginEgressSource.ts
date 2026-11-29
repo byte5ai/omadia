@@ -2,7 +2,7 @@ import { realpathSync } from 'node:fs';
 import { isIP } from 'node:net';
 import path from 'node:path';
 
-import type { LlmProviderCatalog } from '@omadia/llm-provider';
+import type { LlmProviderCatalog } from '@idaria/llm-provider';
 
 import { effectiveKind } from '../api/admin-v1.js';
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';

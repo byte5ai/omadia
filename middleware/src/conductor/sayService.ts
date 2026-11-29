@@ -21,7 +21,7 @@
 // `createEphemeralRun` creates and starts the run atomically — the first `say`
 // can legitimately fire before `attachToWorkflow` has run.
 
-import type { TargetedDeliveryOutcome } from '@omadia/channel-sdk';
+import type { TargetedDeliveryOutcome } from '@idaria/channel-sdk';
 
 import type { ConversationSendRegistry } from '../channels/conversationSendRegistry.js';
 import type { EphemeralAttachment } from './ephemeralAttachmentsStore.js';

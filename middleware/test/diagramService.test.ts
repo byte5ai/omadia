@@ -13,7 +13,7 @@ import {
   hasItxtKeyword,
   PROVENANCE_KEYWORD,
   type DiagramKind,
-} from '@omadia/diagrams';
+} from '@idaria/diagrams';
 
 // Real Kroki PNG — used to prove the service stamps provenance into the bytes
 // it actually stores, not a synthetic stand-in.

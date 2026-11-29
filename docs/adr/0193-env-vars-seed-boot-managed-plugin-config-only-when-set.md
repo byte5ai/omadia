@@ -14,7 +14,7 @@ Accepted
 ## Context and Problem Statement
 
 The boot migrates legacy environment variables into the config of the boot-managed plugins
-it installs. For `@omadia/knowledge-graph-neon` it wrote all four
+it installs. For `@idaria/knowledge-graph-neon` it wrote all four
 `GRAPH_EMBEDDING_BACKFILL_*` keys on the first install, as their schema defaults when the
 variables were unset, and never looked at them again. The plugin reads its config first and
 the variable only when the key is missing, so a variable added later had no effect and nothing

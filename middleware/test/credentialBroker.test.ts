@@ -22,7 +22,7 @@ import {
   type NewCredentialGrantInput,
   type NewCredentialInput,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 import { BrokerDenialError, CredentialBroker, type BrokerAuditEvent, type BrokerFetch } from '../src/credentials/broker.js';
 import { resetBrokerMetrics, getBrokerMetrics } from '../src/credentials/brokerMetrics.js';

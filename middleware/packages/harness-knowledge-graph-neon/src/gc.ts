@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 
 /**
- * @omadia/knowledge-graph-neon — GC quota sweep (palaia Phase 4 /
+ * @idaria/knowledge-graph-neon — GC quota sweep (palaia Phase 4 /
  * OB-73, Slice C).
  *
  * Daily housekeeping that enforces per-scope hard-limits on the Turn

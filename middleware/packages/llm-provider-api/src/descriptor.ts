@@ -4,7 +4,7 @@
  * It is purely declarative data: which wire format to speak, where the API
  * lives, vendor quirks for the OpenAI-compatible adapter, compliance hints for
  * the operator UI, and the models served. The runtime catalog + the resolution
- * seam that consume this live in `@omadia/llm-provider`.
+ * seam that consume this live in `@idaria/llm-provider`.
  */
 import type { ModelClass, ModelInfo } from './models.js';
 import type { EffortLevel } from './types.js';

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (wave 6, W32; issue #1964)
+- **Deciders:** idaria maintainers (wave 6, W32; issue #1964)
 - **Supersedes:** —; refines [ADR-0137](0137-generated-files-are-content-addressed-behind-signed-urls.md)
   (signed links expire with no way back)
 
@@ -66,7 +66,7 @@ Chosen option: **A**.
   behaves as before. The secret never leaves the plugin; the kernel owns only the caller
   rule and the age.
 - **Logging.** Every refusal is logged as `[file-links] renew refused: reason=… route=…
-  key=<12 hex of sha256(key)> user=<omadia user id>`. Neither the URL, the signature nor the
+  key=<12 hex of sha256(key)> user=<idaria user id>`. Neither the URL, the signature nor the
   raw key (which carries the file name) is logged.
 - **Web chat.** A diagram image or file chip whose link is expired at render time, whose image
   fails to load, or that is clicked after expiry calls the route once and swaps the fresh URL
@@ -93,7 +93,7 @@ Chosen option: **A**.
 - 🔴 **Bad:** Renewal works only for files still in the bucket; a file deleted with its chat
   or person (ADR-0187) or by the lifecycle rule renews into a 404 page.
 - 🔴 **Bad:** Rotating a plugin's signing secret still ends every old link for good.
-- ⚪ **Neutral:** Teams and other channels without an omadia session cannot use the route;
+- ⚪ **Neutral:** Teams and other channels without an idaria session cannot use the route;
   they keep expiring links (follow-up if needed: renewal on card refresh).
 
 ## Pros and Cons of the Options
@@ -126,7 +126,7 @@ Chosen option: **A**.
 ### E — Longer TTLs
 
 - 🟢 No code.
-- 🔴 Widens every link, including those forwarded outside omadia, for the full period.
+- 🔴 Widens every link, including those forwarded outside idaria, for the full period.
 
 ## More Information
 

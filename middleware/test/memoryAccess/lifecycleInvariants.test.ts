@@ -7,7 +7,7 @@
  *    before must be named by an `expand` row of its ACL audit log. A deleted
  *    memory is readable by nobody.
  * 2. Scope keys are injective: two different raw scopes never share a graph
- *    partition under `scopeGraphKey` (`OMADIA_INJECTIVE_SCOPE_KEYS=1`).
+ *    partition under `scopeGraphKey` (`IDARIA_INJECTIVE_SCOPE_KEYS=1`).
  *
  * The Postgres jobs (promotion, scratch reaper, auto-merge, decay, backfill,
  * purge) run in `lifecycleInvariants.pg.test.ts`.
@@ -17,8 +17,8 @@ import { describe, it } from 'node:test';
 
 import fc from 'fast-check';
 
-import { scopeGraphKey } from '@omadia/channel-sdk';
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { scopeGraphKey } from '@idaria/channel-sdk';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 const PEOPLE = ['alice', 'bob', 'carol'] as const;
 type Person = (typeof PEOPLE)[number];
@@ -52,7 +52,7 @@ async function world(owners: readonly (readonly Person[])[]) {
       aadObjectId: `aad-${p}`,
       displayName: p,
     });
-    ids[p] = res.omadiaUserId;
+    ids[p] = res.idariaUserId;
   }
   const mks: string[] = [];
   for (const [i, set] of owners.entries()) {
@@ -61,7 +61,7 @@ async function world(owners: readonly (readonly Person[])[]) {
       summary: `memory ${String(i)}`,
       createdBy: `auto:${ids[set[0]!]}`,
       aclOwners: set.map((p) => ids[p]),
-      involvedOmadiaUserIds: set.map((p) => ids[p]),
+      involvedIdariaUserIds: set.map((p) => ids[p]),
     });
     const v = Array.from({ length: DIM }, () => 0);
     v[i % DIM] = 1;
@@ -83,7 +83,7 @@ async function readers(w: World): Promise<Map<string, Set<Person>>> {
     }
     const hits = await w.kg.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: Array.from({ length: DIM }, () => 1),
-      viewerOmadiaUserId: w.ids[p],
+      viewerIdariaUserId: w.ids[p],
       teamVisibility: true,
       minSimilarity: 0.01,
       limit: 100,
@@ -95,7 +95,7 @@ async function readers(w: World): Promise<Map<string, Set<Person>>> {
 
 async function apply(w: World, op: Op): Promise<void> {
   const id = w.mks[op.mk]!;
-  const actor = { actorOmadiaUserId: w.ids[op.actor] };
+  const actor = { actorIdariaUserId: w.ids[op.actor] };
   try {
     if (op.kind === 'add') await w.kg.addOwner(id, w.ids[op.target], actor);
     if (op.kind === 'remove') await w.kg.removeOwner(id, w.ids[op.target], actor);

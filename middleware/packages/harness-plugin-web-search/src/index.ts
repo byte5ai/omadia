@@ -1,5 +1,5 @@
 /**
- * Public surface of `@omadia/plugin-web-search`.
+ * Public surface of `@idaria/plugin-web-search`.
  *
  * Plugin entry-point lives in `./plugin.js` (`activate`) — that one is loaded
  * by the kernel via `manifest.lifecycle.entry`. Everything re-exported here

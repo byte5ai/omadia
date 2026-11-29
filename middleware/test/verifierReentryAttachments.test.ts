@@ -22,8 +22,8 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { LlmRequest } from '@omadia/llm-provider';
-import type { DatasetIngest, KnowledgeGraph } from '@omadia/plugin-api';
+import type { LlmRequest } from '@idaria/llm-provider';
+import type { DatasetIngest, KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { ChatTurnInput } from '../packages/harness-channel-sdk/src/chatAgent.js';
 import type { AttachmentReader } from '../packages/harness-orchestrator/src/tools/readAttachmentTool.js';

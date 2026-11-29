@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import type { Pool, PoolClient, QueryResult } from 'pg';
 
-import { runDecaySweep } from '@omadia/knowledge-graph-neon/dist/decayJob.js';
+import { runDecaySweep } from '@idaria/knowledge-graph-neon/dist/decayJob.js';
 
 // ---------------------------------------------------------------------------
 // FakePool — minimal pg.Pool stand-in that captures SQL+params and returns

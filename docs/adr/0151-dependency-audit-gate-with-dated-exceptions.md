@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from
+- **Deciders:** idaria maintainers (recorded retroactively from
   `.github/scripts/audit-gate.mjs`, `.github/audit-exceptions.json` and
   `docs/security-architecture.md` §4a; fail-on-outage since 2026-09-29, first exception
   2026-10-04 in #1285, production exceptions 2026-10-28, 90 days for both since 2026-11-23 in #2170)

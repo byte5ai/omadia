@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { AgentGraphStore, McpServerConfig, McpServerRow } from '@omadia/orchestrator';
+import type { AgentGraphStore, McpServerConfig, McpServerRow } from '@idaria/orchestrator';
 
 import { McpConfigService } from '../src/services/mcpConfigService.js';
 import {

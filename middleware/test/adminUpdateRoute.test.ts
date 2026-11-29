@@ -28,7 +28,7 @@ import type { AppVersion } from '../src/update/version.js';
 
 const RELEASE = {
   tag: 'v0.75.0',
-  url: 'https://github.com/byte5ai/omadia/releases/tag/v0.75.0',
+  url: 'https://github.com/byte5ai/idaria/releases/tag/v0.75.0',
   publishedAt: '2026-08-13T13:00:41Z',
   prerelease: false,
 };
@@ -301,12 +301,12 @@ describe('GET /api/v1/admin/update/status', () => {
 
   it('passes the detected platform through so the UI can name the real app', async () => {
     const { baseUrl } = harness({
-      platform: { kind: 'fly', appName: 'omadia-middleware-a1b2c3' },
+      platform: { kind: 'fly', appName: 'idaria-middleware-a1b2c3' },
     });
     const body = await readJson<StatusBody>(await fetch(`${baseUrl}/status`));
     assert.deepEqual(body.platform, {
       kind: 'fly',
-      appName: 'omadia-middleware-a1b2c3',
+      appName: 'idaria-middleware-a1b2c3',
     });
   });
 

@@ -9,13 +9,13 @@ import {
 } from '../packages/embedding-adapter-local/src/localEmbeddingClient.js';
 
 /**
- * The one test that runs the REAL model (OM-84 / byte5ai/omadia#1003).
+ * The one test that runs the REAL model (OM-84 / byte5ai/idaria#1003).
  *
  * Opt-in, because the weights are ~144 MB and deliberately not in the repo or
  * the installers. Point it at a fetched model directory:
  *
- *   npm run fetch-model --workspace @omadia/embedding-adapter-local
- *   OMADIA_LOCAL_EMBEDDING_MODEL_DIR=var/embedding-models npm run test
+ *   npm run fetch-model --workspace @idaria/embedding-adapter-local
+ *   IDARIA_LOCAL_EMBEDDING_MODEL_DIR=var/embedding-models npm run test
  *
  * Without the variable it SKIPS rather than passing vacuously — a silent pass
  * here would be worse than no test, since the sibling suite already covers
@@ -27,8 +27,8 @@ import {
  * firing — the exact failure #1003 was about. This test fails first instead.
  */
 
-const modelDir = process.env['OMADIA_LOCAL_EMBEDDING_MODEL_DIR'];
-const missing = modelDir === undefined ? ['(no OMADIA_LOCAL_EMBEDDING_MODEL_DIR)'] : missingModelFiles(modelDir);
+const modelDir = process.env['IDARIA_LOCAL_EMBEDDING_MODEL_DIR'];
+const missing = modelDir === undefined ? ['(no IDARIA_LOCAL_EMBEDDING_MODEL_DIR)'] : missingModelFiles(modelDir);
 const skip =
   missing.length > 0
     ? `local embedding model not available: ${missing.join(', ')}`

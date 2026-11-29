@@ -82,22 +82,22 @@ Companion to `spec.md`. File-by-file changes, sequencing, and verification mappe
 
 ### T3.1 — publish workflow
 - Add image build+push to the **existing release flow** (extend `release.yml` / `auto-release.yml`) rather than a standalone workflow, unless a separate `publish-images.yml` is cleaner. Use `docker/setup-qemu-action` + `docker/setup-buildx-action` + `docker/build-push-action` with `platforms: linux/amd64,linux/arm64`.
-- Targets: `ghcr.io/byte5ai/omadia-middleware` (context `.`, `Dockerfile`) and `ghcr.io/byte5ai/omadia-web-ui` (context `web-ui`, `web-ui/Dockerfile`, build-arg `MIDDLEWARE_URL=http://middleware:8080`).
+- Targets: `ghcr.io/byte5ai/idaria-middleware` (context `.`, `Dockerfile`) and `ghcr.io/byte5ai/idaria-web-ui` (context `web-ui`, `web-ui/Dockerfile`, build-arg `MIDDLEWARE_URL=http://middleware:8080`).
 - Auth: `permissions: packages: write`, `GITHUB_TOKEN` login to `ghcr.io`.
 - Tags (**D1**): `X.Y.Z` + `X.Y` + `latest` on GitHub Release; `edge` + `sha-<short>` on every push to `main`. Set `org.opencontainers.image.{source,revision,version,licenses}` labels.
 - After first publish: mark both GHCR packages **public**.
 
 ### T3.2 — flip `docker-compose.yaml` to pull
-- `middleware.image: ghcr.io/byte5ai/omadia-middleware:${OMADIA_VERSION:-<tag>}`, drop `build:` from the core file (now lives only in `docker-compose.build.yaml`).
+- `middleware.image: ghcr.io/byte5ai/idaria-middleware:${IDARIA_VERSION:-<tag>}`, drop `build:` from the core file (now lives only in `docker-compose.build.yaml`).
 - Same for `web-ui`.
-- `middleware.image: ghcr.io/byte5ai/omadia-middleware:${OMADIA_VERSION:-latest}` (**D1** — default `latest` = newest release, overridable). Document `OMADIA_VERSION` in `.env.example` / README.
+- `middleware.image: ghcr.io/byte5ai/idaria-middleware:${IDARIA_VERSION:-latest}` (**D1** — default `latest` = newest release, overridable). Document `IDARIA_VERSION` in `.env.example` / README.
 
 ### T3.3 — README quickstart finalization
-- Document the pull-based `docker compose up -d`, the `OMADIA_VERSION` pin, and the contributor build command.
+- Document the pull-based `docker compose up -d`, the `IDARIA_VERSION` pin, and the contributor build command.
 - Measure cold pull-to-UI on a reference connection; set the timing claim to the measured value (**D3** — keep "60-second" only if the measurement supports it, else soften).
 
 **Verify P3:**
-- AC7: from a machine with no cache, `docker pull ghcr.io/byte5ai/omadia-middleware:<tag>` (and web-ui) succeeds without auth; `docker buildx imagetools inspect` shows both arches.
+- AC7: from a machine with no cache, `docker pull ghcr.io/byte5ai/idaria-middleware:<tag>` (and web-ui) succeeds without auth; `docker buildx imagetools inspect` shows both arches.
 - AC8: time `docker compose up -d` cold → UI reachable; record the figure; update README + this plan.
 
 ---
@@ -113,10 +113,10 @@ Companion to `spec.md`. File-by-file changes, sequencing, and verification mappe
 - [x] P1: README quickstart + "Optional features" rewrite (via byte5-social-media skill, anti-AI self-review passed); compose ANTHROPIC comment fixed
 - [x] P2: core compose; storage/diagrams/embeddings/build overlays; `.env.example` audit
 - [x] P2 verify: built core from source + booted on remapped ports → 3 containers, middleware healthy, graceful degradation in logs, no crash, /health 200; storage overlay also booted end-to-end (minio healthy → minio-init exit 0 → middleware healthy, tigris ENABLED). All compose merge combos pass `docker compose config`.
-- [x] P3: GHCR multi-arch publish activated in release.yml (edge on main, semver+latest on release — D1; publishes both `v`-prefixed and bare tags); compose pulls `${OMADIA_VERSION:-latest}`; README timing left per D3 (softened to honest "Quickstart" — no live AC8 measurement possible pre-publish)
+- [x] P3: GHCR multi-arch publish activated in release.yml (edge on main, semver+latest on release — D1; publishes both `v`-prefixed and bare tags); compose pulls `${IDARIA_VERSION:-latest}`; README timing left per D3 (softened to honest "Quickstart" — no live AC8 measurement possible pre-publish)
 - [ ] P3 verify: AC7 (multi-arch GHCR pull) + AC8 (cold pull-to-UI timing) — **CI/post-merge only** (images don't exist until the workflow runs on a release)
 - [x] Dual review round 1: /code-review (high) — 2 findings fixed (v-prefix tag, :latest bootstrap note); Forge/Codex — sole BLOCKER (minio mc healthcheck) empirically REFUTED (image bundles mc, chain boots), NIT (embeddings needs network) addressed
-- [x] Dual review round 2 (on converged state): /code-review — `OMADIA_VERSION` pin docs wrongly named middleware/.env (compose interpolation reads only shell/root `.env`) → fixed in compose header + README; Forge — v-prefix fix validated correct, SHOULD-FIX (hand-rolled `:latest` could re-point to older release) → switched to `flavor: latest=auto`, NIT (header comment) → fixed. YAML re-validated, compose configs green.
+- [x] Dual review round 2 (on converged state): /code-review — `IDARIA_VERSION` pin docs wrongly named middleware/.env (compose interpolation reads only shell/root `.env`) → fixed in compose header + README; Forge — v-prefix fix validated correct, SHOULD-FIX (hand-rolled `:latest` could re-point to older release) → switched to `flavor: latest=auto`, NIT (header comment) → fixed. YAML re-validated, compose configs green.
 - [x] Merged `origin/main` (already current), committed (`232739b`), pushed `feat/336-minimal-onboarding-stack`, opened **PR #339** linking #336. Awaiting user merge to main (self-merge blocked).
 - [x] CI fix: the only red checks were `audit (high+critical)` from a **pre-existing** `undici` advisory (published 2026-06-18 14:28 UTC; main green only because its audit ran earlier — same lockfile fails today). Not caused by #336 (no dep changes in the original diff). Fix folded into this PR per user: middleware `undici ^8.3.0→^8.5.0` (direct, patched), web-ui `overrides.undici ^7.28.0` (transitive). Both audit gates pass locally; `Agent`/`fetch` exports verified stable in 8.5.0; the cold-worktree `tsc` TS2307 errors are unrelated (unbuilt workspace `dist/`, CI builds first).
 

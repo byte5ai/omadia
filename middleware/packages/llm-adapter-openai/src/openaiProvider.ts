@@ -28,7 +28,7 @@
  *    on OpenAI-compatible servers (Mistral / Ollama / vLLM / Azure only speak
  *    the legacy param). Discriminated by the adapter id (`openai` vs not).
  */
-import { admitModelCall, isOpenAiReasoningModel } from '@omadia/llm-provider-api';
+import { admitModelCall, isOpenAiReasoningModel } from '@idaria/llm-provider-api';
 import type OpenAI from 'openai';
 import { APIConnectionError, APIConnectionTimeoutError } from 'openai';
 
@@ -49,7 +49,7 @@ import type {
   ToolChoice,
   ToolResultPart,
   ToolSpec,
-} from '@omadia/llm-provider-api';
+} from '@idaria/llm-provider-api';
 
 /** Provide EITHER a ready-made `client` OR an `apiKey` (+ optional `baseURL`) for
  *  the adapter to build one via `createOpenAiClient`. At least one is required;

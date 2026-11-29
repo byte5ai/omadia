@@ -14,7 +14,7 @@ const ADDABLE: ReadonlyArray<Exclude<CanvasNodeKind, 'agent' | 'tool' | 'channel
   'schedule',
 ];
 
-export const DND_MIME = 'application/x-omadia-builder-node';
+export const DND_MIME = 'application/x-idaria-builder-node';
 
 /**
  * Left rail — drag-to-add palette. Sets a typed drag payload the canvas

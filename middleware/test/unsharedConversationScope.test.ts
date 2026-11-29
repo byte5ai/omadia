@@ -5,7 +5,7 @@ import {
   formatSessionScope,
   parseSessionScope,
   unsharedConversationScope,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 // #575 D7 — a channel turn must never land in a SHARED scope.
 //

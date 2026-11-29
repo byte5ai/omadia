@@ -14,7 +14,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 import type { ChatTurnInput } from '../../packages/harness-channel-sdk/src/chatAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -24,12 +24,12 @@ import { readersOf, unionLabels, type LabelSet } from '../../packages/harness-or
 import { createDiscretionTurnState } from '../../packages/harness-orchestrator/src/discretion/turnLabels.js';
 import type { DiscretionAuditEntry, DiscretionPort } from '../../packages/harness-orchestrator/src/discretion/port.js';
 import { scriptedModel, text, toolCalls } from '../_helpers/replayTurnFixture.js';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 import {
   NativeToolRegistry as DistNativeToolRegistry,
   Orchestrator as DistOrchestrator,
   turnContext as distTurnContext,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import { RAW_EMAIL, countingService } from '../_helpers/privacyEgressHarness.js';
 
 const SECRET = 'Paula verlässt das Unternehmen zum Monatsende';
@@ -40,7 +40,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },
@@ -322,7 +322,7 @@ describe('mask at entry with the privacy shield (criterion 18)', () => {
         {
           name: 'query_hr_people',
           domain: 'hr',
-          agentId: '@omadia/odoo-hr',
+          agentId: '@idaria/odoo-hr',
           spec: { name: 'query_hr_people', description: 'HR people', input_schema: { type: 'object', properties: {}, required: [] } },
           handle: async () => RECORD,
         },

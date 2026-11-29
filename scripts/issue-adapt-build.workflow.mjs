@@ -131,7 +131,7 @@ const WORKTREE_NOTES = [
   '- Your isolated worktree has no node_modules. Symlink from the primary checkout first:',
   '    ln -s ' + REPO_PATH + '/middleware/node_modules middleware/node_modules',
   '    ln -s ' + REPO_PATH + '/web-ui/node_modules web-ui/node_modules',
-  '  If workspace resolution then breaks (@omadia/* not found), remove the symlink and run a real',
+  '  If workspace resolution then breaks (@idaria/* not found), remove the symlink and run a real',
   '  `npm install` in that folder instead.',
   '- If node is the wrong version: export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"',
 ].join('\n')

@@ -1,7 +1,7 @@
 import type {
   ChannelKeyDirectory,
   ChannelKeyEntry,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * Aggregator over every channel-plugin's `ChannelKeyDirectory`. One

@@ -13,11 +13,11 @@ import { dirname, resolve } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import type { ChannelReadinessProvider, ChatTurnInput, MeetingSourceProvider, SemanticAnswer } from '@omadia/channel-sdk';
-import { admitModelCall } from '@omadia/llm-provider';
-import { createDataPlanGuard, readersOf, unionLabels } from '@omadia/orchestrator';
-import type { AgentSpeaker, DataPlanGuard } from '@omadia/plugin-api';
-import { meterModelCalls } from '@omadia/usage-telemetry';
+import type { ChannelReadinessProvider, ChatTurnInput, MeetingSourceProvider, SemanticAnswer } from '@idaria/channel-sdk';
+import { admitModelCall } from '@idaria/llm-provider';
+import { createDataPlanGuard, readersOf, unionLabels } from '@idaria/orchestrator';
+import type { AgentSpeaker, DataPlanGuard } from '@idaria/plugin-api';
+import { meterModelCalls } from '@idaria/usage-telemetry';
 import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';

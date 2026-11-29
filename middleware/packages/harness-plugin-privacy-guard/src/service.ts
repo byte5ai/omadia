@@ -58,8 +58,8 @@ import type {
   ToolErrorEntry,
   ToolPIIField,
   UnresolvedSurrogateCountOptions,
-} from '@omadia/plugin-api';
-import { isControlFlowToolResult } from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
+import { isControlFlowToolResult } from '@idaria/plugin-api';
 
 import { createDatasetStore } from './v4/datasetStore.js';
 import { createShapeClassifier } from './v4/shapeClassifier.js';
@@ -144,7 +144,7 @@ function collectIdentityValues(value: unknown, out: Set<string>): void {
 }
 
 /**
- * The canvas orchestrator's producer tools (`@omadia/ui-orchestrator`
+ * The canvas orchestrator's producer tools (`@idaria/ui-orchestrator`
  * plugin.ts). Their results are still INTERNED — a `datasetId` publish
  * resolves real rows — but they skip the Haiku schema classifier: its verdict
  * only feeds the receipt's `identityValuesOnWire` count (never masking), and

@@ -11,7 +11,7 @@
  *     including from-source runs and the desktop app.
  *
  *  2. **OS user.** With `runAsUser` set (the container image sets
- *     `MCP_STDIO_RUN_AS=omadia-mcp`), the command is started through
+ *     `MCP_STDIO_RUN_AS=idaria-mcp`), the command is started through
  *     `sudo -n -E -H -u <user> -- <command> <args…>`. The child then runs under
  *     its own UID: it cannot read the middleware's `/proc/<pid>/environ`
  *     (VAULT_KEY, DATABASE_URL, provider keys) nor the `0700` data directory.

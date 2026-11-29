@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main).
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main).
   Provider-aware auth is OB-49, the runtime provider toggle OB-50 ("D1=C Hybrid").
 
 ## Context and Problem Statement

@@ -172,7 +172,7 @@ async function openStream(opts: OpenOptions = {}): Promise<Stream> {
       provider: 'local',
       exp: opts.exp ?? NOW_S + HOUR_S,
     },
-    cookies: opts.cookie === null ? {} : { omadia_session: opts.cookie ?? TOKEN },
+    cookies: opts.cookie === null ? {} : { idaria_session: opts.cookie ?? TOKEN },
   } as unknown as Request;
   const res = new FakeResponse();
   assert.ok(handler, 'route registered');

@@ -3,7 +3,7 @@
  *
  * A plugin that writes generated files to an object store (Office exports,
  * rendered diagrams) records every key a turn produced. The kernel files the
- * key under the turn's person (canonical omadia user id) and chat
+ * key under the turn's person (canonical idaria user id) and chat
  * (`sessionScope`). The same bytes produced in two chats share one
  * content-addressed object, so a key has one record per (person, chat).
  *

@@ -13,10 +13,10 @@ import { describe, it } from 'node:test';
 
 import express from 'express';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { backfillGraph, createMergeCandidateDetector } from '@omadia/orchestrator-extras';
-import { runDecaySweep } from '@omadia/knowledge-graph-neon/dist/decayJob.js';
-import type { EmbeddingClient } from '@omadia/plugin-api';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { backfillGraph, createMergeCandidateDetector } from '@idaria/orchestrator-extras';
+import { runDecaySweep } from '@idaria/knowledge-graph-neon/dist/decayJob.js';
+import type { EmbeddingClient } from '@idaria/plugin-api';
 
 import { createMemoryPurgeRouter } from '../../src/routes/memoryPurge.js';
 import { invoke } from '../_helpers/httpInvoke.js';
@@ -255,7 +255,7 @@ describe('memory lifecycle invariants on Neon: jobs that age, merge and erase me
         continue;
       }
       const owners = (node.props['acl_owners'] as string[] | undefined) ?? [];
-      if (owners.includes(selector)) kept.push(`${r.external_id}: still owned by alice's omadia id`);
+      if (owners.includes(selector)) kept.push(`${r.external_id}: still owned by alice's idaria id`);
       const audit = await graph.listMemoryAclAudit(r.external_id);
       if (!audit.some((a) => a.action === 'shrink')) kept.push(`${r.external_id}: no shrink row`);
     }

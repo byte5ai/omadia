@@ -74,10 +74,10 @@ interface AuthDeps {
   /**
    * Slice 1b-channel-web — optional adapter that resolves the just-
    * authenticated identity into a KG `User`-Cluster + `ChannelIdentity`
-   * pair and returns the cluster-root `omadiaUserId`. Wired by the
+   * pair and returns the cluster-root `idariaUserId`. Wired by the
    * bootstrap when the `knowledgeGraph` capability is available; left
    * undefined for tests / kg-shell-only deployments. When undefined the
-   * session cookie still mints fine, just without the `omadia_user_id`
+   * session cookie still mints fine, just without the `idaria_user_id`
    * claim — chat ingest stays anonymous for that user.
    */
   resolveChannelIdentity?: (input: {
@@ -113,8 +113,8 @@ interface AuthDeps {
    * `anthropic_api_key` vault write on /setup. Kept as an explicit
    * dependency rather than hardcoding bootstrap.ts constants so the
    * wiring stays inspectable from this router file alone. Expected
-   * values: `@omadia/orchestrator`, `@omadia/orchestrator-extras`,
-   * `@omadia/verifier`.
+   * values: `@idaria/orchestrator`, `@idaria/orchestrator-extras`,
+   * `@idaria/verifier`.
    */
   anthropicKeyConsumers?: readonly string[];
   /**
@@ -395,7 +395,7 @@ export function createAuthRouter(deps: AuthDeps): Router {
     // Also clear the non-secret UI-prefs cookie (1-year max-age). On a shared
     // browser this stops the next user's first server paint from rendering the
     // previous user's palette/theme until the client's getUiPrefs() corrects it.
-    res.clearCookie('omadia-ui-prefs', { path: '/' });
+    res.clearCookie('idaria-ui-prefs', { path: '/' });
 
     // Surface the IdP-side logout URL when the session was minted from an
     // oidc-provider so the SPA can bounce the browser to it. For local
@@ -608,18 +608,18 @@ interface MintArgs {
   signingKey: Uint8Array;
   /**
    * Slice 1b-channel-web — optional. Returns the cluster-root
-   * `omadiaUserId` for the just-authenticated identity. Failure is
+   * `idariaUserId` for the just-authenticated identity. Failure is
    * non-fatal: the session still mints, just without the
-   * `omadia_user_id` claim. Caller is responsible for catching/logging.
+   * `idaria_user_id` claim. Caller is responsible for catching/logging.
    */
   resolveChannelIdentity?: AuthDeps['resolveChannelIdentity'];
 }
 
 async function mintSessionAndSetCookie(args: MintArgs): Promise<void> {
-  let omadiaUserId: string | undefined;
+  let idariaUserId: string | undefined;
   if (args.resolveChannelIdentity) {
     try {
-      omadiaUserId = await args.resolveChannelIdentity({
+      idariaUserId = await args.resolveChannelIdentity({
         provider: args.provider.id,
         providerUserId: args.success.providerUserId,
         email: args.success.email,
@@ -637,7 +637,7 @@ async function mintSessionAndSetCookie(args: MintArgs): Promise<void> {
       display_name: args.success.displayName,
       role: 'admin',
       provider: args.provider.id,
-      ...(omadiaUserId ? { omadia_user_id: omadiaUserId } : {}),
+      ...(idariaUserId ? { idaria_user_id: idariaUserId } : {}),
       sv: args.account.sessionVersion,
       uid: args.account.id,
       // `sid` (a fresh random id for this sign-in) is stamped by signSession.

@@ -1,6 +1,6 @@
 /**
  * Usage audit log: who (which key) called what, when. Introduced by issue
- * #438 inside `@omadia/channel-api`, moved here by issue #439.
+ * #438 inside `@idaria/channel-api`, moved here by issue #439.
  *
  * Vault-backed like `apiKeyStore.ts` (no DB migration for v1), stored as one
  * JSON array under a single fixed vault key. Capped at `MAX_ENTRIES` — this
@@ -65,14 +65,14 @@ export const USAGE_LOG_VAULT_KEY = VAULT_KEY;
 
 /**
  * Process-wide write queue. Two `AuditLog` instances write the SAME vault
- * entry — `@omadia/channel-api`'s (chat) and the kernel's public MCP endpoint
+ * entry — `@idaria/channel-api`'s (chat) and the kernel's public MCP endpoint
  * (#1329) — and each does read-modify-write. A queue per instance would let
  * them interleave and drop each other's appends; one queue for the process
  * serializes both. Held on `globalThis` under a registry symbol so it stays
  * ONE queue even when this package is loaded twice (a plugin resolving its
  * own copy, `src` vs `dist`).
  */
-const QUEUE_SLOT = Symbol.for('@omadia/api-key-auth/usage-log-write-queue');
+const QUEUE_SLOT = Symbol.for('@idaria/api-key-auth/usage-log-write-queue');
 
 interface QueueHolder {
   [QUEUE_SLOT]?: Promise<void>;

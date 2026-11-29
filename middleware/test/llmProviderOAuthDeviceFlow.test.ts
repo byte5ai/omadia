@@ -17,7 +17,7 @@ import {
   refreshAccessToken,
   requestUserCode,
   type FetchLike,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 /** A programmable fetch double that records the last request. */
 function fakeFetch(

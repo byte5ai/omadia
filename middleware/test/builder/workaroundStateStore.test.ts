@@ -17,9 +17,9 @@ function makeWorkaround(overrides: Partial<Workaround> = {}): Workaround {
     issueRef:
       overrides.issueRef ?? {
         owner: 'byte5ai',
-        repo: 'omadia',
+        repo: 'idaria',
         number: 42,
-        url: 'https://github.com/byte5ai/omadia/issues/42',
+        url: 'https://github.com/byte5ai/idaria/issues/42',
       },
   };
 }

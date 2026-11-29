@@ -14,7 +14,7 @@ import {
   type ModelClassificationRequest,
   type ModelClassificationResult,
   type PrivacyGuardService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   appendConfigEntry,
@@ -428,7 +428,7 @@ function harness(opts: {
           get: <T,>(name: string) =>
             (name === 'installedRegistry' ? installedRegistry : services[name]) as T | undefined,
           providedBy: (owner: string, name: string) =>
-            owner === '@omadia/integration-odoo' &&
+            owner === '@idaria/integration-odoo' &&
             name in services &&
             !(opts.squatted ?? []).includes(name),
         },

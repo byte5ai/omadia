@@ -5,8 +5,8 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { InMemoryMemoryStore } from '@omadia/memory';
-import { MembersIndex, membersIndexRoot, membersTierKey, MemoryBinder } from '@omadia/orchestrator';
+import { InMemoryMemoryStore } from '@idaria/memory';
+import { MembersIndex, membersIndexRoot, membersTierKey, MemoryBinder } from '@idaria/orchestrator';
 import { parseSessionScope } from '../packages/harness-channel-sdk/src/scopeId.js';
 
 const AGENT = 'agent-x';

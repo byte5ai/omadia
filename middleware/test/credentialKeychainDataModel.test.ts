@@ -23,7 +23,7 @@ import {
   type CredentialGrant,
   type EncryptedSecretMaterial,
   type Principal,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 const ALICE = makePrincipal('user', 'Alice@Example.com') as Principal;
 const SHOUTY_ALICE = makePrincipal('user', 'ALICE@EXAMPLE.COM') as Principal;

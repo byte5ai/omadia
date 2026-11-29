@@ -41,7 +41,7 @@
  * "0 cost" anomaly instead of crashing.
  */
 
-import type { LlmUsage } from '@omadia/llm-provider';
+import type { LlmUsage } from '@idaria/llm-provider';
 
 export interface ModelPrice {
   /** USD per 1M input tokens (uncached). */

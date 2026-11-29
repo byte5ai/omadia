@@ -12,7 +12,7 @@ import {
 } from '../../../../_lib/teamsIdentity';
 
 /**
- * The provisioning run's timeline (byte5ai/omadia#915).
+ * The provisioning run's timeline (byte5ai/idaria#915).
  *
  * THE PROBLEM THIS SOLVES. Provisioning takes minutes and the middleware used
  * to persist exactly five facts about it — the five chain states. The panel

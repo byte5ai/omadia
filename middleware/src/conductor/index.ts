@@ -2,15 +2,15 @@ import { randomUUID } from 'node:crypto';
 
 import type { Express, RequestHandler } from 'express';
 import type { Pool } from 'pg';
-import type { OrchestratorRegistry } from '@omadia/orchestrator';
+import type { OrchestratorRegistry } from '@idaria/orchestrator';
 import {
   addressedAgentForEvent,
   speakingIdentityFor,
   type DefaultChannelBotKey,
 } from './channelBotOwnership.js';
-import type { JsonObject } from '@omadia/conductor-core';
+import type { JsonObject } from '@idaria/conductor-core';
 
-import type { RoleHolderRegistry, RoleHolderSource } from '@omadia/channel-sdk';
+import type { RoleHolderRegistry, RoleHolderSource } from '@idaria/channel-sdk';
 
 import { runConductorMigrations } from './migrator.js';
 import { buildRoleHolderRegistry, holdersOnly } from './roleHolderResolver.js';
@@ -19,7 +19,7 @@ import { ConductorRunStore } from './runStore.js';
 import type { ConductorRun } from './runStore.js';
 import { ConductorAwaitStore } from './awaitStore.js';
 import type { ConductorAwait } from './awaitStore.js';
-import type { ApprovalReminder } from '@omadia/plugin-api';
+import type { ApprovalReminder } from '@idaria/plugin-api';
 import { ConductorRoleStore } from './roleStore.js';
 import { RoleMembershipSnapshot } from './roleMembership.js';
 import { ConductorScheduleStore } from './scheduleStore.js';

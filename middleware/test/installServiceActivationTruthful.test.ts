@@ -29,7 +29,7 @@ import type {
 import { InstallService } from '../src/plugins/installService.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { SecretVault } from '../src/secrets/vault.js';
-import { ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 const MANIFEST = {
   schema_version: '1',
@@ -192,11 +192,11 @@ void describe('install reports activation truthfully (#470 P5)', () => {
     });
     await install(service, pluginId);
     const installed = registry.get(pluginId)!;
-    await registry.register({ ...installed, unresolved_requires: ['@omadia/foo@1'] });
+    await registry.register({ ...installed, unresolved_requires: ['@idaria/foo@1'] });
 
     await service.reactivate(pluginId);
 
-    assert.deepEqual(registry.get(pluginId)?.unresolved_requires, ['@omadia/foo@1']);
+    assert.deepEqual(registry.get(pluginId)?.unresolved_requires, ['@idaria/foo@1']);
   });
 
   void it('does not wait for the circuit breaker to flip the status', async () => {

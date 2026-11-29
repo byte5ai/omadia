@@ -18,8 +18,8 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import type { LlmRequest } from '@omadia/llm-provider';
-import type { PrivacyGuardService } from '@omadia/plugin-api';
+import type { LlmRequest } from '@idaria/llm-provider';
+import type { PrivacyGuardService } from '@idaria/plugin-api';
 
 import { LocalSubAgent } from '../../packages/harness-orchestrator/src/localSubAgent.js';
 import { NativeToolRegistry } from '../../packages/harness-orchestrator/src/nativeToolRegistry.js';

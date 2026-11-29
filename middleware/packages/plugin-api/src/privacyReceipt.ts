@@ -67,7 +67,7 @@ export interface BypassedToolEntry {
    *  `confluence_get_page`. */
   readonly toolName: string;
   /** The originating plugin's agent-id (its manifest `identity.id`), e.g.
-   *  `@omadia/integration-confluence`. */
+   *  `@idaria/integration-confluence`. */
   readonly pluginId: string;
   /** Why the bypass fired this turn. `operator_setting` — the operator
    *  picked `bypass` (or scoped this tool via per-tool override) on the
@@ -531,7 +531,7 @@ export interface PrivacyStructuredPayloadRequest {
 /**
  * A datasetId resolved back to its real rows + column schema, for a
  * server-side renderer that materializes a file the user downloads (e.g.
- * `@omadia/plugin-office`'s `create_xlsx`). The rows are REAL values — the
+ * `@idaria/plugin-office`'s `create_xlsx`). The rows are REAL values — the
  * caller MUST keep them server-side and only emit a derived artifact (a file
  * the authorized user receives), never echo them onto the LLM wire. Same
  * privacy posture as `v4_render_answer`, which fills real values into the

@@ -16,7 +16,7 @@
  * offered in every agent's tool list; dispatch is the registry's generic path.
  */
 
-import type { NativeToolSpec } from '@omadia/plugin-api';
+import type { NativeToolSpec } from '@idaria/plugin-api';
 
 import type { PluginCatalog } from '../manifestLoader.js';
 import type { NotificationRouter } from '../../platform/notificationRouter.js';

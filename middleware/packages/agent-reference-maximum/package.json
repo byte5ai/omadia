@@ -1,5 +1,5 @@
 {
-  "name": "@omadia/agent-reference-maximum",
+  "name": "@idaria/agent-reference-maximum",
   "version": "0.4.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
-    "@omadia/plugin-api": "*",
-    "@omadia/plugin-ui-helpers": "*",
+    "@idaria/plugin-api": "*",
+    "@idaria/plugin-ui-helpers": "*",
     "express": "^5.1.0",
     "zod": "^4.0.0"
   },

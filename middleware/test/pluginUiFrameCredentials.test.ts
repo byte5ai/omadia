@@ -43,7 +43,7 @@ import { createAuthRouter } from '../src/routes/auth.js';
 import { createPluginUiStaticRouter } from '../src/routes/pluginUiStatic.js';
 import { invoke } from './_helpers/httpInvoke.js';
 
-const PLUGIN_ID = '@omadia/example-ui';
+const PLUGIN_ID = '@idaria/example-ui';
 const SIGNING_KEY = new Uint8Array(32).fill(7);
 const OPERATOR = 'operator@example.com';
 
@@ -90,7 +90,7 @@ before(async () => {
         markLoginNow: async () => undefined,
       } as unknown as UserStore,
       signingKey: SIGNING_KEY,
-      publicBaseUrl: 'https://omadia.example',
+      publicBaseUrl: 'https://idaria.example',
       defaultReturnPath: '/',
       setupAllowed: false,
     }),
@@ -122,7 +122,7 @@ async function login(): Promise<string> {
   assert.equal(res.status, 200);
   const raw = res.headers['set-cookie'];
   const cookies = Array.isArray(raw) ? raw.map(String) : [String(raw)];
-  const session = cookies.find((c) => c.startsWith('omadia_session='));
+  const session = cookies.find((c) => c.startsWith('idaria_session='));
   assert.ok(session, 'login did not set a session cookie');
   return session;
 }
@@ -190,7 +190,7 @@ describe('plugin UI frame credentials — the served document stays confined', (
 
   it('serves the scoped plugin id the host page now accepts', async () => {
     // Companion to the web-ui regex fix: the id travels percent-encoded as ONE
-    // path segment and Express decodes it, so `@omadia/example-ui` resolves
+    // path segment and Express decodes it, so `@idaria/example-ui` resolves
     // here. If either half of that round-trip changes, this goes red.
     const res = await invoke(app, 'GET', `${bundleRoot}index.html`);
     assert.equal(res.status, 200);

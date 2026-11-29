@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main). The
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main). The
   connect-time guard is #91 (PR #113); the MCP OAuth guard epic #459 W9 (PR #550); the
   operator outbound rule #1341 / #1342 (PR #1423); Conductor webhooks #437.
 
@@ -79,7 +79,7 @@ Chosen option: **A**.
 - 🟢 **Good:** Intranet MCP servers and registries work without an escape hatch.
 - 🔴 **Bad:** The operator rule has a rebinding gap, accepted: the MCP SDK transports and the
   registry fetch resolve the name again when they connect and expose no way to pin the
-  checked address. Redirect handling there is the SDK's default, not an omadia control.
+  checked address. Redirect handling there is the SDK's default, not an idaria control.
 - 🔴 **Bad:** The operator rule is a meaningful control only with `MCP_STDIO_ENABLED=false`;
   with stdio on, the same administrator can start any process anyway.
 - 🔴 **Bad:** Two modules are named `ssrfGuard.ts` (`platform/` and `services/`) with

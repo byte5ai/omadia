@@ -18,7 +18,7 @@ settles the automated half only; §2 and §3 below are still the parts a human h
 | Guard | What it proves | Status |
 |---|---|---|
 | ~~core-decoupling ratchet (#470)~~ | Core carries **no** Dev Platform reference — code path, config key, i18n key, fixture string or comment | **DONE, then RETIRED.** All **14** zones reached CLEAN: peak 3,448 → 214 at C10 → **0** at C13. C14 removed the script, its detector test, the baseline file and the CI job — see the closing note below. |
-| `middleware/test/devplatform/**` (58 files) | The behaviour itself, at unit/integration level. These **moved with the plugin** and must stay green in the new repo | **Moved** — deleted from core in C10; `byte5ai/omadia-dev-platform` owns them |
+| `middleware/test/devplatform/**` (58 files) | The behaviour itself, at unit/integration level. These **moved with the plugin** and must stay green in the new repo | **Moved** — deleted from core in C10; `byte5ai/idaria-dev-platform` owns them |
 | `middleware/test/auth/staticPublicPathsClosedSet.test.ts` | `STATIC_PUBLIC_PATHS` is a closed, core-owned set — core exempts nothing from the session gate on a plugin's behalf, and a path off the list 401s before routing | **In place (C12).** Mutation-checked: restoring either deleted exemption fails the suite and names it |
 | §2 capability matrix below | Nothing is silently dropped in the move | **Written here; not yet automated** |
 | §3 install/uninstall | The result is genuinely installable | **Not yet built** — needs P3/P4 |
@@ -29,7 +29,7 @@ The counter ran from 2026-07-30 (#539) to 2026-08-21 (C14). It peaked at **3,448
 references, fell to 214 at C10 and hit **0** at C13, where the floor was pinned permanently.
 C14 deleted `scripts/check-core-decoupling.mjs`, its colocated detector test,
 `decoupling-baseline.json` and the CI job: the extraction is complete, the plugin lives at
-`byte5ai/omadia-dev-platform`, and a guard with nothing left to guard is maintenance rather
+`byte5ai/idaria-dev-platform`, and a guard with nothing left to guard is maintenance rather
 than safety.
 
 What it was, and what it never was: a per-zone count that could only fall — aggregate-only

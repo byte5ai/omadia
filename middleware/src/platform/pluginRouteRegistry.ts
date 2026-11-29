@@ -40,7 +40,7 @@ declare module 'express-serve-static-core' {
  * from the stack.
  *
  * Design note: we accept `unknown` at the plugin-API boundary because
- * `@omadia/plugin-api` must not depend on Express. At mount time
+ * `@idaria/plugin-api` must not depend on Express. At mount time
  * the kernel narrows to the real Router shape — a type mismatch surfaces
  * here as a loud error, not as a silent no-op.
  *

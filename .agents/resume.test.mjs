@@ -9,17 +9,17 @@ import test from 'node:test';
 const resume = fileURLToPath(new URL('./resume', import.meta.url));
 
 test('resume restores shell activation after snapshot profiles are reset', () => {
-  const home = mkdtempSync(join(tmpdir(), 'omadia-resume-'));
+  const home = mkdtempSync(join(tmpdir(), 'idaria-resume-'));
   try {
     const bin = join(home, 'bin');
     mkdirSync(bin);
-    mkdirSync(join(home, '.config/omadia'), { recursive: true });
+    mkdirSync(join(home, '.config/idaria'), { recursive: true });
     // Database startup is unrelated to shell activation. Keep this test
     // runnable without Docker or sudo while exercising the real resume script.
     writeFileSync(join(bin, 'sudo'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     writeFileSync(
-      join(home, '.config/omadia/orb-env.sh'),
-      'export OMADIA_TEST_ACTIVATIONS=$((${OMADIA_TEST_ACTIVATIONS:-0} + 1))\n',
+      join(home, '.config/idaria/orb-env.sh'),
+      'export IDARIA_TEST_ACTIVATIONS=$((${IDARIA_TEST_ACTIVATIONS:-0} + 1))\n',
     );
     const env = { HOME: home, PATH: `${bin}:/usr/local/bin:/usr/bin:/bin` };
     for (let activation = 0; activation < 2; activation++) {
@@ -29,7 +29,7 @@ test('resume restores shell activation after snapshot profiles are reset', () =>
       execFileSync('/bin/bash', [resume], { env });
       const output = execFileSync(
         '/bin/bash',
-        ['-lc', 'printf "%s %s" "${OMADIA_TEST_ACTIVATIONS:-0}" "$PROFILE_CONTROL"'],
+        ['-lc', 'printf "%s %s" "${IDARIA_TEST_ACTIVATIONS:-0}" "$PROFILE_CONTROL"'],
         { env, encoding: 'utf8' },
       );
       assert.equal(output, '1 preserved');

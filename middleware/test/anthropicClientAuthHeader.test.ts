@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import {
   createAnthropicClient,
   usesLegacyApiKeyHeader,
-} from '@omadia/llm-adapter-anthropic';
+} from '@idaria/llm-adapter-anthropic';
 
 const MESSAGE_BODY = JSON.stringify({
   id: 'msg_1',

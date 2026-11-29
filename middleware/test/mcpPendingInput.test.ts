@@ -57,7 +57,7 @@ import {
   type McpServerConfig,
   type McpSidecarPayload,
   type PendingMcpInput,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 // ── fixtures ────────────────────────────────────────────────────────────────
 

@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/verifier"
+  id: "@idaria/verifier"
   name: "Answer Verifier"
   version: "0.2.0"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Prüft eine Antwort, bevor sie beim Nutzer ankommt. Es zerlegt die Aussagen, gleicht sie mit dem Wissensgraphen und den Quellsystemen ab und fordert eine Korrektur an, wenn etwas nicht stimmt. Die Urteile werden gespeichert, sodass Widersprüche sichtbar werden."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"

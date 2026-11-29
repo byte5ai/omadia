@@ -1,6 +1,6 @@
 # Spec — Minimal onboarding stack: prebuilt images, real opt-in profiles, honest docs
 
-- **Issue:** [#336](https://github.com/byte5ai/omadia/issues/336) — _Default compose stack is heavier than documented + two docs/compose contradictions_
+- **Issue:** [#336](https://github.com/byte5ai/idaria/issues/336) — _Default compose stack is heavier than documented + two docs/compose contradictions_
 - **Type:** bug (docs) + enhancement (onboarding architecture)
 - **Status:** Implemented + locally verified on branch `worktree-spec-336-minimal-onboarding` (see plan.md "Verification evidence"); dual-reviewed (/code-review + Forge/Codex). Awaiting `origin/main` merge + PR. AC7/AC8 (pulled images, cold-pull timing) complete in CI post-release only.
 - **Author:** Marcel Wege
@@ -47,7 +47,7 @@ depends_on:
 So `up -d` blocks on the MinIO bucket provisioning **and** the 270 MB model pull before the kernel even starts. There is no "minimal core" (middleware + web-ui + postgres) path.
 
 ### 1.4 Why it matters
-The barrier to *trying* omadia is not "you need Docker" — even with Docker, the first-run footprint and build time are high, and the documented lighter path is broken. This is the first impression for every new self-hoster.
+The barrier to *trying* idaria is not "you need Docker" — even with Docker, the first-run footprint and build time are high, and the documented lighter path is broken. This is the first impression for every new self-hoster.
 
 ---
 
@@ -143,13 +143,13 @@ Single file, profiles for sidecars, feature env always pointing at in-network DN
 
 ## 6. Acceptance criteria
 
-- **AC1** On a clean machine with no omadia images cached, `git clone … && cp middleware/.env.example middleware/.env && (set ANTHROPIC_API_KEY) && docker compose up -d` results in exactly three running containers (`middleware`, `web-ui`, `postgres`) with **no image build step**, and `http://localhost:3333` serves the admin UI.
+- **AC1** On a clean machine with no idaria images cached, `git clone … && cp middleware/.env.example middleware/.env && (set ANTHROPIC_API_KEY) && docker compose up -d` results in exactly three running containers (`middleware`, `web-ui`, `postgres`) with **no image build step**, and `http://localhost:3333` serves the admin UI.
 - **AC2** `docker compose ps` after AC1 lists **no** `kroki`, `kroki-mermaid`, `minio`, `minio-init`, `ollama`, or `ollama-init` container, and `docker compose up` does not pull `nomic-embed-text`.
 - **AC3** Adding `-f docker-compose.storage.yaml -f docker-compose.diagrams.yaml` starts MinIO + Kroki, the middleware logs show the diagrams plugin auto-installed, and `render_diagram` works end-to-end (diagram renders and is fetched from the published host URL).
 - **AC4** Adding `-f docker-compose.embeddings.yaml` starts Ollama, pulls the model once, and middleware logs show embeddings enabled (KG no longer logs "embeddings disabled").
 - **AC5** The contributor build command (`-f docker-compose.build.yaml … up -d --build`) builds both images from source and the stack is functionally identical to the pulled one.
 - **AC6** Every `docker …` command block in `README.md` is executed verbatim against a fresh public clone and succeeds; no command references `infra/`.
-- **AC7** Published GHCR packages `omadia-middleware` and `omadia-web-ui` exist, are public, expose `linux/amd64` + `linux/arm64`, and pulling the README-pinned tag succeeds without auth.
+- **AC7** Published GHCR packages `idaria-middleware` and `idaria-web-ui` exist, are public, expose `linux/amd64` + `linux/arm64`, and pulling the README-pinned tag succeeds without auth.
 - **AC8** README quickstart timing claim is reproduced and documented (measured cold pull-to-UI on a reference connection); per **D3**, the "60-second" wording is retained only if the measurement supports it, else softened to match the measured figure.
 - **AC9** Minimal-core middleware boots cleanly with **no** `AWS_*`/`KROKI_*`/`OLLAMA_*` env set: no crash, no stack traces; chat works once the key is set; attachment/diagram tools are simply absent.
 
@@ -157,7 +157,7 @@ Single file, profiles for sidecars, feature env always pointing at in-network DN
 
 ## 7. Resolved decisions (locked with Marcel, 2026-06-19)
 
-- **D1 (image tags & cadence)** — Publish `edge` + `sha-<short>` on every push to `main`; `X.Y.Z` + `X.Y` + `latest` on GitHub Release. `docker-compose.yaml` defaults to `image: …:${OMADIA_VERSION:-latest}` (newest release), overridable via `OMADIA_VERSION`. Frictionless for the pull-audience; advanced users pin a version.
+- **D1 (image tags & cadence)** — Publish `edge` + `sha-<short>` on every push to `main`; `X.Y.Z` + `X.Y` + `latest` on GitHub Release. `docker-compose.yaml` defaults to `image: …:${IDARIA_VERSION:-latest}` (newest release), overridable via `IDARIA_VERSION`. Frictionless for the pull-audience; advanced users pin a version.
 - **D2 (web-ui baked `MIDDLEWARE_URL`)** — Accepted. The web-ui image bakes `MIDDLEWARE_URL=http://middleware:8080` at **build time** (Next.js rewrite target, not a runtime var); correct for the default compose topology. Self-hosters with a different topology rebuild via `docker-compose.build.yaml`. Add a one-line README note; no further action.
 - **D3 ("60-second" wording)** — **Conditional:** keep the "60-second" badge/anchor **only if** the AC8 cold pull-to-UI measurement actually lands near 60s; otherwise soften to "Quickstart / ~1–2 min first pull." Wording is set after measurement, not before.
 - **D4 (convenience wrapper)** — None. Keep transparent raw `docker compose -f … ` commands in the README; no Makefile/scripts layer.

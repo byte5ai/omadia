@@ -1,15 +1,15 @@
 import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 
-import { admitModelCall } from '@omadia/llm-provider';
+import { admitModelCall } from '@idaria/llm-provider';
 import {
   currentExecutionContext,
   resetModelGatewayForTests,
   setModelGatewayMode,
   uncoveredModelCalls,
-} from '@omadia/usage-telemetry';
+} from '@idaria/usage-telemetry';
 
-import type { ChannelResolveResult, ChatAgent, ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChannelResolveResult, ChatAgent, ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
 
 import type { ChannelManifestBlock } from '../src/api/admin-v1.js';
 import { createOrchestratorDispatcher } from '../src/channels/orchestratorDispatcher.js';
@@ -46,7 +46,7 @@ async function collect(it: AsyncIterable<ChatStreamEvent>): Promise<ChatStreamEv
 
 const turnFor = (canvas: string, metadata: Record<string, unknown>) => ({
   scope: `canvas::${canvas}`,
-  channelId: 'de.byte5.channel.omadia-ui',
+  channelId: 'de.byte5.channel.idaria-ui',
   channelKey: canvas,
   userRef: { kind: 'custom' as const, id: 'u1', email: 'Mara@Example.com' },
   text: 'hello',

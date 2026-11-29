@@ -29,10 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle') };
 }
 
-const DOCS_URL = 'https://github.com/byte5ai/omadia/tree/main/docs';
-const REPO_URL = 'https://github.com/byte5ai/omadia';
-const ISSUES_URL = 'https://github.com/byte5ai/omadia/issues';
-const DISCUSSIONS_URL = 'https://github.com/byte5ai/omadia/discussions';
+const DOCS_URL = 'https://github.com/byte5ai/idaria/tree/main/docs';
+const REPO_URL = 'https://github.com/byte5ai/idaria';
+const ISSUES_URL = 'https://github.com/byte5ai/idaria/issues';
+const DISCUSSIONS_URL = 'https://github.com/byte5ai/idaria/discussions';
 
 export default async function HelpPage(): Promise<React.ReactElement> {
   const t = await getTranslations('help');

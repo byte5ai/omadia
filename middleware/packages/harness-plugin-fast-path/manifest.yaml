@@ -1,18 +1,18 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/fast-path"
+  id: "@idaria/fast-path"
   name: "Fast Path"
   version: "0.7.0"
   kind: "system-module"
-  domain: "omadia.fast-path"
+  domain: "idaria.fast-path"
   description:
     en: "Answers simple data lookups in seconds instead of a full agent turn — in the chat, Teams, Telegram, Slack, the API and the canvas. One quick check decides whether a single read query answers the message; then the query runs directly and the result is shown as a table. Everything else goes to the agent as before."
     de: "Beantwortet einfache Datenabfragen in Sekunden statt mit einem vollen Agenten-Zug: im Chat, in Teams, Telegram, Slack, über die API und im Canvas. Eine schnelle Prüfung entscheidet, ob eine einzige Leseabfrage die Nachricht beantwortet; dann läuft die Abfrage direkt und das Ergebnis erscheint als Tabelle. Alles andere geht wie bisher an den Agenten."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "infrastructure"
@@ -32,7 +32,7 @@ lifecycle:
 # wait on it.
 optional_requires:
   - "privacyRedact@1"
-  # A typed decision model (TypeSafe Jev via @omadia/decision-jev, …) gates
+  # A typed decision model (TypeSafe Jev via @idaria/decision-jev, …) gates
   # every turn BEFORE the triage model calls — model yes/no, then the data
   # source — and may run a learned plan without the planner. Resolved per
   # turn; without it the LLM router runs as before.
@@ -43,12 +43,12 @@ optional_requires:
 # activation edge this plugin could come up before the memory provider and
 # run with `ctx.memory` undefined for the whole process ("kept in-process
 # only", live v410). `requires` orders the provider first; every deployment
-# runs one (@omadia/memory or @omadia/memory-postgres).
+# runs one (@idaria/memory or @idaria/memory-postgres).
 requires:
   - "memoryStore@^1"
 
-# fastPath@1 — consumed by @omadia/orchestrator (the chat-agent wrapper for
-# every non-canvas channel) and @omadia/ui-orchestrator (the canvas). Both
+# fastPath@1 — consumed by @idaria/orchestrator (the chat-agent wrapper for
+# every non-canvas channel) and @idaria/ui-orchestrator (the canvas). Both
 # resolve it lazily per turn; without it every turn runs the agent unchanged.
 provides:
   - "fastPath@1"
@@ -81,8 +81,8 @@ setup:
         en: "Fast path for sub-agent read tools"
         de: "Schnellpfad für Lese-Tools von Sub-Agenten"
       help:
-        en: "Comma-separated tool names or agent plugin ids (e.g. @omadia/agent-github-issue-tracker), or * for all. A sub-agent's own read tools are normally only reached through its model loop; listed ones may be planned and run directly by the fast path — rows without any model call. Only while the agent itself is offered; write tools never. Default: empty (none)."
-        de: "Kommagetrennt: Tool-Namen oder Agent-Plugin-IDs (z. B. @omadia/agent-github-issue-tracker), oder * für alle. Die eigenen Lese-Tools eines Sub-Agenten erreicht man sonst nur über dessen Modellschleife; gelistete darf der Schnellpfad direkt planen und ausführen — Zeilen ohne jeden Modellaufruf. Nur solange der Agent selbst angeboten wird; Schreib-Tools nie. Standard: leer (keine)."
+        en: "Comma-separated tool names or agent plugin ids (e.g. @idaria/agent-github-issue-tracker), or * for all. A sub-agent's own read tools are normally only reached through its model loop; listed ones may be planned and run directly by the fast path — rows without any model call. Only while the agent itself is offered; write tools never. Default: empty (none)."
+        de: "Kommagetrennt: Tool-Namen oder Agent-Plugin-IDs (z. B. @idaria/agent-github-issue-tracker), oder * für alle. Die eigenen Lese-Tools eines Sub-Agenten erreicht man sonst nur über dessen Modellschleife; gelistete darf der Schnellpfad direkt planen und ausführen — Zeilen ohne jeden Modellaufruf. Nur solange der Agent selbst angeboten wird; Schreib-Tools nie. Standard: leer (keine)."
       required: false
       default: ""
     - key: "fast_path_channels"
@@ -153,14 +153,14 @@ permissions:
   # The tenant-wide learned plan store (`fastpath/plans.json`: literal-stripped
   # tool inputs + stripped example questions — never row data) in this
   # plugin's own Agent-independent tree (ctx.memory.pluginWide =
-  # /memories/agents/@omadia/fast-path/), ONE file for every Agent.
+  # /memories/agents/@idaria/fast-path/), ONE file for every Agent.
   memory:
-    reads: ["agent:@omadia/fast-path:*"]
-    writes: ["agent:@omadia/fast-path:*"]
+    reads: ["agent:@idaria/fast-path:*"]
+    writes: ["agent:@idaria/fast-path:*"]
   # One triage call per non-canvas turn on the cheapest tier of the active
   # provider (class:fast). The calls counter is scoped to the plugin context,
   # which for an extension lives as long as the activation — hence the high
-  # cap (same reasoning as @omadia/ui-orchestrator).
+  # cap (same reasoning as @idaria/ui-orchestrator).
   llm:
     models_allowed:
       - "class:fast"

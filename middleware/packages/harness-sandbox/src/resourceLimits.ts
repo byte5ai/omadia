@@ -1,7 +1,7 @@
 /**
- * Hard resource ceilings for every container omadia starts for agent code:
+ * Hard resource ceilings for every container idaria starts for agent code:
  * the per-scope sandbox (`DockerSandboxBackend`, #576) and published apps
- * (`DockerPublishRuntime` in `@omadia/publish`, #581).
+ * (`DockerPublishRuntime` in `@idaria/publish`, #581).
  *
  * `AgentComputerProfile.maxRunSeconds` only bounds ONE `run()` call: its
  * `timeout` kills the wrapper shell, not what that shell left behind in the
@@ -46,9 +46,9 @@ export const DEFAULT_SANDBOX_RESOURCE_LIMITS: SandboxResourceLimits = Object.fre
 /** Deployment-wide defaults, read when a caller passes no valid value for a field. */
 export const SANDBOX_RESOURCE_LIMIT_ENV_KEYS: Readonly<Record<keyof SandboxResourceLimits, string>> =
   Object.freeze({
-    memoryMb: 'OMADIA_SANDBOX_MEMORY_MB',
-    cpus: 'OMADIA_SANDBOX_CPUS',
-    pidsLimit: 'OMADIA_SANDBOX_PIDS_LIMIT',
+    memoryMb: 'IDARIA_SANDBOX_MEMORY_MB',
+    cpus: 'IDARIA_SANDBOX_CPUS',
+    pidsLimit: 'IDARIA_SANDBOX_PIDS_LIMIT',
   });
 
 interface LimitRange {
@@ -106,7 +106,7 @@ function parseLimit(raw: unknown, isValid: (value: number) => boolean): number |
 
 /**
  * Resolve each field independently: a valid value in `overrides` wins, then a
- * valid value in its `OMADIA_SANDBOX_*` env variable, then the default. The
+ * valid value in its `IDARIA_SANDBOX_*` env variable, then the default. The
  * result is frozen and always complete.
  */
 export function resolveSandboxResourceLimits(

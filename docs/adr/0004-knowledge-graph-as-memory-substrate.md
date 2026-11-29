@@ -10,7 +10,7 @@ Accepted
 
 ## Context and Problem Statement
 
-Omadia agents need durable memory that survives across turns, sessions, and
+idaria agents need durable memory that survives across turns, sessions, and
 channels: facts learned, plans made, processes followed, and team insights. They
 also need to retrieve the *relevant* slice of that memory at answer time. A flat
 vector store alone loses the relationships between entities; a pure relational

@@ -1,4 +1,4 @@
-import type { JsonObject, StuckCode } from '@omadia/conductor-core';
+import type { JsonObject, StuckCode } from '@idaria/conductor-core';
 
 import { redactSecrets } from '../services/secretRedaction.js';
 import { redactProviderInternals } from '../services/providerInternalsRedaction.js';
@@ -13,7 +13,7 @@ import { redactProviderInternals } from '../services/providerInternalsRedaction.
  * back out of a sentence: the sentence is free to be reworded, the code is not.
  *
  * The engine's own `StuckCode` values are reused unchanged rather than
- * flattened into one `postcondition_stuck`: `@omadia/conductor-core` already
+ * flattened into one `postcondition_stuck`: `@idaria/conductor-core` already
  * classifies why advancement failed (ambiguous guards vs. no fallback vs. a
  * dangling fallback id), and that classification was simply being dropped on
  * the floor.

@@ -13,7 +13,7 @@ export function createHealthRouter(opts: HealthRouterOptions): Router {
       const list = await opts.notes.list();
       res.status(200).json({
         ok: true,
-        agentId: '@omadia/agent-reference-maximum',
+        agentId: '@idaria/agent-reference-maximum',
         notesCount: list.length,
         timestamp: new Date().toISOString(),
       });

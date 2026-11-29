@@ -8,8 +8,8 @@
 
 import { randomUUID } from 'node:crypto';
 
-import type { JsonObject, TemplateMissingSlot, TemplateSlotMapping } from '@omadia/conductor-core';
-import { applyTemplateSlots, missingSlotMappings, resolveLocalizedText } from '@omadia/conductor-core';
+import type { JsonObject, TemplateMissingSlot, TemplateSlotMapping } from '@idaria/conductor-core';
+import { applyTemplateSlots, missingSlotMappings, resolveLocalizedText } from '@idaria/conductor-core';
 
 import type { ConductorAwaitStore } from './awaitStore.js';
 import { MAX_RUN_STATE_BYTES, RunStateRejectedError } from './ephemeralRunStateStore.js';

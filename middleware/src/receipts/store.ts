@@ -20,7 +20,7 @@ import type { Pool } from 'pg';
 import type {
   TurnReceiptRecordInput,
   TurnReceiptStore,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import {
   HASH_VERSION,

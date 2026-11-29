@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
 
-import { activate } from '@omadia/knowledge-graph-neon/dist/plugin.js';
+import { activate } from '@idaria/knowledge-graph-neon/dist/plugin.js';
 import { InstallService } from '../src/plugins/installService.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 
@@ -51,7 +51,7 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
   requireVector: true,
 });
 
-const KG_ID = '@omadia/knowledge-graph-neon';
+const KG_ID = '@idaria/knowledge-graph-neon';
 
 /** Minimal PluginContext — the plugin only touches these six members. */
 function makeCtx(captured: { pool?: Pool }): {

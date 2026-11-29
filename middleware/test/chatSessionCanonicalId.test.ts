@@ -11,13 +11,13 @@ import type { Server } from 'node:http';
 
 import express from 'express';
 import type { Request } from 'express';
-import { InMemoryMemoryStore } from '@omadia/memory';
+import { InMemoryMemoryStore } from '@idaria/memory';
 import {
   ChatSessionStore,
   NonCanonicalSessionIdError,
   isCanonicalChatSessionId,
   type ChatSession,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createChatSessionsRouter } from '../src/routes/chatSessions.js';
 import { chatSessionRefusal, chatSessionUse } from '../src/routes/chatSessionAccess.js';

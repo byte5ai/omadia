@@ -17,9 +17,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ConversationSendProvider, TargetedMessage } from '@omadia/channel-sdk';
-import type { LlmProvider } from '@omadia/llm-provider';
-import { InMemoryNudgeRegistry, type EntityRefBus, type KnowledgeGraph, type MemoryStore } from '@omadia/plugin-api';
+import type { ConversationSendProvider, TargetedMessage } from '@idaria/channel-sdk';
+import type { LlmProvider } from '@idaria/llm-provider';
+import { InMemoryNudgeRegistry, type EntityRefBus, type KnowledgeGraph, type MemoryStore } from '@idaria/plugin-api';
 
 import type { OrchestratorDeps } from '../packages/harness-orchestrator/src/buildOrchestrator.js';
 import type { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
@@ -105,7 +105,7 @@ async function setup() {
     },
   };
   const providers = new ConversationSendRegistry();
-  providers.register('@omadia/channel-telegram', telegram);
+  providers.register('@idaria/channel-telegram', telegram);
   const send = createConversationSendService({
     providers,
     ownIdentity: { identityFor } as never,
@@ -128,7 +128,7 @@ async function setup() {
 
 const reply = (receivedBy: string, messageId: string) =>
   messageEvent({
-    channelId: '@omadia/channel-telegram',
+    channelId: '@idaria/channel-telegram',
     channelType: 'telegram',
     conversationId: GROUP,
     receivedByChannelKey: receivedBy,

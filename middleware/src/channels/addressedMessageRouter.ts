@@ -11,7 +11,7 @@
 // a mention for the process but no longer pushes it (see
 // `ConversationMessageHub`, `ownsAddressedTurns`).
 
-import type { AddressedMessageReply, AddressedMessageRequest } from '@omadia/plugin-api';
+import type { AddressedMessageReply, AddressedMessageRequest } from '@idaria/plugin-api';
 
 export const ADDRESSED_MESSAGE_TIMEOUT_MS = 20_000;
 

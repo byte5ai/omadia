@@ -9,7 +9,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { AGENT_ENVELOPE_SERVICE_NAME, type AgentEnvelopeResolver } from '@omadia/plugin-api';
+import { AGENT_ENVELOPE_SERVICE_NAME, type AgentEnvelopeResolver } from '@idaria/plugin-api';
 
 import {
   AgentEnvelopeRefusedError,
@@ -45,16 +45,16 @@ describe('agentEnvelope@1', () => {
 
   it('is given to system modules only', () => {
     const kinds: Record<string, string> = {
-      '@omadia/ui-orchestrator': 'system-module',
-      '@omadia/legacy-ext': 'extension',
+      '@idaria/ui-orchestrator': 'system-module',
+      '@idaria/legacy-ext': 'extension',
       '@acme/tool': 'tool',
     };
     const registry = new ServiceRegistry();
     registry.provide(AGENT_ENVELOPE_SERVICE_NAME, agentEnvelopeService((id) => kinds[id] as never, () => source));
     const caller = (id: string) => ({ agentId: id, pluginId: id });
-    const forHelper = registry.get<AgentEnvelopeResolver>(AGENT_ENVELOPE_SERVICE_NAME, caller('@omadia/ui-orchestrator'));
+    const forHelper = registry.get<AgentEnvelopeResolver>(AGENT_ENVELOPE_SERVICE_NAME, caller('@idaria/ui-orchestrator'));
     assert.equal(forHelper?.resolve('id-mira')?.agentId, 'id-mira');
-    assert.ok(registry.get(AGENT_ENVELOPE_SERVICE_NAME, caller('@omadia/legacy-ext')));
+    assert.ok(registry.get(AGENT_ENVELOPE_SERVICE_NAME, caller('@idaria/legacy-ext')));
     for (const id of ['@acme/tool', '@acme/unknown']) {
       assert.throws(
         () => registry.get(AGENT_ENVELOPE_SERVICE_NAME, caller(id)),

@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto';
 import {
   NeonKnowledgeGraph,
   createNeonPool,
-} from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+} from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { probePgTest } from './_helpers/pgTestDb.js';
@@ -22,7 +22,7 @@ import { probePgTest } from './_helpers/pgTestDb.js';
 
 const TENANT = `member-owners-${Date.now()}`;
 const GROUP = 'team-agent::msteams-conv-kranich';
-// Canonical omadia user ids are uuids (`acl_owners` validates that).
+// Canonical idaria user ids are uuids (`acl_owners` validates that).
 const A = randomUUID();
 const B = randomUUID();
 const C = randomUUID();
@@ -147,7 +147,7 @@ describe('member-scoped memory · Neon owner filters', () => {
       (
         await kg().searchMemorableKnowledgeByEmbedding({
           queryEmbedding: Array.from({ length: 768 }, (_, i) => (i === 0 ? 1 : 0)),
-          viewerOmadiaUserId: audience[0]!,
+          viewerIdariaUserId: audience[0]!,
           teamVisibility: true,
           audienceOwners: audience,
           limit: 10,

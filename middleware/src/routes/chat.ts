@@ -11,8 +11,8 @@ import {
   suppressNoReplyStream,
   type AgentCommand,
   type StoredTurnAttachment,
-} from '@omadia/channel-sdk';
-import { SYSTEM_SPEAKER, type AgentSpeaker, type SystemNotice } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import { SYSTEM_SPEAKER, type AgentSpeaker, type SystemNotice } from '@idaria/plugin-api';
 import {
   MAX_STEER_LENGTH,
   isTurnTimeZone,
@@ -20,14 +20,14 @@ import {
   today,
   turnContext,
   webAccountOrigin,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import type {
   AskObserver,
   AttachmentBindingStore,
   ChatAgent,
   ChatSessionStore,
   TurnContextValue,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { AgentResolver } from '../agents/resolveAgentForTool.js';
 import {
@@ -178,7 +178,7 @@ const USER_ID_RE = /^[A-Za-z0-9_.:@-]{1,128}$/;
 /**
  * Pulls a user identity from the request. Resolution order:
  *
- *   1. `req.session.omadia_user_id` — set by `requireAuth` once the
+ *   1. `req.session.idaria_user_id` — set by `requireAuth` once the
  *      session JWT was minted with the Slice 1b-channel-web cluster
  *      resolver wired (browser flow via Admin UI login). This is the
  *      cluster-root id `ingestRun` expects.
@@ -192,7 +192,7 @@ const USER_ID_RE = /^[A-Za-z0-9_.:@-]{1,128}$/;
  * is never an auth claim at this layer.
  */
 function resolveUserId(req: Request): string | undefined {
-  const sessionId = req.session?.omadia_user_id;
+  const sessionId = req.session?.idaria_user_id;
   if (sessionId && USER_ID_RE.test(sessionId)) return sessionId;
   const raw = req.header('x-user-id');
   if (!raw) return undefined;
@@ -204,7 +204,7 @@ function resolveUserId(req: Request): string | undefined {
  * into (`web-ui/app/_lib/timeZone.ts`, `TIME_ZONE_COOKIE`). The same-origin
  * `/bot-api` proxy forwards it with every request.
  */
-export const WEB_TIME_ZONE_COOKIE = 'omadia-tz';
+export const WEB_TIME_ZONE_COOKIE = 'idaria-tz';
 
 /**
  * #2379 / ADR-0350 — the speaker's zone for a web chat turn: the browser's
@@ -219,12 +219,12 @@ export function webTurnTimeZone(req: Request): { userTimeZone?: string } {
 
 /**
  * #1774 (ADR-0182) — the turn's origin: the signed-in account's one-person
- * room, from the session's canonical omadia user id only (never the
+ * room, from the session's canonical idaria user id only (never the
  * `x-user-id` header, the scope or the `sessionId`, which the caller picks).
  * Absent without such a session: the turn stays context-free.
  */
 function webTurnOrigin(req: Request): { origin?: ReturnType<typeof webAccountOrigin> } {
-  const id = req.session?.omadia_user_id;
+  const id = req.session?.idaria_user_id;
   if (!id || !USER_ID_RE.test(id)) return {};
   return { origin: webAccountOrigin(id) };
 }
@@ -247,7 +247,7 @@ function webTurnOrigin(req: Request): { origin?: ReturnType<typeof webAccountOri
  * Two deliberate non-decisions:
  *
  *  - The value is `sessionIdentity(req)`, NOT `resolveUserId(req)`. The latter
- *    reads `req.session.omadia_user_id` and falls through to the CLIENT-SENT
+ *    reads `req.session.idaria_user_id` and falls through to the CLIENT-SENT
  *    `x-user-id` header; keying MCP tokens on a client-controlled header would
  *    let any caller act as any user. `mcpUserKey` is the OAuth-shaped identity
  *    the token table is actually keyed on.
@@ -366,7 +366,7 @@ function httpRoutineContext(
   body: z.infer<typeof ChatRequestSchema>,
   agentSlug: string,
 ): ManageRoutineContext | undefined {
-  const userId = req.session?.omadia_user_id;
+  const userId = req.session?.idaria_user_id;
   if (!userId || !USER_ID_RE.test(userId)) return undefined;
   return {
     tenant: process.env['GRAPH_TENANT_ID'] ?? 'default',

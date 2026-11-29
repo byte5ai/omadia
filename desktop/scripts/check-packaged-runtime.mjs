@@ -6,15 +6,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const RUNTIME_SENTINELS = [
-  'omadia/middleware/dist/index.js',
-  'omadia/middleware/node_modules/@omadia/plugin-api/package.json',
-  'omadia/middleware/node_modules/@omadia/llm-adapter-anthropic/package.json',
-  'omadia/middleware/node_modules/express/package.json',
+  'idaria/middleware/dist/index.js',
+  'idaria/middleware/node_modules/@idaria/plugin-api/package.json',
+  'idaria/middleware/node_modules/@idaria/llm-adapter-anthropic/package.json',
+  'idaria/middleware/node_modules/express/package.json',
   // The kernel loads its built-in plugins from here (`builtInPackagesDir`).
-  'omadia/middleware/node_modules/@omadia/orchestrator/manifest.yaml',
-  'omadia/web-ui/server.js',
-  'omadia/web-ui/.next/BUILD_ID',
-  'omadia/web-ui/node_modules/next/package.json',
+  'idaria/middleware/node_modules/@idaria/orchestrator/manifest.yaml',
+  'idaria/web-ui/server.js',
+  'idaria/web-ui/.next/BUILD_ID',
+  'idaria/web-ui/node_modules/next/package.json',
 ];
 
 /** Sentinels missing under a packaged app's resources directory. */

@@ -85,7 +85,7 @@ const fakeRegistry = {
 function hubIndex(id: string, versions: string[]): string {
   return JSON.stringify({
     schema_version: '1',
-    registry: { name: 'omadia-public', url: HUB },
+    registry: { name: 'idaria-public', url: HUB },
     generated_at: '2026-10-28T00:00:00Z',
     plugins: [
       {
@@ -123,7 +123,7 @@ async function detail(opts: {
 }): Promise<Plugin> {
   const client = opts.hub
     ? new RegistryClient({
-        registries: [{ name: 'omadia-public', url: HUB }],
+        registries: [{ name: 'idaria-public', url: HUB }],
         log: () => {},
         fetchImpl: async (input) =>
           String(input) === `${HUB}/registry/index.json`
@@ -197,7 +197,7 @@ describe('store router · Hub source on a fetched, not installed package (#1495)
       hub: { id: '@x/agent', versions: ['0.2.8', '0.3.0'] },
       id: '@x/agent',
     });
-    assert.equal(p.source?.registry, 'omadia-public');
+    assert.equal(p.source?.registry, 'idaria-public');
     assert.equal(p.source?.download_url, `${HUB}/registry/0.2.8/plugin.zip`);
   });
 

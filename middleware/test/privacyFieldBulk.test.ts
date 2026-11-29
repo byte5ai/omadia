@@ -12,7 +12,7 @@ import type { AddressInfo } from 'node:net';
 
 import express from 'express';
 
-import type { FieldObservation } from '@omadia/plugin-api';
+import type { FieldObservation } from '@idaria/plugin-api';
 
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
@@ -20,7 +20,7 @@ import { candidateFingerprint } from '../src/privacy/fieldClassification/engine.
 import { createFieldClassificationRoutes } from '../src/privacy/fieldClassification/routes.js';
 import { InMemoryFieldClassificationStore } from '../src/privacy/fieldClassification/store.js';
 
-const GUARD_ID = '@omadia/plugin-privacy-guard';
+const GUARD_ID = '@idaria/plugin-privacy-guard';
 const USER_ID = '7b1f4a52-1111-4222-8333-444455556666';
 const CLEAN = { sampleCount: 12, identityHit: false, c1: 'clean', hitTypes: [] } as const;
 

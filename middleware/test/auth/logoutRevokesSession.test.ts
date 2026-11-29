@@ -251,17 +251,17 @@ async function start(): Promise<Harness> {
   return { base: `http://127.0.0.1:${String(port)}`, table, forgotten };
 }
 
-/** The `omadia_session` value a response sets, or null (absent or cleared). */
+/** The `idaria_session` value a response sets, or null (absent or cleared). */
 function sessionCookie(res: Response): string | null {
   for (const line of res.headers.getSetCookie()) {
-    const match = /^omadia_session=([^;]*)/.exec(line);
+    const match = /^idaria_session=([^;]*)/.exec(line);
     if (match) return match[1] ? match[1] : null;
   }
   return null;
 }
 
 function clearsSessionCookie(res: Response): boolean {
-  return res.headers.getSetCookie().some((line) => /^omadia_session=;/.test(line));
+  return res.headers.getSetCookie().some((line) => /^idaria_session=;/.test(line));
 }
 
 async function login(h: Harness, email = EMAIL): Promise<string> {

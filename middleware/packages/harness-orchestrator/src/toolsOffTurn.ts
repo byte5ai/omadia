@@ -1,4 +1,4 @@
-import type { ChatTurnInput } from '@omadia/channel-sdk';
+import type { ChatTurnInput } from '@idaria/channel-sdk';
 
 /**
  * #2217 — a tool-less turn (`ChatTurnInput.toolsOff`). The model gets no tool

@@ -1,5 +1,5 @@
-import type { AgentSelectionService, ChatAgent } from '@omadia/channel-sdk';
-import type { AgentSpeaker, SystemNotice } from '@omadia/plugin-api';
+import type { AgentSelectionService, ChatAgent } from '@idaria/channel-sdk';
+import type { AgentSpeaker, SystemNotice } from '@idaria/plugin-api';
 
 import { managementChatAgent } from '../management/managementChatAgent.js';
 import { speakerFor } from '../management/speakerFor.js';

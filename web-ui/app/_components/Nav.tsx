@@ -51,7 +51,7 @@ type ResolvedLeaf = {
 };
 
 const NAV: readonly NavItem[] = [
-  // No Dashboard entry: the omadia logo in the header already links to `/`.
+  // No Dashboard entry: the idaria logo in the header already links to `/`.
   // Primary surfaces first, then configuration; Plugins sits late on purpose
   // (it should draw less attention than day-to-day work) and Help closes the
   // bar, where users look for it.
@@ -65,7 +65,7 @@ const NAV: readonly NavItem[] = [
       // stated reason; it belongs next to the chat it routes into.
       { kind: 'link', href: '/operator/channels', key: 'channels' },
       // The in-app chat is a test/debug surface for operators — real users
-      // talk to omadia through the channels above.
+      // talk to idaria through the channels above.
       { kind: 'link', href: '/chat', key: 'debug' },
     ],
   },

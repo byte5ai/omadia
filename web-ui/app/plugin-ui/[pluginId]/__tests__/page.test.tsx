@@ -118,22 +118,22 @@ describe('/plugin-ui/[pluginId] — scoped plugin ids (#1399)', () => {
     // Pins the premise. If a Next upgrade starts decoding, this fails and the
     // comment in `decodePluginIdSegment` needs updating; the page keeps
     // working either way (see the already-decoded case below).
-    expect((await paramsFor('%40omadia%2Fexample-ui')).pluginId).toBe(
-      '%40omadia%2Fexample-ui',
+    expect((await paramsFor('%40idaria%2Fexample-ui')).pluginId).toBe(
+      '%40idaria%2Fexample-ui',
     );
   });
 
-  it('renders the host page for /plugin-ui/%40omadia%2Fexample-ui', async () => {
-    const page = await PluginUiPage({ params: paramsFor('%40omadia%2Fexample-ui') });
+  it('renders the host page for /plugin-ui/%40idaria%2Fexample-ui', async () => {
+    const page = await PluginUiPage({ params: paramsFor('%40idaria%2Fexample-ui') });
     const html = await renderToHtml(page);
-    expect(html).toContain('@omadia/example-ui');
+    expect(html).toContain('@idaria/example-ui');
     // The frame gets the DECODED id; it encodes it once for the iframe src.
-    expect(html).toContain('data-plugin-id="@omadia/example-ui"');
+    expect(html).toContain('data-plugin-id="@idaria/example-ui"');
   });
 
   it('titles the tab with the decoded id', async () => {
-    const meta = await generateMetadata({ params: paramsFor('%40omadia%2Fexample-ui') });
-    expect(String(meta.title)).toContain('@omadia/example-ui');
+    const meta = await generateMetadata({ params: paramsFor('%40idaria%2Fexample-ui') });
+    expect(String(meta.title)).toContain('@idaria/example-ui');
     expect(String(meta.title)).not.toContain('%40');
   });
 
@@ -143,13 +143,13 @@ describe('/plugin-ui/[pluginId] — scoped plugin ids (#1399)', () => {
     );
     expect(unscoped).toContain('data-plugin-id="some-plugin"');
     const decoded = await renderToHtml(
-      await PluginUiPage({ params: Promise.resolve({ pluginId: '@omadia/example-ui' }) }),
+      await PluginUiPage({ params: Promise.resolve({ pluginId: '@idaria/example-ui' }) }),
     );
-    expect(decoded).toContain('data-plugin-id="@omadia/example-ui"');
+    expect(decoded).toContain('data-plugin-id="@idaria/example-ui"');
   });
 
   it('404s on encoded traversal and broken encoding', async () => {
-    for (const raw of ['%2e%2e', '%40omadia%2F..']) {
+    for (const raw of ['%2e%2e', '%40idaria%2F..']) {
       await expect(PluginUiPage({ params: paramsFor(raw) })).rejects.toThrow(NOT_FOUND);
     }
     await expect(
@@ -162,7 +162,7 @@ describe('/plugin-ui/[pluginId] — scoped plugin ids (#1399)', () => {
 describe('/plugin-ui/[pluginId] — ids with no UI bundle (#1454)', () => {
   it('404s an unknown id and an installed plugin that ships no ui/', async () => {
     bundleExists.mockResolvedValue(false);
-    for (const raw of ['does-not-exist', '%40omadia%2Fintegration-confluence']) {
+    for (const raw of ['does-not-exist', '%40idaria%2Fintegration-confluence']) {
       await expect(PluginUiPage({ params: paramsFor(raw) })).rejects.toThrow(NOT_FOUND);
     }
   });
@@ -170,9 +170,9 @@ describe('/plugin-ui/[pluginId] — ids with no UI bundle (#1454)', () => {
   it('probes the decoded id, not the raw segment', async () => {
     bundleExists.mockResolvedValue(false);
     await expect(
-      PluginUiPage({ params: paramsFor('%40omadia%2Fintegration-confluence') }),
+      PluginUiPage({ params: paramsFor('%40idaria%2Fintegration-confluence') }),
     ).rejects.toThrow(NOT_FOUND);
-    expect(bundleExists).toHaveBeenCalledWith('@omadia/integration-confluence');
+    expect(bundleExists).toHaveBeenCalledWith('@idaria/integration-confluence');
   });
 
   it('never probes an id the charset gate already refused', async () => {
@@ -188,18 +188,18 @@ describe('/plugin-ui/[pluginId] — ids with no UI bundle (#1454)', () => {
   it('renders heading, subtitle and frame once the bundle is there', async () => {
     bundleExists.mockResolvedValue(true);
     const html = await renderToHtml(
-      await PluginUiPage({ params: paramsFor('%40omadia%2Fexample-ui') }),
+      await PluginUiPage({ params: paramsFor('%40idaria%2Fexample-ui') }),
     );
-    expect(html).toContain('data-plugin-id="@omadia/example-ui"');
+    expect(html).toContain('data-plugin-id="@idaria/example-ui"');
     expect(html).not.toContain('plugin_ui_not_found');
   });
 });
 
 describe('/plugin-ui/[pluginId] — the plugin is named, not its id (#1479)', () => {
   const entry = (over: Partial<NavEntryDto> = {}): NavEntryDto => ({
-    pluginId: '@omadia/dev-platform',
+    pluginId: '@idaria/dev-platform',
     navId: 'main',
-    href: `/plugin-ui/${encodeURIComponent('@omadia/dev-platform')}`,
+    href: `/plugin-ui/${encodeURIComponent('@idaria/dev-platform')}`,
     order: 100,
     label: 'Dev Platform',
     ...over,
@@ -207,13 +207,13 @@ describe('/plugin-ui/[pluginId] — the plugin is named, not its id (#1479)', ()
 
   it('uses the nav label in heading, tab title and frame title', async () => {
     navEntries.mockResolvedValue([entry()]);
-    const params = paramsFor('%40omadia%2Fdev-platform');
+    const params = paramsFor('%40idaria%2Fdev-platform');
     const html = await renderToHtml(await PluginUiPage({ params }));
     expect(html).toMatch(/<h1[^>]*>Dev Platform<\/h1>/);
     expect(html).toContain('data-name="Dev Platform"');
     // The frame still loads by id.
-    expect(html).toContain('data-plugin-id="@omadia/dev-platform"');
-    const meta = await generateMetadata({ params: paramsFor('%40omadia%2Fdev-platform') });
+    expect(html).toContain('data-plugin-id="@idaria/dev-platform"');
+    const meta = await generateMetadata({ params: paramsFor('%40idaria%2Fdev-platform') });
     expect(meta.title).toBe('Dev Platform — Plugin UI');
     expect(navEntries).toHaveBeenCalledWith('en');
   });
@@ -221,17 +221,17 @@ describe('/plugin-ui/[pluginId] — the plugin is named, not its id (#1479)', ()
   it('ignores the same plugin’s entries for other pages and other plugins’ entries', async () => {
     navEntries.mockResolvedValue([
       entry({ href: '/admin/dev-platform-settings', label: 'Dev settings' }),
-      entry({ pluginId: '@omadia/other', href: '/plugin-ui/%40omadia%2Fother', label: 'Other' }),
+      entry({ pluginId: '@idaria/other', href: '/plugin-ui/%40idaria%2Fother', label: 'Other' }),
     ]);
     const html = await renderToHtml(
-      await PluginUiPage({ params: paramsFor('%40omadia%2Fdev-platform') }),
+      await PluginUiPage({ params: paramsFor('%40idaria%2Fdev-platform') }),
     );
-    expect(html).toMatch(/<h1[^>]*>@omadia\/dev-platform<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>@idaria\/dev-platform<\/h1>/);
   });
 
   it('falls back to the id when the plugin registered no nav entry', async () => {
-    const meta = await generateMetadata({ params: paramsFor('%40omadia%2Fdev-platform') });
-    expect(meta.title).toBe('@omadia/dev-platform — Plugin UI');
+    const meta = await generateMetadata({ params: paramsFor('%40idaria%2Fdev-platform') });
+    expect(meta.title).toBe('@idaria/dev-platform — Plugin UI');
   });
 });
 

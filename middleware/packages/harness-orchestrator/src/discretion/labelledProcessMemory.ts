@@ -35,7 +35,7 @@ import type {
   QueryProcessesInput,
   WriteProcessInput,
   WriteProcessResult,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { turnContext } from '../turnContext.js';
 import type { DiscretionPort } from './port.js';

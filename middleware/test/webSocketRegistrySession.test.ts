@@ -159,7 +159,7 @@ describe('WebSocketRegistry — a channel socket ends with its session', () => {
         role: 'admin',
       })
         .setProtectedHeader({ alg: 'HS512' })
-        .setIssuer('omadia')
+        .setIssuer('idaria')
         .setIssuedAt()
         .sign(KEY);
 

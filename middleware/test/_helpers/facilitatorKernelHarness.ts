@@ -31,7 +31,7 @@ import type {
   ChannelReadinessProvider,
   MeetingSourceProvider,
   TargetedDeliveryOutcome,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import {
   ConfigStore,
   AgentGraphStore,
@@ -42,7 +42,7 @@ import {
   OrchestratorRegistry,
   type FacilitatorRuntimeLookup,
   type OrchestratorDeps,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 import {
   AGENT_TURN_V2_SERVICE_NAME,
   CHANNEL_READINESS_SERVICE_NAME,
@@ -62,7 +62,7 @@ import {
   type ScopedConversationSendService,
   type SessionCapabilitiesService,
   type TargetedSendService,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 import { publishAgentTurnService } from '../../src/agents/agentTurnWiring.js';
 import { ConversationEventHub } from '../../src/channels/conversationEventHub.js';

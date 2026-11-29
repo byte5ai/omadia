@@ -1,6 +1,6 @@
-import { countVectors, discoverGovernedVectorColumns } from '@omadia/knowledge-graph-neon';
-import { parseCapabilityRef } from '@omadia/plugin-api';
-import type { CapabilityRef, EmbeddingClient } from '@omadia/plugin-api';
+import { countVectors, discoverGovernedVectorColumns } from '@idaria/knowledge-graph-neon';
+import { parseCapabilityRef } from '@idaria/plugin-api';
+import type { CapabilityRef, EmbeddingClient } from '@idaria/plugin-api';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import type { Pool } from 'pg';
@@ -640,7 +640,7 @@ export function createAdminEmbeddingProviderRouter(deps: AdminEmbeddingProviderD
       storedVectorTotal: corpus.storedVectorTotal,
       gate: gateStatus,
       autoMigrateVectorColumns: autoMigrateEnabled(deps.installedRegistry),
-      // #1818 — where the KG's dedup threshold came from (default, omadia's
+      // #1818 — where the KG's dedup threshold came from (default, idaria's
       // recommendation for a named provider, or the operator).
       dedupThresholdProvenance: readDedupThresholdProvenance(deps.installedRegistry),
       knowledgeGraphInstalled: deps.installedRegistry.has(KG_NEON_ID),
@@ -700,7 +700,7 @@ export function createAdminEmbeddingProviderRouter(deps: AdminEmbeddingProviderD
       res.status(404).json({
         code: 'embeddingProvider.local_model_unavailable',
         message:
-          'the keyless embedding adapter (@omadia/embedding-adapter-local) is not active',
+          'the keyless embedding adapter (@idaria/embedding-adapter-local) is not active',
       });
       return;
     }
@@ -722,7 +722,7 @@ export function createAdminEmbeddingProviderRouter(deps: AdminEmbeddingProviderD
       res.status(404).json({
         code: 'embeddingProvider.local_model_unavailable',
         message:
-          'the keyless embedding adapter (@omadia/embedding-adapter-local) is not active',
+          'the keyless embedding adapter (@idaria/embedding-adapter-local) is not active',
       });
       return;
     }
@@ -887,7 +887,7 @@ export function createAdminEmbeddingProviderRouter(deps: AdminEmbeddingProviderD
     // Only once the provider is genuinely serving: a threshold tuned for a
     // vector space nothing writes into would be noise. #1818 — written with
     // its provenance, so a later switch or uninstall can replace or remove
-    // omadia's own value while an operator value stays.
+    // idaria's own value while an operator value stays.
     //
     // WHY IT DOES NOT TAKE EFFECT IMMEDIATELY. `process_dedup_threshold` is
     // read once, in the knowledge-graph plugin's `activate()`, and
@@ -1043,7 +1043,7 @@ export function createAdminEmbeddingProviderRouter(deps: AdminEmbeddingProviderD
     }
 
     // #1818 — the threshold follows the model on a switch too (ADR-0080):
-    // the target's recommendation replaces omadia's previous one, a target
+    // the target's recommendation replaces idaria's previous one, a target
     // without one removes it, and an operator value stays.
     const dedupThreshold = await reconcileRecommendedDedupThreshold(
       deps.installedRegistry,

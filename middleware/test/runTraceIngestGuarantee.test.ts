@@ -107,8 +107,8 @@ describe('#684 — run-trace ingest is best-effort, and every drop is observable
     // implementation rather than a stub that merely throws.
     await logger.log({
       ...ENTRY,
-      userId: 'omadia-user-with-no-cluster',
-      runTrace: payload({ userId: 'omadia-user-with-no-cluster' }),
+      userId: 'idaria-user-with-no-cluster',
+      runTrace: payload({ userId: 'idaria-user-with-no-cluster' }),
     });
 
     assert.equal(stats.snapshot()['run-ingest-failed'], 1);
@@ -123,7 +123,7 @@ describe('#684 — run-trace ingest is best-effort, and every drop is observable
     assert.ok(!drop.includes('browser-login'), `hint must not blame a path: ${drop}`);
     assert.ok(drop.includes('Turn'), 'a missing Turn is named as a cause');
     assert.ok(
-      drop.includes('User-Cluster user:omadia-user-with-no-cluster not found'),
+      drop.includes('User-Cluster user:idaria-user-with-no-cluster not found'),
       'the error detail that names the missing node is kept',
     );
 

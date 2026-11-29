@@ -144,8 +144,8 @@ export interface Askable {
  * orchestrator threads it onto every emitted `ReadonlyToolTraceEntry` so
  * the Nudge-Pipeline's multi-domain trigger can count distinct domains.
  */
-import type { ToolPIIField, WriteCapability } from '@omadia/plugin-api';
-import { toolErrorFromException } from '@omadia/plugin-api';
+import type { ToolPIIField, WriteCapability } from '@idaria/plugin-api';
+import { toolErrorFromException } from '@idaria/plugin-api';
 
 import { SubAgentRefusalError, subAgentRefusalNotice } from '../subAgentRefusal.js';
 
@@ -164,7 +164,7 @@ export interface DomainTool {
   domain: string;
   /**
    * Slice 2.5 — originating agent plugin's id (manifest `identity.id`),
-   * e.g. `@omadia/agent-confluence`. Used by the orchestrator's privacy
+   * e.g. `@idaria/agent-confluence`. Used by the orchestrator's privacy
    * bypass resolver to look up the operator-set `_privacy_mode` on the
    * agent that owns this domain tool — so `bypass` on the agent applies
    * BOTH to the domain tool itself AND to every sub-agent inner tool
@@ -208,7 +208,7 @@ export interface DomainTool {
    * rejects unknown fields on a tool spec and PII metadata is a
    * runtime concern of the harness, not a model-facing one.
    *
-   * See `@omadia/plugin-api`'s `piiAnnotation.ts` for the full schema.
+   * See `@idaria/plugin-api`'s `piiAnnotation.ts` for the full schema.
    */
   piiFields?: readonly ToolPIIField[];
   /**
@@ -243,7 +243,7 @@ interface DomainToolOptions {
   agent: Askable;
   /**
    * OB-77 — Domain identifier (lowercase, dotted). Required. See
-   * `PLUGIN_DOMAIN_REGEX` from `@omadia/plugin-api`. Threaded onto
+   * `PLUGIN_DOMAIN_REGEX` from `@idaria/plugin-api`. Threaded onto
    * each emitted ToolTrace entry by the orchestrator so the Phase-8
    * Nudge-Pipeline can detect multi-domain workflows.
    */

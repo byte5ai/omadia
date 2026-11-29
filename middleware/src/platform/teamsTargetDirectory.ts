@@ -60,7 +60,7 @@ export interface TeamsTeamSummary {
  *
  * Spelled the way GRAPH spells it (`oneOnOne`, not `one-on-one`) because this
  * is a mirrored connector contract, not our own vocabulary. The translation
- * into omadia's `TeamsTargetKind` (`'one-on-one-chat'`) happens once, in
+ * into idaria's `TeamsTargetKind` (`'one-on-one-chat'`) happens once, in
  * {@link teamsChatTargetKind}, so no consumer has to remember which spelling
  * it is holding.
  *
@@ -200,7 +200,7 @@ export function supportsChatListing(
 
 /**
  * Translate a listed chat's Graph-spelled type into the `TeamsTargetKind` the
- * rest of omadia stores and renders.
+ * rest of idaria stores and renders.
  *
  * A `'meeting'` chat is addressed through the same `19:…@thread.v2` form as a
  * group chat and installs through the same `POST /chats/{id}/installedApps`,

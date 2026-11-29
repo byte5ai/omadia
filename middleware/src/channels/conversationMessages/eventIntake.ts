@@ -3,8 +3,8 @@
 // form. Kept apart from the hub so the rules about "what counts as a valid
 // event" are readable on their own.
 
-import type { ConversationMessageEvent } from '@omadia/channel-sdk';
-import type { ConversationMessageKind } from '@omadia/plugin-api';
+import type { ConversationMessageEvent } from '@idaria/channel-sdk';
+import type { ConversationMessageKind } from '@idaria/plugin-api';
 
 import { readCardAnswerFields } from '../questionCard.js';
 import type { NewMessageEvent } from './store.js';

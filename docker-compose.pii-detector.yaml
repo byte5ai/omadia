@@ -20,7 +20,7 @@ services:
     restart: unless-stopped
     # No ports: the detector receives raw user-prompt PII and is only
     # reachable from inside the compose network — it must never be public.
-    networks: [omadia]
+    networks: [idaria]
     healthcheck:
       test:
         - 'CMD'

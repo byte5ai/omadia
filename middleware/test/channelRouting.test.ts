@@ -1,16 +1,16 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { PluginContext } from '@omadia/plugin-api';
+import type { PluginContext } from '@idaria/plugin-api';
 import type {
   ChannelBindingResolver,
   ChatAgent,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 import {
   CHANNEL_RESOLVER_SERVICE,
   CHAT_AGENT_SERVICE,
   resolveChatAgentForChannel,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * US7 — `resolveChatAgentForChannel` is the per-turn seam direct-agent channels

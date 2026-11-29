@@ -8,13 +8,13 @@
  * marked `system` (a management-layer notice) keeps that speaker.
  */
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@omadia/channel-sdk';
-import type { AgentSpeaker, AnswerEmitter } from '@omadia/plugin-api';
+import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@idaria/channel-sdk';
+import type { AgentSpeaker, AnswerEmitter } from '@idaria/plugin-api';
 
 /** Marks a wrapped agent so wrapping twice is a no-op. */
-const SPEAKER = Symbol.for('omadia.agentSpeaker');
+const SPEAKER = Symbol.for('idaria.agentSpeaker');
 /** The agent's single typed emitter, for paths that publish outside a turn stream. */
-const EMITTER = Symbol.for('omadia.agentEmitter');
+const EMITTER = Symbol.for('idaria.agentEmitter');
 
 export function stampAnswer(answer: SemanticAnswer, speaker: AgentSpeaker): SemanticAnswer {
   if (answer.speaker?.kind === 'system') return answer;

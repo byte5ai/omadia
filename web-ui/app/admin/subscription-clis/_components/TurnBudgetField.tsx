@@ -4,7 +4,7 @@
  * OM-104 — "Zeitlimit pro Turn" for the subscription runtime.
  *
  * The CLI-owned turn used to die at a hard-coded 120 s while a single call to
- * omadia's own SEO sub-agent takes 69-75 s, so two tool calls guaranteed a
+ * idaria's own SEO sub-agent takes 69-75 s, so two tool calls guaranteed a
  * dead turn. W0 raised the default to 600 s and added an environment override;
  * an environment variable is not something a self-hoster running the desktop
  * build can reach. This is the same knob on the page where the subscription
@@ -29,7 +29,7 @@ import {
   updateInstalledPluginConfig,
 } from '../../../_lib/api';
 
-const ORCHESTRATOR_PLUGIN_ID = '@omadia/orchestrator';
+const ORCHESTRATOR_PLUGIN_ID = '@idaria/orchestrator';
 const CONFIG_KEY = 'cli_turn_seconds';
 /** Mirrors `DEFAULT_SPAWN_TIMEOUT_MS` in `cliChatAgent.ts` (600 s). */
 const DEFAULT_TURN_SECONDS = 600;

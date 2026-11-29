@@ -1,4 +1,4 @@
-import type { DataPlanGuard, DataPlanVerdict, DecisionModelService, PrivacyGuardService, TableData } from '@omadia/plugin-api';
+import type { DataPlanGuard, DataPlanVerdict, DecisionModelService, PrivacyGuardService, TableData } from '@idaria/plugin-api';
 
 import {
   ANSWER_CACHE_PRIVACY_JOB,

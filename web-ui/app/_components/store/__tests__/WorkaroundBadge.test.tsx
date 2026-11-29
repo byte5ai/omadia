@@ -27,12 +27,12 @@ describe('WorkaroundBadge', () => {
       <WorkaroundBadge
         status="active"
         issueNumber={3}
-        issueUrl="https://github.com/byte5ai/omadia/issues/3"
+        issueUrl="https://github.com/byte5ai/idaria/issues/3"
       />,
     );
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe(
-      'https://github.com/byte5ai/omadia/issues/3',
+      'https://github.com/byte5ai/idaria/issues/3',
     );
     expect(link.getAttribute('target')).toBe('_blank');
   });

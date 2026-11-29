@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DEFAULT_PACE_PROFILE, paceAckText, runPacedTurn, type PaceClock } from '@omadia/channel-sdk';
+import { DEFAULT_PACE_PROFILE, paceAckText, runPacedTurn, type PaceClock } from '@idaria/channel-sdk';
 
 /** A manual clock: timers fire only when the test advances time. */
 function manualClock() {

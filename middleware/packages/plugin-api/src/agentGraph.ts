@@ -44,7 +44,7 @@ export interface ModelRoutingConfig {
 
 // ── model policy (persisted on agents.model_policy, #1033) ─────────────────
 
-/** Normalized reasoning-effort vocabulary (mirrors `@omadia/llm-provider-api`). */
+/** Normalized reasoning-effort vocabulary (mirrors `@idaria/llm-provider-api`). */
 export type ModelPolicyEffort = 'low' | 'medium' | 'high' | 'xhigh';
 
 /** One explicit model choice: which provider, which model, optionally how hard. */

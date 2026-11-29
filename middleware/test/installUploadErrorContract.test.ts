@@ -292,14 +292,14 @@ describe('ZIP upload route — non-zip, multipart and path-escape answers', () =
 // ---------------------------------------------------------------------------
 
 const HUB = 'https://hub.test';
-const ID = '@omadia/plugin-office';
+const ID = '@idaria/plugin-office';
 const ZIP = Buffer.from('PK\x03\x04 office plugin zip');
 const ZIP_SHA = createHash('sha256').update(ZIP).digest('hex');
 
 function indexJson(): string {
   return JSON.stringify({
     schema_version: '1',
-    registry: { name: 'omadia-public', url: HUB },
+    registry: { name: 'idaria-public', url: HUB },
     generated_at: '2026-10-28T00:00:00Z',
     plugins: [
       {
@@ -340,7 +340,7 @@ function hubClient(downloads: string[]): RegistryClient {
     return new Response('nf', { status: 404 });
   };
   return new RegistryClient({
-    registries: [{ name: 'omadia-public', url: HUB }],
+    registries: [{ name: 'idaria-public', url: HUB }],
     log: () => {},
     fetchImpl,
   });
@@ -352,7 +352,7 @@ function storedPackage(sha256: string): UploadedPackage {
     version: '0.1.0',
     path: '/nowhere',
     uploaded_at: '2026-10-28T00:00:00Z',
-    uploaded_by: 'registry:omadia-public',
+    uploaded_by: 'registry:idaria-public',
     sha256,
     peers_missing: [],
     zip_bytes: ZIP.byteLength,

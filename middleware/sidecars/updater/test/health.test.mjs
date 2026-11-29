@@ -97,7 +97,7 @@ function listen(server) {
 }
 
 // The middleware writes the answer to this probe, and the updater also sits on
-// `omadia-control`. Following a `Location` would let the middleware aim one of
+// `idaria-control`. Following a `Location` would let the middleware aim one of
 // the updater's requests at the Engine proxy. The stand-in "engine" answers
 // like `GET /containers/json`: 200 with a JSON array, which the probe would
 // otherwise take for an unstamped but healthy build.

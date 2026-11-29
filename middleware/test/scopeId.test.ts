@@ -8,7 +8,7 @@ import {
   parseSessionScope,
   scopeGraphKey,
   type ScopeId,
-} from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
 
 /**
  * Compile-time guard: every variant of the union must be constructible and

@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers; epic #470, plan and status in
+- **Deciders:** idaria maintainers; epic #470, plan and status in
   `specs/470-dev-platform-plugin/` (phases C1 to C14, among them #536, #539, #554, #555, #784,
   #793; the guard reached zero at C13 and was removed at C14 on 2026-08-21). Recorded
   retroactively.
@@ -40,7 +40,7 @@ it?
 
 ## Decision Outcome
 
-Chosen option: **A**. The plugin lives at `byte5ai/omadia-dev-platform`.
+Chosen option: **A**. The plugin lives at `byte5ai/idaria-dev-platform`.
 
 - **Absent, not gated.** The repository contains no Dev Platform identifier: no import, route,
   config key, migration, i18n key or fixture token. What remains are plugin ids in comments
@@ -52,7 +52,7 @@ Chosen option: **A**. The plugin lives at `byte5ai/omadia-dev-platform`.
   (`platform/publicPathGrants.ts`); plugin-owned SQL migrations in the ZIP; disposal of a
   plugin's routes and provided services on deactivation; a plugin UI host
   ([ADR-0066](0066-plugin-ui-runs-in-a-same-origin-frame-with-a-fixed-style-vocabulary.md)); a golden
-  snapshot of the `@omadia/plugin-api` declarations.
+  snapshot of the `@idaria/plugin-api` declarations.
 - **Dead couplings are deleted, not generalised.** The conductor's `dev_job` step port and the
   `ctx.devJobs` accessor never had a working provider; they were removed (#554, #555) instead
   of being turned into extension points (`dormant-capabilities.md`).

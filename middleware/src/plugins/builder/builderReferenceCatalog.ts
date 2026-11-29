@@ -120,7 +120,7 @@ export function resolveBuilderReferenceCatalog(
     // essential already.
     if (essentialRoots.has(path.resolve(path.dirname(entry.source_path)))) continue;
     // Split on `.` (legacy `de.byte5.integration.X`) or `/` (post-Welle-1
-    // `@omadia/integration-X`) so the npm-scope namespace doesn't bleed
+    // `@idaria/integration-X`) so the npm-scope namespace doesn't bleed
     // into the integration key.
     const tail = entry.plugin.id.split(/[./]/).pop() ?? entry.plugin.id;
     const key = `integration-${tail}`;

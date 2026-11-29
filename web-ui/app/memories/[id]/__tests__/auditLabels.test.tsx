@@ -38,7 +38,7 @@ vi.mock('../../../_lib/api', async (importOriginal) => ({
         {
           id: 'a1',
           memoryExternalId: MEMORY_ID,
-          actorOmadiaUserId: 'u1',
+          actorIdariaUserId: 'u1',
           action: 'delete_excerpt',
           beforeOwners: ['u1'],
           afterOwners: ['u1'],

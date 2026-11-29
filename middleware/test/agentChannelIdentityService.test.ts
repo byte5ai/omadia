@@ -10,7 +10,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import type { AgentIdentityProvider, AgentIdentityProvisionInput } from '@omadia/channel-sdk';
+import type { AgentIdentityProvider, AgentIdentityProvisionInput } from '@idaria/channel-sdk';
 
 import {
   createAgentChannelIdentityService,

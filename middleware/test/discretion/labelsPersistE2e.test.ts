@@ -11,16 +11,16 @@
  *     write carrying it is refused before it runs, and the answer to the
  *     sales group is withheld as a whole.
  *
- * Every runtime symbol comes from the built `@omadia/orchestrator` (one
+ * Every runtime symbol comes from the built `@idaria/orchestrator` (one
  * turn-context graph with the broker).
  */
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
-import { InMemoryGrantStore, type ChatTurnInput } from '@omadia/channel-sdk';
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
+import { InMemoryGrantStore, type ChatTurnInput } from '@idaria/channel-sdk';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 import {
   EVERYONE,
   MemberBaselineGrantStore,
@@ -33,15 +33,15 @@ import {
   type DiscretionPort,
   type LabelSet,
   type LabelSubjectKind,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/consultation/consultationBroker.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
 import { textResponse } from '../_helpers/privacyEgressHarness.js';
 import { toolResultContents } from '../_helpers/replayTurnFixture.js';
 
-const HR = '@omadia/odoo-hr';
-const CRM = '@omadia/crm';
+const HR = '@idaria/odoo-hr';
+const CRM = '@idaria/crm';
 const RECORD = 'Personalakte P. Muster: Kündigung zum 31.12.';
 const SUMMARY_MK = 'mk:hr-summary';
 
@@ -89,7 +89,7 @@ const knowledgeGraph = new Proxy(
   {
     get(_target, prop) {
       if (prop === 'resolveOrCreateChannelIdentity') {
-        return async (input: { channelUserId: string }) => ({ omadiaUserId: input.channelUserId });
+        return async (input: { channelUserId: string }) => ({ idariaUserId: input.channelUserId });
       }
       return undefined;
     },

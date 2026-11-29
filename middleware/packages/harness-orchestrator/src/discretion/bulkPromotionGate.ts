@@ -19,7 +19,7 @@
  * labels was written outside a labelled turn, which live promotion also lets
  * through.
  */
-import type { BulkPromoteCandidate, BulkPromoteRunOptions, BulkPromotionService } from '@omadia/plugin-api';
+import type { BulkPromoteCandidate, BulkPromoteRunOptions, BulkPromotionService } from '@idaria/plugin-api';
 
 import { checkFlow, violationSummary } from './flowRule.js';
 import { labelSummary, readersOf, UNKNOWN_READERS } from './labels.js';

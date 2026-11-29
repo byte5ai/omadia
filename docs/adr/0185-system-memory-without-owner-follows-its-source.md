@@ -5,7 +5,7 @@
 Accepted
 
 - **Date:** 2026-11-26
-- **Deciders:** omadia maintainers (Welle 5, W02; decision after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 5, W02; decision after the recheck recommendation, reversible)
 - **Supersedes:** —
 
 ## Context and Problem Statement
@@ -51,7 +51,7 @@ reach.
   and `deleteOwnerlessMemory?` (plugin-api 1.100.0, optional, `kernel-only` on the bounded
   service). The delete refuses an entry with an owner (`has_owners` → HTTP 409) and writes a
   `memory_acl_audit` `delete` row. A system delete (the sync) records the nil UUID
-  `SYSTEM_ACTOR_OMADIA_USER_ID` as actor, since the column is a NOT NULL uuid.
+  `SYSTEM_ACTOR_IDARIA_USER_ID` as actor, since the column is a NOT NULL uuid.
 - **Operator surface.** `GET/DELETE /api/v1/admin/memory/ownerless[/:id]` behind `requireAuth`,
   beside the purge router; the delete writes `admin_audit` `memory.ownerless_delete` first and
   is refused when that fails. The Danger Zone page lists the entries (rules marked) with a

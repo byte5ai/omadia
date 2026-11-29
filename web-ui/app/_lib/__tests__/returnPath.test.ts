@@ -20,7 +20,7 @@ import {
  */
 
 /** Origins the web UI is really served from: dev server, a deployment, the desktop shell. */
-const ORIGINS = ['http://localhost:3000', 'https://omadia.example', 'http://127.0.0.1:3300'];
+const ORIGINS = ['http://localhost:3000', 'https://idaria.example', 'http://127.0.0.1:3300'];
 
 /** Each of these resolves off-origin, runs script, or is not a root-relative path. */
 const HOSTILE = [

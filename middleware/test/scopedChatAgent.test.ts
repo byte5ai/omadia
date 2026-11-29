@@ -4,8 +4,8 @@ import { strict as assert } from 'node:assert';
 import {
   createScopedChatAgent,
   resolveScopedBundle,
-} from '@omadia/orchestrator';
-import type { ChatAgent } from '@omadia/channel-sdk';
+} from '@idaria/orchestrator';
+import type { ChatAgent } from '@idaria/channel-sdk';
 
 /**
  * #1598 — the grant-less legacy `chatAgent@1` bundle answers only while there

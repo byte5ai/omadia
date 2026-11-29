@@ -6,8 +6,8 @@
 import { strict as assert } from 'node:assert';
 import { after, before, describe, it } from 'node:test';
 
-import { NeonKnowledgeGraph, createNeonPool } from '@omadia/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
-import { runGraphMigrations } from '@omadia/knowledge-graph-neon/dist/migrator.js';
+import { NeonKnowledgeGraph, createNeonPool } from '@idaria/knowledge-graph-neon/dist/neonKnowledgeGraph.js';
+import { runGraphMigrations } from '@idaria/knowledge-graph-neon/dist/migrator.js';
 import type { Pool } from 'pg';
 
 import { routineOwnerIdsForAccount } from '../src/plugins/routines/accountRoutineOwner.js';
@@ -46,11 +46,11 @@ describe('#1765 · account → routine owner ids (pg)', () => {
     if (!reachable || !pool) return t.skip('no pg');
     const kg = new NeonKnowledgeGraph({ pool, tenantId: TENANT });
     const anna = await kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'users-anna', displayName: 'Anna', email: 'anna@example.com', emailVerified: true });
-    assert.deepEqual(await routineOwnerIdsForAccount(pool, TENANT, 'users-anna'), ['users-anna', anna.omadiaUserId]);
+    assert.deepEqual(await routineOwnerIdsForAccount(pool, TENANT, 'users-anna'), ['users-anna', anna.idariaUserId]);
 
     // Same person, second login (verified email merges into the cluster).
     const second = await kg.resolveOrCreateChannelIdentity({ channelKind: 'web', channelUserId: 'users-anna-2', displayName: 'Anna', email: 'anna@example.com', emailVerified: true });
-    assert.equal(second.omadiaUserId, anna.omadiaUserId);
+    assert.equal(second.idariaUserId, anna.idariaUserId);
     assert.deepEqual(await routineOwnerIdsForAccount(pool, TENANT, 'users-anna'), ['users-anna']);
 
     assert.deepEqual(await routineOwnerIdsForAccount(pool, TENANT, 'nobody'), ['nobody']);

@@ -7,7 +7,7 @@ import {
   channelIdentityNodeId,
   parseChannelIdentityNodeId,
   type UserChannelIdentity,
-  SYSTEM_ACTOR_OMADIA_USER_ID,
+  SYSTEM_ACTOR_IDARIA_USER_ID,
   type ChannelKind,
   CONVERSATION_HISTORY_NODE_TYPES,
   type ConversationHistoryPurgeFilter,
@@ -128,7 +128,7 @@ import {
   isMemorableContentCorrection,
   INCONSISTENCY_MAX_LOST_VERDICTS,
   MEMORY_CORRECTED_AT_PROP,
-} from '@omadia/plugin-api';
+} from '@idaria/plugin-api';
 
 /**
  * Per-orchestrator KG isolation parity with the Neon backend's
@@ -332,7 +332,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     string,
     {
       id: string;
-      ownerOmadiaUserId: string;
+      ownerIdariaUserId: string;
       name: string;
       sourceFileName: string;
       sourceStorageKey?: string;
@@ -705,7 +705,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const runId = runNodeId(trace.turnId);
     const userNode = trace.userId ? userNodeId(trace.userId) : undefined;
 
-    // Slice 1b — `trace.userId` is the cluster-root `omadiaUserId`. The
+    // Slice 1b — `trace.userId` is the cluster-root `idariaUserId`. The
     // User-Cluster must already exist (created via
     // `resolveOrCreateChannelIdentity`). We refresh `lastSeenAt` and link
     // via BELONGS_TO; we do NOT auto-create the cluster here.
@@ -1000,7 +1000,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       );
       const cluster = link ? this.nodes.get(link.to) : undefined;
       if (cluster && cluster.type === 'User') {
-        const clusterOmadiaUserId = String(cluster.props['omadiaUserId'] ?? '');
+        const clusterIdariaUserId = String(cluster.props['idariaUserId'] ?? '');
         this.upsertNode({
           id: identityExtId,
           type: 'ChannelIdentity',
@@ -1022,7 +1022,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         return {
           channelIdentityNodeId: identityExtId,
           userNodeId: cluster.id,
-          omadiaUserId: clusterOmadiaUserId,
+          idariaUserId: clusterIdariaUserId,
           isNewIdentity: false,
           isNewCluster: false,
           ...this.clusterAuthSubject(cluster.id),
@@ -1036,12 +1036,12 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     //      carrying the same aadObjectId.
     //   2. Verified-email match.
     let clusterId: string | undefined;
-    let clusterOmadiaUserId: string | undefined;
+    let clusterIdariaUserId: string | undefined;
     let isNewCluster = false;
 
     const findClusterForIdentity = (
       predicate: (n: GraphNode) => boolean,
-    ): { clusterId: string; omadiaUserId: string } | undefined => {
+    ): { clusterId: string; idariaUserId: string } | undefined => {
       for (const n of this.nodes.values()) {
         if (n.type !== 'ChannelIdentity') continue;
         if (!predicate(n)) continue;
@@ -1053,7 +1053,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         if (c && c.type === 'User') {
           return {
             clusterId: c.id,
-            omadiaUserId: String(c.props['omadiaUserId'] ?? ''),
+            idariaUserId: String(c.props['idariaUserId'] ?? ''),
           };
         }
       }
@@ -1066,7 +1066,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       );
       if (hit) {
         clusterId = hit.clusterId;
-        clusterOmadiaUserId = hit.omadiaUserId;
+        clusterIdariaUserId = hit.idariaUserId;
       }
     }
 
@@ -1078,7 +1078,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       });
       if (hit) {
         clusterId = hit.clusterId;
-        clusterOmadiaUserId = hit.omadiaUserId;
+        clusterIdariaUserId = hit.idariaUserId;
       }
     }
 
@@ -1095,14 +1095,14 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     }
 
     // No match — fresh 1:1 cluster.
-    if (!clusterId || !clusterOmadiaUserId) {
-      clusterOmadiaUserId = randomUUID();
-      clusterId = userNodeId(clusterOmadiaUserId);
+    if (!clusterId || !clusterIdariaUserId) {
+      clusterIdariaUserId = randomUUID();
+      clusterId = userNodeId(clusterIdariaUserId);
       this.upsertNode({
         id: clusterId,
         type: 'User',
         props: {
-          omadiaUserId: clusterOmadiaUserId,
+          idariaUserId: clusterIdariaUserId,
           firstSeenAt: now,
           lastSeenAt: now,
           ...(ingest.displayName ? { displayName: ingest.displayName } : {}),
@@ -1141,7 +1141,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     return {
       channelIdentityNodeId: identityExtId,
       userNodeId: clusterId,
-      omadiaUserId: clusterOmadiaUserId,
+      idariaUserId: clusterIdariaUserId,
       isNewIdentity: true,
       isNewCluster,
       ...this.clusterAuthSubject(clusterId),
@@ -1160,13 +1160,13 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       if (!identity || !hasLink(identity.props)) {
         throw Object.assign(new Error('not_linked'), { code: 'not_linked' });
       }
-      const omadiaUserId = randomUUID();
-      const clusterId = userNodeId(omadiaUserId);
+      const idariaUserId = randomUUID();
+      const clusterId = userNodeId(idariaUserId);
       this.upsertNode({
         id: clusterId,
         type: 'User',
         props: {
-          omadiaUserId,
+          idariaUserId,
           firstSeenAt: now,
           lastSeenAt: now,
           ...(typeof identity.props['displayName'] === 'string'
@@ -1178,12 +1178,12 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       this.moveIdentity(identity.id, clusterId);
       return {
         channelIdentityNodeId: identityExtId,
-        omadiaUserId,
-        ...(previousCluster ? { previousOmadiaUserId: previousCluster.omadiaUserId } : {}),
+        idariaUserId,
+        ...(previousCluster ? { previousIdariaUserId: previousCluster.idariaUserId } : {}),
       };
     }
 
-    const clusterId = userNodeId(input.target.omadiaUserId);
+    const clusterId = userNodeId(input.target.idariaUserId);
     const cluster = this.nodes.get(clusterId);
     if (!cluster || cluster.type !== 'User') {
       throw Object.assign(new Error('user_not_found'), { code: 'user_not_found' });
@@ -1215,19 +1215,19 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     this.moveIdentity(identityExtId, clusterId);
     return {
       channelIdentityNodeId: identityExtId,
-      omadiaUserId: input.target.omadiaUserId,
-      ...(previousCluster ? { previousOmadiaUserId: previousCluster.omadiaUserId } : {}),
+      idariaUserId: input.target.idariaUserId,
+      ...(previousCluster ? { previousIdariaUserId: previousCluster.idariaUserId } : {}),
     };
   }
 
   /** The User-Cluster an identity node belongs to. */
-  private identityClusterOf(identityId: string): { id: string; omadiaUserId: string } | undefined {
+  private identityClusterOf(identityId: string): { id: string; idariaUserId: string } | undefined {
     const link = [...this.edges.values()].find(
       (e) => e.type === 'IS_IDENTITY_OF' && e.from === identityId,
     );
     const cluster = link ? this.nodes.get(link.to) : undefined;
     if (!cluster || cluster.type !== 'User') return undefined;
-    return { id: cluster.id, omadiaUserId: String(cluster.props['omadiaUserId'] ?? '') };
+    return { id: cluster.id, idariaUserId: String(cluster.props['idariaUserId'] ?? '') };
   }
 
   /** Replaces every IS_IDENTITY_OF edge of the identity by one to `clusterId`. */
@@ -1335,20 +1335,20 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     });
     // Slice 3 — unconditional `create` audit row.
     const auditActor =
-      input.actorOmadiaUserId ??
+      input.actorIdariaUserId ??
       initialOwners[0] ??
       '00000000-0000-0000-0000-000000000000';
     this.appendAclAudit({
       memoryExternalId: mkExtId,
-      actorOmadiaUserId: auditActor,
+      actorIdariaUserId: auditActor,
       actorChannelIdentityId: input.createdBy,
       action: 'create',
       beforeOwners: [],
       afterOwners: initialOwners,
     });
 
-    for (const omadiaUserId of input.involvedOmadiaUserIds ?? []) {
-      const userExtId = userNodeId(omadiaUserId);
+    for (const idariaUserId of input.involvedIdariaUserIds ?? []) {
+      const userExtId = userNodeId(idariaUserId);
       if (!this.nodes.has(userExtId)) {
         skippedInvolved++;
         continue;
@@ -1389,26 +1389,26 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async getMemorableKnowledge(
     memorableKnowledgeNodeId: string,
-    viewerOmadiaUserId?: string,
+    viewerIdariaUserId?: string,
   ): Promise<GraphNode | null> {
     const node = this.nodes.get(memorableKnowledgeNodeId);
     if (!node || node.type !== 'MemorableKnowledge') return null;
-    if (viewerOmadiaUserId !== undefined) {
+    if (viewerIdariaUserId !== undefined) {
       const owners = Array.isArray(node.props['acl_owners'])
         ? (node.props['acl_owners'] as string[])
         : [];
-      if (!owners.includes(viewerOmadiaUserId)) return null;
+      if (!owners.includes(viewerIdariaUserId)) return null;
     }
     return node;
   }
 
   async listMemorableKnowledgeFor(
-    omadiaUserId: string,
+    idariaUserId: string,
     opts: ListMemorableKnowledgeOptions = {},
   ): Promise<GraphNode[]> {
     const limit = Math.max(1, Math.min(opts.limit ?? 50, 500));
     const offset = Math.max(0, Math.floor(opts.offset ?? 0));
-    const userExtId = userNodeId(omadiaUserId);
+    const userExtId = userNodeId(idariaUserId);
     if (!this.nodes.has(userExtId)) return [];
     const hits: GraphNode[] = [];
     for (const edge of this.edges.values()) {
@@ -1420,7 +1420,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       const owners = Array.isArray(mk.props['acl_owners'])
         ? (mk.props['acl_owners'] as string[])
         : [];
-      if (!owners.includes(omadiaUserId)) continue;
+      if (!owners.includes(idariaUserId)) continue;
       hits.push(mk);
     }
     hits.sort((a, b) => {
@@ -1435,7 +1435,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   private appendAclAudit(entry: {
     memoryExternalId: string;
-    actorOmadiaUserId: string;
+    actorIdariaUserId: string;
     actorChannelIdentityId?: string;
     action: AclAction;
     beforeOwners: string[];
@@ -1445,7 +1445,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const row: AclAuditEntry = {
       id: randomUUID(),
       memoryExternalId: entry.memoryExternalId,
-      actorOmadiaUserId: entry.actorOmadiaUserId,
+      actorIdariaUserId: entry.actorIdariaUserId,
       ...(entry.actorChannelIdentityId
         ? { actorChannelIdentityId: entry.actorChannelIdentityId }
         : {}),
@@ -1482,25 +1482,25 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async addOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToAdd: string,
+    idariaUserIdToAdd: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     const node = this.requireMkOrThrow(memorableKnowledgeNodeId);
     const owners = Array.isArray(node.props['acl_owners'])
       ? (node.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
     // #1821 — like Neon: only a real user, and the INVOLVED edge with it.
-    const userExtId = userNodeId(omadiaUserIdToAdd);
+    const userExtId = userNodeId(idariaUserIdToAdd);
     if (!this.nodes.has(userExtId)) {
       throw Object.assign(new Error('user_not_found'), { code: 'user_not_found' });
     }
     this.addEdge({ type: 'INVOLVED', from: node.id, to: userExtId });
-    const next = owners.includes(omadiaUserIdToAdd)
+    const next = owners.includes(idariaUserIdToAdd)
       ? owners
-      : [...owners, omadiaUserIdToAdd];
+      : [...owners, idariaUserIdToAdd];
     this.upsertNode({
       id: node.id,
       type: 'MemorableKnowledge',
@@ -1508,7 +1508,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     });
     this.appendAclAudit({
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -1522,23 +1522,23 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async removeOwner(
     memorableKnowledgeNodeId: string,
-    omadiaUserIdToRemove: string,
+    idariaUserIdToRemove: string,
     actor: AclMutationOptions,
   ): Promise<string[]> {
     const node = this.requireMkOrThrow(memorableKnowledgeNodeId);
     const owners = Array.isArray(node.props['acl_owners'])
       ? (node.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
-    const next = owners.filter((id) => id !== omadiaUserIdToRemove);
-    if (owners.includes(omadiaUserIdToRemove) && next.length === 0) {
+    const next = owners.filter((id) => id !== idariaUserIdToRemove);
+    if (owners.includes(idariaUserIdToRemove) && next.length === 0) {
       throw Object.assign(new Error('cannot_remove_last_owner'), {
         code: 'cannot_remove_last_owner',
       });
     }
-    const removedUser = userNodeId(omadiaUserIdToRemove);
+    const removedUser = userNodeId(idariaUserIdToRemove);
     for (const [key, edge] of this.edges) {
       if (edge.type === 'INVOLVED' && edge.from === node.id && edge.to === removedUser) {
         this.edges.delete(key);
@@ -1551,7 +1551,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     });
     this.appendAclAudit({
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -1571,7 +1571,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const owners = Array.isArray(node.props['acl_owners'])
       ? (node.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
     // Audit BEFORE delete (matches Neon semantics).
@@ -1579,11 +1579,11 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       memoryExternalId: memorableKnowledgeNodeId,
       ...(actor.systemActor
         ? {
-            actorOmadiaUserId: SYSTEM_ACTOR_OMADIA_USER_ID,
+            actorIdariaUserId: SYSTEM_ACTOR_IDARIA_USER_ID,
             actorChannelIdentityId: actor.systemActor,
           }
         : {
-            actorOmadiaUserId: actor.actorOmadiaUserId,
+            actorIdariaUserId: actor.actorIdariaUserId,
             ...(actor.actorChannelIdentityId
               ? { actorChannelIdentityId: actor.actorChannelIdentityId }
               : {}),
@@ -1684,7 +1684,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     }
     this.appendAclAudit({
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -1698,13 +1698,13 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   /**
    * #1843 / #2279 — every id a person's rows may carry. Mirrors Neon
-   * `personIdsSql`: the omadia user id, plus the AAD object id (a Teams turn's
+   * `personIdsSql`: the idaria user id, plus the AAD object id (a Teams turn's
    * `userId`, the owner Teams auto-promotion writes) and the `<kind>:<id>` (a
    * channel turn's `userId`) of each of their channel identities.
    */
-  private personIds(omadiaUserId: string): Set<string> {
-    const ids = new Set<string>([omadiaUserId]);
-    const userNode = userNodeId(omadiaUserId);
+  private personIds(idariaUserId: string): Set<string> {
+    const ids = new Set<string>([idariaUserId]);
+    const userNode = userNodeId(idariaUserId);
     for (const edge of this.edges.values()) {
       if (edge.type !== 'IS_IDENTITY_OF' || edge.to !== userNode) continue;
       const identity = this.nodes.get(edge.from);
@@ -1797,7 +1797,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       this.upsertNode({ id: node.id, type: 'MemorableKnowledge', props: { ...node.props, acl_owners: after } });
       this.appendAclAudit({
         memoryExternalId: node.id,
-        actorOmadiaUserId: filter.actorOmadiaUserId ?? SYSTEM_ACTOR_OMADIA_USER_ID,
+        actorIdariaUserId: filter.actorIdariaUserId ?? SYSTEM_ACTOR_IDARIA_USER_ID,
         action: 'shrink',
         beforeOwners: before,
         afterOwners: after,
@@ -1820,7 +1820,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     return { deletedNodes: mkIdSet.size, deownedNodes: deown.length, deletedExcerpts: excerptIds.length };
   }
 
-  async findOmadiaUserIdByChannelIdentity(
+  async findIdariaUserIdByChannelIdentity(
     channelKind: ChannelKind,
     channelUserId: string,
   ): Promise<string | null> {
@@ -1828,15 +1828,15 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     if (this.nodes.get(identity)?.type !== 'ChannelIdentity') return null;
     for (const edge of this.edges.values()) {
       if (edge.type !== 'IS_IDENTITY_OF' || edge.from !== identity) continue;
-      const id = this.nodes.get(edge.to)?.props['omadiaUserId'];
+      const id = this.nodes.get(edge.to)?.props['idariaUserId'];
       if (typeof id === 'string') return id;
     }
     return null;
   }
 
   /** #1843 — the `User` cluster root plus its `ChannelIdentity` nodes. */
-  private userIdentityIds(omadiaUserId: string): string[] {
-    const root = userNodeId(omadiaUserId);
+  private userIdentityIds(idariaUserId: string): string[] {
+    const root = userNodeId(idariaUserId);
     if (this.nodes.get(root)?.type !== 'User') return [];
     const ids = [root];
     for (const edge of this.edges.values()) {
@@ -1845,20 +1845,20 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     return ids;
   }
 
-  async countUserIdentity(omadiaUserId: string): Promise<{ count: number }> {
-    return { count: this.userIdentityIds(omadiaUserId).length };
+  async countUserIdentity(idariaUserId: string): Promise<{ count: number }> {
+    return { count: this.userIdentityIds(idariaUserId).length };
   }
 
-  async listUserChannelIdentities(omadiaUserId: string): Promise<readonly UserChannelIdentity[]> {
-    const [, ...identities] = this.userIdentityIds(omadiaUserId);
+  async listUserChannelIdentities(idariaUserId: string): Promise<readonly UserChannelIdentity[]> {
+    const [, ...identities] = this.userIdentityIds(idariaUserId);
     return identities
       .filter((id) => this.nodes.get(id)?.type === 'ChannelIdentity')
       .map((id) => parseChannelIdentityNodeId(id))
       .filter((v): v is UserChannelIdentity => v !== null);
   }
 
-  async purgeUserIdentity(omadiaUserId: string): Promise<{ deletedNodes: number }> {
-    const ids = new Set(this.userIdentityIds(omadiaUserId));
+  async purgeUserIdentity(idariaUserId: string): Promise<{ deletedNodes: number }> {
+    const ids = new Set(this.userIdentityIds(idariaUserId));
     for (const id of ids) this.nodes.delete(id);
     for (const [key, edge] of this.edges.entries()) {
       if (ids.has(edge.from) || ids.has(edge.to)) this.edges.delete(key);
@@ -1998,7 +1998,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const owners = Array.isArray(node.props['acl_owners'])
       ? (node.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
 
@@ -2021,7 +2021,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     // `createMemorableKnowledge` pattern in this file). Production
     // strict-validation lives in NeonKnowledgeGraph via the
     // MemorableKnowledgePropsSchema; tests against InMemory can call
-    // `validateNodeProps` directly from `@omadia/knowledge-graph-neon`
+    // `validateNodeProps` directly from `@idaria/knowledge-graph-neon`
     // when they need to assert the schema-side guarantees.
     node.props = next;
 
@@ -2032,7 +2032,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
     this.appendAclAudit({
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -2136,7 +2136,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const owners = Array.isArray(mk.props['acl_owners'])
       ? (mk.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), { code: 'not_an_owner' });
     }
 
@@ -2171,7 +2171,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
     this.appendAclAudit({
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -2222,7 +2222,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         !originAgent ||
         originAgent === opts.viewerAgentSlug;
       const ownerMatch =
-        owners.includes(opts.viewerOmadiaUserId) && agentMatch;
+        owners.includes(opts.viewerIdariaUserId) && agentMatch;
       // Mirror neon's `COALESCE(visibility, 'team')`: an MK with no explicit
       // visibility is team-visible by default; `private` is never admitted
       // by the team branch.
@@ -2289,7 +2289,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         !originAgent ||
         originAgent === opts.viewerAgentSlug;
       const ownerMatch =
-        owners.includes(opts.viewerOmadiaUserId) && agentMatch;
+        owners.includes(opts.viewerIdariaUserId) && agentMatch;
       // Excerpts inherit the parent MK's ACL + visibility.
       const teamMatch =
         (opts.teamVisibility === true || opts.sharedOnly === true) &&
@@ -2437,7 +2437,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         const owners = mk?.props['acl_owners'];
         return (
           Array.isArray(owners) &&
-          (owners as string[]).includes(opts.viewerOmadiaUserId)
+          (owners as string[]).includes(opts.viewerIdariaUserId)
         );
       });
       if (!ownsAtLeastOne) continue;
@@ -2449,7 +2449,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async getInconsistency(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<InconsistencyNode | null> {
     const hydrated = this.hydrateInconsistency(externalId);
     if (!hydrated) return null;
@@ -2458,7 +2458,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       const owners = mk?.props['acl_owners'];
       return (
         Array.isArray(owners) &&
-        (owners as string[]).includes(viewerOmadiaUserId)
+        (owners as string[]).includes(viewerIdariaUserId)
       );
     });
     return ownsAtLeastOne ? hydrated : null;
@@ -2471,7 +2471,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
   ): Promise<InconsistencyNode> {
     const existing = await this.getInconsistency(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('inconsistency_not_found'), {
@@ -2690,7 +2690,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         const owners = mk?.props['acl_owners'];
         return (
           Array.isArray(owners) &&
-          (owners as string[]).includes(opts.viewerOmadiaUserId)
+          (owners as string[]).includes(opts.viewerIdariaUserId)
         );
       });
       if (!ownsAtLeastOne) continue;
@@ -2702,7 +2702,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async getMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<MergeCandidateNode | null> {
     const hydrated = this.hydrateMergeCandidate(externalId);
     if (!hydrated) return null;
@@ -2711,7 +2711,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       const owners = mk?.props['acl_owners'];
       return (
         Array.isArray(owners) &&
-        (owners as string[]).includes(viewerOmadiaUserId)
+        (owners as string[]).includes(viewerIdariaUserId)
       );
     });
     return ownsAtLeastOne ? hydrated : null;
@@ -2724,7 +2724,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
   ): Promise<MergeCandidateNode> {
     const existing = await this.getMergeCandidate(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('merge_candidate_not_found'), {
@@ -3093,7 +3093,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         const owners = mk?.props['acl_owners'];
         return (
           Array.isArray(owners) &&
-          (owners as string[]).includes(opts.viewerOmadiaUserId)
+          (owners as string[]).includes(opts.viewerIdariaUserId)
         );
       });
       if (!ownsAtLeastOne) continue;
@@ -3114,7 +3114,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   async getExcerptMergeCandidate(
     externalId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<ExcerptMergeCandidateNode | null> {
     const hydrated = this.hydrateExcerptMergeCandidate(externalId);
     if (!hydrated) return null;
@@ -3125,7 +3125,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       const owners = mk?.props['acl_owners'];
       return (
         Array.isArray(owners) &&
-        (owners as string[]).includes(viewerOmadiaUserId)
+        (owners as string[]).includes(viewerIdariaUserId)
       );
     });
     return ownsAtLeastOne ? hydrated : null;
@@ -3138,7 +3138,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
   ): Promise<ExcerptMergeCandidateNode> {
     const existing = await this.getExcerptMergeCandidate(
       externalId,
-      actor.actorOmadiaUserId,
+      actor.actorIdariaUserId,
     );
     if (!existing) {
       throw Object.assign(new Error('excerpt_merge_candidate_not_found'), {
@@ -3197,7 +3197,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     const owners = Array.isArray(mk.props['acl_owners'])
       ? (mk.props['acl_owners'] as string[])
       : [];
-    if (!owners.includes(actor.actorOmadiaUserId)) {
+    if (!owners.includes(actor.actorIdariaUserId)) {
       throw Object.assign(new Error('not_an_owner'), {
         code: 'not_an_owner',
       });
@@ -3248,7 +3248,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     audit.push({
       id: randomUUID(),
       memoryExternalId: memorableKnowledgeNodeId,
-      actorOmadiaUserId: actor.actorOmadiaUserId,
+      actorIdariaUserId: actor.actorIdariaUserId,
       ...(actor.actorChannelIdentityId
         ? { actorChannelIdentityId: actor.actorChannelIdentityId }
         : {}),
@@ -3650,7 +3650,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     }
     this.datasets.set(datasetId, {
       id: datasetId,
-      ownerOmadiaUserId: input.ownerOmadiaUserId,
+      ownerIdariaUserId: input.ownerIdariaUserId,
       name: input.name,
       sourceFileName: input.sourceFileName,
       ...(input.sourceStorageKey
@@ -3665,41 +3665,41 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
   }
 
   async listDatasets(opts: {
-    ownerOmadiaUserId: string;
+    ownerIdariaUserId: string;
     limit?: number;
     offset?: number;
   }): Promise<DatasetSummary[]> {
     const limit = Math.max(1, Math.min(opts.limit ?? 50, 200));
     const offset = Math.max(0, opts.offset ?? 0);
     return [...this.datasets.values()]
-      .filter((d) => d.ownerOmadiaUserId === opts.ownerOmadiaUserId)
+      .filter((d) => d.ownerIdariaUserId === opts.ownerIdariaUserId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(offset, offset + limit)
       .map((d) => this.datasetToSummary(d));
   }
 
-  async countDatasets(opts: { ownerOmadiaUserId: string }): Promise<number> {
+  async countDatasets(opts: { ownerIdariaUserId: string }): Promise<number> {
     return [...this.datasets.values()].filter(
-      (d) => d.ownerOmadiaUserId === opts.ownerOmadiaUserId,
+      (d) => d.ownerIdariaUserId === opts.ownerIdariaUserId,
     ).length;
   }
 
   async getDataset(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
   ): Promise<DatasetSummary | null> {
     const d = this.datasets.get(datasetId);
-    if (!d || d.ownerOmadiaUserId !== viewerOmadiaUserId) return null;
+    if (!d || d.ownerIdariaUserId !== viewerIdariaUserId) return null;
     return this.datasetToSummary(d);
   }
 
   async queryDatasetRows(
     datasetId: string,
-    viewerOmadiaUserId: string,
+    viewerIdariaUserId: string,
     opts?: DatasetQueryOptions,
   ): Promise<DatasetQueryResult | null> {
     const d = this.datasets.get(datasetId);
-    if (!d || d.ownerOmadiaUserId !== viewerOmadiaUserId) return null;
+    if (!d || d.ownerIdariaUserId !== viewerIdariaUserId) return null;
     const normalized = validateDatasetQueryOptions(d.columns, opts);
     const columnTypeByName = new Map(d.columns.map((c) => [c.name, c.type]));
     // #1849 — same refusal as the Neon backend.
@@ -3762,7 +3762,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
     actor: AclMutationOptions,
   ): Promise<boolean> {
     const d = this.datasets.get(datasetId);
-    if (!d || d.ownerOmadiaUserId !== actor.actorOmadiaUserId) return false;
+    if (!d || d.ownerIdariaUserId !== actor.actorIdariaUserId) return false;
     this.nodes.delete(d.graphNodeId);
     this.datasets.delete(datasetId);
     return true;
@@ -3770,7 +3770,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
 
   private datasetToSummary(d: {
     id: string;
-    ownerOmadiaUserId: string;
+    ownerIdariaUserId: string;
     name: string;
     sourceFileName: string;
     columns: DatasetSummary['columns'];
@@ -3781,7 +3781,7 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
       id: d.id,
       name: d.name,
       sourceFileName: d.sourceFileName,
-      ownerOmadiaUserId: d.ownerOmadiaUserId,
+      ownerIdariaUserId: d.ownerIdariaUserId,
       rowCount: d.rows.length,
       columns: d.columns,
       createdAt: d.createdAt,
@@ -4199,8 +4199,8 @@ const RESOLVED_BY_UUID_RE =
  */
 function resolvedByOf(actor: AclMutationOptions): string | null {
   if (actor.systemActor) return null;
-  return RESOLVED_BY_UUID_RE.test(actor.actorOmadiaUserId)
-    ? actor.actorOmadiaUserId
+  return RESOLVED_BY_UUID_RE.test(actor.actorIdariaUserId)
+    ? actor.actorIdariaUserId
     : null;
 }
 

@@ -1,11 +1,11 @@
-# 0091 — Fields are cleared only by a scoped operator entry; omadia suggests, an admin or a narrow auto-approval decides
+# 0091 — Fields are cleared only by a scoped operator entry; idaria suggests, an admin or a narrow auto-approval decides
 
 ## Status
 
 Accepted
 
 - **Date:** 2026-11-25
-- **Deciders:** omadia maintainers (recorded retroactively from the code on main);
+- **Deciders:** idaria maintainers (recorded retroactively from the code on main);
   issue #1556; PRs #1629, #1630 (suggestions), #1651 (auto-approval); spec 2042 §5.10.
 - **Supersedes:** —
 
@@ -104,7 +104,7 @@ Chosen option: **A**.
 ### D — Built-in allowlist per integration
 
 - 🟢 Deterministic.
-- 🔴 Covers only integrations omadia knows; it survives as the catalog inside A.
+- 🔴 Covers only integrations idaria knows; it survives as the catalog inside A.
 
 ## More Information
 

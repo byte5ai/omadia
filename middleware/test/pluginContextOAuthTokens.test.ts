@@ -11,7 +11,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it, beforeEach, afterEach } from 'node:test';
 
-import { OAuthTokenError } from '@omadia/plugin-api';
+import { OAuthTokenError } from '@idaria/plugin-api';
 import { adaptManifestV1 } from '../src/plugins/manifestLoader.js';
 import type {
   PluginCatalog,
@@ -26,7 +26,7 @@ import {
 } from '../src/plugins/oauth/tokenStore.js';
 import type { SecretVault } from '../src/secrets/vault.js';
 
-const ID = '@omadia/integration-atlassian';
+const ID = '@idaria/integration-atlassian';
 
 function buildPlugin(withOAuth: boolean) {
   const fields: Array<Record<string, unknown>> = [

@@ -2,7 +2,7 @@
  * Issue #562 phase 3 — MRTR against the DECLARED 2026-07-28 contract.
  *
  * `mcpPendingInput.test.ts` is the 2025-era half of this matrix: it drives a
- * hand-rolled legacy peer whose `input_required` result carries omadia's own
+ * hand-rolled legacy peer whose `input_required` result carries idaria's own
  * flat `inputRequests` array. This file is the other half — a real v2 server,
  * negotiated as `modern`, answering with the spec's shape:
  *
@@ -31,7 +31,7 @@ import {
   planMcpInputReplay,
   type McpServerConfig,
   type PendingMcpInput,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import { turnContext } from '../packages/harness-orchestrator/src/turnContext.js';
 

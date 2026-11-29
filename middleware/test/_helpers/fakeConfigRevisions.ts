@@ -6,7 +6,7 @@ import {
   AGENT_CONFIG_RESOURCES,
   AgentConfigRevisionConflictError,
   type AgentConfigResource,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 export class FakeConfigRevisions {
   private readonly byAgent = new Map<string, Map<AgentConfigResource, number>>();

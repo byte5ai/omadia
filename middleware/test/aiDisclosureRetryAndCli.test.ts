@@ -2,9 +2,9 @@ import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { PassThrough } from 'node:stream';
 
-import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@omadia/llm-provider';
-import { NativeToolRegistry, Orchestrator, ToolReplayLedger } from '@omadia/orchestrator';
-import type { ChatStreamEvent, ChatTurnInput } from '@omadia/channel-sdk';
+import type { LlmProvider, LlmRequest, LlmResponse, LlmStreamEvent } from '@idaria/llm-provider';
+import { NativeToolRegistry, Orchestrator, ToolReplayLedger } from '@idaria/orchestrator';
+import type { ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
 
 import { CliChatAgent } from '../packages/harness-orchestrator/src/cliChatAgent.js';
 import type { CliChatAgentDeps } from '../packages/harness-orchestrator/src/cliChatAgent.js';

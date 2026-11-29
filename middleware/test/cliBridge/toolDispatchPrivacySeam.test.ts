@@ -579,7 +579,7 @@ describe('ToolDispatchService — error-path privacy boundary (W4)', () => {
     assert.equal(unknown.isError, true);
 
     const notReady = new ToolDispatchService({
-      nativeTools: registryWith('odoo_read_partner', PII_RESULT, { agentId: '@omadia/odoo' }),
+      nativeTools: registryWith('odoo_read_partner', PII_RESULT, { agentId: '@idaria/odoo' }),
       domainTools: [],
       privacy: () => redactingPrivacyHandle(),
       isPluginToolsReady: () => false,

@@ -11,7 +11,7 @@ import {
   parseExtensionProposal,
   parseTemplateProposal,
 } from '../../src/plugins/selfExtension/extensionProposal.js';
-import type { ExtensionTemplate } from '@omadia/plugin-api';
+import type { ExtensionTemplate } from '@idaria/plugin-api';
 import type { Plugin } from '../../src/api/admin-v1.js';
 import { baseSpec } from './_fixtures.js';
 

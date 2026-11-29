@@ -28,13 +28,13 @@ afterEach(() => {
 describe('ConnectionCheckButton', () => {
   it('posts to the verify route for this plugin', async () => {
     respondWith({ status: 'connected' });
-    renderWithIntl(<ConnectionCheckButton pluginId="@omadia/integration-odoo" />);
+    renderWithIntl(<ConnectionCheckButton pluginId="@idaria/integration-odoo" />);
 
     await userEvent.click(screen.getByRole('button'));
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith(
-        '/bot-api/v1/admin/runtime/installed/%40omadia%2Fintegration-odoo/verify',
+        '/bot-api/v1/admin/runtime/installed/%40idaria%2Fintegration-odoo/verify',
         expect.objectContaining({ method: 'POST' }),
       );
     });

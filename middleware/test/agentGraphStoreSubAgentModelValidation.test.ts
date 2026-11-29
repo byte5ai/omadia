@@ -3,7 +3,7 @@
  *
  * `createSubAgent` / `updateSubAgent` accept a free-form `model: string | null`.
  * `null` (or empty) means "inherit parent agent" and skips validation; a
- * non-empty value must resolve via `@omadia/llm-provider` for the same reason
+ * non-empty value must resolve via `@idaria/llm-provider` for the same reason
  * orchestrator routing does — an unknown id would 404 at every turn the
  * sub-agent runs.
  *
@@ -21,7 +21,7 @@ import {
   clearExternalModels,
   registerExternalModels,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import { AgentGraphStore } from '../packages/harness-orchestrator/src/registry/agentGraphStore.js';
 import { ConfigValidationError } from '../packages/harness-orchestrator/src/registry/configStore.js';

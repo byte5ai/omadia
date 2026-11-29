@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ChatAgent, ChatTurnInput, SemanticAnswer } from '@omadia/channel-sdk';
+import type { ChatAgent, ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
 import type { FastLlm } from '../packages/harness-plugin-fast-path/src/fastPath.js';
 import { mapRefreshRecords } from '../packages/harness-plugin-fast-path/src/refreshRecipes.js';
 import { ROUTER_TOOL, routeTurn } from '../packages/harness-plugin-fast-path/src/router.js';

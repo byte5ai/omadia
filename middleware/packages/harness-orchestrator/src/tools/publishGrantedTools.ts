@@ -1,4 +1,4 @@
-import type { NativeTextToolHandler } from '@omadia/plugin-api';
+import type { NativeTextToolHandler } from '@idaria/plugin-api';
 
 import { checkPublishAccess, type PublishSharingDeps } from './publishAccess.js';
 import { createPublishHandler, resolveScopeKey, type CreatePublishHandlerOptions } from './publishTool.js';

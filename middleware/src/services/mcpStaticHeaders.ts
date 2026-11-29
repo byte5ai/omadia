@@ -7,7 +7,7 @@
  *  - `mcp_servers.headers` holds TEMPLATES only. A plain header is stored as
  *    typed; a SECRET header is stored as the placeholder `{header_<name>}`.
  *  - The secret value goes to the Vault under the config field
- *    `header_<name>` (`McpConfigService`, namespace `@omadia/mcp-config`) and
+ *    `header_<name>` (`McpConfigService`, namespace `@idaria/mcp-config`) and
  *    is substituted into the header at connect time. It never reaches the DB
  *    row, a response body or a log line.
  *  - The config schema is re-derived from endpoint + header placeholders on
@@ -15,7 +15,7 @@
  *    placeholder vanished are dropped together with their Vault secret.
  */
 
-import type { McpConfigField } from '@omadia/orchestrator';
+import type { McpConfigField } from '@idaria/orchestrator';
 
 import { deriveMcpConfigSchema } from '../agents/subAgentToolHydration.js';
 

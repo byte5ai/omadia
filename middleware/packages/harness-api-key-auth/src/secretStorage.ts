@@ -2,7 +2,7 @@
  * Issue #439 — the storage surface this package needs, expressed structurally.
  *
  * The stores originally typed their dependency as `SecretsAccessor` from
- * `@omadia/plugin-api`. That would make this package depend on the plugin
+ * `@idaria/plugin-api`. That would make this package depend on the plugin
  * contract package purely to name four methods, and would drag every kernel
  * consumer of `requireApiKey` into that dependency too. A structural subset
  * keeps the package dependency-free; `SecretsAccessor` (and the kernel's own

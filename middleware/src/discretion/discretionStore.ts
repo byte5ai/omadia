@@ -25,7 +25,7 @@ import {
   type LabelSet,
   type LabelSubjectKind,
   type Readers,
-} from '@omadia/orchestrator';
+} from '@idaria/orchestrator';
 
 import type { ToolSideEffect } from '../api/admin-v1.js';
 import { declaredToolEffect, type DeclaredToolEffect } from '../plugins/toolSideEffects.js';

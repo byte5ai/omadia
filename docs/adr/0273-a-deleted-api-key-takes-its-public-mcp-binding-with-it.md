@@ -5,12 +5,12 @@
 Accepted
 
 - **Date:** 2026-11-27
-- **Deciders:** omadia maintainers (Welle 6, W33; decided after the recheck recommendation, reversible)
+- **Deciders:** idaria maintainers (Welle 6, W33; decided after the recheck recommendation, reversible)
 - **Supersedes:** — (completes [ADR-0213](0213-public-mcp-binding-replace-needs-explicit-consent.md) "dead keys are named")
 
 ## Context and Problem Statement
 
-API keys live in `@omadia/channel-api`'s vault namespace; their public MCP bindings live in
+API keys live in `@idaria/channel-api`'s vault namespace; their public MCP bindings live in
 Postgres (`public_mcp_key_bindings`), so no foreign key can cascade. Deleting a key left its
 binding behind, shown as `key_id_unknown` forever (#2310). The plugin owns the delete route; the
 kernel owns the bindings. Cascade the delete, or block it while a binding exists?

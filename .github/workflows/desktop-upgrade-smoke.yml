@@ -45,16 +45,16 @@ jobs:
         include:
           - platform: macos
             os: macos-latest
-            artifact: omadia-installers-macos-latest
-            baseline_glob: 'omadia-*-arm64.dmg'
+            artifact: idaria-installers-macos-latest
+            baseline_glob: 'idaria-*-arm64.dmg'
           - platform: windows
             os: windows-latest
-            artifact: omadia-installers-windows-latest
-            baseline_glob: 'omadia-Setup-*.exe'
+            artifact: idaria-installers-windows-latest
+            baseline_glob: 'idaria-Setup-*.exe'
           - platform: linux
             os: ubuntu-latest
-            artifact: omadia-installers-ubuntu-latest
-            baseline_glob: 'omadia-*.AppImage'
+            artifact: idaria-installers-ubuntu-latest
+            baseline_glob: 'idaria-*.AppImage'
     env:
       CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
     steps:
@@ -136,7 +136,7 @@ jobs:
         run: |
           # safeStorage keeps its key in the default keychain. A keychain of our
           # own, unlocked and alone in the search list, rules out unlock prompts.
-          KC="$RUNNER_TEMP/omadia-smoke.keychain-db"
+          KC="$RUNNER_TEMP/idaria-smoke.keychain-db"
           security create-keychain -p smoke "$KC"
           security set-keychain-settings "$KC"
           security unlock-keychain -p smoke "$KC"

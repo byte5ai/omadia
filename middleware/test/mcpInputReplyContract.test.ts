@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-import { MCP_INPUT_REPLY_PREFIX, parseMcpInputReply } from '@omadia/orchestrator';
+import { MCP_INPUT_REPLY_PREFIX, parseMcpInputReply } from '@idaria/orchestrator';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CARD = resolve(HERE, '../../web-ui/app/_components/chat/McpInputCard.tsx');

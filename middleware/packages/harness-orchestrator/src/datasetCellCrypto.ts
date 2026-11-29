@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 
-import { ENCRYPTED_DATASET_CELL_PREFIX } from '@omadia/plugin-api';
+import { ENCRYPTED_DATASET_CELL_PREFIX } from '@idaria/plugin-api';
 
 import { resolveDatasetLinkKeySecret } from './datasetLinkKey.js';
 
@@ -58,7 +58,7 @@ const TAG_BYTES = 16;
 export interface DatasetCellKey {
   readonly key: Buffer;
   /** Part of the AAD: a ciphertext is bound to the dataset owner. */
-  readonly ownerOmadiaUserId: string;
+  readonly ownerIdariaUserId: string;
 }
 
 /**
@@ -78,8 +78,8 @@ export function isEncryptedCell(value: unknown): value is string {
   return typeof value === 'string' && value.startsWith(ENCRYPTED_CELL_PREFIX);
 }
 
-function aad(ownerOmadiaUserId: string, column: string): Buffer {
-  return Buffer.from(`${ownerOmadiaUserId}\n${column}`, 'utf8');
+function aad(ownerIdariaUserId: string, column: string): Buffer {
+  return Buffer.from(`${ownerIdariaUserId}\n${column}`, 'utf8');
 }
 
 export function encryptCell(
@@ -89,7 +89,7 @@ export function encryptCell(
 ): string {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv('aes-256-gcm', cellKey.key, iv);
-  cipher.setAAD(aad(cellKey.ownerOmadiaUserId, column));
+  cipher.setAAD(aad(cellKey.ownerIdariaUserId, column));
   const ct = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   const tag = cipher.getAuthTag();
   return `${ENCRYPTED_CELL_PREFIX}${Buffer.concat([iv, tag, ct]).toString('base64url')}`;
@@ -118,7 +118,7 @@ export function decryptCell(
   const ct = raw.subarray(IV_BYTES + TAG_BYTES);
   try {
     const decipher = createDecipheriv('aes-256-gcm', cellKey.key, iv);
-    decipher.setAAD(aad(cellKey.ownerOmadiaUserId, column));
+    decipher.setAAD(aad(cellKey.ownerIdariaUserId, column));
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(ct), decipher.final()]).toString('utf8');
   } catch {

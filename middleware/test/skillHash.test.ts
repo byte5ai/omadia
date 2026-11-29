@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
 
-import { computeSkillHash } from '@omadia/orchestrator';
+import { computeSkillHash } from '@idaria/orchestrator';
 
 describe('computeSkillHash', () => {
   it('returns a 64-char hex sha256', () => {

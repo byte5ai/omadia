@@ -30,7 +30,7 @@ import { Client, type ClientConfig, type Connection } from 'pg';
  * a test keeps the two copies in step.
  */
 
-export const SCRAM_REQUIRED = 'OMADIA_SCRAM_REQUIRED';
+export const SCRAM_REQUIRED = 'IDARIA_SCRAM_REQUIRED';
 const SCRAM_MECHANISM = 'SCRAM-SHA-256';
 
 export class ScramRequiredError extends Error {

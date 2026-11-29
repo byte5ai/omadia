@@ -12,16 +12,16 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import type { TranscriptionService } from '@omadia/plugin-api';
+import type { TranscriptionService } from '@idaria/plugin-api';
 import express from 'express';
 import { Agent, fetch as undiciFetch } from 'undici';
 
 import { createAdminTranscriptionProviderRouter } from '../src/routes/adminTranscriptionProvider.js';
 import { InMemoryInstalledRegistry } from '../src/plugins/installedRegistry.js';
 
-export const OPENAI_STT = '@omadia/transcription-adapter-openai';
-export const OTHER_STT = '@omadia/transcription-adapter-other';
-export const KG_NEON = '@omadia/knowledge-graph-neon';
+export const OPENAI_STT = '@idaria/transcription-adapter-openai';
+export const OTHER_STT = '@idaria/transcription-adapter-other';
+export const KG_NEON = '@idaria/knowledge-graph-neon';
 
 function fakeService(providerId: string): TranscriptionService {
   return {

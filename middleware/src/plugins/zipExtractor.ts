@@ -71,7 +71,7 @@ const UI_BUNDLE_PATH = /(?:^|\/)ui\//;
 /**
  * Extensions accepted ONLY below an `appPackage/` directory (#860 W1a).
  *
- * `@omadia/channel-teams` ships the Teams app-package manifest as a TEMPLATE
+ * `@idaria/channel-teams` ships the Teams app-package manifest as a TEMPLATE
  * (`appPackage/manifest.json.template`); the agent factory reads it verbatim
  * and substitutes the per-agent identity before zipping a real Teams app. The
  * file is inert on our side — `teamsAppPackageAssets` reads it with

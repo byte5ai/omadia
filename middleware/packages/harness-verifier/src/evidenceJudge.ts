@@ -1,11 +1,11 @@
-import type { LlmProvider, LlmResponse, ToolSpec } from '@omadia/llm-provider';
-import { textMessage, toolCalls } from '@omadia/llm-provider';
+import type { LlmProvider, LlmResponse, ToolSpec } from '@idaria/llm-provider';
+import { textMessage, toolCalls } from '@idaria/llm-provider';
 import { VERIFIER_REASONING } from './verifierReasoning.js';
 import type { ClaimVerdict, SoftClaim, VerifierPrivacy } from './claimTypes.js';
 import { MAX_CONTEXT_CHARS } from './claimContext.js';
 import { citesOtherRecord } from './entityHandle.js';
 import { citedNodeId, judgeRequestParts, projectRequestParts } from './judgeRequest.js';
-import type { DecisionModelService } from '@omadia/plugin-api';
+import type { DecisionModelService } from '@idaria/plugin-api';
 import { decideClaims, type DecidedClaim } from './evidenceDecision.js';
 
 /**

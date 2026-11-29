@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { ProcessMemoryService } from '@omadia/plugin-api';
+import type { ProcessMemoryService } from '@idaria/plugin-api';
 
 import { seedConversationTurn } from './_helpers/conversationFixture.js';
 import {
@@ -40,7 +40,7 @@ function fakeProcesses(owned: Record<string, number>): ProcessMemoryService & { 
 }
 
 async function seedPerson(h: Harness): Promise<string> {
-  const { omadiaUserId } = await h.kg.resolveOrCreateChannelIdentity({
+  const { idariaUserId } = await h.kg.resolveOrCreateChannelIdentity({
     channelKind: 'web',
     channelUserId: ACCOUNT_ID,
     displayName: 'Bea Beispiel',
@@ -50,24 +50,24 @@ async function seedPerson(h: Harness): Promise<string> {
   await h.kg.createMemorableKnowledge({
     kind: 'insight',
     summary: 'Bea alone',
-    aclOwners: [omadiaUserId],
+    aclOwners: [idariaUserId],
     createdBy: 'test',
     palaiaExcerpts: { texts: ['excerpt one', 'excerpt two'], source: 'hint' },
   });
   await h.kg.createMemorableKnowledge({
     kind: 'decision',
     summary: 'Project Dolphin starts in January.',
-    aclOwners: [ALICE, omadiaUserId],
+    aclOwners: [ALICE, idariaUserId],
     createdBy: 'test',
   });
   await h.kg.ingestDataset({
-    ownerOmadiaUserId: omadiaUserId,
+    ownerIdariaUserId: idariaUserId,
     name: 'b-data',
     sourceFileName: 'b.csv',
     columns: [{ name: 'n', type: 'number' }],
     rows: [{ n: 1 }, { n: 2 }],
   });
-  return omadiaUserId;
+  return idariaUserId;
 }
 
 describe('memory purge, axis "User", as an erasure', () => {
@@ -79,7 +79,7 @@ describe('memory purge, axis "User", as an erasure', () => {
       processes.countByCreator = (id) => Promise.resolve({ count: id === person ? 2 : 0 });
       const res = await preview(h, { axis: 'user', selector: ACCOUNT_ID });
       assert.equal(res.status, 200, JSON.stringify(res.body));
-      assert.deepEqual(res.body['resolvedUser'], { omadiaUserId: person, via: 'account_id' });
+      assert.deepEqual(res.body['resolvedUser'], { idariaUserId: person, via: 'account_id' });
       assert.ok(codes(res.body).includes('user_selector_resolved'));
       assert.equal(res.body['kgCount'], 1, 'only the entry Bea owns alone is deleted');
       assert.equal(res.body['kgDeownedCount'], 1, 'the shared entry only loses Bea');
@@ -112,9 +112,9 @@ describe('memory purge, axis "User", as an erasure', () => {
       assert.equal((await h.kg.listOwnerlessMemorableKnowledge()).length, 0, 'nothing became owner-less');
       const remaining = await h.kg.countMemorableKnowledge({ tenantId: 'default', aclOwner: person });
       assert.equal(remaining.count + (remaining.deowned ?? 0), 0, 'Bea owns nothing any more');
-      assert.equal(await h.kg.listDatasets({ ownerOmadiaUserId: person }).then((d) => d.length), 0);
+      assert.equal(await h.kg.listDatasets({ ownerIdariaUserId: person }).then((d) => d.length), 0);
       assert.equal((await h.kg.countUserIdentity(person)).count, 0);
-      assert.equal(await h.kg.findOmadiaUserIdByChannelIdentity('web', ACCOUNT_ID), null);
+      assert.equal(await h.kg.findIdariaUserIdByChannelIdentity('web', ACCOUNT_ID), null);
     } finally {
       await h.close();
     }
@@ -124,7 +124,7 @@ describe('memory purge, axis "User", as an erasure', () => {
     const h = await makeHarness();
     try {
       const aad = 'aad0aad0-2279-4222-8333-000000002279';
-      const { omadiaUserId: person } = await h.kg.resolveOrCreateChannelIdentity({
+      const { idariaUserId: person } = await h.kg.resolveOrCreateChannelIdentity({
         channelKind: 'teams',
         channelUserId: '29:teams-bea',
         aadObjectId: aad,
@@ -166,7 +166,7 @@ describe('memory purge, axis "User", as an erasure', () => {
   it('#1843 — a channel-only user is found by the "<channel>~<id>" selector', async () => {
     const h = await makeHarness();
     try {
-      const { omadiaUserId } = await h.kg.resolveOrCreateChannelIdentity({
+      const { idariaUserId } = await h.kg.resolveOrCreateChannelIdentity({
         channelKind: 'telegram',
         channelUserId: '4711',
         displayName: 'Tele Gram',
@@ -179,7 +179,7 @@ describe('memory purge, axis "User", as an erasure', () => {
       });
       const res = await preview(h, { axis: 'user', selector: 'telegram~4711' });
       assert.equal(res.status, 200, JSON.stringify(res.body));
-      assert.deepEqual(res.body['resolvedUser'], { omadiaUserId, via: 'channel_identity' });
+      assert.deepEqual(res.body['resolvedUser'], { idariaUserId, via: 'channel_identity' });
       assert.ok((res.body['conversationCount'] as number) > 0, 'the channel turns are selected');
       assert.equal(res.body['identityCount'], 2);
       assert.ok(codes(res.body).includes('user_layers_unsupported'), 'no process store in this harness');

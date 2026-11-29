@@ -2,7 +2,7 @@
  * Validation guard on `model_routing` writes (issue #296).
  *
  * `setModelRouting` accepts a `{ mode, main, triage?, simple? }` JSON. Every
- * model id must resolve via `@omadia/llm-provider`; an unknown id would crash
+ * model id must resolve via `@idaria/llm-provider`; an unknown id would crash
  * every turn at runtime with `404 not_found_error`. The shape validator is a
  * pure function so we can test it without a Postgres pool.
  */
@@ -14,7 +14,7 @@ import {
   clearExternalModels,
   registerExternalModels,
   type ModelInfo,
-} from '@omadia/llm-provider';
+} from '@idaria/llm-provider';
 
 import {
   ConfigValidationError,

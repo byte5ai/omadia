@@ -42,7 +42,7 @@ import {
 } from '../../src/http/requestTrust.js';
 
 /** `pkceCookieNameFor('entra')` — the shape `routes/auth.ts` writes. */
-const PKCE_COOKIE = 'omadia_pkce_entra';
+const PKCE_COOKIE = 'idaria_pkce_entra';
 
 const closers: (() => Promise<void>)[] = [];
 

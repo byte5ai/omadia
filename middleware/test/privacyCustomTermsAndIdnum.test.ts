@@ -11,17 +11,17 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { createPrivacyGuardService } from '@omadia/plugin-privacy-guard/dist/index.js';
+import { createPrivacyGuardService } from '@idaria/plugin-privacy-guard/dist/index.js';
 import {
   createBaselineDetector,
   createCustomTermsDetector,
   hasNestedUnboundedQuantifier,
-} from '@omadia/plugin-privacy-guard/dist/promptMask.js';
+} from '@idaria/plugin-privacy-guard/dist/promptMask.js';
 import {
   CUSTOM_PATTERNS_CONFIG_KEY,
   CUSTOM_TERMS_CONFIG_KEY,
   MASK_USER_PROMPT_CONFIG_KEY,
-} from '@omadia/plugin-privacy-guard/dist/service.js';
+} from '@idaria/plugin-privacy-guard/dist/service.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -250,7 +250,7 @@ describe('custom pattern worker: a pending request keeps the event loop alive', 
       env: {
         ...process.env,
         PRIVACY_GUARD_DIST: dirname(
-          fileURLToPath(import.meta.resolve('@omadia/plugin-privacy-guard/dist/customPatternWorker.js')),
+          fileURLToPath(import.meta.resolve('@idaria/plugin-privacy-guard/dist/customPatternWorker.js')),
         ),
       },
     });

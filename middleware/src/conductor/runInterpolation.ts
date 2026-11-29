@@ -39,8 +39,8 @@
 // text slots are substituted ONCE at instantiation with operator-supplied install text,
 // these tokens survive into the instantiated graph and are rendered per run.
 
-import { runTokenMatcher } from '@omadia/conductor-core';
-import type { JsonObject, JsonValue } from '@omadia/conductor-core';
+import { runTokenMatcher } from '@idaria/conductor-core';
+import type { JsonObject, JsonValue } from '@idaria/conductor-core';
 
 /**
  * What an unresolved token renders as in a field a person reads. A visible placeholder,

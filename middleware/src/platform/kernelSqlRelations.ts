@@ -101,7 +101,7 @@ export const KERNEL_SQL_RELATIONS: ReadonlySet<string> = new Set([
   'dataset_rows',
   'datasets',
   // dev-platform's tables, created by core migrations before the plugin
-  // left the tree. Owned by `@omadia/dev-platform`, see below.
+  // left the tree. Owned by `@idaria/dev-platform`, see below.
   'dev_github_app_installations',
   'dev_github_apps',
   'dev_job_artifacts',
@@ -184,7 +184,7 @@ export const KERNEL_SQL_RELATIONS: ReadonlySet<string> = new Set([
   'task_events',
   'tasks',
   // channel-teams' tables, created by core migrations 0009/0010 and the
-  // attachment store. Owned by `@omadia/channel-teams`, see below.
+  // attachment store. Owned by `@idaria/channel-teams`, see below.
   'teams_attachments',
   'teams_conversation_refs',
   'token_usage',
@@ -205,8 +205,8 @@ export const KERNEL_SQL_RELATIONS: ReadonlySet<string> = new Set([
  * the residual ADR-0255 accepts until packages are signed.
  */
 export const PLUGIN_OWNED_KERNEL_RELATIONS: Readonly<Record<string, ReadonlySet<string>>> = Object.freeze({
-  '@omadia/channel-teams': new Set(['teams_attachments', 'teams_conversation_refs']),
-  '@omadia/dev-platform': new Set([
+  '@idaria/channel-teams': new Set(['teams_attachments', 'teams_conversation_refs']),
+  '@idaria/dev-platform': new Set([
     'dev_github_app_installations',
     'dev_github_apps',
     'dev_job_artifacts',

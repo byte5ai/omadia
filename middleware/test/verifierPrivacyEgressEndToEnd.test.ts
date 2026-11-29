@@ -13,21 +13,21 @@ import { describe, it } from 'node:test';
 import {
   createAnthropicClient,
   createAnthropicProvider,
-} from '@omadia/llm-adapter-anthropic';
-import type { LlmProvider, LlmRequest, LlmResponse } from '@omadia/llm-provider';
+} from '@idaria/llm-adapter-anthropic';
+import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider';
 import {
   VerifierService as BuiltVerifierService,
   type Orchestrator,
-} from '@omadia/orchestrator';
-import { InMemoryNudgeRegistry } from '@omadia/plugin-api';
+} from '@idaria/orchestrator';
+import { InMemoryNudgeRegistry } from '@idaria/plugin-api';
 import type {
   EntityRefBus,
   KnowledgeGraph,
   MemoryStore,
   PrivacyGuardService,
   TurnReceiptRecordInput,
-} from '@omadia/plugin-api';
-import { findIdentityLeaks } from '@omadia/plugin-privacy-guard/dist/v4/onTheWire.js';
+} from '@idaria/plugin-api';
+import { findIdentityLeaks } from '@idaria/plugin-privacy-guard/dist/v4/onTheWire.js';
 import {
   ClaimExtractor,
   DeterministicChecker,
@@ -35,7 +35,7 @@ import {
   VerifierPipeline,
   type EvidenceSnippet,
   type VerifierVerdict,
-} from '@omadia/verifier';
+} from '@idaria/verifier';
 
 import {
   buildOrchestratorForAgent,

@@ -11,7 +11,7 @@ import './requireAuth.js';
  * This is the OAuth-shaped key the MCP token table is keyed on: the same value
  * `/mcp-servers/:id/authorize` stores a token under, so a later chat turn from
  * the same operator resolves that token again. It is deliberately NOT
- * `req.session.omadia_user_id` (the KG cluster-root id that `chat.ts`'s
+ * `req.session.idaria_user_id` (the KG cluster-root id that `chat.ts`'s
  * `resolveUserId` reads) — those are different namespaces, and conflating them
  * would look up a token that was never stored.
  *

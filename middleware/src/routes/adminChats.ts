@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import type { ChatSessionStore } from '@omadia/orchestrator';
+import type { ChatSessionStore } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AdminAuditLog } from '../auth/adminAuditLog.js';
 import type { UserRecord } from '../auth/userStore.js';

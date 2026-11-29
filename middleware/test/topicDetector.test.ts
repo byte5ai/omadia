@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { TOPIC_CLASSIFIER_MAX_TOKENS, TopicDetector } from '@omadia/orchestrator-extras';
-import type { LlmRequest } from '@omadia/llm-provider';
-import type { EmbeddingClient } from '@omadia/embeddings';
-import type { ConversationTurn } from '@omadia/plugin-api';
+import { TOPIC_CLASSIFIER_MAX_TOKENS, TopicDetector } from '@idaria/orchestrator-extras';
+import type { LlmRequest } from '@idaria/llm-provider';
+import type { EmbeddingClient } from '@idaria/embeddings';
+import type { ConversationTurn } from '@idaria/plugin-api';
 
 // --- Test doubles ---------------------------------------------------------
 

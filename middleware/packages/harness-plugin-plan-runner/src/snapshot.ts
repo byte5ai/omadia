@@ -1,4 +1,4 @@
-import type { KnowledgeGraph } from '@omadia/plugin-api';
+import type { KnowledgeGraph } from '@idaria/plugin-api';
 
 /**
  * #133 (E9) — a compact, serialisable view of a plan's steps, emitted as a

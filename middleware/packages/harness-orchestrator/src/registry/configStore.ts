@@ -1,7 +1,7 @@
 import type { Pool } from 'pg';
 
-import { resolveModelRef } from '@omadia/llm-provider';
-import type { ProfileQualityConfig } from '@omadia/plugin-api';
+import { resolveModelRef } from '@idaria/llm-provider';
+import type { ProfileQualityConfig } from '@idaria/plugin-api';
 
 import { parseAgentQuality } from '../agentQuality.js';
 import type { ContextMemoryMode } from '../memoryBinder.js';
@@ -21,7 +21,7 @@ import {
   type DefaultAgentEntryRow,
 } from './routingTables.js';
 import { parseModelPolicy } from './modelPolicy.js';
-import type { ModelPolicy } from '@omadia/plugin-api';
+import type { ModelPolicy } from '@idaria/plugin-api';
 
 import {
   AgentGraphStore,
@@ -405,7 +405,7 @@ export function validateModelRoutingShape(
 
 /**
  * Throw `ConfigValidationError` when `ref` is non-empty and does not resolve
- * to any model registered with `@omadia/llm-provider`. Used by every persisted
+ * to any model registered with `@idaria/llm-provider`. Used by every persisted
  * model-id surface (orchestrator routing, sub-agent overrides) so the operator
  * cannot pin runtime to an id the live provider set does not serve — an
  * unknown id would 404 at every turn. Empty / whitespace `ref` is rejected —
@@ -967,7 +967,7 @@ export class ConfigStore {
   /** Agent Builder — set (or clear, with null) the per-agent model routing.
    *  Direct write (not COALESCE) so the operator can disable routing.
    *
-   *  Validates `main`/`triage`/`simple` against `@omadia/llm-provider` so an
+   *  Validates `main`/`triage`/`simple` against `@idaria/llm-provider` so an
    *  operator (or a stale REST client) cannot pin an agent to a model id that
    *  no installed provider serves — that would crash every turn at runtime
    *  with `404 not_found_error`. `null` clears routing back to the platform

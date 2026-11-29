@@ -1,4 +1,4 @@
-import type { PrivacyRenderedAnswer } from '@omadia/plugin-api';
+import type { PrivacyRenderedAnswer } from '@idaria/plugin-api';
 
 /**
  * #1769 — a turn may call `v4_render_answer` more than once (three routines

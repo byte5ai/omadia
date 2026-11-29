@@ -2,10 +2,10 @@ import type {
   ChatStreamEvent,
   RunToolCall,
   RunTracePayload,
-} from '@omadia/channel-sdk';
-import type { CaptureDisclosure, PalaiaExcerpt } from '@omadia/plugin-api';
+} from '@idaria/channel-sdk';
+import type { CaptureDisclosure, PalaiaExcerpt } from '@idaria/plugin-api';
 
-import { OMADIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
+import { IDARIA_MCP_TOOL_PREFIX } from './cliSpawnGate.js';
 
 /**
  * #1391 — a subscription-CLI turn that finished successfully, in the shape the
@@ -74,8 +74,8 @@ export class CliToolTrace {
       if (this.calls.has(event.id)) return;
       this.calls.set(event.id, {
         callId: event.id,
-        toolName: event.name.startsWith(OMADIA_MCP_TOOL_PREFIX)
-          ? event.name.slice(OMADIA_MCP_TOOL_PREFIX.length)
+        toolName: event.name.startsWith(IDARIA_MCP_TOOL_PREFIX)
+          ? event.name.slice(IDARIA_MCP_TOOL_PREFIX.length)
           : event.name,
         startedAt: this.now(),
       });

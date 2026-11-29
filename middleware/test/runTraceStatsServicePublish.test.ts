@@ -8,9 +8,9 @@ import express from 'express';
 import {
   createAnthropicClient,
   createAnthropicProvider,
-} from '@omadia/llm-adapter-anthropic';
-import { clearExternalModels, type LlmProviderPool } from '@omadia/llm-provider';
-import type { EntityRefBus, PluginContext } from '@omadia/plugin-api';
+} from '@idaria/llm-adapter-anthropic';
+import { clearExternalModels, type LlmProviderPool } from '@idaria/llm-provider';
+import type { EntityRefBus, PluginContext } from '@idaria/plugin-api';
 
 import { InMemoryMemoryStore } from '../packages/harness-memory/src/inMemoryMemoryStore.js';
 import { InMemoryKnowledgeGraph } from '../packages/harness-knowledge-graph-inmemory/src/inMemoryKnowledgeGraph.js';
@@ -49,7 +49,7 @@ let base: string;
 
 /** The kernel services `activate()` hard-requires, plus a pool that hands out
  *  a provider without a vault. The knowledge graph sits behind the capture
- *  decorator (what `@omadia/orchestrator-extras` installs in production) and
+ *  decorator (what `@idaria/orchestrator-extras` installs in production) and
  *  scores every turn below the threshold, so each logged turn is tail-only. */
 function provideKernelServices(): void {
   const provider = createAnthropicProvider({
@@ -86,7 +86,7 @@ function pluginContext(): PluginContext {
       get: <T>(name: string): T | undefined => services.get<T>(name),
       getOptional: <T>(name: string): T | undefined => services.get<T>(name),
       provide: <T>(name: string, impl: T): (() => void) =>
-        services.provide(name, impl, '@omadia/orchestrator'),
+        services.provide(name, impl, '@idaria/orchestrator'),
     },
   } as unknown as PluginContext;
 }

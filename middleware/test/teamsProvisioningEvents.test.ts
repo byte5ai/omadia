@@ -16,7 +16,7 @@ import {
 } from '../src/services/teamsProvisioningJob.js';
 
 /**
- * The provisioning progress log (migration 0053, byte5ai/omadia#915).
+ * The provisioning progress log (migration 0053, byte5ai/idaria#915).
  *
  * WHAT THESE PIN, and why each one is a regression that no render assertion
  * would catch:

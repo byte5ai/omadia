@@ -17,8 +17,8 @@ import {
   type DataPlanDescription,
   type PrivacyGuardService,
   type PrivacyPromptMaskResult,
-} from '@omadia/plugin-api';
-import { turnContext, TurnDataCollector } from '@omadia/orchestrator';
+} from '@idaria/plugin-api';
+import { turnContext, TurnDataCollector } from '@idaria/orchestrator';
 
 import { createDataPlanGuard } from '../packages/harness-orchestrator/src/dataPlanGuard.js';
 import { createAnswerCache, type AnswerCache } from '../packages/harness-plugin-fast-path/src/answerCache.js';

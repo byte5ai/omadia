@@ -9,7 +9,7 @@ import path from 'node:path';
 import express from 'express';
 import yazl from 'yazl';
 
-import { ServiceNotDeclaredError } from '@omadia/plugin-api';
+import { ServiceNotDeclaredError } from '@idaria/plugin-api';
 
 import { PackageUploadService } from '../src/plugins/packageUploadService.js';
 import { createPackagesRouter } from '../src/routes/packages.js';
@@ -847,17 +847,17 @@ describe('PackageUploadService ingest × activation failure (issue #1452)', () =
       ...registry.get(PLUGIN_ID)!,
       status: 'errored',
       activation_failure_count: 1,
-      last_activation_error: 'unresolved: @omadia/foo@1',
-      unresolved_requires: ['@omadia/foo@1'],
+      last_activation_error: 'unresolved: @idaria/foo@1',
+      unresolved_requires: ['@idaria/foo@1'],
     });
 
     await ingest(
       service(registry, async () => {
-        throw new Error('still unresolved: @omadia/foo@1');
+        throw new Error('still unresolved: @idaria/foo@1');
       }),
     );
 
-    assert.deepEqual(registry.get(PLUGIN_ID)?.unresolved_requires, ['@omadia/foo@1']);
+    assert.deepEqual(registry.get(PLUGIN_ID)?.unresolved_requires, ['@idaria/foo@1']);
   });
 
   it('records a reason even when the hook throws without a message', async () => {

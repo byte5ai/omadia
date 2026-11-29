@@ -9,8 +9,8 @@ import {
   recordUsage,
   setUsageContextProvider,
   withProviderUsageTracking,
-} from '@omadia/usage-telemetry';
-import type { LlmProvider, LlmRequest, LlmStreamEvent } from '@omadia/llm-provider';
+} from '@idaria/usage-telemetry';
+import type { LlmProvider, LlmRequest, LlmStreamEvent } from '@idaria/llm-provider';
 import type { Pool } from 'pg';
 
 import { CliChatAgent } from '../../packages/harness-orchestrator/src/cliChatAgent.js';

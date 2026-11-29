@@ -53,9 +53,9 @@ export function listPackagelessEntries(
  * registry; the warning says where to install them from.
  */
 export const RELOCATED_PACKAGES: Readonly<Record<string, string>> = {
-  '@omadia/ui-orchestrator': 'byte5ai/omadia-ui-support',
-  '@omadia/ui-channel': 'byte5ai/omadia-ui-support',
-  '@omadia/canvas-core': 'byte5ai/omadia-ui-support',
+  '@idaria/ui-orchestrator': 'byte5ai/idaria-ui-support',
+  '@idaria/ui-channel': 'byte5ai/idaria-ui-support',
+  '@idaria/canvas-core': 'byte5ai/idaria-ui-support',
 };
 
 function relocationHint(entries: readonly PackagelessEntry[]): string {

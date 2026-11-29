@@ -1,4 +1,4 @@
-import { parseCapabilityRef } from '@omadia/plugin-api';
+import { parseCapabilityRef } from '@idaria/plugin-api';
 
 import type { RegistryPluginEntry } from '../api/registry-v1.js';
 import type {

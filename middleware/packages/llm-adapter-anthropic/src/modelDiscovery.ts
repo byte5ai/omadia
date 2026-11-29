@@ -19,8 +19,8 @@ export interface AnthropicModelCapabilities {
   readonly maxTokens: number;
   readonly vision: boolean;
   /** Effort levels the vendor documents for this model, INTERSECTED with
-   *  omadia's own supported vocabulary (never includes 'max' — see
-   *  anthropicProvider.ts's output_config.effort comment: omadia deliberately
+   *  idaria's own supported vocabulary (never includes 'max' — see
+   *  anthropicProvider.ts's output_config.effort comment: idaria deliberately
    *  never sends 'max'). Empty array if the model has no effort capability
    *  (e.g. Haiku, which uses budget_tokens instead). */
   readonly effortLevels: ReadonlyArray<'low' | 'medium' | 'high' | 'xhigh'>;
@@ -39,11 +39,11 @@ type AnthropicModelRecord = {
 
 type UnknownRecord = Record<string, unknown>;
 
-/** omadia's own effort vocabulary — deliberately excludes the vendor's `max`.
- *  Mirrors `EFFORT_LEVELS` in `@omadia/llm-provider-api`; kept local so this
+/** idaria's own effort vocabulary — deliberately excludes the vendor's `max`.
+ *  Mirrors `EFFORT_LEVELS` in `@idaria/llm-provider-api`; kept local so this
  *  discovery primitive stays free of a runtime dependency on that package.
  *  If `EFFORT_LEVELS` ever gains a level, add it here too. */
-const OMADIA_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh'] as const;
+const IDARIA_EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh'] as const;
 
 function asRecord(value: unknown): UnknownRecord | undefined {
   return typeof value === 'object' && value !== null
@@ -97,7 +97,7 @@ function mapAnthropicModel(
     ),
     maxTokens: requireFiniteNumber(model.id, 'max_tokens', model.max_tokens),
     vision: imageInput?.['supported'] === true,
-    effortLevels: OMADIA_EFFORT_LEVELS.filter(
+    effortLevels: IDARIA_EFFORT_LEVELS.filter(
       (level) => asRecord(effort?.[level])?.['supported'] === true,
     ),
   };

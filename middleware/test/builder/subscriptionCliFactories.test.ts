@@ -34,7 +34,7 @@ import { fakePreviewDraftAgents } from '../_helpers/fakePreviewDraftAgents.js';
  * builder stream and the `fill_slot` obligation re-prompts once.
  */
 
-const OMADIA_PREFIX = 'mcp__omadia__';
+const IDARIA_PREFIX = 'mcp__idaria__';
 const skipOnWindows = process.platform === 'win32';
 
 async function collect<T>(stream: AsyncIterable<T>): Promise<T[]> {
@@ -88,7 +88,7 @@ describe('BuilderAgent default factory on the subscription CLI (#1072)', { skip:
 
   it('streams tool, token, usage and iteration events from the CLI into the builder turn', async () => {
     fake = installFakeClaudeCli({
-      toolName: `${OMADIA_PREFIX}fill_slot`,
+      toolName: `${IDARIA_PREFIX}fill_slot`,
       toolInput: { slotKey: 'toolkit' },
       answer: 'Slot gefüllt.',
     });
@@ -121,9 +121,9 @@ describe('BuilderAgent default factory on the subscription CLI (#1072)', { skip:
 
   it('re-prompts once when a build turn ends without fill_slot', async () => {
     fake = installFakeClaudeCli({
-      toolName: `${OMADIA_PREFIX}fill_slot`,
+      toolName: `${IDARIA_PREFIX}fill_slot`,
       // The original prompt never names the prefixed tool; the re-prompt does.
-      toolOnlyWhenStdinIncludes: `${OMADIA_PREFIX}fill_slot`,
+      toolOnlyWhenStdinIncludes: `${IDARIA_PREFIX}fill_slot`,
       answer: 'Ich baue jetzt alle Slots.',
     });
 
@@ -167,7 +167,7 @@ describe('PreviewChatService default factory on the subscription CLI (#1072)', {
 
   it('streams preview tool_use/tool_result events from the CLI', async () => {
     fake = installFakeClaudeCli({
-      toolName: `${OMADIA_PREFIX}echo`,
+      toolName: `${IDARIA_PREFIX}echo`,
       toolInput: { q: 'hi' },
       answer: 'Echo ausgeführt.',
     });

@@ -11,7 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 const USER = 'user-1';
 
@@ -43,7 +43,7 @@ test('owner-gated recall is constrained to the viewing Agent\'s origin_agent', a
   const seenBy = async (slug: string): Promise<string[]> => {
     const hits = await g.searchMemorableKnowledgeByEmbedding({
       queryEmbedding: [1, 0, 0],
-      viewerOmadiaUserId: USER,
+      viewerIdariaUserId: USER,
       viewerAgentSlug: slug,
       teamVisibility: false,
     });
@@ -64,7 +64,7 @@ test('team/public visibility bypasses origin_agent (sharing preserved)', async (
   // since #1823 the default is `private` and does not.
   const hits = await g.searchMemorableKnowledgeByEmbedding({
     queryEmbedding: [1, 0, 0],
-    viewerOmadiaUserId: USER,
+    viewerIdariaUserId: USER,
     viewerAgentSlug: 'agent-a',
     teamVisibility: true,
   });
@@ -81,7 +81,7 @@ test('no viewerAgentSlug → legacy owner-only behaviour (no agent constraint)',
 
   const hits = await g.searchMemorableKnowledgeByEmbedding({
     queryEmbedding: [1, 0, 0],
-    viewerOmadiaUserId: USER,
+    viewerIdariaUserId: USER,
     teamVisibility: false,
   });
   assert.deepEqual(

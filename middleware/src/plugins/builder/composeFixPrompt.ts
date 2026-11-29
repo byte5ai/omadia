@@ -214,7 +214,7 @@ function formatUiRouteRenderFailed(
       'nicht-leeren Body. Wer das nicht erfüllt, wird vom Hub als kaputt geflagged.',
     '',
     'Häufigste Failure-Modes:',
-    '- `missing_csp`: setze CSP via `renderRoute()` aus `@omadia/plugin-ui-helpers` — der Helper macht das automatisch.',
+    '- `missing_csp`: setze CSP via `renderRoute()` aus `@idaria/plugin-ui-helpers` — der Helper macht das automatisch.',
     '- `wrong_content_type`: `res.json(...)` statt `res.send(html)` aufgerufen. Library-/free-form-Modus muss HTML zurückgeben.',
     '- `empty_render`: Component wirft beim SSR, oder die Daten-Fetch-Logik throws + es gibt keinen errorBanner-Fallback.',
     '',

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 
-import type { AskOptions } from '@omadia/orchestrator';
+import type { AskOptions } from '@idaria/orchestrator';
 
 import {
   BuilderAgent,

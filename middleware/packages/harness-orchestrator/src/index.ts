@@ -1,5 +1,5 @@
 /**
- * @omadia/orchestrator — public barrel.
+ * @idaria/orchestrator — public barrel.
  *
  * **S+10-3**: file moves landed. The Orchestrator class itself, six native-
  * tool factories (chat_participants/ask_user_choice/suggest_follow_ups/
@@ -523,7 +523,7 @@ export type { OrchestratorOptions, AiDisclosureSetup } from './orchestrator.js';
 
 // #579 — org security postures + provenance-labelled inbound screening. The
 // screener backends + per-turn outcome resolution; the shared primitives live
-// in `@omadia/channel-sdk`.
+// in `@idaria/channel-sdk`.
 export {
   type ScreenOutcomeKind,
   type SecurityScreenMetrics,
@@ -565,7 +565,7 @@ export type {
   ToolResultLike,
 } from './loopGuard.js';
 
-// Omadia UI canvas sentinels (PR-7a) — pure parsers + the canvas-output gate.
+// idaria UI canvas sentinels (PR-7a) — pure parsers + the canvas-output gate.
 // Not yet wired into the tool loop; the canvas orchestrator (PR-9) consumes them.
 export {
   CANVAS_OUTPUT_CAPABILITY,
@@ -695,7 +695,7 @@ export { CLI_ENV_SCRUB_KEYS, CliChatAgent, StreamJsonParser } from './cliChatAge
 export {
   CLI_BUILTIN_TOOL_DENYLIST,
   CLI_ENV_ALLOWLIST_KEYS,
-  OMADIA_MCP_TOOL_PREFIX,
+  IDARIA_MCP_TOOL_PREFIX,
   buildCliToolGateArgv,
   buildCompletionCliArgv,
   buildGatedCliEnv,
@@ -786,7 +786,7 @@ export type {
   RunTraceCollectorOptions,
   InvocationHandle,
 } from './runTraceCollector.js';
-export type { RunTracePayload } from '@omadia/channel-sdk';
+export type { RunTracePayload } from '@idaria/channel-sdk';
 
 // Mid-turn steering bus — out-of-band user-message injection into a live turn.
 export { SteeringBus, steeringBus, MAX_STEER_LENGTH } from './steeringBus.js';
@@ -1078,7 +1078,7 @@ export type {
 
 // Surface-types pass-through from channel-sdk (S+10-2 lift). Re-exported
 // here so kernel-side callers that already imported these from
-// `services/orchestrator.js` keep working with `@omadia/orchestrator`
+// `services/orchestrator.js` keep working with `@idaria/orchestrator`
 // after the file move.
 export type {
   ChatAgent,
@@ -1088,8 +1088,8 @@ export type {
   ChatTurnResult,
   DiagramAttachment,
   VerifierResultSummary,
-} from '@omadia/channel-sdk';
-export { toSemanticAnswer } from '@omadia/channel-sdk';
+} from '@idaria/channel-sdk';
+export { toSemanticAnswer } from '@idaria/channel-sdk';
 
 // W2-2 (issue #543, rescoped) — the generic long-running task seam: any tool can
 // be marked `longRunning` and get the non-blocking `<tool>_start`/`_status`/

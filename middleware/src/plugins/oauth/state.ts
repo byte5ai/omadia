@@ -20,7 +20,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 const ALG = 'HS512';
-const ISSUER = 'omadia';
+const ISSUER = 'idaria';
 const AUDIENCE = 'plugin-oauth';
 const DEFAULT_TTL = '10m';
 

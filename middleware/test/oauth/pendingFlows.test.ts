@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { PendingFlowStore } from '../../src/plugins/oauth/pendingFlows.js';
 
 const sampleInit = {
-  pluginId: '@omadia/integration-atlassian',
+  pluginId: '@idaria/integration-atlassian',
   jobId: 'job-1',
   fieldKey: 'connection',
   providerId: 'atlassian',
@@ -17,7 +17,7 @@ test('create stores a flow and returns it with a server-generated id', () => {
   try {
     const flow = store.create(sampleInit);
     assert.ok(flow.flowId.length > 0);
-    assert.equal(flow.pluginId, '@omadia/integration-atlassian');
+    assert.equal(flow.pluginId, '@idaria/integration-atlassian');
     assert.equal(flow.jobId, 'job-1');
     assert.deepEqual(flow.scopes, ['read:jira-work', 'offline_access']);
     assert.equal(store.size(), 1);
@@ -33,7 +33,7 @@ test('re-connect path: a flow without a jobId is stored (store-detail re-connect
     void _drop;
     const flow = store.create(reconnect);
     assert.equal(flow.jobId, undefined);
-    assert.equal(flow.pluginId, '@omadia/integration-atlassian');
+    assert.equal(flow.pluginId, '@idaria/integration-atlassian');
   } finally {
     store.clear();
   }

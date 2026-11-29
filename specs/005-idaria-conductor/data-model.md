@@ -1,4 +1,4 @@
-# Data Model: Omadia Conductor
+# Data Model: idaria Conductor
 
 Phase 1 output. Entities, persistent schema, declarative (manifest) schema, and
 in-memory runtime structures. DDL is illustrative — final column types/constraints
@@ -62,7 +62,7 @@ CREATE TABLE conductor_workflow_versions (
 );
 ```
 
-`graph` shape (validated by `@omadia/conductor-core` before publish):
+`graph` shape (validated by `@idaria/conductor-core` before publish):
 
 ```jsonc
 {
@@ -142,7 +142,7 @@ CREATE INDEX conductor_runs_waiting_idx ON conductor_runs(status) WHERE status =
 ### `conductor_run_steps`
 
 Durable per-step record — both the resume checkpoint (FR-004) and the audit trace
-(FR-030). The human-facing view integrates with omadia's existing per-run trace viewer.
+(FR-030). The human-facing view integrates with idaria's existing per-run trace viewer.
 
 ```sql
 CREATE TABLE conductor_run_steps (
@@ -314,7 +314,7 @@ permissions:
 
 ## Runtime Structures
 
-### `@omadia/conductor-core` (pure engine — no I/O)
+### `@idaria/conductor-core` (pure engine — no I/O)
 
 - `validate(graph): ValidationResult` — reachability, cycles, deadline-without-fallback,
   unknown references (FR-003).
@@ -322,7 +322,7 @@ permissions:
   advancement: postcondition verdict → matching guarded transition → else fallback →
   else `Stuck` error (FR-001, FR-002, FR-006).
 - No persistence, scheduling, notification, or LLM calls — those are kernel wiring
-  (FR-032). Unit-testable with fixtures exactly like `@omadia/canvas-core`.
+  (FR-032). Unit-testable with fixtures exactly like `@idaria/canvas-core`.
 
 ### `EventCatalogRegistry` (kernel, via `serviceRegistry`)
 
@@ -388,7 +388,7 @@ EventCatalogRegistry ──derives──> connector manifest `emits:`   (runtime
 ## Validation Rules
 
 - `conductor_workflows.slug`: unique, immutable, URL-safe.
-- A published version's `graph`: must pass `@omadia/conductor-core` `validate()` —
+- A published version's `graph`: must pass `@idaria/conductor-core` `validate()` —
   reachable steps, no unguarded cycle, every deadline-bearing human step has a
   `fallbackTransitionId`, every referenced `agentId`/`actionId`/`role` resolves, and every
   `event`/`webhook` trigger carries an `eventId` (FR-003). An eventId outside the known

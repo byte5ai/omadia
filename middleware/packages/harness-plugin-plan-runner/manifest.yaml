@@ -1,7 +1,7 @@
 schema_version: "1"
 
 identity:
-  id: "@omadia/plugin-plan-runner"
+  id: "@idaria/plugin-plan-runner"
   name: "Plan Runner"
   version: "0.2.1"
   kind: "system-module"
@@ -11,8 +11,8 @@ identity:
     de: "Schreibt für eine Aufgabe mit mehreren Schritten einen Plan auf und verfolgt den Fortschritt anhand dieser benannten Schritte, statt sich darauf zu verlassen, dass das Modell sie behält. Eine günstige Vorprüfung hält es bei einfachen Fragen heraus."
   authors:
     - name: "byte5 GmbH"
-      email: "info@omadia.ai"
-      url: "https://omadia.ai"
+      email: "info@idaria.ai"
+      url: "https://idaria.ai"
   license: "MIT"
   categories:
     - "orchestration"

@@ -1,4 +1,4 @@
-import type { LlmAccessor } from '@omadia/plugin-api';
+import type { LlmAccessor } from '@idaria/plugin-api';
 
 /**
  * #133 (plan-as-data) slice E2 — the materialisation gate.

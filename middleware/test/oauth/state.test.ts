@@ -13,7 +13,7 @@ function freshKey(): Uint8Array {
 
 const sampleClaims = {
   flowId: 'flow-123',
-  pluginId: '@omadia/integration-atlassian',
+  pluginId: '@idaria/integration-atlassian',
   jobId: 'job-456',
   providerId: 'atlassian',
   fieldKey: 'connection',
@@ -92,7 +92,7 @@ test('verify rejects JWTs without the plugin-oauth audience', async () => {
     fieldKey: 'w',
   })
     .setProtectedHeader({ alg: 'HS512' })
-    .setIssuer('omadia')
+    .setIssuer('idaria')
     .setIssuedAt()
     .setExpirationTime('10m')
     .sign(key);

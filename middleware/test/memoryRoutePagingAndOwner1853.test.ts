@@ -5,7 +5,7 @@ import { after, before, describe, it } from 'node:test';
 
 import express from 'express';
 
-import { InMemoryKnowledgeGraph } from '@omadia/knowledge-graph-inmemory';
+import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
 
 import { createMemoryRouter } from '../src/routes/memory.js';
 
@@ -35,21 +35,21 @@ before(async () => {
       channelUserId: 'alice-row',
       aadObjectId: ALICE_AAD,
     })
-  ).omadiaUserId;
+  ).idariaUserId;
   bob = (
     await kg.resolveOrCreateChannelIdentity({
       channelKind: 'web',
       channelUserId: 'bob-row',
       aadObjectId: BOB_AAD,
     })
-  ).omadiaUserId;
+  ).idariaUserId;
   for (let i = 1; i <= 5; i++) {
     const r = await kg.createMemorableKnowledge({
       kind: 'reference',
       summary: `Cap test entry ${String(i)}`,
       createdBy: 'web:alice-row',
       aclOwners: [alice],
-      involvedOmadiaUserIds: [alice],
+      involvedIdariaUserIds: [alice],
     });
     aliceEntry = r.memorableKnowledgeNodeId;
   }
@@ -58,7 +58,7 @@ before(async () => {
   app.use(express.json());
   app.use((req, _res, next) => {
     (req as unknown as { session: unknown }).session = {
-      omadia_user_id: actingAs,
+      idaria_user_id: actingAs,
     };
     next();
   });

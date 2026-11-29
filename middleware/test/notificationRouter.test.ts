@@ -14,7 +14,7 @@ describe('NotificationRouter', () => {
       seen.push({ channel: 'telegram', pluginId: p.pluginId, title: p.title });
     });
 
-    const result = await router.dispatch('@omadia/test-plugin', {
+    const result = await router.dispatch('@idaria/test-plugin', {
       title: 'Hello',
       body: 'World',
     });
@@ -23,8 +23,8 @@ describe('NotificationRouter', () => {
     assert.equal(result.failed.length, 0);
     assert.equal(result.anyHandlerPresent, true);
     assert.equal(seen.length, 2);
-    assert.equal(seen[0]?.pluginId, '@omadia/test-plugin');
-    assert.equal(seen[1]?.pluginId, '@omadia/test-plugin');
+    assert.equal(seen[0]?.pluginId, '@idaria/test-plugin');
+    assert.equal(seen[1]?.pluginId, '@idaria/test-plugin');
   });
 
   it('reports failed channels but still delivers the others', async () => {

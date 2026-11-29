@@ -14,7 +14,7 @@ import { PublicPathGrantRegistry } from '../src/platform/publicPathGrants.js';
 // matched it and every Teams tab request answered 404. Drives the real
 // `DefaultChannelRegistry.activate`/`deactivate`.
 
-const TEAMS_ID = '@omadia/channel-teams';
+const TEAMS_ID = '@idaria/channel-teams';
 const PREFIX = '/p/channel-teams';
 
 function makeRegistry(granted: ReadonlySet<string>) {
