@@ -92,6 +92,15 @@ changes no visible name and destroys stored state:
 
 Each carries a comment that says so and is listed by exact string in the gate's allowlist.
 
+**Azure objects of existing agents.** The kernel finds an agent's Entra app registration
+(`uniqueName` `<prefix>-teams-bot-<slug>`) and Azure bot (handle `<prefix>-<slug>-<appId8>`)
+by name, and both names are immutable. So the prefix is stored per Teams identity
+(`agent_teams_identities.name_prefix`, core migration 0127): rows that exist when it runs keep
+`omadia`, new rows get `idaria`, and a reset, which deletes the old objects, moves the row to
+`idaria`. Resume and reset use the stored prefix, so agents provisioned before the rename keep
+working and new agents are named idaria. A kept constant was rejected here: it would name
+every new agent's objects with the old brand.
+
 **Enforcement.** A CI gate fails on any tracked file that contains the old name outside an
 allowlist (this record, the applied migrations, the rename migrations, the codemod itself,
 the five kept constants, the deferred repository names).

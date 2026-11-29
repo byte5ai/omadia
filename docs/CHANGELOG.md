@@ -66,8 +66,14 @@ not aliased. History (ADRs, this changelog, specs, their paths) is renamed too.
   `0041_rebrand_idaria_column_names` renames `memory_acl_audit.actor_omadia_user_id`,
   `datasets.owner_omadia_user_id`, `processes.created_by_omadia_user_id` and the
   `graph_nodes.properties` key `omadiaUserId` → `idariaUserId`. Applied migration files are
-  not edited; the CI re-apply pass skips 0119 (core), 0018 and 0029 (knowledge graph), whose
-  indexes name the old columns.
+  not edited. A rename migration declares `-- renames-column: <table>.<old> <new>`;
+  `middleware/scripts/migration-reapply-skips.mjs` derives from that which earlier files name
+  a renamed column (today 0119, 0018, 0029, 0038), and the CI re-apply pass and the re-apply
+  pg suite skip exactly those.
+- **Teams identities:** core `0127_agent_teams_name_prefix` stores the prefix of each
+  agent's Entra `uniqueName` and Azure bot handle (`name_prefix`; existing rows `omadia`,
+  new rows `idaria`, reset moves a row to `idaria`). Resume and reset use it, so agents
+  provisioned before the rename keep finding their app and bot.
 - **Kept on purpose:** four constants sign or derive stored data and keep the old name:
   `omadia-audit-checkpoint-v1` (audit checkpoint signatures), `omadia/dataset-cell-encryption/v1`
   and `omadia/dataset-link-key/v1` (HKDF labels of dataset cells and link keys),
