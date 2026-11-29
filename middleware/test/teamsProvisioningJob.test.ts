@@ -24,6 +24,7 @@ import {
   type TeamsProvisionerPort,
   type TeamsProvisioningState,
 } from '../src/services/teamsProvisioningJob.js';
+import { LEGACY_TEAMS_NAME_PREFIX } from './_helpers/legacyTeamsNamePrefix.js';
 
 /**
  * Unit-level runner tests with a stubbed accessor and a stubbed store, per
@@ -1900,5 +1901,57 @@ describe('TeamsProvisioningJobRunner — catalog replication window', () => {
     // 2 replication waits + 3 chain attempts. Were the waits charged to the
     // chain, this would be 3 in total.
     assert.equal(installs, 5, 'the two budgets are independent');
+  });
+});
+
+describe('Teams provisioning — the name prefix an identity was created with (migration 0127)', () => {
+  it('names a new agent with the current prefix', async () => {
+    const { runner, provisioner } = makeRunner();
+    assert.equal((await runner.enqueue(REQUEST)).status, 'installed');
+    assert.ok(provisioner.calls.includes('createAppRegistration:idaria-teams-bot-hr-bot'));
+    assert.ok(provisioner.calls.some((c) => c.startsWith('createBot:idaria-hr-bot-')));
+  });
+
+  it('resumes a pre-rename run before app_registered by the legacy uniqueName, so the app is adopted, not duplicated', async () => {
+    const { runner, provisioner } = makeRunner({
+      storeOverrides: { namePrefix: LEGACY_TEAMS_NAME_PREFIX },
+    });
+    assert.equal((await runner.enqueue(REQUEST)).status, 'installed');
+    assert.ok(
+      provisioner.calls.includes(`createAppRegistration:${LEGACY_TEAMS_NAME_PREFIX}-teams-bot-hr-bot`),
+      provisioner.calls.join('\n'),
+    );
+    assert.ok(
+      provisioner.calls.some((c) =>
+        c.startsWith(`createBot:${buildBotHandle('hr-bot', 'app-123', LEGACY_TEAMS_NAME_PREFIX)}`),
+      ),
+    );
+    assert.ok(!provisioner.calls.some((c) => c.includes('idaria-')), 'no object under the new prefix');
+  });
+
+  it('resumes a pre-rename run at app_registered by the legacy bot handle', async () => {
+    const { runner, provisioner } = makeRunner({
+      storeOverrides: {
+        state: 'app_registered',
+        appId: 'app-old',
+        tenantId: 't-old',
+        namePrefix: LEGACY_TEAMS_NAME_PREFIX,
+      },
+    });
+    assert.equal((await runner.enqueue(REQUEST)).status, 'installed');
+    assert.ok(
+      provisioner.calls.some((c) =>
+        c.startsWith(`createBot:${LEGACY_TEAMS_NAME_PREFIX}-hr-bot-`),
+      ),
+    );
+  });
+
+  it('keeps the handle within the Bot Framework limit for either prefix', () => {
+    const slug = 'a-very-long-slug-that-will-not-fit-in-the-handle';
+    for (const prefix of ['idaria', LEGACY_TEAMS_NAME_PREFIX]) {
+      const handle = buildBotHandle(slug, 'abcdef12-0000', prefix);
+      assert.ok(handle.length <= BOT_HANDLE_MAX_LENGTH, handle);
+      assert.ok(handle.startsWith(`${prefix}-`) && handle.endsWith('-abcdef12'), handle);
+    }
   });
 });

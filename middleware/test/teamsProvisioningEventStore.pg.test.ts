@@ -74,6 +74,8 @@ describe(
         '0055_agent_teams_app_object_id.sql',
         // 0060 (#897): the identity store's SELECT reads error_code/_detail.
         '0060_agent_teams_error_code.sql',
+        // 0127 (ADR-0362): the identity store's SELECT reads name_prefix.
+        '0127_agent_teams_name_prefix.sql',
       ]) {
         const sql = await readFile(resolve(MIGRATIONS_DIR, file), 'utf8');
         // Applied TWICE on purpose — the migrations README requires every

@@ -60,6 +60,7 @@
  */
 
 import {
+  TEAMS_NAME_PREFIX,
   TEAMS_PROVISIONING_STATES,
   type TeamsProvisioningState,
 } from '../platform/agentTeamsIdentityStore.js';
@@ -129,6 +130,13 @@ export interface TeamsIdentityJobRecord {
    * the teardown re-resolves the id from Graph or from the recycle bin.
    */
   readonly appObjectId?: string | null;
+  /**
+   * Prefix the agent's Entra `uniqueName` and bot handle were created with
+   * (migration 0127; legacy on agents provisioned before the rename to
+   * idaria). Optional on this port like {@link appObjectId}: the real store
+   * always returns it; a double without it means {@link TEAMS_NAME_PREFIX}.
+   */
+  readonly namePrefix?: string;
   readonly tenantId: string | null;
   readonly teamsAppId: string | null;
   readonly teamsAppExternalId: string | null;
@@ -602,13 +610,22 @@ export type TeamsAppPackageAssetLoader = (
  * non-alphanumerics folded to a single hyphen) and then trimmed to whatever
  * budget the fixed parts leave.
  */
-export const BOT_HANDLE_PREFIX = 'idaria';
+export const BOT_HANDLE_PREFIX = TEAMS_NAME_PREFIX;
 /** Bot Framework's upper bound; the connector enforces the same number. */
 export const BOT_HANDLE_MAX_LENGTH = 42;
 /** Hex characters of the appId taken as the uniqueness suffix. */
 export const BOT_HANDLE_APP_ID_SEGMENT_LENGTH = 8;
 
-export function buildBotHandle(botSlug: string, appId: string): string {
+/**
+ * `prefix` is the row's `namePrefix` (migration 0127): an agent provisioned
+ * before the rename to idaria keeps the handle it was created with, because
+ * a bot handle is immutable and the teardown deletes by it.
+ */
+export function buildBotHandle(
+  botSlug: string,
+  appId: string,
+  prefix: string = BOT_HANDLE_PREFIX,
+): string {
   const suffix = appId
     .replace(/[^0-9a-fA-F]/g, '')
     .slice(0, BOT_HANDLE_APP_ID_SEGMENT_LENGTH)
@@ -618,17 +635,24 @@ export function buildBotHandle(botSlug: string, appId: string): string {
       `cannot build a bot handle: app id '${appId}' has no hex characters to qualify the slug with`,
     );
   }
-  // `idaria` + `-` + slug + `-` + suffix — the slug gets whatever is left.
-  const budget =
-    BOT_HANDLE_MAX_LENGTH - BOT_HANDLE_PREFIX.length - 2 - suffix.length;
+  // prefix + `-` + slug + `-` + suffix — the slug gets whatever is left.
+  const budget = BOT_HANDLE_MAX_LENGTH - prefix.length - 2 - suffix.length;
   const normalized = botSlug
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
   const slugPart = normalized.slice(0, Math.max(budget, 0)).replace(/-+$/g, '');
   return slugPart.length > 0
-    ? `${BOT_HANDLE_PREFIX}-${slugPart}-${suffix}`
-    : `${BOT_HANDLE_PREFIX}-${suffix}`;
+    ? `${prefix}-${slugPart}-${suffix}`
+    : `${prefix}-${suffix}`;
+}
+
+/** Graph `uniqueName` (and secret display name) of the agent's Entra app. */
+export function entraUniqueName(row: {
+  readonly botSlug: string;
+  readonly namePrefix?: string;
+}): string {
+  return `${row.namePrefix ?? TEAMS_NAME_PREFIX}-teams-bot-${row.botSlug}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1986,8 +2010,11 @@ export class TeamsProvisioningJobRunner {
       const result = await provisioner.createAppRegistration({
         displayName: row.displayName,
         tenantMode: this.tenantMode,
-        uniqueName: `idaria-teams-bot-${row.botSlug}`,
-        secretDisplayName: `idaria-teams-bot-${row.botSlug}`,
+        // The row's prefix, not the current one: a run started before the
+        // rename to idaria resumes by the name its registration already has
+        // (migration 0127), or it would register a second app.
+        uniqueName: entraUniqueName(row),
+        secretDisplayName: entraUniqueName(row),
         // The app id is the one durable fact of this step. Write it BEFORE
         // the secret and the service principal so an interruption leaves a
         // resumable row rather than an orphaned Entra app the runner cannot
@@ -2050,7 +2077,7 @@ export class TeamsProvisioningJobRunner {
       await this.emit(agentId, 'bot_created', 'started');
       const outcome = await provisioner.createBot({
         // Qualified, NOT the raw slug: the handle namespace is global (#921).
-        botName: buildBotHandle(row.botSlug, row.appId as string),
+        botName: buildBotHandle(row.botSlug, row.appId as string, row.namePrefix ?? TEAMS_NAME_PREFIX),
         displayName: row.displayName,
         msaAppId: row.appId as string,
         msaAppTenantId: row.tenantId as string,

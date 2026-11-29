@@ -337,6 +337,9 @@ export interface TeamsResetIdentityRecord {
   readonly botSlug: string;
   readonly appId: string | null;
   readonly appObjectId: string | null;
+  /** Prefix the bot handle was created with (migration 0127). Absent on a
+   *  double means the current prefix, which `buildBotHandle` defaults to. */
+  readonly namePrefix?: string;
   readonly teamsAppId: string | null;
 }
 
@@ -440,7 +443,7 @@ export interface TeamsIdentityResetOptions {
    * same `buildBotHandle` the chain used, or the teardown would look for a
    * bot under a name that was never created.
    */
-  readonly buildBotHandle: (botSlug: string, appId: string) => string;
+  readonly buildBotHandle: (botSlug: string, appId: string, prefix?: string) => string;
   /** #2043 D10 — how often and how long the recycle bin is asked for the
    *  tombstone of an application this reset just deleted (defaults: 12 looks,
    *  5 s apart). `sleep` is injectable so tests do not wait. */
@@ -906,7 +909,10 @@ async function deleteBotService(
   }
   try {
     const res = await provisioner.deleteBot(
-      opts.buildBotHandle(row.botSlug, row.appId),
+      // The row's prefix: an agent provisioned before the rename to idaria
+      // has a legacy-named bot, and a 404 under the new name would be read as
+      // already absent and orphan it (migration 0127).
+      opts.buildBotHandle(row.botSlug, row.appId, row.namePrefix),
     );
     if (res.kind === 'registration-only') {
       // ARM was never configured, so the chain can only ever have reached

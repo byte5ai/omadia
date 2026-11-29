@@ -78,6 +78,12 @@ export function isTeamsProvisioningState(
 // Records + errors
 // ---------------------------------------------------------------------------
 
+/**
+ * Prefix of the Entra `uniqueName` and Azure bot handle of agents provisioned
+ * from now on. Existing rows keep theirs (`namePrefix`, migration 0127).
+ */
+export const TEAMS_NAME_PREFIX = 'idaria';
+
 /** One `agent_teams_identities` row, camelCase. */
 export interface AgentTeamsIdentityRecord {
   readonly agentId: string;
@@ -107,6 +113,14 @@ export interface AgentTeamsIdentityRecord {
    * in the recycle bin holding this agent's `uniqueName` for 30 days.
    */
   readonly appObjectId: string | null;
+  /**
+   * Prefix the agent's Entra `uniqueName` and Azure bot handle carry
+   * (migration 0127). Both names are immutable and the runner finds the
+   * objects by them, so a row keeps the prefix it was provisioned with: rows
+   * from before the rename to idaria hold the legacy prefix, new rows
+   * {@link TEAMS_NAME_PREFIX}.
+   */
+  readonly namePrefix: string;
   readonly tenantId: string | null;
   readonly teamsAppId: string | null;
   readonly teamsAppExternalId: string | null;
@@ -158,6 +172,8 @@ export interface AgentTeamsIdentityUpdate {
    */
   readonly appId?: string | null;
   readonly appObjectId?: string | null;
+  /** Set by a reset only, together with the cleared Azure identifiers. */
+  readonly namePrefix?: string;
   readonly tenantId?: string | null;
   readonly teamsAppId?: string | null;
   readonly teamsAppExternalId?: string | null;
@@ -219,7 +235,7 @@ export class AgentTeamsIdentityStateError extends Error {
 // ---------------------------------------------------------------------------
 
 const COLUMNS =
-  'agent_id, bot_slug, display_name, state, team_id, target_kind, app_id, app_object_id, tenant_id, teams_app_id, teams_app_external_id, last_error, error_code, error_detail, created_at, updated_at';
+  'agent_id, bot_slug, display_name, state, team_id, target_kind, app_id, app_object_id, name_prefix, tenant_id, teams_app_id, teams_app_external_id, last_error, error_code, error_detail, created_at, updated_at';
 
 interface AgentTeamsIdentityRow {
   agent_id: string;
@@ -230,6 +246,7 @@ interface AgentTeamsIdentityRow {
   target_kind: TeamsTargetKind;
   app_id: string | null;
   app_object_id: string | null;
+  name_prefix: string;
   tenant_id: string | null;
   teams_app_id: string | null;
   teams_app_external_id: string | null;
@@ -254,6 +271,7 @@ function mapRow(row: AgentTeamsIdentityRow): AgentTeamsIdentityRecord {
     targetKind: row.target_kind,
     appId: row.app_id,
     appObjectId: row.app_object_id,
+    namePrefix: row.name_prefix,
     tenantId: row.tenant_id,
     teamsAppId: row.teams_app_id,
     teamsAppExternalId: row.teams_app_external_id,
@@ -361,6 +379,7 @@ export class AgentTeamsIdentityStore {
     if (patch.targetKind !== undefined) add('target_kind', patch.targetKind);
     if (patch.appId !== undefined) add('app_id', patch.appId);
     if (patch.appObjectId !== undefined) add('app_object_id', patch.appObjectId);
+    if (patch.namePrefix !== undefined) add('name_prefix', patch.namePrefix);
     if (patch.tenantId !== undefined) add('tenant_id', patch.tenantId);
     if (patch.teamsAppId !== undefined) add('teams_app_id', patch.teamsAppId);
     if (patch.teamsAppExternalId !== undefined) {
@@ -455,6 +474,9 @@ export class AgentTeamsIdentityStore {
       targetKind: 'team',
       appId: null,
       appObjectId: null,
+      // The Azure objects named with the old prefix are gone, so the next run
+      // names its new ones with the current prefix (migration 0127).
+      namePrefix: TEAMS_NAME_PREFIX,
       tenantId: null,
       teamsAppId: null,
       teamsAppExternalId: null,

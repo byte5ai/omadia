@@ -35,6 +35,8 @@ import {
   type TeamsResetProvisionerPort,
   type TeamsResetStepReport,
 } from '../src/services/teamsIdentityReset.js';
+import { buildBotHandle } from '../src/services/teamsProvisioningJob.js';
+import { LEGACY_TEAMS_NAME_PREFIX } from './_helpers/legacyTeamsNamePrefix.js';
 
 // ---------------------------------------------------------------------------
 // Doubles
@@ -1375,5 +1377,38 @@ describe('teams identity reset — what could not be confirmed is said (#2043 D1
       const result = await resetTeamsIdentity(options(store, stubProvisioner({ canFind }), fast), 'agent-1');
       assert.equal(outcomeOf(result.steps, 'app_deleted')?.detail, undefined, String(canFind));
     }
+  });
+});
+
+describe('teams identity reset — the name prefix an identity was created with (migration 0127)', () => {
+  it('deletes a pre-rename bot under its legacy handle, not a 404 under the new one', async () => {
+    const store = memoryStore({ namePrefix: LEGACY_TEAMS_NAME_PREFIX });
+    const provisioner = stubProvisioner();
+
+    const result = await resetTeamsIdentity(
+      options(store, provisioner, { buildBotHandle }),
+      'agent-1',
+    );
+
+    assert.equal(result.status, 'reset');
+    assert.ok(
+      provisioner.calls.includes(`deleteBot:${buildBotHandle('acme', APP_ID, LEGACY_TEAMS_NAME_PREFIX)}`),
+      provisioner.calls.join('\n'),
+    );
+    assert.equal(outcomeOf(result.steps, 'bot_deleted')?.outcome, 'removed');
+  });
+
+  it('deletes the bot of a new agent under the current prefix', async () => {
+    const store = memoryStore({ namePrefix: 'idaria' });
+    const provisioner = stubProvisioner();
+
+    const result = await resetTeamsIdentity(
+      options(store, provisioner, { buildBotHandle }),
+      'agent-1',
+    );
+
+    assert.equal(result.status, 'reset');
+    assert.ok(provisioner.calls.includes(`deleteBot:${buildBotHandle('acme', APP_ID)}`));
+    assert.ok(buildBotHandle('acme', APP_ID).startsWith('idaria-'));
   });
 });
