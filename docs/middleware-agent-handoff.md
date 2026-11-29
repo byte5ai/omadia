@@ -7176,6 +7176,16 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
+- **Umbenennung zu idaria (ADR-0362) — Reste:** neues Brand-Artwork fehlt; noch die alte Marke
+  zeigen `desktop/buildResources/icon.{svg,png,icns,ico}`, `desktop/buildResources/trayTemplate.svg`,
+  `desktop/assets/{icon,trayTemplate,trayTemplate@2x}.png` (aus `desktop/scripts/make-icons.mjs`),
+  `docs/media/idaria-wordmark.png`, `docs/media/idaria-demo.gif`, `docs/media/idaria-architecture.svg`
+  (README), `.github/project-icon.png` (Social Preview) und `logo-concepts/idaria-logo-concept.svg`
+  (Wortmarke nur als Text ersetzt, Design offen). Offen außerdem: die einmalige Instanz-Migration
+  (gespeicherte Plugin-Ids, `plg_*`-Schemas und -Rollen, `installed.json`, Vault), Umbenennung der
+  GitHub-Repos, ghcr-Images, Hub-Domain und Fly-Secrets. Der Gate `npm run check:old-brand` prüft
+  keine Binärdateien und lässt jede Datei unter `migrations/` durch.
+
 - **Zeitzone pro Person (#2379, ADR-0350) — Reste:** Telegram sendet fest `Europe/Berlin`,
   Discord/Slack/WhatsApp senden keine `userTimeZone` (dort gilt `TURN_TIME_ZONE`); eine
   gespeicherte Zone pro Person (ADR-0350 Option B) wäre der Weg für diese Kanäle. Die Fast Lane

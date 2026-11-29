@@ -36,6 +36,51 @@ changelog.
 
 ## [Unreleased]
 
+<!-- rebrand-keep:start -->
+### Chore — the product is renamed omadia → idaria, as a hard cut (ADR-0362) (2026-11-29)
+
+Every tracked file and path is renamed by the re-runnable codemod
+`scripts/rebrand/rebrand-idaria.mjs` (allowlist with a reason per entry:
+`scripts/rebrand/rebrand-exceptions.json`). No compatibility layer: an old name is ignored,
+not aliased. History (ADRs, this changelog, specs, their paths) is renamed too.
+
+- **Env vars:** every `OMADIA_*` is now `IDARIA_*` (57 names, e.g. `IDARIA_VERSION`,
+  `IDARIA_UPDATER_URL`). Operators rename their secrets and `.env` on upgrade.
+- **npm scope and plugin ids:** `@omadia/*` → `@idaria/*` (36 workspace packages,
+  `@idaria/web-ui`, `idaria-middleware`, `idaria-desktop`). Lockfiles regenerated with npm.
+- **Cookies:** `omadia_session` → `idaria_session` (every session ends once),
+  `omadia_login_device` → `idaria_login_device`, `omadia-tz`, `omadia-ui-prefs`. JWT issuer
+  and claim `omadia_user_id` → `idaria_user_id`.
+- **Headers and paths:** `x-omadia-signature`, `-event`, `-delivery-id`, `-operator-job`,
+  `-builder-node`, `-builder-tool` → `x-idaria-*`; `/.well-known/omadia-mcp-client`,
+  `/.well-known/omadia-ui`, `/.well-known/omadia-uix` → `idaria-*`; mDNS `_omadia._tcp` →
+  `_idaria._tcp`; MCP tool prefix `mcp__omadia__` → `mcp__idaria__`; browser storage keys.
+- **App ids and images:** desktop `appId` `ai.omadia.desktop` → `ai.idaria.desktop` (no
+  auto-update path from existing installs), `ai.omadia.ui` → `ai.idaria.ui`; images
+  `ghcr.io/byte5ai/omadia-{middleware,web-ui,updater,dev-runner}` → `idaria-*`; compose and CI
+  database, user and network names; domains `omadia.ai` → `idaria.ai` (hub `hub.idaria.ai`);
+  repositories `byte5ai/omadia*` → `byte5ai/idaria*` except the deferred side repos.
+- **Migrations:** core `0126_rebrand_idaria_object_names` renames
+  `generated_objects.owner_omadia_user_id` → `owner_idaria_user_id` and sets the
+  `dev_repos.trigger_label` default to `idaria-dev`; knowledge-graph
+  `0041_rebrand_idaria_column_names` renames `memory_acl_audit.actor_omadia_user_id`,
+  `datasets.owner_omadia_user_id`, `processes.created_by_omadia_user_id` and the
+  `graph_nodes.properties` key `omadiaUserId` → `idariaUserId`. Applied migration files are
+  not edited; the CI re-apply pass skips 0119 (core), 0018 and 0029 (knowledge graph), whose
+  indexes name the old columns.
+- **Kept on purpose:** four constants sign or derive stored data and keep the old name:
+  `omadia-audit-checkpoint-v1` (audit checkpoint signatures), `omadia/dataset-cell-encryption/v1`
+  and `omadia/dataset-link-key/v1` (HKDF labels of dataset cells and link keys),
+  `omadia-teams-app:` (stable Teams app ids). Deferred repos: `omadia-website`,
+  `omadia-byte5-plugins`, `omadia-deck`, `omadia-proof`, `omadia-pre-public-history`,
+  `omadia-x`, `omadia-strategist`, `omadia-monty-python`.
+- **Gate:** `npm run check:old-brand` (middleware CI job) fails on the old name in any tracked
+  file or path outside the allowlist.
+- **Not in this change:** the one-time instance data migration (stored plugin ids,
+  `plg_omadia_*` schemas, `omadia_plg_*` roles, installed registry, vault) and new brand
+  artwork (desktop icons, wordmark, project icon, demo gif still show the old mark).
+<!-- rebrand-keep:end -->
+
 ### Docs — ADRs of wave 9 set to Accepted (2026-11-28)
 
 ADR-0350, ADR-0355, ADR-0360 and ADR-0361 are now Accepted. Their pull requests are merged: #2382, #2385 and #2384. Only the status line and the index row change; no ADR content changes.
