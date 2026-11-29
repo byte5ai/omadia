@@ -31,6 +31,8 @@ describe('#1986 · PostgresGeneratedObjectStore (real PG)', () => {
     if (!pool) return t.skip('no test database');
     await pool.query('DROP TABLE IF EXISTS generated_objects');
     await pool.query(await readFile(new URL('../migrations/0119_generated_objects.sql', import.meta.url), 'utf8'));
+    // 0126 (ADR-0362) renames the owner column the store writes.
+    await pool.query(await readFile(new URL('../migrations/0126_rebrand_idaria_object_names.sql', import.meta.url), 'utf8'));
     const store = new PostgresGeneratedObjectStore(pool);
     let turn: GeneratedObjectTurn | undefined;
     const registry = createGeneratedObjectsRegistry({ store: () => store, currentTurn: () => turn, log: () => {} });

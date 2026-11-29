@@ -57,6 +57,9 @@ const probePool = new Pool({
   idleTimeoutMillis: 1000,
 });
 
+/** Files that cannot run twice since 0126 renamed their columns (ADR-0362). */
+const SUPERSEDED_BY_RENAME = new Set(['0119_generated_objects.sql']);
+
 async function migrationFiles(): Promise<readonly string[]> {
   return (await readdir(migrationsDir)).filter((f) => f.endsWith('.sql')).sort();
 }
@@ -455,7 +458,10 @@ describe('middleware/migrations idempotency under data (pg)', { skip: !pgAvailab
     );
 
     // Pass 2 — the CI idempotency gate, but with the rows above in place.
+    // Same skip list as the CI re-apply step: a file whose columns a later
+    // migration renamed names the old column in its CREATE INDEX.
     for (const file of files) {
+      if (SUPERSEDED_BY_RENAME.has(file)) continue;
       await pool.query(await readFile(join(migrationsDir, file), 'utf8'));
     }
 

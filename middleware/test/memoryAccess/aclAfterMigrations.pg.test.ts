@@ -49,6 +49,9 @@ import { TENANTS, buildWorld, type Item, type MkItem, type TenantKey, type World
  */
 const BASE = '0036_token_usage_cache_write_1h.sql';
 
+/** ADR-0362's rename of brand-named columns, which today's seed code needs. */
+const RENAME_MIGRATION = '0041_rebrand_idaria_column_names.sql';
+
 const MIGRATIONS_DIR = path.join(
   path.dirname(createRequire(import.meta.url).resolve('@idaria/knowledge-graph-neon/dist/migrator.js')),
   'migrations',
@@ -113,6 +116,11 @@ before(async () => {
     await pool.query(await readFile(path.join(MIGRATIONS_DIR, f), 'utf8'));
     await pool.query('INSERT INTO _graph_migrations (id) VALUES ($1)', [f]);
   }
+  // The world is written by today's code, which names the columns that
+  // RENAME_MIGRATION renames (ADR-0362). Apply it ahead of the seed without
+  // recording it: the runner below applies it again in its place, and it is
+  // idempotent (it also renames the column 0038 adds after BASE).
+  await pool.query(await readFile(path.join(MIGRATIONS_DIR, RENAME_MIGRATION), 'utf8'));
 
   const world = buildWorld();
   const tenantId = (k: TenantKey): string => `${TENANTS[k]}-${run}`;
