@@ -103,36 +103,67 @@ export async function planScratch(dataDir, idMap, knownIds) {
   return out;
 }
 
+const CODE_EXT = /\.(c|m)?js$/;
+const MAX_SCANNED_FILES = 5_000;
+const MAX_SCANNED_BYTES = 4 * 1024 * 1024;
+
+/** Whether an installed package was built against the old npm scope: its
+ *  package.json depends on it, or its built JavaScript names it. */
+export async function importsOldScope(pkgDir) {
+  const pkgJson = await readJsonIfExists(path.join(pkgDir, 'package.json')).catch(() => undefined);
+  const deps = { ...(pkgJson?.dependencies ?? {}), ...(pkgJson?.peerDependencies ?? {}), ...(pkgJson?.optionalDependencies ?? {}) };
+  if (Object.keys(deps).some((d) => d.startsWith('@omadia/'))) return true;
+  let scanned = 0;
+  const walk = async (dir) => {
+    for (const e of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      if (scanned >= MAX_SCANNED_FILES) return false;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (e.name !== 'node_modules' && (await walk(full))) return true;
+      } else if (e.isFile() && CODE_EXT.test(e.name)) {
+        scanned += 1;
+        const st = await fs.stat(full);
+        if (st.size > MAX_SCANNED_BYTES) continue;
+        if ((await fs.readFile(full, 'utf8')).includes('@omadia/')) return true;
+      }
+    }
+    return false;
+  };
+  return walk(pkgDir);
+}
+
 /**
- * Uploaded packages import `@omadia/*` npm names and cannot load under the
- * new kernel. Their directories move into the backup dir, their index
- * entries go; the operator reinstalls each from the hub under the new id.
+ * Uploaded packages built against `@omadia/*` cannot load under the new
+ * kernel, whatever their id. Decided by what a package IMPORTS, not by its
+ * id: a package of an old id moves (its entries are renamed elsewhere), and
+ * so does one whose id stays (`de.byte5.agent.x`) but whose package.json or
+ * built files name the old scope. Its directory goes to the backup, its index
+ * entry goes; installed.json entry, config, vault and grants stay. The
+ * operator reinstalls each: from the hub under the new id, or a rebuild.
  */
 export async function planUploadedPackages(uploadedDir, idMap) {
   const indexPath = path.join(uploadedDir, 'index.json');
   const index = await readJsonIfExists(indexPath);
-  if (index === undefined) return { indexPath, remove: [], foreign: [] };
+  if (index === undefined) return { indexPath, remove: [] };
   if (index.version !== 1 || typeof index.packages !== 'object') throw new PreconditionError(`${indexPath}: expected {"version":1,"packages":{…}}`);
   const remove = [];
-  const foreign = [];
   for (const [id, pkg] of Object.entries(index.packages)) {
     const to = idMap.mapId(id);
+    const dir = path.join(uploadedDir, id);
     if (to) {
-      remove.push({ id, newId: to, version: pkg?.version, dir: path.join(uploadedDir, id) });
+      remove.push({ id, newId: to, version: pkg?.version, dir, keepsId: false });
       continue;
     }
-    // An id that stays, built against the old npm scope: it will not load either.
-    const pkgJson = pkg?.path ? await readJsonIfExists(path.join(pkg.path, 'package.json')).catch(() => undefined) : undefined;
-    const deps = { ...(pkgJson?.dependencies ?? {}), ...(pkgJson?.peerDependencies ?? {}) };
-    if (Object.keys(deps).some((d) => d.startsWith('@omadia/'))) foreign.push({ id, version: pkg?.version });
+    const pkgDir = typeof pkg?.path === 'string' ? pkg.path : path.join(dir, String(pkg?.version ?? ''));
+    if (await importsOldScope(pkgDir)) remove.push({ id, newId: id, version: pkg?.version, dir, keepsId: true });
   }
   for (const r of remove) {
-    if (index.packages[r.newId] !== undefined) {
+    if (!r.keepsId && index.packages[r.newId] !== undefined) {
       throw new PreconditionError(`${indexPath}: lists both '${r.id}' and '${r.newId}'; remove the stale '${r.newId}' entry and its directory first (a stale entry stops the hub reinstall from restoring the package)`);
     }
   }
   const packages = Object.fromEntries(Object.entries(index.packages).filter(([id]) => !remove.some((r) => r.id === id)));
-  return { indexPath, index, content: `${JSON.stringify({ ...index, packages }, null, 2)}\n`, remove, foreign };
+  return { indexPath, index, content: `${JSON.stringify({ ...index, packages }, null, 2)}\n`, remove };
 }
 
 /** Plans the vault rewrite; decrypting is a precondition. */

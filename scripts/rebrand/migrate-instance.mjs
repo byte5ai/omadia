@@ -18,10 +18,12 @@ import { parseArgs } from 'node:util';
 
 const USAGE = `usage: node scripts/rebrand/migrate-instance.mjs [options]
 
-  --data-dir <dir>              the instance's PLATFORM_DATA_DIR (or env PLATFORM_DATA_DIR)
+  --data-dir <dir>              the instance's data dir; default like the kernel: env PLATFORM_DATA_DIR,
+                                else <middleware>/data. Must contain installed.json
   --database-url <url>          Postgres of the instance (or env DATABASE_URL)
   --no-database                 the instance has no Postgres; skip that part
-  --uploaded-packages-dir <dir> default <data-dir>/.uploaded-packages (or env UPLOADED_PACKAGES_DIR)
+  --uploaded-packages-dir <dir> default like the kernel: env UPLOADED_PACKAGES_DIR, else
+                                <data dir>/.uploaded-packages
   --apply                       write; without it nothing is written (dry run)
   --backup-dir <dir>            where originals go (default <data-dir>/rebrand-backup-<time>)
   --plugin-package <zip|dir>    renamed package of a plugin with a migration ledger (repeatable)
@@ -72,16 +74,14 @@ async function main() {
     throw new PreconditionError('--vault-key is not accepted on the command line (it would land in the shell history and the process list); export VAULT_KEY instead');
   }
   if (values.apply && values['dry-run']) throw new PreconditionError('--apply and --dry-run exclude each other');
-  const dataDir = values['data-dir'] ?? process.env.PLATFORM_DATA_DIR;
-  if (!dataDir) throw new PreconditionError('--data-dir (or PLATFORM_DATA_DIR) is required');
   const databaseUrl = values['no-database'] ? undefined : (values['database-url'] ?? process.env.DATABASE_URL);
   if (!databaseUrl && !values['no-database']) {
     throw new PreconditionError('--database-url (or DATABASE_URL) is required; pass --no-database for an instance without Postgres');
   }
   const { exitCode, report } = await runMigration({
-    dataDir,
+    dataDir: values['data-dir'],
     databaseUrl,
-    uploadedPackagesDir: values['uploaded-packages-dir'] ?? process.env.UPLOADED_PACKAGES_DIR,
+    uploadedPackagesDir: values['uploaded-packages-dir'],
     apply: values.apply,
     backupDir: values['backup-dir'],
     pluginPackages: values['plugin-package'].map((p) => path.resolve(p)),

@@ -58,7 +58,9 @@ export interface JsonFilePlan {
 }
 export declare function planJsonFiles(dataDir: string, idMap: IdMap): Promise<JsonFilePlan[]>;
 export declare function planScratch(dataDir: string, idMap: IdMap, knownIds: Iterable<string>): Promise<{ from: string; to: string; rel: string }[]>;
-export declare function planUploadedPackages(dir: string, idMap: IdMap): Promise<{ remove: { id: string; newId: string; version: string }[]; foreign: { id: string }[] }>;
+export declare function planUploadedPackages(dir: string, idMap: IdMap): Promise<{ remove: { id: string; newId: string; version: string; keepsId: boolean }[] }>;
+export declare function importsOldScope(pkgDir: string): Promise<boolean>;
+export declare function resolveInstancePaths(opts: { dataDirFlag?: string; uploadedDirFlag?: string; env: Record<string, string | undefined>; middlewareDir: string }): { dataDir: string; uploadedDir: string; source: { dataDir: string; uploadedDir: string } };
 export declare function scratchDirName(pluginId: string): string;
 
 export interface RowContext {
@@ -104,7 +106,7 @@ export declare function createReporter(opts?: { out?: (line: string) => void; ap
 export declare class PreconditionError extends Error {}
 
 export interface MigrationOptions {
-  dataDir: string;
+  dataDir?: string;
   databaseUrl?: string;
   uploadedPackagesDir?: string;
   apply: boolean;

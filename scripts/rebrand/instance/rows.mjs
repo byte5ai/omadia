@@ -237,7 +237,7 @@ export async function assertNoUniqueCollisions(client, plan) {
   }
   if (problems.length > 0) {
     throw new PreconditionError(
-      `the rename would violate unique keys; nothing was changed. Rows under the new id already exist (an idaria kernel booted before the migration?). Resolve each, then run again:\n  - ${problems.join('\n  - ')}`,
+      `the rename would violate unique keys; nothing was changed. Each line names the table, the key and the colliding values. Rows under the new id exist (an idaria kernel booted before the migration?), or two old rows map to the same new key. Old rows may be stale leftovers of removed plugins: whether to delete them is your decision, this tool never deletes rows. Resolve each, then run again:\n  - ${problems.join('\n  - ')}`,
     );
   }
 }

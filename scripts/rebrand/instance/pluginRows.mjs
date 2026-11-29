@@ -89,13 +89,14 @@ async function collisions(client, schema, table, changed, extraOld, extraNew) {
     const anyOld = changed.filter((c) => ix.columns.includes(c)).map((c) => isOldIdSql(`a.${q(c)}`)).join(' OR ');
     const r = await readAs(client, schema, table, () =>
       client.query(
-        `SELECT count(*)::int AS n FROM ${q(schema)}.${q(table)} a
-          WHERE (${anyOld}) AND EXISTS (SELECT 1 FROM ${q(schema)}.${q(table)} b WHERE b.ctid <> a.ctid AND ${eq})`,
+        `SELECT ${ix.columns.map((c) => `a.${q(c)}::text AS ${q(c)}`).join(', ')} FROM ${q(schema)}.${q(table)} a
+          WHERE (${anyOld}) AND EXISTS (SELECT 1 FROM ${q(schema)}.${q(table)} b WHERE b.ctid <> a.ctid AND ${eq})
+          LIMIT 5`,
         [extraOld, extraNew],
       ),
     );
-    if (r && r.rows[0].n > 0) {
-      out.push(`${schema}.${table} (${ix.name} on ${ix.columns.join(', ')}): ${String(r.rows[0].n)} old-id row(s) would collide with a row under the new id`);
+    for (const row of r?.rows ?? []) {
+      out.push(`${schema}.${table} (${ix.name}): the old row ${ix.columns.map((c) => `${c} = ${String(row[c])}`).join(', ')} would collide with a row under the new id (if one of them is a stale leftover of a removed plugin, deleting it is your decision; this tool never deletes rows)`);
     }
   }
   return out;

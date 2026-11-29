@@ -24,7 +24,8 @@ import {
 import { readJsonIfExists } from './fsutil.mjs';
 import { createIdMap, OLD_SCOPE, sanitizedSessionPrefix } from './ids.mjs';
 import { NEVER_WRITTEN_TABLES } from './locations.mjs';
-import { loadKernel, middlewareDependency } from './kernel.mjs';
+import { loadKernel, middlewareDependency, MIDDLEWARE_DIR } from './kernel.mjs';
+import { resolveInstancePaths } from './paths.mjs';
 import { applyLedgers, findLedgers, ledgerBlocker, planLedgers, readBundledPackages, readPluginPackage } from './ledgers.mjs';
 import { newArchetypeDatabaseNames, NEW_OBJECT_PREFIX, OLD_OBJECT_PREFIX, tablePrefixPair } from './names.mjs';
 import {
@@ -152,16 +153,25 @@ export async function runMigration(opts) {
   const kernel = await loadKernel();
   const idMap = createIdMap(opts.mapPairs);
   const ctx = buildContext(kernel, idMap);
-  const dataDir = path.resolve(opts.dataDir);
-  const uploadedDir = path.resolve(opts.uploadedPackagesDir ?? path.join(dataDir, '.uploaded-packages'));
+  const resolved = resolveInstancePaths({
+    dataDirFlag: opts.dataDir,
+    uploadedDirFlag: opts.uploadedPackagesDir,
+    env: opts.env ?? process.env,
+    middlewareDir: MIDDLEWARE_DIR,
+  });
+  const { dataDir, uploadedDir } = resolved;
   const backupDir = path.resolve(opts.backupDir ?? path.join(dataDir, `rebrand-backup-${new Date().toISOString().replace(/[:.]/g, '-')}`));
   const result = { dataDir, backupDir: opts.apply ? backupDir : undefined, database: Boolean(opts.databaseUrl) };
-  reporter.info('run', `${opts.apply ? 'APPLY' : 'DRY RUN (nothing is written; pass --apply to write)'}; data dir ${dataDir}`);
+  reporter.info('run', opts.apply ? 'APPLY' : 'DRY RUN (nothing is written; pass --apply to write)');
+  reporter.info('run', `data dir ${dataDir} (from ${resolved.source.dataDir}); uploaded packages ${uploadedDir} (from ${resolved.source.uploadedDir}); backup dir ${backupDir}`);
   reporter.info('run', 'precondition the tool cannot check: the kernel must be stopped (no replica running, no machine restarting). Stop it before --apply.');
 
   // ── files: read and plan ────────────────────────────────────────────────
   const installed = await readJsonIfExists(path.join(dataDir, 'installed.json'));
-  if (installed === undefined) reporter.warn('file', `no installed.json in ${dataDir}; is --data-dir the instance's PLATFORM_DATA_DIR?`);
+  // A wrong data dir must not read as "nothing to do".
+  if (installed === undefined) {
+    throw new PreconditionError(`no installed.json in ${dataDir}: this is not the instance's data dir. Pass --data-dir with the value of the instance's PLATFORM_DATA_DIR (Fly: /data/vault)`);
+  }
   const vaultKey = resolveVaultKey(opts.env ?? process.env, dataDir);
   const packages = [...(await readBundledPackages(kernel))];
   for (const p of opts.pluginPackages) packages.push(await readPluginPackage(kernel, p));
@@ -199,6 +209,9 @@ export async function runMigration(opts) {
       const others = (await client.query(`SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_type = 'client backend'`)).rows[0].n;
       if (others > 0) reporter.warn('db', `${String(others)} other session(s) are connected to this database (may be the pooler or a running kernel; through a pooler this cannot be told apart). The kernel must be stopped.`);
       ({ plan: dbPlan, problems } = await planDatabase(client, kernel, ctx, opts, reporter, { allIds, packages }));
+      if (dbPlan.rows.skipped.length > 0) {
+        reporter.info('db', `skipped, not in this schema (an older kernel version; the first idaria boot creates them): ${dbPlan.rows.skipped.join(', ')}`);
+      }
       other = await reportOnlyRows(client);
     }
 
@@ -214,7 +227,7 @@ export async function runMigration(opts) {
     for (const f of jsonFiles) reporter.plan('file', `${f.rel}: ${f.renamed.length} key(s) renamed${f.configChanged ? `, ids in ${String(f.configChanged)} config(s)` : ''}`);
     for (const s of scratch) reporter.plan('file', `rename ${s.rel}`);
     for (const c of vault.changes) reporter.plan('vault', c.kind === 'namespace' ? `namespace ${c.from} -> ${c.to} (${String(c.keys)} keys)` : c.kind === 'key' ? `key ${c.from} -> ${c.to} in ${c.namespace}` : `delete ${String(c.keys)} token ref(s) in ${c.namespace}`);
-    for (const r of uploads.remove) reporter.plan('file', `uploaded package ${r.id}@${String(r.version)}: moved to the backup, index entry dropped`);
+    for (const r of uploads.remove) reporter.plan('file', `uploaded package ${r.id}@${String(r.version)}${r.keepsId ? ' (id stays, imports the old npm scope)' : ''}: moved to the backup, index entry dropped`);
     for (const u of drafts.updates) reporter.plan('file', `builder/drafts.db ${u.table}.${u.column} row ${String(u.rowid)}`);
     if (docker && !docker.reachable) reporter.warn('docker', `docker not reachable (${docker.reason}); volumes omadia-pub-data-* need copying to idaria-pub-data-* and containers omadia-pub-* / omadia-sbx-* renaming to idaria-* on the docker host (runbook)`);
     for (const c of docker?.copies ?? []) reporter.plan('docker', `copy ${c.from} -> ${c.to}${c.exists ? ' (target exists, skipped)' : ''}`);
@@ -299,8 +312,8 @@ export async function runMigration(opts) {
     }
 
     // ── operator follow-ups ─────────────────────────────────────────────────
-    for (const r of uploads.remove) reporter.action('reinstall', `${r.newId} (was ${r.id}@${String(r.version)}): POST /api/v1/install/registry/${encodeURIComponent(r.newId)} — config, secrets and grants are already under the new id. Do NOT uninstall it (uninstall purges vault and grants).`);
-    for (const f of uploads.foreign) reporter.action('reinstall', `${f.id}@${String(f.version)} keeps its id but was built against ${OLD_SCOPE}* packages; install a build against @idaria/*`);
+    for (const r of uploads.remove.filter((x) => !x.keepsId)) reporter.action('reinstall', `${r.newId} (was ${r.id}@${String(r.version)}): POST /api/v1/install/registry/${encodeURIComponent(r.newId)} — config, secrets and grants are already under the new id. Do NOT uninstall it (uninstall purges vault and grants).`);
+    for (const r of uploads.remove.filter((x) => x.keepsId)) reporter.action('reinstall-rebuilt', `${r.id}@${String(r.version)}: keeps its id, was built against ${OLD_SCOPE}*; upload a package rebuilt against @idaria/* (POST /api/v1/install/packages/upload). Its installed.json entry, config, vault and grants stay as they are. Do NOT uninstall it.`);
     if (dbPlan?.cimd.servers.length) reporter.action('mcp', `re-consent OAuth for MCP server(s): ${dbPlan.cimd.servers.join(', ')}`);
     if (other.devReposOldTriggerLabel) reporter.info('dev_repos', `${String(other.devReposOldTriggerLabel)} repo(s) keep trigger_label 'omadia-dev' (it is also their GitHub label; change both together if wanted)`);
     if (other.profileSnapshotsWithOldIds) reporter.info('profile_snapshot', `${String(other.profileSnapshotsWithOldIds)} snapshot(s) name old ids and cannot be imported into the new kernel (bundle hash; not rewritten)`);

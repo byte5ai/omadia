@@ -2,7 +2,8 @@
 export { createIdMap, parseMapPairs, sanitizedSessionPrefix, OLD_SCOPE, NEW_SCOPE } from './ids.mjs';
 export { fitIdentifierOld, makeObjectName, oldArchetypeDatabaseNames, newArchetypeDatabaseNames, tablePrefixPair } from './names.mjs';
 export { decryptVault, encryptVault, planVault } from './vault.mjs';
-export { planJsonFiles, planScratch, planUploadedPackages, scratchDirName } from './files.mjs';
+export { importsOldScope, planJsonFiles, planScratch, planUploadedPackages, scratchDirName } from './files.mjs';
+export { resolveInstancePaths } from './paths.mjs';
 export { mapMemoryPath, mapObjectName, transformValue } from './rows.mjs';
 export { implicitTarget, rewriteBody } from './objects.mjs';
 export { ROW_LOCATIONS, NEVER_WRITTEN_TABLES } from './locations.mjs';

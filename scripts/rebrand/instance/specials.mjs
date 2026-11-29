@@ -19,6 +19,14 @@ async function hasTable(client, table) {
   return r.rows[0]?.present === true;
 }
 
+async function hasColumn(client, table, column) {
+  const r = await client.query(
+    'SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass($1) AND attname = $2 AND attnum > 0 AND NOT attisdropped',
+    [`public.${table}`, column],
+  );
+  return (r.rowCount ?? 0) > 0;
+}
+
 /** `registry.list`: name `omadia-public` -> `idaria-public`, hub URL to the new domain. */
 export async function planRegistryList(client) {
   if (!(await hasTable(client, 'platform_settings'))) return undefined;
@@ -94,7 +102,11 @@ export async function applyPluginTrees(client, rows, reporter) {
  * under another client id, so client and tokens go; the operator re-consents.
  */
 export async function planCimdClients(client) {
-  if (!(await hasTable(client, 'mcp_oauth_clients'))) return { clients: [], tokens: [], servers: [] };
+  // CIMD clients exist from core 0032 on (registered_via, client_metadata_url);
+  // token issuers from 0031. An older schema has none of them.
+  if (!(await hasTable(client, 'mcp_oauth_clients')) || !(await hasColumn(client, 'mcp_oauth_clients', 'client_metadata_url'))) {
+    return { clients: [], tokens: [], servers: [] };
+  }
   const clients = (
     await client.query(
       `SELECT issuer FROM mcp_oauth_clients
@@ -102,7 +114,9 @@ export async function planCimdClients(client) {
       [OLD_CIMD_PATH],
     )
   ).rows.map((r) => r.issuer);
-  if (clients.length === 0 || !(await hasTable(client, 'mcp_oauth_tokens'))) return { clients, tokens: [], servers: [] };
+  if (clients.length === 0 || !(await hasTable(client, 'mcp_oauth_tokens')) || !(await hasColumn(client, 'mcp_oauth_tokens', 'issuer'))) {
+    return { clients, tokens: [], servers: [] };
+  }
   const tok = await client.query(
     `SELECT t.server_id::text AS server_id, t.user_key, t.access_token_ref, t.refresh_token_ref, s.name AS server_name
        FROM mcp_oauth_tokens t LEFT JOIN mcp_servers s ON s.id = t.server_id
