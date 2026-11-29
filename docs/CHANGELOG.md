@@ -62,6 +62,9 @@ then temp + rename; idempotent; secret values are never printed.
   plugin's `notion_*.agent_id`), with a unique-key collision check;
   `teams_conversation_refs.ref` key `omadiaTeamAadGroupId` → `idariaTeamAadGroupId`;
   `--strict-residue` makes any exact old id left in a non-forbidden table exit 2.
+- Docker (`--docker`): `omadia-pub-data-*` volumes copied, `omadia-pub-*` / `omadia-sbx-*`
+  containers renamed (not removed: app files exist only in the container, and no endpoint
+  redeploys a stored version); `sandbox_registry.sandbox_ref` follows the rename.
 - Files: `installed.json`, `builtin-uninstalls.json`, `self-extensions.json`, `scratch/`,
   `vault.enc.json` (namespaces, re-encrypted with the same key), `builder/drafts.db`.
   Uploaded packages move into the backup and are reinstalled from the hub through

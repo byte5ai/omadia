@@ -70,7 +70,8 @@ Id-Regel: jede `@omadia/<name>` wird `@idaria/<name>`, dazu die `--map`-Paare. E
 | `vault.enc.json`: Namespaces `@omadia/<x>` (auch die kernelweiten: `orchestrator`, `verifier`, `orchestrator-extras`, `channel-api`, `teams-delegated`, `mcp-config`, `mcp-oauth`, `mcp-registry`), Schlüssel in `__registries__` | entschlüsseln, umbenennen, mit demselben Schlüssel neu verschlüsseln | Unit- und pg-Test mit `FileSecretVault` |
 | `.uploaded-packages/`: Pakete alter Ids | Verzeichnis ins Backup, `index.json`-Eintrag weg, Report nennt Id + Version zum Neuinstallieren | Unit-Test |
 | `builder/drafts.db` (`drafts.published_agent_id`, `spec_json`, `agent_workaround_state.installed_agent_id`, `builder_audit.details_json`) | eine SQLite-Transaktion, vorher Online-Backup | Unit-Test |
-| Docker-Volumes `omadia-pub-data-<hash>` (nur `--docker`) | nach `idaria-pub-data-<hash>` kopiert (Hilfscontainer `alpine:3`), Quelle bleibt | nicht automatisiert getestet |
+| `sandbox_registry.sandbox_ref` (`omadia-sbx-<hash>` → `idaria-sbx-<hash>`) | Präfix | pg-Test |
+| Docker (nur `--docker`): Volumes `omadia-pub-data-<hash>` → Kopie `idaria-pub-data-<hash>` (Hilfscontainer `alpine:3`, Quelle bleibt); Container `omadia-pub-*` und `omadia-sbx-*` → `docker rename` auf `idaria-*` (laufen weiter; nie `rm`/`stop`, nie Volumes löschen); Ziel existiert schon: übersprungen und gemeldet | kopieren / umbenennen | Unit-Test mit Fake-Docker-CLI (`test/rebrand/_fakeDockerCli.ts`) |
 
 Brand-Spalten und der JSON-Schlüssel `omadiaUserId` gehören den regulären Migrationen `0126` (Core) und `0041` (Knowledge Graph) beim Boot. Das Skript fasst sie nicht an und nennt keine dieser Spalten, also ist die Reihenfolge egal: es läuft vor dem Boot auf den alten Spaltennamen, die Boot-Migrationen danach.
 
@@ -83,6 +84,8 @@ Brand-Spalten und der JSON-Schlüssel `omadiaUserId` gehören den regulären Mig
 - Freitext (Chat-Transkripte, Memory-Inhalte außer `_plugin-trees`, Beschreibungen).
 - Inhalte plugin-eigener Tabellen außer den oben genannten Id-Spalten des Sweeps.
 - `dev_jobs.branch` und Labels laufender Dev-Platform-Container (`ai.omadia.dev.*`): vorher auslaufen lassen. Was der Abschluss-Scan dort noch findet, steht im Report (`[info] residue: …`).
+- **Absichtlich alt** (ADR-0362, nicht Sache des Skripts): die fünf behaltenen Konstanten `omadia-audit-checkpoint-v1`, `omadia/dataset-cell-encryption/v1`, `omadia/dataset-link-key/v1`, `omadia-teams-app:`, `omadia-teams-publisher`; dazu die Core-Migration `0127_agent_teams_name_prefix.sql`: bestehende Zeilen von `agent_teams_identities` behalten das Namenspräfix `omadia` (es steckt in bereits registrierten Teams-Apps), neue Zeilen bekommen `idaria`.
+- Labels alter Container (`omadia.publish.*`, `omadia.sandbox.scope-hash`): Docker kann Labels nicht ändern; der Kernel findet seine Container nur über den Namen.
 - Es gibt kein Dateisystem-Memory-Backend mehr (`MEMORY_BACKEND` kennt nur `postgres` und `inmemory`); ein altes `.memory/` auf dem Volume ist tote Daten.
 
 ## Ledger und `--plugin-package`
@@ -205,8 +208,20 @@ docker compose run --rm --no-deps -v "$PWD/scripts/rebrand:/rebrand:ro" -v /tmp/
 docker compose up -d
 ```
 
-`--docker` braucht einen erreichbaren Docker-Daemon im Container (Socket gemountet); sonst meldet das Skript, welche Volumes `omadia-pub-data-*` nach `idaria-pub-data-*` zu kopieren sind, und das geht vom Host aus:
-`docker volume create idaria-pub-data-<hash> && docker run --rm -v omadia-pub-data-<hash>:/from:ro -v idaria-pub-data-<hash>:/to alpine:3 sh -c 'cp -a /from/. /to/'`.
+`--docker` braucht einen erreichbaren Docker-Daemon im Container (Socket gemountet, z. B. `-v /var/run/docker.sock:/var/run/docker.sock`); sonst meldet das Skript, was zu tun ist, und das geht vom Host aus:
+
+```bash
+docker volume create idaria-pub-data-<hash>
+docker run --rm -v omadia-pub-data-<hash>:/from:ro -v idaria-pub-data-<hash>:/to alpine:3 sh -c 'cp -a /from/. /to/'
+docker rename omadia-pub-<digest> idaria-pub-<digest>      # je veröffentlichter App-Version
+docker rename omadia-sbx-<digest> idaria-sbx-<digest>      # je Sandbox
+```
+
+**Warum umbenennen statt entfernen.** Der umbenannte Kernel findet Container nur über den Namen (`dockerPublishRuntime.ts`: `idaria-pub-<sha256(appId:version)[0:24]>`, `portFor`; `dockerSandbox.ts`: `idaria-sbx-…` über das gespeicherte `sandbox_ref`). Ein entfernter Container ließe sich **nicht** wiederherstellen: Die Dateien einer veröffentlichten App liegen nur im Container (`publish_versions` speichert Entrypoint, Verzeichnis-Hash und Quell-Scope, keine Dateien), `publish_rollback` setzt nur den Zeiger um, und es gibt keinen Admin-Endpunkt, der eine gespeicherte Version neu ausrollt; eine neue Version entsteht nur, wenn ein Agent mit dem `publish`-Tool aus seiner Sandbox neu veröffentlicht, und auch die Sandbox läge dann nicht mehr vor. `docker rename` hält den Container und den per `docker exec` gestarteten App-Prozess am Laufen.
+
+**Daten veröffentlichter Apps.** Ein umbenannter Container schreibt weiter in sein **altes** Volume `omadia-pub-data-<hash>`. Die Kopie `idaria-pub-data-<hash>` bekommt erst die nächste Version, die der Kernel veröffentlicht. Bevor ein Agent eine neue Version einer App mit Daten veröffentlicht, die Kopie mit dem `docker run … cp -a`-Befehl oben auffrischen. Die alten Volumes bleiben als Sicherung, bis keine alte Version mehr läuft.
+
+**Sandboxes ohne `--docker`.** `sandbox_ref` wird trotzdem umgeschrieben; der Kernel findet dann keinen Container und legt `idaria-sbx-<hash>` neu und leer an. Der alte Container bleibt als Waise liegen (sein Arbeitsverzeichnis ist nicht übernommen).
 
 Auf dem Compose-Host verbindet sich das Skript als Superuser (`idaria`), die Rechteprüfungen entfallen dort.
 
