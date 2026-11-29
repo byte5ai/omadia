@@ -239,6 +239,7 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
        INSERT INTO mcp_oauth_clients (issuer, client_id, registered_via, client_metadata_url) VALUES
          ('https://as.example', 'https://kernel.example/.well-known/omadia-mcp-client', 'cimd', 'https://kernel.example/.well-known/omadia-mcp-client'),
          ('https://entra.example', 'manual-client', 'manual', NULL);
+       INSERT INTO sandbox_registry (scope_key, backend, sandbox_ref, profile) VALUES ('@omadia/channel-api::c1', 'docker', 'omadia-sbx-abc', '{}');
        CREATE TABLE notion_pages (agent_id text NOT NULL, page_id text NOT NULL, title text, PRIMARY KEY (agent_id, page_id));
        CREATE TABLE notion_chunks (agent_id text NOT NULL, page_id text NOT NULL, chunk_no int NOT NULL, body text, PRIMARY KEY (agent_id, page_id, chunk_no));
        CREATE TABLE notion_index_meta (agent_id text PRIMARY KEY, last_sync text);
@@ -449,6 +450,7 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     assert.deepEqual((await admin.query(`SELECT agent_id, title FROM notion_pages`)).rows, [{ agent_id: '@idaria/integration-notion', title: 'about @omadia/integration-notion' }]);
     assert.deepEqual((await admin.query(`SELECT agent_id FROM notion_chunks`)).rows, [{ agent_id: '@idaria/integration-notion' }]);
     assert.deepEqual((await admin.query(`SELECT agent_id FROM notion_index_meta`)).rows, [{ agent_id: '@idaria/integration-notion' }]);
+    assert.deepEqual(await one(`SELECT scope_key, sandbox_ref FROM sandbox_registry`), { scope_key: '@idaria/channel-api::c1', sandbox_ref: 'idaria-sbx-abc' });
     assert.deepEqual(await one(`SELECT ref FROM teams_conversation_refs`), { ref: { conversation: { id: '19:c1' }, idariaTeamAadGroupId: 'g-1' } });
 
     // Object names equal those of a fresh install of the renamed plugin, also where the

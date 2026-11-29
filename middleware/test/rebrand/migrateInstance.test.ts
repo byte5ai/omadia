@@ -13,11 +13,14 @@ import { after, before, describe, it } from 'node:test';
 
 import Database from 'better-sqlite3';
 
+import { createFakeDockerCli } from './_fakeDockerCli.js';
 import { FileSecretVault } from '../../src/secrets/fileVault.js';
 import { archetypeDatabaseNames } from '../../src/platform/archetypeDatabase.js';
 
 import {
+  applyDocker,
   createIdMap,
+  createReporter,
   decryptVault,
   EXIT,
   fitIdentifierOld,
@@ -30,6 +33,7 @@ import {
   newArchetypeDatabaseNames,
   oldArchetypeDatabaseNames,
   parseMapPairs,
+  planDocker,
   planJsonFiles,
   planVault,
   rewriteBody,
@@ -364,5 +368,74 @@ describe('rebrand data-dir files (no database)', () => {
 
   it('derives scratch directory names like the kernel', () => {
     assert.equal(scratchDirName('@idaria/foo'), '_idaria_foo');
+  });
+});
+
+describe('rebrand docker host objects (fake docker CLI)', () => {
+  const fixture = () =>
+    createFakeDockerCli({
+      containers: [
+        { name: 'omadia-pub-aaa', state: 'running', volume: 'omadia-pub-data-app1' },
+        { name: 'omadia-sbx-bbb', state: 'exited' },
+        { name: 'omadia-sbx-zzz', state: 'running' },
+        { name: 'idaria-sbx-zzz', state: 'running' },
+        { name: 'idaria-pub-ccc', state: 'running' },
+        { name: 'postgres-1', state: 'running' },
+      ],
+      volumes: { 'omadia-pub-data-app1': ['db.sqlite'], 'idaria-pub-data-app2': [], 'middleware-data': [] },
+    });
+
+  it('plans volume copies and container renames, never a removal', () => {
+    const docker = fixture();
+    const plan = planDocker(docker.exec);
+    assert.deepEqual(plan.copies, [{ from: 'omadia-pub-data-app1', to: 'idaria-pub-data-app1', exists: false }]);
+    assert.deepEqual(plan.renames, [
+      { from: 'omadia-pub-aaa', to: 'idaria-pub-aaa', kind: 'published app', state: 'running', conflict: false },
+      { from: 'omadia-sbx-bbb', to: 'idaria-sbx-bbb', kind: 'sandbox', state: 'exited', conflict: false },
+      { from: 'omadia-sbx-zzz', to: 'idaria-sbx-zzz', kind: 'sandbox', state: 'running', conflict: true },
+    ]);
+    assert.ok(docker.calls.every((c) => ['version', 'volume', 'ps'].includes(c[0] as string) && c[1] !== 'create'), 'planning only reads');
+  });
+
+  it('applies copy-then-rename, keeps the source volume, skips a conflict, and is idempotent', () => {
+    const docker = fixture();
+    const lines: string[] = [];
+    const reporter = createReporter({ apply: true, out: (l) => void lines.push(l) });
+    applyDocker(planDocker(docker.exec), reporter, docker.exec);
+    const mutating = docker.calls.filter((c) => !['version', 'ps'].includes(c[0] as string) && !(c[0] === 'volume' && c[1] === 'ls'));
+    assert.deepEqual(mutating.map((c) => c.slice(0, 2).join(' ')), ['volume create', 'run --rm', 'rename omadia-pub-aaa', 'rename omadia-sbx-bbb']);
+    assert.ok(!docker.calls.some((c) => ['rm', 'stop', 'kill'].includes(c[0] as string) || (c[0] === 'volume' && c[1] === 'rm')));
+    assert.deepEqual(docker.volumes.get('idaria-pub-data-app1'), ['db.sqlite']);
+    assert.ok(docker.volumes.has('omadia-pub-data-app1'), 'the source volume stays as a backup');
+    assert.deepEqual([...docker.containers.keys()].sort(), ['idaria-pub-aaa', 'idaria-pub-ccc', 'idaria-sbx-bbb', 'idaria-sbx-zzz', 'omadia-sbx-zzz', 'postgres-1']);
+    assert.ok(lines.some((l) => l.includes('idaria-sbx-zzz exists already')));
+    const again = planDocker(docker.exec);
+    assert.deepEqual(again.copies.filter((c) => !c.exists), []);
+    assert.deepEqual(again.renames.filter((r) => !r.conflict), []);
+  });
+
+  it('reports an unreachable daemon instead of failing', () => {
+    const plan = planDocker(createFakeDockerCli({ reachable: false }).exec);
+    assert.equal(plan.reachable, false);
+    assert.match(plan.reason ?? '', /Cannot connect/);
+  });
+
+  it('dry run through the CLI path reads only; the sandbox ref follows the rename', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'rebrand-docker-'));
+    const docker = fixture();
+    const lines: string[] = [];
+    try {
+      const { exitCode, report } = await runMigration({
+        dataDir, apply: false, pluginPackages: [], skipLedgerChecksums: new Set(), mapPairs: new Map(), pluginIds: [],
+        env: {}, out: (l) => void lines.push(l), docker: true, dockerExec: docker.exec,
+      });
+      assert.equal(exitCode, EXIT.OK);
+      assert.equal(report.changeCount, 3);
+      assert.ok(lines.some((l) => l.startsWith('[plan] docker: rename published app container omadia-pub-aaa -> idaria-pub-aaa')));
+      assert.ok(!docker.calls.some((c) => c[0] === 'rename' || c[0] === 'run' || c[1] === 'create'));
+    } finally {
+      await rm(dataDir, { recursive: true, force: true });
+    }
+    assert.equal(transformValue({ name: 'sandbox_ref', kind: 'prefix', from: 'omadia-sbx-', to: 'idaria-sbx-' }, 'omadia-sbx-bbb', ctx()), 'idaria-sbx-bbb');
   });
 });
