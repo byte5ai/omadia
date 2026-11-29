@@ -13,7 +13,7 @@
  */
 import { strict as assert } from 'node:assert';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +23,14 @@ import { Pool } from 'pg';
 
 import { probePgTest } from '../_helpers/pgTestDb.js';
 
+import { runGraphMigrations } from '../../packages/harness-knowledge-graph-neon/src/migrator.js';
+import { runMemoryMigrations } from '../../packages/harness-memory-postgres/src/migrator.js';
+import { runMultiOrchestratorMigrations } from '../../packages/harness-orchestrator/src/registry/migrator.js';
+import { runAuthMigrations } from '../../src/auth/migrator.js';
+import { runConductorMigrations } from '../../src/conductor/migrator.js';
+import { runRoutineMigrations } from '../../src/plugins/routines/migrator.js';
+import { runProfileSnapshotMigrations } from '../../src/profileSnapshots/migrator.js';
+import { runProfileStorageMigrations } from '../../src/profileStorage/migrator.js';
 import { createArchetypeDatabase, type ArchetypeDatabase } from '../../src/platform/archetypeDatabase.js';
 import { runPluginMigrations } from '../../src/platform/pluginMigrations.js';
 import { PostgresPluginSqlGrantStore } from '../../src/platform/pluginSqlGrantStore.js';
@@ -40,17 +48,20 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
 });
 
 const MIDDLEWARE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-/** Every series a runtime migrator applies, in the order of the CI schema job. */
-const MIGRATION_DIRS = [
-  'migrations',
-  'src/conductor/migrations',
-  'packages/harness-knowledge-graph-neon/src/migrations',
-  'packages/harness-memory-postgres/src/migrations',
-  'src/auth/migrations',
-  'src/plugins/routines/migrations',
-  'src/profileSnapshots/migrations',
-  'src/profileStorage/migrations',
-];
+const CORE_MIGRATIONS_DIR = join(MIDDLEWARE, 'migrations');
+
+/** Every series through its real runner, in boot order (core before the knowledge graph). */
+async function migrateLikeBoot(pool: Pool): Promise<void> {
+  const quiet = (): void => undefined;
+  await runMultiOrchestratorMigrations(pool, quiet, CORE_MIGRATIONS_DIR);
+  await runGraphMigrations(pool, quiet);
+  await runMemoryMigrations(pool, quiet);
+  await runAuthMigrations(pool, quiet);
+  await runProfileStorageMigrations(pool, quiet);
+  await runProfileSnapshotMigrations(pool, quiet);
+  await runConductorMigrations(pool, quiet);
+  await runRoutineMigrations(pool, quiet);
+}
 
 const RUN = randomBytes(3).toString('hex');
 const ARCH_OLD = `@omadia/rbt${RUN}-arch`;
@@ -202,12 +213,8 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     await suDb.end();
     adminUrl = withUser(PG_URL as string, adminRole, adminPassword, database);
     admin = new Pool({ connectionString: adminUrl, max: 4 });
-    for (const dir of MIGRATION_DIRS) {
-      const abs = join(MIDDLEWARE, dir);
-      for (const f of (await readdir(abs)).filter((n) => n.endsWith('.sql')).sort()) {
-        await admin.query(await readFile(join(abs, f), 'utf8'));
-      }
-    }
+    // The suite's own database, migrated by the kernel's runners: no shared schema is touched.
+    await migrateLikeBoot(admin);
 
     // ── rows under the old ids ──────────────────────────────────────────────
     agentId = (await admin.query<{ id: string }>(`INSERT INTO agents (slug, name) VALUES ('mira', 'Mira') RETURNING id`)).rows[0]!.id;
