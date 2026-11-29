@@ -35,6 +35,8 @@ import {
   parseMapPairs,
   planDocker,
   planJsonFiles,
+  planUploadedPackages,
+  resolveInstancePaths,
   planVault,
   rewriteBody,
   ROW_LOCATIONS,
@@ -422,6 +424,7 @@ describe('rebrand docker host objects (fake docker CLI)', () => {
 
   it('dry run through the CLI path reads only; the sandbox ref follows the rename', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'rebrand-docker-'));
+    await writeFile(join(dataDir, 'installed.json'), JSON.stringify({ version: 1, agents: {} }));
     const docker = fixture();
     const lines: string[] = [];
     try {
@@ -437,5 +440,75 @@ describe('rebrand docker host objects (fake docker CLI)', () => {
       await rm(dataDir, { recursive: true, force: true });
     }
     assert.equal(transformValue({ name: 'sandbox_ref', kind: 'prefix', from: 'omadia-sbx-', to: 'idaria-sbx-' }, 'omadia-sbx-bbb', ctx()), 'idaria-sbx-bbb');
+  });
+});
+
+describe('rebrand instance paths and uploaded packages', () => {
+  it('resolves data and package dirs like the kernel, flags first', () => {
+    const mw = '/app';
+    assert.deepEqual(
+      resolveInstancePaths({ env: { PLATFORM_DATA_DIR: '/data/vault', UPLOADED_PACKAGES_DIR: '/data/uploaded-packages' }, middlewareDir: mw }),
+      { dataDir: '/data/vault', uploadedDir: '/data/uploaded-packages', source: { dataDir: 'PLATFORM_DATA_DIR', uploadedDir: 'UPLOADED_PACKAGES_DIR' } },
+    );
+    assert.equal(resolveInstancePaths({ env: { PLATFORM_DATA_DIR: '/data' }, middlewareDir: mw }).uploadedDir, '/data/.uploaded-packages');
+    assert.deepEqual(resolveInstancePaths({ env: {}, middlewareDir: mw }), {
+      dataDir: '/app/data', uploadedDir: '/app/.uploaded-packages', source: { dataDir: 'default', uploadedDir: 'default' },
+    });
+    const flags = resolveInstancePaths({ dataDirFlag: '/x', uploadedDirFlag: 'up', env: { PLATFORM_DATA_DIR: '/data/vault' }, middlewareDir: mw });
+    assert.deepEqual([flags.dataDir, flags.uploadedDir], ['/x', '/app/up']);
+  });
+
+  it('refuses a data dir without installed.json instead of reporting nothing to do', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'rebrand-empty-'));
+    try {
+      await assert.rejects(
+        () => runMigration({ dataDir: dir, apply: false, pluginPackages: [], skipLedgerChecksums: new Set(), mapPairs: new Map(), pluginIds: [], env: {}, out: () => undefined }),
+        /no installed\.json/,
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('moves a package by what it imports, keeping the installed entry of an id that stays', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'rebrand-imports-'));
+    const dataDir = join(root, 'data');
+    const up = join(root, 'uploaded-packages');
+    const lines: string[] = [];
+    try {
+      await mkdir(dataDir, { recursive: true });
+      const entry = (id: string) => ({ id, installed_version: '1.0.0', installed_at: 't', status: 'active', config: { k: 'v' } });
+      await writeFile(join(dataDir, 'installed.json'), JSON.stringify({ version: 1, agents: { 'de.byte5.agent.x': entry('de.byte5.agent.x'), 'de.byte5.agent.clean': entry('de.byte5.agent.clean'), 'de.byte5.agent.y': entry('de.byte5.agent.y') } }));
+      const pkg = async (id: string, files: Record<string, string>) => {
+        const dir = join(up, id, '1.0.0');
+        await mkdir(join(dir, 'dist'), { recursive: true });
+        for (const [f, c] of Object.entries(files)) await writeFile(join(dir, f), c);
+        return { id, version: '1.0.0', path: dir };
+      };
+      const index = {
+        version: 1,
+        packages: {
+          'de.byte5.agent.x': await pkg('de.byte5.agent.x', { 'package.json': JSON.stringify({ peerDependencies: { '@omadia/plugin-api': '^1' } }) }),
+          'de.byte5.agent.y': await pkg('de.byte5.agent.y', { 'package.json': '{}', 'dist/plugin.js': "import { x } from '@omadia/plugin-api';" }),
+          'de.byte5.agent.clean': await pkg('de.byte5.agent.clean', { 'package.json': JSON.stringify({ peerDependencies: { '@idaria/plugin-api': '^1' } }), 'dist/plugin.js': "import { x } from '@idaria/plugin-api';" }),
+        },
+      };
+      await writeFile(join(up, 'index.json'), JSON.stringify(index));
+      const planned = await planUploadedPackages(up, createIdMap());
+      assert.deepEqual(planned.remove.map((r) => [r.id, r.keepsId]).sort(), [['de.byte5.agent.x', true], ['de.byte5.agent.y', true]]);
+      const { exitCode, report } = await runMigration({
+        dataDir, uploadedPackagesDir: up, apply: true, backupDir: join(root, 'backup'), pluginPackages: [], skipLedgerChecksums: new Set(),
+        mapPairs: new Map(), pluginIds: [], env: {}, out: (l) => void lines.push(l),
+      });
+      assert.equal(exitCode, EXIT.OK, lines.join('\n'));
+      assert.deepEqual(Object.keys(JSON.parse(await readFile(join(up, 'index.json'), 'utf8')).packages), ['de.byte5.agent.clean']);
+      const installed = JSON.parse(await readFile(join(dataDir, 'installed.json'), 'utf8'));
+      assert.deepEqual(Object.keys(installed.agents).sort(), ['de.byte5.agent.clean', 'de.byte5.agent.x', 'de.byte5.agent.y'], 'entries stay');
+      assert.deepEqual(installed.agents['de.byte5.agent.x'].config, { k: 'v' });
+      assert.ok((await readdir(join(root, 'backup', 'uploaded-packages'))).includes('de.byte5.agent.x'));
+      assert.ok(report.operatorActions.some((a) => a.area === 'reinstall-rebuilt' && a.message.startsWith('de.byte5.agent.y@1.0.0')));
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 });
