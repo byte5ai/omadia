@@ -65,6 +65,10 @@ then temp + rename; idempotent; secret values are never printed.
 - Docker (`--docker`): `omadia-pub-data-*` volumes copied, `omadia-pub-*` / `omadia-sbx-*`
   containers renamed (not removed: app files exist only in the container, and no endpoint
   redeploys a stored version); `sandbox_registry.sandbox_ref` follows the rename.
+- Paths resolved like the kernel (`PLATFORM_DATA_DIR`, `UPLOADED_PACKAGES_DIR`), refused when
+  the data dir has no `installed.json`; uploaded packages moved by what they import (also ids
+  that stay, e.g. `de.byte5.agent.*`); older schemas (an instance behind `main`) are skipped
+  table by table, never failed on.
 - Files: `installed.json`, `builtin-uninstalls.json`, `self-extensions.json`, `scratch/`,
   `vault.enc.json` (namespaces, re-encrypted with the same key), `builder/drafts.db`.
   Uploaded packages move into the backup and are reinstalled from the hub through
@@ -73,7 +77,7 @@ then temp + rename; idempotent; secret values are never printed.
   `profile_snapshot`, encrypted dataset cells; `dev_repos.trigger_label` is only reported.
 - Tests: `middleware/test/rebrand/migrateInstance.test.ts` and
   `migrateInstance.pg.test.ts` (non-superuser, kernel `ensure()`, grant stores, migration
-  runner and receipt chain verifier against the migrated database). `PG_TEST_FLOOR` 882 → 890.
+  runner and receipt chain verifier against the migrated database). `PG_TEST_FLOOR` 882 → 904 (main 894 + 10).
 <!-- rebrand-keep:end -->
 
 <!-- rebrand-keep:start -->
