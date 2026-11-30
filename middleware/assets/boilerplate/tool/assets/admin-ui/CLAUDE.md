@@ -105,7 +105,7 @@ Stil entworfen wurde.
 | Var              | Bedeutung                               |
 | ---------------- | --------------------------------------- |
 | `--font-text`    | Body — Nunito Sans                      |
-| `--font-display` | Headings — Days One                     |
+| `--font-display` | Headings — wie `--font-sans`            |
 | `--font-mono`    | Code, MAC, Hash, ID — JetBrains Mono    |
 
 `font-family` im eigenen `<style>` setzen ist meistens **falsch** — das

@@ -44,12 +44,14 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Utility: the idaria wordmark only (header logo + login card). Keeps the
-   original Days One brand face without reopening the §2.7 decision that
-   moved every other heading onto Geist (.font-display above). */
+/* Utility: the idaria wordmark only (header logo + login card, next to the
+   mark in _components/BrandMark.tsx). Archivo 500 at width 108%, as on the
+   website, without reopening the §2.7 decision that moved every other
+   heading onto Geist (.font-display above). */
 .font-logo {
-  font-family: var(--font-days-one), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-archivo), var(--font-sans);
+  font-weight: 500;
+  font-stretch: 108%;
   letter-spacing: -0.01em;
 }
 

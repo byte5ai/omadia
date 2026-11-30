@@ -7176,12 +7176,11 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
-- **Umbenennung zu idaria (ADR-0362) — Reste:** neues Brand-Artwork fehlt; noch die alte Marke
-  zeigen `desktop/buildResources/icon.{svg,png,icns,ico}`, `desktop/buildResources/trayTemplate.svg`,
-  `desktop/assets/{icon,trayTemplate,trayTemplate@2x}.png` (aus `desktop/scripts/make-icons.mjs`),
-  `docs/media/idaria-wordmark.png`, `docs/media/idaria-demo.gif`, `docs/media/idaria-architecture.svg`
-  (README), `.github/project-icon.png` (Social Preview) und `logo-concepts/idaria-logo-concept.svg`
-  (Wortmarke nur als Text ersetzt, Design offen). Die einmalige Instanz-Migration gibt es
+- **Umbenennung zu idaria (ADR-0362) — Reste:** das Brand-Artwork ist ersetzt (README-Header,
+  Project-Icon, Desktop-Icons, Marke im Web-UI, 2026-11-30); die alte Marke zeigt nur noch
+  `docs/media/idaria-demo.gif` (Bildschirmaufnahme der alten UI, braucht eine neue Aufnahme).
+  Die Teams-App-Icons (`appPackage/{color,outline}.png`) liegen im Plugin-Repo
+  `idaria-channel-teams`, nicht hier. Die einmalige Instanz-Migration gibt es
   (`scripts/rebrand/migrate-instance.mjs`, Runbook [`rebrand-instance-migration.md`](rebrand-instance-migration.md));
   offen sind die Läufe auf Fly und auf der Azure-VM, danach das Skript samt Tests und Allowlist-Einträgen
   löschen. Offen außerdem: Umbenennung der GitHub-Repos, ghcr-Images, Hub-Domain und Fly-Secrets. Der Gate `npm run check:old-brand` prüft
