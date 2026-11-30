@@ -71,13 +71,13 @@ describe('vendored fonts', () => {
 
   it('keeps the CSS variable names the rest of the app composes', () => {
     // theme.css builds --font-sans / --font-serif / --font-mono out of these,
-    // and globals.css keys .font-logo off --font-days-one. Renaming one here
+    // and globals.css keys .font-logo off --font-archivo. Renaming one here
     // silently drops a register to its fallback stack.
     for (const variable of [
       '--font-geist',
       '--font-source-serif',
       '--font-geist-mono',
-      '--font-days-one',
+      '--font-archivo',
     ]) {
       expect(indexSource).toContain(`variable: '${variable}'`);
     }

@@ -15,8 +15,9 @@ a draft. Vendoring removes the network from the build entirely.
 ## What is here, and why exactly this
 
 Each file is the **latin** subset only, because that is what `layout.tsx`
-requested from `next/font/google` (`subsets: ['latin']`). The three text
-families are variable fonts, so one file covers the whole weight range. The
+requested from `next/font/google` (`subsets: ['latin']`). All four families
+are variable fonts, so one file covers the whole weight range (Archivo also
+covers its width axis, which the wordmark uses at 108%). The
 files, the weight ranges and the `unicode-range` were taken from Google's own
 CSS2 response, fetched through `next/font`'s own URL builder
 (`get-google-fonts-url.js`) so the vendored bytes match what the previous setup
@@ -28,9 +29,10 @@ each file.
 | `geist-latin.woff2` | Geist | 100-900 variable | 29 KB |
 | `geist-mono-latin.woff2` | Geist Mono | 100-900 variable | 23 KB |
 | `source-serif-4-latin.woff2` | Source Serif 4 | 200-900 variable | 50 KB |
-| `days-one-latin.woff2` | Days One | 400 | 15 KB |
+| `archivo-latin.woff2` | Archivo (wordmark) | 100-900, width 62-125% variable | 88 KB |
 
-Total 116 KB.
+Total 190 KB. Archivo replaced the old wordmark face Days One with the idaria
+brand (ADR 0362); it is loaded without preload and only the wordmark uses it.
 
 Text outside that latin range (Cyrillic, Greek, Vietnamese) falls through to the
 platform stacks in `app/_lib/theme.css`. The `unicode-range` declaration in
@@ -45,7 +47,7 @@ published with each family is committed next to the font file:
 |---|---|---|
 | Geist | `geist-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/geist |
 | Geist Mono | `geist-mono-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/geistmono |
-| Days One | `days-one-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/daysone |
+| Archivo | `archivo-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/archivo |
 | Source Serif 4 | `source-serif-4-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/sourceserif4 |
 
 The OFL permits bundling and redistribution as part of a larger work, with the

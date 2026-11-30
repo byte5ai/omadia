@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Source of docs/media/idaria-wordmark.png, the README header (1200x290).
+  The mark and the wordmark follow the website's BrandMark (byte5ai/idaria-website):
+  open arc with a dot, lowercase "idaria" in Archivo 500 at font-stretch 108%,
+  ink #141416 on the warm-grey paper of the website's og image.
+
+  The font is the copy vendored for the web UI, so this file renders offline.
+  Re-render from the repository root:
+
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,290 \
+      --screenshot="$PWD/docs/media/idaria-wordmark.png" \
+      "file://$PWD/docs/media/idaria-wordmark.html"
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>idaria</title>
+<style>
+  @font-face {
+    font-family: 'Archivo';
+    src: url('../../web-ui/app/_fonts/archivo-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+  }
+  html, body { margin: 0; width: 1200px; height: 290px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse 420px 260px at 72% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+      #e2e2de;
+    color: #141416;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 52px; line-height: 1; }
+  .brand svg { width: 140px; height: 140px; flex-shrink: 0; }
+  .word {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 500;
+    font-stretch: 108%;
+    letter-spacing: -0.01em;
+    font-size: 152px;
+    /* Optical centring: the x-height, not the ascender, sits on the mark's axis. */
+    transform: translateY(-7px);
+  }
+</style>
+</head>
+<body>
+  <span class="brand">
+    <svg viewBox="0 32 150 150" aria-hidden="true">
+      <path d="M24.14 82.49A47 47 0 1 1 24.14 132.31" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>
+      <circle cx="64" cy="107.4" r="11.5" fill="currentColor"/>
+    </svg>
+    <span class="word">idaria</span>
+  </span>
+</body>
+</html>

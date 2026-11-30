@@ -45,7 +45,7 @@ const SIZE_CLASSES: Record<NonNullable<PluginIconProps['size']>, string> = {
 
 /**
  * Circular icon tile — echoes the byte5 "Kreiselement" (signet circle).
- * Falls back to short initials rendered in Days One when no icon URL.
+ * Falls back to short initials in the display face when no icon URL.
  */
 export function PluginIcon({
   name,

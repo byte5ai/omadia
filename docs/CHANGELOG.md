@@ -36,6 +36,29 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — the old-brand visuals are replaced with the idaria mark (ADR-0362) (2026-11-30)
+
+The rename changed text and file names, not pixels. The README header still showed the old
+wordmark and the project and desktop icons the old crossed-ring mark. Now everything follows the
+website's brand (byte5ai/idaria-website): an open arc with a dot, lowercase `idaria` in Archivo
+500 at width 108%, ink `#141416` and cream `#f3efe6`.
+
+- `docs/media/idaria-wordmark.png` (README header, 1200x290 as before): mark and wordmark in ink
+  on the website's warm-grey paper, so it reads on GitHub light and dark. Source and re-render
+  command: `docs/media/idaria-wordmark.html`.
+- `.github/project-icon.png`: the website's app icon (cream mark on an ink rounded square).
+- Desktop: `desktop/buildResources/icon.svg` is the same icon on Apple's icon grid (tile 824 of
+  1024 px), `trayTemplate.svg` the mark as a monochrome template; every raster (`icon.png`,
+  `icon.ico`, `icon.icns`, `assets/icon.png`, `assets/trayTemplate{,@2x}.png`) regenerated with
+  `npm run icons`.
+- Web UI: header and login card show the mark (`app/_components/BrandMark.tsx`) next to the
+  wordmark, and the wordmark face is Archivo instead of the old Days One (vendored
+  `app/_fonts/archivo-latin.woff2` + OFL, CSS variable `--font-archivo`).
+- `logo-concepts/` is removed: a pre-website concept of the old mark that nothing used but the
+  comments of the old desktop SVGs.
+- Still showing the old brand: `docs/media/idaria-demo.gif` (a screen recording of the old UI,
+  the old name in the header of every frame); it needs a new recording, not an edit.
+
 <!-- rebrand-keep:start -->
 ### Fix — the instance migration now covers discretion labels and grant uses (ADR-0362) (2026-11-30)
 

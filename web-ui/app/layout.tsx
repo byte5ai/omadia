@@ -9,6 +9,7 @@ import {
   getTranslations,
 } from 'next-intl/server';
 
+import { BrandMark } from './_components/BrandMark';
 import { HeaderControls } from './_components/HeaderControls';
 import { SessionWatcher } from './_components/SessionWatcher';
 import { TimeZoneSync } from './_components/TimeZoneSync';
@@ -34,7 +35,7 @@ import './globals.css';
  * three variable families plus the wordmark face, loaded from woff2 files
  * vendored in this repo so the build never talks to a font CDN. That module
  * owns the CSS variables (--font-geist, --font-source-serif, --font-geist-mono,
- * --font-days-one); _lib/theme.css composes them into --font-sans /
+ * --font-archivo); _lib/theme.css composes them into --font-sans /
  * --font-serif / --font-mono with platform-strongest fallbacks.
  */
 
@@ -111,15 +112,18 @@ export default async function RootLayout({
                     className="flex shrink-0 items-center transition-opacity hover:opacity-90"
                     aria-label={t('logoAriaLabel')}
                   >
-                    {/* Wordmark and tagline side by side: with the
-                        preferences in the user menu and no Dashboard entry,
-                        the bar has room for them on one baseline. */}
-                    <span className="flex items-baseline gap-3 whitespace-nowrap leading-none">
-                      <span className="font-logo text-lg text-[color:var(--fg-strong)]">
-                        idaria
-                      </span>
-                      <span className="hidden text-[10px] uppercase tracking-[0.14em] text-[color:var(--fg-muted)] sm:inline">
-                        {t('tagline')}
+                    {/* Mark, then wordmark and tagline side by side: with
+                        the preferences in the user menu and no Dashboard
+                        entry, the bar has room for them on one baseline. */}
+                    <span className="flex items-center gap-2 whitespace-nowrap leading-none">
+                      <BrandMark size={18} className="text-[color:var(--fg-strong)]" />
+                      <span className="flex items-baseline gap-3">
+                        <span className="font-logo text-lg text-[color:var(--fg-strong)]">
+                          idaria
+                        </span>
+                        <span className="hidden text-[10px] uppercase tracking-[0.14em] text-[color:var(--fg-muted)] sm:inline">
+                          {t('tagline')}
+                        </span>
                       </span>
                     </span>
                   </Link>

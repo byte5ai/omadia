@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
+import { BrandMark } from '../_components/BrandMark';
 import { Button } from '../_components/ui/Button';
 
 import {
@@ -300,7 +301,8 @@ function PageShell({ children }: { children: React.ReactNode }): React.ReactElem
           elev.modal carries the accent-glow components). */}
       <div className="lume-surface-raised lume-border w-full max-w-sm rounded-lg p-6 shadow-[var(--shadow-lg)]">
         <header className="mb-6 flex flex-col leading-none">
-          <h1 className="font-logo text-3xl text-[color:var(--fg-strong)]">
+          <h1 className="font-logo inline-flex items-center gap-3 text-3xl text-[color:var(--fg-strong)]">
+            <BrandMark size={28} />
             idaria
           </h1>
           <span className="mt-2 text-[11px] uppercase tracking-[0.18em] text-[color:var(--fg-muted)]">

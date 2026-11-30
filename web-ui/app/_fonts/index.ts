@@ -21,7 +21,7 @@ import localFont from 'next/font/local';
  *
  * What is preserved verbatim from the previous `next/font/google` setup:
  *   - the CSS variable names (`--font-geist`, `--font-source-serif`,
- *     `--font-geist-mono`, `--font-days-one`), which `_lib/theme.css` composes
+ *     `--font-geist-mono`), which `_lib/theme.css` composes
  *     into `--font-sans` / `--font-serif` / `--font-mono`
  *   - `display: 'swap'` on every face
  *   - Geist preloaded for FCP; prose, mono and wordmark deferred (§2.7)
@@ -90,18 +90,22 @@ export const mono = localFont({
 });
 
 /**
- * Brand wordmark only — the idaria logo (header + login card) keeps the
- * original Days One face. Lume headings elsewhere stay on Geist per §2.7
- * (see globals.css .font-display); this is a separate `.font-logo` class
- * so the wordmark can diverge without reopening that decision sitewide.
+ * Brand wordmark only: the idaria logo (header + login card) next to the
+ * mark in `BrandMark.tsx`. Archivo at weight 500 and width 108%, as on the
+ * website (byte5ai/idaria-website). The file is the variable font with both
+ * the weight and the width axis, so `font-stretch` in `.font-logo` works.
+ * Lume headings elsewhere stay on Geist per §2.7 (see globals.css
+ * .font-display); this is a separate `.font-logo` class so the wordmark can
+ * diverge without reopening that decision sitewide.
  */
 export const logo = localFont({
-  src: [{ path: './days-one-latin.woff2', weight: '400', style: 'normal' }],
-  variable: '--font-days-one',
+  src: [{ path: './archivo-latin.woff2', weight: '100 900', style: 'normal' }],
+  variable: '--font-archivo',
   display: 'swap',
   preload: false,
   adjustFontFallback: 'Arial',
   declarations: [
+    { prop: 'font-stretch', value: '62% 125%' },
     {
       prop: 'unicode-range',
       value:

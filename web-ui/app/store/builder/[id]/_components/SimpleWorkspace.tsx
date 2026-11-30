@@ -51,7 +51,7 @@ const EASE_OUT = [0.22, 0.61, 0.36, 1] as const;
  *                      that holds only this plugin's tools.
  *
  * The aesthetic leans on the byte5 brand's warmer register: a cyan hero
- * wash, the Days One display face, soft blue-tinted shadows, and staggered
+ * wash, the display face, soft blue-tinted shadows, and staggered
  * entrance motion — no monospaced IDs, no uppercase tech labels. The draft
  * is kept fresh by the Workspace's SpecEventBus subscription, so this
  * component only reads the latest `draft` prop. All copy comes from the
