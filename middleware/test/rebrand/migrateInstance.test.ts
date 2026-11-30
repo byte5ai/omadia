@@ -123,6 +123,29 @@ describe('rebrand id mapping', () => {
     assert.equal(mapMemoryPath('/memories/core/omadia-notes.md', c), '/memories/core/omadia-notes.md');
   });
 
+  it('leaves discretion turn and process subject ids alone, moves memory-file ones', () => {
+    const c = ctx();
+    const subject = ROW_LOCATIONS.find((l) => l.table === 'discretion_labels')?.columns.find((col) => col.name === 'subject_id');
+    assert.ok(subject, 'discretion_labels.subject_id is a row location');
+    const turn = 'turn:mira::omadia-channel-api-c1:2026-11-01T10:00:00Z';
+    const uuid = '3f2b8c1e-5d4a-4b7e-9c11-0a1b2c3d4e5f';
+    assert.equal(transformValue(subject, turn, c), turn);
+    assert.equal(transformValue(subject, uuid, c), uuid);
+    assert.equal(transformValue(subject, '/memories/sessions/omadia-channel-api-c1/n.md', c), '/memories/sessions/idaria-channel-api-c1/n.md');
+    assert.equal(transformValue(subject, '/memories/agents/@omadia/x/n.md', c), '/memories/agents/@idaria/x/n.md');
+    const labels = ROW_LOCATIONS.find((l) => l.table === 'discretion_labels')?.columns.find((col) => col.name === 'labels');
+    assert.ok(labels);
+    assert.equal(
+      transformValue(labels, '[{"kind":"source","system":"@omadia/x"},{"kind":"classification","level":"internal"}]', c),
+      '[{"kind":"source","system":"@idaria/x"},{"kind":"classification","level":"internal"}]',
+    );
+    for (const [table, column] of [['discretion_flow_audit', 'target'], ['execution_grant_uses', 'asked_by']]) {
+      const col = ROW_LOCATIONS.find((l) => l.table === table)?.columns.find((x) => x.name === column);
+      assert.ok(col, `${table}.${column} is a row location`);
+      assert.equal(transformValue(col, '@omadia/x', c), '@idaria/x');
+    }
+  });
+
   it('applies each column kind', () => {
     const c = ctx();
     assert.equal(transformValue({ name: 'c', kind: 'id' }, '@omadia/x', c), '@idaria/x');

@@ -237,6 +237,15 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
          ('/memories/agents/@omadia/x/legacy.md', 'old', 3),
          ('/memories/sessions/omadia-channel-api-c1/2026-11-01.md', 'transcript', 10),
          ('/memories/_plugin-trees/pairings.json', '{"pluginId":"@omadia/channel-telegram"}', 39);
+       INSERT INTO discretion_labels (subject_kind, subject_id, agent_slug, labels) VALUES
+         ('memory_file', '/memories/sessions/omadia-channel-api-c1/2026-11-01.md', 'mira', '[{"kind":"source","system":"@omadia/x"},{"kind":"classification","level":"confidential"}]'),
+         ('memory_file', '/memories/agents/@omadia/x/legacy.md', 'mira', '[{"kind":"classification","level":"internal"}]'),
+         ('turn', 'turn:mira::omadia-channel-api-c1:2026-11-01T10:00:00Z', 'mira', '[{"kind":"classification","level":"internal"}]');
+       INSERT INTO discretion_flow_audit (egress, target, allowed) VALUES ('tool', '@omadia/x', true), ('tool', 'free text @omadia/x', false);
+       INSERT INTO execution_scopes (agent_id, agent_slug, plugin_id, process_id, kind, deadline, absolute_limit, budget_actions, budget_model_calls)
+         VALUES ('${agentId}', 'mira', '@omadia/x', 'p1', 'active', now() + interval '1 day', now() + interval '2 days', 1, 1);
+       INSERT INTO execution_grants (scope_id, kind, expires_at) SELECT id, 'protocol_dispatch', now() + interval '1 day' FROM execution_scopes;
+       INSERT INTO execution_grant_uses (grant_id, operation, asked_by, allowed) SELECT id, 'send', '@omadia/channel-teams', true FROM execution_grants;
        INSERT INTO tasks (kind, input) VALUES ('t', '{"__omadia_execution_context":{"pluginId":"@omadia/x"},"text":"hi"}');
        INSERT INTO platform_settings (key, value) VALUES ('registry.list', '[{"name":"omadia-public","url":"https://hub.omadia.ai","has_token":true}]');
        INSERT INTO admin_audit (action, target, before) VALUES ('plugin.install', 'plugin:@omadia/x', '{"id":"@omadia/x"}');
@@ -341,6 +350,18 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
     }
   });
 
+  it('aborts on a discretion_labels key collision before anything is written', async () => {
+    await admin.query(`INSERT INTO discretion_labels (subject_kind, subject_id, labels) VALUES ('memory_file', '/memories/agents/@idaria/x/legacy.md', '[]')`);
+    try {
+      lines.length = 0;
+      await assert.rejects(() => runMigration(options(true)), /unique keys[\s\S]*discretion_labels/);
+      assert.equal((await admin.query(`SELECT 1 FROM discretion_labels WHERE subject_id = '/memories/agents/@omadia/x/legacy.md'`)).rowCount, 1, 'the old label row was not moved');
+      assert.equal((await admin.query(`SELECT 1 FROM memory_files WHERE virtual_path = '/memories/agents/@omadia/x/legacy.md'`)).rowCount, 1, 'no file was renamed');
+    } finally {
+      await admin.query(`DELETE FROM discretion_labels WHERE subject_id = '/memories/agents/@idaria/x/legacy.md'`);
+    }
+  });
+
   it('aborts on a collision in a swept plugin table (no prefix, id in the primary key)', async () => {
     await admin.query(`INSERT INTO notion_index_meta VALUES ('@idaria/integration-notion', 'fresh')`);
     try {
@@ -382,6 +403,17 @@ describe('ADR-0362 instance migration on Postgres', { skip: !pgAvailable }, () =
       ['/memories/_plugin-trees/pairings.json', '/memories/agents/@idaria/x/legacy.md', '/memories/orchestrators/mira/plugins/@idaria/x/n.md', '/memories/sessions/idaria-channel-api-c1/2026-11-01.md'].sort(),
     );
     assert.deepEqual(await one(`SELECT content FROM memory_files WHERE virtual_path LIKE '%pairings.json'`), { content: '{"pluginId":"@idaria/channel-telegram"}' });
+    // Discretion: a memory file's labels follow it to the new path, turn keys stay, source labels name the new id.
+    assert.deepEqual(
+      (await admin.query(`SELECT subject_kind, subject_id, labels FROM discretion_labels ORDER BY subject_kind, subject_id`)).rows,
+      [
+        { subject_kind: 'memory_file', subject_id: '/memories/agents/@idaria/x/legacy.md', labels: [{ kind: 'classification', level: 'internal' }] },
+        { subject_kind: 'memory_file', subject_id: '/memories/sessions/idaria-channel-api-c1/2026-11-01.md', labels: [{ kind: 'source', system: '@idaria/x' }, { kind: 'classification', level: 'confidential' }] },
+        { subject_kind: 'turn', subject_id: 'turn:mira::omadia-channel-api-c1:2026-11-01T10:00:00Z', labels: [{ kind: 'classification', level: 'internal' }] },
+      ],
+    );
+    assert.deepEqual((await admin.query(`SELECT target FROM discretion_flow_audit ORDER BY id`)).rows, [{ target: '@idaria/x' }, { target: 'free text @omadia/x' }]);
+    assert.deepEqual(await one(`SELECT asked_by FROM execution_grant_uses`), { asked_by: '@idaria/channel-teams' });
     assert.deepEqual(await one(`SELECT input FROM tasks`), { input: { __idaria_execution_context: { pluginId: '@idaria/x' }, text: 'hi' } });
     assert.deepEqual(await one(`SELECT value FROM platform_settings WHERE key = 'registry.list'`), { value: [{ name: 'idaria-public', url: 'https://hub.idaria.ai', has_token: true }] });
     assert.deepEqual(await one(`SELECT target, before FROM admin_audit`), { target: 'plugin:@idaria/x', before: { id: '@idaria/x' } });
