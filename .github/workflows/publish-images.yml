@@ -1,7 +1,10 @@
 # Reusable image-publish workflow (called by release.yml and auto-release.yml).
 #
 # Builds + pushes the multi-arch (amd64+arm64) middleware + web-ui images to
-# GHCR. Two modes via the `version` input:
+# GHCR. The web-ui image is the operator UI from byte5ai/idaria-admin, built at
+# the commit admin-ui.json pins and stamped with the core version (ADR 0364);
+# its image name stays idaria-web-ui so the updater keeps recreating existing
+# containers. Two modes via the `version` input:
 #   - version == ''  -> edge build: ghcr.io/byte5ai/idaria-*:edge + :sha-<short>
 #   - version set     -> release build: :X.Y.Z + :vX.Y.Z + :X.Y + :vX.Y + :latest
 #
@@ -26,6 +29,11 @@ on:
         required: false
         type: string
         default: ''
+    secrets:
+      # Read-only deploy key of the private byte5ai/idaria-admin repository.
+      # Callers pass it explicitly; the web-ui leg fails without it.
+      IDARIA_ADMIN_DEPLOY_KEY:
+        required: false
   # Manual escape hatch: publish images for a tag whose automated publish-images
   # call was skipped or failed (e.g. a downstream job failure in auto-release.yml
   # caused this to be skipped even though the Release itself already exists).
@@ -62,13 +70,15 @@ jobs:
             # public image — see the Dockerfile comment by INSTALL_SUBSCRIPTION_CLIS.
             build_args: |
               INSTALL_SUBSCRIPTION_CLIS=true
+          # The operator UI. Source: byte5ai/idaria-admin at the commit pinned
+          # in admin-ui.json, checked out into ./web-ui below. Image name is
+          # unchanged on purpose (ADR 0364). MIDDLEWARE_URL is a runtime
+          # setting; nothing middleware-related is baked at build time.
           - name: web-ui
             image: ghcr.io/byte5ai/idaria-web-ui
             context: ./web-ui
             dockerfile: ./web-ui/Dockerfile
-            # MIDDLEWARE_URL is a runtime setting since the /bot-api and /p
-            # proxies became route handlers (app/_lib/middlewareProxy.ts) —
-            # nothing middleware-related is baked at build time anymore.
+            admin_ui: true
             build_args: ''
           # Updater sidecar (#432) — the opt-in self-update executor. Rides
           # THIS workflow so its tag moves in lockstep with the middleware it
@@ -83,14 +93,26 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
-      # Guard: skip a matrix image whose Dockerfile is not in the tree yet. The
-      # job still goes green — nothing is published for that image until its
-      # Dockerfile lands, at which point the same run picks it up automatically.
+      # hashFiles: a tag cut before the split (workflow_dispatch escape hatch)
+      # has no admin-ui.json and still carries web-ui/ in its own tree.
+      - name: Check out the operator UI at the pinned commit
+        if: matrix.admin_ui && hashFiles('admin-ui.json') != ''
+        uses: ./.github/actions/checkout-admin-ui
+        with:
+          ssh-key: ${{ secrets.IDARIA_ADMIN_DEPLOY_KEY }}
+      # Guard: skip an in-tree matrix image whose Dockerfile is not in the tree
+      # yet. The job still goes green — nothing is published for that image
+      # until its Dockerfile lands. The operator UI leg is the exception: its
+      # Dockerfile comes from the pinned admin commit, and a pin without one
+      # would silently stop publishing the UI, so a missing file fails the job.
       - name: Resolve build inputs
         id: guard
         run: |
           if [ -f "${{ matrix.dockerfile }}" ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ matrix.admin_ui }}" = "true" ]; then
+            echo "::error title=publish-images::${{ matrix.dockerfile }} is missing at the pinned operator UI commit (admin-ui.json). Pin a byte5ai/idaria-admin commit that has a Dockerfile at its root."
+            exit 1
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
             echo "::notice title=publish-images::Skipping ${{ matrix.name }}: ${{ matrix.dockerfile }} not present yet (added by a later unit)."
