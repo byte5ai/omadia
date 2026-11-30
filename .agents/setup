@@ -76,7 +76,8 @@ fi
 sudo docker exec idaria-orb-postgres psql -U idaria -d idaria_test -v ON_ERROR_STOP=1 \
   -c 'CREATE EXTENSION IF NOT EXISTS vector;'
 
-for workspace in middleware web-ui desktop; do
+# The operator UI (byte5ai/idaria-admin) is not part of this checkout (ADR 0364).
+for workspace in middleware desktop; do
   version=$node_version
   [[ "$workspace" != desktop ]] || version=$desktop_node_version
   # Use the kernel toolchain's npm for both runtimes. Node 24's bundled npm
@@ -92,7 +93,6 @@ step 'Sharp native addon' node -e "require('./middleware/node_modules/sharp')({c
 step 'Workspace and kernel build' npm --prefix middleware run build
 
 [[ -f middleware/.env ]] || cp -- middleware/.env.example middleware/.env
-[[ -f web-ui/.env.local ]] || cp -- web-ui/.env.local.example web-ui/.env.local
 git config core.hooksPath .hooks
 
 # Non-interactive login shells used by Amp and supervised services need the
