@@ -290,16 +290,27 @@ jobs:
         run: npm run build
 
       # The bundled embedded Postgres (@embedded-postgres) is a minimal server with
-      # no pgvector. Build/grab pgvector for PG17 and copy vector.* into the engine
+      # no pgvector, and no headers to build one against. Build pgvector from
+      # source against Homebrew's postgresql@17 and copy vector.* into the engine
       # so stage-runtime bundles it. PG extensions are ABI-stable within a major
-      # version, so a PG17 vector.dylib from Homebrew loads in the embedded PG17.
+      # version, so a PG17 vector.dylib loads in the embedded PG17.
+      #
+      # Why not `brew install pgvector`: the formula follows Homebrew's *newest*
+      # PostgreSQL majors. Since 0.8.7_1 the bottle only ships
+      # lib/postgresql@18 + @19, so the old hardcoded `lib/postgresql@17` path
+      # vanished (release v0.245.0 failed here with "cp: .../lib/postgresql@17/
+      # vector.dylib: No such file or directory") and every future Homebrew
+      # bump can drop another major. Building from a pinned tag against the
+      # major we actually ship removes that dependency. Same approach as the
+      # Windows step below.
       - name: Provision pgvector into the embedded Postgres (macOS)
         if: startsWith(matrix.os, 'macos')
+        env:
+          PGVECTOR_REF: v0.8.7
+          PG_MAJOR: "17"
         run: |
-          brew install pgvector
-          PV="$(brew --prefix pgvector)"
           # Must follow the RUNNER's architecture, not a fixed value: the Intel
-          # runner installs an x86_64 pgvector and needs it staged into the
+          # runner builds an x86_64 pgvector and needs it staged into the
           # darwin-x64 engine. Homebrew also lives at a different prefix per arch
           # (/usr/local vs /opt/homebrew), which `brew --prefix` already handles.
           ARCH="$(node -p 'process.arch')"      # arm64 | x64
@@ -310,10 +321,23 @@ jobs:
             echo "      would ship without a database." >&2
             exit 1
           fi
+          brew install "postgresql@$PG_MAJOR"
+          PG_CONFIG="$(brew --prefix "postgresql@$PG_MAJOR")/bin/pg_config"
+          if ! "$PG_CONFIG" --version | grep -q "^PostgreSQL $PG_MAJOR\."; then
+            echo "FAIL: $PG_CONFIG is '$("$PG_CONFIG" --version)', expected PostgreSQL $PG_MAJOR — the" >&2
+            echo "      extension must match the embedded server's major version." >&2
+            exit 1
+          fi
+          SRC="$RUNNER_TEMP/pgvector"
+          git clone --depth 1 --branch "$PGVECTOR_REF" https://github.com/pgvector/pgvector.git "$SRC"
+          # OPTFLAGS="": pgvector defaults to -march=native on x86_64, which would
+          # bake the CI runner's CPU into a binary that ships to every Intel Mac
+          # ("Illegal instruction" on older CPUs). Build for the baseline instead.
+          make -C "$SRC" PG_CONFIG="$PG_CONFIG" OPTFLAGS=""
           mkdir -p "$NATIVE/lib/postgresql" "$NATIVE/share/postgresql/extension"
-          cp "$PV/lib/postgresql@17/vector.dylib" "$NATIVE/lib/postgresql/vector.dylib"
-          cp "$PV/share/postgresql@17/extension/vector.control" "$NATIVE/share/postgresql/extension/"
-          cp "$PV"/share/postgresql@17/extension/vector--*.sql "$NATIVE/share/postgresql/extension/"
+          cp "$SRC/vector.dylib" "$NATIVE/lib/postgresql/vector.dylib"
+          cp "$SRC/vector.control" "$NATIVE/share/postgresql/extension/"
+          cp "$SRC"/sql/vector--*.sql "$NATIVE/share/postgresql/extension/"
           # OM-86 (beta round 5): Homebrew keeps its keg read-only and `cp`
           # preserves the mode, so vector.dylib shipped as 0444 — the ONE file
           # out of 25,895 in the update archive without owner-write. Squirrel
