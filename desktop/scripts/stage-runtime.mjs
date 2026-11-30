@@ -1,9 +1,11 @@
 // Stages the built idaria runtime (middleware + web-ui) into desktop/runtime so
 // electron-builder can ship it as unpacked extraResources.
 //
-// Run AFTER building middleware and web-ui:
+// Run AFTER building middleware and web-ui (the operator UI, checked out from
+// byte5ai/idaria-admin at the commit pinned in admin-ui.json):
 //   (repo) $ cd middleware && npm run build
-//   (repo) $ cd web-ui && npm run build
+//   (repo) $ node scripts/admin-ui-checkout.mjs
+//   (repo) $ cd web-ui && npm ci && npm run build
 //   (repo) $ cd desktop && node scripts/stage-runtime.mjs
 //
 // node_modules are copied with symlinks dereferenced so the idaria workspace
@@ -36,7 +38,10 @@ function requireDir(p, hint) {
 }
 
 requireDir(path.join(mwSrc, 'dist'), 'build the middleware first: (cd middleware && npm run build)');
-requireDir(uiStandalone, 'build web-ui first with output:"standalone": (cd web-ui && npm run build)');
+requireDir(
+  uiStandalone,
+  'build web-ui first with output:"standalone": (node scripts/admin-ui-checkout.mjs && cd web-ui && npm ci && npm run build)',
+);
 
 fs.rmSync(runtime, { recursive: true, force: true });
 fs.mkdirSync(runtime, { recursive: true });
