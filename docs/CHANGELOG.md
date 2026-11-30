@@ -36,6 +36,12 @@ changelog.
 
 ## [Unreleased]
 
+### Docs — the demo GIF is removed (ADR-0362) (2026-11-30)
+
+`docs/media/idaria-demo.gif` was a screen recording of the previous UI and showed the previous
+product name in every frame. Owner decision: remove it instead of re-recording. The README block
+that embedded it is gone; nothing else referenced the file.
+
 ### Chore — the old-brand visuals are replaced with the idaria mark (ADR-0362) (2026-11-30)
 
 The rename changed text and file names, not pixels. The README header still showed the old
@@ -56,8 +62,7 @@ website's brand (byte5ai/idaria-website): an open arc with a dot, lowercase `ida
   `app/_fonts/archivo-latin.woff2` + OFL, CSS variable `--font-archivo`).
 - `logo-concepts/` is removed: a pre-website concept of the old mark that nothing used but the
   comments of the old desktop SVGs.
-- Still showing the old brand: `docs/media/idaria-demo.gif` (a screen recording of the old UI,
-  the old name in the header of every frame); it needs a new recording, not an edit.
+- The demo GIF that still showed the old brand was removed afterwards (see the entry above).
 
 <!-- rebrand-keep:start -->
 ### Fix — macOS desktop build builds pgvector for PG17 from source (2026-11-30)

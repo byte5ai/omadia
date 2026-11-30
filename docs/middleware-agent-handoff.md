@@ -7177,8 +7177,7 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 ## 13. Offene Roadmap
 
 - **Umbenennung zu idaria (ADR-0362) — Reste:** das Brand-Artwork ist ersetzt (README-Header,
-  Project-Icon, Desktop-Icons, Marke im Web-UI, 2026-11-30); die alte Marke zeigt nur noch
-  `docs/media/idaria-demo.gif` (Bildschirmaufnahme der alten UI, braucht eine neue Aufnahme).
+  Project-Icon, Desktop-Icons, Marke im Web-UI, 2026-11-30); das Demo-GIF mit der alten Marke ist entfernt.
   Die Teams-App-Icons (`appPackage/{color,outline}.png`) liegen im Plugin-Repo
   `idaria-channel-teams`, nicht hier. Die einmalige Instanz-Migration gibt es
   (`scripts/rebrand/migrate-instance.mjs`, Runbook [`rebrand-instance-migration.md`](rebrand-instance-migration.md));
