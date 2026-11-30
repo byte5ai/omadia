@@ -28,6 +28,9 @@ README.md
 
 # Dev frontend (separate deploy target)
 web-dev
+# Operator UI checkout (byte5ai/idaria-admin at the commit pinned in
+# admin-ui.json, see scripts/admin-ui-checkout.mjs). Own image, own context.
+web-ui
 
 # Nested separate-repo folders — each is its own git repo, never part of the
 # middleware image, and each carries a large node_modules / .next that would
