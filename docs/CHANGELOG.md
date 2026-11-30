@@ -37,6 +37,22 @@ changelog.
 ## [Unreleased]
 
 <!-- rebrand-keep:start -->
+### Fix — macOS desktop build builds pgvector for PG17 from source (2026-11-30)
+
+The first release after the rename (`auto-release`, tag v0.245.0) failed in
+`desktop-apps / build (macos-latest, --mac --arm64)`: the step "Provision pgvector into the
+embedded Postgres (macOS)" ran `brew install pgvector` and copied
+`$(brew --prefix pgvector)/lib/postgresql@17/vector.dylib`. The Homebrew formula follows the
+newest PostgreSQL majors only; since `0.8.7_1` its bottle ships `lib/postgresql@18` and `@19`,
+so the `@17` path no longer exists (`cp: ... No such file or directory`). The release stayed a
+draft and `mac-update-feed` / `promote-release` failed with it. The extension has to match the
+embedded server's major (PG 17), so copying another directory was not an option. The step now
+installs `postgresql@17` (headers + `pg_config`), checks that it really is major 17, builds
+pgvector from the pinned tag `v0.8.7` with `OPTFLAGS=""` (no `-march=native`, so the Intel
+binary does not bake in the runner CPU) and stages the result. Both macOS matrix entries use the
+same step, so Intel and arm64 stay consistent, and a Homebrew bump can no longer drop the major
+we ship. Linux (pgdg `postgresql-17-pgvector`) and Windows (nmake from source) are unchanged.
+
 ### Fix — the instance migration now covers discretion labels and grant uses (ADR-0362) (2026-11-30)
 
 The first live run of `scripts/rebrand/migrate-instance.mjs` (Fly instance) showed three kernel
