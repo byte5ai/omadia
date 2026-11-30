@@ -20,14 +20,6 @@ enough for real work.** Teams of agents run on infrastructure you own and work
 with your people in shared channels. You steer, audit and prove what they do,
 with the LLM of your choice.
 
-<div align="center">
-
-<img src="docs/media/idaria-demo.gif" alt="idaria no-code builder: describe an agent in plain words, the builder generates it, then try it out" width="820">
-
-<sub>Describe an agent in plain words → the builder generates it → try it out.</sub>
-
-</div>
-
 ## Why idaria?
 
 Built for the moment agents meet real work: real data, your own
