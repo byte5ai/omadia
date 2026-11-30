@@ -1,6 +1,11 @@
 /* ==========================================================================
-   idaria operator UI — Design Tokens (CSS source of truth)
+   idaria plugin UI — Design Tokens (frozen copy for the plugin stylesheet)
    --------------------------------------------------------------------------
+   Copied from the operator UI when it moved to `byte5ai/idaria-admin`. This
+   file now only feeds `middleware/scripts/build-plugin-ui-css.mjs` (the plugin
+   UI vocabulary, ADR 0066); the admin repo owns its own tokens. Sections that
+   mention components, `globals.css` or the shell describe where the tokens
+   came from.
    Design language: **Lume** (idaria visual spec v0.4).
    Spec: byte5ai/idaria-ui · docs/visual-spec.md
 

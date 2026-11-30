@@ -18,9 +18,10 @@ import { ASSETS } from '../platform/assets.js';
  * Epic #470 C8. Until this change the stylesheet was
  * `src/admin-ui/harness-admin-css.ts` — 345 hand-written lines whose own
  * header asked the next maintainer to "keep the two roughly in sync when the
- * design system changes". It is now generated from `web-ui/app/_lib/theme.css`
- * plus the shared `_lib/tailwind-bridge.css` by
- * `web-ui/scripts/build-plugin-ui-css.mjs`, committed to
+ * design system changes". It is now generated from
+ * `middleware/assets/plugin-ui/src/` (`theme.css`, `tailwind-bridge.css`,
+ * `plugin-ui.source.css`) by `middleware/scripts/build-plugin-ui-css.mjs`
+ * (`npm run plugin-ui:css`), committed to
  * `middleware/assets/plugin-ui/plugin-ui.css`, and diffed in CI. The sync
  * obligation is gone rather than restated.
  *

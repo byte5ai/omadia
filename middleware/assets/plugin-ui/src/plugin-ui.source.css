@@ -1,7 +1,7 @@
 /* ==========================================================================
    plugin-ui.source.css — SOURCE for the plugin stylesheet core serves.
    --------------------------------------------------------------------------
-   Built by `web-ui/scripts/build-plugin-ui-css.mjs` into
+   Built by `middleware/scripts/build-plugin-ui-css.mjs` into
    `middleware/assets/plugin-ui/plugin-ui.css`, which core serves at
    `/api/_harness/plugin-ui.css` (browser: `/bot-api/_harness/plugin-ui.css`).
 
@@ -23,12 +23,12 @@
    TO WIDEN THE VOCABULARY: edit this file, run `npm run plugin-ui:css`,
    commit the regenerated artifact, and update
    `specs/470-dev-platform-plugin/plugin-ui-vocabulary.md`. CI regenerates
-   and diffs, so an un-regenerated edit fails the web-ui job.
+   and diffs, so an un-regenerated edit fails the middleware job.
    ========================================================================== */
 
 @import 'tailwindcss' source(none);
-@import '../app/_lib/theme.css';
-@import '../app/_lib/tailwind-bridge.css';
+@import './theme.css';
+@import './tailwind-bridge.css';
 
 /* --------------------------------------------------------------------------
    1. BASELINE — the element-level styling every plugin surface inherits.
@@ -36,7 +36,7 @@
    This layer replaces `middleware/src/admin-ui/harness-admin-css.ts`, 345
    hand-written lines whose own header asked the next maintainer to "keep the
    two roughly in sync when the design system changes". They are not mirrored
-   here — they are generated from the same `theme.css` the shell uses, which
+   here — they are generated from `theme.css` beside this file, which
    removes the sync obligation instead of restating it.
 
    In `@layer base` so a utility class always wins over the element default.

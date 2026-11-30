@@ -11,7 +11,7 @@ before widening the vocabulary.
 A plugin ships **no stylesheet**. `.css` is absent from the plugin-ZIP
 extension allowlist, will stay absent, and that absence *is* the enforcement.
 A plugin's HTML links `/bot-api/_harness/plugin-ui.css`, which core generates
-from web-ui's own Lume design tokens. Everything a plugin can express is
+from a frozen copy of the Lume design tokens (`middleware/assets/plugin-ui/src/`, ADR 0066). Everything a plugin can express is
 therefore a token, which is the point: it follows the operator's active
 palette and light/dark mode automatically, and it cannot hardcode a hex and
 drift. In exchange, a plugin may only use the utility classes listed below,
@@ -24,15 +24,15 @@ installed at runtime from another repository is never seen.
 
 | Thing | Path |
 |---|---|
-| Token bridge (shared with the shell — never copy it) | `web-ui/app/_lib/tailwind-bridge.css` |
-| Design tokens | `web-ui/app/_lib/theme.css` |
-| Vocabulary source | `web-ui/scripts/plugin-ui.source.css` |
-| Build script | `web-ui/scripts/build-plugin-ui-css.mjs` |
+| Token bridge | `middleware/assets/plugin-ui/src/tailwind-bridge.css` |
+| Design tokens | `middleware/assets/plugin-ui/src/theme.css` |
+| Vocabulary source | `middleware/assets/plugin-ui/src/plugin-ui.source.css` |
+| Build script | `middleware/scripts/build-plugin-ui-css.mjs` (`npm run plugin-ui:css`) |
 | Committed artifact | `middleware/assets/plugin-ui/plugin-ui.css` |
 | Served at | `GET /api/_harness/plugin-ui.css` (browser: `/bot-api/…`) |
 | Legacy alias | `GET /api/_harness/admin-ui.css` — same bytes |
 | Bundle served at | `GET /p/<pluginId>/ui/…` |
-| Host page | `/plugin-ui/<pluginId>` in web-ui |
+| Host page | `/plugin-ui/<pluginId>` in the operator UI (`byte5ai/idaria-admin`) |
 | Ingest check | `middleware/src/plugins/tailwindArbitraryValueScan.ts` |
 | Worked example | `middleware/test/fixtures/plugin-ui-proof/` |
 
@@ -85,11 +85,11 @@ substrings. Two patterns run:
 
 ## The vocabulary
 
-Canonical source is `web-ui/scripts/plugin-ui.source.css`; this table is the
+Canonical source is `middleware/assets/plugin-ui/src/plugin-ui.source.css`; this table is the
 human-readable form of it. Brace ranges expand — `p-{0..12}` means `p-0`
 through `p-12`.
 
-**This section is machine-checked.** `web-ui/scripts/__tests__/pluginUiVocabulary.test.ts`
+**This section is machine-checked.** `middleware/test/pluginUiVocabulary.test.ts`
 expands every pattern below and fails if the generated sheet does not contain
 the class, so a promise made here cannot quietly go unkept. That check is why
 notation must stay expandable: write the alternatives out rather than eliding
@@ -296,8 +296,8 @@ resolves and `//evil.example` does not.
 Widen it from what a real ported page needs — never speculatively. Every line
 is a promise to plugin authors and a cost in bytes on every plugin UI load.
 
-1. Edit `web-ui/scripts/plugin-ui.source.css`.
-2. `cd web-ui && npm run plugin-ui:css`.
+1. Edit `middleware/assets/plugin-ui/src/plugin-ui.source.css`.
+2. `cd middleware && npm run plugin-ui:css`.
 3. Commit the regenerated `middleware/assets/plugin-ui/plugin-ui.css`.
 4. Update this document.
 5. `npm test` — the parity test above proves steps 1-4 actually agree.
@@ -310,7 +310,6 @@ ported page its borders, because Tailwind's reset is `border: 0 solid`, so
 `class="border border-border"` set a colour on a zero-width edge. Always use
 the brace form: `border{,-0,-2,-4}`, `divide-{y,x}`, `transition{,-none,-all}`.
 
-CI regenerates and diffs (`npm run plugin-ui:css:check`, inside the existing
-web-ui job), so an edit to the source, the tokens or the bridge that was not
-regenerated fails loudly rather than shipping a stylesheet that disagrees with
-the shell.
+CI regenerates and diffs (`npm run plugin-ui:css:check`, inside the
+middleware job), so an edit to the source, the tokens or the bridge that was not
+regenerated fails loudly.

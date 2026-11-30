@@ -16,7 +16,7 @@ invalidates the whole declaration, dropping the plugin UI to the browser's
 serif default.
 
 Recognised names (matched case-insensitively by
-`web-ui/scripts/build-plugin-ui-css.mjs`):
+`middleware/scripts/build-plugin-ui-css.mjs`):
 
 | file | family | bound variable |
 |---|---|---|
@@ -27,7 +27,7 @@ Recognised names (matched case-insensitively by
 After adding or removing a file, regenerate the stylesheet:
 
 ```
-cd web-ui && npm run plugin-ui:css
+cd middleware && npm run plugin-ui:css
 ```
 
 No face ships today: the shell's own are downloaded by `next/font/google` at

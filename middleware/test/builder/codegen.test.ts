@@ -1312,11 +1312,11 @@ describe('codegen.generate', () => {
     const html = readFileSync(path.join(boilerplateRoot, 'index.html'), 'utf-8');
     const authoringGuide = readFileSync(path.join(boilerplateRoot, 'CLAUDE.md'), 'utf-8');
 
-    assert.match(html, /web-ui\/scripts\/build-plugin-ui-css\.mjs/);
+    assert.match(html, /middleware\/scripts\/build-plugin-ui-css\.mjs/);
     assert.match(html, /middleware\/assets\/plugin-ui\/plugin-ui\.css/);
     assert.match(html, /\/bot-api\/_harness\/admin-ui\.css/);
 
-    assert.match(authoringGuide, /web-ui\/scripts\/build-plugin-ui-css\.mjs/);
+    assert.match(authoringGuide, /middleware\/scripts\/build-plugin-ui-css\.mjs/);
     assert.match(authoringGuide, /middleware\/assets\/plugin-ui\/plugin-ui\.css/);
     assert.match(authoringGuide, /\/bot-api\/_harness\/plugin-ui\.css/);
   });

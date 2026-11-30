@@ -43,6 +43,9 @@ middleware/.memory
 middleware/.env
 middleware/.env.*
 middleware/fly-memory-pull
+# Sources of the generated plugin stylesheet. The image ships only the built
+# middleware/assets/plugin-ui/plugin-ui.css (+ fonts/); the route never serves src/.
+middleware/assets/plugin-ui/src
 # Workspace-Pakete: Source bleibt drin (Builder-Stage compiliert frisch),
 # aber lokale dist/ + tsbuildinfo werden im Container neu gebaut. Defense
 # gegen stale-build-artefacts shipping.

@@ -1,7 +1,8 @@
+import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-
-import { describe, expect, it } from 'vitest';
+import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Doc ↔ source ↔ artifact parity for the plugin UI vocabulary (epic #470 C8b).
@@ -36,17 +37,25 @@ import { describe, expect, it } from 'vitest';
  *      unstyled on an operator's screen and nowhere else.
  *
  * Both read the COMMITTED artifact rather than regenerating, because the
- * committed bytes are what middleware serves.
+ * committed bytes are what middleware serves. (`npm run plugin-ui:css:check`
+ * covers source → committed artifact drift.)
+ *
+ * Ported from the operator UI's vitest suite when the UI moved to
+ * byte5ai/idaria-admin; the vocabulary source now lives in
+ * `middleware/assets/plugin-ui/src/` (ADR 0066).
  */
 
-const WEB_UI_ROOT = path.resolve(__dirname, '../..');
-const REPO_ROOT = path.resolve(WEB_UI_ROOT, '..');
-
-const SOURCE_CSS = path.join(WEB_UI_ROOT, 'scripts/plugin-ui.source.css');
-const ARTIFACT_CSS = path.join(
-  REPO_ROOT,
-  'middleware/assets/plugin-ui/plugin-ui.css',
+const MIDDLEWARE_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
 );
+const REPO_ROOT = path.resolve(MIDDLEWARE_ROOT, '..');
+
+const SOURCE_CSS = path.join(
+  MIDDLEWARE_ROOT,
+  'assets/plugin-ui/src/plugin-ui.source.css',
+);
+const ARTIFACT_CSS = path.join(MIDDLEWARE_ROOT, 'assets/plugin-ui/plugin-ui.css');
 const VOCABULARY_DOC = path.join(
   REPO_ROOT,
   'specs/470-dev-platform-plugin/plugin-ui-vocabulary.md',
@@ -186,14 +195,15 @@ describe('plugin UI vocabulary — source ↔ artifact', () => {
 
     // A floor, so a regex that stops matching degenerates into a red test
     // rather than a green one that checks nothing.
-    expect(declared).toBeGreaterThan(600);
-    expect(
+    assert.ok(declared > 600, `only ${declared} classes declared`);
+    assert.equal(
       broken.join('\n'),
+      '',
       'A declaration produced no CSS. The usual cause is a TOP-LEVEL COMMA: ' +
         '`@source inline()` expands braces only, so "a,b-{1,2}" asks for classes ' +
         'literally named "a,b-1". Write "a{,-b}" or "{a,b}-{1,2}" instead, then ' +
         'rerun `npm run plugin-ui:css`.',
-    ).toBe('');
+    );
   });
 });
 
@@ -204,8 +214,8 @@ describe('plugin UI vocabulary — doc ↔ artifact', () => {
 
     const from = doc.indexOf('## The vocabulary');
     const to = doc.indexOf('### Baseline element styling');
-    expect(from, 'vocabulary section heading moved').toBeGreaterThan(-1);
-    expect(to, 'baseline-styling heading moved').toBeGreaterThan(from);
+    assert.ok(from > -1, 'vocabulary section heading moved');
+    assert.ok(to > from, 'baseline-styling heading moved');
 
     const promised = new Set<string>();
     for (const raw of doc.slice(from, to).split('\n')) {
@@ -247,16 +257,17 @@ describe('plugin UI vocabulary — doc ↔ artifact', () => {
       }
     }
 
-    expect(promised.size).toBeGreaterThan(600);
+    assert.ok(promised.size > 600, `only ${promised.size} classes promised`);
 
     const missing = [...promised].filter((c) => !present.has(c)).sort();
-    expect(
+    assert.deepEqual(
       missing,
+      [],
       'The document promises classes the generated stylesheet does not contain. ' +
         'An author who follows the doc writes a class that does nothing, silently. ' +
-        'Fix web-ui/scripts/plugin-ui.source.css (or the doc, if the promise was ' +
-        'wrong), then rerun `npm run plugin-ui:css`.',
-    ).toEqual([]);
+        'Fix middleware/assets/plugin-ui/src/plugin-ui.source.css (or the doc, if ' +
+        'the promise was wrong), then rerun `npm run plugin-ui:css`.',
+    );
   });
 
   it('promises the utilities whose absence made the ported pages render unstyled', () => {
@@ -278,9 +289,7 @@ describe('plugin UI vocabulary — doc ↔ artifact', () => {
       'transition-opacity',
       'transition-transform',
     ]) {
-      expect(present.has(cls), `${cls} missing from the generated stylesheet`).toBe(
-        true,
-      );
+      assert.ok(present.has(cls), `${cls} missing from the generated stylesheet`);
     }
   });
 });

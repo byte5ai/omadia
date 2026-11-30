@@ -1,20 +1,19 @@
 /* -------------------------------------------------------------------------- */
-/* Tailwind token bridge (Lume) — SHARED SOURCE, never inline a second copy.   */
+/* Tailwind token bridge (Lume) — plugin UI vocabulary source (ADR 0066).      */
 /*                                                                            */
-/* Extracted out of `globals.css` for epic #470 C8 (plan.md §4.3a): the shell  */
-/* stylesheet and the generated plugin stylesheet                             */
+/* Extracted out of the operator UI's `globals.css` for epic #470 C8           */
+/* (plan.md §4.3a). Since the operator UI moved to `byte5ai/idaria-admin`,     */
+/* this copy is the frozen source of the generated plugin stylesheet           */
 /* (`middleware/assets/plugin-ui/plugin-ui.css`, built by                      */
-/* `web-ui/scripts/build-plugin-ui-css.mjs`) must map the Lume tokens onto     */
+/* `middleware/scripts/build-plugin-ui-css.mjs`). It maps the Lume tokens onto */
 /* Tailwind's `--color-*` / `--font-*` / `--radius-*` / `--shadow-*` namespace */
-/* from ONE file. Two copies of this block are the exact drift C8 exists to    */
-/* end: a plugin whose `bg-accent` resolved against a stale palette would be   */
-/* indistinguishable from a working one until someone re-themed the shell.    */
+/* so a plugin's `bg-accent` resolves against the tokens in `theme.css`.       */
+/* The admin repo keeps its own design tokens; changing a token here changes  */
+/* what installed plugins render, so treat it as a published contract.        */
 /*                                                                            */
-/* `inline` keeps these referencing the runtime CSS vars in `_lib/theme.css`,  */
-/* so utilities like `bg-accent` / `text-fg-muted` follow the active palette   */
-/* and light/dark mode instead of freezing a value.                           */
-/* This is the §2 / item-4 mapping: the design-system swap stays a single-file */
-/* change at the token tier.                                                   */
+/* `inline` keeps these referencing the runtime CSS vars in `theme.css`, so    */
+/* utilities like `bg-accent` / `text-fg-muted` follow the active palette and  */
+/* light/dark mode instead of freezing a value.                               */
 /* -------------------------------------------------------------------------- */
 @theme inline {
   --color-bg: var(--bg);
