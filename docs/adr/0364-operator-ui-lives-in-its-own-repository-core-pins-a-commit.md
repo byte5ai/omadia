@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-11-30
 - **Deciders:** Marcel Wege (owner decision of 2026-11-30)

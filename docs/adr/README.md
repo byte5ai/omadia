@@ -347,7 +347,7 @@ that date.
 | 0360 | [Keychain admin surface: the owner revokes a personal credential, operators see metadata](0360-keychain-admin-surface-owner-revokes-personal-operators-see-metadata.md) | Accepted | 2026-11-28 |
 | 0361 | [The sandbox registry is wired; the idle sweep is an operator action](0361-sandbox-registry-is-wired-and-the-idle-sweep-is-an-operator-action.md) | Accepted | 2026-11-28 |
 | 0362 | [The product name is idaria: a hard cut with a one-time instance migration](0362-product-name-is-idaria.md) | Accepted | 2026-11-29 |
-| 0364 | [The operator UI lives in its own repository; the core pins a commit and publishes the image under the unchanged name](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) | Proposed | 2026-11-30 |
+| 0364 | [The operator UI lives in its own repository; the core pins a commit and publishes the image under the unchanged name](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) | Accepted | 2026-11-30 |
 
 ### The agent model (0012–0022)
 
