@@ -37,6 +37,18 @@ changelog.
 ## [Unreleased]
 
 <!-- rebrand-keep:start -->
+### Fix — the instance migration now covers discretion labels and grant uses (ADR-0362) (2026-11-30)
+
+The first live run of `scripts/rebrand/migrate-instance.mjs` (Fly instance) showed three kernel
+tables the tool did not list: `discretion_labels` (`subject_id` of memory files is their virtual
+path, `labels` holds source labels with the producing plugin id), `discretion_flow_audit.target`
+and `execution_grant_uses.asked_by`. Without the fix, the renamed memory files lost their
+discretion labels (classification, readers), because the label rows stayed under the old path:
+a privacy regression, not just stale ids. Turn keys carry the sanitised scope and are left as
+they are; a primary-key collision in `discretion_labels` blocks before anything is written, like
+the other key checks. Added to `ROW_LOCATIONS` (`scripts/rebrand/instance/locations.mjs`), the
+runbook table and the unit and pg tests.
+
 ### Ops — one-time instance migration for the rename to idaria (ADR-0362) (2026-11-29)
 
 `scripts/rebrand/migrate-instance.mjs` carries an existing instance from the old ids to the

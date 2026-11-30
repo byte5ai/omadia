@@ -104,6 +104,14 @@ export const ROW_LOCATIONS = Object.freeze([
   { table: 'agent_trigger_spend', columns: [token('scope')] },
   { table: 'privacy_field_candidates', columns: [token('scope')] },
   { table: 'memory_files', columns: [{ name: 'virtual_path', kind: 'path' }] },
+  // Discretion labels are keyed by the labelled subject. A memory file's key
+  // is its virtual path, so it moves with `memory_files.virtual_path`; a row
+  // left under the old path would leave the renamed file unlabelled. Turn
+  // keys carry the sanitised scope, not an id, and stay. Source labels name
+  // the producing plugin (`{"kind":"source","system":"<id>"}`).
+  { table: 'discretion_labels', columns: [{ name: 'subject_id', kind: 'path' }, json('labels')] },
+  { table: 'discretion_flow_audit', columns: [id('target')] },
+  { table: 'execution_grant_uses', columns: [id('asked_by')] },
   // The stored task input carries the execution context under a brand-named
   // key (harness-orchestrator/src/tasks/taskTypes.ts TASK_CONTEXT_KEY).
   { table: 'tasks', columns: [json('input', { __omadia_execution_context: '__idaria_execution_context' })] },
