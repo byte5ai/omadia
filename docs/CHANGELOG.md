@@ -36,6 +36,14 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — byte5's Fly instance is retired; `idaria.byte5.net` is the main instance (ADR-0363) (2026-11-30)
+
+Owner decision: byte5's own instance is `idaria.byte5.net` on Azure, running the published release images and updated through Admin → Update. The Fly instance (`odoo-bot-middleware`, `odoo-bot-harness` and their sidecar apps) was disconnected on 2026-11-30: all machines stopped, the two public ones taken out of routing, the Azure Bot registrations that pointed at `fly.dev` deleted. Its state is archived, not restored.
+
+Removed: `scripts/fly-deploy.sh` and `docs/fly-deploy.md` (they served only these apps) and with them the shared deploy lock `/tmp/idaria-fly-deploy.lock`. `AGENTS.md` now describes the main instance instead of the Fly deploy; the empty-`IDARIA_VERSION` build warning in both Dockerfiles no longer points at the script; `docs/middleware-agent-handoff.md` §16 and the Fly section of `docs/rebrand-instance-migration.md` say that the instance is gone. `teamsSsoVerifier.test.ts` uses `middleware.example.com` as its fixture host instead of the old app host. ADR-0148 is superseded in part.
+
+Not affected: Fly as a deployment target of the product (`fly/deploy.sh`, `fly/*.fly.toml`, the updater's Fly engine, `docs/deployment.md`).
+
 ### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
 
 The local main clone was renamed from `~/sources/odoo-bot` to `~/sources/idaria-main` (a symlink remains for now). `scripts/fly-deploy.sh` defaults for `IDARIA_FLY_MIDDLEWARE_TOML` and `IDARIA_FLY_WEBUI_TOML` follow the new path; the overrides themselves are unchanged. The main-checkout refusal compares git dir and common dir, so it needed no change. `AGENTS.md` and `docs/fly-deploy.md` name the new path. Fly app names (`odoo-bot-middleware`, `odoo-bot-harness`) are real resource names and stay.

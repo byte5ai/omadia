@@ -45,16 +45,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ARG IDARIA_VERSION=
 ENV IDARIA_VERSION=${IDARIA_VERSION}
 # Loud but non-fatal: a local `docker compose build` legitimately has no stamp,
-# but a Fly deploy without it ships `/health` version "unknown" (happened
-# 2026-10, see docs/fly-deploy.md). Placed right after the ARG so it adds no
+# but a hand-typed deploy without it ships `/health` version "unknown"
+# (happened 2026-10, see ADR-0148). Placed right after the ARG so it adds no
 # cache invalidation beyond what the ENV line already causes.
 RUN if [ -z "$IDARIA_VERSION" ]; then \
       printf '%s\n' \
         '==============================================================' \
         'WARNING: IDARIA_VERSION build arg is EMPTY (web-ui image).' \
         '/health will report version "unknown".' \
-        'Fine for a local build. For byte5 Fly use scripts/fly-deploy.sh,' \
-        'otherwise pass --build-arg IDARIA_VERSION=sha-<8>.' \
+        'Fine for a local build. For anything that gets deployed, pass' \
+        '--build-arg IDARIA_VERSION=sha-<8>.' \
         '==============================================================' >&2; \
     fi
 # Next's standalone server listens on 0.0.0.0 when HOSTNAME is unset or set to 0.0.0.0.

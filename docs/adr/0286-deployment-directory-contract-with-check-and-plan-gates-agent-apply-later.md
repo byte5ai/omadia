@@ -101,3 +101,7 @@ Chosen option: **A** (owner decision 2026-11-27).
 - Issue: [#582](https://github.com/byte5ai/idaria/issues/582); analysis in
   `docs/competitive/qm-2026-08.md`.
 - Related: ADR-0150 (compose core and overlays), ADR-0016, ADR-0017, ADR-0005, ADR-0054.
+
+## Errata
+
+- 2026-11-30: `scripts/fly-deploy.sh` and `docs/fly-deploy.md` no longer exist ([ADR-0363](0363-byte5s-own-instance-runs-released-images-on-azure.md)).

@@ -9364,20 +9364,14 @@ Session so — nicht versuchen zu committen.
 
 ---
 
-## 16. Fly-Deployment (aktuell nicht primär)
+## 16. byte5s eigene Instanz (Azure)
 
-Middleware liegt als `fly.toml` und `Dockerfile` vor. Eine Fly-App
-`<middleware-app>` existiert in Prod und läuft mit leicht anderer
-Config (Managed Agents nutzend — veraltet, sollte irgendwann auf lokale
-Sub-Agents umgestellt werden). Lokaler Stand ist der **neuere**. Ein
-Sync auf Fly würde:
-
-- `ODOO_INSECURE_TLS=false` setzen (Fly-CA-Store kennt das Cert)
-- `DEV_ENDPOINTS_ENABLED=false` lassen (Prod-Schutz)
-- `SKILLS_DIR` auf Container-Pfad setzen
-- Ggf. `SUB_AGENT_MODEL=claude-sonnet-4-6` für Kosten
-
-Solange du primär lokal entwickelst, Fly nicht anfassen.
+byte5s eigene Instanz ist `idaria.byte5.net` auf Azure (API `api.idaria.byte5.net`). Sie
+läuft mit den veröffentlichten Release-Images und wird über Admin → Update aktualisiert
+([ADR-0363](adr/0363-byte5s-own-instance-runs-released-images-on-azure.md)). Die frühere
+Fly-Instanz (`odoo-bot-*`) ist seit dem 2026-11-30 abgeschaltet; ihr Deploy-Skript
+`scripts/fly-deploy.sh` wurde entfernt. Fly als Deploy-Ziel des Produkts (`fly/deploy.sh`,
+Fly-Engine des Updaters) ist davon nicht betroffen, siehe [`deployment.md`](deployment.md).
 
 ---
 
@@ -9412,7 +9406,7 @@ Gute Einstiegs-Prompts, geordnet nach erwartetem Gewinn:
 
 - User ist Senior-Dev, architektur-first, knappe Tech-Sprache bevorzugt.
 - Tools vor Prosa: `lint:fix` + `typecheck` + `test` nach jeder Änderung.
-- Keine Auto-Deploys, keine Fly-Kommandos ohne explizite Ansage.
+- Keine Auto-Deploys, keine Eingriffe an der Hauptinstanz ohne explizite Ansage.
 - Memory-System ist Projekt-kritisch — Änderungen am Session-Transkript-
   Format brauchen Parser-Update im selben Commit.
 - Red-Lines sind heilig — nie abschwächen, nur durch explizite User-
