@@ -8,7 +8,7 @@ Nicht verwechseln mit [`fly/deploy.sh`](../fly/deploy.sh): Das ist der öffentli
 
 Im Oktober 2026 gingen mehrere Deploys ohne `--build-arg IDARIA_VERSION` und ohne den gemeinsamen Lock raus. Folge: `/health` meldete `version: "unknown"`, und niemand konnte mehr sagen, welcher Commit live ist. Dazu kamen zwei weitere Fallen des manuellen Rezepts:
 
-- Aus dem Haupt-Checkout `~/sources/odoo-bot` deployt, landen die gitignored privaten Packages `middleware/packages/harness-channel-teams|telegram` über `COPY middleware/packages` im Image.
+- Aus dem Haupt-Checkout `~/sources/idaria-main` deployt, landen die gitignored privaten Packages `middleware/packages/harness-channel-teams|telegram` über `COPY middleware/packages` im Image.
 - Neue Env-Vars oder Sidecars brauchen vor dem Deploy Fly-Secrets oder eigene Apps. Wer nur `fly deploy` tippt, merkt das erst am Crashloop.
 
 Das Skript macht das Rezept deterministisch.
@@ -61,8 +61,8 @@ Exit-Codes: `0` ok oder schon live, `1` Fehler oder Verify-Abweichung, `2` Usage
 
 | Variable | Default |
 |---|---|
-| `IDARIA_FLY_MIDDLEWARE_TOML` | `$HOME/sources/odoo-bot/fly.toml` |
-| `IDARIA_FLY_WEBUI_TOML` | `$HOME/sources/odoo-bot/web-ui/fly.toml` |
+| `IDARIA_FLY_MIDDLEWARE_TOML` | `$HOME/sources/idaria-main/fly.toml` |
+| `IDARIA_FLY_WEBUI_TOML` | `$HOME/sources/idaria-main/web-ui/fly.toml` |
 | `IDARIA_FLY_MIDDLEWARE_APP` | `odoo-bot-middleware` |
 | `IDARIA_FLY_WEBUI_APP` | `odoo-bot-harness` |
 | `IDARIA_FLY_MIDDLEWARE_URL` | `https://<middleware-app>.fly.dev` |

@@ -23,8 +23,8 @@
 set -euo pipefail
 
 # --- configuration (env-overridable) -----------------------------------------
-MW_TOML="${IDARIA_FLY_MIDDLEWARE_TOML:-$HOME/sources/odoo-bot/fly.toml}"
-UI_TOML="${IDARIA_FLY_WEBUI_TOML:-$HOME/sources/odoo-bot/web-ui/fly.toml}"
+MW_TOML="${IDARIA_FLY_MIDDLEWARE_TOML:-$HOME/sources/idaria-main/fly.toml}"
+UI_TOML="${IDARIA_FLY_WEBUI_TOML:-$HOME/sources/idaria-main/web-ui/fly.toml}"
 MW_APP="${IDARIA_FLY_MIDDLEWARE_APP:-odoo-bot-middleware}"
 UI_APP="${IDARIA_FLY_WEBUI_APP:-odoo-bot-harness}"
 MW_URL="${IDARIA_FLY_MIDDLEWARE_URL:-https://${MW_APP}.fly.dev}"
@@ -64,7 +64,7 @@ Deploy byte5's own Fly instance (odoo-bot-middleware + odoo-bot-harness)
 from a fresh detached worktree at the target commit, stamped with
 IDARIA_VERSION=sha-<8>, under the shared deploy lock, then verify it live.
 
-Run it from a CLEAN LINKED WORKTREE of the repo (not ~/sources/odoo-bot):
+Run it from a CLEAN LINKED WORKTREE of the repo (not ~/sources/idaria-main):
   - the main checkout holds gitignored private packages
     (middleware/packages/harness-channel-teams|telegram) and is shared by
     every session; the script refuses it so nobody gets used to deploying
@@ -96,8 +96,8 @@ Options:
   -h, --help            this text
 
 Environment (defaults in brackets):
-  IDARIA_FLY_MIDDLEWARE_TOML  [$HOME/sources/odoo-bot/fly.toml]
-  IDARIA_FLY_WEBUI_TOML       [$HOME/sources/odoo-bot/web-ui/fly.toml]
+  IDARIA_FLY_MIDDLEWARE_TOML  [$HOME/sources/idaria-main/fly.toml]
+  IDARIA_FLY_WEBUI_TOML       [$HOME/sources/idaria-main/web-ui/fly.toml]
   IDARIA_FLY_MIDDLEWARE_APP   [odoo-bot-middleware]
   IDARIA_FLY_WEBUI_APP        [odoo-bot-harness]
   IDARIA_FLY_MIDDLEWARE_URL   [https://<middleware-app>.fly.dev]

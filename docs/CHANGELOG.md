@@ -36,6 +36,10 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
+
+The local main clone was renamed from `~/sources/odoo-bot` to `~/sources/idaria-main` (a symlink remains for now). `scripts/fly-deploy.sh` defaults for `IDARIA_FLY_MIDDLEWARE_TOML` and `IDARIA_FLY_WEBUI_TOML` follow the new path; the overrides themselves are unchanged. The main-checkout refusal compares git dir and common dir, so it needed no change. `AGENTS.md` and `docs/fly-deploy.md` name the new path. Fly app names (`odoo-bot-middleware`, `odoo-bot-harness`) are real resource names and stay.
+
 ### Chore — the old-brand visuals are replaced with the idaria mark (ADR-0362) (2026-11-30)
 
 The rename changed text and file names, not pixels. The README header still showed the old
