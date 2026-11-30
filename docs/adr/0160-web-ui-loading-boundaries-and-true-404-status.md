@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (the operator UI and this rule's guard moved to byte5ai/idaria-admin; no code in this repository is bound by it)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively; rule from #1398, the dead-looking

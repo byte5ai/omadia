@@ -82,6 +82,12 @@ pass the Privacy Shield on their way to your LLM provider. The
 [architecture overview](docs/architecture.md) walks through the component map
 and request flow.
 
+This repository holds the backend: the kernel, the built-in plugins, the
+desktop shell and the deployment files. The operator UI is developed in
+[`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin); each core
+commit pins the UI commit it ships (`admin-ui.json`), and a release publishes
+both images under one version.
+
 ## Build your own agent
 
 Fork [`idaria-plugin-starter`](https://github.com/byte5ai/idaria-plugin-starter),
@@ -118,7 +124,8 @@ Next on the roadmap:
 
 - **Questions and ideas:** [GitHub Discussions](https://github.com/byte5ai/idaria/discussions)
 - **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the dev setup,
-  commit convention and pull-request workflow. The
+  commit convention and pull-request workflow. Changes to the operator UI go to
+  [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin). The
   [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere.
 - **Security:** report a vulnerability privately as described in
   [`SECURITY.md`](SECURITY.md).

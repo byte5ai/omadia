@@ -36,6 +36,41 @@ changelog.
 
 ## [Unreleased]
 
+### Refactor — the operator UI lives in byte5ai/idaria-admin; the core pins its commit (ADR-0364) (2026-11-30)
+
+`web-ui/` is removed. The operator UI is developed in the separate repository
+`byte5ai/idaria-admin` (Next.js 16 standalone, its own `Dockerfile`, same env contract). The core
+keeps the published contract: the image is still `ghcr.io/byte5ai/idaria-web-ui`, the compose
+service, `UPDATER_SERVICES`, `fly/web-ui.fly.toml` and `render.yaml` are unchanged, and the core
+release tag stamps both images.
+
+- **Pin:** `admin-ui.json` names the admin commit a core commit ships
+  (`{ "repository", "ref": <40-char sha> }`). A UI change reaches users only through a pin bump
+  here, and only a `feat:`/`fix:` merge cuts a release.
+- **Release and desktop:** `publish-images.yml` and `desktop-apps.yml` check the pinned commit out
+  into `./web-ui` through `.github/actions/checkout-admin-ui` (deploy key secret
+  `IDARIA_ADMIN_DEPLOY_KEY`, passed explicitly by `release.yml` and `auto-release.yml`). A pinned
+  commit without a `Dockerfile` now fails the `web-ui` image leg instead of skipping it.
+- **Local:** `node scripts/admin-ui-checkout.mjs [--ref <x>]` clones or fetches into the gitignored
+  `./web-ui`; `docker-compose.build.yaml`, `desktop/scripts/stage-runtime.mjs` and
+  `electron-builder.yml` read it there.
+- **Plugin UI stylesheet:** the generator moved to `middleware/scripts/build-plugin-ui-css.mjs`,
+  its sources to `middleware/assets/plugin-ui/src/` (a frozen copy of the Lume tokens, ADR 0066),
+  with `npm run plugin-ui:css` / `plugin-ui:css:check` in `middleware/package.json` and the drift
+  check in the middleware CI job. `tailwindcss` and `@tailwindcss/postcss` 4.3.5 are middleware
+  devDependencies; the `postcss` override moves from 8.5.23 to 8.5.33. The regenerated
+  `plugin-ui.css` differs only in its header comments. The vocabulary parity test is now
+  `middleware/test/pluginUiVocabulary.test.ts` (node:test).
+- **CI:** removed the `web-ui (lint + typecheck + vitest)` job, the `audit (high+critical block)
+  (web-ui)` leg, the web-ui npm and docker Dependabot blocks and the `web-ui (build, no push)`
+  job. New: `admin-ui pin (build, no push)` in `build.yml`, for same-repository pull requests that
+  change the pin or its wiring. Branch protection's required checks need the same update.
+- **Tests that read UI source** pin the UI's value as a literal instead:
+  `middleware/test/mcpInputReplyContract.test.ts` (MCP input reply prefix) and
+  `desktop/test/shellLocale.test.mts` (shell locales).
+- **Harness scripts:** `issue-adapt-plan`/`issue-adapt-build` no longer plan or build frontend
+  units in this repository; `.agents/setup` installs middleware and desktop only.
+
 ### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
 
 The local main clone was renamed from `~/sources/odoo-bot` to `~/sources/idaria-main` (a symlink remains for now). `scripts/fly-deploy.sh` defaults for `IDARIA_FLY_MIDDLEWARE_TOML` and `IDARIA_FLY_WEBUI_TOML` follow the new path; the overrides themselves are unchanged. The main-checkout refusal compares git dir and common dir, so it needed no change. `AGENTS.md` and `docs/fly-deploy.md` name the new path. Fly app names (`odoo-bot-middleware`, `odoo-bot-harness`) are real resource names and stay.

@@ -30,9 +30,11 @@ you ask to remain anonymous.
 
 In scope:
 
-- The `idaria` platform code in this repository (middleware, web-ui,
+- The `idaria` platform code in this repository (middleware,
   plugin-api, channel-sdk, orchestrator, knowledge-graph, embeddings,
-  diagrams, verifier).
+  diagrams, verifier, desktop shell).
+- The operator UI (`byte5ai/idaria-admin`) as shipped in the
+  `idaria-web-ui` image this repository publishes.
 - The reference capability plugins shipped in-tree (`agent-reference-maximum`,
   `agent-seo-analyst`).
 - The Compose stack and Fly image artefacts produced from this repo.

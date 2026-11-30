@@ -6114,6 +6114,14 @@ asserts that the gate stays closed and the stand-in receives no request.
 
 ## 10g. The operator front's login gate (`web-ui/proxy.ts`) and its public allowlist
 
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
+
 The Next.js operator front (`web-ui/`) puts a login gate in front of every
 page and every `/bot-api/*` call: `web-ui/proxy.ts`, Next 16's `proxy.ts`
 convention. A request passes only with an `idaria_session` cookie whose JWT
@@ -6204,6 +6212,14 @@ answer is `no-store`).
 ---
 
 ## 10h. Operator UI response headers and image user (web-ui)
+
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
 
 Every operator page of the web-ui answers with:
 
@@ -7374,6 +7390,14 @@ cap straddle).
 
 ## 10o. The request trust boundary: who may speak for the client (#1310)
 
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
+
 `X-Forwarded-Proto`, `X-Forwarded-For` and `X-Forwarded-Host` are ordinary
 request headers. Anything that can reach the server can send them. They are
 worth reading only to the extent that a hop the operator vouches for is the
@@ -8250,6 +8274,10 @@ yet (#2383). A notice that finds no reachable channel is only logged; the ask wa
 ## 11. Reviewer checklist
 
 Before merging a PR that touches credentials, prompts, or proxy routes:
+
+Items that name `web-ui/…` files apply to pull requests in `byte5ai/idaria-admin`,
+which holds the operator UI since ADR 0364, and to every pin bump of
+`admin-ui.json` here.
 
 - [ ] No new strings matching common token shapes
       (`AKIA…`, `ATATT…`, `sk-…`, `pk_…`, JWT-like).
