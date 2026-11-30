@@ -22,6 +22,8 @@
   "paths": [
     { "glob": "scripts/rebrand/**", "scope": "frozen", "reason": "The codemod and this allowlist name the old brand by definition." },
     { "glob": "middleware/scripts/check-no-old-brand.mjs", "scope": "frozen", "reason": "The CI gate names the old brand by definition." },
+    { "glob": "middleware/test/rebrand/**", "scope": "frozen", "reason": "Tests of the one-time instance migration (scripts/rebrand/migrate-instance.mjs) build instances under the old ids and assert they are gone; rewriting them would turn every fixture into the expected result." },
+    { "glob": "docs/rebrand-instance-migration.md", "scope": "frozen", "reason": "Operator runbook of the one-time instance migration: it names the old ids, schemas, roles and paths the migration rewrites." },
     { "glob": "docs/adr/*-product-name-is-idaria.md", "scope": "frozen", "reason": "ADR-0362 records the rename and legitimately names the old brand." },
     { "glob": "**/migrations/**/*.sql", "scope": "frozen", "reason": "Migration files are recorded as applied by filename (core and subsystem runners) or by filename plus sha256 checksum (plugin runner); an applied file is never edited. The rename migrations that follow them must name the old objects." },
     { "glob": "**/migrations/**/*.js", "scope": "frozen", "reason": "Plugin migrations may be .js; the plugin runner checksums them, so an applied file is never edited." },

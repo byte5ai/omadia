@@ -406,7 +406,11 @@ jobs:
           # on a fresh database: tests 874, pass 874, todo 0. Re-pinned after
           # merging main (train 7, ran=876): 876 + 2 = 878. Lander: main
           # measured ran=880 after train 8 (#2366 on 51f485d8) → 880 + 2 = 882.
-          PG_TEST_FLOOR: '882'
+          # 882 → 904: main measured ran=894 after the rename (#2387), plus the
+          # one-time instance migration of ADR-0362 (rebrand/migrateInstance.pg
+          # 8 tests, rebrand/migrateInstanceOldSchema.pg 2 tests); measured on
+          # a fresh database and again on the same one: tests 904, pass 904.
+          PG_TEST_FLOOR: '904'
         run: |
           set -eo pipefail
           npm run test:pg 2>&1 | tee pg-test.out
