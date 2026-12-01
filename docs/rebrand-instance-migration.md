@@ -136,6 +136,8 @@ Voraussetzung: `index.json` hat **keinen** Eintrag unter der neuen Id (ein veral
 
 ## Ablauf Fly (Neon hinter dem Pooler, Volume `/data`)
 
+> **Stand 2026-11-30:** byte5s Fly-Instanz `odoo-bot-middleware` wurde mit diesem Ablauf migriert und danach abgeschaltet (ADR-0363). Der Abschnitt bleibt als Vorlage für andere Fly-Instanzen stehen; der App-Name ist ein Beispiel.
+
 Das Skript braucht die **neue** Middleware (`/app` im idaria-Image) und das Volume. Der Kernel darf dabei nicht laufen. Deshalb: neues Image bauen, die Maschine mit diesem Image und einem Schlaf-Entrypoint starten, migrieren, dann regulär deployen.
 
 Pfade auf der Maschine: ein 1-GB-Volume unter `/data` (rund 382 MB frei), `PLATFORM_DATA_DIR=/data/vault` (dort liegen `installed.json`, `vault.enc.json`, `builder/drafts.db`), `UPLOADED_PACKAGES_DIR=/data/uploaded-packages`. Das Skript liest beide aus der Maschinen-Env; `--data-dir /data/vault` steht trotzdem explizit da. Backups des Skripts bleiben unter 100 MB und liegen auf dem Volume unter `/data/_backups/` (nur die Dateien, die es ändert, keine anderen Verzeichnisse). Die Datenbank-Sicherung ist der Neon-Branch.
@@ -184,8 +186,8 @@ fly ssh console -a odoo-bot-middleware -C "node /tmp/scripts/rebrand/migrate-ins
 # Zweiter Lauf muss "already migrated" melden:
 fly ssh console -a odoo-bot-middleware -C "node /tmp/scripts/rebrand/migrate-instance.mjs --middleware-dir /app --data-dir /data/vault"
 
-# 6. Regulär deployen (setzt Entrypoint und Command aus fly.toml zurück) und verifizieren.
-scripts/fly-deploy.sh
+# 6. Regulär deployen (setzt Entrypoint und Command aus fly.toml zurück) und /health prüfen.
+fly deploy -a odoo-bot-middleware --build-arg IDARIA_VERSION=sha-<8>
 #    Danach die alten Secrets entfernen:
 fly secrets unset -a odoo-bot-middleware OMADIA_UPDATER_TOKEN OMADIA_UPDATER_URL
 

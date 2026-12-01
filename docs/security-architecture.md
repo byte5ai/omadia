@@ -5763,8 +5763,8 @@ dropping both if the client sent them, like `/bot-api/*`. The path bypasses
 Next and its `proxy.ts` login gate on purpose: the gate's job, the session
 check, is the registry's. Like the middleware host, neither checks `Origin`;
 the SameSite cookie is what keeps a foreign page from opening the socket.
-`scripts/fly-deploy.sh` tries the upgrade at the advertised URL on both hosts
-and expects `401` without a session.
+Without a session, an upgrade at the advertised URL is answered with `401` on
+both hosts.
 
 `WebSocketRegistry` (`middleware/src/channels/webSocketRegistry.ts`) is the
 process's only `upgrade` listener. It routes each upgrade through a

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0363](0363-byte5s-own-instance-runs-released-images-on-azure.md) (the deploy path of byte5's own instance)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively; #432 slice 1 for the stamp, #1382
@@ -112,3 +112,7 @@ Chosen option: **A**.
   `/health`"), §10g; `docs/fly-deploy.md`.
 - Related drafts: [ADR-0156](0156-operator-triggered-self-update-through-an-isolated-updater.md),
   [ADR-0158](0158-tag-only-automated-releases-with-two-phase-publish.md).
+
+## Errata
+
+- 2026-11-30: `scripts/fly-deploy.sh` and `docs/fly-deploy.md` no longer exist (ADR-0363).

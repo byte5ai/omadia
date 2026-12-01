@@ -26,6 +26,49 @@ Ohne Doku-Update ist eine Änderung **nicht fertig**, selbst wenn der Build grü
 
 Wenn die Zuordnung unklar ist: lieber in CHANGELOG notieren als gar nicht — später konsolidieren.
 
+## Setup für Agenten (Core + Operator-UI)
+
+Das Produkt besteht aus zwei Repos (ADR 0364): `byte5ai/idaria` (dieses, Backend) und
+`byte5ai/idaria-admin` (Operator-UI). Der Core pinnt in `admin-ui.json` den UI-Commit, den er
+ausliefert. Ein Agent kann die Entwicklungsumgebung vollständig selbst aufsetzen; die Schritte
+sind so geschrieben, dass sie ohne Rückfrage durchlaufen.
+
+**Voraussetzungen prüfen, nicht annehmen:** `node -v` (22.22.x, siehe `.nvmrc`),
+`docker compose version` (v2), `git --version`. Fehlt etwas: stoppen und melden, nichts
+systemweit installieren.
+
+**Stack aus dem Quelltext starten** (aus dem Repo-Root, in einem Worktree oder frischen Klon):
+
+~~~bash
+node scripts/admin-ui-checkout.mjs      # klont byte5ai/idaria-admin am Pin nach ./web-ui (gitignored)
+docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build
+docker compose ps                       # middleware und web-ui müssen "healthy" werden
+curl -fsS http://localhost:8080/health  # Kernel, meldet version
+curl -fsS http://localhost:3333/health  # UI, meldet service "idaria-admin"
+docker compose logs middleware | grep "setup token"
+~~~
+
+- `middleware/.env` ist optional (`cp middleware/.env.example middleware/.env`); der Kernel startet
+  ohne LLM-Key. Secrets nie ausgeben, nie committen.
+- Den ersten Admin legt der Mensch im Browser an (`http://localhost:3333`, Setup-Token aus dem
+  Log). Der Agent meldet Token-Zeile und URLs und stoppt dort.
+- Ports sind an `127.0.0.1` gebunden. Sind 3333, 8080 oder 5432 belegt: melden, keine fremden
+  Prozesse beenden.
+- Aufräumen: `docker compose down` (Daten bleiben) bzw. `down -v` nur auf ausdrücklichen Wunsch.
+
+**Nur am Kernel arbeiten:** `cd middleware && npm install && npm run dev` (Port aus `PORT`,
+Default 3979; Postgres z. B. über `docker compose up -d postgres`). Gates vor einem PR:
+`npm run lint`, `npm run typecheck`, `npm test` in `middleware/`.
+
+**An der UI arbeiten:** nie in `./web-ui` dieses Repos committen (das ist ein Checkout am Pin).
+Eigener Klon bzw. Worktree von `byte5ai/idaria-admin`, dort `cp .env.example .env.local`
+(`MIDDLEWARE_URL` zeigt auf den laufenden Kernel, ohne `/api`), `npm install`, `npm run dev`
+(Port 3400). Regeln und Gates stehen in dessen `AGENTS.md`/`CLAUDE.md`.
+
+**UI-Änderung ausliefern:** (1) PR in `idaria-admin` mergen, (2) hier einen PR öffnen, der `ref`
+in `admin-ui.json` auf den vollen 40-stelligen Commit setzt. Der CI-Job `admin-ui pin` baut das
+UI-Image aus genau diesem Commit. Mit `feat:`/`fix:` im Titel entsteht daraus ein Release.
+
 ## Einstiegsreihenfolge für eine neue Session
 
 1. `AGENTS.md` (dieses Dokument)
@@ -169,21 +212,18 @@ Build artefacts (`target/`, `node_modules/`, etc.) live per worktree — first b
 
 ## Parallele Arbeit — Kollisionen vermeiden
 
-- **Fly-Deploys sind nicht atomar.** Wenn ein anderer Agent gerade deployt, abwarten, sonst trittst du ihm auf den Zeh. Der gemeinsame Lock `/tmp/idaria-fly-deploy.lock` regelt das (siehe unten).
-- **Secrets-Rotation synchronisieren.** Nicht unangekündigt Secrets überschreiben — ein Agent deployt einen Proxy-Token-Rename, ein anderer Agent hält noch den alten im Skill. Kommuniziere solche Änderungen im CHANGELOG, bevor du die `fly secrets set`-Kommandos tippst.
+- **Die Hauptinstanz gehört allen.** `idaria.byte5.net` ist byte5s eigene Instanz (siehe unten). Ein Update dort ist für alle sichtbar und nicht atomar: nicht parallel zu einem anderen Agenten aktualisieren, Plugins installieren oder Konfiguration ändern, ohne das im CHANGELOG oder im Task anzukündigen.
+- **Secrets-Rotation synchronisieren.** Nicht unangekündigt Secrets überschreiben — ein Agent deployt einen Proxy-Token-Rename, ein anderer Agent hält noch den alten im Skill. Kommuniziere solche Änderungen im CHANGELOG, bevor du das Secret im Key Vault oder im Vault der Instanz änderst.
 - **Git-Workflow ernst nehmen.** Das Repo liegt seit `2026-05` öffentlich auf `github.com/byte5ai/idaria`. Keine direkten Pushes auf `main` (lokal vom `.hooks/pre-push`-Guard blockiert, serverseitig von Branch Protection). Alle Änderungen über Feature-Branch + PR. Conventional-Commits-Konvention gilt (siehe unten). Niemals zwei große Änderungen in einem Commit mischen — kleine, verifizierbare Schritte sind weiterhin Pflicht.
 
-### Deploy unserer Fly-Instanz
+### Unsere Hauptinstanz: `idaria.byte5.net`
 
-**Einziger Weg:** `scripts/fly-deploy.sh` aus einem sauberen, verlinkten Worktree, nie aus `~/sources/idaria-main`. Doku: [`docs/fly-deploy.md`](docs/fly-deploy.md). Das Skript nimmt den Lock, baut aus einem frischen detached Worktree am Ziel-Commit, stempelt `IDARIA_VERSION=sha-<8>`, verweigert bei Config-Diff (`middleware/sidecars`, `fly/`, `middleware/.env.example`) seit dem Live-Sha und verifiziert `/health`-Version, `wss://` und `Secure`-Cookies auf beiden Apps.
+byte5s eigene Instanz läuft seit dem 2026-11-30 auf Azure (UI `https://idaria.byte5.net`, API `https://api.idaria.byte5.net`), siehe [ADR-0363](docs/adr/0363-byte5s-own-instance-runs-released-images-on-azure.md). Die frühere Fly-Instanz (`odoo-bot-*`) ist abgeschaltet; `scripts/fly-deploy.sh` und `docs/fly-deploy.md` gibt es nicht mehr.
 
-```bash
-scripts/fly-deploy.sh --dry-run      # erst ansehen
-scripts/fly-deploy.sh                # origin/main deployen + verifizieren
-scripts/fly-deploy.sh --only-verify  # nur Live-Checks
-```
-
-Handgetippte `fly deploy`-Aufrufe für `odoo-bot-middleware` / `odoo-bot-harness` sind nicht mehr vorgesehen: ohne Build-Arg meldet `/health` `version: "unknown"` (Oktober 2026 mehrfach passiert), und der Build-Log zeigt dann einen `WARNING: IDARIA_VERSION build arg is EMPTY`-Banner.
+- **Es läuft nur, was veröffentlicht ist.** Die Instanz zieht die Release-Images (`ghcr.io/byte5ai/idaria-*`). Ein Fix ist erst live, wenn er auf `main` gemergt, von `auto-release` getaggt und auf der Instanz eingespielt ist. Einen Commit-Stand (`sha-<8>`) direkt zu deployen ist nicht mehr vorgesehen.
+- **Update:** Admin → Update (Self-Updater mit Health-Gate und Rollback, ADR-0156). Danach prüfen: `curl -s https://api.idaria.byte5.net/health` meldet `status: "ok"` und die erwartete `version`.
+- **Infrastruktur:** Bicep, cloud-init und das Betriebs-Runbook liegen lokal unter `infra/azure/` (gitignored, nicht im öffentlichen Repo). Secrets liegen im Azure Key Vault der Instanz.
+- **Fly bleibt ein Deploy-Ziel des Produkts** ([`fly/deploy.sh`](fly/deploy.sh), [`docs/deployment.md`](docs/deployment.md), Fly-Engine des Updaters). Das ist Code für Betreiber und hat mit der abgeschalteten byte5-Instanz nichts zu tun.
 
 ## Anti-Pattern, die wir schon bezahlt haben
 

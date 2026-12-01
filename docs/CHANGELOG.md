@@ -70,6 +70,16 @@ a named agent through an explicit grant.
   logs them once (`grants inactive (ADR-0365)`). Canvas deterministic actions on plugin tools need
   a named agent.
 
+### Docs — two-repository setup in README and AGENTS.md; the UI checkout needs no credentials (2026-12-01)
+
+`byte5ai/idaria-admin` is public since 2026-12-01 (owner decision, MIT like the core). `README.md`
+has a section "Two repositories" with the source setup for core and UI and a prompt for setting it
+up with a coding agent; `AGENTS.md` has the matching section "Setup für Agenten" (prerequisites,
+commands, health checks, where an agent stops). `CONTRIBUTING.md` no longer points at the
+untracked `infra/` compose file. `scripts/admin-ui-checkout.mjs` clones over HTTPS by default,
+and the composite action `checkout-admin-ui` accepts an empty `ssh-key`, so fork pull requests
+can build the pinned UI. This corrects the "private repository" consequence noted in ADR 0364.
+
 ### Refactor — the operator UI lives in byte5ai/idaria-admin; the core pins its commit (ADR-0364) (2026-11-30)
 
 `web-ui/` is removed. The operator UI is developed in the separate repository
@@ -111,6 +121,14 @@ A critical advisory for `cross-spawn` 7.0.0–7.0.6 (GHSA-ghv9-86vm-4v8m) was pu
 and turned the required `audit` checks red on every pull request. `middleware/package-lock.json`
 and `desktop/package-lock.json` now resolve `cross-spawn` 7.1.2; no direct dependency changed and
 no audit exception was added.
+
+### Chore — byte5's Fly instance is retired; `idaria.byte5.net` is the main instance (ADR-0363) (2026-11-30)
+
+Owner decision: byte5's own instance is `idaria.byte5.net` on Azure, running the published release images and updated through Admin → Update. The Fly instance (`odoo-bot-middleware`, `odoo-bot-harness` and their sidecar apps) was disconnected on 2026-11-30: all machines stopped, the two public ones taken out of routing, the Azure Bot registrations that pointed at `fly.dev` deleted. Its state is archived, not restored.
+
+Removed: `scripts/fly-deploy.sh` and `docs/fly-deploy.md` (they served only these apps) and with them the shared deploy lock `/tmp/idaria-fly-deploy.lock`. `AGENTS.md` now describes the main instance instead of the Fly deploy; the empty-`IDARIA_VERSION` build warning in both Dockerfiles no longer points at the script; `docs/middleware-agent-handoff.md` §16 and the Fly section of `docs/rebrand-instance-migration.md` say that the instance is gone. `teamsSsoVerifier.test.ts` uses `middleware.example.com` as its fixture host instead of the old app host. ADR-0148 is superseded in part.
+
+Not affected: Fly as a deployment target of the product (`fly/deploy.sh`, `fly/*.fly.toml`, the updater's Fly engine, `docs/deployment.md`).
 
 ### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
 

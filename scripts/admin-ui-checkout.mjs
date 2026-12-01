@@ -10,8 +10,8 @@
 //   node scripts/admin-ui-checkout.mjs --ref <x>    # a branch, tag or sha instead
 //
 // The checkout is detached. A ./web-ui with uncommitted changes is never
-// touched; commit or stash there first. While the admin repository is private
-// the clone needs GitHub access (SSH key or gh-configured HTTPS credentials).
+// touched; commit or stash there first. The admin repository is public, so the
+// clone needs no credentials.
 // IDARIA_ADMIN_REMOTE overrides the clone URL (e.g. a local mirror).
 //
 // Plain Node, no dependencies.
@@ -118,7 +118,7 @@ function resolveRef(ref) {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const pin = readPin();
-  const remote = process.env.IDARIA_ADMIN_REMOTE || `git@github.com:${pin.repository}.git`;
+  const remote = process.env.IDARIA_ADMIN_REMOTE || `https://github.com/${pin.repository}.git`;
   const ref = args.ref ?? pin.ref;
 
   prepareTarget(remote);

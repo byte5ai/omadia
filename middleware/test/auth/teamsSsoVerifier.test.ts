@@ -26,7 +26,7 @@ const AUDIENCES: readonly TeamsSsoAudience[] = [
   { appId: BOT_APP_ID, tenantId: TENANT },
 ];
 
-const DEPLOYMENT_HOST = 'odoo-bot-middleware.fly.dev';
+const DEPLOYMENT_HOST = 'middleware.example.com';
 
 function verifier(opts: {
   audiences?: readonly TeamsSsoAudience[];
