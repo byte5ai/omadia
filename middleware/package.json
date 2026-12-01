@@ -23,6 +23,8 @@
     "build": "npm run build -w @idaria/sandbox && npm run build -w @idaria/publish && npm run build -w @idaria/plugin-api && npm run build -w @idaria/llm-provider-api && npm run build -w @idaria/llm-provider && npm run build -w @idaria/llm-adapter-anthropic && npm run build -w @idaria/llm-adapter-openai && npm run build -w @idaria/llm-adapter-openai-responses && npm run build -w @idaria/conductor-core && npm run build -w @idaria/plugin-ui-helpers && npm run build -w @idaria/api-key-auth && npm run build -w @idaria/channel-sdk && npm run build -w @idaria/diagrams && npm run build -w @idaria/memory && npm run build -w @idaria/memory-postgres && npm run build -w @idaria/embeddings && npm run build -w @idaria/embedding-adapter-openai && npm run build -w @idaria/embedding-adapter-local && npm run build -w @idaria/transcription-adapter-openai && npm run build -w @idaria/knowledge-graph-inmemory && npm run build -w @idaria/knowledge-graph-neon && npm run build -w @idaria/usage-telemetry && npm run build -w @idaria/orchestrator-extras && npm run build -w @idaria/verifier && npm run build -w @idaria/plugin-privacy-guard && npm run build -w @idaria/fast-path && npm run build -w @idaria/orchestrator && npm run build -w @idaria/channel-api && npm run build -w @idaria/plugin-office && npm run build -w @idaria/plugin-web-search && npm run build -w @idaria/plugin-discussion && npm run build -w @idaria/plugin-quality-guard && npm run build -w @idaria/agent-seo-analyst && npm run build -w @idaria/agent-reference-maximum && npm run build -w @idaria/plugin-plan-runner && tsc && node scripts/copy-build-assets.mjs",
     "start": "node dist/index.js",
     "manifest:i18n:check": "node --import tsx scripts/check-manifest-i18n.ts",
+    "plugin-ui:css": "node scripts/build-plugin-ui-css.mjs",
+    "plugin-ui:css:check": "node scripts/build-plugin-ui-css.mjs --check",
     "dev": "node scripts/ensure-native-abi.mjs && npm run build -w @idaria/sandbox && npm run build -w @idaria/publish && npm run build -w @idaria/plugin-api && npm run build -w @idaria/llm-provider-api && npm run build -w @idaria/llm-provider && npm run build -w @idaria/llm-adapter-anthropic && npm run build -w @idaria/llm-adapter-openai && npm run build -w @idaria/llm-adapter-openai-responses && npm run build -w @idaria/conductor-core && npm run build -w @idaria/plugin-ui-helpers && npm run build -w @idaria/api-key-auth && npm run build -w @idaria/channel-sdk && npm run build -w @idaria/diagrams && npm run build -w @idaria/memory && npm run build -w @idaria/memory-postgres && npm run build -w @idaria/embeddings && npm run build -w @idaria/embedding-adapter-openai && npm run build -w @idaria/embedding-adapter-local && npm run build -w @idaria/transcription-adapter-openai && npm run build -w @idaria/knowledge-graph-inmemory && npm run build -w @idaria/knowledge-graph-neon && npm run build -w @idaria/usage-telemetry && npm run build -w @idaria/orchestrator-extras && npm run build -w @idaria/verifier && npm run build -w @idaria/plugin-privacy-guard && npm run build -w @idaria/fast-path && npm run build -w @idaria/orchestrator && npm run build -w @idaria/channel-api && npm run build -w @idaria/plugin-office && npm run build -w @idaria/plugin-web-search && npm run build -w @idaria/plugin-discussion && npm run build -w @idaria/plugin-quality-guard && npm run build -w @idaria/agent-seo-analyst && npm run build -w @idaria/agent-reference-maximum && npm run build -w @idaria/plugin-plan-runner && tsx watch --ignore './.memory/**' --ignore './.uploaded-packages/**' --ignore './data/**' --ignore './dist/**' --ignore './packages/*/dist/**' --ignore './seed/**' src/index.ts",
     "dev:clean": "node scripts/dev-clean.mjs && npm run dev",
     "ensure-native-abi": "node scripts/ensure-native-abi.mjs",
@@ -92,6 +94,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "10.1.1",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
@@ -99,7 +102,9 @@
     "@types/ws": "^8.5.13",
     "@types/yazl": "^3.3.1",
     "fast-check": "^4.11.0",
+    "postcss": "8.5.33",
     "prettier": "^3.10.1",
+    "tailwindcss": "4.3.5",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.2"
@@ -110,7 +115,7 @@
     "brace-expansion": "5.0.12",
     "esbuild": "^0.28.1",
     "fast-uri": "3.1.8",
-    "postcss": "8.5.23",
+    "postcss": "8.5.33",
     "sharp": "^0.35.5",
     "@azure/identity": {
       "@azure/msal-node": "7.1.2"

@@ -134,7 +134,7 @@ Alle Skripte in `scripts/*.workflow.mjs` laufen über das `Workflow`-Tool (`Work
 
 **Review-Kriterien referenzieren statt duplizieren:**
 - Plugin-Contract (PluginContext, 10-Punkte-Package-Checklist): `middleware/assets/boilerplate/{integration,tool}/CLAUDE.md` — das ist die kanonische Quelle; `docs/harness-platform/` ist nur lokales, gitignored Scratch und darf nicht als Referenz zitiert werden.
-- i18n-Regeln für Frontend-Komponenten: `web-ui/CLAUDE.md`.
+- i18n-Regeln für Frontend-Komponenten: gelten im Operator-UI-Repo `byte5ai/idaria-admin` (dessen `AGENTS.md`/`CLAUDE.md`). Das Operator-UI liegt seit ADR 0364 nicht mehr in diesem Repo; `admin-ui.json` pinnt den ausgelieferten Commit, `node scripts/admin-ui-checkout.mjs` holt ihn nach `./web-ui` (gitignored). Eine UI-Änderung erreicht Nutzer nur über einen Pin-Bump hier.
 
 **Bekannte offene Baustelle beim Testen:** In der Middleware-Suite gibt es Cross-File-Test-Pollution (ein Test ist isoliert grün und scheitert im vollen `npm run test`-Lauf wegen State-Leak aus einer anderen Testdatei). Bevor Build-/Test-Caching (z. B. Turborepo) für die `middleware/packages/*`-Packages eingeführt wird, sollte diese Bug-Klasse behoben werden — sonst wird nur unzuverlässiges Grün schneller ausgeliefert.
 
@@ -221,7 +221,7 @@ ALLOW_PUSH_TO_MAIN=1 git push origin main
 
 - PR-Titel < 70 Zeichen, Conventional-Prefix.
 - Eine logische Änderung pro PR — kein "While I'm at it…"-Stacking.
-- CI muss grün sein vor Merge. Required sind die Status-Checks `middleware`, `web-ui`, `schema`, `desktop` und die drei `audit`-Jobs (middleware, web-ui, desktop).
+- CI muss grün sein vor Merge. Required sind die Status-Checks `middleware`, `schema`, `desktop` und die zwei `audit`-Jobs (middleware, desktop). Der `web-ui`-Job und sein `audit`-Leg sind mit dem Operator-UI nach `byte5ai/idaria-admin` umgezogen (ADR 0364).
 - Squash-Merge ist Default; der PR-Titel wird zur Commit-Subject-Zeile.
 
 ## Meta

@@ -143,7 +143,8 @@ export function canRedirectTo(url: string): boolean {
  */
 export const GRANTABLE_PERMISSIONS: ReadonlySet<string> = new Set([
   // `navigator.clipboard.writeText` behind the copy buttons of
-  //  - the web UI:
+  //  - the web UI (paths as of the in-repo web-ui/, before it moved to
+  //    byte5ai/idaria-admin; the copy buttons moved with it):
   //      web-ui/app/admin/api-keys/_components/ApiKeysPanel.tsx (a new key's token)
   //      web-ui/app/admin/api-keys/_components/shared.tsx (a key id)
   //      web-ui/app/memories/[id]/page.tsx (a memory excerpt)

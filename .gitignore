@@ -27,6 +27,11 @@ out/
 __pycache__/
 *.pyc
 
+# ─── Operator UI checkout ─────────────────────────────────────────────────
+# byte5ai/idaria-admin at the commit admin-ui.json pins, cloned here by
+# `node scripts/admin-ui-checkout.mjs` (ADR 0364). Its own git repository.
+/web-ui/
+
 # ─── Local-only dev state ─────────────────────────────────────────────────
 # Data pulled from production Fly volumes (never commit — user-specific + sensitive)
 **/fly-memory-pull/

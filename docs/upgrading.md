@@ -356,6 +356,24 @@ forward-only-migration caveat applies, so snapshot the Postgres volume first
 Do **not** redeploy the `idaria-postgres-<suffix>` app as part of a version
 bump: it holds the data volume, exactly as with the compose stack.
 
+## Upgrading past v0.245.1 — the operator UI is built from its own repository
+
+The operator UI now lives in
+[`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin) (ADR 0364).
+Each core release builds it from the commit `admin-ui.json` pins and publishes
+it under the same image, `ghcr.io/byte5ai/idaria-web-ui`, with the same version
+tag as the middleware.
+
+- **Running published images (Compose, Fly, Render, the updater):** nothing to
+  do. The service is still `web-ui`, the image name is unchanged, and the
+  updater replaces it as before. The new UI keeps the runtime contract:
+  `MIDDLEWARE_URL`, `WEB_UI_PUBLIC_SCHEME`, `UI_FRAME_ANCESTORS`, port 3000,
+  `/health`.
+- **Building from source** (`docker-compose.build.yaml`, the desktop app): the
+  repository no longer contains `web-ui/`. Run `node scripts/admin-ui-checkout.mjs`
+  from the repository root first; it checks out the pinned commit into `./web-ui`.
+  While the admin repository is private this needs GitHub access to it.
+
 ## Upgrading past v0.210.0 — stdio MCP servers run as their own OS user
 
 From this release the container image runs every stdio MCP server as the system user

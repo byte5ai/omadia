@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — refined by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (the stylesheet is generated from a frozen token copy in middleware/assets/plugin-ui/src/; the drift check runs in the middleware job)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers; epic #470, C8 in #784 (generated Tailwind subset, static

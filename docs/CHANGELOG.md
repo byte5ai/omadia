@@ -48,8 +48,50 @@ Harness"), the plugin boilerplate, and comments in shipped source that described
 brand or private plugin repo. Kept on purpose: credits (LICENSE, copyright, manifest
 `authors`, CITATION), the upstream repository and GHCR image names that updates and issue
 reporting depend on, `de.byte5.*` plugin ids (stored state, unaffected per ADR-0362), the
-`@byte5/*` legacy-scope handling in the builder, applied migrations, and the browser storage
-key `byte5.builder.toolTemplates` (renaming it would drop saved templates).
+`@byte5/*` legacy-scope handling in the builder, and applied migrations. The operator UI now
+lives in `byte5ai/idaria-admin` (ADR-0364); its byte5 references are not part of this change.
+
+### Refactor — the operator UI lives in byte5ai/idaria-admin; the core pins its commit (ADR-0364) (2026-11-30)
+
+`web-ui/` is removed. The operator UI is developed in the separate repository
+`byte5ai/idaria-admin` (Next.js 16 standalone, its own `Dockerfile`, same env contract). The core
+keeps the published contract: the image is still `ghcr.io/byte5ai/idaria-web-ui`, the compose
+service, `UPDATER_SERVICES`, `fly/web-ui.fly.toml` and `render.yaml` are unchanged, and the core
+release tag stamps both images.
+
+- **Pin:** `admin-ui.json` names the admin commit a core commit ships
+  (`{ "repository", "ref": <40-char sha> }`). A UI change reaches users only through a pin bump
+  here, and only a `feat:`/`fix:` merge cuts a release.
+- **Release and desktop:** `publish-images.yml` and `desktop-apps.yml` check the pinned commit out
+  into `./web-ui` through `.github/actions/checkout-admin-ui` (deploy key secret
+  `IDARIA_ADMIN_DEPLOY_KEY`, passed explicitly by `release.yml` and `auto-release.yml`). A pinned
+  commit without a `Dockerfile` now fails the `web-ui` image leg instead of skipping it.
+- **Local:** `node scripts/admin-ui-checkout.mjs [--ref <x>]` clones or fetches into the gitignored
+  `./web-ui`; `docker-compose.build.yaml`, `desktop/scripts/stage-runtime.mjs` and
+  `electron-builder.yml` read it there.
+- **Plugin UI stylesheet:** the generator moved to `middleware/scripts/build-plugin-ui-css.mjs`,
+  its sources to `middleware/assets/plugin-ui/src/` (a frozen copy of the Lume tokens, ADR 0066),
+  with `npm run plugin-ui:css` / `plugin-ui:css:check` in `middleware/package.json` and the drift
+  check in the middleware CI job. `tailwindcss` and `@tailwindcss/postcss` 4.3.5 are middleware
+  devDependencies; the `postcss` override moves from 8.5.23 to 8.5.33. The regenerated
+  `plugin-ui.css` differs only in its header comments. The vocabulary parity test is now
+  `middleware/test/pluginUiVocabulary.test.ts` (node:test).
+- **CI:** removed the `web-ui (lint + typecheck + vitest)` job, the `audit (high+critical block)
+  (web-ui)` leg, the web-ui npm and docker Dependabot blocks and the `web-ui (build, no push)`
+  job. New: `admin-ui pin (build, no push)` in `build.yml`, for same-repository pull requests that
+  change the pin or its wiring. Branch protection's required checks need the same update.
+- **Tests that read UI source** pin the UI's value as a literal instead:
+  `middleware/test/mcpInputReplyContract.test.ts` (MCP input reply prefix) and
+  `desktop/test/shellLocale.test.mts` (shell locales).
+- **Harness scripts:** `issue-adapt-plan`/`issue-adapt-build` no longer plan or build frontend
+  units in this repository; `.agents/setup` installs middleware and desktop only.
+
+### Chore — `cross-spawn` 7.1.2 closes GHSA-ghv9-86vm-4v8m (2026-12-01)
+
+A critical advisory for `cross-spawn` 7.0.0–7.0.6 (GHSA-ghv9-86vm-4v8m) was published overnight
+and turned the required `audit` checks red on every pull request. `middleware/package-lock.json`
+and `desktop/package-lock.json` now resolve `cross-spawn` 7.1.2; no direct dependency changed and
+no audit exception was added.
 
 ### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
 

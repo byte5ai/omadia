@@ -30,6 +30,8 @@ jobs:
       packages: write
     # No `version` input -> edge build (:edge + :sha-<short>) from this commit.
     uses: ./.github/workflows/publish-images.yml
+    secrets:
+      IDARIA_ADMIN_DEPLOY_KEY: ${{ secrets.IDARIA_ADMIN_DEPLOY_KEY }}
 
   # ──────────────────────────────────────────────────────────────────
   # npm package publishing — GATED OFF until the npm-scope decision

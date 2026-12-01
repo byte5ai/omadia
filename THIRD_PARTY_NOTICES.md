@@ -6,6 +6,13 @@ notices in this file apply to upstream dependencies bundled with the
 respective licenses and copyright. Nothing below modifies the MIT terms
 that govern idaria itself.
 
+The `web-ui` workspace (the operator UI) moved to
+[`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin) on
+2026-11-30 (ADR 0364). Its rows below are the inventory as generated on
+2026-05-07; the published `idaria-web-ui` image is now built from the admin
+commit pinned in `admin-ui.json`, and that repository's dependency tree is
+what it bundles.
+
 Generated 2026-05-07 via `license-checker-rseidelsohn --csv
 --excludePrivatePackages` against both workspaces. To regenerate after a
 dependency change see [Regenerating This File](#regenerating-this-file).
@@ -51,8 +58,8 @@ source-disclosure obligation, which idaria does not perform.
 | Package | License | Project | Used in |
 |---|---|---|---|
 | `axe-core` | MPL-2.0 | <https://github.com/dequelabs/axe-core> | web-ui (a11y dev tooling) |
-| `lightningcss` | MPL-2.0 | <https://github.com/parcel-bundler/lightningcss> | web-ui (Next.js CSS pipeline) |
-| `lightningcss-darwin-arm64` *(platform-conditional)* | MPL-2.0 | <https://github.com/parcel-bundler/lightningcss> | web-ui |
+| `lightningcss` | MPL-2.0 | <https://github.com/parcel-bundler/lightningcss> | web-ui (Next.js CSS pipeline); middleware devDependency via Tailwind (plugin UI stylesheet generator, not in the image) |
+| `lightningcss-darwin-arm64` *(platform-conditional)* | MPL-2.0 | <https://github.com/parcel-bundler/lightningcss> | web-ui; middleware (dev only, as above) |
 | `dompurify` | MPL-2.0 OR Apache-2.0 — idaria elects Apache-2.0 | <https://github.com/cure53/DOMPurify> | web-ui (HTML sanitisation) |
 
 ## Other Non-Standard Licenses
@@ -77,6 +84,8 @@ re-run:
 cd middleware && npx --yes license-checker-rseidelsohn \
   --csv --excludePrivatePackages > /tmp/middleware-licenses.csv
 
+# The operator UI: check out the pinned commit first
+# (node scripts/admin-ui-checkout.mjs, from the repository root).
 cd ../web-ui && npx --yes license-checker-rseidelsohn \
   --csv --excludePrivatePackages > /tmp/web-ui-licenses.csv
 
