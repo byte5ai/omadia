@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The host theme contract (ADR 0365). A host appends a stylesheet that sets
+ * The host theme contract (ADR 0366). A host appends a stylesheet that sets
  * the roles listed in `assets/plugin-ui/host-theme-roles.json`. The promise
  * to every host is that a role it leaves out still has a value, so no plugin
  * UI renders unstyled because a host theme is partial. These checks read the
@@ -27,7 +27,7 @@ const roles = Object.values(rolesFile.roles).flat();
 /** Roles the compat helpers read through `var(--x, fallback)`. */
 const FALLBACK_IN_USE = new Set(['harness-admin-max-width', 'harness-admin-padding']);
 
-describe('plugin UI host theme roles (ADR 0365)', () => {
+describe('plugin UI host theme roles (ADR 0366)', () => {
   it('is version 1 and lists each role once', () => {
     assert.equal(rolesFile.version, 1);
     assert.equal(new Set(roles).size, roles.length);
