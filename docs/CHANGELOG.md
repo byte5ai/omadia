@@ -36,6 +36,18 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: canvas of channels, agents and connected systems (2026-12-01)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `6a3a9b5`. New view `/agents/canvas` (Agents →
+Canvas): channels with their conversations, agents, and the systems reached through capability
+plugins and MCP servers, as one drawing. Drawing a line connects: conversation → agent sets the
+binding, agent → plugin switches the grant on (with the broad-reach confirmation), agent → agent
+opens the consultation grant form. Default routing, own channel identities and MCP servers are
+derived and shown dashed. No kernel change: the view uses the existing operator endpoints.
+
+The bump also ships the UI commits merged since the last pin: failed sign-in callbacks are shown
+in the admin design, the MIT license file, and the setup documentation.
+
 ### Docs — two-repository setup in README and AGENTS.md; the UI checkout needs no credentials (2026-12-01)
 
 `byte5ai/idaria-admin` is public since 2026-12-01 (owner decision, MIT like the core). `README.md`
