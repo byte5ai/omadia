@@ -36,6 +36,13 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — `cross-spawn` 7.1.2 closes GHSA-ghv9-86vm-4v8m (2026-12-01)
+
+A critical advisory for `cross-spawn` 7.0.0–7.0.6 (GHSA-ghv9-86vm-4v8m) was published overnight
+and turned the required `audit` checks red on every pull request. `middleware/package-lock.json`
+and `desktop/package-lock.json` now resolve `cross-spawn` 7.1.2; no direct dependency changed and
+no audit exception was added.
+
 ### Chore — main clone path is now `~/sources/idaria-main` (2026-11-30)
 
 The local main clone was renamed from `~/sources/odoo-bot` to `~/sources/idaria-main` (a symlink remains for now). `scripts/fly-deploy.sh` defaults for `IDARIA_FLY_MIDDLEWARE_TOML` and `IDARIA_FLY_WEBUI_TOML` follow the new path; the overrides themselves are unchanged. The main-checkout refusal compares git dir and common dir, so it needed no change. `AGENTS.md` and `docs/fly-deploy.md` name the new path. Fly app names (`odoo-bot-middleware`, `odoo-bot-harness`) are real resource names and stay.
