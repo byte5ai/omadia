@@ -5,7 +5,9 @@
  * Takes the plan stage 1 produced -- after the caller posted it on the issue as
  * the plan of record -- and builds it with a dedicated subagent per unit:
  *
- *   IMPLEMENT  backend units strictly first, then frontend units. Frontend
+ *   IMPLEMENT  backend units only (ADR 0364: the operator UI lives in
+ *              byte5ai/idaria-admin; frontend units are skipped). Historically
+ *              backend units strictly first, then frontend units. Frontend
  *              agents MUST load the frontend-design skill and obey the Lume
  *              contract (LUME_RULES below). Units STACK: each branches from the
  *              previous unit's tip, so the final branch carries one linear
@@ -28,7 +30,7 @@
  *       overviewMd, backendUnits: [...], frontendUnits: [...], outOfScopeMd
  *     },
  *     backendVerify:  "cd middleware && npm run typecheck && npm test",
- *     frontendVerify: "cd web-ui && npm run typecheck && npm run test && npm run i18n:check",
+ *     frontendVerify: "...",    // unused since ADR 0364: frontend units are not built here
  *     codexReview: "auto",      // auto | required | off
  *     maxUnits: 6,              // hard-clamped to 8
  *     maxFixRounds: 2           // hard-clamped to 3
@@ -130,7 +132,6 @@ const WORKTREE_NOTES = [
   '## Worktree survival notes',
   '- Your isolated worktree has no node_modules. Symlink from the primary checkout first:',
   '    ln -s ' + REPO_PATH + '/middleware/node_modules middleware/node_modules',
-  '    ln -s ' + REPO_PATH + '/web-ui/node_modules web-ui/node_modules',
   '  If workspace resolution then breaks (@idaria/* not found), remove the symlink and run a real',
   '  `npm install` in that folder instead.',
   '- If node is the wrong version: export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"',
@@ -349,11 +350,13 @@ function codexPrompt(impl) {
 
 // ----------------------------------------------------------------------- RUN
 
-const units = [
-  ...PLAN.backendUnits.map((u) => ({ ...u, kind: 'backend' })),
-  ...PLAN.frontendUnits.map((u) => ({ ...u, kind: 'frontend' })),
-].slice(0, MAX_UNITS)
-const unitsDropped = PLAN.backendUnits.length + PLAN.frontendUnits.length - units.length
+// The operator UI lives in byte5ai/idaria-admin (ADR 0364); ./web-ui here is only a
+// gitignored checkout of the pinned commit, so a frontend unit has nowhere to land.
+if (PLAN.frontendUnits.length > 0) {
+  log('SKIP: ' + PLAN.frontendUnits.length + ' frontend unit(s) belong in byte5ai/idaria-admin (ADR 0364), not in this repository; they are not built here')
+}
+const units = PLAN.backendUnits.map((u) => ({ ...u, kind: 'backend' })).slice(0, MAX_UNITS)
+const unitsDropped = PLAN.backendUnits.length - units.length
 if (unitsDropped > 0) log('CAP: ' + unitsDropped + ' planned unit(s) beyond the ' + MAX_UNITS + '-unit cap were dropped; they belong in a follow-up issue')
 if (units.length === 0) {
   log('The plan has no units -- nothing to build.')

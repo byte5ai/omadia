@@ -24,7 +24,7 @@
 // dependent whose range also allows a fixed version is skipped).
 //
 // Usage (from a workspace directory, as the CI audit step runs it):
-//   node ../.github/scripts/audit-gate.mjs --workspace web-ui \
+//   node ../.github/scripts/audit-gate.mjs --workspace middleware \
 //     --full audit-report.json --prod audit-prod.json \
 //     --lock package-lock.json --exceptions ../.github/audit-exceptions.json
 // Tests: node --test .github/scripts/audit-gate.test.mjs

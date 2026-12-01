@@ -28,6 +28,9 @@ README.md
 
 # Dev frontend (separate deploy target)
 web-dev
+# Operator UI checkout (byte5ai/idaria-admin at the commit pinned in
+# admin-ui.json, see scripts/admin-ui-checkout.mjs). Own image, own context.
+web-ui
 
 # Nested separate-repo folders — each is its own git repo, never part of the
 # middleware image, and each carries a large node_modules / .next that would
@@ -43,6 +46,9 @@ middleware/.memory
 middleware/.env
 middleware/.env.*
 middleware/fly-memory-pull
+# Sources of the generated plugin stylesheet. The image ships only the built
+# middleware/assets/plugin-ui/plugin-ui.css (+ fonts/); the route never serves src/.
+middleware/assets/plugin-ui/src
 # Workspace-Pakete: Source bleibt drin (Builder-Stage compiliert frisch),
 # aber lokale dist/ + tsbuildinfo werden im Container neu gebaut. Defense
 # gegen stale-build-artefacts shipping.

@@ -5,8 +5,10 @@ previous conversation is not carried over.
 
 **Sprachkonvention:** Prosa auf Deutsch (byte5-Arbeitssprache), Code-
 Identifier und Tool/API-Namen auf Englisch. Scope dieser Session:
-**Backend**, also `middleware/` + `skills/`. Für `web-ui/` existiert ein
-separater Handoff unter [docs/dev-frontend-handoff.md](dev-frontend-handoff.md).
+**Backend**, also `middleware/` + `skills/`. Das Operator-UI liegt seit
+2026-11-30 im eigenen Repo `byte5ai/idaria-admin` (ADR 0364, Abschnitt
+„Operator-UI aus eigenem Repo“ am Ende); Pfade `web-ui/…` in älteren
+Abschnitten dieses Dokuments beschreiben den Stand davor.
 
 ---
 
@@ -32,7 +34,7 @@ nicht nur ein Chatbot.
 
 - **Teams-Bot** — Bot Framework, `/api/messages`. In Prod via Fly.
 - **HTTP Chat** — `/api/chat` (blocking) + `/api/chat/stream` (NDJSON).
-  Wird von der Dev-UI (`web-ui/`) genutzt.
+  Wird vom Operator-UI (`byte5ai/idaria-admin`) genutzt.
 
 ---
 
@@ -63,7 +65,9 @@ nicht nur ein Chatbot.
 │   ├── odoo-hr/SKILL.md
 │   └── confluence-playbook/SKILL.md
 ├── scripts/                           # Repo-level Scripts (nicht Middleware-scripts!)
-└── web-ui/                           # Dev-UI, eigener Scope
+├── admin-ui.json                      # Pin des Operator-UI-Commits (ADR 0364)
+└── web-ui/                           # gitignored: Checkout von byte5ai/idaria-admin
+                                       # (node scripts/admin-ui-checkout.mjs)
 ```
 
 ### `middleware/src/` im Detail
@@ -7176,6 +7180,13 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
+- **Operator-UI im eigenen Repo (ADR 0364) — Reste:** Deploy-Key
+  `IDARIA_ADMIN_DEPLOY_KEY` (read-only, auf `byte5ai/idaria-admin`) als Repo-Secret
+  anlegen; die Required-Checks `web-ui (lint + typecheck + vitest)`,
+  `audit (high+critical block) (web-ui)` und `web-ui (build, no push)` aus der
+  Branch-Protection nehmen; vor dem Merge `admin-ui.json` auf einen Admin-Commit mit
+  `Dockerfile` heben. Solange das Admin-Repo privat ist, kann ein Fork das UI nicht bauen.
+
 - **Umbenennung zu idaria (ADR-0362) — Reste:** das Brand-Artwork ist ersetzt (README-Header,
   Project-Icon, Desktop-Icons, Marke im Web-UI, 2026-11-30); das Demo-GIF mit der alten Marke ist entfernt.
   Die Teams-App-Icons (`appPackage/{color,outline}.png`) liegen im Plugin-Repo
@@ -9274,6 +9285,8 @@ npm run lint                  # eslint src/
 npm run lint:fix              # eslint --fix
 npm run format                # prettier --write
 npm test                      # Node --test mit tsx-Loader
+npm run plugin-ui:css         # Plugin-UI-Stylesheet neu erzeugen (ADR 0066)
+npm run plugin-ui:css:check   # Drift-Check, läuft im middleware-CI-Job
 ```
 
 `npm run build` baut zuerst die Workspace-Pakete in Abhängigkeitsreihenfolge,
@@ -9283,8 +9296,8 @@ Ein frischer Checkout braucht diese `dist/`-Exports auch für Tests.
 ### Amp-Orbs (2026-11-10)
 
 `.agents/setup` bereitet den Snapshot vor: Node aus der Root-`.nvmrc` für
-Kernel/Web-UI, Node 24.22.2 für Desktop-Checks, npm-Abhängigkeiten aller drei
-Lockfiles mit Dev-/Optional-Paketen, den vollständigen Middleware-/Workspace-Build,
+den Kernel, Node 24.22.2 für Desktop-Checks, npm-Abhängigkeiten beider
+Lockfiles (das Operator-UI liegt seit ADR 0364 in `byte5ai/idaria-admin`) mit Dev-/Optional-Paketen, den vollständigen Middleware-/Workspace-Build,
 native SQLite-/Sharp-Probes sowie Docker Compose und Buildx. Installationen
 nutzen auf beiden Node-Versionen das mit Node 22 gelieferte npm, damit Desktop-
 Install-Skripte nicht von neueren npm-Approval-Defaults übersprungen werden.
@@ -12406,3 +12419,36 @@ keine Konten (jedes Konto ist Admin, ADR-0113).
   Flow-Spalten `completion`/`authorize_url` (Migration 0124); Callback-Übergabeseite
   `mcpOAuthTeamsHandBackPage`; `SemanticAnswer.mcpConnectRequired` (channel-sdk 0.3.23).
   Teams-Plugin: Connect-Aktion + Dialogseite, `teamsDirectorySource.ts`.
+
+## Operator-UI aus eigenem Repo (ADR 0364, 2026-11-30)
+
+Das Operator-UI (früher `web-ui/`) lebt in `byte5ai/idaria-admin` (Next.js 16
+standalone, eigenes `Dockerfile`, Entry `idaria-server.mjs`, Port 3000, derselbe
+Env-Vertrag: `MIDDLEWARE_URL`, `WEB_UI_PUBLIC_SCHEME`, `UI_FRAME_ANCESTORS`,
+`IDARIA_VERSION`). Der Core behält den veröffentlichten Vertrag:
+
+- **Pin:** `admin-ui.json` (`repository`, `ref` = volle 40-stellige SHA). Das ist der
+  UI-Stand, den dieser Core-Commit ausliefert, und die Kompatibilitätsaussage zur API.
+- **Release:** `publish-images.yml` checkt den Pin über `.github/actions/checkout-admin-ui`
+  (Deploy-Key `IDARIA_ADMIN_DEPLOY_KEY`) nach `./web-ui` aus und baut
+  `ghcr.io/byte5ai/idaria-web-ui` mit demselben `IDARIA_VERSION`-Stempel und denselben
+  Tags wie die Middleware. Image-, Service- und Updater-Namen bleiben `web-ui`. Fehlt am
+  Pin das `Dockerfile`, schlägt der Leg fehl (kein Skip). `release.yml`/`auto-release.yml`
+  reichen das Secret explizit durch.
+- **Desktop:** `desktop-apps.yml` baut das gebündelte UI aus demselben Pin, vor dem
+  git-https-Rewrite; `stage-runtime.mjs`, `paths.ts`, `electron-builder.yml` lesen weiter `./web-ui`.
+- **Lokal:** `node scripts/admin-ui-checkout.mjs [--ref <x>]` klont/fetcht nach `./web-ui`
+  (gitignored, detached), verweigert bei uncommitteten Änderungen dort.
+  `docker-compose.build.yaml` baut daraus.
+- **CI:** `web-ui`-Job, `audit`-Leg `web-ui`, Dependabot-Blöcke und `web-ui-image` sind weg.
+  Neu in `build.yml`: `admin-ui pin (build, no push)` — nur für PRs aus diesem Repo, die
+  `admin-ui.json` oder die Checkout-Verdrahtung ändern.
+- **Plugin-UI-Vokabular bleibt im Kernel:** Generator `middleware/scripts/build-plugin-ui-css.mjs`,
+  Quellen `middleware/assets/plugin-ui/src/{plugin-ui.source.css,theme.css,tailwind-bridge.css}`
+  (eingefrorener Token-Stand), Artefakt `middleware/assets/plugin-ui/plugin-ui.css`,
+  Test `middleware/test/pluginUiVocabulary.test.ts`. Tailwind 4.3.5 ist devDependency der
+  Middleware, die Quellen landen nicht im Image (`.dockerignore`).
+- **Verträge, die der Core nicht mehr lesen kann,** sind als Literal gepinnt:
+  `MCP_INPUT_REPLY_PREFIX` (`middleware/test/mcpInputReplyContract.test.ts`) und die
+  Shell-Locales `de`/`en` (`desktop/test/shellLocale.test.mts`). Ändert sich eine Seite,
+  zieht der Pin-Bump das Literal mit.

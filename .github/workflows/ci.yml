@@ -1,6 +1,6 @@
 # PR + main-branch quality gate.
 #
-# Runs lint + typecheck + test on both workspaces, plus a schema smoke
+# Runs lint + typecheck + test on middleware and desktop, plus a schema smoke
 # that applies every migration in the repo against a real pgvector
 # container. Audit enforces a high-severity ceiling so a CVE-bumping
 # dep can't slip in unnoticed.
@@ -114,7 +114,7 @@ jobs:
 
       # ADR-0362: the product was renamed as a hard cut, so the old name in a
       # tracked file is a dangling env var, import or header, not a typo.
-      # Scans the whole repository (web-ui and desktop included); the
+      # Scans the whole repository (desktop included); the
       # allowlist with reasons is scripts/rebrand/rebrand-exceptions.json.
       - name: Old product name stays gone (whole repo)
         run: npm run check:old-brand
@@ -135,6 +135,15 @@ jobs:
       # map. Hub packages are not checked here; the loader only warns on them.
       - name: Manifest i18n (in-tree manifests are {en, de})
         run: npm run manifest:i18n:check
+
+      # Epic #470 C8 / ADR 0066 — middleware/assets/plugin-ui/plugin-ui.css is
+      # generated from assets/plugin-ui/src/ (frozen Lume tokens, Tailwind
+      # bridge, vocabulary) and committed so the runtime image needs no Tailwind
+      # toolchain. Regenerate and diff so an edit that was not regenerated fails
+      # loudly. Moved here from the web-ui job when the operator UI left this
+      # repository for byte5ai/idaria-admin.
+      - name: Plugin UI stylesheet drift check
+        run: npm run plugin-ui:css:check
 
       # #760 — prompt-PII detection-quality gate. Deterministic (pure regex
       # over committed fixtures, C0 set only — no sidecar): every locale must
@@ -436,56 +445,6 @@ jobs:
       # coverage as the in-suite privacyOutputValidator tests.
 
   # ------------------------------------------------------------------
-  # Web-dev: Next.js admin UI — vitest + lint + typecheck
-  # ------------------------------------------------------------------
-  web-ui:
-    name: web-ui (lint + typecheck + vitest)
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    defaults:
-      run:
-        working-directory: web-ui
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: web-ui/package-lock.json
-
-      - name: npm ci
-        run: npm ci --include=optional --no-audit --no-fund
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test (vitest)
-        run: npm run test
-
-      # #1401 — the catalog validator (missing/extra keys, empty values,
-      # forbidden HTML) and the hard-coded-literal ratchet: `translate` stays
-      # at 0 and `review` may only go down (scripts/i18n-literal-ceiling.json).
-      - name: i18n catalog check
-        run: npm run i18n:check
-
-      - name: i18n literal ratchet
-        run: npm run i18n:literals:check
-
-      - name: Plugin UI stylesheet drift check
-        # Epic #470 C8 — middleware/assets/plugin-ui/plugin-ui.css is generated
-        # from this workspace's theme tokens + tailwind bridge and committed so
-        # the runtime image needs no web-ui toolchain. Regenerate and diff here
-        # so an edit to the tokens, the bridge or the vocabulary that was not
-        # regenerated fails loudly instead of shipping a stylesheet that
-        # disagrees with the shell. Runs inside the existing web-ui job, not as
-        # a new required check.
-        run: npm run plugin-ui:css:check
-
-  # ------------------------------------------------------------------
   # Desktop: typecheck + node:test for the Electron shell.
   #
   # Added for issue #932. Until now desktop/src was the only source tree in
@@ -659,7 +618,7 @@ jobs:
   # transitive deps.
   #
   # The matrix names every directory git tracks with its own package.json
-  # AND package-lock.json (desktop, middleware, web-ui); a step before the
+  # AND package-lock.json (desktop, middleware); a step before the
   # audit fails every leg when one is missing. A new package directory also
   # needs an npm block in .github/dependabot.yml and its
   # `audit (high+critical block) (<dir>)` context among main's required
@@ -669,7 +628,8 @@ jobs:
   # it, so it is not a leg.
   #
   # desktop is audited like the others because its devDependency `electron`
-  # is the shipped runtime (the supervisor runs kernel and web-ui under it via
+  # is the shipped runtime (the supervisor runs kernel and the bundled operator
+  # UI under it via
   # ELECTRON_RUN_AS_NODE) and electron-updater parses the update feed inside
   # the installed app. Its `npm ci` downloads no Electron binary: since
   # Electron 42 the binary is fetched on first run, not in postinstall.
@@ -682,14 +642,16 @@ jobs:
     # registry outage the step comment below genuinely describes, and every
     # re-run looked like the reasonable response. It was the budget: five
     # consecutive cancels on one PR (2026-09-04) plus one each on the two before
-    # it, while the web-ui half of the same matrix always passed. The step
+    # it, while the (since removed) web-ui leg of the same matrix always passed. The step
     # installs npm@latest and then audits a workspace with 40+ packages; 12
     # gives real headroom while still catching a job that has genuinely hung.
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        workspace: [middleware, web-ui, desktop]
+        # The operator UI (formerly the web-ui leg) is audited in its own
+        # repository, byte5ai/idaria-admin.
+        workspace: [middleware, desktop]
     defaults:
       run:
         working-directory: ${{ matrix.workspace }}
