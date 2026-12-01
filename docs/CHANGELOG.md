@@ -36,6 +36,15 @@ changelog.
 
 ## [Unreleased]
 
+### Feat — the public registry default is registry.idaria.ai (ADR-0365) (2026-12-01)
+
+A new instance seeds `idaria-public` → `https://registry.idaria.ai` instead of
+`https://hub.idaria.ai` (`DEFAULT_REGISTRY` in `registryConfigStore.ts`). The registry service
+runs headless there; `hub.idaria.ai` is the website's plugin catalog and forwards the registry
+paths with download URLs on its own host, so instances that have the old URL stored keep
+installing unchanged. Stored registry lists are not migrated. `.env.example`,
+`docs/creating-plugins.md` and the handoff name the new URL.
+
 ### Feature — operator UI: canvas of channels, agents and connected systems (2026-12-01)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `6a3a9b5`. New view `/agents/canvas` (Agents →

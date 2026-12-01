@@ -883,12 +883,12 @@ export const ConfigSchema = z.object({
   // {url,name,token?} entries — Core fetches each registry's `index.json`,
   // merges them (first-wins on id collision), and installs ZIPs through the
   // EXISTING upload pipeline. Read on FIRST boot only (the list is admin-managed
-  // afterwards): unset → the public hub.idaria.ai; '[]' → no remote registry,
+  // afterwards): unset → the public registry.idaria.ai; '[]' → no remote registry,
   // the instance runs standalone and manual ZIP upload still works (#1483).
   // `token`, when present,
   // is sent as `Authorization: Bearer` (how a private byte5/customer hub is
   // consumed). Example:
-  //   REGISTRY_URLS='[{"name":"idaria-public","url":"https://hub.idaria.ai"}]'
+  //   REGISTRY_URLS='[{"name":"idaria-public","url":"https://registry.idaria.ai"}]'
   REGISTRY_URLS: z.string().optional(),
   // #1458 — deadline for one registry's index (headers + body). Kept below
   // the web UI's 10 s server-side fetch budget; values above 8000 are clamped.

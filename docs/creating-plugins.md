@@ -561,7 +561,7 @@ Detailseite → **Jetzt installieren** (Setup-Felder rendern automatisch aus
 
 ## 8. Auf den Hub veröffentlichen (Deployment)
 
-Der Hub (`hub.idaria.ai`) ist eine **dumme Registry**: ein Publish schreibt nur
+Der Hub (Registry `registry.idaria.ai`, Katalog im Browser unter `hub.idaria.ai`) ist eine **dumme Registry**: ein Publish schreibt nur
 Artefakt + `index.json` um, **kein Redeploy**. Der nächste Index-Read enthält das
 Plugin. Versionen sind **immutable**. Contract: `hub/app/api/publish/route.ts`
 (Service-Seite) ↔ `middleware/src/plugins/registryClient.ts` (Core-Konsum).
@@ -571,7 +571,7 @@ Plugin. Versionen sind **immutable**. Contract: `hub/app/api/publish/route.ts`
 ```bash
 # 1. Token bereitstellen — NICHT echoen. Aus dem Hub-Env lesen:
 export HUB_PUBLISH_TOKEN="$(grep -E '^HUB_PUBLISH_TOKEN=' hub/.env.local | cut -d= -f2-)"
-export HUB=https://hub.idaria.ai
+export HUB=https://registry.idaria.ai
 export ZIP=out/idaria-channel-whatsapp-0.1.0.zip
 
 # 2. Publish (multipart):
@@ -669,7 +669,7 @@ Vor dem Publish:
 
 ## 9. Im Hub-Tab erscheinen lassen
 
-In der Admin-UI ist die Default-Registry `hub.idaria.ai` bereits geseedet
+In der Admin-UI ist die Default-Registry `registry.idaria.ai` bereits geseedet
 (verwalten unter **Admin → Registries**). **Store → Tab „Hub"** zieht
 `index.json` und zeigt dein Plugin als **Verfügbar** mit dem Badge
 `Hub · <registry>`. „Jetzt installieren" lädt das ZIP, prüft sha256, ingestet es
