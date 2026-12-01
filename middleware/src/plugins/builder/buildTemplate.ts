@@ -14,7 +14,7 @@ import path from 'node:path';
  * Two dep classes:
  *   - **npmDeps**: real packages on the npm registry (`zod`, `typescript`,
  *     `@anthropic-ai/sdk`). Installed via one-shot `npm install --omit=dev`.
- *   - **workspaceDeps**: byte5 workspace packages (`@idaria/plugin-api`
+ *   - **workspaceDeps**: workspace packages (`@idaria/plugin-api`
  *     and friends) — not on npm. Symlinked into `node_modules/<name>` from
  *     their on-disk paths in `middleware/packages/`.
  *

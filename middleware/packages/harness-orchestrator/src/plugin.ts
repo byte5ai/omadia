@@ -29,7 +29,7 @@ import {
   type LlmProviderPool,
 } from '@idaria/llm-provider';
 // Phase 5B: structural shim — `@idaria/integration-microsoft365` lives
-// in the byte5-plugins backup repo. The orchestrator types against a
+// in a separate plugin repository. The orchestrator types against a
 // narrow accessor shape that matches what the plugin publishes under
 // `microsoft365.graph`.
 import type { Microsoft365Accessor } from './microsoft365-shim.js';
@@ -860,7 +860,7 @@ export async function activate(
   }
   // Operator persona. Empty → Orchestrator falls back to its generic,
   // integration-agnostic `DEFAULT_ASSISTANT_IDENTITY`. Lets a deployment
-  // brand the bot without a hardcoded "byte5 / Odoo" identity in the harness.
+  // brand the bot without a hardcoded company / Odoo identity in the harness.
   const assistantIdentity = (
     ctx.config.get<string>('assistant_identity') ?? ''
   ).trim();

@@ -25,6 +25,6 @@
   "engines": {
     "node": ">=20"
   },
-  "description": "Shared type contract for @byte5/harness plugins. Imported by the harness kernel and by every plugin package.",
+  "description": "Shared type contract for idaria plugins. Imported by the harness kernel and by every plugin package.",
   "license": "MIT"
 }

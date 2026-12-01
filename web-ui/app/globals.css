@@ -36,7 +36,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Utility: structural display heading (Geist 600). Replaces the byte5
+/* Utility: structural display heading (Geist 600). Replaces the old
    Days One display face — Lume headings stay structural (§2.7). */
 .font-display {
   font-family: var(--font-sans);
@@ -375,7 +375,7 @@ body {
 }
 
 /* Accent-washed hero / login surface. Lume keeps the agent's attention as
-   accent-tinted illumination; the byte5 cyan/navy hard-coded values are gone,
+   accent-tinted illumination; the old cyan/navy hard-coded values are gone,
    this now follows the active palette + mode through tokens. */
 .b5-hero-bg {
   background: var(--surface-gradient-accent);

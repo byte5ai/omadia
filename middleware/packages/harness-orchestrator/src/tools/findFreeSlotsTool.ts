@@ -23,7 +23,7 @@ const FindFreeSlotsInputSchema = z.object({
    * Whose calendar serves as the slot source (host / meeting organizer).
    *
    * - **Unset / empty** → caller themself (default; "I offer X suggestions").
-   * - **Other email** → that person's calendar ("Teresita, find a meeting
+   * - **Other email** → that person's calendar ("Jane, find a meeting
    *   with John" → hostEmail=info@idaria.ai). Caller needs
    *   `Calendars.Read.Shared` visibility on the host; otherwise 403 is returned.
    */

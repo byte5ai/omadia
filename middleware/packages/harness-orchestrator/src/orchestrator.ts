@@ -1149,7 +1149,7 @@ export interface OrchestratorOptions {
    * system prompt. Supplied via the `assistant_identity` setup field. When
    * empty/undefined the orchestrator falls back to
    * `DEFAULT_ASSISTANT_IDENTITY`, a generic integration-agnostic persona.
-   * This keeps the harness free of a hardcoded "byte5 / Odoo" identity —
+   * This keeps the harness free of a hardcoded company / Odoo identity —
    * the concrete agent roster is still rendered live from `domainTools`.
    */
   assistantIdentity?: string;

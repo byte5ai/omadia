@@ -20,7 +20,7 @@ import {
  *
  * The prompt deliberately biases toward *stable* facts (conventions,
  * permanent numbers, ownership), not one-off observations. A chat turn like
- * "Umsatz 2025 war X" produces `byte5 | umsatz_2025 | <X €>`, not the raw
+ * "Umsatz 2025 war X" produces `acme | umsatz_2025 | <X €>`, not the raw
  * assistant prose. This keeps the Fact store dense and reusable.
  */
 
@@ -169,14 +169,14 @@ Rules:
 - Extract AT MOST ${String(this.opts.maxFactsPerTurn)} facts, usually 0–3.
 - Prefer **stable, cross-session truths**: partner identities, department structure, ongoing commitments, agreed conventions. Skip one-off observations ("today the server was slow"), trivia, or restatements of the user's question.
 - If the user stated a CORRECTION or a new rule ("immer auf Deutsch antworten", "Lilium ist ein Neukunde seit Q4"), capture it.
-- Subject/predicate/object are SHORT strings. Subject is a named entity or scope (e.g. "byte5", "kunde:Lilium", "abteilung:Engineering"). Predicate is a verb or possessive phrase in snake_case (e.g. "umsatz_2025", "hat_ansprechpartner", "gilt_als"). Object is the value — a number with unit, a name, a date, a short phrase.
+- Subject/predicate/object are SHORT strings. Subject is a named entity or scope (e.g. "acme", "kunde:Lilium", "abteilung:Engineering"). Predicate is a verb or possessive phrase in snake_case (e.g. "umsatz_2025", "hat_ansprechpartner", "gilt_als"). Object is the value — a number with unit, a name, a date, a short phrase.
 - Confidence is how sure you are the fact is stable and correct (0–1). Be strict: use <0.6 when the turn is speculative.
 - If no durable facts → return [].
 
 Example:
-User: "Wer ist der Head of Engineering bei byte5?"
+User: "Wer ist der Head of Engineering bei Acme?"
 Assistant: "Das ist Max Müller, seit Januar 2024."
-Output: [{"subject":"byte5","predicate":"head_of_engineering","object":"Max Müller","confidence":0.9},{"subject":"Max Müller","predicate":"rolle_seit","object":"2024-01","confidence":0.7}]`;
+Output: [{"subject":"acme","predicate":"head_of_engineering","object":"Max Müller","confidence":0.9},{"subject":"Max Müller","predicate":"rolle_seit","object":"2024-01","confidence":0.7}]`;
 
     const user = `USER MESSAGE:
 ${truncate(input.userMessage, 2000)}

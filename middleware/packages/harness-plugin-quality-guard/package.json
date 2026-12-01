@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "Response-quality core plugin for the byte5 Harness. Publishes the `responseGuard@1` capability with sycophancy-levels (off/low/medium/high) and a boundary-preset library for splicing per-profile guardrails into the system prompt.",
+  "description": "Response-quality core plugin for idaria. Publishes the `responseGuard@1` capability with sycophancy-levels (off/low/medium/high) and a boundary-preset library for splicing per-profile guardrails into the system prompt.",
   "license": "MIT",
   "scripts": {
     "build": "tsc",

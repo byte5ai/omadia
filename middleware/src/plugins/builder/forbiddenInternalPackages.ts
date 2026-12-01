@@ -1,5 +1,5 @@
 /**
- * Internal `@byte5/*` packages that are deliberately NOT shipped into the
+ * Internal workspace packages that are deliberately NOT shipped into the
  * build-template `node_modules` and that plugin slots must NEVER import.
  *
  * Source of truth for two consumers:

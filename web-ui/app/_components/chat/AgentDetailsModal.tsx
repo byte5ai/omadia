@@ -20,7 +20,7 @@ interface AgentDetailsModalProps {
 /**
  * Modal with the individual tool calls that drove an agent's usage count.
  * Opened when a pill in AgentUsagePills is clicked. Animations use the
- * byte5 motion tokens (gentle, never bouncy — see README).
+ * Brand motion tokens (gentle, never bouncy — see README).
  */
 export function AgentDetailsModal({
   session,
@@ -166,7 +166,7 @@ function collectCalls(
 }
 
 // ---------------------------------------------------------------------------
-// Motion variants — byte5-brand easing: gentle, never bouncy
+// Motion variants — brand easing: gentle, never bouncy
 // ---------------------------------------------------------------------------
 
 const EASE_OUT: [number, number, number, number] = [0.22, 0.61, 0.36, 1];

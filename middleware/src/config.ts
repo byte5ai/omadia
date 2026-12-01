@@ -137,7 +137,7 @@ export const ConfigSchema = z.object({
   ADMIN_TOKEN: z.string().optional(),
 
   // Harness admin OAuth (A.1). ADMIN_ALLOWED_EMAILS holds a comma-separated
-  // whitelist of byte5 emails that may mint a session. When the list is
+  // whitelist of emails that may mint a session. When the list is
   // empty the /api/v1/auth/* routes still run but every Entra sign-in gets
   // 403; local-password accounts are not whitelist-gated and stay the way in.
   // NOTE: the ADMIN_TOKEN surface serves memory priming and health counters
@@ -886,7 +886,7 @@ export const ConfigSchema = z.object({
   // afterwards): unset → the public hub.idaria.ai; '[]' → no remote registry,
   // the instance runs standalone and manual ZIP upload still works (#1483).
   // `token`, when present,
-  // is sent as `Authorization: Bearer` (how a private byte5/customer hub is
+  // is sent as `Authorization: Bearer` (how a private hub is
   // consumed). Example:
   //   REGISTRY_URLS='[{"name":"idaria-public","url":"https://hub.idaria.ai"}]'
   REGISTRY_URLS: z.string().optional(),

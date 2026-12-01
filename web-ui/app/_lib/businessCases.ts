@@ -8,7 +8,7 @@
  * profiles use (`middleware/profiles/*.yaml`). At render time the dashboard
  * resolves each id against the live catalog (`listStorePlugins`): present +
  * installed, present + installable, or missing → route to Builder / request.
- * Most byte5 business connectors live in a private repo today, so the
+ * Most business connectors live in separate repos today, so the
  * missing→Builder/request path is the common case until a registry advertises
  * them, at which point the same ids resolve to "available" with no code change.
  */

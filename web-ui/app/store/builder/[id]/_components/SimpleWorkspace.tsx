@@ -31,7 +31,7 @@ interface SimpleWorkspaceProps {
   onPreviewStreamingChange?: (streaming: boolean) => void;
 }
 
-// byte5 ease-out curve (mirrors --ease-out token) for entrance motion.
+// Ease-out curve (mirrors --ease-out token) for entrance motion.
 const EASE_OUT = [0.22, 0.61, 0.36, 1] as const;
 
 /**
@@ -50,7 +50,7 @@ const EASE_OUT = [0.22, 0.61, 0.36, 1] as const;
  *   3. Ausprobieren  — a reduced preview chat with a neutral draft agent
  *                      that holds only this plugin's tools.
  *
- * The aesthetic leans on the byte5 brand's warmer register: a cyan hero
+ * The aesthetic leans on the brand's warmer register: a cyan hero
  * wash, the display face, soft blue-tinted shadows, and staggered
  * entrance motion — no monospaced IDs, no uppercase tech labels. The draft
  * is kept fresh by the Workspace's SpecEventBus subscription, so this

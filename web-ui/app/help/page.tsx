@@ -17,7 +17,7 @@ import { FAQ } from './faq';
  * This is the minimum viable version, deliberately NOT the bot. An
  * agent-powered help bot has to work precisely when the customer's own LLM key
  * is broken — the state that generates most help requests — which means it
- * needs a byte5-operated LLM path. That is an infrastructure and product
+ * needs a vendor-operated LLM path. That is an infrastructure and product
  * decision, not something to smuggle in here.
  *
  * The FAQ covers exactly the states this bug report exposed, so the page earns

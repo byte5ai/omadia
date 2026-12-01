@@ -134,7 +134,7 @@
   --accent-fg:    var(--text-inverse);
   --accent-press: var(--accent-active);
 
-  --highlight:    var(--accent);          /* byte5 magenta retired → accent */
+  --highlight:    var(--accent);          /* old magenta retired → accent */
   --highlight-fg: var(--accent-fg);
 
   /* Single-color border fallback for components that paint one border color

@@ -20,10 +20,10 @@ interface AgentUsagePillsProps {
  * opens AgentDetailsModal with the individual ToolEvents that contributed
  * to the count (input/output/duration/error, per call).
  *
- * Design: solid byte5 brand colours for the pill fill so contrast stays
+ * Design: solid brand colours for the pill fill so contrast stays
  * correct in both light AND dark mode (the earlier tint-only variant
  * inherited the outer color-scheme and became hard to read on dark body).
- * Entrance animation uses framer-motion with byte5 easing + staggered
+ * Entrance animation uses framer-motion with brand easing + staggered
  * children so pills appear gently instead of flashing in.
  */
 export function AgentUsagePills({
@@ -165,7 +165,7 @@ const TONE_CLASS: Record<AgentMeta['tone'], string> = {
 };
 
 // ---------------------------------------------------------------------------
-// Motion — byte5 brand: gentle, never bouncy
+// Motion — brand: gentle, never bouncy
 // ---------------------------------------------------------------------------
 
 const EASE_OUT: [number, number, number, number] = [0.22, 0.61, 0.36, 1];

@@ -53,8 +53,8 @@ RUN if [ -z "$IDARIA_VERSION" ]; then \
         '==============================================================' \
         'WARNING: IDARIA_VERSION build arg is EMPTY (web-ui image).' \
         '/health will report version "unknown".' \
-        'Fine for a local build. For byte5 Fly use scripts/fly-deploy.sh,' \
-        'otherwise pass --build-arg IDARIA_VERSION=sha-<8>.' \
+        'Fine for a local build. For a release build pass' \
+        '--build-arg IDARIA_VERSION=sha-<8>.' \
         '==============================================================' >&2; \
     fi
 # Next's standalone server listens on 0.0.0.0 when HOSTNAME is unset or set to 0.0.0.0.

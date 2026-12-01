@@ -6,7 +6,7 @@ import { useId, useMemo, useState } from 'react';
  * A single-choice list you can type into — the ARIA 1.2 combobox pattern.
  *
  * WHY IT EXISTS. A native `<select>` is the right control until the list gets
- * long: the byte5 tenant alone publishes thirty teams, and a chat whose topic
+ * long: a large tenant can publish dozens of teams, and a chat whose topic
  * is unset renders as a `19:…` stem, so the alphabetical wall an operator has
  * to scroll is exactly the part they cannot read. Typing to filter is the only
  * affordance that scales with the tenant.

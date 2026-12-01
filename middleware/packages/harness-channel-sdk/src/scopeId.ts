@@ -59,7 +59,7 @@ export const SYSTEM_SCOPE_ORIGINS: readonly SystemScopeOrigin[] = Object.freeze(
  *
  *  - `'http-default'`  — `middleware/src/routes/chat.ts:54`, for any caller that
  *    sends neither `scope` nor `sessionId`.
- *  - `'teams-unknown'` — `omadia-byte5-plugins` `channel-teams/src/teamsBot.ts:440-441`,
+ *  - `'teams-unknown'` — the Teams channel plugin (`channel-teams/src/teamsBot.ts:440-441`),
  *    `conversation?.id ?? 'unknown'` folded into `` `teams-${conversationId}` ``.
  *  - `'unknown'`       — no observed producer in either repository, retained
  *    because it costs nothing and its absence is not provable across every
@@ -194,7 +194,7 @@ export function isAddressableScope(scope: ScopeId): boolean {
  * A channel adapter builds its scope from the conversation id its platform
  * supplies. When that id is missing, the natural `?? 'unknown'` fallback
  * produces a literal that EVERY such turn shares — measured live in
- * `omadia-byte5-plugins` `channel-teams/src/teamsBot.ts:440-441`, where a Teams
+ * the Teams channel plugin (`channel-teams/src/teamsBot.ts:440-441`), where a Teams
  * activity without a conversation id yields `teams-unknown`. That single bucket
  * then keys conversation history and the knowledge-graph partition for every
  * unrelated caller who hits the same gap: the `'http-default'` hole again, in a

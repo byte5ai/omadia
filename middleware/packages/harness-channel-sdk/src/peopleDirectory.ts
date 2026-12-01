@@ -2,7 +2,7 @@
  * People-directory contract — opt-in per channel-kind plugin.
  *
  * Conductor human steps address a person by `principal.ref`. Operators know
- * people by name ("Eskalation an Teresita Biel"), the platform knows them by
+ * people by name ("Eskalation an Jane Doe"), the platform knows them by
  * routing key (Teams: email/UPN, Slack: member id, Discord: user id). The
  * channel plugin is the only party that can translate one into the other —
  * it owns the identity provider, the permissions and the canonical key — so

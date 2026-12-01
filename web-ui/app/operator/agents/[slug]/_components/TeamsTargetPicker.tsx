@@ -46,8 +46,8 @@ import type { TeamsTargetKind } from '@/app/_lib/teamsInstallTarget';
  * kind travels with the id, and the classification below stays what it was
  * built for — reading strings a human typed.
  *
- * EACH HALF IS SEARCHABLE, not a plain dropdown. The byte5 tenant alone
- * publishes thirty teams, and a chat with no topic renders as a `19:…` stem,
+ * EACH HALF IS SEARCHABLE, not a plain dropdown. A large tenant can
+ * publish dozens of teams, and a chat with no topic renders as a `19:…` stem,
  * so an alphabetical list is a wall an operator scrolls rather than reads.
  * {@link SearchableSelect} carries the keyboard and screen-reader contract a
  * `<select>` used to provide for free; what is decided HERE is what the query

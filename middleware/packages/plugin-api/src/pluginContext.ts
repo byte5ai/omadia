@@ -1,5 +1,5 @@
 /**
- * Plugin-facing contract for the @byte5/harness kernel.
+ * Plugin-facing contract for the idaria kernel.
  *
  * A PluginContext is the single, auditable surface through which a plugin's
  * code reaches platform-owned resources. Plugin code never imports the vault,
@@ -2237,7 +2237,7 @@ export interface McpAccessor {
 //
 // One accessor and its six types used to sit at this point in the file. The
 // backing host service was never provided by anything, so the accessor threw on
-// every invocation, and no manifest in this repo, in the private byte5 plugin
+// every invocation, and no manifest in this repo, in the private plugin
 // set, or in any sibling repo ever declared its permission. It was surface
 // area that only looked like a contract. The exact names are listed once, in
 // `packages/plugin-api/CHANGELOG.md`, so a consumer grepping its own source for

@@ -95,7 +95,7 @@ export interface RegistryIndexV1 {
 /**
  * One configured upstream registry. Multi-registry from day one: Core holds a
  * list of these. `token`, when present, is sent as `Authorization: Bearer` on
- * both index and artifact fetches — this is how a private byte5/customer hub
+ * both index and artifact fetches — this is how a private hub
  * is consumed.
  */
 export interface RegistryConfigEntry {
