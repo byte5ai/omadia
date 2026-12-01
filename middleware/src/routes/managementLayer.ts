@@ -189,7 +189,7 @@ export function createOperatorDefaultAgentsRouter(options: ManagementLayerRouter
       // connected system is confirmed explicitly, and audited.
       let broadReachAudit: AuditEntryInput | undefined;
       if (agentId !== null && options.reachSources) {
-        // ADR-0365 — the instance entry: that agent holds the base modules
+        // ADR-0366 — the instance entry: that agent holds the base modules
         // only. Re-saving the agent that already is the instance default
         // widens nothing (an upgraded default may still carry inactive rows).
         const isInstanceEntry = principal === null && body.channel_type === null;

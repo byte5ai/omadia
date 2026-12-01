@@ -567,7 +567,7 @@ liest pro Aufruf (`PrivacyGuardServiceDeps.agentNames`) und nimmt die Namen in
 jeder Turn-Maskierung und in jedem Stored-Text-Scope aus. Regeln:
 `docs/security-architecture.md` §6f.
 
-### Basis-Module und Kernel-Capabilities; der Instanz-Standard hält nur die Basis (ADR-0365)
+### Basis-Module und Kernel-Capabilities; der Instanz-Standard hält nur die Basis (ADR-0366)
 
 Ein Tool, das der Kernel selbst registriert (kein besitzendes Plugin), ist entweder ein
 **Basis-Modul** oder eine **Kernel-Capability** (`harness-orchestrator/src/kernelCapabilities.ts`):
@@ -601,7 +601,7 @@ lassen sich am Standard weiter anlegen, laufen dort aber nicht (Laufzeit-Regel).
 **Upgrade:** Migration `0128` gibt jedem bestehenden Nicht-Facilitator-Agenten außer dem
 Instanz-Standard eine `kernel:*`-Zeile pro Capability; neue Agenten starten ohne. Zeilen, die der
 Standard schon hat, bleiben gespeichert, wirken aber nicht. Die Registry loggt sie einmal pro
-Änderung (`grants inactive (ADR-0365)`).
+Änderung (`grants inactive (ADR-0366)`).
 
 ### Credential-Broker als Kernel-Capability `credentialBroker@1` (#2319, ADR-0290, ADR-0355)
 
@@ -5952,7 +5952,7 @@ Die Schwellen der drei Schichten und die Reserve für Geräte-Cookies sind Konst
 |---|---|
 | `MCP_STDIO_ENABLED` | `true`/`false`, Default `true` (Verhalten wie vor #1342). Ein stdio-MCP-Server startet seine Kommandozeile als Kindprozess der Middleware, mit deren OS-User, Dateisystem und Netz. `false` schaltet das ab: Anlegen wird mit 400 `mcp_stdio_disabled` / `code: stdio_disabled` abgelehnt, manuell (`POST /api/v1/operator/mcp-servers` mit `transport: stdio`) wie per Katalog-Import (`POST …/mcp-servers/from-registry`, der auf einen stdio-/`npx`-Eintrag auflöst). Bestehende stdio-Zeilen bleiben gespeichert, werden aber beim Verbinden abgewiesen (Discover → 502 `mcp_discover_failed` / `code: stdio_disabled`, Re-Scan aller Server, periodischer Re-Scan, Tool-Aufrufe zur Laufzeit); es wird kein Prozess gestartet. Der Compose-Stack setzt `false` (`middleware/compose.defaults.env`, ADR-0211, #1914): ein stdio-Kind läuft unter dem Middleware-User und kann `/proc/1/environ` (`VAULT_KEY`, `DATABASE_URL`) und `/data` lesen. Wieder einschalten mit `MCP_STDIO_ENABLED=true` in `middleware/.env`. |
 | `MCP_STDIO_RUN_AS` | Optional, POSIX-Benutzername (#2306, ADR-0270). Jedes stdio-MCP-Kind startet über `sudo -n -E -H -u <user> --`; das Image setzt `idaria-mcp`, legt den System-User an und liefert die sudoers-Regel (`node ALL=(idaria-mcp) NOPASSWD:SETENV: ALL`, `!use_pty`, `runcwd=~`). Das Kind läuft unter eigener UID: kein Lesen von `/proc/1/environ` (`VAULT_KEY`, `DATABASE_URL`, Provider-Keys) und kein Zugriff auf `/data` (Entrypoint setzt `0700`). Gesetzt und der Wechsel klappt nicht (Probe `sudo … -- true`, Erfolg gecacht, Fehler 30 s): Connect wird mit `code: stdio_isolation_unavailable` abgewiesen (Discover → 502 `mcp_discover_failed`), kein Prozess, kein Fallback. Ungesetzt (from-source, Desktop): Kind läuft unter dem Middleware-User. Die Env des Kinds ist immer bereinigt: SDK-Basis + `LANG`/`LC_ALL`/`LC_CTYPE`/`TZ` + Config-Env der Zeile (`stdioLaunch`). Ein `/bin/sh`-Shim setzt `umask 077` und pro Server einen eigenen npm-Cache (`$HOME/.npm-cache/<sha256(id)[:16]>`); er ist zugleich Supervisor (#2329, ADR-0317): Server in eigener Prozessgruppe (`setsid`), bei SIGTERM oder totem sudo-Elternprozess TERM an die Gruppe, nach `MCP_STDIO_STOP_GRACE_S` (3 s) KILL — kein Waisenprozess unter `idaria-mcp`. Alle stdio-Server teilen den einen User und können gegenseitig ihre Config-Werte lesen (Restrisiko ADR-0270). Netz und CPU teilt das Kind weiter mit der Middleware. `GET /mcp-servers` meldet `stdioIsolationError`, wenn die Probe scheitert. |
-| `REGISTRY_URLS` | JSON-Liste `[{name,url,token?}]` der Plugin-Registries (Hub-Quellen). Wird **nur beim ersten Boot** gelesen (#1483): `seedRegistriesOnFirstBoot` schreibt die Liste nach `platform_settings` → `registry.list`; danach verwaltet Admin · Registries sie, und eine geleerte Liste bleibt über Neustarts leer. Ungesetzt → `hub.idaria.ai`; `'[]'` → Instanz ohne Registry (ZIP-Upload geht weiter). DB-loser Boot seedet weiterhin bei jedem Start. |
+| `REGISTRY_URLS` | JSON-Liste `[{name,url,token?}]` der Plugin-Registries (Hub-Quellen). Wird **nur beim ersten Boot** gelesen (#1483): `seedRegistriesOnFirstBoot` schreibt die Liste nach `platform_settings` → `registry.list`; danach verwaltet Admin · Registries sie, und eine geleerte Liste bleibt über Neustarts leer. Ungesetzt → `registry.idaria.ai` (ADR-0365; ältere Instanzen mit `hub.idaria.ai` laden dort weiter); `'[]'` → Instanz ohne Registry (ZIP-Upload geht weiter). DB-loser Boot seedet weiterhin bei jedem Start. |
 | `REGISTRY_FETCH_TIMEOUT_MS` | Deadline für den Index-Abruf einer Registry, Body inklusive (#1458). Default `5000`, Werte über `8000` werden geklemmt, damit `GET /api/v1/store/plugins` unter dem 10-s-Budget der Web-UI (`RSC_FETCH_TIMEOUT_MS`) antwortet. Ergebnisse cacht `RegistryClient` pro Registry (5 min ok, 60 s Fehler), parallele Anfragen teilen einen Abruf, jede Admin-Änderung leert den Cache. Artefakt-Downloads haben eine eigene 120-s-Deadline. |
 | `MCP_RESCAN_INTERVAL_MS` | Intervall des periodischen Re-Scans aller aktiven MCP-Server in ms (`src/index.ts`), Default 6 h, `0` schaltet ihn ab. Prüft bei jedem Lauf dieselbe Outbound-Regel und denselben stdio-Schalter wie ein manueller Discover. |
 
@@ -7216,7 +7216,7 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
-- **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0365) — Reste:** Kernel und API stehen
+- **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen
   (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des
   Instanz-Standards, 409 `default_agent_base_only`, Migration 0128). Offen: Admin-UI in
   `idaria-admin` (Kernel-Capabilities im Agent-Editor und im First-Run-Picker, inaktive Grants

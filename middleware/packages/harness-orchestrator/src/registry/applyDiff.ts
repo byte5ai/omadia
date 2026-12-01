@@ -370,7 +370,7 @@ export function buildForAgent(
       // #2045 — the speaker every answer of this agent carries.
       speaker: speakerFor(agent),
       ...(runtime.agentDirectory ? { agentDirectory: runtime.agentDirectory } : {}),
-      // ADR-0365 — the instance default holds the base modules only (asked live).
+      // ADR-0366 — the instance default holds the base modules only (asked live).
       ...(runtime.isInstanceDefault ? { isInstanceDefault: runtime.isInstanceDefault } : {}),
       ...(runtime.baseModulesOnly === true ? { baseModulesOnly: true } : {}),
       // #2042 — the active users' names; a namesake own name stays masked.

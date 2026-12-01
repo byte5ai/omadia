@@ -104,7 +104,7 @@ async function put(h: Harness, body: Record<string, unknown>) {
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }
 
-// ADR-0365 — the broad-reach confirmation binds per-user and per-channel
+// ADR-0366 — the broad-reach confirmation binds per-user and per-channel
 // defaults; the instance entry holds the base modules only (below).
 const CHANNEL = { principal: null, channel_type: 'teams', agent_slug: 'mira' };
 const INSTANCE = { principal: null, channel_type: null, agent_slug: 'mira' };
@@ -141,7 +141,7 @@ describe('#2054 — a default agent with every connected system is confirmed and
   });
 });
 
-describe('ADR-0365 — the instance default agent holds the base modules only', () => {
+describe('ADR-0366 — the instance default agent holds the base modules only', () => {
   let h: Harness | undefined;
   afterEach(async () => {
     await h?.close();

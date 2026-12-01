@@ -1868,7 +1868,7 @@ have no orchestrator of their own (canvas, unbound channel keys, routines
 created before migration 0005) are refused instead of answered with every
 plugin's tools. Set a standard orchestrator under Orchestrators.
 
-**Superseded in part by ADR-0365 (2026-12-01).** "Kernel-registered tools stay
+**Superseded in part by ADR-0366 (2026-12-01).** "Kernel-registered tools stay
 ungated" and "the legacy single-Agent boot stays ungated" above no longer hold:
 
 - A kernel tool without an owning plugin is a **base module** (`memory`,

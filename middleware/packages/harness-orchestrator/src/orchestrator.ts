@@ -822,7 +822,7 @@ export interface OrchestratorOptions {
    */
   archetypeOmissions?: { readonly memory?: boolean; readonly toolGrant?: boolean };
   /**
-   * ADR-0365 — asked on every grant check: true while this agent may hold the
+   * ADR-0366 — asked on every grant check: true while this agent may hold the
    * base modules only (it is the instance default, or the registry-less legacy
    * build). Plugin tools, MCP and helper tools and every kernel capability are
    * then refused, whatever grant rows exist. Absent = never.
@@ -3315,7 +3315,7 @@ export class Orchestrator {
   /** #2088 — see `OrchestratorOptions.archetypeOmissions`. */
   private readonly omitsMemory: boolean;
   private readonly grantedToolsOnly: boolean;
-  /** ADR-0365 — see `OrchestratorOptions.baseModulesOnly`. */
+  /** ADR-0366 — see `OrchestratorOptions.baseModulesOnly`. */
   private readonly baseModulesOnlyPredicate: (() => boolean) | undefined;
   /** #332 Layer 3 (gap-closure) — standing forced-consult tool name, if any. */
   private readonly requiredConsultToolName: string | undefined;
@@ -11208,7 +11208,7 @@ export class Orchestrator {
    *
    * Same rule as {@link isPluginGranted} for plugin-owned tools. A
    * kernel-registered tool (no `agentId`) is a base module or a kernel
-   * capability (ADR-0365, `kernelCapabilities.ts`). The one exception is
+   * capability (ADR-0366, `kernelCapabilities.ts`). The one exception is
    * `memory`: the provider
    * plugin only backs the store, while what an Agent reads and writes is
    * scoped per Agent by the kernel (`memoryToolHandler` / the turn binder), so
@@ -11234,7 +11234,7 @@ export class Orchestrator {
     if (name === MEMORY_TOOL_NAME) return !this.omitsMemory;
     // #2060 — a facilitator keeps its stricter rule: its granted plugins' tools only.
     if (this.grantedToolsOnly) return this.isPluginGranted(pluginId);
-    // ADR-0365 — a tool no plugin owns is a base module or a kernel capability.
+    // ADR-0366 — a tool no plugin owns is a base module or a kernel capability.
     // A tool scoped to this agent (its internal helpers) is its own.
     if (pluginId === undefined && orchestratorScope === undefined) {
       // A domain tool without an owner (MCP grant, internal helper) reaches
@@ -11253,14 +11253,14 @@ export class Orchestrator {
     return this.isPluginGranted(pluginId);
   }
 
-  /** ADR-0365 — this agent holds the base modules and nothing else right now. */
+  /** ADR-0366 — this agent holds the base modules and nothing else right now. */
   private isBaseModulesOnly(): boolean {
     return this.baseModulesOnlyPredicate?.() === true;
   }
 
   /**
    * The grant check for a domain tool (plugin domain tools, MCP grants,
-   * internal helpers, `consult`). ADR-0365 — on a base-only agent only
+   * internal helpers, `consult`). ADR-0366 — on a base-only agent only
    * `consult` passes.
    */
   private isDomainToolGranted(tool: DomainTool): boolean {
@@ -11268,7 +11268,7 @@ export class Orchestrator {
     return this.isPluginGranted(tool.agentId);
   }
 
-  /** ADR-0365 — the grant check for a kernel tool this class dispatches itself. */
+  /** ADR-0366 — the grant check for a kernel tool this class dispatches itself. */
   private isKernelBuiltinGranted(name: string): boolean {
     if (this.grantedToolsOnly) return false;
     return isKernelToolGranted(name, {
@@ -12315,7 +12315,7 @@ export class Orchestrator {
     if (this.suggestFollowUpsTool) tools.push(suggestFollowUpsToolSpec);
     // #1976 — only on a turn that can carry an upload.
     if (this.readAttachmentTool && turnMayCarryUploads()) tools.push(readAttachmentToolSpec);
-    // ADR-0365 — the calendar reaches a third-party system: a kernel capability.
+    // ADR-0366 — the calendar reaches a third-party system: a kernel capability.
     if (this.findFreeSlotsTool && this.isKernelBuiltinGranted(FIND_FREE_SLOTS_TOOL_NAME)) {
       tools.push(findFreeSlotsToolSpec);
     }

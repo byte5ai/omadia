@@ -355,7 +355,7 @@ describe('#2054 — reach, broad-reach confirmation and first-run flow', () => {
         [ODOO, true],
         [SEARCH, true],
         [TEAMS, false],
-        // ADR-0365 — the kernel capabilities, granted like capability plugins.
+        // ADR-0366 — the kernel capabilities, granted like capability plugins.
         ...kernelCapabilityEntries().map((c) => [c.id, true]),
       ],
     );
@@ -371,7 +371,7 @@ describe('#2054 — reach, broad-reach confirmation and first-run flow', () => {
       [ODOO, SEARCH],
       'capability plugins only, nothing preselected',
     );
-    // ADR-0365 — and every kernel capability next to them.
+    // ADR-0366 — and every kernel capability next to them.
     assert.deepEqual(
       offered.filter((id) => id.startsWith('kernel:')).sort(),
       kernelCapabilityEntries().map((c) => c.id).sort(),

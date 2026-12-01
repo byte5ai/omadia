@@ -36,7 +36,7 @@ changelog.
 
 ## [Unreleased]
 
-### Security — the instance default agent holds only the base modules; kernel tools are grants (ADR-0365) (2026-12-01)
+### Security — the instance default agent holds only the base modules; kernel tools are grants (ADR-0366) (2026-12-01)
 
 The agent that answers unaddressed traffic (instance entry of the default-agent table, formerly
 "Standard Orchestrator") holds the base modules and nothing else. Every further capability goes to
@@ -67,8 +67,17 @@ a named agent through an explicit grant.
   not a facilitator, except the instance default, gets one enabled `kernel:*` row per capability, so no named
   agent loses a tool on upgrade. New agents start without.
 - **Upgrade:** grant rows the instance default already has stay stored but unused; the registry
-  logs them once (`grants inactive (ADR-0365)`). Canvas deterministic actions on plugin tools need
+  logs them once (`grants inactive (ADR-0366)`). Canvas deterministic actions on plugin tools need
   a named agent.
+
+### Feat — the public registry default is registry.idaria.ai (ADR-0365) (2026-12-01)
+
+A new instance seeds `idaria-public` → `https://registry.idaria.ai` instead of
+`https://hub.idaria.ai` (`DEFAULT_REGISTRY` in `registryConfigStore.ts`). The registry service
+runs headless there; `hub.idaria.ai` is the website's plugin catalog and forwards the registry
+paths with download URLs on its own host, so instances that have the old URL stored keep
+installing unchanged. Stored registry lists are not migrated. `.env.example`,
+`docs/creating-plugins.md` and the handoff name the new URL.
 
 ### Feature — operator UI: canvas of channels, agents and connected systems (2026-12-01)
 

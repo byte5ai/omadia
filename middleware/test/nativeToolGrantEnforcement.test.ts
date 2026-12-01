@@ -137,7 +137,7 @@ test('base modules and memory stay available to every agent; a kernel capability
   );
 
   assert.equal(orch.isToolGranted('read_attachment', undefined), true);
-  // ADR-0365 — a kernel tool beyond the base modules is a grant.
+  // ADR-0366 — a kernel tool beyond the base modules is a grant.
   assert.equal(orch.isToolGranted('run_stored_process', undefined), false);
   assert.equal(granted.isToolGranted('run_stored_process', undefined), true);
   // The memory provider only backs the store; the kernel scopes what each

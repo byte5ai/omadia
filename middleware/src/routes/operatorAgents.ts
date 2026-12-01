@@ -2223,7 +2223,7 @@ export function createOperatorAgentsRouter(
       .filter((g) => g.enabled !== false && !held.has(g.pluginId))
       .map((g) => g.pluginId)
       .filter((id) => {
-        // ADR-0365 — a kernel capability is granted like a capability plugin.
+        // ADR-0366 — a kernel capability is granted like a capability plugin.
         if (isKernelCapabilityGrantId(id)) return false;
         const plugin = catalog.get(id)?.plugin;
         if (isCapabilityPlugin(plugin)) return false;
@@ -2507,7 +2507,7 @@ export function createOperatorAgentsRouter(
           ? [{ id: plugin.id, name: plugin.name, kind: plugin.kind as string }]
           : [];
       })
-      // ADR-0365 — the kernel capabilities are offered next to the plugins.
+      // ADR-0366 — the kernel capabilities are offered next to the plugins.
       .concat(kernelCapabilityEntries().map((c) => ({ id: c.id, name: c.name, kind: 'tool' })))
       .sort((a, b) => a.name.localeCompare(b.name));
   };
@@ -2546,7 +2546,7 @@ export function createOperatorAgentsRouter(
       }
       const offered = new Set(installedCapabilities().map((c) => c.id));
       const pluginIds = [...new Set(body.plugin_ids)];
-      // ADR-0365 — a kernel capability may be picked like a capability plugin.
+      // ADR-0366 — a kernel capability may be picked like a capability plugin.
       const notOffered = pluginIds.filter((id) => !offered.has(id) && !isKernelCapabilityGrantId(id));
       if (notOffered.length > 0) {
         res.status(400).json({
@@ -3552,7 +3552,7 @@ export function createOperatorAgentsRouter(
         live.store.listAgentPlugins(agent.id),
       ]);
       const capabilities = rows
-        // ADR-0365 — kernel capability grants travel with the template too.
+        // ADR-0366 — kernel capability grants travel with the template too.
         .filter(
           (r) =>
             r.enabled &&
@@ -5347,7 +5347,7 @@ export function createOperatorAgentsRouter(
             capability: isCapabilityPlugin(p),
           } satisfies AgentPluginCatalogEntry;
         });
-      // ADR-0365 — kernel capabilities are granted like capability plugins.
+      // ADR-0366 — kernel capabilities are granted like capability plugins.
       const kernelEntries: AgentPluginCatalogEntry[] = kernelCapabilityEntries().map((c) => ({
         id: c.id,
         name: c.name,

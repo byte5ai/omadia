@@ -1982,7 +1982,7 @@ async function main(): Promise<void> {
     if (owner === undefined) return true; // nothing to run — invoke answers undefined
     const registry =
       serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry');
-    // ADR-0365 — without a registry the legacy bundle is the instance default
+    // ADR-0366 — without a registry the legacy bundle is the instance default
     // and holds the base modules only: no plugin tool runs here.
     if (!registry) return false;
     // #2055 — the canvas runs on the instance's default agent.
@@ -7009,7 +7009,7 @@ async function main(): Promise<void> {
   // (Postgres) when a graphPool is present, else an in-memory KV (DB-less boot
   // re-seeds the default each start). Bearer tokens live in the encrypted
   // vault. Seeded on first boot only (#1483) from REGISTRY_URLS ('[]' = none),
-  // else the public default hub.idaria.ai. The live RegistryClient is reloaded from the store here and
+  // else the public default registry.idaria.ai. The live RegistryClient is reloaded from the store here and
   // again after every admin mutation, so changes apply without a restart.
   const registrySettings: RegistrySettingsKV = graphPool
     ? new PlatformSettingsStore(graphPool)

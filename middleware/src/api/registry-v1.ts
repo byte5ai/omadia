@@ -1,6 +1,6 @@
 // ===========================================================================
 // Registry API v1 — the `index.json` contract shared between idaria Core and
-// a remote plugin registry (hub.idaria.ai and any private/customer hub).
+// a remote plugin registry (registry.idaria.ai and any private/customer hub).
 // ---------------------------------------------------------------------------
 // The registry is intentionally DUMB (npm-style): it serves a machine-readable
 // catalog + ZIP artifacts. The smart client is idaria Core (`RegistryClient`),
@@ -99,7 +99,7 @@ export interface RegistryIndexV1 {
  * is consumed.
  */
 export interface RegistryConfigEntry {
-  /** Base URL, e.g. `https://hub.idaria.ai`. Doubles as the host allowlist. */
+  /** Base URL, e.g. `https://registry.idaria.ai`. Doubles as the host allowlist. */
   url: string;
   /** Stable short name used to namespace entries + label the source. */
   name: string;

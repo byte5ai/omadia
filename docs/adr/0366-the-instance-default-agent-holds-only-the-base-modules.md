@@ -1,4 +1,4 @@
-# 0365 — The instance default agent holds only the base modules; every further capability is an explicit grant
+# 0366 — The instance default agent holds only the base modules; every further capability is an explicit grant
 
 ## Status
 

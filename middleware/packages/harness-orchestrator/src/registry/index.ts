@@ -190,7 +190,7 @@ export class OrchestratorRegistry {
   /** #2043 — the grants each active facilitator was BUILT with (see
    *  `withEngineGrantDrift`), by slug. */
   private readonly facilitatorGrants = new Map<string, string>();
-  /** ADR-0365 — the inactive default grants last logged (`logInactiveDefaultGrants`). */
+  /** ADR-0366 — the inactive default grants last logged (`logInactiveDefaultGrants`). */
   private inactiveDefaultGrantsLogged: string | undefined;
   /**
    * Provisioned channel identities from the last snapshot. Flat, not indexed
@@ -370,7 +370,7 @@ export class OrchestratorRegistry {
   }
 
   /**
-   * ADR-0365 — the instance default agent holds the base modules only. Grant
+   * ADR-0366 — the instance default agent holds the base modules only. Grant
    * rows it still has (an instance upgraded from before the rule) stay stored
    * but are not used; the log names them once per change, so the operator can
    * move them to a named agent.
@@ -388,7 +388,7 @@ export class OrchestratorRegistry {
     if (key === this.inactiveDefaultGrantsLogged) return;
     this.inactiveDefaultGrantsLogged = key;
     if (key === undefined) return;
-    this.log(`registry: instance default agent holds the base modules only — grants inactive (ADR-0365)`, {
+    this.log(`registry: instance default agent holds the base modules only — grants inactive (ADR-0366)`, {
       slug,
       inactive,
     });
@@ -457,7 +457,7 @@ export class OrchestratorRegistry {
     return {
       ...this.options.defaultRuntimeConfig,
       agentDirectory: () => this.guardDirectory(),
-      // ADR-0365 — read live: changing the instance default needs no rebuild.
+      // ADR-0366 — read live: changing the instance default needs no rebuild.
       isInstanceDefault: (slug) => this.instanceDefaultSlug() === slug,
     };
   }

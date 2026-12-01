@@ -70,7 +70,7 @@ export interface BroadReachConfirmationInput {
   /** Who asks (`auditActorFromRequest(req)`). */
   readonly actor: AuditActor;
   /**
-   * ADR-0365 — for `grant`: the agent is the instance default agent; for
+   * ADR-0366 — for `grant`: the agent is the instance default agent; for
    * `default_agent`: the entry is the instance entry. The instance default
    * holds the base modules only, so a change that gives it a grant is refused
    * (409 `default_agent_base_only`), confirmed or not.

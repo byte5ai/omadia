@@ -27,7 +27,7 @@ export type {
 
 // Per-turn Sonnet/Opus routing config (attached to AgentRuntimeConfig).
 export { routeTurnModel } from './modelRouter.js';
-// ADR-0365 — base modules and kernel capabilities.
+// ADR-0366 — base modules and kernel capabilities.
 export {
   BASE_MODULE_TOOL_NAMES,
   KERNEL_CAPABILITY_IDS,

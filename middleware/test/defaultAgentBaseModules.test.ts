@@ -48,7 +48,7 @@ import { requireBroadReachConfirmation } from '../src/agents/broadReachGate.js';
 import { DEFAULT_AGENT_BASE_ONLY, grantsAddedBy } from '../src/agents/defaultAgentBaseOnly.js';
 
 /**
- * ADR-0365 — the instance default agent holds the base modules only; every
+ * ADR-0366 — the instance default agent holds the base modules only; every
  * kernel tool beyond them is a capability an agent holds through a grant.
  */
 

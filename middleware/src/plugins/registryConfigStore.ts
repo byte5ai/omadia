@@ -9,7 +9,7 @@
 //
 // On first boot the store is seeded: from `REGISTRY_URLS` if the operator set
 // it (`'[]'` = no registry), otherwise with the public default
-// `hub.idaria.ai`. After seeding the list is fully admin-editable and the env
+// `registry.idaria.ai`. After seeding the list is fully admin-editable and the env
 // var is no longer consulted — a list the admin emptied stays empty (#1483).
 //
 // Backend-agnostic: the same logic runs against Postgres (PlatformSettingsStore
@@ -23,7 +23,7 @@ import type { SecretVault } from '../secrets/vault.js';
 /** Public default registry seeded when nothing else is configured. */
 export const DEFAULT_REGISTRY: { name: string; url: string } = {
   name: 'idaria-public',
-  url: 'https://hub.idaria.ai',
+  url: 'https://registry.idaria.ai',
 };
 
 /** Synthetic SecretVault owner namespace for registry bearer tokens. Not a
@@ -203,7 +203,7 @@ export class InMemoryRegistrySettings implements RegistrySettingsKV {
 /**
  * Seed the store on first boot, and only then (#1483). `seed` is the parsed
  * `REGISTRY_URLS`: `undefined` when the variable is unset (→ the public
- * default `hub.idaria.ai`), `[]` when the operator set it to `'[]'` (→ no
+ * default `registry.idaria.ai`), `[]` when the operator set it to `'[]'` (→ no
  * registry). Once the list has been written — by this seed or by an admin —
  * this is a no-op, so a list the admin emptied stays empty across restarts.
  * Safe to call on every boot.

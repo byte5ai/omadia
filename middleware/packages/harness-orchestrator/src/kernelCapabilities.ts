@@ -1,5 +1,5 @@
 /**
- * ADR-0365 — which kernel-registered tools an agent holds without a grant
+ * ADR-0366 — which kernel-registered tools an agent holds without a grant
  * (the base modules), and which ones are kernel capabilities it holds only
  * through an explicit grant row.
  *

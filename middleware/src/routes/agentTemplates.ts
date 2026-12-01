@@ -149,7 +149,7 @@ function suggestedCapabilities(
 ): SuggestedCapabilityDto[] {
   const byId = new Map(deps.listPlugins().map((p) => [p.id, p]));
   return template.capabilities.map((id) => {
-    // ADR-0365 — a kernel capability is always there and always grantable.
+    // ADR-0366 — a kernel capability is always there and always grantable.
     if (isKernelCapabilityGrantId(id)) return { plugin_id: id, installed: true, grantable: true };
     const plugin = byId.get(id);
     return {

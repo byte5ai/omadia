@@ -311,14 +311,14 @@ export interface AgentRuntimeConfig {
    */
   readonly grantedPluginIds?: readonly string[];
   /**
-   * ADR-0365 — the agent holds the base modules only. `true` for the
+   * ADR-0366 — the agent holds the base modules only. `true` for the
    * registry-less legacy build; the registry passes {@link isInstanceDefault}
    * instead, because which agent is the instance default changes without a
    * rebuild.
    */
   readonly baseModulesOnly?: boolean;
   /**
-   * ADR-0365 — asked per grant check with this agent's slug: is it the
+   * ADR-0366 — asked per grant check with this agent's slug: is it the
    * instance default agent right now? Set by the registry for every agent.
    */
   readonly isInstanceDefault?: (slug: string) => boolean;
@@ -649,7 +649,7 @@ export function rosterAgentNames(input: {
  * `chatAgent` bundle. Each call produces a fully independent instance set —
  * no mutable state is shared between two calls.
  */
-/** ADR-0365 — the live base-only predicate the orchestrator asks per grant check. */
+/** ADR-0366 — the live base-only predicate the orchestrator asks per grant check. */
 function baseModulesOnlyOption(
   config: AgentRuntimeConfig,
 ): { baseModulesOnly?: () => boolean } {

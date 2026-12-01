@@ -1,4 +1,4 @@
--- ── ADR-0365 — kernel capabilities become grants ──
+-- ── ADR-0366 — kernel capabilities become grants ──
 --
 -- Until now a tool the kernel registers itself (no owning plugin: `execute`,
 -- `publish`, the process tools, `manage_routine`, the trigger tools,

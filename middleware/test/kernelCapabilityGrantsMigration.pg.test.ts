@@ -1,5 +1,5 @@
 /**
- * Migration 0128 (ADR-0365) against a real Postgres: existing standard agents
+ * Migration 0128 (ADR-0366) against a real Postgres: existing standard agents
  * keep the kernel capabilities they had, as visible `kernel:<capability>`
  * grant rows (also agents of plugin-provided archetypes); the instance
  * default, a facilitator and a deleted agent get none. Applied twice, like schema CI does.

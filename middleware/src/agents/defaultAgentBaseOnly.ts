@@ -3,7 +3,7 @@ import type { ProposedGrants } from './broadReachGate.js';
 import type { ReachPluginRow } from './agentReachSources.js';
 
 /**
- * ADR-0365 — the instance default agent holds the base modules and nothing
+ * ADR-0366 — the instance default agent holds the base modules and nothing
  * else. Every write that would give it more is refused with HTTP 409 and this
  * typed error: a plugin or kernel capability grant (`agent_plugins`), an MCP
  * tool grant, or making an agent that holds such grants the instance default.
