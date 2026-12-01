@@ -36,6 +36,13 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: the instance default shows its base-only rule (2026-12-01)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `852dea9` (idaria-admin#16). The plugins tab of
+the instance default agent says that it uses the base modules only, and the default-agent editor,
+the agent detail and the canvas name the refusal `default_agent_base_only` (ADR-0366) instead of a
+generic error.
+
 ### Security — the instance default agent holds only the base modules; kernel tools are grants (ADR-0366) (2026-12-01)
 
 The agent that answers unaddressed traffic (instance entry of the default-agent table, formerly
