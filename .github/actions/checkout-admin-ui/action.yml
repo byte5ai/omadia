@@ -3,16 +3,19 @@
 # builds the UI image or bundles the UI (publish-images, desktop-apps, build)
 # goes through here, so the pin is read and validated in one place.
 #
-# Run it right after the core checkout and BEFORE any global
-# `url.<https>.insteadOf git@github.com:` rewrite: the deploy key authenticates
-# over SSH, and a rewrite to https would send the fetch without it.
+# The admin repository is public since 2026-12-01, so the checkout works
+# without credentials (fork pull requests included). `ssh-key` is optional and
+# only kept for a private mirror; when it is passed, run this action BEFORE any
+# global `url.<https>.insteadOf git@github.com:` rewrite, because the key
+# authenticates over SSH.
 name: Check out the pinned operator UI
 description: Reads admin-ui.json and checks out the pinned idaria-admin commit into ./web-ui.
 
 inputs:
   ssh-key:
-    description: Read-only deploy key of the admin repository (secret IDARIA_ADMIN_DEPLOY_KEY).
-    required: true
+    description: Optional read-only deploy key (secret IDARIA_ADMIN_DEPLOY_KEY). Empty = anonymous checkout of the public repository.
+    required: false
+    default: ''
 
 outputs:
   repository:
@@ -28,8 +31,6 @@ runs:
     - name: Read the pin (admin-ui.json)
       id: pin
       shell: bash
-      env:
-        SSH_KEY_SET: ${{ inputs.ssh-key != '' }}
       run: |
         node -e '
           const fs = require("node:fs");
@@ -45,10 +46,6 @@ runs:
           fs.appendFileSync(process.env.GITHUB_OUTPUT, `repository=${pin.repository}\nref=${pin.ref}\n`);
           console.log(`operator UI pin: ${pin.repository}@${pin.ref}`);
         '
-        if [ "$SSH_KEY_SET" != "true" ]; then
-          echo "::error::IDARIA_ADMIN_DEPLOY_KEY is empty. The operator UI repository is private; add the read-only deploy key as a repository secret and pass it to this workflow (fork pull requests never receive it)."
-          exit 1
-        fi
 
     - name: Check out ${{ steps.pin.outputs.repository }}@${{ steps.pin.outputs.ref }}
       uses: actions/checkout@v7

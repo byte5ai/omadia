@@ -26,6 +26,49 @@ Ohne Doku-Update ist eine Änderung **nicht fertig**, selbst wenn der Build grü
 
 Wenn die Zuordnung unklar ist: lieber in CHANGELOG notieren als gar nicht — später konsolidieren.
 
+## Setup für Agenten (Core + Operator-UI)
+
+Das Produkt besteht aus zwei Repos (ADR 0364): `byte5ai/idaria` (dieses, Backend) und
+`byte5ai/idaria-admin` (Operator-UI). Der Core pinnt in `admin-ui.json` den UI-Commit, den er
+ausliefert. Ein Agent kann die Entwicklungsumgebung vollständig selbst aufsetzen; die Schritte
+sind so geschrieben, dass sie ohne Rückfrage durchlaufen.
+
+**Voraussetzungen prüfen, nicht annehmen:** `node -v` (22.22.x, siehe `.nvmrc`),
+`docker compose version` (v2), `git --version`. Fehlt etwas: stoppen und melden, nichts
+systemweit installieren.
+
+**Stack aus dem Quelltext starten** (aus dem Repo-Root, in einem Worktree oder frischen Klon):
+
+~~~bash
+node scripts/admin-ui-checkout.mjs      # klont byte5ai/idaria-admin am Pin nach ./web-ui (gitignored)
+docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build
+docker compose ps                       # middleware und web-ui müssen "healthy" werden
+curl -fsS http://localhost:8080/health  # Kernel, meldet version
+curl -fsS http://localhost:3333/health  # UI, meldet service "idaria-admin"
+docker compose logs middleware | grep "setup token"
+~~~
+
+- `middleware/.env` ist optional (`cp middleware/.env.example middleware/.env`); der Kernel startet
+  ohne LLM-Key. Secrets nie ausgeben, nie committen.
+- Den ersten Admin legt der Mensch im Browser an (`http://localhost:3333`, Setup-Token aus dem
+  Log). Der Agent meldet Token-Zeile und URLs und stoppt dort.
+- Ports sind an `127.0.0.1` gebunden. Sind 3333, 8080 oder 5432 belegt: melden, keine fremden
+  Prozesse beenden.
+- Aufräumen: `docker compose down` (Daten bleiben) bzw. `down -v` nur auf ausdrücklichen Wunsch.
+
+**Nur am Kernel arbeiten:** `cd middleware && npm install && npm run dev` (Port aus `PORT`,
+Default 3979; Postgres z. B. über `docker compose up -d postgres`). Gates vor einem PR:
+`npm run lint`, `npm run typecheck`, `npm test` in `middleware/`.
+
+**An der UI arbeiten:** nie in `./web-ui` dieses Repos committen (das ist ein Checkout am Pin).
+Eigener Klon bzw. Worktree von `byte5ai/idaria-admin`, dort `cp .env.example .env.local`
+(`MIDDLEWARE_URL` zeigt auf den laufenden Kernel, ohne `/api`), `npm install`, `npm run dev`
+(Port 3400). Regeln und Gates stehen in dessen `AGENTS.md`/`CLAUDE.md`.
+
+**UI-Änderung ausliefern:** (1) PR in `idaria-admin` mergen, (2) hier einen PR öffnen, der `ref`
+in `admin-ui.json` auf den vollen 40-stelligen Commit setzt. Der CI-Job `admin-ui pin` baut das
+UI-Image aus genau diesem Commit. Mit `feat:`/`fix:` im Titel entsteht daraus ein Release.
+
 ## Einstiegsreihenfolge für eine neue Session
 
 1. `AGENTS.md` (dieses Dokument)

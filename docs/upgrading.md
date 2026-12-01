@@ -372,7 +372,7 @@ tag as the middleware.
 - **Building from source** (`docker-compose.build.yaml`, the desktop app): the
   repository no longer contains `web-ui/`. Run `node scripts/admin-ui-checkout.mjs`
   from the repository root first; it checks out the pinned commit into `./web-ui`.
-  While the admin repository is private this needs GitHub access to it.
+  The admin repository is public; the checkout needs no credentials.
 
 ## Upgrading past v0.210.0 — stdio MCP servers run as their own OS user
 

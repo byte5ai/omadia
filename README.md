@@ -82,11 +82,71 @@ pass the Privacy Shield on their way to your LLM provider. The
 [architecture overview](docs/architecture.md) walks through the component map
 and request flow.
 
-This repository holds the backend: the kernel, the built-in plugins, the
-desktop shell and the deployment files. The operator UI is developed in
-[`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin); each core
-commit pins the UI commit it ships (`admin-ui.json`), and a release publishes
-both images under one version.
+## Two repositories
+
+idaria is split into a backend and an operator UI (ADR
+[0364](docs/adr/0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md)):
+
+| Repository | Contains | Stack |
+|---|---|---|
+| [`byte5ai/idaria`](https://github.com/byte5ai/idaria) (this one) | kernel, built-in plugins, desktop shell, deployment files, release pipeline | Node 22, Express, Postgres with pgvector |
+| [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin) | operator UI (admin pages, chat, Builder) | Next.js 16, React 19, next-intl |
+
+The UI talks to the kernel only through the admin API, behind its own
+same-origin proxy (`/bot-api/*`). Each core commit pins the UI commit it ships
+in [`admin-ui.json`](admin-ui.json). A release builds both images from that
+pair and publishes them under one version, so `docker compose up -d` and the
+self-updater keep working as before; the UI image is still called
+`ghcr.io/byte5ai/idaria-web-ui`.
+
+### Develop from source
+
+You need Node 22.22.x, Docker with Compose v2 and git.
+
+```bash
+# 1. Core
+git clone https://github.com/byte5ai/idaria.git && cd idaria
+cp middleware/.env.example middleware/.env        # optional: set ANTHROPIC_API_KEY
+
+# 2. Operator UI at the pinned commit, checked out into ./web-ui (gitignored)
+node scripts/admin-ui-checkout.mjs
+
+# 3. Build and start both from source
+docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build
+docker compose logs middleware | grep "setup token"
+```
+
+The UI is on `http://localhost:3333`, the kernel API on `http://localhost:8080`.
+
+To work on the UI itself, keep the core stack running and start the UI's dev
+server from its own clone:
+
+```bash
+git clone https://github.com/byte5ai/idaria-admin.git && cd idaria-admin
+cp .env.example .env.local                        # MIDDLEWARE_URL=http://127.0.0.1:8080
+npm install && npm run dev                        # http://localhost:3400
+```
+
+A UI change reaches a release in two steps: merge it in `idaria-admin`, then
+open a pull request here that sets `ref` in `admin-ui.json` to the new commit.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) has the checks to run before pushing.
+
+### Set it up with a coding agent
+
+Both repositories carry an `AGENTS.md` (loaded by Claude Code through
+`CLAUDE.md`, read directly by Codex and others) with the setup steps, the
+checks and the rules an agent has to follow. Clone this repository, open it in
+your agent and give it this prompt:
+
+```text
+Read AGENTS.md, section "Setup für Agenten". Set up idaria for development:
+check out the pinned operator UI, build and start the stack from source, wait
+until both /health endpoints answer, and give me the setup token and the URLs.
+Do not change any tracked file.
+```
+
+The agent needs a shell with Docker, Node 22 and git. It reports the one-time
+setup token; you create the first admin in the browser yourself.
 
 ## Build your own agent
 
@@ -125,7 +185,8 @@ Next on the roadmap:
 - **Questions and ideas:** [GitHub Discussions](https://github.com/byte5ai/idaria/discussions)
 - **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) covers the dev setup,
   commit convention and pull-request workflow. Changes to the operator UI go to
-  [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin). The
+  [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin), see
+  [Two repositories](#two-repositories). The
   [Code of Conduct](CODE_OF_CONDUCT.md) applies everywhere.
 - **Security:** report a vulnerability privately as described in
   [`SECURITY.md`](SECURITY.md).
