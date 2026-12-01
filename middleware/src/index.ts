@@ -1982,7 +1982,9 @@ async function main(): Promise<void> {
     if (owner === undefined) return true; // nothing to run — invoke answers undefined
     const registry =
       serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry');
-    if (!registry) return true;
+    // ADR-0366 — without a registry the legacy bundle is the instance default
+    // and holds the base modules only: no plugin tool runs here.
+    if (!registry) return false;
     // #2055 — the canvas runs on the instance's default agent.
     const slug = registry.instanceDefaultSlug();
     const standard = slug ? registry.get(slug)?.built.orchestrator : undefined;

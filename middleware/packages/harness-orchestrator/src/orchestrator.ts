@@ -8,6 +8,7 @@ import {
 import { resolveDisclosureLevelForChannel } from './aiDisclosurePosture.js';
 import { identityPreamble } from './agentIdentityLayers.js';
 import { inferPersonaFamily } from './personaFamily.js';
+import { isKernelToolGranted } from './kernelCapabilities.js';
 import {
   buildAnswerVerbosityTurnBlock,
   DEFAULT_ANSWER_VERBOSITY,
@@ -820,6 +821,13 @@ export interface OrchestratorOptions {
    * Absent = nothing omitted (a standard agent).
    */
   archetypeOmissions?: { readonly memory?: boolean; readonly toolGrant?: boolean };
+  /**
+   * ADR-0366 — asked on every grant check: true while this agent may hold the
+   * base modules only (it is the instance default, or the registry-less legacy
+   * build). Plugin tools, MCP and helper tools and every kernel capability are
+   * then refused, whatever grant rows exist. Absent = never.
+   */
+  baseModulesOnly?: () => boolean;
   /**
    * #332 Layer 3 (gap-closure) — standing, per-orchestrator forced-delegation
    * obligation. When set to one of this orchestrator's whitelisted domain
@@ -3307,6 +3315,8 @@ export class Orchestrator {
   /** #2088 — see `OrchestratorOptions.archetypeOmissions`. */
   private readonly omitsMemory: boolean;
   private readonly grantedToolsOnly: boolean;
+  /** ADR-0366 — see `OrchestratorOptions.baseModulesOnly`. */
+  private readonly baseModulesOnlyPredicate: (() => boolean) | undefined;
   /** #332 Layer 3 (gap-closure) — standing forced-consult tool name, if any. */
   private readonly requiredConsultToolName: string | undefined;
   // systemPrompt is rebuilt live per turn from `buildSystemPrompt()` —
@@ -3481,6 +3491,7 @@ export class Orchestrator {
     this.domainToolsByName = new Map(options.domainTools.map((t) => [t.name, t]));
     this.omitsMemory = options.archetypeOmissions?.memory === true;
     this.grantedToolsOnly = options.archetypeOmissions?.toolGrant === true;
+    this.baseModulesOnlyPredicate = options.baseModulesOnly;
     this.grantedPluginIds = options.grantedPluginIds
       ? new Set(options.grantedPluginIds)
       : undefined;
@@ -10941,6 +10952,13 @@ export class Orchestrator {
     if (name === READ_ATTACHMENT_TOOL_NAME && this.readAttachmentTool) {
       return this.readAttachmentTool.handle(input);
     }
+    if (
+      (name === FIND_FREE_SLOTS_TOOL_NAME || name === BOOK_MEETING_TOOL_NAME) &&
+      !this.isKernelBuiltinGranted(name)
+    ) {
+      console.warn(`[orchestrator] agent "${this.agentId}" attempted un-granted kernel tool "${name}" — refused`);
+      return refuse(`Error: tool \`${name}\` is not available to this agent.`);
+    }
     if (name === FIND_FREE_SLOTS_TOOL_NAME && this.findFreeSlotsTool) {
       return this.findFreeSlotsTool.handle(input);
     }
@@ -10968,7 +10986,7 @@ export class Orchestrator {
       // Refused by NAME without naming the owning plugin: an agent that was
       // never granted a capability has no business learning which plugin holds
       // it from an error string.
-      if (!this.isPluginGranted(domainTool.agentId)) {
+      if (!this.isDomainToolGranted(domainTool)) {
         console.warn(
           `[orchestrator] agent "${this.agentId}" attempted un-granted domain tool "${name}" — refused`,
         );
@@ -11188,8 +11206,10 @@ export class Orchestrator {
   /**
    * #1598 — the grant check for a native (`ctx.tools.register`) tool.
    *
-   * Same rule as {@link isPluginGranted}: kernel-registered tools carry no
-   * `agentId` and stay ungated. The one exception is `memory`: the provider
+   * Same rule as {@link isPluginGranted} for plugin-owned tools. A
+   * kernel-registered tool (no `agentId`) is a base module or a kernel
+   * capability (ADR-0366, `kernelCapabilities.ts`). The one exception is
+   * `memory`: the provider
    * plugin only backs the store, while what an Agent reads and writes is
    * scoped per Agent by the kernel (`memoryToolHandler` / the turn binder), so
    * withholding it would take memory from every Agent the provider was never
@@ -11212,7 +11232,49 @@ export class Orchestrator {
     if (!this.consultationAllows(name)) return false;
     // #2060 — a facilitator has no general memory, whoever provides the store.
     if (name === MEMORY_TOOL_NAME) return !this.omitsMemory;
+    // #2060 — a facilitator keeps its stricter rule: its granted plugins' tools only.
+    if (this.grantedToolsOnly) return this.isPluginGranted(pluginId);
+    // ADR-0366 — a tool no plugin owns is a base module or a kernel capability.
+    // A tool scoped to this agent (its internal helpers) is its own.
+    if (pluginId === undefined && orchestratorScope === undefined) {
+      // A domain tool without an owner (MCP grant, internal helper) reaches
+      // this method from the subscription-CLI and public-MCP dispatchers; it
+      // is not a kernel registration and keeps the domain-tool rule.
+      const domainTool = this.domainToolsByName.get(name);
+      if (domainTool !== undefined && this.nativeTools.get(name) === undefined) {
+        return this.isDomainToolGranted(domainTool);
+      }
+      return isKernelToolGranted(name, {
+        grantedIds: this.grantedPluginIds,
+        baseModulesOnly: this.isBaseModulesOnly(),
+      });
+    }
+    if (this.isBaseModulesOnly()) return false;
     return this.isPluginGranted(pluginId);
+  }
+
+  /** ADR-0366 — this agent holds the base modules and nothing else right now. */
+  private isBaseModulesOnly(): boolean {
+    return this.baseModulesOnlyPredicate?.() === true;
+  }
+
+  /**
+   * The grant check for a domain tool (plugin domain tools, MCP grants,
+   * internal helpers, `consult`). ADR-0366 — on a base-only agent only
+   * `consult` passes.
+   */
+  private isDomainToolGranted(tool: DomainTool): boolean {
+    if (this.isBaseModulesOnly()) return tool === this.consultTool;
+    return this.isPluginGranted(tool.agentId);
+  }
+
+  /** ADR-0366 — the grant check for a kernel tool this class dispatches itself. */
+  private isKernelBuiltinGranted(name: string): boolean {
+    if (this.grantedToolsOnly) return false;
+    return isKernelToolGranted(name, {
+      grantedIds: this.grantedPluginIds,
+      baseModulesOnly: this.isBaseModulesOnly(),
+    });
   }
 
   /** Probe for pre-flight collision messages. */
@@ -12103,6 +12165,7 @@ export class Orchestrator {
    */
   private isOfferableDomainTool(tool: DomainTool): boolean {
     if (tool === this.consultTool) return this.consultOffered();
+    if (this.isBaseModulesOnly()) return false;
     return !this.grantedToolsOnly || this.isPluginGranted(tool.agentId);
   }
 
@@ -12220,7 +12283,7 @@ export class Orchestrator {
     if (this.domainToolsByName.get(name) !== tool || !this.offeredToolNames().has(name)) {
       throw new Error(`fast path: tool ${name} is no longer offered`);
     }
-    if (!this.isToolAvailable(tool.agentId) || !this.isPluginGranted(tool.agentId)) {
+    if (!this.isToolAvailable(tool.agentId) || !this.isDomainToolGranted(tool)) {
       throw new Error(`fast path: tool ${name} is not available to this agent`);
     }
     if (!turnContext.current()?.mcpUserKey) {
@@ -12252,8 +12315,13 @@ export class Orchestrator {
     if (this.suggestFollowUpsTool) tools.push(suggestFollowUpsToolSpec);
     // #1976 — only on a turn that can carry an upload.
     if (this.readAttachmentTool && turnMayCarryUploads()) tools.push(readAttachmentToolSpec);
-    if (this.findFreeSlotsTool) tools.push(findFreeSlotsToolSpec);
-    if (this.bookMeetingTool) tools.push(bookMeetingToolSpec);
+    // ADR-0366 — the calendar reaches a third-party system: a kernel capability.
+    if (this.findFreeSlotsTool && this.isKernelBuiltinGranted(FIND_FREE_SLOTS_TOOL_NAME)) {
+      tools.push(findFreeSlotsToolSpec);
+    }
+    if (this.bookMeetingTool && this.isKernelBuiltinGranted(BOOK_MEETING_TOOL_NAME)) {
+      tools.push(bookMeetingToolSpec);
+    }
     // Plugin-contributed native tools (registered via ctx.tools.register).
     // Live-ingested: activating a tool-kind plugin makes its spec appear on
     // the next iteration without requiring an orchestrator rebuild.

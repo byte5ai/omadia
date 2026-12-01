@@ -1868,6 +1868,23 @@ have no orchestrator of their own (canvas, unbound channel keys, routines
 created before migration 0005) are refused instead of answered with every
 plugin's tools. Set a standard orchestrator under Orchestrators.
 
+**Superseded in part by ADR-0366 (2026-12-01).** "Kernel-registered tools stay
+ungated" and "the legacy single-Agent boot stays ungated" above no longer hold:
+
+- A kernel tool without an owning plugin is a **base module** (`memory`,
+  `read_attachment`, `ask_user_choice`, `suggest_follow_ups`,
+  `get_chat_participants`, `consult`, `query_knowledge_graph`, `query_dataset`,
+  `deliver_data`) or a **kernel capability** an agent holds only through an
+  `agent_plugins` row `kernel:<capability>` (`kernelCapabilities.ts`). An
+  unclassified kernel tool is refused for every agent with a grant set.
+- The **instance default agent** (instance entry of the default-agent table)
+  holds the base modules only, checked live on every grant check: plugin, MCP,
+  helper and capability tools are refused whatever rows it has. The canvas,
+  unbound channel keys and ownerless routines run on it and therefore base-only.
+- The registry-less legacy bundle is built base-only.
+- Writes that widen the instance default are refused with 409
+  `default_agent_base_only` (`requireBroadReachConfirmation`, `instanceDefault`).
+
 ## 5d. Internal helpers stay inside their agent's envelope (#2050)
 
 A DB sub-agent (`agent_subagents`, tool `ask_<name>`, Builder node "helper") is
