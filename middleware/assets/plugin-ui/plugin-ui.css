@@ -2818,6 +2818,9 @@ html.lume-xfade {
     color: var(--fg-muted);
     text-align: center;
   }
+  .harness-empty:not(:first-child) {
+    margin-top: 0.85rem;
+  }
   .harness-btn {
     display: inline-flex;
     align-items: center;
