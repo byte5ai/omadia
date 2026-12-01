@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0365](0365-public-registry-default-is-registry-idaria-ai.md) (the public default is `https://registry.idaria.ai`; `hub.idaria.ai` stays a working alias)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively from the code on main); robustness rules from #1458, #1482, #1483

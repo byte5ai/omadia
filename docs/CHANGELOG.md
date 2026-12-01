@@ -36,6 +36,15 @@ changelog.
 
 ## [Unreleased]
 
+### Feat — the public registry default is registry.idaria.ai (ADR-0365) (2026-12-01)
+
+A new instance seeds `idaria-public` → `https://registry.idaria.ai` instead of
+`https://hub.idaria.ai` (`DEFAULT_REGISTRY` in `registryConfigStore.ts`). The registry service
+runs headless there; `hub.idaria.ai` is the website's plugin catalog and forwards the registry
+paths with download URLs on its own host, so instances that have the old URL stored keep
+installing unchanged. Stored registry lists are not migrated. `.env.example`,
+`docs/creating-plugins.md` and the handoff name the new URL.
+
 ### Docs — two-repository setup in README and AGENTS.md; the UI checkout needs no credentials (2026-12-01)
 
 `byte5ai/idaria-admin` is public since 2026-12-01 (owner decision, MIT like the core). `README.md`
