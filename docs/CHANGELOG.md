@@ -36,6 +36,16 @@ changelog.
 
 ## [Unreleased]
 
+### Fix — desktop release: the Intel macOS leg builds pgvector against the runner's SDK (2026-12-01)
+
+Since #2402 the macOS desktop job builds pgvector from source against Homebrew's `postgresql@17`.
+That formula records the SDK it was built with (`MacOSX14.sdk` on Intel) and pgxs passes it as
+`-isysroot`; the `macos-26-intel` runner has no such SDK, so clang found no system headers
+(`'stdio.h' file not found`). The leg failed on every release since, `mac-update-feed` failed with
+it, and `promote-release` left v0.245.0–v0.249.0 as drafts (latest stayed v0.244.0, so Admin →
+Update offered nothing newer). The step now passes `PG_SYSROOT=$(xcrun --sdk macosx
+--show-sdk-path)` to `make`.
+
 ### Feature — operator UI: the instance default shows its base-only rule (2026-12-01)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `852dea9` (idaria-admin#16). The plugins tab of

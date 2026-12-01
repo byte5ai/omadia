@@ -347,7 +347,17 @@ jobs:
           # OPTFLAGS="": pgvector defaults to -march=native on x86_64, which would
           # bake the CI runner's CPU into a binary that ships to every Intel Mac
           # ("Illegal instruction" on older CPUs). Build for the baseline instead.
-          make -C "$SRC" PG_CONFIG="$PG_CONFIG" OPTFLAGS=""
+          # PG_SYSROOT: Homebrew's postgresql@17 records the SDK it was built
+          # with (MacOSX14.sdk on the Intel bottle), and pgxs passes it as
+          # -isysroot. The macos-26 Intel runner has no such SDK, so clang found
+          # no system headers ("'stdio.h' file not found"; v0.246.0–v0.249.0
+          # stayed drafts). Point pgxs at the SDK this runner actually has.
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          if [ ! -d "$SDK" ]; then
+            echo "FAIL: xcrun reports no macOS SDK ('$SDK') — pgvector cannot build." >&2
+            exit 1
+          fi
+          make -C "$SRC" PG_CONFIG="$PG_CONFIG" PG_SYSROOT="$SDK" OPTFLAGS=""
           mkdir -p "$NATIVE/lib/postgresql" "$NATIVE/share/postgresql/extension"
           cp "$SRC/vector.dylib" "$NATIVE/lib/postgresql/vector.dylib"
           cp "$SRC/vector.control" "$NATIVE/share/postgresql/extension/"
