@@ -180,7 +180,12 @@ async function harness(): Promise<Harness> {
       ),
     listPluginMcpGrantsForPlugins: () => Promise.resolve([]),
   };
-  const registry = { list: () => [], get: () => undefined, reload: () => Promise.resolve() };
+  const registry = {
+    list: () => [],
+    get: () => undefined,
+    reload: () => Promise.resolve(),
+    instanceDefaultSlug: () => undefined,
+  };
   const app = express();
   app.use(express.json());
   app.use(

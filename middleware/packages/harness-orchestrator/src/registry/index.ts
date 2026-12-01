@@ -190,6 +190,8 @@ export class OrchestratorRegistry {
   /** #2043 — the grants each active facilitator was BUILT with (see
    *  `withEngineGrantDrift`), by slug. */
   private readonly facilitatorGrants = new Map<string, string>();
+  /** ADR-0365 — the inactive default grants last logged (`logInactiveDefaultGrants`). */
+  private inactiveDefaultGrantsLogged: string | undefined;
   /**
    * Provisioned channel identities from the last snapshot. Flat, not indexed
    * per agent: the lookup is always key → agent and the list is one row per
@@ -364,6 +366,32 @@ export class OrchestratorRegistry {
     this.channelIdentities = snap.channelIdentities ?? [];
     this.deletedBindings = bindingsOfTombstones(snap);
     this.adoptSnapshot(snap);
+    this.logInactiveDefaultGrants();
+  }
+
+  /**
+   * ADR-0365 — the instance default agent holds the base modules only. Grant
+   * rows it still has (an instance upgraded from before the rule) stay stored
+   * but are not used; the log names them once per change, so the operator can
+   * move them to a named agent.
+   */
+  private logInactiveDefaultGrants(): void {
+    const slug = this.instanceDefaultSlug();
+    const entry = slug ? this.active.get(slug) : undefined;
+    const inactive = entry
+      ? [
+          ...entry.plugins.filter((p) => p.enabled).map((p) => `plugin:${p.pluginId}`),
+          ...entry.toolGrants.map((g) => `${g.toolKind}:${g.mcpServerId ?? ''}/${g.toolRef}`),
+        ]
+      : [];
+    const key = slug && inactive.length > 0 ? `${slug}\n${inactive.join('\n')}` : undefined;
+    if (key === this.inactiveDefaultGrantsLogged) return;
+    this.inactiveDefaultGrantsLogged = key;
+    if (key === undefined) return;
+    this.log(`registry: instance default agent holds the base modules only — grants inactive (ADR-0365)`, {
+      slug,
+      inactive,
+    });
   }
 
   /** The snapshot routing reads from; the routing view follows it. */
@@ -429,6 +457,8 @@ export class OrchestratorRegistry {
     return {
       ...this.options.defaultRuntimeConfig,
       agentDirectory: () => this.guardDirectory(),
+      // ADR-0365 — read live: changing the instance default needs no rebuild.
+      isInstanceDefault: (slug) => this.instanceDefaultSlug() === slug,
     };
   }
 

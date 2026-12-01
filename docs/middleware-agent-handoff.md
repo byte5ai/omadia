@@ -567,6 +567,42 @@ liest pro Aufruf (`PrivacyGuardServiceDeps.agentNames`) und nimmt die Namen in
 jeder Turn-Maskierung und in jedem Stored-Text-Scope aus. Regeln:
 `docs/security-architecture.md` §6f.
 
+### Basis-Module und Kernel-Capabilities; der Instanz-Standard hält nur die Basis (ADR-0365)
+
+Ein Tool, das der Kernel selbst registriert (kein besitzendes Plugin), ist entweder ein
+**Basis-Modul** oder eine **Kernel-Capability** (`harness-orchestrator/src/kernelCapabilities.ts`):
+
+- **Basis-Module** (jeder Standard-Agent, auch der Instanz-Standard): `memory`, `read_attachment`,
+  `ask_user_choice`, `suggest_follow_ups`, `get_chat_participants`, `consult`,
+  `query_knowledge_graph`, `query_dataset`, `deliver_data`.
+- **Kernel-Capabilities** brauchen eine `agent_plugins`-Zeile `kernel:<capability>`:
+  `sandbox` (`execute`), `publish`, `processMemory`, `routines` (`manage_routine`), `triggers`,
+  `transcription`, `calendar` (`find_free_slots`/`book_meeting`), `selfExtension`. Die
+  Grant-Routen, der First-Run-Flow und Agent-Vorlagen akzeptieren diese Ids wie Capability-Plugins.
+- `credential_request`/`credential_ask` behalten ihren eigenen Grant (ADR-0290).
+- Ein nicht klassifiziertes Kernel-Tool wird bei jedem Agenten mit Grant-Satz abgelehnt (fail
+  closed). Wer ein neues Kernel-Tool ohne Besitzer registriert, trägt es in `kernelCapabilities.ts`
+  **und** in `KERNEL_REGISTERED_TOOLS` von `test/defaultAgentBaseModules.test.ts` ein.
+
+**Instanz-Standard** (Instanz-Eintrag von `agent_default_entries`): `Orchestrator.isToolGranted`
+und die Domain-Tool-Gates fragen das Live-Prädikat `baseModulesOnly`. Die Registry setzt dafür in
+`runtimeConfig()` `isInstanceDefault(slug)` (`instanceDefaultSlug() === slug`). Ist der Agent der
+Instanz-Standard, laufen nur Basis-Module und `consult`. Plugin-, MCP-, Helper- und
+Capability-Tools werden abgelehnt, egal welche Zeilen er hat. Ein Wechsel des Standards braucht
+keinen Rebuild. Das Legacy-Bundle (Boot ohne Registry) wird mit `baseModulesOnly: true` gebaut,
+und `agentToolInvoker` führt ohne Registry kein Plugin-Tool aus.
+
+**Schreibseite:** `requireBroadReachConfirmation({ instanceDefault })` antwortet `409
+default_agent_base_only`, wenn ein Grant (Plugin-Zeile, MCP-Tool-Grant) an den Instanz-Standard
+geht oder ein Agent mit Grants Instanz-Standard werden soll. Entzüge gehen durch, ebenso das
+erneute Speichern des Agenten, der schon Instanz-Standard ist. Helper, Skills und Arbeitsmodi
+lassen sich am Standard weiter anlegen, laufen dort aber nicht (Laufzeit-Regel).
+
+**Upgrade:** Migration `0128` gibt jedem bestehenden Nicht-Facilitator-Agenten außer dem
+Instanz-Standard eine `kernel:*`-Zeile pro Capability; neue Agenten starten ohne. Zeilen, die der
+Standard schon hat, bleiben gespeichert, wirken aber nicht. Die Registry loggt sie einmal pro
+Änderung (`grants inactive (ADR-0365)`).
+
 ### Credential-Broker als Kernel-Capability `credentialBroker@1` (#2319, ADR-0290, ADR-0355)
 
 Zwei native Kernel-Tools, registriert in `credentials/credentialBrokerWiring.ts` (der
@@ -7179,6 +7215,14 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 ---
 
 ## 13. Offene Roadmap
+
+- **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0365) — Reste:** Kernel und API stehen
+  (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des
+  Instanz-Standards, 409 `default_agent_base_only`, Migration 0128). Offen: Admin-UI in
+  `idaria-admin` (Kernel-Capabilities im Agent-Editor und im First-Run-Picker, inaktive Grants
+  des Standards anzeigen und auf einen benannten Agenten verschieben), Kernel-Capabilities in
+  der Reach-Anzeige (`agentReach.ts`), auf `idaria.byte5.net` nach dem Deploy prüfen, welche
+  Grants der Instanz-Standard verliert, und sie auf einen benannten Agenten legen.
 
 - **Operator-UI im eigenen Repo (ADR 0364) — Reste:** Deploy-Key
   `IDARIA_ADMIN_DEPLOY_KEY` (read-only, auf `byte5ai/idaria-admin`) als Repo-Secret

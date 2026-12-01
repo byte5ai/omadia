@@ -132,6 +132,9 @@ const OFFICE_PLUGIN_ID = '@idaria/plugin-office';
 function registry(mode: ExportMode): NativeToolRegistry {
   const r = new NativeToolRegistry();
   r.register('hr_employees', {
+    // Owned by the HR plugin, as in production: an ownerless tool would be an
+    // unclassified kernel tool and refused once a grant set exists (ADR-0365).
+    agentId: '@idaria/plugin-hr',
     handler: () => Promise.resolve(JSON.stringify(HR_ROWS)),
     spec: {
       name: 'hr_employees',

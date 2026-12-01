@@ -189,6 +189,14 @@ export function createOperatorDefaultAgentsRouter(options: ManagementLayerRouter
       // connected system is confirmed explicitly, and audited.
       let broadReachAudit: AuditEntryInput | undefined;
       if (agentId !== null && options.reachSources) {
+        // ADR-0365 — the instance entry: that agent holds the base modules
+        // only. Re-saving the agent that already is the instance default
+        // widens nothing (an upgraded default may still carry inactive rows).
+        const isInstanceEntry = principal === null && body.channel_type === null;
+        const currentInstanceAgent = isInstanceEntry
+          ? (await svc.store.routing.listDefaultEntries()).find((e) => e.principal === null && e.channelType === null)
+              ?.agentId
+          : undefined;
         const gate = await requireBroadReachConfirmation({
           sources: options.reachSources(),
           agent: { id: agentId, slug: body.agent_slug ?? '' },
@@ -196,6 +204,7 @@ export function createOperatorDefaultAgentsRouter(options: ManagementLayerRouter
           currentPlugins: await svc.store.listAgentPlugins(agentId),
           confirmed: body.confirmBroadReach === true,
           actor,
+          instanceDefault: isInstanceEntry && currentInstanceAgent !== agentId,
         });
         if (!gate.ok) {
           res.status(gate.status).json(gate.body);

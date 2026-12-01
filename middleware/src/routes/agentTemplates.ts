@@ -1,5 +1,7 @@
 import { Router, type Request, type Response } from 'express';
 
+import { isKernelCapabilityGrantId } from '@idaria/orchestrator';
+
 import {
   CAPABILITY_PLUGIN_KINDS,
   effectiveKind,
@@ -147,6 +149,8 @@ function suggestedCapabilities(
 ): SuggestedCapabilityDto[] {
   const byId = new Map(deps.listPlugins().map((p) => [p.id, p]));
   return template.capabilities.map((id) => {
+    // ADR-0365 — a kernel capability is always there and always grantable.
+    if (isKernelCapabilityGrantId(id)) return { plugin_id: id, installed: true, grantable: true };
     const plugin = byId.get(id);
     return {
       plugin_id: id,

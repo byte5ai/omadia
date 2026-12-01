@@ -788,6 +788,8 @@ export function createAgentBuilderRouter(
       proposed: { addMcpToolGrants: added },
       confirmed: (req.body as { confirmBroadReach?: unknown } | undefined)?.confirmBroadReach === true,
       actor: auditActorFromRequest(req),
+      // ADR-0365 — the instance default agent holds the base modules only.
+      instanceDefault: l.registry?.instanceDefaultSlug() === agent.slug,
     });
     if (!gate.ok) {
       res.status(gate.status).json(gate.body);

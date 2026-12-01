@@ -36,6 +36,38 @@ changelog.
 
 ## [Unreleased]
 
+### Security — the instance default agent holds only the base modules; kernel tools are grants (ADR-0365) (2026-12-01)
+
+The agent that answers unaddressed traffic (instance entry of the default-agent table, formerly
+"Standard Orchestrator") holds the base modules and nothing else. Every further capability goes to
+a named agent through an explicit grant.
+
+- **Base modules** (`kernelCapabilities.ts`): `memory`, `read_attachment`, `ask_user_choice`,
+  `suggest_follow_ups`, `get_chat_participants`, `consult`, `query_knowledge_graph`,
+  `query_dataset`, `deliver_data`.
+- **Kernel capabilities are grants:** a kernel tool without an owning plugin was ungated for
+  every standard agent. Now it needs an `agent_plugins` row `kernel:<capability>`: `sandbox`,
+  `publish`, `processMemory`, `routines`, `triggers`, `transcription`, `calendar`
+  (`find_free_slots`/`book_meeting`, which bypassed the grant check before), `selfExtension`.
+  An unclassified kernel tool is refused (fail closed); `test/defaultAgentBaseModules.test.ts`
+  keeps the lists complete. The credential broker keeps its own grant (ADR-0290).
+- **Runtime:** `Orchestrator.isToolGranted` and the domain-tool gates ask a live predicate
+  (`baseModulesOnly`, from `registry.instanceDefaultSlug()`), so the instance default refuses
+  plugin, MCP, helper and capability tools whatever rows it has, and switching the default needs
+  no rebuild. The registry-less legacy bundle is built base-only, and `agentToolInvoker` runs no
+  plugin tool without a registry. Ownerless domain tools (MCP grants, helpers) keep the
+  domain-tool rule on the subscription-CLI and public-MCP dispatchers.
+- **Writes:** `requireBroadReachConfirmation` refuses with 409 `default_agent_base_only` a grant
+  to the instance default (plugin rows, MCP tool grants) and making an agent with grants the
+  instance default. Revokes and re-saving the current default pass. Kernel ids are accepted by
+  the grant routes, the first-run flow and agent templates (export and suggestions).
+- **Migration `0128_kernel_capability_grants_for_existing_agents`:** every existing agent that is
+  not a facilitator, except the instance default, gets one enabled `kernel:*` row per capability, so no named
+  agent loses a tool on upgrade. New agents start without.
+- **Upgrade:** grant rows the instance default already has stay stored but unused; the registry
+  logs them once (`grants inactive (ADR-0365)`). Canvas deterministic actions on plugin tools need
+  a named agent.
+
 ### Refactor — the operator UI lives in byte5ai/idaria-admin; the core pins its commit (ADR-0364) (2026-11-30)
 
 `web-ui/` is removed. The operator UI is developed in the separate repository

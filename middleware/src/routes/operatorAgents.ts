@@ -44,6 +44,7 @@ import {
   type ContextMemoryMode,
   type AgentRow,
   type OrchestratorRegistry,
+  isKernelCapabilityGrantId,
   tombstoneSlug,
 } from '@idaria/orchestrator';
 
@@ -2221,6 +2222,8 @@ export function createOperatorAgentsRouter(
       .filter((g) => g.enabled !== false && !held.has(g.pluginId))
       .map((g) => g.pluginId)
       .filter((id) => {
+        // ADR-0365 — a kernel capability is granted like a capability plugin.
+        if (isKernelCapabilityGrantId(id)) return false;
         const plugin = catalog.get(id)?.plugin;
         if (isCapabilityPlugin(plugin)) return false;
         return !(plugin?.kind === 'archetype' && plugin.archetype?.id === own);
@@ -2540,7 +2543,8 @@ export function createOperatorAgentsRouter(
       }
       const offered = new Set(installedCapabilities().map((c) => c.id));
       const pluginIds = [...new Set(body.plugin_ids)];
-      const notOffered = pluginIds.filter((id) => !offered.has(id));
+      // ADR-0365 — a kernel capability may be picked like a capability plugin.
+      const notOffered = pluginIds.filter((id) => !offered.has(id) && !isKernelCapabilityGrantId(id));
       if (notOffered.length > 0) {
         res.status(400).json({
           error: 'not_a_capability_plugin',
@@ -3545,7 +3549,12 @@ export function createOperatorAgentsRouter(
         live.store.listAgentPlugins(agent.id),
       ]);
       const capabilities = rows
-        .filter((r) => r.enabled && isCapabilityPlugin(catalog.get(r.pluginId)?.plugin))
+        // ADR-0365 — kernel capability grants travel with the template too.
+        .filter(
+          (r) =>
+            r.enabled &&
+            (isKernelCapabilityGrantId(r.pluginId) || isCapabilityPlugin(catalog.get(r.pluginId)?.plugin)),
+        )
         .map((r) => r.pluginId)
         .sort();
       const entry = agentTemplateFromAgent({
@@ -3932,6 +3941,7 @@ export function createOperatorAgentsRouter(
         proposed: { plugins: withPluginRow(current, { pluginId: body.id, enabled: body.enabled }) },
         confirmed: body.confirmBroadReach === true,
         actor: auditActorFromRequest(req),
+        instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
       if (refusedBroadReach(res, gate)) return;
       // #2315 — a single-plugin flip changes the set a replace-style editor
@@ -5105,6 +5115,7 @@ export function createOperatorAgentsRouter(
         proposed: { plugins: plugins.map((p) => ({ pluginId: p.id, enabled: p.enabled ?? true })) },
         confirmed: body.confirmBroadReach === true,
         actor: auditActorFromRequest(req),
+        instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
       if (refusedBroadReach(res, gate)) return;
       const revision = await claimRevision(live.store, existing.id, 'plugins', expected);

@@ -311,6 +311,18 @@ export interface AgentRuntimeConfig {
    */
   readonly grantedPluginIds?: readonly string[];
   /**
+   * ADR-0365 — the agent holds the base modules only. `true` for the
+   * registry-less legacy build; the registry passes {@link isInstanceDefault}
+   * instead, because which agent is the instance default changes without a
+   * rebuild.
+   */
+  readonly baseModulesOnly?: boolean;
+  /**
+   * ADR-0365 — asked per grant check with this agent's slug: is it the
+   * instance default agent right now? Set by the registry for every agent.
+   */
+  readonly isInstanceDefault?: (slug: string) => boolean;
+  /**
    * #2088 — the agent's archetype (`agents.archetype`). This factory wires
    * NOTHING the archetype's descriptor omits (`archetypeOmits`). For a
    * `facilitator` that is everything that would make a moderator partial: no
@@ -637,6 +649,16 @@ export function rosterAgentNames(input: {
  * `chatAgent` bundle. Each call produces a fully independent instance set —
  * no mutable state is shared between two calls.
  */
+/** ADR-0365 — the live base-only predicate the orchestrator asks per grant check. */
+function baseModulesOnlyOption(
+  config: AgentRuntimeConfig,
+): { baseModulesOnly?: () => boolean } {
+  if (config.baseModulesOnly === true) return { baseModulesOnly: () => true };
+  const isInstanceDefault = config.isInstanceDefault;
+  if (isInstanceDefault === undefined) return {};
+  return { baseModulesOnly: () => isInstanceDefault(config.agentId) };
+}
+
 export function buildOrchestratorForAgent(
   config: AgentRuntimeConfig,
   deps: OrchestratorDeps,
@@ -1048,6 +1070,7 @@ export function buildOrchestratorForAgent(
     ...(config.grantedPluginIds
       ? { grantedPluginIds: config.grantedPluginIds }
       : {}),
+    ...baseModulesOnlyOption(config),
     nativeToolRegistry: deps.nativeToolRegistry,
     ...memoryAndLearning,
     entityRefBus: deps.entityRefBus,

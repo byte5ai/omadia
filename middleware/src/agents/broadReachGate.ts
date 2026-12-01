@@ -6,6 +6,12 @@ import {
   type ReachGrants,
 } from './agentReach.js';
 import {
+  defaultAgentBaseOnlyRefusal,
+  grantsAddedBy,
+  grantsHeld,
+  type DefaultAgentBaseOnlyBody,
+} from './defaultAgentBaseOnly.js';
+import {
   loadReachEnvironment,
   loadReachGrants,
   reachDto,
@@ -63,6 +69,13 @@ export interface BroadReachConfirmationInput {
   readonly confirmed: boolean;
   /** Who asks (`auditActorFromRequest(req)`). */
   readonly actor: AuditActor;
+  /**
+   * ADR-0365 — for `grant`: the agent is the instance default agent; for
+   * `default_agent`: the entry is the instance entry. The instance default
+   * holds the base modules only, so a change that gives it a grant is refused
+   * (409 `default_agent_base_only`), confirmed or not.
+   */
+  readonly instanceDefault?: boolean;
 }
 
 export interface BroadReachRefusalBody {
@@ -81,13 +94,28 @@ export type BroadReachConfirmation =
       readonly before: AgentReach;
       readonly after: AgentReach;
     }
-  | { readonly ok: false; readonly status: 409; readonly body: BroadReachRefusalBody };
+  | {
+      readonly ok: false;
+      readonly status: 409;
+      readonly body: BroadReachRefusalBody | DefaultAgentBaseOnlyBody;
+    };
 
 export async function requireBroadReachConfirmation(
   input: BroadReachConfirmationInput,
 ): Promise<BroadReachConfirmation> {
   const env = await loadReachEnvironment(input.sources);
   const current = await loadReachGrants(input.sources, env, input.agent.id, input.currentPlugins);
+  if (input.instanceDefault === true) {
+    const widening =
+      input.change === 'grant' ? grantsAddedBy(input.currentPlugins, input.proposed) : grantsHeld(current);
+    if (widening.length > 0) {
+      return {
+        ok: false,
+        status: 409,
+        body: defaultAgentBaseOnlyRefusal(input.agent.slug, widening, input.change),
+      };
+    }
+  }
   const before = computeAgentReach(env, current);
   let after = before;
   if (input.change === 'grant' && input.proposed) {

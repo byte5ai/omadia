@@ -104,6 +104,9 @@ async function put(h: Harness, body: Record<string, unknown>) {
   return { status: res.status, json: (await res.json()) as Record<string, unknown> };
 }
 
+// ADR-0365 — the broad-reach confirmation binds per-user and per-channel
+// defaults; the instance entry holds the base modules only (below).
+const CHANNEL = { principal: null, channel_type: 'teams', agent_slug: 'mira' };
 const INSTANCE = { principal: null, channel_type: null, agent_slug: 'mira' };
 
 describe('#2054 — a default agent with every connected system is confirmed and audited', () => {
@@ -115,13 +118,13 @@ describe('#2054 — a default agent with every connected system is confirmed and
 
   it('409 without confirmation; confirmed: set and audited as agent.broad_reach_default', async () => {
     h = await harness([ODOO, SEARCH]);
-    const refused = await put(h, INSTANCE);
+    const refused = await put(h, CHANNEL);
     assert.equal(refused.status, 409, JSON.stringify(refused.json));
     assert.equal(refused.json['error'], 'broad_reach_confirmation_required');
     assert.equal(refused.json['change'], 'default_agent');
     assert.deepEqual(h.upserts, [], 'nothing written');
 
-    const ok = await put(h, { ...INSTANCE, confirmBroadReach: true });
+    const ok = await put(h, { ...CHANNEL, confirmBroadReach: true });
     assert.equal(ok.status, 200, JSON.stringify(ok.json));
     assert.deepEqual(h.upserts, [{ agentId: 'a-mira' }]);
     assert.deepEqual(
@@ -132,8 +135,32 @@ describe('#2054 — a default agent with every connected system is confirmed and
 
   it('an agent short of everything, or `off`, is set without asking', async () => {
     h = await harness([ODOO]);
+    assert.equal((await put(h, CHANNEL)).status, 200);
+    assert.equal((await put(h, { ...CHANNEL, agent_slug: null })).status, 200);
+    assert.equal(h.audits.some((a) => a.action === 'agent.broad_reach_default'), false);
+  });
+});
+
+describe('ADR-0365 — the instance default agent holds the base modules only', () => {
+  let h: Harness | undefined;
+  afterEach(async () => {
+    await h?.close();
+    h = undefined;
+  });
+
+  it('an agent with any grant cannot become the instance default, confirmed or not', async () => {
+    h = await harness([ODOO]);
+    const refused = await put(h, { ...INSTANCE, confirmBroadReach: true });
+    assert.equal(refused.status, 409, JSON.stringify(refused.json));
+    assert.equal(refused.json['error'], 'default_agent_base_only');
+    assert.deepEqual(refused.json['grants'], [`plugin:${ODOO}`]);
+    assert.deepEqual(h.upserts, [], 'nothing written');
+  });
+
+  it('an agent without grants, or `off`, becomes the instance default', async () => {
+    h = await harness([]);
     assert.equal((await put(h, INSTANCE)).status, 200);
     assert.equal((await put(h, { ...INSTANCE, agent_slug: null })).status, 200);
-    assert.equal(h.audits.some((a) => a.action === 'agent.broad_reach_default'), false);
+    assert.deepEqual(h.upserts, [{ agentId: 'a-mira' }, { agentId: null }]);
   });
 });
