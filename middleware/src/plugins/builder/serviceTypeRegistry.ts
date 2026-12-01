@@ -7,12 +7,12 @@
  * surface.
  *
  * Phase 5B: runtime-mutable map. Pre-5B this file shipped a hardcoded
- * `Object.freeze({...})` map keyed against the five byte5-internal
+ * `Object.freeze({...})` map keyed against the five first-party
  * integration plugins (odoo, confluence, microsoft365 + the two
  * channel plugins). With the OSS-decoupling those packages no longer
  * live in this repo, so the map is empty by default — third-party
  * integration plugins (or first-party ones living in a separate repo
- * like `byte5ai/omadia-byte5-plugins`) register their entries via
+ * like a private plugin repository) register their entries via
  * `registerServiceType(...)` from a kernel-side bootstrap or from a
  * dedicated registration plugin. `manifestLinter` and `codegen` now
  * surface "unknown service" for any `external_reads` whose name is not

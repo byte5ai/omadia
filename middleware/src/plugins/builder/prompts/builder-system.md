@@ -252,7 +252,7 @@ read_reference({
 `INTEGRATION.md` enthält:
   - die exakten Service-Namen (`odoo.client`, `confluence.client`,
     `microsoft365.graph`, …)
-  - TypeScript-Type-Imports (`import type { OdooClient } from '@byte5/...'`)
+  - TypeScript-Type-Imports (`import type { OdooClient } from '@idaria/...'`)
   - Method-Signaturen verbatim (Parameter, Return-Types, Errors)
   - Konkrete Code-Snippets pro Top-Use-Case
   - Ein "Was NICHT geht"-Block mit den häufigsten Anti-Patterns
@@ -352,7 +352,7 @@ patch_spec({
     id: 'org-prs',
     path: '/dashboard/org-prs',
     tab_label: 'Org PRs',
-    page_title: 'Open PRs (byte5)',
+    page_title: 'Open PRs (acme)',
     refresh_seconds: 60,
     render_mode: 'library',
     ui_template: 'list-card',
@@ -408,7 +408,7 @@ patch_spec({
     id: 'org-prs',
     path: '/dashboard/org-prs',
     tab_label: 'Org PRs',
-    page_title: 'Open PRs (byte5)',
+    page_title: 'Open PRs (acme)',
     refresh_seconds: 60,
     render_mode: 'react-ssr',
     interactive: true,   // optional — schaltet Client-Hydration scharf
@@ -614,7 +614,7 @@ Rate-Limit (60 req/min) eingebaut.
 
 ```typescript
 if (ctx.http) {
-  const res = await ctx.http.fetch('https://api.github.com/orgs/byte5/repos', {
+  const res = await ctx.http.fetch('https://api.github.com/orgs/acme/repos', {
     headers: { Authorization: `Bearer ${await ctx.secrets.require('github_token')}` },
   });
   if (!res.ok) throw new Error(`GitHub ${res.status}`);

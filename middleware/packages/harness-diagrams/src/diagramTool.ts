@@ -91,7 +91,7 @@ export const diagramToolSpec = {
       brand_logo_storage_key: {
         type: 'string',
         description:
-          'Optional. Tigris-Storage-Key des byte5-Logos (aus `/memories/_brand/logo.md`). Setz dies, wenn deine `source` den Platzhalter `brand://logo` enthält — die Middleware lädt das Logo und base64-inlined es. Nur Keys mit Präfix `teams-attachments/` werden akzeptiert.',
+          'Optional. Tigris-Storage-Key des Firmenlogos (aus `/memories/_brand/logo.md`). Setz dies, wenn deine `source` den Platzhalter `brand://logo` enthält — die Middleware lädt das Logo und base64-inlined es. Nur Keys mit Präfix `teams-attachments/` werden akzeptiert.',
       },
     },
     required: ['kind', 'source'],

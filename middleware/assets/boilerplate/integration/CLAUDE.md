@@ -257,7 +257,7 @@ Optional und nur sinnvoll für Agents, die operator-pflegte Daten brauchen
 > — analog zum INTEGRATION.md-Pattern für Cross-Plugin-Reads.
 
 Das Boilerplate ships eine fertige `assets/admin-ui/index.html` die das
-Harness-Baseline-Stylesheet (`/bot-api/_harness/admin-ui.css`, byte5-
+Harness-Baseline-Stylesheet (`/bot-api/_harness/admin-ui.css`, Design-
 Tokens + Light/Dark + Tabellen/Forms styled, `.harness-*` Helper-Klassen)
 per `<link>` einbindet, plus eine Marker-Region für den Body-Inhalt:
 
@@ -539,7 +539,7 @@ davon. Stattdessen über die Service-Registry konsumieren.
 >     result_mapping: {}             # optional: Output-Reshape
 > ```
 >
-> Codegen schreibt `import type { OdooClient } from '@byte5/...'`,
+> Codegen schreibt `import type { OdooClient } from '@idaria/...'`,
 > `peerDependencies` in der package.json, den Service-Lookup-Block UND
 > einen Tool-Descriptor mit `id: 'list_employees'`. Service-NAME-Tippfehler
 > fängt der manifestLinter (violation `external_read_unknown_service`),

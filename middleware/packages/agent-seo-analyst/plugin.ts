@@ -6,7 +6,7 @@ import type { PluginContext } from './types.js';
 export const PLUGIN_ID = '@idaria/agent-seo-analyst' as const;
 
 const DEFAULT_BASE_URL = 'https://idaria.ai';
-const DEFAULT_USER_AGENT = 'byte5-seo-bot/0.1 (+https://idaria.ai)';
+const DEFAULT_USER_AGENT = 'idaria-seo-bot/0.1 (+https://idaria.ai)';
 const DEFAULT_MAX_PAGES = 25;
 const DEFAULT_MAX_DEPTH = 3;
 const DEFAULT_TIMEOUT_MS = 15_000;

@@ -608,7 +608,7 @@ export function webhookChangeAuditEntry(entry: WebhookAuditEntryInput): AuditEnt
  * putting a non-uuid into `actor_id`.
  *
  * The bug this fixes: the index.ts closure passed the session sub (an email,
- * e.g. `demo@byte5.de`) as `actor.id`; `admin_audit.actor_id` is a uuid
+ * e.g. `demo@example.com`) as `actor.id`; `admin_audit.actor_id` is a uuid
  * column, so EVERY write failed — loudly in the log, but the audit trail for
  * baton moves (the entire point of #759) stayed empty on any install using
  * email subs, i.e. the normal local-auth case.

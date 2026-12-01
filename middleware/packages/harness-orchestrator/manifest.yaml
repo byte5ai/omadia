@@ -359,8 +359,8 @@ setup:
       type: "string"
       required: false
       help:
-        en: "Opening line(s) of the system prompt of every agent without its own identity text — who the agent is and in which context it works. Leave empty for the default: an AI agent working as a virtual colleague in this team. Example: 'You are an AI agent of byte5 working with the Odoo 17 production system.' Every agent additionally always speaks only as itself, never as a colleague or a person."
-        de: "Eröffnungszeile(n) des System-Prompts aller Agenten ohne eigenen Identitätstext — wer der Agent ist und in welchem Kontext er arbeitet. Leer lassen = Standard: ein KI-Agent, der als virtueller Kollege in diesem Team arbeitet. Beispiel: 'Du bist ein KI-Agent von byte5 für die Odoo-17-Produktion.' Jeder Agent spricht zusätzlich immer nur als er selbst, nie als Kollege oder Mensch."
+        en: "Opening line(s) of the system prompt of every agent without its own identity text — who the agent is and in which context it works. Leave empty for the default: an AI agent working as a virtual colleague in this team. Example: 'You are an AI agent of Acme GmbH working with the Odoo 17 production system.' Every agent additionally always speaks only as itself, never as a colleague or a person."
+        de: "Eröffnungszeile(n) des System-Prompts aller Agenten ohne eigenen Identitätstext — wer der Agent ist und in welchem Kontext er arbeitet. Leer lassen = Standard: ein KI-Agent, der als virtueller Kollege in diesem Team arbeitet. Beispiel: 'Du bist ein KI-Agent der Acme GmbH für die Odoo-17-Produktion.' Jeder Agent spricht zusätzlich immer nur als er selbst, nie als Kollege oder Mensch."
     # AI-Act Art. 50 (#644, epic #642) — KI-Kennzeichnung pro Turn. Die
     # Kennzeichnung läuft NICHT über den System-Prompt (ein Modell kann eine
     # Prompt-Anweisung ignorieren, und `assistant_identity` / Persona-Skills

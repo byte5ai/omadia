@@ -1052,7 +1052,7 @@ export interface PendingRoutineList {
  * plugin that registered them. When a tool is not backed by a plugin (helper tools like `memory`, `ask_user_choice`,
  * `render_diagram`), the field stays `undefined`.
  *
- * Tone is one of four byte5 brand fills; see TONE_CLASS in the web-ui
+ * Tone is one of four brand fills; see TONE_CLASS in the web-ui
  * `AgentUsagePills` for the rendered hex. For Builder-uploaded agents the
  * tone is derived deterministically from the agent id so the same agent
  * always gets the same colour across sessions and devices.

@@ -4758,7 +4758,7 @@ async function main(): Promise<void> {
   // columns), so it is only constructed/mounted when `graphPool` is
   // available, the same gate `bulkPromotionService` above uses. `requireAuth`
   // gates the router; the router's own `requireSessionUserId` check replicates
-  // the `routes/bulkPromotion.ts` auth chain exactly (single-tenant byte5 —
+  // the `routes/bulkPromotion.ts` auth chain exactly (single-tenant install —
   // every authenticated session is an operator).
   if (graphPool) {
     const skillLifecycleStore = new PgSkillOwnershipLifecycleStore(graphPool);

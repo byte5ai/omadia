@@ -4,7 +4,7 @@ import type { SycophancyLevel } from '@idaria/plugin-api';
  * Sycophancy-rule library. Each level adds the rules of all weaker levels
  * plus its own — reading top-down for `high` produces every rule.
  *
- * Rules are German because the host system prompt (Du bist der byte5
+ * Rules are German because the host system prompt (Du bist der
  * Assistent…) is German; mixed-language prompts confuse the model in
  * practice.
  *

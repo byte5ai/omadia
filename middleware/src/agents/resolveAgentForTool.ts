@@ -6,7 +6,7 @@
  *
  * Two sources are merged:
  *   1. Kernel tools with a curated label (Calendar) — tones to match the
- *      byte5 brand pairing the design team agreed on.
+ *      brand pairing the design team agreed on.
  *   2. Plugin tools — the id is the plugin that registered the tool
  *      (`toolOwner`, the native tool registry), the label its id's last
  *      segment (`de.byte5.agent.odoo-hr` → "Odoo Hr"), the tone a

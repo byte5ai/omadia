@@ -67,7 +67,7 @@ setup:
         en: "Identifier used for fetches. Checked against robots.txt."
         de: "Bezeichner für Fetches. Wird in robots.txt geprüft."
       required: false
-      default: "byte5-seo-bot/0.1 (+https://idaria.ai)"
+      default: "idaria-seo-bot/0.1 (+https://idaria.ai)"
 
     - key: "crawl_max_pages"
       type: "integer"
@@ -182,7 +182,7 @@ capabilities:
 
 playbook:
   when_to_use: |
-    Für SEO-Fragen rund um byte5-eigene Webseiten: "Wie steht die About-Seite SEO-technisch da?",
+    Für SEO-Fragen rund um die eigenen Webseiten: "Wie steht die About-Seite SEO-technisch da?",
     "Welche H1-Probleme hat unsere Startseite?", "Haben wir Structured-Data für Organization?".
     Die Tools arbeiten ausschließlich auf öffentlich erreichbaren Seiten — keine Auth, keine Secrets.
     Erst die Indexierbarkeit prüfen (robots, noindex), dann On-Page-Basics, Structured Data,
@@ -200,7 +200,7 @@ playbook:
 
   example_prompts:
     - "Analysiere https://idaria.ai/leistungen und zeig mir die wichtigsten SEO-Issues."
-    - "Check mal die technische SEO-Konfiguration der byte5-Domain."
+    - "Check mal die technische SEO-Konfiguration unserer Domain."
     - "Crawl idaria.ai bis Tiefe 2 und gib mir die Top-Fehler über alle Seiten."
     - "Haben wir JSON-LD auf der Startseite?"
 

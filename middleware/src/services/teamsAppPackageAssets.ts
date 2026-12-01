@@ -239,7 +239,7 @@ function paramsForTemplate(
       4000,
     ),
     ACCENT_COLOR: authored?.accentColor ?? '#714B67',
-    DEVELOPER_NAME: opts.developer?.name ?? 'byte5',
+    DEVELOPER_NAME: opts.developer?.name ?? 'idaria',
     DEVELOPER_WEBSITE_URL: opts.developer?.websiteUrl ?? 'https://idaria.ai',
     DEVELOPER_PRIVACY_URL: opts.developer?.privacyUrl ?? 'https://idaria.ai/privacy',
     DEVELOPER_TERMS_URL: opts.developer?.termsUrl ?? 'https://idaria.ai/terms',

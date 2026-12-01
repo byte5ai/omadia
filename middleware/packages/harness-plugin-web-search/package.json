@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "Live web-search core plugin (Tavily / Brave) for the byte5 Harness. Publishes the `webSearch@1` capability and a `web_search` native tool with structured cite-objects.",
+  "description": "Live web-search core plugin (Tavily / Brave) for idaria. Publishes the `webSearch@1` capability and a `web_search` native tool with structured cite-objects.",
   "license": "MIT",
   "scripts": {
     "build": "tsc",

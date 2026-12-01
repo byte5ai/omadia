@@ -1,4 +1,4 @@
-// Builder person suggestions — "Eskalation an Teresita Biel" → who is that?
+// Builder person suggestions — "Eskalation an Jane Doe" → who is that?
 //
 // A human step with `principal.kind === 'user'` needs a routable address (the
 // channel binding key). When the operator names a person, the builder agent is
@@ -51,7 +51,7 @@ export function isUnresolvedUserRef(ref: string): boolean {
   const t = ref.trim();
   if (t.length < MIN_QUERY_CHARS || t.includes('@') || /\d/.test(t)) return false;
   if (t.includes('{{') || t.includes('}}')) return false;
-  if (t.includes('.') && !/\s/.test(t)) return false; // dotted path, not a name ("Dr. Biel" keeps its space)
+  if (t.includes('.') && !/\s/.test(t)) return false; // dotted path, not a name ("Dr. Doe" keeps its space)
   return true;
 }
 

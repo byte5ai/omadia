@@ -33,7 +33,7 @@ Unset `base_url` / `start_url` → Fallback auf `target_base_url` aus dem Instal
 Alle im Manifest unter `setup.fields` — keine Secrets:
 
 - `target_base_url` (required, default `https://idaria.ai`)
-- `user_agent` (optional, default `byte5-seo-bot/0.1 …`)
+- `user_agent` (optional, default `idaria-seo-bot/0.1 …`)
 - `crawl_max_pages` (optional, default 25, hard cap 100)
 - `crawl_max_depth` (optional, default 3, hard cap 5)
 - `request_timeout_ms` (optional, default 15000)

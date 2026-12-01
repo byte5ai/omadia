@@ -180,7 +180,7 @@ registry:
   # -------------------------------------------------------------------------
   non_goals:
     localisation: >
-      Entities do not carry locale-keyed string variants. byte5 is a single-
+      Entities do not carry locale-keyed string variants. The deployment is a single-
       language (German) organisation; multi-region deployments are solved
       per-deployment (separate install, separate registry instance). Revisit
       only if third-party agents or non-DE customers enter scope.
@@ -290,7 +290,7 @@ entities:
     $id: "entity://EmployeeId@1"
     version: "1.0.0"
     kind: "identifier"
-    description: "Stable integer identifier for an Employee in byte5's Odoo HR module."
+    description: "Stable integer identifier for an Employee in the organisation's Odoo HR module."
     schema:
       type: "integer"
       minimum: 1
@@ -300,7 +300,7 @@ entities:
     version: "1.0.0"
     kind: "record"
     description: >
-      A byte5 employee as represented in Odoo HR. Includes identity,
+      An employee as represented in Odoo HR. Includes identity,
       organisational placement, and active status. Does NOT include
       compensation, sick-leave history, or performance data — those live
       in dedicated entities to keep the shared shape minimal.
@@ -329,7 +329,7 @@ entities:
     $id: "entity://SickLeave@1"
     version: "1.0.0"
     kind: "record"
-    description: "A sick-leave entry for a byte5 employee, sourced from Odoo HR."
+    description: "A sick-leave entry for an employee, sourced from Odoo HR."
     schema:
       type: "object"
       required: ["employee_id", "start", "end", "status"]
@@ -662,7 +662,7 @@ entities:
 # R4 → LOCKED: closed-enum extension = MAJOR bump. New URI, grace window
 #      applies as for any major. See `registry.versioning.enum_extension`.
 #
-# R5 → LOCKED: no localisation at entity level. byte5 is a single-language
+# R5 → LOCKED: no localisation at entity level. The deployment is a single-language
 #      (German) organisation; multi-region solved per-deployment.
 #      See `registry.non_goals.localisation`.
 # ===========================================================================

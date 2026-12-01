@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "Filesystem-backed memory store (+ memory tool + dev-memory router + startup seeder) for the byte5 Harness. Ships as a kind:extension plugin — provides the 'memoryStore' service + the Anthropic-native 'memory' tool handler.",
+  "description": "Filesystem-backed memory store (+ memory tool + dev-memory router + startup seeder) for idaria. Ships as a kind:extension plugin — provides the 'memoryStore' service + the Anthropic-native 'memory' tool handler.",
   "license": "MIT",
   "scripts": {
     "build": "tsc",

@@ -5,7 +5,7 @@
  * The citation check reads them (`citedRefs`, `verifierPipeline.ts`); every
  * other stage reads the answer WITHOUT them (`stripCitationMarkers`): the
  * user never sees a marker (every channel strips them), and a marker in the
- * middle of a sentence ("… byte5 GmbH [ref:odoo:res.partner:4711] in
+ * middle of a sentence ("… Acme GmbH [ref:odoo:res.partner:4711] in
  * Frankfurt") made a claim that quotes the sentence as the user reads it fail
  * the verbatim guard. Measured 2026-10-08 (Haiku 4.5, synthetic text, 4 runs
  * each): 8 claims kept from the checkers with mid-sentence markers, 3 without.
