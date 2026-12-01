@@ -61,6 +61,15 @@ Chosen option: **A**.
 - **Page contract.** The host frame shows the page title and the disclosure; a plugin UI does
   not render its own page title. Hosts set `--harness-admin-max-width: none` so content fills
   the frame.
+- **Gates for what defeats the theme.** The bundle is served with `style-src 'self'`
+  (`'unsafe-inline'` removed), so inline styles do not apply. Package ingest rejects a
+  `style` attribute, a `<style>` element or an `<h1>` in `ui/**/*.html` and
+  `setAttribute('style', …)` in `ui/**/*.{js,mjs}` (`package.ui_markup`,
+  `middleware/src/plugins/pluginUiMarkupScan.ts`). CSSOM styles and runtime headings stay
+  unchecked: a text scan cannot tell them from framework code.
+- **The host applies the appearance.** Because the frame is same-origin, the host sets
+  `data-theme`, `data-palette` and `lang` on the plugin document on load and on every change;
+  reading `?theme=` becomes optional for a plugin.
 - **Fix in core's helpers.** `.harness-btn--primary` takes its text colour from
   `--accent-fg`, not `--bg`, so a host that maps the accent to its ink keeps the label
   readable.
@@ -73,6 +82,8 @@ Chosen option: **A**.
 - 🟢 **Good:** No plugin changes; nothing renders unstyled when a host sets nothing.
 - 🔴 **Bad:** A host themes colours, type, radii and shadows, not component shapes or
   heading weights; those stay core's baseline.
+- 🔴 **Bad:** A plugin that relied on inline styles loses them on this core and is refused
+  at its next upload until it moves to the vocabulary.
 - 🔴 **Bad:** The plugin UI's look now depends on two repositories; a role the host maps
   badly is only visible in the browser.
 - ⚪ **Neutral:** The frozen Lume copy in `middleware/assets/plugin-ui/src/` stays as the
@@ -107,4 +118,5 @@ Chosen option: **A**.
   `specs/470-dev-platform-plugin/plugin-ui-vocabulary.md` (section "Host theme");
   in `byte5ai/idaria-admin`: `scripts/build-tokens.mjs`,
   `src/app/bot-api/%5Fharness/`.
-- Tests: `middleware/test/pluginUiHostThemeRoles.test.ts`.
+- Tests: `middleware/test/pluginUiHostThemeRoles.test.ts`, `middleware/test/pluginUiMarkupScan.test.ts`,
+  `middleware/test/pluginUiStaticServing.test.ts`.
