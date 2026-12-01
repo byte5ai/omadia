@@ -356,7 +356,7 @@ forward-only-migration caveat applies, so snapshot the Postgres volume first
 Do **not** redeploy the `idaria-postgres-<suffix>` app as part of a version
 bump: it holds the data volume, exactly as with the compose stack.
 
-## Next release — plugin UIs: no inline styles, no own page title (ADR 0366)
+## Next release — plugin UIs: no inline styles, no own page title (ADR 0367)
 
 - The plugin UI bundle (`/p/<id>/ui/…`) is served with `style-src 'self'`; `'unsafe-inline'`
   is gone. A `style` attribute or `<style>` element in a plugin UI no longer applies. Styles

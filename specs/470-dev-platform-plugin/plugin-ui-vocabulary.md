@@ -192,7 +192,7 @@ helper set is frozen: it will not be extended.
 
 ---
 
-## Host theme (ADR 0366)
+## Host theme (ADR 0367)
 
 The sheet a plugin links is served by the **host**, the operator UI the frame sits in. The
 host answers `/bot-api/_harness/plugin-ui.css` with core's generated sheet followed by its own

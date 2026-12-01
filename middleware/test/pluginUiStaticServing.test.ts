@@ -267,7 +267,7 @@ describe('plugin UI static serving — the security boundary', () => {
     assert.match(csp, /frame-ancestors 'self'/);
     assert.match(csp, /base-uri 'none'/);
     assert.ok(!csp.includes("script-src 'unsafe-inline'"));
-    // ADR 0366: inline styles never follow the host's theme, so they do not run.
+    // ADR 0367: inline styles never follow the host's theme, so they do not run.
     assert.match(csp, /style-src 'self'(;|$)/);
     assert.ok(!csp.includes("'unsafe-inline'"));
   });

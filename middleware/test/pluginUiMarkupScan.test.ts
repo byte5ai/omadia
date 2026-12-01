@@ -3,8 +3,8 @@ import { describe, it } from 'node:test';
 
 import { scanPluginUiMarkup } from '../src/plugins/pluginUiMarkupScan.js';
 
-/** ADR 0366: plugin UIs style through the vocabulary and leave the title to the host. */
-describe('plugin UI markup scan (ADR 0366)', () => {
+/** ADR 0367: plugin UIs style through the vocabulary and leave the title to the host. */
+describe('plugin UI markup scan (ADR 0367)', () => {
   const html = (content: string) => [{ path: 'ui/index.html', content }];
 
   it('passes a document that only uses classes', () => {

@@ -1424,6 +1424,9 @@ export async function activate(
   const built = buildOrchestratorForAgent(
     {
       agentId: 'default',
+      // ADR-0366 — without a registry this bundle is the instance default and
+      // holds the base modules only; with one it runs no turn.
+      baseModulesOnly: true,
       model,
       ...(modelRouting ? { modelRouting } : {}),
       maxTokens,

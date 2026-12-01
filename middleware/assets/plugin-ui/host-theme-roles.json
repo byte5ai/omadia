@@ -1,5 +1,5 @@
 {
-  "$comment": "Plugin UI host theme roles (ADR 0366). A host (the operator UI) may append a stylesheet to /api/_harness/plugin-ui.css that sets these custom properties on :root. Every role has a fallback in src/theme.css, so a host that sets none of them still renders every plugin UI. Removing or renaming a role is a breaking change and raises the version.",
+  "$comment": "Plugin UI host theme roles (ADR 0367). A host (the operator UI) may append a stylesheet to /api/_harness/plugin-ui.css that sets these custom properties on :root. Every role has a fallback in src/theme.css, so a host that sets none of them still renders every plugin UI. Removing or renaming a role is a breaking change and raises the version.",
   "version": 1,
   "roles": {
     "colour": [

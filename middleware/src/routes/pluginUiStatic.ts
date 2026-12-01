@@ -84,7 +84,7 @@ const HASHED_BASENAME = /-(?=[A-Za-z0-9_]{8,}\.[A-Za-z0-9]+$)(?=[A-Za-z0-9_]*\d)
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
-  // No 'unsafe-inline' (ADR 0366): an inline style never follows the host's
+  // No 'unsafe-inline' (ADR 0367): an inline style never follows the host's
   // theme, so it does not run. The CSSOM (`el.style.x = …`) is unaffected.
   "style-src 'self'",
   "img-src 'self' data:",

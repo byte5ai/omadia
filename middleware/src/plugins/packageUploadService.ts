@@ -472,7 +472,7 @@ export class PackageUploadService {
       }
 
       // --- 8c. UI bundle: no inline styles, no page title of its own --------
-      // ADR 0366. The host themes plugin UIs through role variables and shows
+      // ADR 0367. The host themes plugin UIs through role variables and shows
       // the page title above the frame. Inline styles never follow the host
       // (and the serving CSP no longer runs them); a plugin `<h1>` doubles the
       // host's title. `pluginUiMarkupScan.ts` documents what it checks and its
@@ -486,7 +486,7 @@ export class PackageUploadService {
           'package.ui_markup',
           'The ui/ bundle styles inline or renders its own page title. Plugin UIs ' +
             'style only through the vocabulary core serves and leave the page title ' +
-            'to the host (ADR 0366, plugin-ui-vocabulary.md "Host theme").\n' +
+            'to the host (ADR 0367, plugin-ui-vocabulary.md "Host theme").\n' +
             formatMarkupOffenders(markupOffenders),
           { offenders: markupOffenders },
         );

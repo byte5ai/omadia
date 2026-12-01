@@ -44,6 +44,8 @@ import {
   type ContextMemoryMode,
   type AgentRow,
   type OrchestratorRegistry,
+  isKernelCapabilityGrantId,
+  kernelCapabilityEntries,
   tombstoneSlug,
 } from '@idaria/orchestrator';
 
@@ -2221,6 +2223,8 @@ export function createOperatorAgentsRouter(
       .filter((g) => g.enabled !== false && !held.has(g.pluginId))
       .map((g) => g.pluginId)
       .filter((id) => {
+        // ADR-0366 — a kernel capability is granted like a capability plugin.
+        if (isKernelCapabilityGrantId(id)) return false;
         const plugin = catalog.get(id)?.plugin;
         if (isCapabilityPlugin(plugin)) return false;
         return !(plugin?.kind === 'archetype' && plugin.archetype?.id === own);
@@ -2500,9 +2504,11 @@ export function createOperatorAgentsRouter(
       .flatMap((entry) => {
         const plugin = catalog.get(entry.id)?.plugin;
         return plugin && isCapabilityPlugin(plugin)
-          ? [{ id: plugin.id, name: plugin.name, kind: plugin.kind }]
+          ? [{ id: plugin.id, name: plugin.name, kind: plugin.kind as string }]
           : [];
       })
+      // ADR-0366 — the kernel capabilities are offered next to the plugins.
+      .concat(kernelCapabilityEntries().map((c) => ({ id: c.id, name: c.name, kind: 'tool' })))
       .sort((a, b) => a.name.localeCompare(b.name));
   };
 
@@ -2540,7 +2546,8 @@ export function createOperatorAgentsRouter(
       }
       const offered = new Set(installedCapabilities().map((c) => c.id));
       const pluginIds = [...new Set(body.plugin_ids)];
-      const notOffered = pluginIds.filter((id) => !offered.has(id));
+      // ADR-0366 — a kernel capability may be picked like a capability plugin.
+      const notOffered = pluginIds.filter((id) => !offered.has(id) && !isKernelCapabilityGrantId(id));
       if (notOffered.length > 0) {
         res.status(400).json({
           error: 'not_a_capability_plugin',
@@ -3545,7 +3552,12 @@ export function createOperatorAgentsRouter(
         live.store.listAgentPlugins(agent.id),
       ]);
       const capabilities = rows
-        .filter((r) => r.enabled && isCapabilityPlugin(catalog.get(r.pluginId)?.plugin))
+        // ADR-0366 — kernel capability grants travel with the template too.
+        .filter(
+          (r) =>
+            r.enabled &&
+            (isKernelCapabilityGrantId(r.pluginId) || isCapabilityPlugin(catalog.get(r.pluginId)?.plugin)),
+        )
         .map((r) => r.pluginId)
         .sort();
       const entry = agentTemplateFromAgent({
@@ -3932,6 +3944,7 @@ export function createOperatorAgentsRouter(
         proposed: { plugins: withPluginRow(current, { pluginId: body.id, enabled: body.enabled }) },
         confirmed: body.confirmBroadReach === true,
         actor: auditActorFromRequest(req),
+        instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
       if (refusedBroadReach(res, gate)) return;
       // #2315 — a single-plugin flip changes the set a replace-style editor
@@ -5105,6 +5118,7 @@ export function createOperatorAgentsRouter(
         proposed: { plugins: plugins.map((p) => ({ pluginId: p.id, enabled: p.enabled ?? true })) },
         confirmed: body.confirmBroadReach === true,
         actor: auditActorFromRequest(req),
+        instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
       if (refusedBroadReach(res, gate)) return;
       const revision = await claimRevision(live.store, existing.id, 'plugins', expected);
@@ -5333,7 +5347,22 @@ export function createOperatorAgentsRouter(
             capability: isCapabilityPlugin(p),
           } satisfies AgentPluginCatalogEntry;
         });
-      res.json({ items: entries });
+      // ADR-0366 — kernel capabilities are granted like capability plugins.
+      const kernelEntries: AgentPluginCatalogEntry[] = kernelCapabilityEntries().map((c) => ({
+        id: c.id,
+        name: c.name,
+        kind: 'tool',
+        version: 'kernel',
+        multi_instance: false,
+        privacy_class: 'default',
+        memory_reads: [],
+        memory_writes: [],
+        network_outbound: [],
+        setup_fields: [],
+        depends_on: [],
+        capability: true,
+      }));
+      res.json({ items: [...entries, ...kernelEntries] });
     } catch (err) {
       badRequest(res, err);
     }

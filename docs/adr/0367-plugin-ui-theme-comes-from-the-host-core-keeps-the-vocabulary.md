@@ -1,4 +1,4 @@
-# 0366 — The host themes plugin UIs; core keeps the vocabulary and the fallback
+# 0367 — The host themes plugin UIs; core keeps the vocabulary and the fallback
 
 ## Status
 

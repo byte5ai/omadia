@@ -1,5 +1,5 @@
 /**
- * Ingest gate for how a plugin UI is built (ADR 0366).
+ * Ingest gate for how a plugin UI is built (ADR 0367).
  *
  * WHY. The host frames a plugin UI and themes it through role variables. Two
  * things defeat that and were found in shipped plugins: inline styles, whose
