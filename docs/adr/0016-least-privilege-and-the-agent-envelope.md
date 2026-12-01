@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0365](0365-the-instance-default-agent-holds-only-the-base-modules.md) (the instance default agent holds only the base modules)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77
