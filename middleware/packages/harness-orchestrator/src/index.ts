@@ -31,15 +31,17 @@ export { routeTurnModel } from './modelRouter.js';
 export {
   BASE_MODULE_TOOL_NAMES,
   KERNEL_CAPABILITY_IDS,
+  KERNEL_CAPABILITY_NAMES,
   KERNEL_CAPABILITY_TOOLS,
   SELF_GATED_KERNEL_TOOL_NAMES,
   classifiedKernelToolNames,
   isKernelCapabilityGrantId,
   isKernelToolGranted,
   kernelCapabilityGrantId,
+  kernelCapabilityEntries,
   kernelCapabilityOfTool,
 } from './kernelCapabilities.js';
-export type { KernelCapabilityId, KernelToolGrantInput } from './kernelCapabilities.js';
+export type { KernelCapabilityEntry, KernelCapabilityId, KernelToolGrantInput } from './kernelCapabilities.js';
 export type {
   ModelRoutingConfig,
   RouteResult,

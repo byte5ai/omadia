@@ -61,6 +61,8 @@ a named agent through an explicit grant.
   to the instance default (plugin rows, MCP tool grants) and making an agent with grants the
   instance default. Revokes and re-saving the current default pass. Kernel ids are accepted by
   the grant routes, the first-run flow and agent templates (export and suggestions).
+  `GET /plugin-catalog` and the first-run offer list them as `capability: true` entries
+  (`kind: tool`, `version: kernel`), so the agent editor grants them without a UI change.
 - **Migration `0128_kernel_capability_grants_for_existing_agents`:** every existing agent that is
   not a facilitator, except the instance default, gets one enabled `kernel:*` row per capability, so no named
   agent loses a tool on upgrade. New agents start without.

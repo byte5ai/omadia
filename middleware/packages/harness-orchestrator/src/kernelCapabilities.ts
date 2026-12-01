@@ -48,6 +48,18 @@ export const KERNEL_CAPABILITY_TOOLS = {
 
 export type KernelCapabilityId = keyof typeof KERNEL_CAPABILITY_TOOLS;
 
+/** Display names, for the agent editor and the first-run picker (plugin names are English too). */
+export const KERNEL_CAPABILITY_NAMES: Readonly<Record<KernelCapabilityId, string>> = {
+  sandbox: 'Code sandbox',
+  publish: 'Publish web apps',
+  processMemory: 'Process memory',
+  routines: 'Routines',
+  triggers: 'Triggers',
+  transcription: 'Transcription',
+  calendar: 'Calendar (find slots, book meetings)',
+  selfExtension: 'Self-extension requests',
+};
+
 export const KERNEL_CAPABILITY_IDS: readonly KernelCapabilityId[] = Object.freeze(
   Object.keys(KERNEL_CAPABILITY_TOOLS) as KernelCapabilityId[],
 );
@@ -108,4 +120,19 @@ export function isKernelToolGranted(name: string, input: KernelToolGrantInput): 
   if (SELF_GATED_KERNEL_TOOL_NAMES.has(name)) return true;
   const capability = CAPABILITY_OF_TOOL.get(name);
   return capability !== undefined && input.grantedIds.has(kernelCapabilityGrantId(capability));
+}
+
+/** One kernel capability as the grant pickers list it next to capability plugins. */
+export interface KernelCapabilityEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly tools: readonly string[];
+}
+
+export function kernelCapabilityEntries(): KernelCapabilityEntry[] {
+  return KERNEL_CAPABILITY_IDS.map((cap) => ({
+    id: kernelCapabilityGrantId(cap),
+    name: KERNEL_CAPABILITY_NAMES[cap],
+    tools: [...KERNEL_CAPABILITY_TOOLS[cap]],
+  }));
 }

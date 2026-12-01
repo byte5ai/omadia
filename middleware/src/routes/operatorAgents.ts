@@ -45,6 +45,7 @@ import {
   type AgentRow,
   type OrchestratorRegistry,
   isKernelCapabilityGrantId,
+  kernelCapabilityEntries,
   tombstoneSlug,
 } from '@idaria/orchestrator';
 
@@ -2503,9 +2504,11 @@ export function createOperatorAgentsRouter(
       .flatMap((entry) => {
         const plugin = catalog.get(entry.id)?.plugin;
         return plugin && isCapabilityPlugin(plugin)
-          ? [{ id: plugin.id, name: plugin.name, kind: plugin.kind }]
+          ? [{ id: plugin.id, name: plugin.name, kind: plugin.kind as string }]
           : [];
       })
+      // ADR-0365 — the kernel capabilities are offered next to the plugins.
+      .concat(kernelCapabilityEntries().map((c) => ({ id: c.id, name: c.name, kind: 'tool' })))
       .sort((a, b) => a.name.localeCompare(b.name));
   };
 
@@ -5344,7 +5347,22 @@ export function createOperatorAgentsRouter(
             capability: isCapabilityPlugin(p),
           } satisfies AgentPluginCatalogEntry;
         });
-      res.json({ items: entries });
+      // ADR-0365 — kernel capabilities are granted like capability plugins.
+      const kernelEntries: AgentPluginCatalogEntry[] = kernelCapabilityEntries().map((c) => ({
+        id: c.id,
+        name: c.name,
+        kind: 'tool',
+        version: 'kernel',
+        multi_instance: false,
+        privacy_class: 'default',
+        memory_reads: [],
+        memory_writes: [],
+        network_outbound: [],
+        setup_fields: [],
+        depends_on: [],
+        capability: true,
+      }));
+      res.json({ items: [...entries, ...kernelEntries] });
     } catch (err) {
       badRequest(res, err);
     }

@@ -27,6 +27,7 @@ import {
   type ChatSessionStore,
   type ConfigStore,
   type OrchestratorRegistry,
+  kernelCapabilityEntries,
 } from '@idaria/orchestrator';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
@@ -354,6 +355,8 @@ describe('#2054 — reach, broad-reach confirmation and first-run flow', () => {
         [ODOO, true],
         [SEARCH, true],
         [TEAMS, false],
+        // ADR-0365 — the kernel capabilities, granted like capability plugins.
+        ...kernelCapabilityEntries().map((c) => [c.id, true]),
       ],
     );
   });
@@ -362,10 +365,16 @@ describe('#2054 — reach, broad-reach confirmation and first-run flow', () => {
     h = await harness();
     const offer = await call(h, 'GET', '/onboarding');
     assert.equal(offer.json['required'], true);
+    const offered = (offer.json['capabilities'] as Array<Record<string, unknown>>).map((c) => c['id'] as string);
     assert.deepEqual(
-      (offer.json['capabilities'] as Array<Record<string, unknown>>).map((c) => c['id']),
+      offered.filter((id) => !id.startsWith('kernel:')),
       [ODOO, SEARCH],
       'capability plugins only, nothing preselected',
+    );
+    // ADR-0365 — and every kernel capability next to them.
+    assert.deepEqual(
+      offered.filter((id) => id.startsWith('kernel:')).sort(),
+      kernelCapabilityEntries().map((c) => c.id).sort(),
     );
 
     const notCapability = await call(h, 'POST', '/onboarding/first-agent', { name: 'Mira', plugin_ids: [TEAMS] });
