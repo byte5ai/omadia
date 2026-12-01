@@ -36,12 +36,15 @@ design and the file:line integration anchors.
 
 ## Develop
 
-Requires a built middleware + web-ui in the repo (Node 22.x via nvm):
+Requires a built middleware + web-ui in the repo (Node 22.x via nvm). The
+web-ui is the operator UI from `byte5ai/idaria-admin`, checked out at the
+commit `admin-ui.json` pins (ADR 0364):
 
 ```bash
 # from repo root
 cd middleware && npm run build
-cd ../web-ui   && npm run build      # next.config.ts already sets output:"standalone"
+cd .. && node scripts/admin-ui-checkout.mjs   # clones/fetches into ./web-ui (gitignored)
+cd web-ui     && npm ci && npm run build      # its next.config sets output:"standalone"
 
 cd ../desktop
 npm install
@@ -98,7 +101,8 @@ off by default; set the `CSC_*` / `APPLE_*` env vars and flip `notarize: true` i
 `.github/workflows/desktop-apps.yml` builds + signs the installers for **macOS,
 Windows and Linux** and uploads them to the Release that triggered it (separate
 from the GHCR image pipeline so neither blocks the other). Per OS it builds the
-middleware + web-ui, checks that the middleware's native modules (better-sqlite3,
+middleware + web-ui (the operator UI checked out at the `admin-ui.json` pin with
+the `IDARIA_ADMIN_DEPLOY_KEY` deploy key), checks that the middleware's native modules (better-sqlite3,
 argon2, sharp — all N-API prebuilds) load under Electron's own Node the way the
 supervisor runs the kernel (`ELECTRON_RUN_AS_NODE`; no Electron-ABI rebuild is
 needed or done), stages the runtime, then runs electron-builder.

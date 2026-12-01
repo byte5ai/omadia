@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (contract unchanged; the code paths named here now live in byte5ai/idaria-admin)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively from the code on main; the login

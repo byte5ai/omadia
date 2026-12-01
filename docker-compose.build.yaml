@@ -5,6 +5,11 @@
 # `--build` compiles it locally from this checkout:
 #   docker compose -f docker-compose.yaml -f docker-compose.build.yaml up -d --build
 #
+# The admin UI source is not part of this repository any more: it lives in
+# byte5ai/idaria-admin (ADR 0364). Check out the commit this core commit pins
+# (admin-ui.json) into ./web-ui first:
+#   node scripts/admin-ui-checkout.mjs
+#
 # Combine with feature overlays as usual, e.g. add -f docker-compose.storage.yaml.
 
 services:
@@ -15,8 +20,10 @@ services:
 
   web-ui:
     build:
+      # ./web-ui is the byte5ai/idaria-admin checkout made by
+      # `node scripts/admin-ui-checkout.mjs` (gitignored).
       context: ./web-ui
       dockerfile: Dockerfile
       # No MIDDLEWARE_URL build-arg: the /bot-api and /p proxies read it at
-      # request time (web-ui/app/_lib/middlewareProxy.ts), and the runtime
-      # value comes from the web-ui service env in docker-compose.yaml.
+      # request time, and the runtime value comes from the web-ui service env
+      # in docker-compose.yaml.

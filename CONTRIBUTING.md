@@ -56,11 +56,18 @@ nvm use
 npm install
 npm run dev                                  # starts on :3979
 
-# Admin UI (Next.js 15)
-cd ../web-ui
-npm install
-npm run dev                                  # starts on :3300
+# Operator UI (optional): it lives in byte5ai/idaria-admin. This checks out
+# the commit this core commit pins (admin-ui.json) into ./web-ui (gitignored).
+# While that repository is private this needs GitHub access to it.
+cd ..
+node scripts/admin-ui-checkout.mjs
+cd web-ui && npm ci && npm run dev           # see that repository's README
 ```
+
+Changes to the operator UI are made and reviewed in
+[`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin). This
+repository ships the UI commit pinned in `admin-ui.json`; bumping that pin is
+an ordinary pull request here (ADR 0364).
 
 The middleware re-builds and re-types every workspace package on `npm run
 dev`; the first cold start takes ~30 seconds, subsequent restarts are
@@ -78,10 +85,6 @@ incremental.
 npm run typecheck    # TypeScript --noEmit, runs across all workspaces
 npm run lint         # ESLint flat-config + autofix; CI runs the same set
 npm test             # Node test runner against the workspace test suite
-
-# In web-ui/
-npm run lint         # Next.js + react eslint config
-npx tsc --noEmit     # TypeScript verification (no separate npm script)
 ```
 
 CI runs the same verification on every pull request. Please ensure all
@@ -145,9 +148,8 @@ for everyone.
   should be auto-fixed (`npm run lint`); fail-build issues should be
   resolved before pushing rather than disabled per-line.
 - **Testing**: every new public function or API surface needs at least
-  one test. Use the Node test runner (`node:test`) for middleware, Vitest
-  is **not** a dependency in middleware (`web-ui` is on Vitest because
-  Next.js).
+  one test. Use the Node test runner (`node:test`) for middleware; Vitest
+  is **not** a dependency in middleware.
 - **Comments** explain non-obvious *intent* — what's surprising about this
   code, what trade-off was made, what alternative was considered and ruled
   out. Auto-generated boilerplate (param descriptions that just restate

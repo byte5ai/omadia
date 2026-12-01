@@ -3,7 +3,8 @@
 # Release that triggered the run.
 #
 # This is the no-Docker, one-click installer in `desktop/`: an Electron shell
-# that bundles + supervises the existing middleware kernel and web-ui plus a
+# that bundles + supervises the existing middleware kernel and web-ui (the
+# operator UI from byte5ai/idaria-admin at the commit admin-ui.json pins) plus a
 # bundled native PostgreSQL 17 + pgvector. See desktop/README.md and
 # docs/plans/native-installer-plan.md.
 #
@@ -179,6 +180,18 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
 
+      # The bundled operator UI comes from byte5ai/idaria-admin at the commit
+      # admin-ui.json pins (ADR 0364), checked out into ./web-ui so the build
+      # step, stage-runtime.mjs and electron-builder.yml see the same layout as
+      # before the split. Must run before the git-https rewrite below, which
+      # would strip the deploy key's SSH transport. A tag cut before the split
+      # has no admin-ui.json and still carries web-ui/ in its own tree.
+      - name: Check out the operator UI at the pinned commit
+        if: hashFiles('admin-ui.json') != ''
+        uses: ./.github/actions/checkout-admin-ui
+        with:
+          ssh-key: ${{ secrets.IDARIA_ADMIN_DEPLOY_KEY }}
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -219,7 +232,8 @@ jobs:
           npm run build
 
       # No MIDDLEWARE_URL at build time: the /bot-api and /p proxies are route
-      # handlers that read it per request (web-ui/app/_lib/middlewareProxy.ts).
+      # handlers that read it per request. `npm ci` honours the admin repo's
+      # .npmrc (legacy-peer-deps); its next.config sets output: 'standalone'.
       # The desktop supervisor injects the real kernel URL when it spawns the
       # standalone server (desktop/src/supervisor.ts, uiEnv).
       - name: Build web-ui

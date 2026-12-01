@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (the bundled UI is built from the operator UI commit the core pins)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively from `desktop/README.md` and

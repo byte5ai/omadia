@@ -23,7 +23,6 @@ import {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(here, '..', 'src');
-const WEB_UI = path.join(here, '..', '..', 'web-ui');
 
 const EN_TITLE = 'idaria could not start';
 const DE_TITLE = 'idaria konnte nicht starten';
@@ -209,11 +208,14 @@ describe('wiring — the web-ui push reaches every dialog (source contract)', ()
     assert.match(src('main.ts'), /\bt = \(key, fallback\) => shellLocale\.translator\(\)\(key, fallback\);/);
   });
 
-  it('accepts exactly the locales the web-ui offers, under the bridge name it calls', () => {
-    const locales = fs.readFileSync(path.join(WEB_UI, 'i18n', 'locales.ts'), 'utf8');
-    const offered = /export const LOCALES = \[([^\]]*)\]/.exec(locales)?.[1]?.match(/'([^']+)'/g)?.map((q) => q.slice(1, -1));
-    assert.deepEqual([...(offered ?? [])].sort(), [...SHELL_UI_LOCALES].sort());
-    const bridge = fs.readFileSync(path.join(WEB_UI, 'app', '_lib', 'desktopShell.ts'), 'utf8');
-    assert.match(bridge, /readonly setUiLocale\?: \(locale: string\) => void;/);
+  // The producer of this push is the operator UI, which now lives in
+  // byte5ai/idaria-admin (`src/i18n/locales.ts` offers the locales,
+  // `src/components/shell/desktop-shell.ts` calls `setUiLocale`). This repo
+  // can no longer read that source, so the contract is pinned as a literal:
+  // a UI that offers another locale or renames the bridge must change it here
+  // too, in the same pin bump (admin-ui.json).
+  it('accepts exactly the locales the operator UI offers (pinned: de, en)', () => {
+    assert.deepEqual([...SHELL_UI_LOCALES].sort(), ['de', 'en']);
+    assert.match(src('preload.ts'), /\bsetUiLocale\b/);
   });
 });

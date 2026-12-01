@@ -11,7 +11,8 @@ import { log } from './log';
  *   - packaged:  idaria runtime lives under `process.resourcesPath/idaria/*`
  *                (placed there as extraResources by electron-builder).
  *   - dev:       idaria runtime is the sibling `middleware/` + `web-ui/` of this
- *                workspace in the repo checkout.
+ *                workspace in the repo checkout (`web-ui/` is the operator UI
+ *                checked out by `node scripts/admin-ui-checkout.mjs`).
  *
  * All mutable state (vault, embedded DB, secrets, plugin uploads) lives under
  * Electron's per-user `userData` dir so uninstall is clean and nothing is

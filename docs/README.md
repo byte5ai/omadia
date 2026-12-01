@@ -32,7 +32,7 @@ Dieser Ordner ist das kollektive Gedächtnis des idaria-Projekts. Mehrere Agents
 | [`trust-and-privacy.md`](trust-and-privacy.md) | Defaults, Reichweite und Grenzen von Privacy Shield, Verifier, Receipts, Plugins. Die Positiv-Prüfungen von `docsClaimsGuard.test.ts` lesen diese Seite | Bei jeder Änderung an Default oder Grenze dieser Controls | Security-Thread |
 | [`readme-guidelines.md`](readme-guidelines.md) | Rolle, Dramaturgie und Wording des Root-README, durchgesetzt von `readmeShape.test.ts`; Begründung, Quellen und Benchmark in [ADR-0011](adr/0011-readme-as-landing-page.md) | Bei Regeländerung | Jeder, der das README ändert |
 | [`adr/`](adr/README.md) | Architecture Decision Records mit **Themenlandkarte**: jeder Bereich des Repos und die ADRs, die ihn binden. Pflicht-Abgleich bei jeder Aufgabe (`/AGENTS.md`, „ADR-Abgleich“); `adrIndexGuard.test.ts` hält Dateien, Index und Landkarte zusammen | Bei jeder Architektur-Entscheidung, im selben PR | Wer die Entscheidung trifft |
-| [`design.md`](design.md) | Lume, die visuelle Sprache der Operator-UI | Bei Theme-Änderungen | Frontend-Thread |
+| [`design.md`](design.md) | Lume, die visuelle Sprache der Operator-UI (die UI selbst liegt seit ADR 0364 in `byte5ai/idaria-admin`; hier nur der eingefrorene Token-Stand für das Plugin-UI-Stylesheet) | Bei Theme-Änderungen | Frontend-Thread |
 | [`testing/memory-acl-mutation-record.md`](testing/memory-acl-mutation-record.md) | Memory-ACL-Testplan Schritt 6: jedes Zugriffsprädikat einmal entfernt, welche Suite rot wird, Überlebende und ihre Issues, nächtlicher Stryker-Lauf (Englisch) | Bei neuen Zugriffsregeln oder einem neuen Lauf von `scripts/mutation/handMutate.mjs` | Wer die Memory-ACL-Tests ändert |
 
 ## Lebende Docs (öffentliche Untermenge)
@@ -43,6 +43,8 @@ Werden aktiv gepflegt, müssen stimmen:
 - `docs/middleware-agent-handoff.md`
 - `docs/CHANGELOG.md`
 - `docs/security-architecture.md`
+
+> Operator-UI: Quellcode, Tests und i18n-Kataloge liegen seit 2026-11-30 in [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin) (ADR 0364). Dieses Repo pinnt den ausgelieferten Commit in `admin-ui.json`; `node scripts/admin-ui-checkout.mjs` holt ihn nach `./web-ui`.
 
 > Hinweis: weitere interne Doku (Frontend-Handoff, Graph-Deployment, Day-One-Learnings, Plans) liegt im internen byte5-Repo. Was öffentlich ist, steht hier.
 

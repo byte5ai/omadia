@@ -6114,6 +6114,14 @@ asserts that the gate stays closed and the stand-in receives no request.
 
 ## 10g. The operator front's login gate (`web-ui/proxy.ts`) and its public allowlist
 
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
+
 The Next.js operator front (`web-ui/`) puts a login gate in front of every
 page and every `/bot-api/*` call: `web-ui/proxy.ts`, Next 16's `proxy.ts`
 convention. A request passes only with an `idaria_session` cookie whose JWT
@@ -6135,6 +6143,7 @@ has its own reason:
 | `/health`, `/favicon.ico` | Fly and Compose health checks must answer before anyone has signed in. Since #1382 `/health` also returns the build `version` (`IDARIA_VERSION`), as the middleware's `/health` already did. That exposes the running release to unauthenticated callers. We accept it: the release tags are public, the version is what an operator's script or the updater needs to tell which image serves, and hiding it would not hide a vulnerable build from anyone probing behaviour. |
 | `/p/*` | Plugin UI iframed by Teams Tabs, where only a Teams SSO token exists. The web-ui only skips its login redirect here; the middleware enforces the session on every `auth: 'session'` plugin route (#1596, §5b), and only the static `/p/<id>/ui/` bundle and operator-granted `auth: 'public'`/`'custom'`/`'teams-sso'` routes answer without one (`'teams-sso'` only to a verified Teams SSO token, §5b-1). |
 | `/.well-known/idaria-ui`, `/pairing-discovery` | The pairing descriptor (#293), see below. |
+| `/icon.svg` (exact), `/fonts/*` | Added by the operator UI in `byte5ai/idaria-admin` (ADR-0364): the app icon and the webfont that `/login` and `/setup` render before a session exists. Static files from the UI's own `public/`; they carry no instance data. `/fonts/../…` and encoded variants normalise to a gated path or 404 (pinned in that repository's `src/proxy.test.ts`). A development build additionally opens `/design-kit/*`; a production build does not contain that route. |
 
 **Pairing discovery.** A desktop client that knows only the operator URL
 fetches `/.well-known/idaria-ui` before it has signed in. The descriptor is
@@ -6204,6 +6213,14 @@ answer is `no-store`).
 ---
 
 ## 10h. Operator UI response headers and image user (web-ui)
+
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
 
 Every operator page of the web-ui answers with:
 
@@ -7374,6 +7391,14 @@ cap straddle).
 
 ## 10o. The request trust boundary: who may speak for the client (#1310)
 
+> **Where this code lives now (ADR 0364, 2026-11-30).** The operator front
+> moved to `byte5ai/idaria-admin`; this repository ships the commit pinned in
+> `admin-ui.json` as the `idaria-web-ui` image. The `web-ui/…` paths below name
+> the files as they were in this repository; the contract is unchanged and the
+> code and its tests are kept in the admin repository (under its own `src/`
+> layout). A change to this contract lands there and reaches users through a
+> pin bump here.
+
 `X-Forwarded-Proto`, `X-Forwarded-For` and `X-Forwarded-Host` are ordinary
 request headers. Anything that can reach the server can send them. They are
 worth reading only to the extent that a hop the operator vouches for is the
@@ -8250,6 +8275,10 @@ yet (#2383). A notice that finds no reachable channel is only logged; the ask wa
 ## 11. Reviewer checklist
 
 Before merging a PR that touches credentials, prompts, or proxy routes:
+
+Items that name `web-ui/…` files apply to pull requests in `byte5ai/idaria-admin`,
+which holds the operator UI since ADR 0364, and to every pin bump of
+`admin-ui.json` here.
 
 - [ ] No new strings matching common token shapes
       (`AKIA…`, `ATATT…`, `sk-…`, `pk_…`, JWT-like).

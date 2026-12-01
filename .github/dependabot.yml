@@ -41,54 +41,10 @@ updates:
       - dependency-name: 'react-dom'
         update-types: ['version-update:semver-major']
       # typescript 7.x is the Go-native compiler rewrite (tsgo), a breaking
-      # architectural change, not a routine semver bump. This mirrors the
-      # identical ignore in the /web-ui block below — without it here the bot
+      # architectural change, not a routine semver bump. (The operator UI,
+      # now in byte5ai/idaria-admin, carries the same ignore.) Without it the bot
       # re-raises a TS7 bump against /middleware every Monday (PR #595, which
       # died at `npm ci` because typescript-eslint's peer caps at <6.1.0).
-      - dependency-name: 'typescript'
-        update-types: ['version-update:semver-major']
-
-  # Web-dev (Next.js admin UI)
-  - package-ecosystem: 'npm'
-    directory: '/web-ui'
-    schedule:
-      interval: 'weekly'
-      day: 'monday'
-      time: '06:00'
-      timezone: 'Europe/Berlin'
-    open-pull-requests-limit: 5
-    labels: ['deps', 'web-ui']
-    commit-message:
-      prefix: 'chore(deps,web-ui)'
-      include: 'scope'
-    groups:
-      dev-tooling:
-        applies-to: 'version-updates'
-        dependency-type: 'development'
-        update-types: ['patch', 'minor']
-      runtime-patches:
-        applies-to: 'version-updates'
-        dependency-type: 'production'
-        update-types: ['patch']
-    ignore:
-      # eslint majors are gated by eslint-config-next@16, whose bundled plugins
-      # (eslint-plugin-import, eslint-plugin-jsx-a11y) cap their peer at eslint 9.
-      # Revisit once the Next.js lint stack supports eslint 10+.
-      - dependency-name: 'eslint'
-        update-types: ['version-update:semver-major']
-      # @types/node tracks the RUNTIME major, not the latest release. The stack
-      # is ABI-locked to Node 22 LTS (better-sqlite3 NODE_MODULE_VERSION 127 via
-      # middleware/scripts/check-node-version.mjs; the docker `node` major is
-      # likewise pinned below). Types ahead of the runtime (24/25) invite
-      # referencing Node APIs that don't exist at run time. 22.x patch/minor
-      # still flow; revisit when the whole stack moves to the next Node LTS.
-      - dependency-name: '@types/node'
-        update-types: ['version-update:semver-major']
-      # typescript 7.x is the Go-native compiler rewrite (tsgo), a breaking
-      # architectural change from the 5.x TS-in-TS compiler, not a routine
-      # semver bump. PR #495 (5.9.3 -> 7.0.2) failed build + typecheck + vitest
-      # CI outright. Revisit once the ecosystem (next.js, vitest, our own
-      # tsconfig usage) has validated support for TS7.
       - dependency-name: 'typescript'
         update-types: ['version-update:semver-major']
 
@@ -144,7 +100,8 @@ updates:
     commit-message:
       prefix: 'chore(deps,ci)'
 
-  # Docker base images (Dockerfile + web-ui/Dockerfile)
+  # Docker base images (Dockerfile). The operator UI image's Dockerfile lives in
+  # byte5ai/idaria-admin and is updated there.
   - package-ecosystem: 'docker'
     directory: '/'
     schedule:
@@ -161,22 +118,6 @@ updates:
       # hard-pins NODE_MODULE_VERSION 127 for better-sqlite3, so a major Node
       # bump silently breaks the native binary. Major Node moves are a
       # deliberate migration, not a weekly bot PR — 22.x patch/minor still flow.
-      - dependency-name: 'node'
-        update-types: ['version-update:semver-major']
-  - package-ecosystem: 'docker'
-    directory: '/web-ui'
-    schedule:
-      interval: 'weekly'
-      day: 'monday'
-      time: '06:00'
-      timezone: 'Europe/Berlin'
-    open-pull-requests-limit: 3
-    labels: ['deps', 'docker', 'web-ui']
-    commit-message:
-      prefix: 'chore(deps,docker,web-ui)'
-    ignore:
-      # Keep web-ui on the same Node 22 line as the middleware image; major
-      # Node bumps go through a deliberate migration, not a weekly bot PR.
       - dependency-name: 'node'
         update-types: ['version-update:semver-major']
   # Updater sidecar (middleware/sidecars/updater/Dockerfile) — the one

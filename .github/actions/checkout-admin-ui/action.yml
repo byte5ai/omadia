@@ -1,0 +1,60 @@
+# Checks out the operator UI (byte5ai/idaria-admin) at the commit this core
+# commit pins in admin-ui.json, into ./web-ui (ADR 0364). Every workflow that
+# builds the UI image or bundles the UI (publish-images, desktop-apps, build)
+# goes through here, so the pin is read and validated in one place.
+#
+# Run it right after the core checkout and BEFORE any global
+# `url.<https>.insteadOf git@github.com:` rewrite: the deploy key authenticates
+# over SSH, and a rewrite to https would send the fetch without it.
+name: Check out the pinned operator UI
+description: Reads admin-ui.json and checks out the pinned idaria-admin commit into ./web-ui.
+
+inputs:
+  ssh-key:
+    description: Read-only deploy key of the admin repository (secret IDARIA_ADMIN_DEPLOY_KEY).
+    required: true
+
+outputs:
+  repository:
+    description: owner/name from admin-ui.json
+    value: ${{ steps.pin.outputs.repository }}
+  ref:
+    description: The pinned 40-character commit sha
+    value: ${{ steps.pin.outputs.ref }}
+
+runs:
+  using: composite
+  steps:
+    - name: Read the pin (admin-ui.json)
+      id: pin
+      shell: bash
+      env:
+        SSH_KEY_SET: ${{ inputs.ssh-key != '' }}
+      run: |
+        node -e '
+          const fs = require("node:fs");
+          const pin = JSON.parse(fs.readFileSync("admin-ui.json", "utf8"));
+          if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(pin.repository ?? "")) {
+            console.error(`::error file=admin-ui.json::"repository" must be owner/name, got ${JSON.stringify(pin.repository)}`);
+            process.exit(1);
+          }
+          if (!/^[0-9a-f]{40}$/.test(pin.ref ?? "")) {
+            console.error(`::error file=admin-ui.json::"ref" must be a full 40-character commit sha, got ${JSON.stringify(pin.ref)}`);
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `repository=${pin.repository}\nref=${pin.ref}\n`);
+          console.log(`operator UI pin: ${pin.repository}@${pin.ref}`);
+        '
+        if [ "$SSH_KEY_SET" != "true" ]; then
+          echo "::error::IDARIA_ADMIN_DEPLOY_KEY is empty. The operator UI repository is private; add the read-only deploy key as a repository secret and pass it to this workflow (fork pull requests never receive it)."
+          exit 1
+        fi
+
+    - name: Check out ${{ steps.pin.outputs.repository }}@${{ steps.pin.outputs.ref }}
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ steps.pin.outputs.repository }}
+        ref: ${{ steps.pin.outputs.ref }}
+        path: web-ui
+        ssh-key: ${{ inputs.ssh-key }}
+        persist-credentials: false

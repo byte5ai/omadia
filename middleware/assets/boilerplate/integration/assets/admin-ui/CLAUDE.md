@@ -3,7 +3,7 @@
 Dieses Dokument beschreibt die **harten Constraints** und das gewünschte
 Pattern für den `admin-ui-body`-Slot in `assets/admin-ui/index.html`.
 Quelle der Wahrheit für das Baseline-Stylesheet:
-`web-ui/scripts/build-plugin-ui-css.mjs`, das nach
+`middleware/scripts/build-plugin-ui-css.mjs`, das nach
 `middleware/assets/plugin-ui/plugin-ui.css` baut und im Browser unter
 `/bot-api/_harness/plugin-ui.css` ausgeliefert wird
 (`admin-ui.css` bleibt als Alias auf dieselben Bytes bestehen).
@@ -26,7 +26,7 @@ Body-Inhalts**.
 
 Die Admin-UI rendert in einem Iframe in der Web-Dev-Hostframe-Page
 (`/store/<plugin-id>`). Quelle:
-`web-ui/app/store/[id]/page.tsx` Layout-Grid + Iframe-Höhe.
+die Store-Detailseite des Operator-UI (Repo `byte5ai/idaria-admin`; vor dem Split `web-ui/app/store/[id]/page.tsx`), Layout-Grid + Iframe-Höhe.
 
 | Viewport                        | Iframe-Breite  | Iframe-Höhe   |
 | ------------------------------- | -------------- | ------------- |

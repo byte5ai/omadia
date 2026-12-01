@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (the operator UI catalogs, checks and literal ratchet moved to byte5ai/idaria-admin; the in-tree manifest rule stays)
 
 - **Date:** 2026-11-25
 - **Deciders:** idaria maintainers (recorded retroactively from `web-ui/CLAUDE.md` and the

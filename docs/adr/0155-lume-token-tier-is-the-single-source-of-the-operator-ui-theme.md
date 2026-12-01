@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0364](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) (in this repository only the frozen plugin UI vocabulary source remains; the operator UI and its tokens moved to byte5ai/idaria-admin)
 
 - **Date:** 2026-11-25
 - **Deciders:** Operator-UI maintainers (recorded retroactively from `docs/design.md` and
