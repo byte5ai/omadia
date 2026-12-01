@@ -36,6 +36,16 @@ changelog.
 
 ## [Unreleased]
 
+### Docs — two-repository setup in README and AGENTS.md; the UI checkout needs no credentials (2026-12-01)
+
+`byte5ai/idaria-admin` is public since 2026-12-01 (owner decision, MIT like the core). `README.md`
+has a section "Two repositories" with the source setup for core and UI and a prompt for setting it
+up with a coding agent; `AGENTS.md` has the matching section "Setup für Agenten" (prerequisites,
+commands, health checks, where an agent stops). `CONTRIBUTING.md` no longer points at the
+untracked `infra/` compose file. `scripts/admin-ui-checkout.mjs` clones over HTTPS by default,
+and the composite action `checkout-admin-ui` accepts an empty `ssh-key`, so fork pull requests
+can build the pinned UI. This corrects the "private repository" consequence noted in ADR 0364.
+
 ### Refactor — the operator UI lives in byte5ai/idaria-admin; the core pins its commit (ADR-0364) (2026-11-30)
 
 `web-ui/` is removed. The operator UI is developed in the separate repository

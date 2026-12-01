@@ -47,8 +47,8 @@ Bootstrap:
 ```bash
 git clone https://github.com/byte5ai/idaria.git
 cd idaria
-cp infra/.env.example infra/.env             # set ANTHROPIC_API_KEY
-docker compose -f infra/docker-compose.yml --env-file infra/.env up -d postgres
+cp middleware/.env.example middleware/.env   # set ANTHROPIC_API_KEY
+docker compose up -d postgres
 
 # Middleware (Express + plugin runtime + builder)
 cd middleware
@@ -58,7 +58,6 @@ npm run dev                                  # starts on :3979
 
 # Operator UI (optional): it lives in byte5ai/idaria-admin. This checks out
 # the commit this core commit pins (admin-ui.json) into ./web-ui (gitignored).
-# While that repository is private this needs GitHub access to it.
 cd ..
 node scripts/admin-ui-checkout.mjs
 cd web-ui && npm ci && npm run dev           # see that repository's README
