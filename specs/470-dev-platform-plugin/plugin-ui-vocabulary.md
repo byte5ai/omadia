@@ -192,6 +192,31 @@ helper set is frozen: it will not be extended.
 
 ---
 
+## Host theme (ADR 0365)
+
+The sheet a plugin links is served by the **host**, the operator UI the frame sits in. The
+host answers `/bot-api/_harness/plugin-ui.css` with core's generated sheet followed by its own
+theme. The theme sets only the role variables listed in
+`middleware/assets/plugin-ui/host-theme-roles.json` (version 1): colour roles such as `--bg`,
+`--fg`, `--fg-muted`, `--accent`, `--border` and the status colours, `--font-sans` and
+`--font-mono`, `--radius-*`, `--shadow-*`, and the layout knobs
+`--harness-admin-max-width` and `--harness-admin-padding`. Every role has a fallback in this
+sheet, so a host that sets none of them, or the middleware reached without a host, still
+renders the plugin in the Lume look.
+
+What this means for a plugin author:
+
+- Use the vocabulary and the role-backed colour utilities (`bg-bg`, `text-fg-muted`,
+  `border-border` …). Never a hex, never an inline `style` colour: those do not follow the host.
+- **Do not render a page title.** The host shows the plugin's navigation label and the
+  disclosure above the frame. Start with the content (a short description in
+  `.harness-subtitle` is fine).
+- Apply `?theme=` to `<html data-theme>` and announce `idaria:plugin-ui:ready` (see "Live
+  appearance updates" below), so the frame follows the host's day and night instead of the
+  operating system's.
+- Layout with the utilities (`flex flex-wrap items-end gap-3`, `grid gap-1`), not inline
+  `style` attributes; an inline value never changes with the host.
+
 ## What a plugin ships
 
 ```
