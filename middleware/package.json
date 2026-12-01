@@ -93,7 +93,7 @@
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "10.1.1",
     "@types/express": "^5.0.6",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/semver": "^7.8.0",
     "@types/ws": "^8.5.13",
