@@ -36,6 +36,16 @@ changelog.
 
 ## [Unreleased]
 
+### CI — releases are tagged one at a time and built in parallel (2026-12-02)
+
+`auto-release.yml` no longer runs as one concurrency group. Only the `release` job (compute and push
+the tag) is serialized; images and desktop installers of different releases build side by side, so
+an image build no longer waits for the installers of the release before it (40 minutes for
+v0.253.0). Because builds can now finish out of order, `publish-images.yml` pushes `:latest` only
+for the highest version tag and `:X.Y` only for the highest of its minor (also when started by hand
+for an old tag), and `promote-release` flags a release latest only when no higher one is published.
+The three image legs get one build cache each instead of sharing one (ADR 0370).
+
 ### CI — a pin-only pull request skips the core suites (2026-12-02)
 
 A pull request from this repository that changes `admin-ui.json` and nothing else except

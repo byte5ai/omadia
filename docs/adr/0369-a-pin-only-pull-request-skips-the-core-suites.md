@@ -59,9 +59,8 @@ release path, and the rule is small enough to state and test.
   holds that condition on every job that needs `scope`.
 - **Pushes to `main` are not shortened.** They block nothing and keep the record of `main`
   complete.
-- **Out of scope: the release.** After the merge `auto-release.yml` still builds both images and
-  the desktop installers for every release and runs one release at a time. This decision
-  shortens the pull request, not the way from merge to published image.
+- **The release is a separate decision.** What happens between the merge and the published
+  image is [ADR-0370](0370-releases-are-tagged-one-at-a-time-and-built-in-parallel.md).
 
 ### Consequences
 

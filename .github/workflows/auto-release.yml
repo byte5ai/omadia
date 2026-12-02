@@ -71,13 +71,29 @@ permissions:
   contents: write
   packages: write
 
-concurrency:
-  group: auto-release
-  cancel-in-progress: false
+# ONE TAG AT A TIME, ARTIFACTS IN PARALLEL (ADR 0370). Only the `release` job
+# is serialized: it reads the last tag and pushes the next, and two of them at
+# once would compute the same version. Images and installers of different
+# releases build side by side. Until 2026-12-02 the whole workflow was one
+# concurrency group, so the images of a release waited for the desktop builds
+# of the one before it: 40 minutes from merge to the start of the image build
+# for v0.253.0, for a change that only moved the operator UI pin.
+#
+# Parallel artifacts can finish out of order, so nothing downstream may move a
+# pointer backwards: `publish-images` tags `:latest` and `:X.Y` only for the
+# newest version, and `promote-release` flags a release latest only when no
+# newer one is published.
+#
+# GitHub keeps one pending job per group: a third push while one `release` job
+# runs and one waits cancels the waiting one. Nothing is lost, the surviving
+# job reads every commit since the last tag.
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    concurrency:
+      group: auto-release-tag
+      cancel-in-progress: false
     outputs:
       new_tag: ${{ steps.rel.outputs.new_tag }}
     steps:
@@ -261,6 +277,17 @@ jobs:
             echo "         Re-run the desktop-apps job, or once its artifacts are attached:" >&2
             echo "           gh release edit $TAG --draft=false --latest" >&2
             exit 1
+          fi
+
+          # Releases build in parallel (ADR 0370), so an older one can get here
+          # after a newer one was published. It is still published, but the
+          # latest flag stays where it is: it never moves to a lower version.
+          published=$(gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName')
+          newest=$(printf '%s\n%s\n' "$published" "$TAG" | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n 1)
+          if [ "$newest" != "$TAG" ]; then
+            gh release edit "$TAG" --draft=false --latest=false
+            echo "::notice title=promote-release::published $TAG without the latest flag: $newest is already published (desktop-apps: $DESKTOP_RESULT)"
+            exit 0
           fi
 
           gh release edit "$TAG" --draft=false --latest
