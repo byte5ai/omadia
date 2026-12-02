@@ -1,0 +1,17 @@
+{
+  "$comment": "Plugin UI host theme roles (ADR 0367). A host (the operator UI) may append a stylesheet to /api/_harness/plugin-ui.css that sets these custom properties on :root. Every role has a fallback in src/theme.css, so a host that sets none of them still renders every plugin UI. Removing or renaming a role is a breaking change and raises the version.",
+  "version": 1,
+  "roles": {
+    "colour": [
+      "bg", "bg-soft", "bg-elevated", "surface",
+      "fg", "fg-strong", "fg-muted", "fg-subtle", "fg-disabled",
+      "accent", "accent-hover", "accent-active", "accent-subtle", "accent-fg",
+      "accent-glow", "accent-glow-strong", "accent-glow-core",
+      "border", "border-strong", "divider",
+      "success", "warning", "danger", "danger-edge", "info"
+    ],
+    "type": ["font-sans", "font-mono", "font-serif"],
+    "shape": ["radius-sm", "radius-md", "radius-lg", "shadow-sm", "shadow-md", "shadow-lg"],
+    "layout": ["harness-admin-max-width", "harness-admin-padding"]
+  }
+}

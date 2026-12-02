@@ -2818,6 +2818,9 @@ html.lume-xfade {
     color: var(--fg-muted);
     text-align: center;
   }
+  .harness-empty:not(:first-child) {
+    margin-top: 0.85rem;
+  }
   .harness-btn {
     display: inline-flex;
     align-items: center;
@@ -2836,7 +2839,7 @@ html.lume-xfade {
   .harness-btn--primary {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--bg);
+    color: var(--accent-fg);
   }
   .harness-btn--primary:hover {
     border-color: var(--accent-hover);

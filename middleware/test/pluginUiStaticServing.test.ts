@@ -267,6 +267,9 @@ describe('plugin UI static serving — the security boundary', () => {
     assert.match(csp, /frame-ancestors 'self'/);
     assert.match(csp, /base-uri 'none'/);
     assert.ok(!csp.includes("script-src 'unsafe-inline'"));
+    // ADR 0367: inline styles never follow the host's theme, so they do not run.
+    assert.match(csp, /style-src 'self'(;|$)/);
+    assert.ok(!csp.includes("'unsafe-inline'"));
   });
 
   it('sets a sandboxing CSP on SVG so direct navigation cannot execute in origin', async () => {
