@@ -50,10 +50,45 @@ jobs:
   # ------------------------------------------------------------------
 
   # ------------------------------------------------------------------
+  # Scope (ADR 0369): a pull request that changes only the operator UI pin
+  # (admin-ui.json, plus its line in docs/CHANGELOG.md) touches no code of
+  # this repository. Its suites are skipped; `admin-ui pin (build, no push)`
+  # in build.yml builds the pinned commit. Everything else runs in full.
+  #
+  # The jobs below run unless this job said `full=false` in so many words:
+  # when it fails or is skipped they still run, because a job skipped through
+  # `needs` would count as a passed required check.
+  # ------------------------------------------------------------------
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      full: ${{ steps.decide.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The scope rule holds
+        run: node --test .github/scripts/ci-scope.test.mjs
+
+      - name: Only the operator UI pin?
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: node .github/scripts/ci-scope.mjs
+
+  # ------------------------------------------------------------------
   # Middleware: lint + typecheck + node:test against tsx
   # ------------------------------------------------------------------
   middleware:
     name: middleware (lint + typecheck + test)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     # 15 minutes was too tight: the unit suite alone runs 9 to 10 minutes on
     # the runner, and `test:pg` starts after it. Two runs were cancelled by
@@ -461,6 +496,8 @@ jobs:
   # ------------------------------------------------------------------
   desktop:
     name: desktop (typecheck + test)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -504,6 +541,8 @@ jobs:
   # ------------------------------------------------------------------
   schema:
     name: schema (migrations on pgvector)
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     services:
@@ -636,6 +675,10 @@ jobs:
   # ------------------------------------------------------------------
   audit:
     name: audit (high+critical block)
+    # A matrix job skipped as a whole never reports its legs, and the two legs
+    # are required checks. So the job always runs and its steps are gated.
+    needs: scope
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # 5 minutes was too tight for the middleware workspace. A `timeout-minutes`
     # kill is reported as "cancelled", not "failure" — so it read as the upstream
@@ -656,22 +699,32 @@ jobs:
       run:
         working-directory: ${{ matrix.workspace }}
     steps:
+      - name: Skipped for a pin-only pull request
+        if: needs.scope.outputs.full == 'false'
+        working-directory: .
+        run: echo "::notice title=audit::Only the operator UI pin changed; the lockfiles are those of main."
+
       - uses: actions/checkout@v7
+        if: needs.scope.outputs.full != 'false'
 
       - name: Audit scope covers every lockfile, exception rules hold
+        if: needs.scope.outputs.full != 'false'
         working-directory: .
         run: node --test .github/scripts/audit-scope.test.mjs .github/scripts/audit-gate.test.mjs
 
       - uses: actions/setup-node@v7
+        if: needs.scope.outputs.full != 'false'
         with:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: ${{ matrix.workspace }}/package-lock.json
 
       - name: npm ci
+        if: needs.scope.outputs.full != 'false'
         run: npm ci --include=optional --no-audit --no-fund
 
       - name: npm audit (--audit-level=high)
+        if: needs.scope.outputs.full != 'false'
         # npm's registry audit backend has had long outages (2026-07-26: npm
         # 10.x's legacy "quick audit" endpoint 400ed with "Invalid package tree"
         # even against a pristine lockfile; 11.x/12.x failed to gzip-decode the
@@ -763,7 +816,7 @@ jobs:
           gate audit-prod.json
 
       - name: Archive audit report
-        if: always()
+        if: always() && needs.scope.outputs.full != 'false'
         uses: actions/upload-artifact@v7
         with:
           name: npm-audit-${{ matrix.workspace }}

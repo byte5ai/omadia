@@ -36,6 +36,15 @@ changelog.
 
 ## [Unreleased]
 
+### CI — a pin-only pull request skips the core suites (2026-12-02)
+
+A pull request from this repository that changes `admin-ui.json` and nothing else except
+`docs/CHANGELOG.md` no longer runs the middleware, desktop, schema and audit suites: a new `scope`
+job in `ci.yml` decides that (`.github/scripts/ci-scope.mjs`, tested in the same job), the required
+checks keep their names and report as skipped. `admin-ui pin (build, no push)` still builds the
+pinned commit; it is not a required check, so wait for it before merging a pin bump. Any other
+change, a fork, or a `scope` job without an answer runs everything as before (ADR 0369).
+
 ### Feature — operator UI: canvas finds Teams chats, shows running turns, docks test chats (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `0113863`. Four changes on `/agents/canvas`:
