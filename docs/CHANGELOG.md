@@ -36,6 +36,15 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: canvas shows the system in use, hides built-in tools (2026-12-02)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `1c8213b` (idaria-admin #25). On
+`/agents/canvas`: a system whose tool a running turn calls comes out of its folded stack and goes
+back in when the turn is over; a line in use glows in its own colour with beads running in the
+direction of travel (replaces the dark dash); running turns are polled every second; systems that
+reach no third-party system (calendar, routines, triggers and the like) are left out until the
+operator switches "show all systems" on. No kernel change.
+
 ### Feature — operator UI: canvas finds Teams chats, shows running turns, docks test chats (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `0113863`. Four changes on `/agents/canvas`:
