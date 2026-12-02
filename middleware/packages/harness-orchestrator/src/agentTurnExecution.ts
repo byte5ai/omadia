@@ -29,7 +29,7 @@ export function innerChatAgent(agent: ChatAgent): ChatAgent {
  * opens no turn scope of its own.
  *
  * Being outermost, it is also where a turn is entered in the list of running
- * turns (`liveTurns`, ADR 0367): from the first step to the end of the call
+ * turns (`liveTurns`, ADR 0368): from the first step to the end of the call
  * or stream, whichever way it ends.
  *
  * Every property other than `chat` and `chatStream` passes through, so the

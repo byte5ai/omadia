@@ -1,4 +1,4 @@
-// /api/v1/operator/turns (ADR 0367) — the turns agents are working on now.
+// /api/v1/operator/turns (ADR 0368) — the turns agents are working on now.
 //
 //   GET /   { running, recent, linger_ms, generated_at }
 //

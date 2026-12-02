@@ -47,7 +47,7 @@ stream, so a turn run without one lists no tools). No message text, no tool inpu
 user id; the conversation id is the channel's own, as in channel routing. The list is filled at the outermost layer of every agent's
 chat agent (`withAgentTurnExecution`), so it covers channel plugins, the dispatcher, the web chat,
 routines, triggers and consultations alike; a turn leaves it on answer, error or a closed stream,
-and a running entry older than 60 minutes is dropped. Process-local by decision (ADR 0367). No
+and a running entry older than 60 minutes is dropped. Process-local by decision (ADR 0368). No
 migration, no new ENV variable.
 
 ### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
