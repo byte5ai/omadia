@@ -254,6 +254,25 @@ src/
   - `isOwnAuthor` vergleicht über `isOwnBotAuthor` (`src/triggers/ownBot.ts`): Key ==
     Autor-ID oder Key endet auf `:<Autor-ID>` (`tg:`, `discord-app:`, `slack-bot:`).
 
+### Laufende Turns für Operatoren (ADR 0368)
+
+- **Verzeichnis:** `liveTurns()` in `packages/harness-orchestrator/src/liveTurns.ts`, prozesslokal
+  (auf `globalThis`). Gefüllt von `withAgentTurnExecution` (äußerste Schicht jedes Agenten), also
+  für jeden Weg in einen Agenten: Kanal-Plugins über `chatAgent`, Dispatcher, Web-Chat, Routinen,
+  Trigger, Workflow-Schritte, Konsultationen. Ein Eintrag endet mit Antwort, Fehler oder
+  geschlossenem Stream; ein laufender Eintrag älter als 60 Minuten fällt beim Lesen heraus.
+- **Route:** `GET /api/v1/operator/turns` (`routes/operatorTurns.ts`, `requireAuth`) liefert
+  `running`, `recent` (beendet innerhalb `linger_ms` = 15 s), `linger_ms`, `generated_at`. Je Turn:
+  `id`, `agent_slug`, `channel_type` (Routing-Typ, Web-Chat = `web`), `conversation_id`,
+  `asked_by`, `started_at`, `ended_at`, `tools[]` (`name`, `plugin_id`, `started_at`),
+  `tools_used[]` (`name`, `plugin_id`).
+- **Nur Metadaten:** kein Nachrichtentext, keine Tool-Eingaben oder -Ausgaben, keine User-ID. Die
+  `conversation_id` ist die des Kanals (wie im Kanal-Routing). Tools stammen aus dem Stream: Turns
+  ohne Stream (Routinen, Trigger, Konsultationen, Workflow-Schritte) listen keine. `asked_by`
+  setzt nur der Konsultations-Broker (`currentConsultation`).
+- **Nur Anzeige:** keine Grenze, kein Kill-Switch und kein Routing liest das Verzeichnis.
+- **Leser:** das Canvas der Operator-UI (`/agents/canvas` in `byte5ai/idaria-admin`).
+
 ### Orchestrator
 
 - **Datei:** `services/orchestrator.ts`

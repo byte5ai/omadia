@@ -6,6 +6,8 @@ import {
   type ModelExecutionContext,
 } from '@idaria/usage-telemetry';
 
+import { liveTurnStartOf, trackLiveTurn, trackLiveTurnStream } from './liveTurns.js';
+
 const INNER_AGENT = Symbol.for('idaria.agentTurnExecution.inner');
 
 /** The chat agent a {@link withAgentTurnExecution} wrapper runs; any other
@@ -26,6 +28,10 @@ export function innerChatAgent(agent: ChatAgent): ChatAgent {
  * the verifier's scorers after it, and the `claude-cli` runtime, which
  * opens no turn scope of its own.
  *
+ * Being outermost, it is also where a turn is entered in the list of running
+ * turns (`liveTurns`, ADR 0368): from the first step to the end of the call
+ * or stream, whichever way it ends.
+ *
  * Every property other than `chat` and `chatStream` passes through, so the
  * capabilities a wrapper probes (`holdsContentUntilVerdict`,
  * `offeredToolNames`, …) are the inner agent's.
@@ -37,11 +43,15 @@ export function withAgentTurnExecution(agent: ChatAgent, agentSlug: string): Cha
       if (prop === INNER_AGENT) return target;
       if (prop === 'chat') {
         return (input: ChatTurnInput): Promise<SemanticAnswer> =>
-          runInExecutionContext(context, () => target.chat(input));
+          trackLiveTurn(liveTurnStartOf(agentSlug, input), () =>
+            runInExecutionContext(context, () => target.chat(input)),
+          );
       }
       if (prop === 'chatStream') {
         return (input: ChatTurnInput, observer?: ChatStreamObserver): AsyncGenerator<ChatStreamEvent> =>
-          runGeneratorInExecutionContext(context, () => target.chatStream(input, observer));
+          trackLiveTurnStream(liveTurnStartOf(agentSlug, input), () =>
+            runGeneratorInExecutionContext(context, () => target.chatStream(input, observer)),
+          );
       }
       const value = Reflect.get(target, prop, receiver) as unknown;
       return typeof value === 'function' ? (value as (...a: unknown[]) => unknown).bind(target) : value;

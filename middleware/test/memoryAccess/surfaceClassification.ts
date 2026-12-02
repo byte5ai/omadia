@@ -68,6 +68,7 @@ export const ROUTES: Readonly<Record<string, Classification>> = {
   'src/index.ts USE /api/v1/auth (inline)': none('auth plumbing'),
   'src/index.ts USE /api/v1/auth createAuthRouter': none('login and session; resolves the account\'s own identity in the graph'),
   'src/index.ts USE /api/v1/operator/mcp-oauth/callback createOptionalSession': none(INFRA),
+  'src/index.ts USE /api/v1/operator/turns createOperatorTurnsRouter': none('running turns as metadata (agent, channel type, conversation id, tool names); no memory, no message text, no user id (ADR 0368)'),
 
   // Per-person memory routes.
   'src/index.ts USE /api createChatUploadsRouter': none('#2336 (ADR-0310) — stores and deletes the session user\'s own uploads to their own chat (ledger rows of that account and chat only); reads no memory'),
