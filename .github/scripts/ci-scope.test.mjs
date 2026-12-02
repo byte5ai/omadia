@@ -1,0 +1,76 @@
+// ADR 0369: only a pull request from this repository that changes the operator
+// UI pin and nothing but its changelog line may skip the suites. Every other
+// case, and every unclear one, runs them.
+//
+// Run: node --test .github/scripts/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { decideScope } from './ci-scope.mjs';
+
+const pr = (files, over = {}) =>
+  decideScope({ event: 'pull_request', sameRepository: true, files, ...over });
+
+test('a pin bump with its changelog line skips the suites', () => {
+  assert.equal(pr(['admin-ui.json']).full, false);
+  assert.equal(pr(['admin-ui.json', 'docs/CHANGELOG.md']).full, false);
+});
+
+test('anything beside the pin runs the suites', () => {
+  assert.equal(pr(['admin-ui.json', 'middleware/src/index.ts']).full, true);
+  assert.equal(pr(['admin-ui.json', '.github/workflows/ci.yml']).full, true);
+  assert.equal(pr(['admin-ui.json', 'docs/adr/README.md']).full, true);
+  // A file that only looks like the pin.
+  assert.equal(pr(['admin-ui.json', 'middleware/admin-ui.json']).full, true);
+});
+
+test('a changelog edit without the pin is no pin bump', () => {
+  assert.equal(pr(['docs/CHANGELOG.md']).full, true);
+});
+
+test('doubt runs the suites', () => {
+  assert.equal(pr([]).full, true);
+  assert.equal(pr(['admin-ui.json'], { sameRepository: false }).full, true);
+  assert.equal(pr(['admin-ui.json'], { event: 'push' }).full, true);
+  assert.equal(pr(['admin-ui.json'], { event: 'merge_group' }).full, true);
+});
+
+// A job that needs `scope` is skipped when `scope` fails, and a skipped
+// required check counts as passed. Every gated job therefore has to run
+// unless `scope` said "false" in so many words.
+test('every job of ci.yml that needs scope runs when scope gives no answer', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
+  const jobs = yml.split(/\n(?=  [a-z][a-z0-9_-]*:\n)/).slice(1);
+  const gated = jobs.filter((job) => /\n    needs: (scope|\[scope, admin-ui-pin\])\n/.test(job));
+  assert.deepEqual(
+    gated.map((job) => job.match(/^  ([a-z0-9_-]+):/)[1]).sort(),
+    ['audit', 'desktop', 'middleware', 'schema'],
+  );
+  for (const job of gated) {
+    const name = job.match(/^  ([a-z0-9_-]+):/)[1];
+    assert.match(job, /\n    if: \$\{\{ !cancelled\(\) (&& needs\.scope\.outputs\.full != 'false' )?\}\}\n/, name);
+    assert.doesNotMatch(job, /outputs\.full == 'true'/, name);
+  }
+});
+
+// The required checks of a pin-only pull request must not be green before the
+// pinned UI has built: both audit legs wait for the pin job and fail without it.
+test('audit waits for the pin build and fails when a pin-only pull request has none', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
+  const audit = yml.slice(yml.indexOf('\n  audit:\n'));
+  assert.match(audit, /\n    needs: \[scope, admin-ui-pin\]\n/);
+  const steps = audit.slice(audit.indexOf('\n    steps:\n'));
+  const first = steps.split(/\n      - /)[1];
+  assert.match(first, /^name: The pinned operator UI built\n/);
+  assert.ok(
+    first.includes(
+      "if: (needs.admin-ui-pin.result != 'success' && needs.admin-ui-pin.result != 'skipped') || (needs.scope.outputs.full == 'false' && needs.admin-ui-pin.result != 'success')",
+    ),
+  );
+  assert.match(first, /exit 1/);
+});

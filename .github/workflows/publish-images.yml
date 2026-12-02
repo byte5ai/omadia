@@ -6,7 +6,9 @@
 # its image name stays idaria-web-ui so the updater keeps recreating existing
 # containers. Two modes via the `version` input:
 #   - version == ''  -> edge build: ghcr.io/byte5ai/idaria-*:edge + :sha-<short>
-#   - version set     -> release build: :X.Y.Z + :vX.Y.Z + :X.Y + :vX.Y + :latest
+#   - version set     -> release build: :X.Y.Z + :vX.Y.Z from the build job; the
+#                        `floating` job then moves :X.Y + :vX.Y + :latest to the
+#                        highest version that has an image (ADR 0370)
 #
 # Lives as a reusable `workflow_call` so the edge path (release.yml, on push to
 # main) and the version path (auto-release.yml, right after it cuts a Release)
@@ -138,17 +140,16 @@ jobs:
         id: meta
         with:
           images: ${{ matrix.image }}
-          # latest=auto tags :latest only when a (non-prerelease) semver tag is
-          # produced — i.e. the version path, never the edge path.
+          # This job pushes the exact tags only. The floating ones (`:latest`,
+          # `:X.Y`, `:vX.Y`) are moved by the `floating` job below, which looks
+          # at what is in the registry (ADR 0370).
           flavor: |
-            latest=auto
+            latest=false
           tags: |
             type=edge,branch=main,enable=${{ inputs.version == '' }}
             type=sha,prefix=sha-,enable=${{ inputs.version == '' }}
             type=semver,pattern={{version}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
             type=semver,pattern=v{{version}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
-            type=semver,pattern=v{{major}}.{{minor}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
       - uses: docker/build-push-action@v6
         id: build
         if: steps.guard.outputs.build == 'true'
@@ -162,7 +163,108 @@ jobs:
           build-args: |
             IDARIA_VERSION=${{ steps.guard.outputs.stamp }}
             ${{ matrix.build_args }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # One cache per image: without a scope the three legs share one
+          # entry and each build overwrites the layers of the other two.
+          cache-from: type=gha,scope=publish-${{ matrix.name }}
+          # A cache-export error must not fail a build whose images are pushed.
+          cache-to: type=gha,scope=publish-${{ matrix.name }},mode=max,ignore-error=true
           provenance: true
           sbom: true
+
+  # ------------------------------------------------------------------
+  # Floating tags (ADR 0370). Releases build in parallel and this workflow can
+  # be started by hand for an old tag, so builds finish in any order. This job
+  # does not ask "am I the newest?", it asks the registry: `:latest` goes to
+  # the highest version that has an image, `:X.Y` to the highest of this
+  # version's minor that has one. Whichever run comes last therefore sets the
+  # same, correct pointers, and a version whose image build failed is passed
+  # over instead of holding `:latest` back.
+  #
+  # One at a time per image. GitHub keeps a single pending job per group and
+  # cancels the one that waited before; that is harmless here, because the job
+  # that stays reads the registry again and moves the pointers for both.
+  #
+  # `always()`: one failed image leg must not keep the other images' pointers
+  # from moving. An image this run did not push is found missing and skipped.
+  # ------------------------------------------------------------------
+  floating:
+    name: floating tags
+    needs: build
+    if: ${{ always() && inputs.version != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ghcr.io/byte5ai/idaria-middleware
+          - ghcr.io/byte5ai/idaria-web-ui
+          - ghcr.io/byte5ai/idaria-updater
+    concurrency:
+      group: publish-floating-${{ matrix.image }}
+      cancel-in-progress: false
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Point :latest and :X.Y at the highest published version
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::notice title=floating tags::'$VERSION' is no vX.Y.Z release version; floating tags stay where they are."
+            exit 0
+          fi
+
+          # Every version tag of the repository, highest first. Read through
+          # the API: this job has no checkout. A list that cannot be read
+          # fails the job; it is not guessed.
+          tags=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v" --paginate --jq '.[].ref' \
+            | sed 's#^refs/tags/##' | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -rV)
+          if [ -z "$tags" ]; then
+            echo "::error title=floating tags::no version tags found in ${GITHUB_REPOSITORY}"
+            exit 1
+          fi
+
+          # The highest version of a list that has an image in the registry.
+          # Only the first few are tried: a run of that many releases without
+          # an image is a fault somebody has to look at, not a state to skip.
+          highest_published() {
+            local tried=0 tag
+            while IFS= read -r tag; do
+              [ -n "$tag" ] || continue
+              if docker buildx imagetools inspect "${IMAGE}:${tag}" >/dev/null 2>&1; then
+                printf '%s' "$tag"
+                return 0
+              fi
+              tried=$((tried + 1))
+              if [ "$tried" -ge 8 ]; then break; fi
+            done
+            return 0
+          }
+
+          move() { # move <floating tag> <version tag it points to>
+            docker buildx imagetools create --tag "${IMAGE}:$1" "${IMAGE}:$2"
+            echo "::notice title=floating tags::${IMAGE}:$1 -> $2"
+          }
+
+          top=$(printf '%s\n' "$tags" | highest_published)
+          if [ -z "$top" ]; then
+            echo "::warning title=floating tags::none of the newest versions has an image at ${IMAGE}; nothing moved."
+            exit 0
+          fi
+          move latest "$top"
+
+          minor="${VERSION%.*}"
+          top_minor=$(printf '%s\n' "$tags" | awk -v m="${minor}." 'index($0, m) == 1' | highest_published)
+          if [ -n "$top_minor" ]; then
+            move "${minor#v}" "$top_minor"
+            move "${minor}" "$top_minor"
+          fi

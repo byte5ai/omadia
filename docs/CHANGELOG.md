@@ -36,6 +36,27 @@ changelog.
 
 ## [Unreleased]
 
+### CI — releases are tagged one at a time and built in parallel (2026-12-02)
+
+`auto-release.yml` no longer runs as one concurrency group. Only the `release` job (compute and push
+the tag) is serialized; images and desktop installers of different releases build side by side, so
+an image build no longer waits for the installers of the release before it (40 minutes for
+v0.253.0). Because builds can now finish out of order, the build job of `publish-images.yml` pushes the exact
+tags only; a new `floating` job points `:latest` at the highest version that has an image and `:X.Y`
+at the highest of its minor (also after a manual run for an old tag, which could take `:latest`
+before), and `promote-release` gives the latest flag to the highest published release.
+The three image legs get one build cache each instead of sharing one (ADR 0370).
+
+### CI — a pin-only pull request skips the core suites (2026-12-02)
+
+A pull request from this repository that changes `admin-ui.json` and nothing else except
+`docs/CHANGELOG.md` no longer runs the middleware, desktop, schema and audit suites: a new `scope`
+job in `ci.yml` decides that (`.github/scripts/ci-scope.mjs`, tested in the same job), the required
+checks keep their names and report as skipped. `admin-ui pin (build, no push)` moved from
+`build.yml` into `ci.yml`; both `audit` legs wait for it and fail when the pinned UI did not build,
+so a pin bump cannot merge before its image has built. Any other change, a fork, or a `scope` job
+without an answer runs everything as before (ADR 0369).
+
 ### Feature — operator UI: canvas finds Teams chats, shows running turns, docks test chats (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `0113863`. Four changes on `/agents/canvas`:
