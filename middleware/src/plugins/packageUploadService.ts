@@ -42,6 +42,7 @@ import {
   formatArbitraryValueOffenders,
   scanForArbitraryTailwindValues,
 } from './tailwindArbitraryValueScan.js';
+import { formatMarkupOffenders, scanPluginUiMarkup } from './pluginUiMarkupScan.js';
 
 /**
  * Accepts an uploaded zip, validates it and registers the contained agent
@@ -467,6 +468,27 @@ export class PackageUploadService {
             'epic #470 spec directory); an undeclared class renders unstyled.\n' +
             formatArbitraryValueOffenders(uiOffenders),
           { offenders: uiOffenders },
+        );
+      }
+
+      // --- 8c. UI bundle: no inline styles, no page title of its own --------
+      // ADR 0367. The host themes plugin UIs through role variables and shows
+      // the page title above the frame. Inline styles never follow the host
+      // (and the serving CSP no longer runs them); a plugin `<h1>` doubles the
+      // host's title. `pluginUiMarkupScan.ts` documents what it checks and its
+      // known limits.
+      const markupOffenders = scanPluginUiMarkup([
+        ...(await readUiBundleScripts(packageRoot, ['.html', '.htm'])),
+        ...(await readUiBundleScripts(packageRoot)),
+      ]);
+      if (markupOffenders.length > 0) {
+        return fail(
+          'package.ui_markup',
+          'The ui/ bundle styles inline or renders its own page title. Plugin UIs ' +
+            'style only through the vocabulary core serves and leave the page title ' +
+            'to the host (ADR 0367, plugin-ui-vocabulary.md "Host theme").\n' +
+            formatMarkupOffenders(markupOffenders),
+          { offenders: markupOffenders },
         );
       }
 
@@ -1049,6 +1071,7 @@ const UI_SCAN_MAX_BYTES = 8 * 1024 * 1024;
 
 async function readUiBundleScripts(
   packageRoot: string,
+  extensions: readonly string[] = ['.js', '.mjs'],
 ): Promise<Array<{ path: string; content: string }>> {
   const uiRoot = path.join(packageRoot, 'ui');
   const out: Array<{ path: string; content: string }> = [];
@@ -1072,7 +1095,7 @@ async function readUiBundleScripts(
       }
       if (!entry.isFile()) continue;
       const ext = path.extname(entry.name).toLowerCase();
-      if (ext !== '.js' && ext !== '.mjs') continue;
+      if (!extensions.includes(ext)) continue;
       let content: string;
       try {
         content = await fs.readFile(abs, 'utf-8');

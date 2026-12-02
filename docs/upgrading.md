@@ -356,6 +356,19 @@ forward-only-migration caveat applies, so snapshot the Postgres volume first
 Do **not** redeploy the `idaria-postgres-<suffix>` app as part of a version
 bump: it holds the data volume, exactly as with the compose stack.
 
+## Next release — plugin UIs: no inline styles, no own page title (ADR 0367)
+
+- The plugin UI bundle (`/p/<id>/ui/…`) is served with `style-src 'self'`; `'unsafe-inline'`
+  is gone. A `style` attribute or `<style>` element in a plugin UI no longer applies. Styles
+  set through the CSSOM (`element.style.x = …`, React's `style` prop) still work.
+- Package ingest refuses a `ui/` bundle with a `style` attribute, a `<style>` element or an
+  `<h1>` in its HTML, or `setAttribute('style', …)` in its scripts: **422
+  `package.ui_markup`** with `params.offenders` (file, line, token). An installed plugin
+  keeps running; its next upload needs the fix.
+- The operator UI themes plugin UIs from its own design tokens and sets `data-theme`,
+  `data-palette` and `lang` on the plugin document itself. See
+  `specs/470-dev-platform-plugin/plugin-ui-vocabulary.md`, "Host theme".
+
 ## Upgrading past v0.245.1 — the operator UI is built from its own repository
 
 The operator UI now lives in

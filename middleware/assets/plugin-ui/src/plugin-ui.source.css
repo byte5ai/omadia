@@ -218,6 +218,12 @@
     text-align: center;
   }
 
+  /* An empty state below a table, form or heading keeps its distance; the
+     first element of a page needs none. */
+  .harness-empty:not(:first-child) {
+    margin-top: 0.85rem;
+  }
+
   .harness-btn {
     display: inline-flex;
     align-items: center;
@@ -238,7 +244,7 @@
   .harness-btn--primary {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--bg);
+    color: var(--accent-fg);
   }
 
   .harness-btn--primary:hover {
