@@ -36,6 +36,14 @@ changelog.
 
 ## [Unreleased]
 
+### Fix — operator UI: folded stacks on the canvas open on a mouse click (2026-12-02)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `ae04cfb`. On `/agents/canvas` the stack cards
+("13 systems · expand") did not react to a mouse click: a stack is neither selectable nor draggable,
+so React Flow took the pointer from its node and the switch inside never saw the click. "Expand all"
+in the page header was not affected. The pin also brings the plugin UI host theme
+(idaria-admin #18). No kernel change.
+
 ### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `bd1ac39`. On `/agents/canvas`, channels, agents
