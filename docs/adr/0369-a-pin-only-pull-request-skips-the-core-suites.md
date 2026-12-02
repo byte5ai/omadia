@@ -48,25 +48,31 @@ release path, and the rule is small enough to state and test.
   counts as passed. `audit` is a matrix whose two legs are required checks and would not report
   when skipped as a whole, so the job runs and its steps are skipped. Its lockfiles are those of
   `main`.
-- **What still runs.** `admin-ui pin (build, no push)` in `build.yml` builds the image from the
-  pinned commit, as before. The admin repository's own CI has tested that commit. The release
-  leg builds it again and fails on a pin it cannot build (ADR-0364).
+- **The pin build carries the required checks.** `admin-ui pin (build, no push)` moves from
+  `build.yml` into `ci.yml` and builds the image from the pinned commit, as before. Both `audit`
+  legs wait for it and fail when it failed, or when a pin-only pull request has no successful pin
+  build. So no required check of a pin bump is green before the pinned UI has built. The admin
+  repository's own CI has tested that commit; the release leg builds it again (ADR-0364).
 - **Doubt is the full run.** Any other event, a fork, an empty file list, a second file: full
   run. The gated jobs run unless `scope` answered `full=false` in so many words, so a `scope`
   job that fails, is cancelled late or gives no output does not turn into passed checks. A test
   holds that condition on every job that needs `scope`.
 - **Pushes to `main` are not shortened.** They block nothing and keep the record of `main`
   complete.
+- **Out of scope: the release.** After the merge `auto-release.yml` still builds both images and
+  the desktop installers for every release and runs one release at a time. This decision
+  shortens the pull request, not the way from merge to published image.
 
 ### Consequences
 
 - 🟢 **Good:** A pin bump merges after the pin build (about six minutes) instead of the full
-  suite.
+  suite, and cannot merge before it.
 - 🟢 **Good:** Required checks and branch protection are unchanged.
-- 🔴 **Bad:** `admin-ui pin (build, no push)` is not a required check (it does not run for pull
-  requests that leave the pin alone, so it cannot be one). For a pin-only pull request the
-  required checks are green before the pin is built; whoever merges waits for that job. A pin
-  merged too early fails at release, visibly, and ships nothing.
+- 🔴 **Bad:** The pin build reports through the `audit` legs, not under its own name in branch
+  protection: a red audit leg on a pin bump means "the pin did not build". The error message
+  says so. Making the pin job a required check of its own is a repository setting and can follow.
+- 🔴 **Bad:** Every full run's `audit` now starts after the pin job; without a pin change that
+  job takes seconds.
 - 🔴 **Bad:** A pin bump is not tested against the kernel: no test here drives the pinned UI
   (already a stated cost of ADR-0364). Literals both sides share are pinned in tests under
   `middleware/` and `desktop/`; a bump that moves one changes those files and is no longer

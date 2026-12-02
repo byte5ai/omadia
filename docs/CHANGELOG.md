@@ -41,9 +41,10 @@ changelog.
 A pull request from this repository that changes `admin-ui.json` and nothing else except
 `docs/CHANGELOG.md` no longer runs the middleware, desktop, schema and audit suites: a new `scope`
 job in `ci.yml` decides that (`.github/scripts/ci-scope.mjs`, tested in the same job), the required
-checks keep their names and report as skipped. `admin-ui pin (build, no push)` still builds the
-pinned commit; it is not a required check, so wait for it before merging a pin bump. Any other
-change, a fork, or a `scope` job without an answer runs everything as before (ADR 0369).
+checks keep their names and report as skipped. `admin-ui pin (build, no push)` moved from
+`build.yml` into `ci.yml`; both `audit` legs wait for it and fail when the pinned UI did not build,
+so a pin bump cannot merge before its image has built. Any other change, a fork, or a `scope` job
+without an answer runs everything as before (ADR 0369).
 
 ### Feature — operator UI: canvas finds Teams chats, shows running turns, docks test chats (2026-12-02)
 

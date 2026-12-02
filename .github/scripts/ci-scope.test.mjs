@@ -45,7 +45,7 @@ test('every job of ci.yml that needs scope runs when scope gives no answer', () 
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
   const jobs = yml.split(/\n(?=  [a-z][a-z0-9_-]*:\n)/).slice(1);
-  const gated = jobs.filter((job) => /\n    needs: scope\n/.test(job));
+  const gated = jobs.filter((job) => /\n    needs: (scope|\[scope, admin-ui-pin\])\n/.test(job));
   assert.deepEqual(
     gated.map((job) => job.match(/^  ([a-z0-9_-]+):/)[1]).sort(),
     ['audit', 'desktop', 'middleware', 'schema'],
@@ -55,4 +55,22 @@ test('every job of ci.yml that needs scope runs when scope gives no answer', () 
     assert.match(job, /\n    if: \$\{\{ !cancelled\(\) (&& needs\.scope\.outputs\.full != 'false' )?\}\}\n/, name);
     assert.doesNotMatch(job, /outputs\.full == 'true'/, name);
   }
+});
+
+// The required checks of a pin-only pull request must not be green before the
+// pinned UI has built: both audit legs wait for the pin job and fail without it.
+test('audit waits for the pin build and fails when a pin-only pull request has none', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
+  const audit = yml.slice(yml.indexOf('\n  audit:\n'));
+  assert.match(audit, /\n    needs: \[scope, admin-ui-pin\]\n/);
+  const steps = audit.slice(audit.indexOf('\n    steps:\n'));
+  const first = steps.split(/\n      - /)[1];
+  assert.match(first, /^name: The pinned operator UI built\n/);
+  assert.ok(
+    first.includes(
+      "if: needs.admin-ui-pin.result == 'failure' || (needs.scope.outputs.full == 'false' && needs.admin-ui-pin.result != 'success')",
+    ),
+  );
+  assert.match(first, /exit 1/);
 });

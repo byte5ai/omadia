@@ -53,7 +53,8 @@ jobs:
   # Scope (ADR 0369): a pull request that changes only the operator UI pin
   # (admin-ui.json, plus its line in docs/CHANGELOG.md) touches no code of
   # this repository. Its suites are skipped; `admin-ui pin (build, no push)`
-  # in build.yml builds the pinned commit. Everything else runs in full.
+  # below builds the pinned commit and `audit` waits for it. Everything else
+  # runs in full.
   #
   # The jobs below run unless this job said `full=false` in so many words:
   # when it fails or is skipped they still run, because a job skipped through
@@ -81,6 +82,81 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: node .github/scripts/ci-scope.mjs
+
+  # ------------------------------------------------------------------
+  # Operator UI pin (ADR 0364, 0369): builds the UI image from the pinned
+  # admin commit, without pushing, when the pin or its wiring changes. Not
+  # for fork pull requests (they never take the pin-only path, and release CI
+  # would catch a broken pin). It lives in this workflow so that `audit` can
+  # wait for it: no required check is green before a moved pin has built.
+  # ------------------------------------------------------------------
+  admin-ui-pin:
+    name: admin-ui pin (build, no push)
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+
+      # This workflow runs for every pull request; the job is only about the
+      # pin, so it looks at the PR's own file list.
+      - name: Did the pin or its wiring change?
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          echo "stamp=sha-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          files="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}/files" --paginate --jq '.[].filename')"
+          if printf '%s\n' "$files" | grep -qxE 'admin-ui\.json|\.github/workflows/ci\.yml|\.github/actions/checkout-admin-ui/.*'; then
+            echo "pin=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pin=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=admin-ui pin::admin-ui.json and its wiring are unchanged; nothing to build."
+          fi
+
+      - name: Check out the operator UI at the pinned commit
+        id: admin
+        if: steps.changes.outputs.pin == 'true'
+        uses: ./.github/actions/checkout-admin-ui
+        with:
+          ssh-key: ${{ secrets.IDARIA_ADMIN_DEPLOY_KEY }}
+
+      - name: The pinned commit has a Dockerfile
+        if: steps.changes.outputs.pin == 'true'
+        run: |
+          if [ ! -f web-ui/Dockerfile ]; then
+            echo "::error file=admin-ui.json::${{ steps.admin.outputs.repository }}@${{ steps.admin.outputs.ref }} has no Dockerfile at its root; release would fail to publish the UI image."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.changes.outputs.pin == 'true'
+
+      - name: Build operator UI image
+        if: steps.changes.outputs.pin == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web-ui
+          file: ./web-ui/Dockerfile
+          push: false
+          load: true
+          tags: idaria-web-ui:ci-${{ github.sha }}
+          build-args: |
+            IDARIA_VERSION=${{ steps.changes.outputs.stamp }}
+          cache-from: type=gha,scope=web-ui
+          # See the middleware job: a cache-export error is non-fatal.
+          cache-to: type=gha,scope=web-ui,mode=max,ignore-error=true
+
+      - name: Image size + layer summary
+        if: steps.changes.outputs.pin == 'true'
+        run: |
+          docker image inspect idaria-web-ui:ci-${{ github.sha }} \
+            --format '{{.RepoTags}} size={{.Size}} created={{.Created}}'
+          docker history --no-trunc idaria-web-ui:ci-${{ github.sha }} | head -10
 
   # ------------------------------------------------------------------
   # Middleware: lint + typecheck + node:test against tsx
@@ -677,7 +753,7 @@ jobs:
     name: audit (high+critical block)
     # A matrix job skipped as a whole never reports its legs, and the two legs
     # are required checks. So the job always runs and its steps are gated.
-    needs: scope
+    needs: [scope, admin-ui-pin]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # 5 minutes was too tight for the middleware workspace. A `timeout-minutes`
@@ -699,6 +775,16 @@ jobs:
       run:
         working-directory: ${{ matrix.workspace }}
     steps:
+      # The legs of this job are required checks, and for a pin-only pull
+      # request they have nothing else to say: they pass only once the pinned
+      # operator UI has built. A failed pin build is red here in every case.
+      - name: The pinned operator UI built
+        if: needs.admin-ui-pin.result == 'failure' || (needs.scope.outputs.full == 'false' && needs.admin-ui-pin.result != 'success')
+        working-directory: .
+        run: |
+          echo "::error file=admin-ui.json::admin-ui pin (build, no push) ended as '${{ needs.admin-ui-pin.result }}'; the pinned operator UI is not proven to build."
+          exit 1
+
       - name: Skipped for a pin-only pull request
         if: needs.scope.outputs.full == 'false'
         working-directory: .

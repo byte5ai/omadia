@@ -67,7 +67,7 @@ Eigener Klon bzw. Worktree von `byte5ai/idaria-admin`, dort `cp .env.example .en
 
 **UI-Änderung ausliefern:** (1) PR in `idaria-admin` mergen, (2) hier einen PR öffnen, der `ref`
 in `admin-ui.json` auf den vollen 40-stelligen Commit setzt. Der CI-Job `admin-ui pin` baut das
-UI-Image aus genau diesem Commit. Ändert der PR nur `admin-ui.json` (und `docs/CHANGELOG.md`), überspringt `ci.yml` die Core-Suiten (ADR 0369); vor dem Merge auf `admin-ui pin` warten, der Job ist kein Required-Check. Mit `feat:`/`fix:` im Titel entsteht daraus ein Release.
+UI-Image aus genau diesem Commit. Ändert der PR nur `admin-ui.json` (und `docs/CHANGELOG.md`), überspringt `ci.yml` die Core-Suiten (ADR 0369); die beiden `audit`-Checks warten dann auf `admin-ui pin` und sind rot, wenn das UI-Image nicht baut. Mit `feat:`/`fix:` im Titel entsteht daraus ein Release.
 
 ## Einstiegsreihenfolge für eine neue Session
 

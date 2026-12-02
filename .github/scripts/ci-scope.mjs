@@ -4,7 +4,7 @@
 // changelog line that announces it) touches no code of this repository: the
 // middleware, desktop and schema suites would test the same tree as main. For
 // those pull requests the suites are skipped and `admin-ui pin (build, no
-// push)` in build.yml is the check that carries the change.
+// push)` is the check that carries the change; the audit legs wait for it.
 //
 // Anything else, and any doubt, is the full run: an event that is no pull
 // request, a fork, an empty or unreadable file list.
@@ -56,7 +56,7 @@ function main() {
   const title = full ? 'CI scope: full' : 'CI scope: operator UI pin only';
   const body = full
     ? reason
-    : `${reason}. The middleware, desktop, schema and audit suites are skipped; "admin-ui pin (build, no push)" checks the pin.`;
+    : `${reason}. The middleware, desktop, schema and audit suites are skipped; the audit legs pass once "admin-ui pin (build, no push)" has built the pin.`;
   console.log(`::notice title=${title}::${body}`);
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `full=${full}\n`);
