@@ -36,13 +36,24 @@ changelog.
 
 ## [Unreleased]
 
-### Fix — operator UI: folded stacks on the canvas open on a mouse click (2026-12-02)
+### Feature — operator UI: test chats dock under the canvas, folded stacks open on a click (2026-12-02)
 
-`admin-ui.json` now pins `byte5ai/idaria-admin` at `ae04cfb`. On `/agents/canvas` the stack cards
-("13 systems · expand") did not react to a mouse click: a stack is neither selectable nor draggable,
-so React Flow took the pointer from its node and the switch inside never saw the click. "Expand all"
-in the page header was not affected. The pin also brings the plugin UI host theme
-(idaria-admin #18). No kernel change.
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `0113863`. On `/agents/canvas`:
+
+- **Fix:** the stack cards ("13 systems · expand") did not react to a mouse click. A stack is
+  neither selectable nor draggable, so React Flow took the pointer from its node and the switch
+  inside never saw the click. "Expand all" in the page header was not affected.
+- **Test chat on the canvas:** the play sign on an agent's card (and the button in its settings)
+  no longer leaves for `/workbench/chat`. A window docks under the drawing, one per agent, several
+  side by side; the canvas gives up the height. Each window has a chat session of its own, so the
+  chat bubble keeps its own. While an answer is written the agent shows as working, a light travels
+  the line from the web channel, and on to every system whose tool the answer calls. This is read
+  from the chat's own stream and needs no kernel support.
+- Also in the pin: the canvas draws running turns from `GET /v1/operator/turns` and says so when
+  the kernel does not have the route yet (idaria-admin #22), and the binding dialog searches Teams
+  chats through the existing targets endpoint (idaria-admin #23).
+
+No kernel change.
 
 ### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
 

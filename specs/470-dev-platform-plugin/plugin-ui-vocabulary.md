@@ -192,6 +192,38 @@ helper set is frozen: it will not be extended.
 
 ---
 
+## Host theme (ADR 0367)
+
+The sheet a plugin links is served by the **host**, the operator UI the frame sits in. The
+host answers `/bot-api/_harness/plugin-ui.css` with core's generated sheet followed by its own
+theme. The theme sets only the role variables listed in
+`middleware/assets/plugin-ui/host-theme-roles.json` (version 1): colour roles such as `--bg`,
+`--fg`, `--fg-muted`, `--accent`, `--border` and the status colours, `--font-sans` and
+`--font-mono`, `--radius-*`, `--shadow-*`, and the layout knobs
+`--harness-admin-max-width` and `--harness-admin-padding`. Every role has a fallback in this
+sheet, so a host that sets none of them, or the middleware reached without a host, still
+renders the plugin in the Lume look.
+
+What this means for a plugin author:
+
+- Use the vocabulary and the role-backed colour utilities (`bg-bg`, `text-fg-muted`,
+  `border-border` …). Never a hex.
+- **No inline styles.** The bundle is served with `style-src 'self'` (no `'unsafe-inline'`),
+  so a `style` attribute or a `<style>` element does not apply, and package ingest rejects
+  both (`package.ui_markup`), as well as `setAttribute('style', …)` in a script. Layout with
+  the utilities (`flex flex-wrap items-end gap-3`, `grid gap-1`). Setting a style through
+  the CSSOM (`element.style.x = …`, React's `style` prop) is not blocked, because a scan
+  cannot tell it from framework code; it is still against this contract.
+- **No page title.** The host shows the plugin's navigation label, breadcrumbs and the
+  disclosure above the frame. Ingest rejects an `<h1>` in the bundle's HTML
+  (`package.ui_markup`); a heading an SPA renders at runtime is not checked. Start with the
+  content (a short description in `.harness-subtitle` is fine).
+- **Day, night and language come from the host.** The frame is same-origin, so the host
+  sets `data-theme`, `data-palette` and `lang` on the plugin's `<html>` on load and on
+  every change. A plugin does not need to read `?theme=`; it reads `?locale=` (or `lang`)
+  for its own texts, and may still announce `idaria:plugin-ui:ready` to keep its state
+  across changes (see "Live appearance updates" below).
+
 ## What a plugin ships
 
 ```
