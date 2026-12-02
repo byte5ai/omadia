@@ -50,12 +50,6 @@ routines, triggers and consultations alike; a turn leaves it on answer, error or
 and a running entry older than 60 minutes is dropped. Process-local by decision (ADR 0367). No
 migration, no new ENV variable.
 
-`admin-ui.json` now pins `byte5ai/idaria-admin` at `5bf6b56`: `/agents/canvas` reads the route every
-two seconds and lets a light travel the line from the channel to the orchestrator for every running
-turn, on to each system whose tool the turn called, and along the consultation line when one
-orchestrator asks another. A turn that ended within the last four seconds still counts, so a short
-one is seen. The orchestrator card shows "working" for turns as well.
-
 ### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `bd1ac39`. On `/agents/canvas`, channels, agents
