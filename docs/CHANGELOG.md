@@ -44,6 +44,7 @@ back in when the turn is over; a line in use glows in its own colour with beads 
 direction of travel (replaces the dark dash); running turns are polled every second; systems that
 reach no third-party system (calendar, routines, triggers and the like) are left out until the
 operator switches "show all systems" on. No kernel change.
+
 ### CI — releases are tagged one at a time and built in parallel (2026-12-02)
 
 `auto-release.yml` no longer runs as one concurrency group. Only the `release` job (compute and push
