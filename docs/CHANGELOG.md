@@ -36,6 +36,39 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `bd1ac39`. On `/agents/canvas`, channels, agents
+and systems each wear one colour (card edge, sign, rings and the lines that attach them to an
+agent). Each column heading carries an add link: create an agent, bind a conversation to an agent
+(also by a channel key the channel has not reported yet), grant a plugin to an agent, or add an MCP
+server. The inspector opens the same dialogs prefilled for the selected card. No kernel change: the
+dialogs use the existing operator endpoints.
+
+Also on the canvas: channels and systems stand folded per agent as a stack with a count; a fourth,
+read-only column derives the third-party systems behind plugins and MCP servers (name and address);
+a double click on a card opens its settings in a dialog; an agent's card starts a test chat
+(`/workbench/chat?agent=<slug>`); and what runs now (execution scopes, discussions, running
+routines) travels as a light along the line from channel to agent. Ordinary inbound turns are not
+animated: the kernel lists none while they run.
+
+### Fix — desktop release: the Intel macOS leg builds pgvector against the runner's SDK (2026-12-01)
+
+Since #2402 the macOS desktop job builds pgvector from source against Homebrew's `postgresql@17`.
+That formula records the SDK it was built with (`MacOSX14.sdk` on Intel) and pgxs passes it as
+`-isysroot`; the `macos-26-intel` runner has no such SDK, so clang found no system headers
+(`'stdio.h' file not found`). The leg failed on every release since, `mac-update-feed` failed with
+it, and `promote-release` left v0.245.0–v0.249.0 as drafts (latest stayed v0.244.0, so Admin →
+Update offered nothing newer). The step now passes `PG_SYSROOT=$(xcrun --sdk macosx
+--show-sdk-path)` to `make`.
+
+### Feature — operator UI: the instance default shows its base-only rule (2026-12-01)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `852dea9` (idaria-admin#16). The plugins tab of
+the instance default agent says that it uses the base modules only, and the default-agent editor,
+the agent detail and the canvas name the refusal `default_agent_base_only` (ADR-0366) instead of a
+generic error.
+
 ### Security — the instance default agent holds only the base modules; kernel tools are grants (ADR-0366) (2026-12-01)
 
 The agent that answers unaddressed traffic (instance entry of the default-agent table, formerly
