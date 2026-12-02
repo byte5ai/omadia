@@ -36,6 +36,22 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: canvas finds Teams chats, shows running turns, docks test chats (2026-12-02)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `0113863`. Four changes on `/agents/canvas`:
+
+- The dialog "Gespräch zuordnen" searches Teams chats (idaria-admin #23): next to the conversations
+  the channel reported it offers the chats the instance's bots are in and the tenant search of the
+  orchestrator page (`GET /v1/operator/agents/:slug/teams/targets`). A chat id is the key the Teams
+  channel resolves a binding by. Without connector, tenant sign-in or consent the dialog says so;
+  typing a key stays possible.
+- Folded stacks open on a mouse click (idaria-admin #21). A stack is neither selectable nor
+  draggable, so React Flow took the pointer and the switch inside never saw the click.
+- Running turns travel the lines (idaria-admin #22); the reader of `GET /api/v1/operator/turns`.
+- Test chats dock under the canvas (idaria-admin #24).
+
+No kernel change in this entry.
+
 ### Feature — operators can read the turns that run right now (2026-12-02)
 
 `GET /api/v1/operator/turns` (admin session) lists the turns agents are working on in this process:
