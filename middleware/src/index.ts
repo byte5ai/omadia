@@ -31,6 +31,7 @@ import { LLM_SETUP_HINT } from './llmSetupHint.js';
 import { attachmentStoreHealth, selectAttachmentStore } from './platform/attachmentStore.js';
 import type { MemoryStore } from '@idaria/plugin-api';
 import type { AttachmentBindingStore } from '@idaria/orchestrator';
+import { liveTurns } from '@idaria/orchestrator';
 import { ADMIN_TOKEN_PATH, mountAdminTokenSurface } from './routes/adminTokenMount.js';
 import { adminTokenThrottleWarnings, createAdminTokenThrottle } from './routes/adminTokenThrottle.js';
 import { parseClientAddressPolicy } from './auth/clientAddress.js';
@@ -537,6 +538,7 @@ import { createOperatorArchetypesRouter } from './routes/operatorArchetypes.js';
 import { createOperatorAgentArchetypeSettingsRouter } from './routes/operatorAgentArchetypeSettings.js';
 import { createAgentArchetypeSettingsStore } from './platform/agentArchetypeSettingsStore.js';
 import { createOperatorExecutionRouter } from './routes/operatorExecution.js';
+import { createOperatorTurnsRouter } from './routes/operatorTurns.js';
 import { createModelCallHaltMirror } from './execution/modelCallHalts.js';
 import { createModelWorkRuns } from './platform/modelWorkRuns.js';
 import { createModelWorkRouter } from './routes/modelWork.js';
@@ -5493,6 +5495,15 @@ async function main(): Promise<void> {
       audit: async (entry) => {
         await adminAudit?.record(entry);
       },
+    }),
+  );
+  // ADR 0367 — the turns agents are working on right now (this process).
+  app.use(
+    '/api/v1/operator/turns',
+    requireAuth,
+    createOperatorTurnsRouter({
+      snapshot: () => liveTurns().snapshot(),
+      toolOwner: (toolName) => pluginToolOwner(nativeToolRegistry, toolName),
     }),
   );
   // #2082 — every agent's triggers, their spend and the operator's controls.
