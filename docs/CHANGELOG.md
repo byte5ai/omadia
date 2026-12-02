@@ -36,6 +36,22 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: canvas gets category colours and dialogs (2026-12-02)
+
+`admin-ui.json` now pins `byte5ai/idaria-admin` at `bd1ac39`. On `/agents/canvas`, channels, agents
+and systems each wear one colour (card edge, sign, rings and the lines that attach them to an
+agent). Each column heading carries an add link: create an agent, bind a conversation to an agent
+(also by a channel key the channel has not reported yet), grant a plugin to an agent, or add an MCP
+server. The inspector opens the same dialogs prefilled for the selected card. No kernel change: the
+dialogs use the existing operator endpoints.
+
+Also on the canvas: channels and systems stand folded per agent as a stack with a count; a fourth,
+read-only column derives the third-party systems behind plugins and MCP servers (name and address);
+a double click on a card opens its settings in a dialog; an agent's card starts a test chat
+(`/workbench/chat?agent=<slug>`); and what runs now (execution scopes, discussions, running
+routines) travels as a light along the line from channel to agent. Ordinary inbound turns are not
+animated: the kernel lists none while they run.
+
 ### Fix — desktop release: the Intel macOS leg builds pgvector against the runner's SDK (2026-12-01)
 
 Since #2402 the macOS desktop job builds pgvector from source against Homebrew's `postgresql@17`.
