@@ -7,7 +7,7 @@
 // short turn). Per turn: the agent, the channel type and conversation id it
 // came through, the asking agent of a consultation, and the tools it is
 // waiting for, each with the plugin that owns it. Never message text, tool
-// input or output, or a person.
+// input or output, a user id or a principal.
 
 import { Router, type Request, type Response } from 'express';
 

@@ -42,8 +42,9 @@ changelog.
 `running`, and `recent` for turns that ended within `linger_ms` (15 s). Per turn: `agent_slug`,
 `channel_type` (as the routing tables name it; the web chat is `web`), `conversation_id`,
 `asked_by` (the asking agent of a consultation), `started_at`/`ended_at`, `tools` (the calls it is
-waiting for) and `tools_used`, each tool with the `plugin_id` that registered it. No message text,
-no tool input or output, no person. The list is filled at the outermost layer of every agent's
+waiting for) and `tools_used`, each tool with the `plugin_id` that registered it (read off the
+stream, so a turn run without one lists no tools). No message text, no tool input or output, no
+user id; the conversation id is the channel's own, as in channel routing. The list is filled at the outermost layer of every agent's
 chat agent (`withAgentTurnExecution`), so it covers channel plugins, the dispatcher, the web chat,
 routines, triggers and consultations alike; a turn leaves it on answer, error or a closed stream,
 and a running entry older than 60 minutes is dropped. Process-local by decision (ADR 0367). No

@@ -12,6 +12,10 @@ import express from 'express';
 
 import { withAgentTurnExecution } from '../packages/harness-orchestrator/src/agentTurnExecution.js';
 import {
+  runAsConsultation,
+  type ConsultationRunScope,
+} from '../packages/harness-orchestrator/src/consultation/consultationScope.js';
+import {
   LIVE_TURN_LINGER_MS,
   LIVE_TURN_MAX_AGE_MS,
   LiveTurnRegistry,
@@ -97,7 +101,11 @@ describe('live turns: registry', () => {
     const registry = new LiveTurnRegistry(() => now);
     const turn = registry.begin({ agentSlug: 'hr' });
     now = LIVE_TURN_MAX_AGE_MS + 1;
-    assert.equal(registry.snapshot().running.length, 0);
+    // a later start drops it too, so the list stays bounded when nobody reads
+    const later = registry.begin({ agentSlug: 'sales' });
+    assert.deepEqual(registry.snapshot().running.map((entry) => entry.agentSlug), ['sales']);
+    later.end();
+    now += LIVE_TURN_LINGER_MS + 1;
     // ending it late neither throws nor lists it again
     turn.end();
     assert.deepEqual(registry.snapshot(), { running: [], recent: [] });
@@ -162,9 +170,10 @@ describe('live turns: every agent turn is listed', () => {
     const asking = 'live-asking-agent';
     const wait = gate();
     const inner = withAgentTurnExecution(toolAgent(wait.promise), asked);
+    const consultation = { agentSlug: asked, fromAgentSlug: asking } as unknown as ConsultationRunScope;
     const outer = withAgentTurnExecution(
       {
-        chat: (input: ChatTurnInput) => inner.chat(input),
+        chat: (input: ChatTurnInput) => runAsConsultation(consultation, () => inner.chat(input)),
       } as unknown as ChatAgent,
       asking,
     );
@@ -176,6 +185,23 @@ describe('live turns: every agent turn is listed', () => {
     assert.equal(ofAgent(asking)[0]?.channelType, 'web');
     assert.equal(ofAgent(asking)[0]?.askedBy, undefined);
     assert.equal(ofAgent(asked)[0]?.askedBy, asking);
+    wait.open();
+    await call;
+  });
+
+  it('a turn started inside another agent\'s turn without a consultation names nobody', async () => {
+    const step = 'live-step-agent';
+    const opener = 'live-opener-agent';
+    const wait = gate();
+    const inner = withAgentTurnExecution(toolAgent(wait.promise), step);
+    const outer = withAgentTurnExecution(
+      { chat: (input: ChatTurnInput) => inner.chat(input) } as unknown as ChatAgent,
+      opener,
+    );
+    const call = outer.chat({ userMessage: 'x' } as ChatTurnInput);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(ofAgent(step).length, 1);
+    assert.equal(ofAgent(step)[0]?.askedBy, undefined);
     wait.open();
     await call;
   });

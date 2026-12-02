@@ -11,9 +11,8 @@
 // {@link LIVE_TURN_MAX_AGE_MS} is dropped when the list is read.
 
 import type { ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
-import { currentExecutionContext } from '@idaria/usage-telemetry';
-
 import { channelConversationId } from './channelConversationId.js';
+import { currentConsultation } from './consultation/consultationScope.js';
 import { WEB_ACCOUNT_CHANNEL_TYPE } from './webAccountOrigin.js';
 
 /** How long an ended turn stays readable, so a reader that asks every few
@@ -98,6 +97,7 @@ export class LiveTurnRegistry {
   constructor(private readonly now: () => number = Date.now) {}
 
   begin(start: LiveTurnStart): LiveTurnHandle {
+    this.dropAbandoned();
     this.sequence += 1;
     const entry: Entry = {
       id: `turn-${String(this.sequence)}`,
@@ -126,14 +126,20 @@ export class LiveTurnRegistry {
 
   snapshot(): LiveTurnSnapshot {
     const now = this.now();
-    for (const entry of [...this.running.values()]) {
-      if (now - entry.startedAt > LIVE_TURN_MAX_AGE_MS) this.running.delete(entry.id);
-    }
+    this.dropAbandoned();
     this.ended = this.ended.filter((entry) => now - (entry.endedAt ?? 0) <= LIVE_TURN_LINGER_MS);
     return {
       running: [...this.running.values()].map(view),
       recent: this.ended.map(view).reverse(),
     };
+  }
+
+  /** Also on every start, so the list stays bounded when nobody reads it. */
+  private dropAbandoned(): void {
+    const now = this.now();
+    for (const entry of [...this.running.values()]) {
+      if (now - entry.startedAt > LIVE_TURN_MAX_AGE_MS) this.running.delete(entry.id);
+    }
   }
 
   private finish(entry: Entry): void {
@@ -159,13 +165,11 @@ export function liveTurnStartOf(agentSlug: string, input: ChatTurnInput): LiveTu
   const stated = input.origin?.channelType.trim().toLowerCase();
   const channelType = stated === WEB_ACCOUNT_CHANNEL_TYPE ? WEB_ROUTING_CHANNEL_TYPE : stated;
   const conversationId = channelConversationId(input);
-  // This wrapper is the outermost layer of the agent, so an agent turn
-  // already open around it is the turn of whoever asked.
-  const around = currentExecutionContext();
-  const askedBy =
-    around?.kind === 'agent_turn' && around.agentSlug !== undefined && around.agentSlug !== agentSlug
-      ? around.agentSlug
-      : undefined;
+  // Stated by the consultation broker, never inferred from the execution
+  // context around the call: a workflow step started inside another agent's
+  // turn inherits that context and is no consultation.
+  const consultation = currentConsultation();
+  const askedBy = consultation?.agentSlug === agentSlug ? consultation.fromAgentSlug : undefined;
   return {
     agentSlug,
     ...(channelType ? { channelType } : {}),

@@ -266,7 +266,10 @@ src/
   `id`, `agent_slug`, `channel_type` (Routing-Typ, Web-Chat = `web`), `conversation_id`,
   `asked_by`, `started_at`, `ended_at`, `tools[]` (`name`, `plugin_id`, `started_at`),
   `tools_used[]` (`name`, `plugin_id`).
-- **Nur Metadaten:** kein Nachrichtentext, keine Tool-Eingaben oder -Ausgaben, keine Person.
+- **Nur Metadaten:** kein Nachrichtentext, keine Tool-Eingaben oder -Ausgaben, keine User-ID. Die
+  `conversation_id` ist die des Kanals (wie im Kanal-Routing). Tools stammen aus dem Stream: Turns
+  ohne Stream (Routinen, Trigger, Konsultationen, Workflow-Schritte) listen keine. `asked_by`
+  setzt nur der Konsultations-Broker (`currentConsultation`).
 - **Nur Anzeige:** keine Grenze, kein Kill-Switch und kein Routing liest das Verzeichnis.
 - **Leser:** das Canvas der Operator-UI (`/agents/canvas` in `byte5ai/idaria-admin`).
 

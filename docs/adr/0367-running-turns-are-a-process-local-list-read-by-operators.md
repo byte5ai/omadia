@@ -55,13 +55,19 @@ The rules this sets:
    channel's own conversation id, the asking agent of a consultation, start
    and end time, and the names of the tools it is waiting for or has called.
    The route adds the plugin that registered each tool. Never message text,
-   tool input, tool output, a user id or a principal. Conversation ids and
-   tool names are already what operators see in channel routing and traces.
+   tool input, tool output, a user id field or a principal. Conversation ids
+   and tool names are already what operators see in channel routing and
+   traces; on a channel that keys a direct chat by the person, the
+   conversation id names that person there as here. Tools are read off the
+   stream: a turn run without a stream (routines, triggers, consultations,
+   workflow steps) lists none, and a result the egress check holds back
+   (ADR 0316) keeps its call listed as open until the turn ends. The asking
+   agent is the one the consultation broker states, never inferred.
 3. **Operators read it by polling** `GET /api/v1/operator/turns` behind
    `requireAuth`. The answer has `running`, and `recent` for turns that ended
    within `linger_ms` (15 s), so a reader asking every few seconds also sees a
    turn shorter than its interval.
-4. **A running entry older than 60 minutes is dropped on read.** A stream
+4. **A running entry older than 60 minutes is dropped on the next read or start.** A stream
    that nobody drains and nobody closes cannot be seen ending; the cap is the
    backstop so the list never keeps a dead entry for good.
 
