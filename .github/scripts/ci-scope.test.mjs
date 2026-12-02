@@ -69,7 +69,7 @@ test('audit waits for the pin build and fails when a pin-only pull request has n
   assert.match(first, /^name: The pinned operator UI built\n/);
   assert.ok(
     first.includes(
-      "if: needs.admin-ui-pin.result == 'failure' || (needs.scope.outputs.full == 'false' && needs.admin-ui-pin.result != 'success')",
+      "if: (needs.admin-ui-pin.result != 'success' && needs.admin-ui-pin.result != 'skipped') || (needs.scope.outputs.full == 'false' && needs.admin-ui-pin.result != 'success')",
     ),
   );
   assert.match(first, /exit 1/);

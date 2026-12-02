@@ -41,13 +41,16 @@ Chosen option: **A**.
   the only job in a concurrency group (`auto-release-tag`). It takes seconds.
 - **Artifacts in parallel.** `publish-images` and `desktop-apps` of different releases run side
   by side. `desktop-apps` keeps its own group per tag.
-- **Floating image tags only move forward.** `publish-images.yml` reads the repository's version
-  tags before it builds. `:latest` is pushed only for the highest version, `:X.Y`/`:vX.Y` only
-  for the highest version of that minor. `:X.Y.Z` and `:vX.Y.Z` are always pushed. This also
-  covers the manual dispatch for an old tag, which could move `:latest` back before. A tag list
-  that cannot be read fails the job.
-- **The latest flag only moves forward.** `promote-release` publishes its draft as before, but
-  flags it latest only when no higher version is already published.
+- **Floating image tags follow the registry, not the run.** The build job of
+  `publish-images.yml` pushes the exact tags only (`:X.Y.Z`, `:vX.Y.Z`). A separate `floating`
+  job, one at a time per image, then points `:latest` at the highest version that has an image
+  and `:X.Y`/`:vX.Y` at the highest of that minor that has one. It never sets a pointer to "this
+  run's version", so the order in which builds finish does not matter, a version whose image
+  build failed is passed over, and a manual run for an old tag cannot take `:latest` (it could
+  before). A tag list that cannot be read fails the job.
+- **The latest flag goes to the highest published release.** `promote-release` publishes its
+  draft without the flag, then flags the highest published version, and looks a second time
+  after 20 seconds.
 - **One build cache per image.** The three image legs shared one cache entry and overwrote each
   other's layers; each now has its own scope.
 
@@ -55,11 +58,17 @@ Chosen option: **A**.
 
 - 🟢 **Good:** The image build starts right after the tag, whatever the previous release is
   still doing.
-- 🟢 **Good:** A manual `publish-images` run for an old tag can no longer take `:latest`.
-- 🔴 **Bad, accepted:** The tag list is read before the build. If a newer release is tagged
-  after that read and its build still finishes first, the older build moves `:latest` (or `:X.Y`)
-  back until the next release. It needs a newer build to overtake an older one by more than its
-  head start; a version pin (`IDARIA_VERSION`) is not affected.
+- 🟢 **Good:** `:latest` no longer depends on which build finished last, and a manual
+  `publish-images` run for an old tag can no longer take it.
+- 🔴 **Bad, accepted:** GitHub keeps one pending job per concurrency group, so a waiting
+  `floating` job can be cancelled by the next one. The job that stays reads the registry again
+  and sets the same pointers; the cancelled one shows as cancelled in its run.
+- 🔴 **Bad, accepted:** `promote-release` has no lock (a group would cancel a waiting promotion
+  and leave a draft). Two releases promoted within the same seconds can each miss the other;
+  the second look closes that except when both edits cross twice. The next release corrects it.
+- 🔴 **Bad:** Releases can be published out of version order. `/releases/latest` follows the
+  flag; `releases.atom` lists by publication time. The desktop updater reads the flag today
+  (see the header of `auto-release.yml`); a prerelease version scheme would have to revisit this.
 - 🔴 **Bad:** Several releases in a row now hold several macOS runners at once instead of one
   after another. The total is the same.
 - 🔴 **Bad:** GitHub keeps one pending job per concurrency group. A third push while one

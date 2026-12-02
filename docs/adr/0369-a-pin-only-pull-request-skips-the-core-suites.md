@@ -50,8 +50,8 @@ release path, and the rule is small enough to state and test.
   `main`.
 - **The pin build carries the required checks.** `admin-ui pin (build, no push)` moves from
   `build.yml` into `ci.yml` and builds the image from the pinned commit, as before. Both `audit`
-  legs wait for it and fail when it failed, or when a pin-only pull request has no successful pin
-  build. So no required check of a pin bump is green before the pinned UI has built. The admin
+  legs wait for it and fail when it ended any other way than success (failed, cancelled, timed
+  out); in a full run it may also be skipped (fork, push). So no required check of a pin bump is green before the pinned UI has built. The admin
   repository's own CI has tested that commit; the release leg builds it again (ADR-0364).
 - **Doubt is the full run.** Any other event, a fork, an empty file list, a second file: full
   run. The gated jobs run unless `scope` answered `full=false` in so many words, so a `scope`

@@ -41,9 +41,10 @@ changelog.
 `auto-release.yml` no longer runs as one concurrency group. Only the `release` job (compute and push
 the tag) is serialized; images and desktop installers of different releases build side by side, so
 an image build no longer waits for the installers of the release before it (40 minutes for
-v0.253.0). Because builds can now finish out of order, `publish-images.yml` pushes `:latest` only
-for the highest version tag and `:X.Y` only for the highest of its minor (also when started by hand
-for an old tag), and `promote-release` flags a release latest only when no higher one is published.
+v0.253.0). Because builds can now finish out of order, the build job of `publish-images.yml` pushes the exact
+tags only; a new `floating` job points `:latest` at the highest version that has an image and `:X.Y`
+at the highest of its minor (also after a manual run for an old tag, which could take `:latest`
+before), and `promote-release` gives the latest flag to the highest published release.
 The three image legs get one build cache each instead of sharing one (ADR 0370).
 
 ### CI — a pin-only pull request skips the core suites (2026-12-02)
