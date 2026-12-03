@@ -5,38 +5,30 @@ name: auto-release
 # tag + a GitHub Release with a categorized changelog (Added/Changed/Fixed,
 # generated from commit subjects by .github/scripts/generate-changelog.mjs).
 #
-# TWO-PHASE PUBLISH (#928). The release is created as a DRAFT and only promoted
-# to published+latest once `desktop-apps` has attached the merged
-# `latest-mac.yml` AND the installers that feed references.
+# PUBLISHED WHEN ITS IMAGES ARE IN THE REGISTRY (ADR 0372). The release is
+# created as a DRAFT; `publish-release` publishes it as soon as `publish-images`
+# has pushed all three images. From then on a server can install it: the
+# kernel's update check reads the release list and takes the highest published
+# version (`middleware/src/update/releaseLookup.ts`).
 #
-# The problem: `desktop-apps` runs `needs: release`, and `latest-mac.yml` only
-# exists once both mac architectures finish and merge-mac-update-feed.mjs has
-# combined them — macOS arm64 21 min + Intel >30 min by that workflow's own
-# measurements, plus notarization on Apple's clock. Flagging the release latest
-# up front therefore opened a 30-60 minute window per release in which every
-# macOS install asked for a file that did not exist yet and got a 404. 144
-# releases since 2026-07-06, five on one day.
+# The release is published WITHOUT the latest flag. That flag belongs to the
+# desktop installers: electron-updater (6.8.9, GitHubProvider) resolves the
+# version through `GET <repo>/releases/latest` and then asks that release for
+# `latest-mac.yml` / `latest.yml`. A release flagged latest without those
+# files is a 404 for every desktop install (#928). The installers are built on
+# request (`desktop-apps.yml`, workflow_dispatch with the tag); that workflow
+# moves the flag once the merged macOS feed and its installers are attached.
+# Until 2026-12-03 every release built them and was published only afterwards,
+# which put 35 to 60 minutes of macOS builds between "images pushed" and "can
+# be installed" (v0.254.0: images 16:00, published 16:18; v0.253.0: 13:55 and
+# 14:37).
 #
-# Why a DRAFT rather than just clearing `make_latest`: clearing the flag alone
-# would in fact work today. electron-updater (6.8.9, GitHubProvider) resolves the
-# version through `getLatestTagName()` -> `GET <repo>/releases/latest` with
-# `Accept: application/json`, reading `tag_name` — and that endpoint honours
-# `make_latest`. It also fetches `releases.atom`, but in our configuration only to
-# locate the matching entry for the release notes.
-#
-# A draft is preferred because it is strictly stronger, in two ways that matter:
-#   1. It is absent from BOTH `/releases/latest` and `releases.atom`, so it does
-#      not depend on which of the two the provider happens to consult.
-#   2. That choice is conditional on `allowPrerelease`, which AppUpdater derives
-#      from the running version (`hasPrereleaseComponents`). It is false only
-#      because set-desktop-version.mjs writes plain semver. Adopt any prerelease
-#      version scheme and it flips true, moving version selection onto the atom
-#      feed, where `make_latest` is ignored entirely — and this protection would
-#      silently stop working. (Which atom branch depends on the channel: with no
-#      channel it takes the first entry, with one it scans entries for a match.
-#      Either way the flag is not consulted.) A draft is invisible either way.
-# A draft also keeps a half-built release off the Releases page while it is
-# unusable, rather than showing one nobody can install.
+# This relies on electron-updater reading `/releases/latest`. It does so while
+# `allowPrerelease` is false, which AppUpdater derives from the running version
+# (`hasPrereleaseComponents`); set-desktop-version.mjs writes plain semver.
+# With a prerelease version scheme it would read `releases.atom` instead, where
+# the flag is ignored and a published release without installers would be
+# offered. Do not adopt one without revisiting this.
 #
 # HARD RULE: every tagged release gets a clean, categorized changelog with no
 # manual step required — enforced by construction, since it's part of the
@@ -73,16 +65,17 @@ permissions:
 
 # ONE TAG AT A TIME, ARTIFACTS IN PARALLEL (ADR 0370). Only the `release` job
 # is serialized: it reads the last tag and pushes the next, and two of them at
-# once would compute the same version. Images and installers of different
-# releases build side by side. Until 2026-12-02 the whole workflow was one
+# once would compute the same version. Images of different releases build side
+# by side. Until 2026-12-02 the whole workflow was one
 # concurrency group, so the images of a release waited for the desktop builds
 # of the one before it: 40 minutes from merge to the start of the image build
 # for v0.253.0, for a change that only moved the operator UI pin.
 #
 # Parallel artifacts can finish out of order, so nothing downstream sets a
 # pointer to "this run's version": `publish-images` points `:latest` and `:X.Y`
-# at the highest version that has an image, and `promote-release` gives the
-# latest flag to the highest published release.
+# at the highest version that has an image, the kernel's update check takes
+# the highest published release, and `desktop-apps.yml` gives the latest flag
+# to the highest release that carries the macOS feed.
 #
 # GitHub keeps one pending job per group: a third push while one `release` job
 # runs and one waits cancels the waiting one. Nothing is lost, the surviving
@@ -165,9 +158,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$new" -m "idaria $new"
           git push origin "$new"
-          # --draft, NOT --latest: see TWO-PHASE PUBLISH at the top of this file.
-          # The `promote-release` job below publishes it once macOS clients can
-          # actually resolve an update for it.
+          # --draft: the `publish-release` job below publishes it once its
+          # images are in the registry. Never --latest (see the top of this file).
           gh release create "$new" --notes-file /tmp/release-notes.md --title "idaria $new" --draft
           # Hand the new tag to the publish-images job below. A GITHUB_TOKEN
           # release does not fire a `release` event, so the image build must run
@@ -190,113 +182,56 @@ jobs:
     secrets:
       IDARIA_ADMIN_DEPLOY_KEY: ${{ secrets.IDARIA_ADMIN_DEPLOY_KEY }}
 
-  # Build + attach the native desktop installers (macOS/Linux signed if secrets
-  # are set; Windows best-effort). Same in-run pattern as publish-images, because
-  # the GITHUB_TOKEN-created release does not fire a `release` event.
-  desktop-apps:
-    needs: release
-    if: ${{ needs.release.outputs.new_tag != '' }}
-    permissions:
-      contents: write
-    uses: ./.github/workflows/desktop-apps.yml
-    with:
-      tag: ${{ needs.release.outputs.new_tag }}
-      # The release exists by construction here, so a lookup miss is a real
-      # fault: fail rather than silently attaching nothing to it.
-      require_release: true
-    secrets: inherit
-
-  # Phase two of TWO-PHASE PUBLISH (#928): flip the draft to published + latest,
-  # but only once the merged macOS update feed is attached to it.
+  # The release becomes visible, and installable by a server, once all three
+  # images are pushed (ADR 0372). Published without the latest flag: see the
+  # top of this file.
   #
-  # Gated on desktop-apps' `mac_feed_published` output rather than on its result:
-  # `build` is fail-fast:false, so a broken Windows leg fails the called workflow
-  # while the macOS feed published fine — and withholding the promotion for that
-  # would leave macOS auto-update dead until the next fully green release, which
-  # is the failure mode OM-69 describes rather than a fix for it.
+  # `always()` so this still evaluates when publish-images reports failure.
   #
-  # `always()` so this still evaluates when desktop-apps reports failure.
+  # Failure semantics: if an image leg failed, the release STAYS A DRAFT and
+  # this job fails red. A published release whose images are missing would be
+  # offered by Admin -> Update and fail at the pull. Recover by re-running the
+  # failed `publish-images` leg and this job, or run `publish-images.yml` by
+  # hand for the tag and then: `gh release edit <tag> --draft=false --latest=false`.
   #
-  # Failure semantics, deliberately chosen: if the feed never published, the
-  # release STAYS A DRAFT and this job fails red. The previous release keeps the
-  # latest flag, so existing installs keep updating to the last version that can
-  # actually be downloaded; no release lacking its macOS feed becomes latest.
-  #
-  # Note the limit of that promise: this gate is macOS-only, by the same design
-  # decision as gating on the feed output rather than the job result. A red
-  # WINDOWS leg still promotes, so `latest.yml` can be missing while the release
-  # is flagged latest, and Windows clients then hit OM-69's 404 on their own feed.
-  # That is a deliberate trade — withholding promotion on any red leg would leave
-  # macOS auto-update dead until the next fully green release — not a guarantee.
-  # Extending the assertion to `latest.yml` is the obvious follow-up. The cost
-  # is that the new release notes stay invisible until someone acts, which is why
-  # this job fails loudly instead of exiting 0 — a red run is the signal. Recover
-  # by re-running the desktop-apps job, or publish by hand once the artifacts are
-  # attached: `gh release edit <tag> --draft=false --latest`.
-  #
-  # Do not leave a stuck draft sitting, for two reasons beyond the invisible
-  # notes. `publish-images` only needs `release`, so the container `:latest` tag
-  # ships from a version desktop clients cannot get — the two channels drift
-  # apart for as long as the draft stands. And the changelog range comes from
+  # Do not leave a stuck draft sitting. The changelog range comes from
   # `git tag -l` while the tag is pushed before the release is created, so the
   # NEXT release's notes start after the stuck tag: those commits then appear in
   # no published release notes at all unless the draft is published.
   #
-  # Note: publishing via GITHUB_TOKEN does NOT fire a `release: published` event
-  # (GitHub's Actions loop protection — the same reason publish-images and
-  # desktop-apps are called in-run here), so this cannot re-trigger
-  # desktop-apps.yml's `release` trigger. Do not "fix" that by switching to a PAT
-  # without re-checking it.
-  promote-release:
-    needs: [release, desktop-apps]
+  # The desktop installers are not built here. Run `desktop-apps.yml` by hand
+  # with the tag (Actions -> Desktop apps -> Run workflow) when a release
+  # should reach the desktop apps; it attaches the installers and moves the
+  # latest flag.
+  publish-release:
+    needs: [release, publish-images]
     if: ${{ always() && needs.release.outputs.new_tag != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Publish the draft and flag it latest
+      - name: Publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
           # This job deliberately has no actions/checkout -- it makes one API
           # call and a checkout would be pure cost. But `gh` resolves the target
           # repository from the git remote, so without a repo it fails with
-          # "failed to run git: fatal: not a git repository" AFTER the gate has
-          # already passed, leaving the release stuck as a draft. GH_REPO is how
+          # "failed to run git: fatal: not a git repository". GH_REPO is how
           # you tell `gh` the repository without a working tree.
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release.outputs.new_tag }}
-          MAC_FEED_PUBLISHED: ${{ needs.desktop-apps.outputs.mac_feed_published }}
-          DESKTOP_RESULT: ${{ needs.desktop-apps.result }}
+          IMAGES_RESULT: ${{ needs.publish-images.result }}
         run: |
           set -euo pipefail
 
-          if [ "$MAC_FEED_PUBLISHED" != "true" ]; then
-            echo "::error::$TAG stays a DRAFT: desktop-apps finished $DESKTOP_RESULT without" >&2
-            echo "         attaching a merged latest-mac.yml, so a macOS client could not" >&2
-            echo "         download this version. The previous release keeps the latest flag." >&2
-            echo "         Re-run the desktop-apps job, or once its artifacts are attached:" >&2
-            echo "           gh release edit $TAG --draft=false --latest" >&2
+          if [ "$IMAGES_RESULT" != "success" ]; then
+            echo "::error::$TAG stays a DRAFT: publish-images finished $IMAGES_RESULT, so not every" >&2
+            echo "         image of this version is in the registry and an update to it would" >&2
+            echo "         fail at the pull. Re-run the failed image leg and this job, or once" >&2
+            echo "         the images are pushed:" >&2
+            echo "           gh release edit $TAG --draft=false --latest=false" >&2
             exit 1
           fi
 
-          # Releases build in parallel (ADR 0370), so an older one can get here
-          # after a newer one, or at the same moment. The draft is published
-          # without the flag, and the flag then goes to the highest published
-          # version, whichever that is. Asked twice: two releases promoted in
-          # the same seconds each miss the other on the first look.
-          highest_published() {
-            gh release list --exclude-drafts --limit 200 --json tagName --jq '.[].tagName' \
-              | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n 1
-          }
-
           gh release edit "$TAG" --draft=false --latest=false
-          for attempt in 1 2; do
-            newest=$(highest_published)
-            if [ -z "$newest" ]; then
-              echo "::error::$TAG is published, but no published release is listed; the latest flag was not set." >&2
-              exit 1
-            fi
-            gh release edit "$newest" --latest
-            echo "published $TAG; latest is $newest (desktop-apps: $DESKTOP_RESULT, look $attempt)"
-            if [ "$attempt" = 1 ]; then sleep 20; fi
-          done
+          echo "published $TAG (images: $IMAGES_RESULT); the latest flag stays with the desktop installers"

@@ -120,6 +120,10 @@ for everyone.
 - Every release is a git tag, cut automatically by `.github/workflows/auto-release.yml`
   from Conventional Commit messages merged to `main` — there is no manual
   release step and no release PR to approve.
+- A release is published as soon as its container images are pushed. The
+  desktop installers are built on request: run the `Desktop apps` workflow
+  with the tag. GitHub's "Latest" flag marks the newest release that has
+  installers, not the newest release (ADR 0372).
 - Each GitHub Release gets a categorized changelog (Added/Changed/Fixed,
   generated from commit subjects by `.github/scripts/generate-changelog.mjs`)
   as part of the same automated step that creates the tag — this is the

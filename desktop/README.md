@@ -96,7 +96,15 @@ npm run pack:all
 off by default; set the `CSC_*` / `APPLE_*` env vars and flip `notarize: true` in
 `electron-builder.yml` for release builds.
 
-## Release CI — signed installers on every GitHub Release
+## Release CI — signed installers on request
+
+Installers are not built with every release (ADR 0372). Start the workflow by
+hand with the tag of a published release:
+
+    gh workflow run desktop-apps.yml -f tag=vX.Y.Z
+
+When the merged macOS feed is attached, its `flag-latest` job gives that release
+GitHub's latest flag, which is what installed apps and the download links follow.
 
 `.github/workflows/desktop-apps.yml` builds + signs the installers for **macOS,
 Windows and Linux** and uploads them to the Release that triggered it (separate

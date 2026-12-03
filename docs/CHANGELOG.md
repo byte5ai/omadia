@@ -54,6 +54,24 @@ stage (the runtime install had already removed it); it is about a third smaller.
 amd64 image leg and write none: their pull-request-scoped entries had pushed the repository
 to 13 GB of Actions cache against a 10 GB limit and evicted main's (ADR 0374).
 
+### Fix — operator UI on @xyflow/react 13 and current dependencies (2026-12-03)
+
+The admin-ui pin moves to idaria-admin `255a55e` (#27, Dependabot rollup). The agent canvas and the
+flow designer use the change API of @xyflow/react 13; the canvas looks and fits as before (light
+colour mode forced, fit padding 5%). Also next 16.4.6, next-intl 4.16.2, vitest 5 and the Docker
+build actions v4/v7 in that repo. Held there: Node 26 image, TypeScript 7, ESLint 10.
+
+### Dependencies — Dependabot rollup (2026-12-03)
+
+Rolls up #2388 #2391 #2394 #2397 #2410 #2411 #2412. middleware: `@anthropic-ai/sdk` 1.12 → 1.14,
+`openai` 7.47 → 7.65, `@aws-sdk/client-s3` 3.1169 → 3.1184 (root + harness-diagrams),
+`typescript-eslint` 8.74.0, `@types/node` 26.6.11, `postcss` 8.5.34, `vitest` 5.1.2
+(conductor-core). desktop: `electron` 45.4.1 → 45.5.0 (still Electron 45), `@types/node` 24.19.4.
+Minor and patch releases only; no code change. `@huggingface/transformers` 3 → 4 (#2398) stays open:
+its CI fails on the `^3` peer range of `embedding-adapter-local`, and a new onnxruntime (1.21 → 1.30)
+needs a check that the local model still embeds into the same vector space as the stored corpus,
+plus a check of the desktop's onnxruntime payload pruning.
+
 ### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
@@ -64,6 +82,24 @@ a restart, looked stale while its binding routed. Canvas and channel routing now
 binding whose channel type nothing serves. Companion: `@idaria/channel-teams` 0.51.0 keeps the
 conversations it has seen across restarts.
 
+### CI — a release is published when its images are pushed; desktop installers on request (2026-12-03)
+
+A release was published only after its desktop installers, and the kernel's update check read
+`releases/latest`: v0.254.0 was installable 64 minutes after the merge, 18 of them after its images
+were already in the registry (v0.253.0: 98 and 43). Three changes (ADR 0372):
+
+- `auto-release.yml`: the new `publish-release` job publishes the draft as soon as `publish-images`
+  succeeded, without the latest flag. A failed image leg leaves the draft and fails the job.
+  `desktop-apps` and `promote-release` are gone from this workflow.
+- The update check (`middleware/src/update/releaseLookup.ts`) reads the release list and offers the
+  highest published version that is no draft and no prerelease. A kernel older than this still reads
+  `releases/latest`; move it once with the version typed in (`POST /api/v1/admin/update`).
+- `desktop-apps.yml` runs on request (Actions → Desktop apps → Run workflow, with the tag). Its new
+  `flag-latest` job puts the latest flag on the highest published release that carries the macOS
+  feed. The flag is what desktop apps and the `releases/latest` download links follow; it no
+  longer names the newest release.
+
+No migration, no new ENV variable.
 ### CI — images are built on a runner of their own architecture (2026-12-03)
 
 `publish-images.yml` built both architectures of an image in one job and emulated arm64. Of the 46
