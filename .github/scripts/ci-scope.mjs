@@ -8,7 +8,9 @@
 // push)` is the check that carries the change; the audit legs wait for it.
 //
 // Anything else, and any doubt, is the full run: an event that is no pull
-// request, a fork, an empty or unreadable file list.
+// request, a fork, an empty or unreadable file list. A merge group (ADR 0381)
+// is always the full run: it tests main plus the queued pull requests, and the
+// pin build that would carry a pin-only group does not run there.
 //
 // Run in CI: node .github/scripts/ci-scope.mjs  (writes `full` to GITHUB_OUTPUT)
 import { execFileSync } from 'node:child_process';
@@ -34,6 +36,9 @@ export function isPinCompanion(file) {
  * @returns {{ full: boolean, reason: string }}
  */
 export function decideScope({ event, sameRepository, files }) {
+  if (event === 'merge_group') {
+    return { full: true, reason: 'merge group: the queue tests the combined tree in full (ADR 0381)' };
+  }
   if (event !== 'pull_request') return { full: true, reason: `event ${event}` };
   // A fork gets no `admin-ui pin` build, so nothing would check its pin.
   if (!sameRepository) return { full: true, reason: 'pull request from a fork' };

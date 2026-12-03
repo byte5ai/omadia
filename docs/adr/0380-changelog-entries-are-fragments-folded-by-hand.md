@@ -122,7 +122,7 @@ looks for it, and the rule is small enough to check in CI.
   subjects; the file stays a mirror refreshed by hand.
 - [ADR-0369](0369-a-pin-only-pull-request-skips-the-core-suites.md) — the pin fast path; its
   companion rule changes as stated above.
-- ADR-0381 (merge queue, proposed in a follow-up pull request) — the queue this makes effective.
+- [ADR-0381](0381-main-lands-through-a-merge-queue.md) — the merge queue this makes effective.
 - Code: `.github/scripts/changelog-fragments.mjs`, `.github/scripts/generate-changelog.mjs`
   (`fold`), `.github/scripts/ci-scope.mjs` (`isPinCompanion`), job `changelog` in
   `.github/workflows/ci.yml`.

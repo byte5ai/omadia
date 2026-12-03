@@ -112,8 +112,14 @@ for everyone.
 4. **Review** — at least one maintainer approval is required to merge. We
    aim to respond within 5 business days; if you don't hear back, ping
    the PR.
-5. **Merge** — squash-merge is the default. The PR title becomes the
-   commit subject; the PR description becomes the commit body.
+5. **Merge** — `main` lands through GitHub's merge queue (ADR 0381):
+   once a PR is approved and green, it is added to the queue (the merge
+   button, or `gh pr merge <n> --auto`). The queue tests it together with
+   the PRs ahead of it and squash-merges it; nobody needs to update the
+   branch with `main` by hand. The PR title becomes the commit subject
+   (with `(#n)`), the PR's commit messages become the body. A PR from a
+   fork is enqueued only by a maintainer who has reviewed its diff: a
+   merge-group run executes it with repository context.
 
 ## Releases & changelog
 

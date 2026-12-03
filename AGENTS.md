@@ -270,7 +270,8 @@ ALLOW_PUSH_TO_MAIN=1 git push origin main
 - PR-Titel < 70 Zeichen, Conventional-Prefix.
 - Eine logische Änderung pro PR — kein "While I'm at it…"-Stacking.
 - CI muss grün sein vor Merge. Required sind die Status-Checks `middleware`, `schema`, `desktop` und die zwei `audit`-Jobs (middleware, desktop). Der `web-ui`-Job und sein `audit`-Leg sind mit dem Operator-UI nach `byte5ai/idaria-admin` umgezogen (ADR 0364).
-- Squash-Merge ist Default; der PR-Titel wird zur Commit-Subject-Zeile.
+- Squash-Merge ist Default; der PR-Titel wird zur Commit-Subject-Zeile (Repo-Einstellung `PR_TITLE`, ADR 0158/0381).
+- **Landen über die Merge Queue (ADR 0381).** Ein grüner PR wird eingereiht (`gh pr merge <n> --auto`), nicht per Hand auf `main` aktualisiert; die Queue testet ihn zusammen mit den PRs davor (`merge_group`-Lauf, immer voll) und merged dann. Kein `update-branch`-/Rebase-Ping-Pong, keine Merge-Trains. **Fork-PRs erst nach Review einreihen:** ein Merge-Group-Lauf braucht keine Fork-Freigabe und läuft mit Repo-Kontext, Einreihen ist die Freigabe. Bypass nur durch den Owner im Notfall, mit Changelog-Fragment. Solange das Ruleset die Queue noch nicht verlangt, gilt der bisherige Weg (up to date + grün → Squash-Merge).
 
 ## Meta
 
