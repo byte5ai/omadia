@@ -41,6 +41,7 @@ import {
   existenceText,
   labelSummary,
   runAsConsultation,
+  speakerFor,
   turnContext,
   unionLabels,
   violationSummary,
@@ -73,6 +74,7 @@ export interface ConsultRegistryEntry {
     readonly identityName?: string | null;
     readonly identityShortDescription?: string | null;
     readonly identityLanguage?: string | null;
+    readonly avatarEtag?: string | null;
   };
   readonly plugins: ReadonlyArray<{ readonly pluginId: string; readonly enabled: boolean }>;
   readonly built: {
@@ -125,13 +127,9 @@ interface Said {
   };
 }
 
-function speakerOf(entry: ConsultRegistryEntry): AgentSpeaker {
-  return {
-    kind: 'agent',
-    agentId: entry.agent.id,
-    slug: entry.agent.slug,
-    displayName: entry.agent.identityName?.trim() || entry.agent.name,
-  };
+/** As routing stamps it, avatar included: the web chat shows B as its own persona. */
+function speakerOf({ agent }: ConsultRegistryEntry): AgentSpeaker {
+  return speakerFor({ ...agent, identityName: agent.identityName ?? null, avatarEtag: agent.avatarEtag ?? null });
 }
 
 /** Plugin ids an agent holds an enabled grant for. */
