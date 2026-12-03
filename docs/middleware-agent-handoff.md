@@ -9417,7 +9417,8 @@ nirgends (in `npm test` überspringt er sich). `npm run test:pg:names` (CI-Schri
 einen Helfer erreicht, ohne `.pg.test.ts` zu heißen. Gemischte Suiten werden
 geteilt (`foo.test.ts` + `foo.pg.test.ts`, gemeinsamer Code in einem Nicht-Test-Modul).
 Neue Postgres-Tests heben `PG_TEST_FLOOR` in `.github/workflows/ci.yml` auf den
-gemessenen `ran=`-Wert. Regel: `middleware/test/README.md`.
+gemessenen `ran=`-Wert, den der Job `middleware` als Summe der Postgres-Shards ausgibt
+(ADR 0375). Regel: `middleware/test/README.md`.
 
 App-Server werden nicht automatisch gestartet. Bei Bedarf über
 `amp orb service start … --portal` betreiben, nicht per `nohup`/`&`.

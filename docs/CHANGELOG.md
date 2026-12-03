@@ -36,6 +36,18 @@ changelog.
 
 ## [Unreleased]
 
+### CI — the middleware suite runs as parallel jobs behind one required check (2026-12-03)
+
+The required check `middleware (lint + typecheck + test)` ran 22 minutes in the median (16 to 28):
+one job installed, built, linted and typechecked, then ran the unit suite (~10 min) and after it
+the Postgres suites (~8 min). Branch protection is strict, so every landing paid it again. It is
+now four jobs: `middleware checks` (build, lint, typecheck and the gates), `middleware unit` in
+three shards and `middleware postgres` in two shards, each on its own pgvector, all installed
+through `.github/actions/middleware-setup`. The job named `middleware (lint + typecheck + test)`
+waits for them, fails unless each succeeded, and holds `PG_TEST_FLOOR` over the sum of the
+Postgres shards. Shards come from `node --test --test-shard`, passed in `NODE_OPTIONS`; the npm
+scripts are unchanged. Branch protection is unchanged (ADR 0375).
+
 ### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
