@@ -128,15 +128,23 @@ for everyone.
   generated from commit subjects by `.github/scripts/generate-changelog.mjs`)
   as part of the same automated step that creates the tag — this is the
   canonical, always-current changelog per version.
-- `docs/CHANGELOG.md` is a periodically-refreshed *mirror* of the same data,
-  not auto-committed on every release (`main`'s branch protection requires a
-  PR, and this org doesn't allow GitHub Actions to open pull requests — a
-  bot-PR-per-release isn't actually less manual work than not having one).
-  Run `node .github/scripts/generate-changelog.mjs backfill` locally and
-  commit the result whenever you want it caught up. **Do not hand-edit past
-  version sections** — they'll be regenerated the same way. You *can* still
-  add hand-written notes under `## [Unreleased]` any time; the next `cut`/
-  `backfill` run carries them over verbatim above the generated bullet list.
+- **Changelog entries are fragments** (ADR 0380). Every pull request adds
+  its entry as a file of its own, `docs/changelog.d/<YYYY-MM-DD>-<slug>.md`:
+  a `###` heading and a paragraph on what changed and why (guide:
+  `docs/changelog.d/README.md`). Do **not** write under `## [Unreleased]` in
+  `docs/CHANGELOG.md` — two pull requests doing that always conflict, two new
+  files never do. The `changelog fragment` CI job fails a direct edit and
+  warns when code changes without a fragment; set the label `no-changelog`
+  when there is nothing to record.
+- `docs/CHANGELOG.md` is a periodically-refreshed *mirror* of the release
+  data, not auto-committed on every release (`main`'s branch protection
+  requires a PR, and this org doesn't allow GitHub Actions to open pull
+  requests — a bot-PR-per-release isn't actually less manual work than not
+  having one). Refresh it in a pull request labelled `changelog-fold` with
+  `node .github/scripts/generate-changelog.mjs fold` (after
+  `git fetch --tags`): it backfills a section for every missing tag and moves
+  each fragment into the section of the release that shipped it. **Do not
+  hand-edit past version sections** — they're regenerated the same way.
 - Because the generator only recognizes `feat`/`fix`/`perf`/`refactor`/`revert`
   (chore/docs/test/ci/style/build are treated as internal and omitted),
   accurate Conventional Commit types are what keeps the changelog honest —

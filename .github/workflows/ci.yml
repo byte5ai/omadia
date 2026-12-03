@@ -51,7 +51,7 @@ jobs:
 
   # ------------------------------------------------------------------
   # Scope (ADR 0369): a pull request that changes only the operator UI pin
-  # (admin-ui.json, plus its line in docs/CHANGELOG.md) touches no code of
+  # (admin-ui.json, plus its fragment in docs/changelog.d/) touches no code of
   # this repository. Its suites are skipped; `admin-ui pin (build, no push)`
   # below builds the pinned commit and `audit` waits for it. Everything else
   # runs in full.
@@ -82,6 +82,37 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: node .github/scripts/ci-scope.mjs
+
+  # ------------------------------------------------------------------
+  # Changelog fragments (ADR 0380): each pull request records its entry as
+  # docs/changelog.d/<YYYY-MM-DD>-<slug>.md, never under [Unreleased] in
+  # docs/CHANGELOG.md, so two pull requests no longer conflict on the same
+  # insertion point. Fails on a malformed fragment or a direct CHANGELOG.md
+  # edit (a fold deletes fragments or carries the label `changelog-fold`);
+  # warns when code changes without a fragment (label `no-changelog`).
+  # Not a required check. Labels are read when the run starts: set them
+  # before the push, or re-run the job.
+  # ------------------------------------------------------------------
+  changelog:
+    name: changelog fragment
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The fragment rules hold
+        run: node --test .github/scripts/changelog-fragments.test.mjs
+
+      - name: Fragment present and well-formed?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node .github/scripts/changelog-fragments.mjs
 
   # ------------------------------------------------------------------
   # Operator UI pin (ADR 0364, 0369): builds the UI image from the pinned
