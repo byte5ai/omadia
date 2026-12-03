@@ -50,6 +50,9 @@ changelog.
   file-scoped `--test-timeout` (world seed ~30 s, auto-merge ~32 s) and was killed once in #2432
   when the seed took 58 s. Auto-merge moved to `lifecycleMerge.pg.test.ts` with a world of its
   own; the test count is unchanged.
+  Moving the file reshuffled the Postgres shards and exposed an order dependency:
+  `postgresGrantStore.pg.test.ts` created only the 0035 grant tables but the store also reads the
+  0037 denial tables, which an earlier suite in the shard used to create. It now creates both.
 - **AGENTS.md:** sessions read GitHub over REST (`gh api repos/…`), not GraphQL; the shared
   GraphQL budget ran out twice on 2026-12-03.
 
