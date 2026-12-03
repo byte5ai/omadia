@@ -36,6 +36,16 @@ changelog.
 
 ## [Unreleased]
 
+### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
+
+The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
+was always shown as stale and could not be bound again. The Teams channel lists a conversation only
+once a message arrived there, so a chat bound through the canvas search, or any conversation after
+a restart, looked stale while its binding routed. Canvas and channel routing now call such a row
+"no message yet" and keep it bindable when the channel type has a directory; "stale" is left for a
+binding whose channel type nothing serves. Companion: `@idaria/channel-teams` 0.51.0 keeps the
+conversations it has seen across restarts.
+
 ### CI — images are built on a runner of their own architecture (2026-12-03)
 
 `publish-images.yml` built both architectures of an image in one job and emulated arm64. Of the 46
