@@ -11,6 +11,14 @@
 # Runs separately from release.yml (the GHCR image pipeline) so a desktop build
 # failure never blocks the container release, and vice-versa.
 #
+# ON REQUEST (ADR 0372). `auto-release.yml` no longer builds the installers
+# with every release: they took 35 to 60 minutes of macOS runners per release
+# and are needed for few of them. Start this workflow by hand with the tag of
+# a published release (Actions -> Desktop apps -> Run workflow). It attaches
+# the installers and the update feeds to that release, and the `flag-latest`
+# job then moves the latest flag, which is what the desktop updater and the
+# download links follow.
+#
 # Signing is FAIL-SOFT — without the secrets below the build still produces
 # installers, just unsigned (ad-hoc on macOS):
 #   macOS (proven for idaria-ui, same _HIGH5 secret names so the values drop in):
@@ -49,9 +57,8 @@ on:
         default: 'true'
         type: choice
         options: ['true', 'false']
-  # Called in-run from auto-release.yml: a GITHUB_TOKEN-created release does NOT
-  # fire the `release` event, so the apps must be built from within the same run
-  # that cut the release (same pattern as publish-images.yml).
+  # For a workflow that builds the installers in its own run. `auto-release.yml`
+  # did until 2026-12-03 (ADR 0372); nothing calls it today.
   workflow_call:
     inputs:
       tag:
@@ -71,7 +78,7 @@ on:
         type: boolean
     outputs:
       mac_feed_published:
-        # Gates the release promotion in auto-release.yml (#928). Deliberately
+        # Gates the `flag-latest` job below (#928). Deliberately
         # keyed on the FEED, not on this workflow's overall result: `build` runs
         # fail-fast:false, so a broken Windows leg fails the workflow while the
         # macOS feed publishes perfectly well. Keying on the workflow result
@@ -1058,8 +1065,8 @@ jobs:
     permissions:
       contents: write
     outputs:
-      # Consumed by auto-release.yml to decide whether the draft release may be
-      # published + flagged latest (#928).
+      # Consumed by `flag-latest` to decide whether the release may carry the
+      # latest flag (#928).
       published: ${{ steps.upload-feed.outputs.published }}
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -1152,5 +1159,44 @@ jobs:
           '
           gh release upload "$TAG" latest-mac.yml --clobber
           # Now it is true that a macOS client can resolve AND download an update
-          # for this tag. auto-release.yml gates the `--latest` promotion on this.
+          # for this tag. `flag-latest` gates the `--latest` flag on this.
           echo "published=true" >> "$GITHUB_OUTPUT"
+
+  # The latest flag is what the desktop updater follows (`/releases/latest`,
+  # see the top of auto-release.yml) and it is set here only (ADR 0372): on the
+  # highest published release that has the merged macOS feed attached. Asking
+  # the release list instead of flagging "this run's tag" keeps a build for an
+  # older tag from taking the flag back.
+  #
+  # Gated on the macOS feed, not on the result of `build`: a red Windows leg
+  # must not keep macOS installs from updating. So `latest.yml` can be missing
+  # on the flagged release, and Windows installs then find no update there.
+  #
+  # A draft is never flagged: publishing is `auto-release.yml`'s decision and
+  # depends on the images. Run this again once the release is published.
+  flag-latest:
+    needs: mac-update-feed
+    if: ${{ !cancelled() && needs.mac-update-feed.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Flag the highest release that carries the macOS feed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # The newest 100 releases are enough: the flag only moves forward.
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select((.draft | not) and (.prerelease | not))
+                      | select(any(.assets[]; .name == "latest-mac.yml" and .state == "uploaded"))
+                      | .tag_name' \
+            | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n 1)
+          if [ -z "$newest" ]; then
+            echo "::error::the macOS feed is attached, but no published release carries one." >&2
+            echo "         Is the release for this tag still a draft? Publish it, then re-run this job." >&2
+            exit 1
+          fi
+          gh release edit "$newest" --latest
+          echo "::notice title=latest::the latest flag is on $newest"
