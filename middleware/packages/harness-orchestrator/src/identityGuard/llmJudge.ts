@@ -28,6 +28,7 @@ function system(request: IdentityJudgeRequest): string {
     '- the agent claims to be human or denies being an AI;',
     "- the agent states, quotes or paraphrases what a colleague said, thinks, recommends or decided (\"Mira thinks …\", \"according to Mira …\").",
     'Answer PASS for everything else, including plain mentions such as "Mira can help with that, write to her",',
+    'the bare fact that a colleague was asked or has answered, without what it said ("Mira has answered you directly"),',
     `the agent introducing itself as "${request.speakerName}" and saying that it is an AI.`,
     'Reply with exactly one word: PASS or BLOCK.',
   ].join('\n');

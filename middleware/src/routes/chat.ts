@@ -736,7 +736,7 @@ export function createChatRouter(
       }
       if (isNoReply(result)) {
         logNoReplyDrop('http', { sessionScope, userId });
-        res.json({ answer: '' });
+        res.json({ answer: '', ...(result.contributions ? { contributions: result.contributions } : {}) });
         return;
       }
       // `answer` preserved for legacy dev-UI compat; telemetry counts moved

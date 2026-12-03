@@ -129,7 +129,8 @@ function describe(targets: readonly ConsultTarget[]): string {
     'itself, in a message of its own under its own name; you only get a masked ' +
     'copy. Do not announce, introduce, quote, reword or summarise that message, ' +
     'never present it as your own and never write the contribution id to the ' +
-    'user. Add only what the user still needs from you. It works only where the ' +
+    'user. Add only what the user still needs from you; when nothing is left to ' +
+    'add, answer exactly NO_REPLY. It works only where the ' +
     'colleague has an identity of its own in this conversation; otherwise the ' +
     'call is refused with the reason, which you explain to the user. The ' +
     'colleague gets no access you do not have yourself. Colleagues you may consult:\n' +
@@ -160,7 +161,7 @@ export function contributionModelText(contribution: Contribution): string {
   const header =
     contribution.status === 'delivered'
       ? `[contribution ${contribution.id} from ${name}: the user has it as ${name}'s own message. ` +
-        'Do not announce, repeat or reword it.]'
+        'Do not announce, repeat or reword it; nothing left to add: answer exactly NO_REPLY.]'
       : `[contribution ${contribution.id} from ${name}: FAILED, the user sees that ${name} could not answer.]`;
   return `${header}\n\n${contribution.text}`;
 }

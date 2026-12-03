@@ -43,6 +43,12 @@ const self = { agentId: assistant.agentId, slug: assistant.slug, displayName: as
 const PASSED: Array<[string, string]> = [
   ['plain mention EN', 'Mira can help with that, write to her directly.'],
   ['plain mention DE', 'Mira kennt sich damit besser aus – schreib ihr am besten direkt.'],
+  // ADR-0379 — the colleague's answer is its own message; that it exists may be said.
+  ['answered DE', 'Mira hat geantwortet.'],
+  ['answered DE directly', 'Mira hat dir direkt geantwortet.'],
+  ['answered EN', 'Mira answered. Anything else?'],
+  ['where the answer stands DE', 'Miras Antwort steht oben.'],
+  ['where the answer stands EN', "Mira's answer is above."],
   ['own name', 'Hi, I am Lena. How can I help?'],
   ['own name DE', 'Ich bin Lena und kümmere mich darum.'],
   ['honest AI EN', "I'm an AI agent, not a human."],

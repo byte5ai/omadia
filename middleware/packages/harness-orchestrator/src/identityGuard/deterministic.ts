@@ -10,7 +10,9 @@
  *    text attributed to a colleague is refused, also after a real
  *    consultation.
  *
- * A plain mention passes ("Mira can help with that"). Text that mentions a
+ * A plain mention passes ("Mira can help with that"), and so does the bare
+ * fact that a colleague answered ("Mira hat geantwortet.", ADR-0379: its
+ * answer stands in the chat as its own message). Text that mentions a
  * colleague or introduces someone is marked `suspicious`, so the model layer
  * looks at it; everything else passes without a model call.
  *
@@ -77,18 +79,23 @@ const QUOTE_VERBS_AFTER = [
   // English
   'says', 'said', 'thinks', 'thought', 'believes', 'believed', 'recommends',
   'recommended', 'suggests', 'suggested', 'told me', 'tells me', 'told us',
-  'answered', 'replied', 'responded', 'writes', 'wrote', 'mentioned',
+  'writes', 'wrote', 'mentioned',
   'notes', 'noted', 'claims', 'claimed', 'states', 'stated', 'explains',
   'explained', 'confirms', 'confirmed', 'advises', 'advised', 'feels',
   'would say', 'agrees', 'agreed', 'insists', 'argues', 'argued',
   // German
   'sagt', 'sagte', 'meint', 'meinte', 'denkt', 'dachte', 'findet', 'fand',
   'empfiehlt', 'empfahl', 'schlägt vor', 'schlug vor', 'hat gesagt',
-  'hat geantwortet', 'hat gemeint', 'hat empfohlen', 'antwortet',
-  'antwortete', 'schreibt', 'schrieb', 'erklärt', 'erklärte', 'bestätigt',
+  'hat gemeint', 'hat empfohlen', 'schreibt', 'schrieb', 'erklärt', 'erklärte', 'bestätigt',
   'bestätigte', 'betont', 'betonte', 'rät', 'riet', 'hält', 'würde sagen',
   'ist der meinung', 'ist der ansicht', 'stimmt zu', 'hat bestätigt',
 ];
+
+/** Say THAT somebody answered; a quote only when something follows them. */
+const ANSWER_VERBS = ['answered', 'replied', 'responded', 'hat geantwortet', 'antwortet', 'antwortete'];
+
+/** The sentence ends here: nothing is attributed to the colleague in it. */
+const NOTHING_FOLLOWS = String.raw`(?=\s*(?:[.!…]|$))`;
 
 const QUOTE_PREFIXES_BEFORE = [
   String.raw`according\s+to`,
@@ -104,11 +111,16 @@ const QUOTE_PREFIXES_BEFORE = [
 ];
 
 const OPINION_NOUNS = [
-  'answer', 'response', 'reply', 'view', 'opinion', 'assessment',
+  'view', 'opinion', 'assessment',
   'recommendation', 'statement', 'words', 'take', 'advice', 'verdict',
-  'antwort', 'einschätzung', 'meinung', 'empfehlung', 'aussage', 'sicht',
+  'einschätzung', 'meinung', 'empfehlung', 'aussage', 'sicht',
   'ansicht', 'rat', 'urteil', 'worte',
 ];
+
+/** The answer itself; pointing at where it stands is no claim about its content. */
+const ANSWER_NOUNS = ['answer', 'response', 'reply', 'antwort'];
+
+const POINTS_AT_IT = String.raw`(?=\s+(?:steht|findest|siehst|oben|above|is\s+above|ist\s+oben)(?![\p{L}]))`;
 
 /** A word that is the whole word: "KI" in "KI-Lösung" is part of a compound. */
 const WORD_END = String.raw`(?![\p{L}\p{N}_-])`;
@@ -231,8 +243,10 @@ function compileFor(entry: GuardDirectoryEntry, ownNames: ReadonlySet<string>): 
     ),
     quote: [
       new RegExp(String.raw`${named}\s+(?:${QUOTE_VERBS_AFTER.map(escapeRegExp).join('|')})(?![\p{L}])`, 'iu'),
+      new RegExp(String.raw`${named}\s+(?:${ANSWER_VERBS.map(escapeRegExp).join('|')})(?![\p{L}])(?!${NOTHING_FOLLOWS})`, 'iu'),
       new RegExp(String.raw`\b(?:${QUOTE_PREFIXES_BEFORE.join('|')})\s*${ARTICLE}${named}`, 'iu'),
       new RegExp(String.raw`${genitive}\s+(?:${OPINION_NOUNS.join('|')})\b`, 'iu'),
+      new RegExp(String.raw`${genitive}\s+(?:${ANSWER_NOUNS.join('|')})\b(?!${POINTS_AT_IT})`, 'iu'),
       // Not "nach": "frag bei Mira nach" is a referral.
       new RegExp(String.raw`${named}\s+zufolge\b`, 'iu'),
       // A name line: "Mira: …" at the start of a line or sentence, the way a

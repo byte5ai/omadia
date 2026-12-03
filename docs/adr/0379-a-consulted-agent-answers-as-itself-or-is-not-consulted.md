@@ -68,6 +68,11 @@ Chosen option: **A**.
    A verifier-blocked answer keeps the contributions, as the identity guard does (INV-5); an answer
    refused by discretion keeps the failure lines only.
 
+8. **A may stay silent, or say that B answered.** With nothing to add, A answers `NO_REPLY`. The
+   identity guard's deterministic layer no longer blocks the bare fact ("Paul hat geantwortet.",
+   "Pauls Antwort steht oben"); the model layer still reads it, and anything attributed to B stays
+   blocked.
+
 ### Accepted consequences
 
 - **No consultation in a one-to-one chat of a messenger**, also when B has its own bot: the chat
