@@ -38,7 +38,7 @@ describe('createReleaseLookup', () => {
       now: () => clock,
       fetchImpl: async () => {
         calls += 1;
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     });
 
@@ -61,7 +61,7 @@ describe('createReleaseLookup', () => {
     const lookup = createReleaseLookup({
       fetchImpl: async () => {
         calls += 1;
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     });
     await lookup.get();
@@ -77,7 +77,7 @@ describe('createReleaseLookup', () => {
       now: () => clock,
       fetchImpl: async () => {
         if (!online) throw new Error('getaddrinfo ENOTFOUND api.github.com');
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     });
 
@@ -143,7 +143,7 @@ describe('createReleaseLookup', () => {
       fetchImpl: async () => {
         calls += 1;
         if (!online) throw new Error('offline');
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     });
 
@@ -221,6 +221,37 @@ describe('createReleaseLookup', () => {
     assert.equal(result.error, 'github_payload_unusable');
   });
 
+  it('answers the highest published release, whichever carries the latest flag (ADR 0372)', async () => {
+    const release = (tag: string, extra: Record<string, unknown> = {}) => ({ ...RELEASE, tag_name: tag, ...extra });
+    let asked = '';
+    const lookup = createReleaseLookup({
+      fetchImpl: async (url) => {
+        asked = String(url);
+        // Newest first by creation, as GitHub lists them; published out of order.
+        return jsonResponse([
+          release('v0.76.0', { draft: true }),
+          release('v0.75.2-rc.1', { prerelease: true }),
+          release('v0.75.0'),
+          release('v0.75.1'),
+          release('edge'),
+          { html_url: 'x' },
+          release('v0.74.9'),
+        ]);
+      },
+    });
+    assert.equal((await lookup.get()).release?.tag, 'v0.75.1');
+    assert.match(asked, /\/repos\/byte5ai\/idaria\/releases\?per_page=\d+$/);
+  });
+
+  it('treats a list without a published release version as no answer', async () => {
+    const lookup = createReleaseLookup({
+      fetchImpl: async () => jsonResponse([{ ...RELEASE, tag_name: 'nightly' }]),
+    });
+    const result = await lookup.get();
+    assert.equal(result.release, null);
+    assert.equal(result.error, 'github_payload_unusable');
+  });
+
   it('never fires two concurrent requests for one refresh', async () => {
     let calls = 0;
     // `let release: (() => void) | null` narrows to `never` after the executor
@@ -233,7 +264,7 @@ describe('createReleaseLookup', () => {
       fetchImpl: async () => {
         calls += 1;
         await gate;
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     });
 
@@ -251,7 +282,7 @@ describe('createReleaseLookup', () => {
     const capture = async (_url: unknown, init?: RequestInit): Promise<Response> => {
       const headers = (init?.headers ?? {}) as Record<string, string>;
       seen.push(headers['authorization']);
-      return jsonResponse(RELEASE);
+      return jsonResponse([RELEASE]);
     };
 
     await createReleaseLookup({ fetchImpl: capture as typeof fetch }).get();
@@ -266,12 +297,12 @@ describe('createReleaseLookup', () => {
       repo: 'someone/fork',
       fetchImpl: async (url: unknown) => {
         requested = String(url);
-        return jsonResponse(RELEASE);
+        return jsonResponse([RELEASE]);
       },
     }).get();
     assert.equal(
       requested,
-      'https://api.github.com/repos/someone/fork/releases/latest',
+      'https://api.github.com/repos/someone/fork/releases?per_page=30',
     );
   });
 });

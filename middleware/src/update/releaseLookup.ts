@@ -1,7 +1,14 @@
-import { isNewerVersion } from './semver.js';
+import { compareVersions, isNewerVersion, parseVersion } from './semver.js';
 
 /**
  * "Is there a newer idaria release?" — GitHub Releases lookup (#432, slice 2).
+ *
+ * The answer is the HIGHEST published release, read from the release list
+ * (ADR 0372), not `releases/latest`. The latest flag belongs to the desktop
+ * installers: it stays on the newest release that carries them, and those are
+ * built on request. A release is published the moment its images are in the
+ * registry, so the list names what a server can install. Drafts are not in
+ * the list an anonymous reader gets; prereleases are passed over.
  *
  * Cached and offline-tolerant by construction. A self-hosted idaria may sit on
  * an air-gapped or proxied network where api.github.com is simply unreachable;
@@ -118,6 +125,30 @@ function toRelease(payload: unknown, repo: string): LatestRelease | null {
   };
 }
 
+/** Releases read per lookup. More than any burst of releases between two
+ *  lookups; the list is newest first, so the highest version is among them. */
+const RELEASES_PER_LOOKUP = 30;
+
+/**
+ * The highest published version in a release list. Entries without a usable
+ * tag, with a tag that is no release version, drafts and prereleases are
+ * passed over. `null` when the payload is no list or names no such release.
+ */
+function highestRelease(payload: unknown, repo: string): LatestRelease | null {
+  if (!Array.isArray(payload)) return null;
+  let best: LatestRelease | null = null;
+  for (const entry of payload) {
+    if ((entry as { draft?: unknown } | null)?.draft === true) continue;
+    const release = toRelease(entry, repo);
+    if (release === null || release.prerelease) continue;
+    const version = parseVersion(release.tag);
+    if (version === null) continue;
+    const bestVersion = best === null ? null : parseVersion(best.tag);
+    if (bestVersion === null || compareVersions(version, bestVersion) > 0) best = release;
+  }
+  return best;
+}
+
 export function createReleaseLookup(
   options: ReleaseLookupOptions = {},
 ): ReleaseLookup {
@@ -165,7 +196,7 @@ export function createReleaseLookup(
     const timer = setTimeout(() => { controller.abort(); }, timeoutMs);
     try {
       const res = await doFetch(
-        `https://api.github.com/repos/${repo}/releases/latest`,
+        `https://api.github.com/repos/${repo}/releases?per_page=${String(RELEASES_PER_LOOKUP)}`,
         {
           headers: {
             accept: 'application/vnd.github+json',
@@ -180,7 +211,7 @@ export function createReleaseLookup(
       if (!res.ok) {
         return fail(`github_status_${res.status}`, rateLimitWaitMs(res, now()));
       }
-      const parsed = toRelease(await res.json(), repo);
+      const parsed = highestRelease(await res.json(), repo);
       if (parsed === null) return fail('github_payload_unusable');
       cached = parsed;
       checkedAt = now();
