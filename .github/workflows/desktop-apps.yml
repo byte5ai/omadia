@@ -1190,8 +1190,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          # The newest 100 releases are enough: the flag only moves forward.
-          newest=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+          # The whole list, not the first page: the API returns drafts first and
+          # then sorts by creation date, so stuck drafts and an old tag built
+          # late can push the release we want off page one. `sort -V` below
+          # picks the highest version from all pages.
+          newest=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select((.draft | not) and (.prerelease | not))
                       | select(any(.assets[]; .name == "latest-mac.yml" and .state == "uploaded"))
                       | .tag_name' \

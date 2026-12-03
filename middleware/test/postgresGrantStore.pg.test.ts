@@ -37,8 +37,11 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
   timeoutMs: 1_500,
 });
 
-/** The two tables from migration 0035, created directly so this suite does not
- *  depend on the multi-orchestrator migrator having run against the test DB. */
+/** The grant tables from migration 0035 and the denial tables from 0037 (the
+ *  store reads both), created directly so this suite does not depend on the
+ *  multi-orchestrator migrator or another suite having run against the test DB
+ *  first. Without the 0037 tables `directDenials` throws and
+ *  `resolveCapabilities` answers `undefined`. */
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS audience_direct_grants (
   principal_kind TEXT        NOT NULL,
@@ -53,6 +56,21 @@ CREATE TABLE IF NOT EXISTS audience_role_grants (
   capability TEXT        NOT NULL,
   granted_by TEXT        NOT NULL,
   granted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (role_key, capability)
+);
+CREATE TABLE IF NOT EXISTS audience_direct_denials (
+  principal_kind TEXT        NOT NULL,
+  principal_ref  TEXT        NOT NULL,
+  capability     TEXT        NOT NULL,
+  denied_by      TEXT        NOT NULL,
+  denied_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (principal_kind, principal_ref, capability)
+);
+CREATE TABLE IF NOT EXISTS audience_role_denials (
+  role_key   TEXT        NOT NULL,
+  capability TEXT        NOT NULL,
+  denied_by  TEXT        NOT NULL,
+  denied_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (role_key, capability)
 );`;
 

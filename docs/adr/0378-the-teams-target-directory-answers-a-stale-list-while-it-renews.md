@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-03
 - **Deciders:** byte5 (owner), kernel maintainers
