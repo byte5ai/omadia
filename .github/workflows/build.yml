@@ -50,11 +50,15 @@ jobs:
           push: false
           load: true
           tags: idaria-middleware:ci-${{ github.sha }}
-          cache-from: type=gha,scope=middleware
-          # ignore-error: a GitHub Actions cache-export hiccup ("error writing
-          # layer blob: not_found") must not fail an otherwise-successful image
-          # build. The cache is an optimization, not a build gate.
-          cache-to: type=gha,scope=middleware,mode=max,ignore-error=true
+          # The image publish-images.yml ships, so the check builds what is
+          # released and can reuse its layers.
+          build-args: |
+            INSTALL_SUBSCRIPTION_CLIS=true
+          # Reads the cache of main's amd64 image leg (publish-images.yml),
+          # which a pull request may read. Writes none (ADR 0374): a pull
+          # request's cache entries are visible to that pull request alone and
+          # pushed the repository over its 10 GB cache limit, evicting main's.
+          cache-from: type=gha,scope=publish-middleware-amd64
 
       - name: Image size + layer summary
         run: |
