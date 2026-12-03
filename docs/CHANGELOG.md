@@ -36,6 +36,17 @@ changelog.
 
 ## [Unreleased]
 
+### Dependencies — Dependabot rollup (2026-12-03)
+
+Rolls up #2388 #2391 #2394 #2397 #2410 #2411 #2412. middleware: `@anthropic-ai/sdk` 1.12 → 1.14,
+`openai` 7.47 → 7.65, `@aws-sdk/client-s3` 3.1169 → 3.1184 (root + harness-diagrams),
+`typescript-eslint` 8.74.0, `@types/node` 26.6.11, `postcss` 8.5.34, `vitest` 5.1.2
+(conductor-core). desktop: `electron` 45.4.1 → 45.5.0 (still Electron 45), `@types/node` 24.19.4.
+Minor and patch releases only; no code change. `@huggingface/transformers` 3 → 4 (#2398) stays open:
+its CI fails on the `^3` peer range of `embedding-adapter-local`, and a new onnxruntime (1.21 → 1.30)
+needs a check that the local model still embeds into the same vector space as the stored corpus,
+plus a check of the desktop's onnxruntime payload pruning.
+
 ### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
