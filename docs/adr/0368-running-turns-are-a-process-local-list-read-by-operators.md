@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Proposed — superseded in part by [ADR-0371](0371-a-non-streamed-turn-lists-the-tools-its-own-loop-runs.md) (a non-streamed turn lists its tools); refined by [ADR-0376](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) (origin and asking turn)
 
 - **Date:** 2026-12-02
 - **Deciders:** byte5 (owner), kernel maintainers

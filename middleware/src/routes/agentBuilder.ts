@@ -4175,6 +4175,8 @@ export function agentNode(a: AgentRow, registry: OrchestratorRegistry | undefine
     modelPolicy: a.modelPolicy ?? DEFAULT_MODEL_POLICY,
     effectiveFallback: effectiveFallbackOf(a.modelPolicy, built?.effectiveModel ?? null),
     position: a.canvasPosition ?? null,
+    // ADR-0377 — grouping only; `null` = no area.
+    area: a.area ?? null,
   };
 }
 

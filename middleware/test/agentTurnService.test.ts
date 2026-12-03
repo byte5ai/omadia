@@ -31,6 +31,7 @@ import {
   runAsEngineTurn,
   wrapFacilitatorAgent,
 } from '../packages/harness-orchestrator/src/facilitatorAgent.js';
+import { liveTurnStartOf, type LiveTurnOrigin } from '../packages/harness-orchestrator/src/liveTurns.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { buildForAgent } from '../packages/harness-orchestrator/src/registry/applyDiff.js';
 import type { AgentRow } from '../packages/harness-orchestrator/src/registry/configStore.js';
@@ -199,6 +200,7 @@ describe('NativeToolCallContext', () => {
 describe('agentTurn service', () => {
   interface Seen {
     input: ChatTurnInput;
+    origin: LiveTurnOrigin | undefined;
     engine: ReturnType<typeof currentEngineTurn>;
     toolCall: NativeToolCallContext;
   }
@@ -222,7 +224,12 @@ describe('agentTurn service', () => {
     let nextDisclosure: AiDisclosure | undefined;
     const inner: ChatAgent = {
       chat: (input) => {
-        seen.push({ input, engine: currentEngineTurn(), toolCall: buildToolCallContext('mara', input) });
+        seen.push({
+          input,
+          origin: liveTurnStartOf('mara', input).origin,
+          engine: currentEngineTurn(),
+          toolCall: buildToolCallContext('mara', input),
+        });
         return typeof nextAnswer === 'string'
           ? Promise.resolve({ text: nextAnswer, ...(nextDisclosure ? { aiDisclosure: nextDisclosure } : {}) })
           : Promise.reject(nextAnswer);
@@ -293,6 +300,12 @@ describe('agentTurn service', () => {
     assert.deepEqual(seen[1]!.input.priorTurns, [
       { userMessage: request.input, assistantAnswer: 'Recorded for you: A > C > B.' },
     ]);
+  });
+
+  it('states the facilitation process as the origin of its listed turn (ADR 0376)', async () => {
+    const { service, request, seen } = await setup();
+    assert.equal((await service.runTurn(request)).outcome, 'completed');
+    assert.deepEqual(seen[0]?.origin, { kind: 'discussion', ref: PROCESS });
   });
 
   it('runs one turn as the facilitator and returns the text', async () => {

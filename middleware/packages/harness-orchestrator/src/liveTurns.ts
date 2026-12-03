@@ -1,9 +1,10 @@
-// The turns agents are working on right now (ADR 0368).
+// The turns agents are working on right now (ADR 0368, ADR 0376).
 //
 // One process-local list, filled by the outermost layer of every agent's chat
 // agent (`withAgentTurnExecution`) and read by the operator route
-// `GET /api/v1/operator/turns`. It holds where a turn runs and which tools it
-// is waiting for: no message text, no tool input or output, no person.
+// `GET /api/v1/operator/turns`. It holds where a turn runs, what started it,
+// the turn that asked for it and which tools it is waiting for: no message
+// text, no tool input or output, no person.
 //
 // A stream reports its tool calls as events. A non-streamed call (`chat()`,
 // the way Teams and Telegram ask) has no events to read, so the loop that
@@ -20,6 +21,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
 import { channelConversationId } from './channelConversationId.js';
 import { currentConsultation } from './consultation/consultationScope.js';
+import { processWideStore } from './facilitatorAgent.js';
 import { WEB_ACCOUNT_CHANNEL_TYPE } from './webAccountOrigin.js';
 
 /** How long an ended turn stays readable, so a reader that asks every few
@@ -32,6 +34,27 @@ const MAX_ENDED = 200;
 /** The web chat's type in the routing tables (`WEB_CHANNEL_TYPE` in the chat
  *  route); its turns state the account room's origin type instead. */
 const WEB_ROUTING_CHANNEL_TYPE = 'web';
+
+/** What started a turn (ADR 0376). */
+export type LiveTurnOriginKind =
+  | 'channel'
+  | 'web'
+  | 'consultation'
+  | 'routine'
+  | 'trigger'
+  | 'workflow'
+  | 'discussion';
+
+/**
+ * What started a turn, as the code that started it states it (ADR 0376).
+ * `ref` is the id of the thing that started it where no other field names
+ * it already: the routine, the trigger, the workflow, the discussion. Ids
+ * only, never content.
+ */
+export interface LiveTurnOrigin {
+  readonly kind: LiveTurnOriginKind;
+  readonly ref?: string;
+}
 
 export interface LiveTurnTool {
   readonly name: string;
@@ -48,6 +71,12 @@ export interface LiveTurn {
   readonly conversationId?: string;
   /** The agent whose turn asked for this one (a consultation). */
   readonly askedBy?: string;
+  /** What started the turn; absent when nothing stated it and no channel
+   *  origin names it (ADR 0376). */
+  readonly origin?: LiveTurnOrigin;
+  /** The listed turn that asked for this one, as the consultation broker
+   *  states it (ADR 0376). */
+  readonly askedByTurn?: string;
   readonly startedAt: number;
   readonly endedAt?: number;
   /** Tool calls the turn is waiting for right now. */
@@ -67,10 +96,14 @@ export interface LiveTurnStart {
   readonly channelType?: string;
   readonly conversationId?: string;
   readonly askedBy?: string;
+  readonly origin?: LiveTurnOrigin;
+  readonly askedByTurn?: string;
 }
 
 /** What the owner of one turn reports. Every method is safe to call after `end`. */
 export interface LiveTurnHandle {
+  /** The turn's id in the list. */
+  readonly id: string;
   toolStarted(callId: string, name: string): void;
   toolEnded(callId: string): void;
   end(): void;
@@ -116,6 +149,7 @@ export class LiveTurnRegistry {
     };
     this.running.set(entry.id, entry);
     return {
+      id: entry.id,
       toolStarted: (callId, name) => {
         if (entry.endedAt !== undefined) return;
         entry.open.set(callId, { name, startedAt: this.now() });
@@ -167,6 +201,42 @@ export function liveTurns(): LiveTurnRegistry {
   return (holder[GLOBAL_KEY] ??= new LiveTurnRegistry());
 }
 
+/**
+ * The origin the code starting a turn states (ADR 0376), and the listed turn
+ * the running code belongs to. Process-wide (like the consultation scope):
+ * the kernel and a plugin bundling its own copy of this package share them.
+ */
+const statedOrigins = processWideStore<LiveTurnOrigin | undefined>('idaria.liveTurns.statedOrigin');
+const currentTurnIds = processWideStore<string | undefined>('idaria.liveTurns.currentTurn');
+
+/**
+ * Run `fn` stating what starts the turn it runs (ADR 0376). The first turn
+ * listed inside takes the origin; a turn that turn starts in turn (a helper,
+ * a step it runs) does not inherit it. Kernel start paths only: a routine, a
+ * trigger firing, a workflow step, a discussion.
+ */
+export function runWithLiveTurnOrigin<T>(origin: LiveTurnOrigin, fn: () => T): T {
+  return statedOrigins.run(origin, fn);
+}
+
+/** The listed turn the running code belongs to, tool calls included. */
+export function currentLiveTurnId(): string | undefined {
+  return currentTurnIds.getStore();
+}
+
+/** Run `fn` as part of turn `id`: it is the current turn, and an origin
+ *  stated around the turn does not reach the turns it starts. */
+function insideTurn<T>(id: string, fn: () => T): T {
+  return currentTurnIds.run(id, () => statedOrigins.run(undefined, fn));
+}
+
+/** The origin a channel's turn has without any statement: the web chat, or
+ *  the channel. */
+function channelOrigin(channelType: string | undefined): LiveTurnOrigin | undefined {
+  if (channelType === undefined) return undefined;
+  return { kind: channelType === WEB_ROUTING_CHANNEL_TYPE ? 'web' : 'channel' };
+}
+
 /** Where a turn runs, read off its input and the execution context around it. */
 export function liveTurnStartOf(agentSlug: string, input: ChatTurnInput): LiveTurnStart {
   const stated = input.origin?.channelType.trim().toLowerCase();
@@ -176,12 +246,21 @@ export function liveTurnStartOf(agentSlug: string, input: ChatTurnInput): LiveTu
   // context around the call: a workflow step started inside another agent's
   // turn inherits that context and is no consultation.
   const consultation = currentConsultation();
-  const askedBy = consultation?.agentSlug === agentSlug ? consultation.fromAgentSlug : undefined;
+  const consulted = consultation?.agentSlug === agentSlug ? consultation : undefined;
+  // A consultation runs with the asking turn's channel origin: what starts
+  // it is the colleague, not the channel. Then what the start path stated
+  // (a web routine runs in its owner's web room, yet a routine started it),
+  // and only then the channel.
+  const origin: LiveTurnOrigin | undefined = consulted
+    ? { kind: 'consultation' }
+    : (statedOrigins.getStore() ?? channelOrigin(channelType));
   return {
     agentSlug,
     ...(channelType ? { channelType } : {}),
     ...(conversationId !== undefined ? { conversationId } : {}),
-    ...(askedBy !== undefined ? { askedBy } : {}),
+    ...(consulted ? { askedBy: consulted.fromAgentSlug } : {}),
+    ...(consulted?.askedByTurn !== undefined ? { askedByTurn: consulted.askedByTurn } : {}),
+    ...(origin ? { origin } : {}),
   };
 }
 
@@ -195,7 +274,7 @@ const ownTurn = new AsyncLocalStorage<LiveTurnHandle | undefined>();
 export async function trackLiveTurn<T>(start: LiveTurnStart, work: () => Promise<T>): Promise<T> {
   const handle = liveTurns().begin(start);
   try {
-    return await ownTurn.run(handle, work);
+    return await ownTurn.run(handle, () => insideTurn(handle.id, work));
   } finally {
     handle.end();
   }
@@ -233,10 +312,11 @@ export async function* trackLiveTurnStream(
   const handle = liveTurns().begin(start);
   // Stepped by hand: a stream inside a non-streamed turn reports to its own
   // entry, never to the turn around it.
-  const stream = ownTurn.run(undefined, make);
+  const inTurn = <T>(fn: () => T): T => ownTurn.run(undefined, () => insideTurn(handle.id, fn));
+  const stream = inTurn(make);
   try {
     for (;;) {
-      const step = await ownTurn.run(undefined, () => stream.next());
+      const step = await inTurn(() => stream.next());
       if (step.done) return;
       const event = step.value;
       if (event.type === 'tool_use') handle.toolStarted(event.id, event.name);
@@ -245,7 +325,7 @@ export async function* trackLiveTurnStream(
     }
   } finally {
     try {
-      await ownTurn.run(undefined, () => stream.return(undefined));
+      await inTurn(() => stream.return(undefined));
     } finally {
       handle.end();
     }

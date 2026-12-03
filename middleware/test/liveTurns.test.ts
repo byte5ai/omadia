@@ -360,9 +360,21 @@ describe('GET /api/v1/operator/turns', () => {
   it('answers running and recent turns with the plugin of each tool', async () => {
     let now = Date.parse('2026-12-02T10:00:00.000Z');
     const registry = new LiveTurnRegistry(() => now);
-    const turn = registry.begin({ agentSlug: 'hr', channelType: 'teams', conversationId: '19:abc' });
+    const turn = registry.begin({
+      agentSlug: 'hr',
+      channelType: 'teams',
+      conversationId: '19:abc',
+      origin: { kind: 'channel' },
+    });
     turn.toolStarted('c1', 'mcp__idaria__odoo_search');
-    const done = registry.begin({ agentSlug: 'sales', askedBy: 'hr' });
+    const done = registry.begin({
+      agentSlug: 'sales',
+      askedBy: 'hr',
+      askedByTurn: turn.id,
+      origin: { kind: 'consultation' },
+    });
+    registry.begin({ agentSlug: 'ops', origin: { kind: 'trigger', ref: 't-1' } });
+    registry.begin({ agentSlug: 'misc' });
     done.toolStarted('c2', 'remember');
     now += 1_000;
     done.end();
@@ -391,12 +403,40 @@ describe('GET /api/v1/operator/turns', () => {
             channel_type: 'teams',
             conversation_id: '19:abc',
             asked_by: null,
+            asked_by_turn: null,
+            origin: { kind: 'channel', ref: null },
             started_at: '2026-12-02T10:00:00.000Z',
             ended_at: null,
             tools: [
               { name: 'odoo_search', plugin_id: 'de.byte5.integration.odoo', started_at: '2026-12-02T10:00:00.000Z' },
             ],
             tools_used: [{ name: 'odoo_search', plugin_id: 'de.byte5.integration.odoo' }],
+          },
+          {
+            id: 'turn-3',
+            agent_slug: 'ops',
+            channel_type: null,
+            conversation_id: null,
+            asked_by: null,
+            asked_by_turn: null,
+            origin: { kind: 'trigger', ref: 't-1' },
+            started_at: '2026-12-02T10:00:00.000Z',
+            ended_at: null,
+            tools: [],
+            tools_used: [],
+          },
+          {
+            id: 'turn-4',
+            agent_slug: 'misc',
+            channel_type: null,
+            conversation_id: null,
+            asked_by: null,
+            asked_by_turn: null,
+            origin: null,
+            started_at: '2026-12-02T10:00:00.000Z',
+            ended_at: null,
+            tools: [],
+            tools_used: [],
           },
         ],
         recent: [
@@ -406,6 +446,8 @@ describe('GET /api/v1/operator/turns', () => {
             channel_type: null,
             conversation_id: null,
             asked_by: 'hr',
+            asked_by_turn: 'turn-1',
+            origin: { kind: 'consultation', ref: null },
             started_at: '2026-12-02T10:00:00.000Z',
             ended_at: '2026-12-02T10:00:01.000Z',
             tools: [],

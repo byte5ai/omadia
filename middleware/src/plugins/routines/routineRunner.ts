@@ -8,7 +8,7 @@ import type {
   TurnOrigin,
 } from '@idaria/channel-sdk';
 import { toSemanticAnswer } from '@idaria/channel-sdk';
-import { turnContext, today, webAccountOrigin } from '@idaria/orchestrator';
+import { runWithLiveTurnOrigin, turnContext, today, webAccountOrigin } from '@idaria/orchestrator';
 import { meterUsageCost, runInExecutionContext } from '@idaria/usage-telemetry';
 import {
   SYSTEM_SPEAKER,
@@ -1246,7 +1246,7 @@ export class RoutineRunner {
       const plain = await routineTurnContext.outside(() =>
         turnContext.run(
           { ...routineTurnScope(routine), abortSignal: signal },
-          () => runAgentTurn(orchestrator, input(routine.prompt)),
+          () => runAgentTurn(orchestrator, input(routine.prompt), routine.id),
         ),
       );
       return isNothingToSay(plain.result.answer) ? { ...plain, silent: true } : plain;
@@ -1278,7 +1278,7 @@ export class RoutineRunner {
             captureRawToolResult,
             abortSignal: signal,
           },
-          () => runAgentTurn(orchestrator, input(augmentedPrompt)),
+          () => runAgentTurn(orchestrator, input(augmentedPrompt), routine.id),
         ),
     ));
 
@@ -1442,9 +1442,17 @@ function isWithheld(answer: SemanticAnswer): boolean {
  * outside the kernel (subscription CLI), else `runTurn` on its orchestrator,
  * which keeps the run trace.
  */
-async function runAgentTurn(orchestrator: OrchestratorLike, input: ChatTurnInput): Promise<RoutineTurn> {
-  if (!orchestrator.chat) return { result: await orchestrator.runTurn(input) };
-  const published = await orchestrator.chat(input);
+async function runAgentTurn(
+  orchestrator: OrchestratorLike,
+  input: ChatTurnInput,
+  routineId: string,
+): Promise<RoutineTurn> {
+  // ADR 0376 — the routine states what starts the turn, also when it runs in
+  // its owner's web room.
+  const origin = { kind: 'routine', ref: routineId } as const;
+  const { chat } = orchestrator;
+  if (!chat) return { result: await runWithLiveTurnOrigin(origin, () => orchestrator.runTurn(input)) };
+  const published = await runWithLiveTurnOrigin(origin, () => chat.call(orchestrator, input));
   return {
     result: { answer: published.text, toolCalls: 0, iterations: 0 },
     published,
