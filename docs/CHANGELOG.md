@@ -36,6 +36,16 @@ changelog.
 
 ## [Unreleased]
 
+### CI — desktop installers only on request; image tags without a BuildKit container (2026-12-03)
+
+`desktop-apps.yml` no longer listens to `release: published`. A release published by hand (the
+recovery path `auto-release.yml` prints when an image leg failed) started all four installer
+builds, 35 to 60 macOS-runner minutes, although ADR 0372 builds them on request only. The
+workflow is started with `gh workflow run desktop-apps.yml -f tag=vX.Y.Z` or from the Actions
+tab, as before. The `manifest` and `floating` jobs of `publish-images.yml` no longer start a
+BuildKit container (`docker/setup-buildx-action`); `imagetools` uses the runner's preinstalled
+buildx. That took 7 to 13 s per job, twice between the last image leg and the published release.
+
 ### CI — the middleware suite runs as parallel jobs behind one required check (2026-12-03)
 
 The required check `middleware (lint + typecheck + test)` ran 22 minutes in the median (16 to 28):
