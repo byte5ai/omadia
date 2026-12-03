@@ -36,6 +36,15 @@ changelog.
 
 ## [Unreleased]
 
+### CI — images are built on a runner of their own architecture (2026-12-03)
+
+`publish-images.yml` built both architectures of an image in one job and emulated arm64. Of the 46
+minutes the middleware image took for v0.254.0, 40 were the emulated half (`npm run build` 1199 s
+against 98 s natively). Each image is now built once per architecture, on `ubuntu-latest` and
+`ubuntu-24.04-arm`, and pushed by digest; a new `manifest` job joins the two under the exact tags
+and tags nothing when one architecture is missing. `floating` follows `manifest`. One build cache
+per image and architecture. No change to the Dockerfiles or to the tags (ADR 0373).
+
 ### Fix — running turns from Teams and Telegram list the tools they call (2026-12-03)
 
 `GET /api/v1/operator/turns` listed a turn's tools only when the turn ran as a stream. Teams and

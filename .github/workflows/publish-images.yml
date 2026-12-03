@@ -10,6 +10,13 @@
 #                        `floating` job then moves :X.Y + :vX.Y + :latest to the
 #                        highest version that has an image (ADR 0370)
 #
+# ONE RUNNER PER ARCHITECTURE (ADR 0373). Each image is built twice, on a
+# runner of the architecture it is for, pushed by digest, and the `manifest`
+# job joins the two into the multi-arch tags. Until 2026-12-03 one amd64 runner
+# built both and emulated arm64 (QEMU): of the 46 minutes the middleware image
+# took for v0.254.0, 40 were the arm64 leg (`npm run build` 1199 s against
+# 98 s natively, two `npm ci` 652 s and 535 s).
+#
 # Lives as a reusable `workflow_call` so the edge path (release.yml, on push to
 # main) and the version path (auto-release.yml, right after it cuts a Release)
 # share ONE build definition. The version path is invoked as a direct job, not
@@ -57,10 +64,14 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: build (${{ matrix.name }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
+        # Every image on both architectures, each on a runner of its own.
+        arch: [amd64, arm64]
+        name: [middleware, web-ui, updater]
         include:
           - name: middleware
             image: ghcr.io/byte5ai/idaria-middleware
@@ -129,7 +140,91 @@ jobs:
           else
             echo "stamp=sha-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           fi
-      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Labels only. The tags are set by the `manifest` job, on the image that
+      # joins both architectures.
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ matrix.image }}
+      - uses: docker/build-push-action@v6
+        id: build
+        if: steps.guard.outputs.build == 'true'
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Pushed without a tag, by digest: half an image must never be
+          # reachable under a version tag.
+          outputs: type=image,name=${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
+          build-args: |
+            IDARIA_VERSION=${{ steps.guard.outputs.stamp }}
+            ${{ matrix.build_args }}
+          # One cache per image and architecture: without a scope the legs
+          # share one entry and each build overwrites the layers of the others.
+          cache-from: type=gha,scope=publish-${{ matrix.name }}-${{ matrix.arch }}
+          # A cache-export error must not fail a build whose images are pushed.
+          cache-to: type=gha,scope=publish-${{ matrix.name }}-${{ matrix.arch }},mode=max,ignore-error=true
+          provenance: true
+          sbom: true
+      # The digest travels to the `manifest` job as an empty file named after it.
+      - name: Hand the digest to the manifest job
+        if: steps.guard.outputs.build == 'true'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$DIGEST" | grep -qE '^sha256:[0-9a-f]{64}$'; then
+            echo "::error title=publish-images::the build of ${{ matrix.name }} (${{ matrix.arch }}) reported no digest: '$DIGEST'"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/digests"
+          touch "$RUNNER_TEMP/digests/${DIGEST#sha256:}"
+      - uses: actions/upload-artifact@v7
+        if: steps.guard.outputs.build == 'true'
+        with:
+          name: digests-${{ matrix.name }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # ------------------------------------------------------------------
+  # Join the two architectures of an image under its tags. Runs per image and
+  # only when BOTH architectures of that image were built: a tag that names
+  # one architecture would be pulled by the other and fail there.
+  #
+  # `!cancelled()` rather than the default: one image's failed leg must not
+  # keep the other images from being tagged. An image whose Dockerfile is not
+  # in the tree yet (the guard above) has no digests and is passed over.
+  # ------------------------------------------------------------------
+  manifest:
+    name: manifest (${{ matrix.name }})
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: middleware
+            image: ghcr.io/byte5ai/idaria-middleware
+          - name: web-ui
+            image: ghcr.io/byte5ai/idaria-web-ui
+          - name: updater
+            image: ghcr.io/byte5ai/idaria-updater
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-${{ matrix.name }}-*
+          merge-multiple: true
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
@@ -140,9 +235,9 @@ jobs:
         id: meta
         with:
           images: ${{ matrix.image }}
-          # This job pushes the exact tags only. The floating ones (`:latest`,
-          # `:X.Y`, `:vX.Y`) are moved by the `floating` job below, which looks
-          # at what is in the registry (ADR 0370).
+          # The exact tags only. The floating ones (`:latest`, `:X.Y`,
+          # `:vX.Y`) are moved by the `floating` job below, which looks at
+          # what is in the registry (ADR 0370).
           flavor: |
             latest=false
           tags: |
@@ -150,26 +245,40 @@ jobs:
             type=sha,prefix=sha-,enable=${{ inputs.version == '' }}
             type=semver,pattern={{version}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
             type=semver,pattern=v{{version}},value=${{ inputs.version }},enable=${{ inputs.version != '' }}
-      - uses: docker/build-push-action@v6
-        id: build
-        if: steps.guard.outputs.build == 'true'
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.dockerfile }}
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            IDARIA_VERSION=${{ steps.guard.outputs.stamp }}
-            ${{ matrix.build_args }}
-          # One cache per image: without a scope the three legs share one
-          # entry and each build overwrites the layers of the other two.
-          cache-from: type=gha,scope=publish-${{ matrix.name }}
-          # A cache-export error must not fail a build whose images are pushed.
-          cache-to: type=gha,scope=publish-${{ matrix.name }},mode=max,ignore-error=true
-          provenance: true
-          sbom: true
+      - name: Tag the multi-arch image
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGESTS: ${{ runner.temp }}/digests
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          digests=("$DIGESTS"/*)
+          if [ "${#digests[@]}" -eq 0 ]; then
+            # Either the guard skipped this image on both legs, or both failed.
+            # The build job is red in the second case; nothing to tag in either.
+            echo "::notice title=manifest::no digest for ${IMAGE}; nothing tagged."
+            exit 0
+          fi
+          if [ "${#digests[@]}" -ne 2 ]; then
+            echo "::error title=manifest::${IMAGE} has ${#digests[@]} of 2 architectures; refusing to tag an image one architecture cannot pull."
+            exit 1
+          fi
+          args=()
+          while IFS= read -r tag; do
+            [ -n "$tag" ] && args+=(--tag "$tag")
+          done <<< "$TAGS"
+          if [ "${#args[@]}" -eq 0 ]; then
+            echo "::error title=manifest::no tags computed for ${IMAGE}"
+            exit 1
+          fi
+          sources=()
+          for file in "${digests[@]}"; do
+            sources+=("${IMAGE}@sha256:$(basename "$file")")
+          done
+          docker buildx imagetools create "${args[@]}" "${sources[@]}"
+          docker buildx imagetools inspect "${IMAGE}:$(printf '%s\n' "$TAGS" | head -n 1 | sed 's/.*://')"
 
   # ------------------------------------------------------------------
   # Floating tags (ADR 0370). Releases build in parallel and this workflow can
@@ -189,7 +298,7 @@ jobs:
   # ------------------------------------------------------------------
   floating:
     name: floating tags
-    needs: build
+    needs: manifest
     if: ${{ always() && inputs.version != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
