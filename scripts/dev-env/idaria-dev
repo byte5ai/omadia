@@ -8,7 +8,7 @@
 #   idaria-dev reset [--kernel …]                           wipe data, start, (teams), seed
 #   idaria-dev seed [--skip-routine]                        create the demo workforce
 #   idaria-dev ui <idaria-admin worktree>                   run the admin UI (next dev)
-#   idaria-dev tunnel                                       public HTTPS tunnel to the kernel
+#   idaria-dev tunnel [setup]                               public HTTPS tunnel (Teams paths only)
 #   idaria-dev azure-bot --resource-group <rg> [--yes]      create Entra app + Azure Bot (dry run first)
 #   idaria-dev teams                                        install + configure M365 connector, channel-teams
 #   idaria-dev teams app                                    render the Teams app package (zip)
@@ -272,25 +272,74 @@ cmd_ui() {
     exec npx next dev -p "${IDARIA_DEV_UI_PORT}"
 }
 
+# Writes KEY=VALUE into dev.env, replacing an existing line. Never echoes it.
+set_config() {
+  local key="$1" value="$2" tmp
+  tmp="$(mktemp)"
+  grep -vE "^${key}=" "${CONFIG_FILE}" > "${tmp}" || true
+  printf '%s=%s\n' "${key}" "${value}" >> "${tmp}"
+  cat "${tmp}" > "${CONFIG_FILE}"
+  rm -f "${tmp}"
+}
+
+# devtunnel signs in as the dev bot's service principal (no browser), so a
+# persistent tunnel survives logins and machines. The secret goes through the
+# environment, never the command line.
+devtunnel_login() {
+  command -v devtunnel >/dev/null || die "devtunnel is not installed (brew install --cask devtunnel)"
+  if [[ -n "${IDARIA_DEV_TEAMS_BOT_ID:-}" && -n "${IDARIA_DEV_TEAMS_BOT_PASSWORD:-}" ]]; then
+    DEVTUNNELS_SP_SECRET="${IDARIA_DEV_TEAMS_BOT_PASSWORD}" devtunnel user login \
+      --sp-tenant-id "${IDARIA_DEV_TEAMS_TENANT_ID:?IDARIA_DEV_TEAMS_TENANT_ID missing}" \
+      --sp-client-id "${IDARIA_DEV_TEAMS_BOT_ID}" >/dev/null
+  elif ! devtunnel user show >/dev/null 2>&1; then
+    die "devtunnel is not logged in: run idaria-dev azure-bot first (app registration) or devtunnel user login"
+  fi
+}
+
+# One-time: create the persistent tunnel and write its URL into dev.env.
+tunnel_setup() {
+  local name="${IDARIA_DEV_DEVTUNNEL_NAME:-idaria-dev}" gate="${IDARIA_DEV_GATE_PORT}" id url
+  devtunnel_login
+  if ! devtunnel show "${name}" >/dev/null 2>&1; then
+    devtunnel create "${name}" --allow-anonymous --description "idaria local dev kernel" >/dev/null
+    log "created dev tunnel ${name}"
+  fi
+  devtunnel port show "${name}" -p "${gate}" >/dev/null 2>&1 \
+    || devtunnel port create "${name}" -p "${gate}" --protocol http >/dev/null
+  id="$(devtunnel show "${name}" | sed -nE 's/^Tunnel ID[[:space:]]*:[[:space:]]*([^[:space:]]+).*/\1/p')"
+  [[ "${id}" == *.* ]] || die "could not read the tunnel id of ${name}"
+  url="https://${id%%.*}-${gate}.${id#*.}.devtunnels.ms"
+  set_config IDARIA_DEV_TUNNEL devtunnel
+  set_config IDARIA_DEV_DEVTUNNEL_ID "${id}"
+  set_config IDARIA_DEV_PUBLIC_URL "${url}"
+  log "tunnel ${id} → ${url} (written to ${CONFIG_FILE}); run idaria-dev up so the kernel picks it up"
+}
+
+# Runs the path gate (tunnel-gate.mjs) and the tunnel in the foreground; the
+# tunnel forwards to the gate, the gate to the kernel.
 cmd_tunnel() {
   load_config
-  local provider="${IDARIA_DEV_TUNNEL:-ngrok}" port="${IDARIA_DEV_KERNEL_PORT}"
+  export IDARIA_DEV_GATE_PORT="${IDARIA_DEV_GATE_PORT:-8181}"
+  if [[ "${1:-}" == "setup" ]]; then tunnel_setup; return; fi
+  local provider="${IDARIA_DEV_TUNNEL:-devtunnel}"
+  use_node22
+  node "${SCRIPT_DIR}/tunnel-gate.mjs" &
+  local gate_pid=$!
+  trap 'kill "${gate_pid}" 2>/dev/null || true' EXIT INT TERM
   case "${provider}" in
+    devtunnel)
+      [[ -n "${IDARIA_DEV_DEVTUNNEL_ID:-}" ]] || die "no tunnel yet: idaria-dev tunnel setup"
+      devtunnel_login
+      log "devtunnel ${IDARIA_DEV_PUBLIC_URL:-} → gate :${IDARIA_DEV_GATE_PORT} → kernel :${IDARIA_DEV_KERNEL_PORT}"
+      devtunnel host "${IDARIA_DEV_DEVTUNNEL_ID}"
+      ;;
     ngrok)
       command -v ngrok >/dev/null || die "ngrok is not installed (brew install ngrok)"
-      [[ -n "${IDARIA_DEV_PUBLIC_URL:-}" ]] || die "set IDARIA_DEV_PUBLIC_URL (your ngrok static domain) in ${CONFIG_FILE}"
-      log "ngrok ${IDARIA_DEV_PUBLIC_URL} → 127.0.0.1:${port}"
-      exec ngrok http "127.0.0.1:${port}" --url "${IDARIA_DEV_PUBLIC_URL}" \
-        --traffic-policy-file "${SCRIPT_DIR}/ngrok-policy.yml" --log stdout --log-level warn
+      [[ -n "${IDARIA_DEV_PUBLIC_URL:-}" ]] || die "set IDARIA_DEV_PUBLIC_URL (an ngrok static domain) in ${CONFIG_FILE}"
+      log "ngrok ${IDARIA_DEV_PUBLIC_URL} → gate :${IDARIA_DEV_GATE_PORT} → kernel :${IDARIA_DEV_KERNEL_PORT}"
+      ngrok http "127.0.0.1:${IDARIA_DEV_GATE_PORT}" --url "${IDARIA_DEV_PUBLIC_URL}" --log stdout --log-level warn
       ;;
-    devtunnel)
-      command -v devtunnel >/dev/null || die "devtunnel is not installed (brew install --cask devtunnel)"
-      [[ -n "${IDARIA_DEV_DEVTUNNEL_ID:-}" ]] || die "set IDARIA_DEV_DEVTUNNEL_ID in ${CONFIG_FILE} (see docs/local-dev.md)"
-      log "devtunnel ${IDARIA_DEV_DEVTUNNEL_ID} → 127.0.0.1:${port}"
-      warn "devtunnel forwards every path, the operator API included; ngrok (with ngrok-policy.yml) forwards only the Teams paths"
-      exec devtunnel host "${IDARIA_DEV_DEVTUNNEL_ID}"
-      ;;
-    *) die "IDARIA_DEV_TUNNEL must be ngrok or devtunnel" ;;
+    *) die "IDARIA_DEV_TUNNEL must be devtunnel or ngrok" ;;
   esac
 }
 
@@ -334,7 +383,7 @@ main() {
     seed) cmd_seed "$@" ;;
     teams) cmd_teams "$@" ;;
     ui) cmd_ui "$@" ;;
-    tunnel) cmd_tunnel ;;
+    tunnel) cmd_tunnel "$@" ;;
     azure-bot) load_config; CONFIG_FILE="${CONFIG_FILE}" bash "${SCRIPT_DIR}/azure-bot.sh" "$@" ;;
     status) cmd_status ;;
     logs) cmd_logs "$@" ;;

@@ -49,7 +49,8 @@ facilitator, a disabled agent, five consultation grants across the disclosure le
 grants, two schedules (triggers) and a routine. Teams: `azure-bot` (dry run by default) creates a
 single-tenant Entra app and Azure Bot with the az CLI, `teams` installs the M365 connector and
 channel-teams from the registry, `teams app` renders the app package from the channel-teams
-template, and `tunnel` publishes only the Teams paths through ngrok (`ngrok-policy.yml`).
+template, and `tunnel` runs a persistent Microsoft dev tunnel (signed in as the dev app's service
+principal) in front of `tunnel-gate.mjs`, which forwards only the Teams paths to the kernel.
 Settings and secrets live in `~/.idaria-dev/`, never in a checkout; a worktree's
 `middleware/.env` is not read. No product code changes.
 

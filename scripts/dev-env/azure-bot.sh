@@ -8,7 +8,9 @@
 # Idempotent by display name: an existing app registration and bot are reused.
 # A secret is issued only when dev.env has none yet. Results are written into
 # dev.env (IDARIA_DEV_TEAMS_TENANT_ID / _BOT_ID / _BOT_PASSWORD); the secret is
-# never printed. Needs IDARIA_DEV_PUBLIC_URL for the messaging endpoint.
+# never printed. Without IDARIA_DEV_PUBLIC_URL it stops after the app
+# registration (the dev tunnel logs in with it); run it again once the tunnel
+# URL is in dev.env to create the bot with its messaging endpoint.
 set -euo pipefail
 
 : "${CONFIG_FILE:?run through scripts/dev-env/idaria-dev}"
@@ -31,11 +33,10 @@ done
 die() { echo "[azure-bot] $*" >&2; exit 1; }
 log() { echo "[azure-bot] $*"; }
 [[ -n "${RG}" ]] || die "--resource-group is required (use a dedicated group, never the production one)"
-[[ -n "${IDARIA_DEV_PUBLIC_URL:-}" ]] || die "set IDARIA_DEV_PUBLIC_URL in ${CONFIG_FILE} first"
 command -v az >/dev/null || die "az CLI is not installed"
 [[ "${NAME}" =~ ^[a-z0-9][a-z0-9-]{1,40}$ ]] || die "--name must be lowercase letters, digits and dashes"
 
-ENDPOINT="${IDARIA_DEV_PUBLIC_URL%/}/api/teams/messages"
+ENDPOINT="${IDARIA_DEV_PUBLIC_URL:+${IDARIA_DEV_PUBLIC_URL%/}/api/teams/messages}"
 TENANT="$(az account show --query tenantId -o tsv)"
 SUBSCRIPTION="$(az account show --query name -o tsv)"
 BOT_RESOURCE="bot-${NAME}"
@@ -45,7 +46,7 @@ Plan (subscription "${SUBSCRIPTION}", tenant ${TENANT}):
   1. Entra app registration "${NAME}" (single tenant) + service principal
   2. client secret (${SECRET_YEARS} year), stored only in ${CONFIG_FILE}
   3. resource group ${RG} (${LOCATION})
-  4. Azure Bot ${BOT_RESOURCE} (F0, SingleTenant), endpoint ${ENDPOINT}
+  4. Azure Bot ${BOT_RESOURCE} (F0, SingleTenant), endpoint ${ENDPOINT:-<skipped until IDARIA_DEV_PUBLIC_URL is set>}
   5. Microsoft Teams channel on that bot
 EOF
 if [[ "${EXECUTE}" != true ]]; then
@@ -81,6 +82,11 @@ else
   set_config IDARIA_DEV_TEAMS_BOT_PASSWORD "${SECRET}"
   unset SECRET
   log "client secret issued and stored in ${CONFIG_FILE}"
+fi
+
+if [[ -z "${ENDPOINT}" ]]; then
+  log "app registration ready; set IDARIA_DEV_PUBLIC_URL (idaria-dev tunnel setup) and run azure-bot again for the bot"
+  exit 0
 fi
 
 az group show -n "${RG}" >/dev/null 2>&1 || az group create -n "${RG}" -l "${LOCATION}" -o none

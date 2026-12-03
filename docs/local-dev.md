@@ -10,7 +10,7 @@ idaria-Worktree.
 | Kernel (Middleware, Vault im Volume) | Docker, Compose-Projekt `idaria-dev` | 8180 |
 | Postgres + pgvector | Docker, gleiches Projekt | 5442 |
 | Admin-UI | `next dev` aus einem beliebigen `idaria-admin`-Worktree | 3410 |
-| Tunnel (optional, für Teams) | ngrok mit fester Domain | – |
+| Tunnel (optional, für Teams) | Microsoft Dev Tunnel mit fester URL → Pfad-Filter `tunnel-gate.mjs` | 8181 (Filter) |
 
 Die Ports sind absichtlich andere als im Produkt-Stack (`docker-compose.yaml`: 8080/5432/3333),
 damit beide nebeneinander laufen.
@@ -18,7 +18,8 @@ damit beide nebeneinander laufen.
 ## Einrichtung (einmalig)
 
 Voraussetzungen: Docker mit Compose v2, Node 22 (über nvm, das Skript findet es selbst),
-`git`, `curl`, `openssl`, `zip`. Für Teams zusätzlich `ngrok` und die `az`-CLI.
+`git`, `curl`, `openssl`, `zip`. Für Teams zusätzlich die `az`-CLI (angemeldet) und
+`devtunnel` (`brew install --cask devtunnel`).
 
 ~~~bash
 alias idaria-dev="$PWD/scripts/dev-env/idaria-dev"   # oder in ~/.zshrc mit absolutem Pfad
@@ -109,43 +110,53 @@ Contributor auf einer Bot-Ressourcengruppe und eine Gerätecode-Anmeldung
 Folgepunkt.
 
 ```
-Teams ──▶ Azure Bot ──▶ https://<feste-domain>/api/teams/messages ──ngrok──▶ 127.0.0.1:8180 (Kernel)
+Teams ──▶ Azure Bot ──▶ https://<tunnel>-8181.<region>.devtunnels.ms/api/teams/messages
+      ──devtunnel──▶ 127.0.0.1:8181 (tunnel-gate, nur Teams-Pfade) ──▶ 127.0.0.1:8180 (Kernel)
 ```
 
-### 1. Tunnel mit fester URL
-
-ngrok vergibt jedem Konto eine feste Domain (Dashboard → *Domains*). Eintragen und starten:
-
-~~~bash
-# ~/.idaria-dev/dev.env
-IDARIA_DEV_PUBLIC_URL=https://<deine-domain>.ngrok-free.app
-
-idaria-dev tunnel            # eigenes Terminal, läuft im Vordergrund
-idaria-dev status            # „tunnel …: 200“
-~~~
-
-Die Traffic-Policy `scripts/dev-env/ngrok-policy.yml` lässt nur `/api/teams/*`,
-`/api/messages`, `/p/channel-teams/*` und `/health` durch; Operator-API und Login des lokalen
-Kernels bleiben privat. Alternative `IDARIA_DEV_TUNNEL=devtunnel` (mit
-`IDARIA_DEV_DEVTUNNEL_ID` eines persistenten Tunnels, `--allow-anonymous`) leitet dagegen
-**alle** Pfade weiter.
-
-### 2. Entra-App und Azure Bot
+### 1. Entra-App
 
 ~~~bash
 idaria-dev azure-bot --resource-group <eigene-dev-rg>          # Plan anzeigen (Trockenlauf)
 idaria-dev azure-bot --resource-group <eigene-dev-rg> --yes    # ausführen
 ~~~
 
-Das legt mit der angemeldeten `az`-CLI an: App-Registrierung `idaria-dev` (Single Tenant)
-+ Service-Principal, ein Client-Secret (1 Jahr, landet nur in `dev.env`), die Ressourcengruppe,
-die Azure-Bot-Ressource `bot-idaria-dev` (F0, SingleTenant, Endpunkt
-`$IDARIA_DEV_PUBLIC_URL/api/teams/messages`) und den Teams-Kanal. Ein zweiter Lauf
-verwendet alles wieder und setzt nur den Endpunkt neu. Von Hand geht es ebenso im Portal; dann
-`IDARIA_DEV_TEAMS_TENANT_ID`, `IDARIA_DEV_TEAMS_BOT_ID` und `IDARIA_DEV_TEAMS_BOT_PASSWORD` in
-`dev.env` eintragen.
+Ohne Tunnel-URL legt der erste Lauf nur die App-Registrierung `idaria-dev` (Single Tenant)
++ Service-Principal und ein Client-Secret an (1 Jahr; landet nur in `dev.env`, mit
+`IDARIA_DEV_TEAMS_TENANT_ID` und `IDARIA_DEV_TEAMS_BOT_ID`).
 
-### 3. Plugins im Kernel
+### 2. Tunnel mit fester URL
+
+~~~bash
+idaria-dev tunnel setup      # einmalig: persistenter Dev Tunnel, schreibt IDARIA_DEV_PUBLIC_URL
+idaria-dev tunnel            # eigenes Terminal, läuft im Vordergrund
+idaria-dev status            # „tunnel …: 200“
+~~~
+
+`devtunnel` meldet sich als Service-Principal der Dev-App an (kein Browser, das Secret geht
+über die Umgebung, nicht über die Kommandozeile). Der Tunnel `idaria-dev` behält seine URL
+`https://idaria-dev-8181.<region>.devtunnels.ms`; ungenutzt verfällt er nach 30 Tagen, dann
+erneut `tunnel setup` und `azure-bot` (Endpunkt). Der Tunnel zeigt nicht auf den Kernel, sondern
+auf `scripts/dev-env/tunnel-gate.mjs` (Port 8181). Das lässt nur `/api/teams/*`,
+`/api/messages`, `/p/channel-teams/*` und `/health` durch; Operator-API und Login des lokalen
+Kernels bleiben privat, auch bei Pfad-Tricks wie `%2e%2e`.
+
+Alternative ngrok (`IDARIA_DEV_TUNNEL=ngrok`) nur mit einer **festen** ngrok-Domain in
+`IDARIA_DEV_PUBLIC_URL`; ohne reservierte Domain vergibt ngrok bei jedem Start eine neue URL.
+
+### 3. Azure Bot
+
+~~~bash
+idaria-dev azure-bot --resource-group <eigene-dev-rg> --yes
+~~~
+
+Der zweite Lauf (jetzt mit `IDARIA_DEV_PUBLIC_URL`) legt die Ressourcengruppe, die
+Azure-Bot-Ressource `bot-idaria-dev` (F0, SingleTenant, Endpunkt
+`$IDARIA_DEV_PUBLIC_URL/api/teams/messages`) und den Teams-Kanal an. Weitere Läufe setzen nur
+den Endpunkt neu. Von Hand geht es ebenso im Portal; dann die drei `IDARIA_DEV_TEAMS_*`-Werte
+in `dev.env` eintragen.
+
+### 4. Plugins im Kernel
 
 ~~~bash
 idaria-dev up       # übernimmt TEAMS_PUBLIC_BASE_URL und MICROSOFT_APP_TYPE=SingleTenant
@@ -155,7 +166,7 @@ idaria-dev teams    # M365-Connector + channel-teams aus der Registry, Bot-Daten
 Versionen pinnen: `IDARIA_DEV_M365_VERSION`, `IDARIA_DEV_CHANNEL_TEAMS_VERSION` (leer = neueste).
 `reset` führt diesen Schritt selbst aus, sobald `IDARIA_DEV_TEAMS_BOT_ID` gesetzt ist.
 
-### 4. Teams-App-Paket
+### 5. Teams-App-Paket
 
 ~~~bash
 idaria-dev teams app   # → ~/.idaria-dev/teams-app/idaria-dev-1.<rev>.<n>.zip
@@ -172,7 +183,7 @@ verwalten* → *Hochladen* (für den Tenant). **Neu hochladen** nach jeder Ände
 Domain, Bot-ID oder Vorlage: `IDARIA_DEV_APP_REVISION` in `dev.env` erhöhen, `teams app`,
 dann in Teams *Aktualisieren*; Teams ersetzt ein Paket nur durch eine höhere Version.
 
-### 5. Prüfen
+### 6. Prüfen
 
 Dem Bot „idaria-dev“ in Teams schreiben. `idaria-dev logs middleware` zeigt den eingehenden
 Turn; im Canvas der Admin-UI (`/agents/canvas`) leuchtet die Linie Teams → Karen, solange er
@@ -189,6 +200,9 @@ läuft.
 | UI-Login schlägt nach `reset` fehl | neue Datenbank, alte Sitzung: abmelden bzw. Cookies für `localhost:3410` löschen |
 | `kernel not healthy after 240s` | `idaria-dev logs middleware`; beim Worktree-Build meist ein Build- oder Migrationsfehler |
 | Teams: keine Antwort, im Log nichts | Tunnel aus (`idaria-dev status`), Endpunkt am Azure Bot falsch, oder Kernel ohne `TEAMS_PUBLIC_BASE_URL` (`up` nach Ändern von `dev.env`) |
+| Teams: „On it. This will take a moment.“, die Antwort kommt später | normal: ein Turn über 15 s wird als Folge-Nachricht zugestellt |
+| `devtunnel`: Tunnel nicht gefunden | 30 Tage ungenutzt verfallen: `idaria-dev tunnel setup`, dann `azure-bot … --yes` |
+| ngrok: `ERR_NGROK_121` (agent too old) | `brew upgrade --cask ngrok` |
 | Teams: `401` / `Invalid AppId passed on token` | Bot-ID/Secret im Connector passen nicht zur Azure-Bot-Ressource, oder `MICROSOFT_APP_TYPE` nicht SingleTenant: `idaria-dev up && idaria-dev teams` |
 | Teams: App-Upload abgelehnt | Sideloading im Tenant aus, oder Version nicht erhöht (`IDARIA_DEV_APP_REVISION`) |
 | Teams: Bot antwortet „nicht verfügbar“ | Standard-Agent für `teams` fehlt oder ist nicht für dich verfügbar: `idaria-dev seed` |
@@ -197,5 +211,6 @@ läuft.
 ## Aufräumen
 
 `idaria-dev down` behält die Daten, `idaria-dev reset` setzt sie zurück. Ganz entfernen:
-`docker compose -p idaria-dev down -v`, dazu `~/.idaria-dev/` löschen und die Azure-Ressourcen
-(Ressourcengruppe, App-Registrierung) im Portal bzw. mit `az group delete` / `az ad app delete`.
+`docker compose -p idaria-dev down -v`, dazu `devtunnel delete idaria-dev`, `~/.idaria-dev/`
+löschen und die Azure-Ressourcen (Ressourcengruppe, App-Registrierung) im Portal bzw. mit
+`az group delete` / `az ad app delete`.
