@@ -132,6 +132,15 @@ function speakerOf({ agent }: ConsultRegistryEntry): AgentSpeaker {
   return speakerFor({ ...agent, identityName: agent.identityName ?? null, avatarEtag: agent.avatarEtag ?? null });
 }
 
+/**
+ * B's identity guard or verifier refused its text, or the turn ended in an
+ * error notice: what came back is the harness's, never B's words, and the
+ * masked view still holds what was refused.
+ */
+function isNotColleaguesAnswer(answer: SemanticAnswer): boolean {
+  return answer.speaker?.kind === 'system' || answer.answerIsError === true;
+}
+
 /** Plugin ids an agent holds an enabled grant for. */
 function grantedSystems(entry: ConsultRegistryEntry): Set<string> {
   return new Set(entry.plugins.filter((p) => p.enabled).map((p) => p.pluginId));
@@ -486,6 +495,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         }
         if (run.outcome.kind === 'existence') return existence(run.toTurnId);
         if (run.outcome.kind !== 'deliver') return failure('failed', 'undeliverable', run.toTurnId);
+        if (isNotColleaguesAnswer(run.answer)) return failure('withheld', 'guard', run.toTurnId);
         // No masked view (B ran without a shield): `redacted` must not become
         // `full`, so A learns only that B can help.
         if (run.outcome.view === 'redacted' && run.wireAnswer === undefined) return existence(run.toTurnId);

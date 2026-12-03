@@ -60,7 +60,13 @@ Chosen option: **A**.
    failures. No renderer puts a delivered contribution inside A's message.
 6. **Failure:** when B's run fails, B's bot says that B could not answer. When B's post does not
    arrive, A gets neither B's text nor its labels, and the harness's failure line goes out with A's
-   answer. It is never dropped, and B's words never go out under A.
+   answer. It is never dropped, also when A's answer is withheld, and B's words never go out
+   under A. An answer of B that its own identity guard or verifier refused counts as a failure: the
+   notice is the harness's, not B's.
+7. **One request, one set of contributions.** A verifier re-entry of A's turn replays `consult`
+   without running it; what B contributed in the first pass travels with the pass that is delivered.
+   A verifier-blocked answer keeps the contributions, as the identity guard does (INV-5); an answer
+   refused by discretion keeps the failure lines only.
 
 ### Accepted consequences
 
@@ -84,6 +90,8 @@ Field rights act inside B's run, which masks for the room's readers.
 - 🟢 **Good:** A refused consultation is explained instead of silently worked around.
 - 🔴 **Bad:** Fewer places where a consultation works (see above).
 - 🔴 **Bad:** In a Teams channel thread B's bot needs a reference to that thread, as for discussions.
+- 🔴 **Bad:** In Slack the conversation is the channel, not the thread: asked in a thread, B answers
+  in the channel. The readers are the same. A thread in `ConversationSendOptions` would fix it.
 - 🔴 **Bad:** B's message can appear although A's own answer is withheld afterwards. B's words were
   allowed for that room on their own labels.
 - ⚪ **Neutral:** The details element of A's answer no longer lists a colleague whose message stands

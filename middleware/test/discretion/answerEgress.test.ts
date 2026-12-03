@@ -260,14 +260,18 @@ describe('the answer egress (criterion 18)', () => {
       pendingUserChoice: { question: SECRET },
       surface: { kind: 'canvas' },
       recalled: { plans: [] },
-      contributions: [{ id: 'c1', text: SECRET }],
+      contributions: [
+        { id: 'c1', text: SECRET, status: 'delivered' },
+        { id: 'c2', text: 'Ben konnte gerade nicht antworten.', status: 'failed' },
+      ],
     };
     const guarded = (await turnContext.run({ turnId: 'turn-new', turnDate: '2026-11-20', discretion }, () =>
       (orchestrator as unknown as { guardAnswerEgress(r: unknown, l: string): Promise<Record<string, unknown>> })
         .guardAnswerEgress(full, 'de'),
     )) as Record<string, unknown>;
     assert.equal(JSON.stringify(guarded).includes('Paula'), false);
-    assert.deepEqual(Object.keys(guarded).sort(), ['answer', 'iterations', 'toolCalls', 'turnId']);
+    assert.deepEqual(Object.keys(guarded).sort(), ['answer', 'contributions', 'iterations', 'toolCalls', 'turnId']);
+    assert.deepEqual((guarded['contributions'] as { id: string }[]).map((c) => c.id), ['c2'], 'ADR-0379: only the failure line');
   });
 
   it('a web-chat turn (no origin) keeps its owner as its one reader', async () => {

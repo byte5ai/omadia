@@ -747,6 +747,8 @@ export function createChatRouter(
         agent_slug: effectiveSlug,
         speaker: result.speaker ?? speaker,
         ...(result.systemNotice ? { systemNotice: result.systemNotice } : {}),
+        // ADR-0379 — consulted colleagues' own messages, as on the stream's `done`.
+        ...(result.contributions ? { contributions: result.contributions } : {}),
         ...(result.privacyReceipt
           ? { privacyReceipt: result.privacyReceipt }
           : {}),

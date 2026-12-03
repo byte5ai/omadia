@@ -56,6 +56,8 @@ function colleague(opts: {
   answer?: (attempt: number) => string;
   fail?: boolean;
   seen?: Seen[];
+  /** Fields of B's answer besides its text (a guard's notice). */
+  extra?: Partial<SemanticAnswer>;
   /** Whether B's turn ran with a privacy shield (default true). */
   shielded?: boolean;
 }): ConsultRegistryEntry {
@@ -87,7 +89,7 @@ function colleague(opts: {
             scope.result.labels = unionLabels([salesLabel], opts.labels?.(attempt, scope.memoryAccess) ?? []);
             scope.result.wireAnswer = 'masked «PERSON_1» view';
             scope.result.shielded = opts.shielded ?? true;
-            return { text: opts.answer?.(attempt) ?? `answer ${String(attempt)}` } as SemanticAnswer;
+            return { text: opts.answer?.(attempt) ?? `answer ${String(attempt)}`, ...opts.extra } as SemanticAnswer;
           },
         },
       },
@@ -638,6 +640,31 @@ describe('consultation broker', () => {
     assert.deepEqual([out.contribution.status, out.contribution.text], ['failed', 'ben could not answer right now.']);
     assert.ok(!out.labels.labels.some((l) => l.kind === 'source'));
     assert.deepEqual(calls.map((c) => [c.status, c.outcome]), [['failed', 'undelivered']]);
+  });
+
+  it('ADR-0379: what B\'s guard or verifier refused is never posted as B\'s words', async () => {
+    const memoryKnowledge: DiscretionLabel = { kind: 'context', key: 'members:abc', readers: salesReaders };
+    const refusals: Partial<SemanticAnswer>[] = [
+      { speaker: { kind: 'system' } },
+      { answerSource: 'verifier-blocked', answerIsError: true },
+    ];
+    for (const extra of refusals) {
+      for (const level of ['full', 'redacted'] as const) {
+        const { delivery, posted } = ownBotDelivery();
+        const broker = createConsultationBroker({
+          getDelivery: () => delivery,
+          store: fakeStore({ grant: grant({ memoryAccess: 'discreet', disclosure: { context: level } }) }).store,
+          getRegistry: () =>
+            new Map([
+              ['anna', A()],
+              ['ben', colleague({ id: 'b', slug: 'ben', labels: () => [memoryKnowledge], answer: () => 'notice', extra })],
+            ]),
+        });
+        const out = await inTurn(() => broker.consult(request()));
+        assert.equal(out.kind === 'answered' && out.contribution.status, 'failed');
+        assert.deepEqual(posted.map((p) => p.text), ['ben could not answer right now.'], level);
+      }
+    }
   });
 
   it('ADR-0379: a colleague that fails says so through its own bot', async () => {

@@ -106,11 +106,13 @@ export interface ConsultationTurnState {
 export function createConsultationTurnState(opts: {
   readonly origin?: TurnOrigin;
   readonly userId?: string;
+  /** The request's list, shared by every pass of a verifier re-entry. */
+  readonly contributions?: Contribution[];
 }): ConsultationTurnState {
   return {
     ...(opts.origin ? { origin: opts.origin } : {}),
     ...(opts.userId ? { userId: opts.userId } : {}),
-    contributions: [],
+    contributions: opts.contributions ?? [],
     calls: 0,
     sequence: 0,
   };
@@ -137,6 +139,17 @@ function describe(targets: readonly ConsultTarget[]): string {
 
 function refusalText(message: string): string {
   return `Error: consultation refused — ${message}`;
+}
+
+/**
+ * The failure lines of `contributions`: no content of anybody, so they go out
+ * even with an answer that is refused as a whole.
+ */
+export function failedContributionsField(contributions: readonly Contribution[] | undefined): {
+  contributions?: readonly Contribution[];
+} {
+  const failed = (contributions ?? []).filter((contribution) => contribution.status === 'failed');
+  return failed.length > 0 ? { contributions: failed } : {};
 }
 
 /** The text A's model gets for a delivered contribution (A's shield masks it). */

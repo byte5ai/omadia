@@ -55,6 +55,7 @@ import {
   type TurnClock,
   type TurnContextValue,
 } from './turnContext.js';
+import { failedContributionsField } from './consultation/consultTool.js';
 import { createDiscretionTurnState } from './discretion/turnLabels.js';
 import { UNKNOWN_READERS, unionLabels } from './discretion/labels.js';
 import type { PrivacyTurnHandle } from './privacyHandle.js';
@@ -1722,7 +1723,9 @@ export class CliChatAgent implements ChatAgent {
         return {
           text: disclosed.answer,
           ...(disclosed.aiDisclosure ? { aiDisclosure: disclosed.aiDisclosure } : {}),
-          ...(releasedWithheld ? {} : turnContributions(turnContext)),
+          ...(releasedWithheld
+            ? failedContributionsField(turnContributions(turnContext).contributions)
+            : turnContributions(turnContext)),
           ...(attachments ? { attachments } : {}),
           ...(mcpConnectRequired ? { mcpConnectRequired } : {}),
         };
@@ -2823,6 +2826,7 @@ export class CliChatAgent implements ChatAgent {
             iterations: terminalDone.iterations,
             model: this.deps.model ?? DEFAULT_MODEL,
             ...(record.turnId !== undefined ? { turnId: record.turnId } : {}),
+            ...failedContributionsField(turnContributions(turnContext).contributions),
             ...receipt,
           };
           this.withheldDones.add(withheld);

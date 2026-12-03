@@ -301,6 +301,8 @@ export function withheldDone(
       ...(done.answerVerbosity ? { answerVerbosity: done.answerVerbosity } : {}),
       ...(done.privacyReceipt ? { privacyReceipt: done.privacyReceipt } : {}),
       ...(done.captureDisclosure ? { captureDisclosure: done.captureDisclosure } : {}),
+      // INV-5 / ADR-0379: a colleague's message is its own, not A's answer.
+      ...(done.contributions ? { contributions: done.contributions } : {}),
       ...(done.correlationId ? { correlationId: done.correlationId } : {}),
       ...(done.degraded === true
         ? {
@@ -337,6 +339,7 @@ export function withheldTurnResult(
     ...(result.aiDisclosure ? { aiDisclosure: result.aiDisclosure } : {}),
     ...(result.privacyReceipt ? { privacyReceipt: result.privacyReceipt } : {}),
     ...(result.memoryUsed ? { memoryUsed: true } : {}),
+    ...(result.contributions ? { contributions: result.contributions } : {}),
     answerSource: 'verifier-blocked',
     answerIsError: true,
     verifier: summary,

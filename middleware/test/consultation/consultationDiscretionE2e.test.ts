@@ -29,6 +29,7 @@ import {
   NativeToolRegistry,
   Orchestrator,
   readersOf,
+  ToolReplayLedger,
   turnContext,
   unionLabels,
   type DiscretionAuditEntry,
@@ -216,7 +217,24 @@ async function consultFromSales(scenario: Scenario) {
     },
   } as ChatTurnInput;
   const answer = await turnContext.runWithChatParticipants(participants as never, () => anna.chat(input));
-  return { answer, aRequests, bRequests, audits, recalls: () => recalls };
+  /** The same request once more, as a verifier re-enters it (the ledger replays `consult`). */
+  const reentered = async () => {
+    const ledger = new ToolReplayLedger();
+    const pass = () => {
+      const bound = { ...input };
+      anna.bindToolReplayLedger(bound, ledger);
+      return turnContext.runWithChatParticipants(participants as never, () => anna.runTurn(bound));
+    };
+    const before = bRequests.length;
+    aRequests.length = 0;
+    const first = await pass();
+    const ran = bRequests.length - before;
+    ledger.beginReentry();
+    aRequests.length = 0;
+    const second = await pass();
+    return { first, second, ran, ranAgain: bRequests.length - before - ran };
+  };
+  return { answer, aRequests, bRequests, audits, recalls: () => recalls, reentered };
 }
 
 /** Fields that differ between any two runs (timings, generated ids). */
@@ -251,6 +269,15 @@ describe('discretion across agents through real orchestrators', () => {
     const refused = run.audits.find((a) => a.egress === 'agent' && !a.allowed);
     assert.ok(refused?.violations.includes(`context:${HR_CONTEXT}:readers_not_covered`));
     assert.equal(JSON.stringify(run.audits).includes('verlässt'), false, 'the audit carries no content');
+  });
+
+  it('ADR-0379: a verifier re-entry keeps the contribution though `consult` does not run again', async () => {
+    const run = await consultFromSales({ hrMemory: false, disclosure: {} });
+    const { first, second, ran, ranAgain } = await run.reentered();
+    assert.equal(ran, 1);
+    assert.equal(ranAgain, 0, 'the ledger replayed the call');
+    assert.equal(first.contributions?.length, 1);
+    assert.deepEqual(second.contributions, first.contributions);
   });
 
   it('criterion 16: at disclosure level `existence` the contribution says only that Ben can help', async () => {
