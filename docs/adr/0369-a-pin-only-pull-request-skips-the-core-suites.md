@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Proposed — refined by [ADR-0380](0380-changelog-entries-are-fragments-folded-by-hand.md) (the companion of a pin bump is its changelog fragment, no longer `docs/CHANGELOG.md`)
 
 - **Date:** 2026-12-02
 - **Deciders:** Marcel Wege (owner), platform engineering

@@ -20,7 +20,9 @@
  * Source abbreviations:
  *   H   docs/middleware-agent-handoff.md
  *   S   docs/security-architecture.md
- *   C   docs/CHANGELOG.md
+ *   C   the changelog: docs/changelog.d/ fragments, docs/CHANGELOG.md, and
+ *       docs/changelog-journal-2026-07-06-to-2026-12-03.md for entries up to
+ *       2026-12-03 (ADR 0380)
  *   PA  packages/plugin-api/src/knowledgeGraph.ts (contract comments)
  *   SP  specs/2042-agents-as-virtual-employees/spec.md
  */

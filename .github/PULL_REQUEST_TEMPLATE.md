@@ -18,6 +18,12 @@
      - adds ADR NNNN (new decision) / supersedes ADR NNNN with MMMM
      - no ADR needed, because ___ (plain fix, one sensible solution)               -->
 
+## Changelog
+<!-- Required (ADR 0380). Name the fragment this PR adds, e.g.
+     docs/changelog.d/2026-12-03-my-branch.md (### heading + paragraph), or say
+     "label no-changelog" when there is nothing to record. Never edit
+     docs/CHANGELOG.md directly; only a fold PR (label changelog-fold) does.      -->
+
 ## Risk / blast radius
 <!-- Optional. Mention if this:
      - changes existing schema (migration safety)

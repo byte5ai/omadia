@@ -1,7 +1,8 @@
 // Decides how much of CI a pull request needs (ADR 0369).
 //
 // A pull request that changes nothing but the operator UI pin (and the
-// changelog line that announces it) touches no code of this repository: the
+// changelog fragment that announces it, ADR 0380) touches no code of this
+// repository: the
 // middleware, desktop and schema suites would test the same tree as main. For
 // those pull requests the suites are skipped and `admin-ui pin (build, no
 // push)` is the check that carries the change; the audit legs wait for it.
@@ -14,11 +15,19 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { isFragmentPath } from './changelog-fragments.mjs';
+
 /** The pin itself. A pin-only pull request must change it. */
 export const PIN_FILE = 'admin-ui.json';
 
-/** Files a pin bump may change besides the pin. */
-export const PIN_COMPANIONS = new Set(['docs/CHANGELOG.md']);
+/**
+ * Files a pin bump may change besides the pin: its changelog fragment
+ * (docs/changelog.d/<YYYY-MM-DD>-<slug>.md, ADR 0380). docs/CHANGELOG.md is no
+ * longer one; only a fold writes it.
+ */
+export function isPinCompanion(file) {
+  return isFragmentPath(file);
+}
 
 /**
  * @param {{ event: string, sameRepository: boolean, files: readonly string[] }} input
@@ -30,7 +39,7 @@ export function decideScope({ event, sameRepository, files }) {
   if (!sameRepository) return { full: true, reason: 'pull request from a fork' };
   if (files.length === 0) return { full: true, reason: 'no changed files listed' };
   if (!files.includes(PIN_FILE)) return { full: true, reason: `${PIN_FILE} is unchanged` };
-  const other = files.filter((file) => file !== PIN_FILE && !PIN_COMPANIONS.has(file));
+  const other = files.filter((file) => file !== PIN_FILE && !isPinCompanion(file));
   if (other.length > 0) {
     return { full: true, reason: `changes outside the pin: ${other.slice(0, 5).join(', ')}` };
   }
