@@ -32,7 +32,15 @@ import {
 import { resolveRoutineAgent } from '../src/plugins/routines/routineAgentBinding.js';
 import { RoutineNameConflictError } from '../src/plugins/routines/routineStore.js';
 import { routineTurnContext } from '../src/plugins/routines/routineTurnContext.js';
-import { turnContext } from '@idaria/orchestrator';
+import {
+  currentLiveTurnId,
+  liveTurnStartOf,
+  liveTurns,
+  runWithLiveTurnOrigin,
+  turnContext,
+  type ChatAgentBundle,
+} from '@idaria/orchestrator';
+import { routineOrchestratorOf } from '../src/plugins/routines/routineOrchestrator.js';
 import { currentExecutionContext, runInExecutionContext, type ModelExecutionContext } from '@idaria/usage-telemetry';
 import type { RoutineOutputTemplate } from '../src/plugins/routines/routineOutputTemplate.js';
 import type {
@@ -927,6 +935,51 @@ describe('RoutineRunner — run-once delivery path', () => {
       { kind: 'agent_turn', ownerId: 'lena', agentSlug: 'lena' },
       { kind: 'agent_turn', ownerId: 'lena', agentSlug: 'lena' },
     ]);
+  });
+
+  it('a run states its routine as the origin of its listed turn (ADR 0376), on both turn paths', async () => {
+    const origins: unknown[] = [];
+    const listedAs: unknown[] = [];
+    // `runTurn` as the kernel wires it (`routineOrchestratorOf`): listed
+    // around the raw orchestrator.
+    const raw = {
+      runTurn: async () => {
+        const id = currentLiveTurnId();
+        const listed = liveTurns().snapshot().running.find((turn) => turn.id === id);
+        origins.push(listed?.origin);
+        listedAs.push(listed?.agentSlug);
+        return { answer: 'ok', toolCalls: 0, iterations: 1 };
+      },
+    };
+    const inProcess = routineOrchestratorOf({ agent: {}, raw } as unknown as ChatAgentBundle, 'lena');
+    assert.ok(inProcess);
+    const h = makeHarness({ orchestrator: inProcess });
+    const routine = await h.runner.createRoutine(baseInput);
+    await h.runner.triggerRoutineNow(routine.id, OWNER_SCOPE);
+    // The subscription CLI path: the agent's chat agent, from another turn.
+    const viaChat: OrchestratorLike = {
+      runTurn: async () => assert.fail('the CLI path runs chat()'),
+      chat: async (input) => {
+        // What the agent's chat agent (its live-turn wrapper) reads.
+        origins.push(liveTurnStartOf('lena', input).origin);
+        return { text: 'ok' } as SemanticAnswer;
+      },
+    };
+    const h2 = makeHarness({ orchestrator: viaChat });
+    const second = await h2.runner.createRoutine(baseInput);
+    await runWithLiveTurnOrigin({ kind: 'trigger', ref: 'outer' }, () =>
+      h2.runner.triggerRoutineNow(second.id, OWNER_SCOPE),
+    );
+    assert.deepEqual(origins, [
+      { kind: 'routine', ref: routine.id },
+      { kind: 'routine', ref: second.id },
+    ]);
+    assert.deepEqual(listedAs, ['lena']);
+    // A routine that names no agent runs, and is listed, on the standard one.
+    const standard = routineOrchestratorOf({ agent: {}, raw } as unknown as ChatAgentBundle, null);
+    await standard?.runTurn({ userMessage: 'x' } as ChatTurnInput);
+    assert.deepEqual(listedAs, ['lena', 'default']);
+    assert.equal(routineOrchestratorOf(undefined, 'lena'), undefined);
   });
 });
 

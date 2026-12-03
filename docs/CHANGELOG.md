@@ -36,6 +36,22 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — a running turn names its origin and the turn that asked (2026-12-03)
+
+`GET /api/v1/operator/turns` gives each turn `origin` (`{ kind, ref }` or `null`) and
+`asked_by_turn` (`string | null`). `kind` is `channel`, `web`, `consultation`, `routine`,
+`trigger`, `workflow` or `discussion`. `ref` is the routine id, trigger id, workflow id or the
+facilitation engine's process id, and `null` where another field names the turn already. Every
+start path states its origin itself (`runWithLiveTurnOrigin` in `@idaria/orchestrator`); a turn
+started inside another does not inherit it. The consultation broker states the asking turn's live
+id (`ConsultationRunScope.askedByTurn`). Both fields are metadata only; nothing decides on them.
+
+Routine turns on an in-process runtime were missing from the list. They call the orchestrator's
+`runTurn`, which bypasses the wrapper that lists every agent turn; the routine wiring
+(`routineOrchestratorOf`) now lists that call itself, tools included. ADR 0368 is now marked as superseded in part by ADR 0371 (tools
+of non-streamed turns) and refined by ADR 0376 (origin and asking turn). The plugin API and the
+channel SDK are unchanged.
+
 ### CI — desktop installers only on request; image tags without a BuildKit container (2026-12-03)
 
 `desktop-apps.yml` no longer listens to `release: published`. A release published by hand (the

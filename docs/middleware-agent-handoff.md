@@ -254,18 +254,29 @@ src/
   - `isOwnAuthor` vergleicht über `isOwnBotAuthor` (`src/triggers/ownBot.ts`): Key ==
     Autor-ID oder Key endet auf `:<Autor-ID>` (`tg:`, `discord-app:`, `slack-bot:`).
 
-### Laufende Turns für Operatoren (ADR 0368, 0371)
+### Laufende Turns für Operatoren (ADR 0368, 0371, 0376)
 
 - **Verzeichnis:** `liveTurns()` in `packages/harness-orchestrator/src/liveTurns.ts`, prozesslokal
   (auf `globalThis`). Gefüllt von `withAgentTurnExecution` (äußerste Schicht jedes Agenten), also
   für jeden Weg in einen Agenten: Kanal-Plugins über `chatAgent`, Dispatcher, Web-Chat, Routinen,
-  Trigger, Workflow-Schritte, Konsultationen. Ein Eintrag endet mit Antwort, Fehler oder
+  Trigger, Workflow-Schritte, Konsultationen. Routinen auf In-Process-Runtimes rufen `runTurn`
+  am Wrapper vorbei auf; `routineOrchestratorOf` (`src/plugins/routines/routineOrchestrator.ts`)
+  listet diesen Aufruf selbst (ADR 0376). Ein Eintrag endet mit Antwort, Fehler oder
   geschlossenem Stream; ein laufender Eintrag älter als 60 Minuten fällt beim Lesen heraus.
 - **Route:** `GET /api/v1/operator/turns` (`routes/operatorTurns.ts`, `requireAuth`) liefert
   `running`, `recent` (beendet innerhalb `linger_ms` = 15 s), `linger_ms`, `generated_at`. Je Turn:
   `id`, `agent_slug`, `channel_type` (Routing-Typ, Web-Chat = `web`), `conversation_id`,
-  `asked_by`, `started_at`, `ended_at`, `tools[]` (`name`, `plugin_id`, `started_at`),
-  `tools_used[]` (`name`, `plugin_id`).
+  `asked_by`, `asked_by_turn`, `origin`, `started_at`, `ended_at`, `tools[]` (`name`,
+  `plugin_id`, `started_at`), `tools_used[]` (`name`, `plugin_id`).
+- **Herkunft (ADR 0376):** `origin` ist `{ kind, ref }` oder `null`. `kind` ist `channel`, `web`,
+  `consultation`, `routine`, `trigger`, `workflow` oder `discussion`. `ref` ist die Routine-ID, die
+  Trigger-ID, die Workflow-ID (Conductor-Schritt, Agenten-Diskussion) oder die Prozess-ID der
+  Facilitation-Engine (`agentTurn@2`), sonst `null`. Den Wert nennt der Startpfad selbst
+  (`runWithLiveTurnOrigin`): `kernelExecutors.ts`, `routineRunner.ts`, `realStepEffects.ts`
+  (`stepTurnOrigin`), `agentTurnService.ts`. Kanal und Web-Chat ergeben sich aus `TurnOrigin`. Eine
+  Rückfrage hat Vorrang, dann die Angabe des Startpfads, dann der Kanal. Ein Turn innerhalb eines
+  Turns erbt die Angabe nicht. `asked_by_turn` ist die Live-ID des fragenden Turns; der Broker
+  liest sie mit `currentLiveTurnId()` und legt sie auf den Konsultations-Scope (`askedByTurn`).
 - **Nur Metadaten:** kein Nachrichtentext, keine Tool-Eingaben oder -Ausgaben, keine User-ID. Die
   `conversation_id` ist die des Kanals (wie im Kanal-Routing). Tools stammen beim Stream aus dessen
   Ereignissen. Ein Turn ohne Stream (`chat()`: Teams, Telegram, Routinen, Trigger, Konsultationen,

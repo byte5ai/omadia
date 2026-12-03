@@ -26,6 +26,11 @@ export interface ConsultationRunScope {
   /** A: the consulting agent. */
   readonly fromAgentSlug: string;
   readonly fromTurnId: string;
+  /**
+   * ADR 0376 — A's turn in the list of running turns (`liveTurns`), taken by
+   * the broker when A asks. Absent when A's turn is not listed.
+   */
+  readonly askedByTurn?: string;
   readonly callId: string;
   /** Plugin ids (or `mcp:<serverId>`) whose tools B may use in this run. */
   readonly allowedPluginIds: ReadonlySet<string>;

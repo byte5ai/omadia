@@ -32,6 +32,7 @@ import {
   archetypeOmits,
   checkFlow,
   currentConsultation,
+  currentLiveTurnId,
   decideDisclosure,
   existenceText,
   labelSummary,
@@ -348,6 +349,9 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       const locale = to.agent.identityLanguage ?? undefined;
       const callId = randomUUID();
       const id = `c${String(request.sequence)}`;
+      // ADR 0376 — the listed turn of A that asks, stated for B's turn here
+      // and never derived afterwards.
+      const askedByTurn = currentLiveTurnId();
       const started = await deps.store.startCall({
         id: callId,
         fromAgentId: from.agent.id,
@@ -366,6 +370,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
           agentSlug: to.agent.slug,
           fromAgentSlug: from.agent.slug,
           fromTurnId: request.fromTurnId,
+          ...(askedByTurn !== undefined ? { askedByTurn } : {}),
           callId,
           allowedPluginIds: allowed,
           memoryAccess,

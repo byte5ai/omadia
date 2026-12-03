@@ -30,6 +30,7 @@ import {
   type ArchetypeAgentSettingValue,
   chatParticipantsFromRoster,
   runAsEngineTurn,
+  runWithLiveTurnOrigin,
   turnContext,
   type OrchestratorRegistry,
 } from '@idaria/orchestrator';
@@ -266,7 +267,11 @@ export function createAgentTurnService(deps: AgentTurnServiceDeps): GuardedAgent
             },
           },
           () => {
-            const run = () => resolved.entry.built.bundle.agent.chat(turn);
+            // ADR 0376 — a facilitation turn, named by the engine's process.
+            const run = () =>
+              runWithLiveTurnOrigin({ kind: 'discussion', ref: processId }, () =>
+                resolved.entry.built.bundle.agent.chat(turn),
+              );
             const readRoster = deps.roster;
             if (!readRoster) return run();
             return turnContext.runWithChatParticipants(

@@ -32,6 +32,7 @@ import { attachmentStoreHealth, selectAttachmentStore } from './platform/attachm
 import type { MemoryStore } from '@idaria/plugin-api';
 import type { AttachmentBindingStore } from '@idaria/orchestrator';
 import { liveTurns } from '@idaria/orchestrator';
+import { routineOrchestratorOf } from './plugins/routines/routineOrchestrator.js';
 import { ADMIN_TOKEN_PATH, mountAdminTokenSurface } from './routes/adminTokenMount.js';
 import { adminTokenThrottleWarnings, createAdminTokenThrottle } from './routes/adminTokenThrottle.js';
 import { parseClientAddressPolicy } from './auth/clientAddress.js';
@@ -739,7 +740,7 @@ import { ObservedConversationInvites } from './platform/observedConversationInvi
 import { PgObservedInvitePersistence } from './platform/observedInvitePersistence.js';
 import { startEphemeralAttachmentSweep } from './platform/ephemeralAttachmentSweep.js';
 import { DefaultChannelRegistry } from './channels/channelRegistry.js';
-import type { AggregateHolderLookup, ChannelRegistry, ChannelBindingResolver, ChatTurnInput } from '@idaria/channel-sdk';
+import type { AggregateHolderLookup, ChannelRegistry, ChannelBindingResolver } from '@idaria/channel-sdk';
 import type {
   AgentIdentityProvider,
   ChannelReadinessProvider,
@@ -4046,24 +4047,9 @@ async function main(): Promise<void> {
       // #1744 / #1745 — the agent a routine is bound to, by id.
       resolveAgent: (routine) =>
         resolveRoutineAgent(routine, serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')),
-      // #1598 — the routine's own orchestrator, with its plugin grants.
-      // #2045 / #2046 — with the agent's emitter and speaker, so a routine's
-      // answer passes the same identity guard and carries the same speaker.
-      getOrchestrator: (agentSlug) => {
-        const bundle = getScopedChatAgentBundle(agentSlug);
-        const raw = bundle?.raw;
-        if (!bundle || !raw) return undefined;
-        const emitter = emitterOf(bundle.agent);
-        const speaker = speakerOf(bundle.agent);
-        return {
-          runTurn: (input) => raw.runTurn(input),
-          // #1763 — on the subscription CLI the tool loop is the CLI's: the
-          // run goes through the agent's chat agent like a chat turn there.
-          ...(bundle.externalToolLoop ? { chat: (input: ChatTurnInput) => bundle.agent.chat(input) } : {}),
-          ...(emitter ? { emitter } : {}),
-          ...(speaker ? { speaker } : {}),
-        };
-      },
+      // #1598 / #2045 / #2046 — the routine's own orchestrator, listed as a
+      // running turn (ADR 0376).
+      getOrchestrator: (agentSlug) => routineOrchestratorOf(getScopedChatAgentBundle(agentSlug), agentSlug),
       requiresAgentSlug: () =>
         serviceRegistry.get('orchestratorRegistry') !== undefined,
       registerNativeTool: (name, handler, options) =>
