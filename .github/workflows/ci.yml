@@ -147,9 +147,10 @@ jobs:
           tags: idaria-web-ui:ci-${{ github.sha }}
           build-args: |
             IDARIA_VERSION=${{ steps.changes.outputs.stamp }}
-          cache-from: type=gha,scope=web-ui
-          # See the middleware job: a cache-export error is non-fatal.
-          cache-to: type=gha,scope=web-ui,mode=max,ignore-error=true
+          # Reads the cache of main's amd64 UI leg (publish-images.yml) and
+          # writes none, like `middleware (build, no push)` in build.yml
+          # (ADR 0374).
+          cache-from: type=gha,scope=publish-web-ui-amd64
 
       - name: Image size + layer summary
         if: steps.changes.outputs.pin == 'true'
