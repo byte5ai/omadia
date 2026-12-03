@@ -738,6 +738,8 @@ export {
   LIVE_TURN_MAX_AGE_MS,
   LiveTurnRegistry,
   liveTurns,
+  noteLiveTurnEvent,
+  trackLiveTurnTool,
   type LiveTurn,
   type LiveTurnSnapshot,
   type LiveTurnTool,

@@ -29,6 +29,7 @@ import type {
   ToolDispatchService,
 } from './toolDispatchService.js';
 import type { PendingSlotCard } from './tools/findFreeSlotsTool.js';
+import { noteLiveTurnEvent } from './liveTurns.js';
 import { LoopbackMcpServer } from './loopbackMcpServer.js';
 import {
   turnMemoryDispatch,
@@ -1724,6 +1725,8 @@ export class CliChatAgent implements ChatAgent {
           ...(step.value.fileAttachments ? { fileAttachments: step.value.fileAttachments } : {}),
         };
       }
+      // ADR 0368: a non-streamed turn lists the tool calls its run reports.
+      noteLiveTurnEvent(step.value);
       if (hooks?.onEvent) {
         const onEvent = hooks.onEvent;
         const event = step.value;

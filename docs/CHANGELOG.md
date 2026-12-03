@@ -36,6 +36,18 @@ changelog.
 
 ## [Unreleased]
 
+### Fix — running turns from Teams and Telegram list the tools they call (2026-12-03)
+
+`GET /api/v1/operator/turns` listed a turn's tools only when the turn ran as a stream. Teams and
+Telegram ask through `chat()`, so their turns had empty `tools` and `tools_used`, and the operator
+UI's canvas never drew the line to the system such a turn was calling (seen on byte5's instance: an
+SEO check asked for in Teams). The non-streamed tool loop of the orchestrator and the `claude-cli`
+runtime's `chat()` now report their tool calls to the running turn. A turn lists what its own loop
+calls; what a tool starts in turn reports to its own entry or nowhere, as with a stream. Routines,
+triggers, consultations and workflow steps list their tools the same way. Names only, as before
+(ADR 0371, supersedes one sentence of ADR 0368). No migration, no new ENV variable, no change to a
+channel plugin.
+
 ### Feature — operator UI: canvas shows the system in use, hides built-in tools (2026-12-02)
 
 `admin-ui.json` now pins `byte5ai/idaria-admin` at `1c8213b` (idaria-admin #25). On

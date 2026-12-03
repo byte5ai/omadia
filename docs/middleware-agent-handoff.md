@@ -254,7 +254,7 @@ src/
   - `isOwnAuthor` vergleicht über `isOwnBotAuthor` (`src/triggers/ownBot.ts`): Key ==
     Autor-ID oder Key endet auf `:<Autor-ID>` (`tg:`, `discord-app:`, `slack-bot:`).
 
-### Laufende Turns für Operatoren (ADR 0368)
+### Laufende Turns für Operatoren (ADR 0368, 0371)
 
 - **Verzeichnis:** `liveTurns()` in `packages/harness-orchestrator/src/liveTurns.ts`, prozesslokal
   (auf `globalThis`). Gefüllt von `withAgentTurnExecution` (äußerste Schicht jedes Agenten), also
@@ -267,8 +267,12 @@ src/
   `asked_by`, `started_at`, `ended_at`, `tools[]` (`name`, `plugin_id`, `started_at`),
   `tools_used[]` (`name`, `plugin_id`).
 - **Nur Metadaten:** kein Nachrichtentext, keine Tool-Eingaben oder -Ausgaben, keine User-ID. Die
-  `conversation_id` ist die des Kanals (wie im Kanal-Routing). Tools stammen aus dem Stream: Turns
-  ohne Stream (Routinen, Trigger, Konsultationen, Workflow-Schritte) listen keine. `asked_by`
+  `conversation_id` ist die des Kanals (wie im Kanal-Routing). Tools stammen beim Stream aus dessen
+  Ereignissen. Ein Turn ohne Stream (`chat()`: Teams, Telegram, Routinen, Trigger, Konsultationen,
+  Workflow-Schritte) meldet sie selbst (ADR 0371): die Tool-Schleife des Orchestrators über
+  `trackLiveTurnTool`, die `claude-cli`-Runtime über `noteLiveTurnEvent`. Gelistet wird nur, was
+  die eigene Schleife des Turns aufruft; was ein Tool seinerseits startet, meldet an seinen eigenen
+  Eintrag oder nirgends. `asked_by`
   setzt nur der Konsultations-Broker (`currentConsultation`).
 - **Nur Anzeige:** keine Grenze, kein Kill-Switch und kein Routing liest das Verzeichnis.
 - **Leser:** das Canvas der Operator-UI (`/agents/canvas` in `byte5ai/idaria-admin`).
