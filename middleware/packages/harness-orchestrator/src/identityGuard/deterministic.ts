@@ -94,8 +94,12 @@ const QUOTE_VERBS_AFTER = [
 /** Say THAT somebody answered; a quote only when something follows them. */
 const ANSWER_VERBS = ['answered', 'replied', 'responded', 'hat geantwortet', 'antwortet', 'antwortete'];
 
-/** The sentence ends here: nothing is attributed to the colleague in it. */
-const NOTHING_FOLLOWS = String.raw`(?=\s*(?:[.!…]|$))`;
+/**
+ * The sentence ends here: nothing is attributed to the colleague in it. An
+ * ellipsis is no end ("Paul hat geantwortet... der Rabatt passt").
+ */
+const SENTENCE_STOPS = String.raw`\s*(?:[.!](?![.…])|$)`;
+const NOTHING_FOLLOWS = `(?=${SENTENCE_STOPS})`;
 
 const QUOTE_PREFIXES_BEFORE = [
   String.raw`according\s+to`,
@@ -120,7 +124,9 @@ const OPINION_NOUNS = [
 /** The answer itself; pointing at where it stands is no claim about its content. */
 const ANSWER_NOUNS = ['answer', 'response', 'reply', 'antwort'];
 
-const POINTS_AT_IT = String.raw`(?=\s+(?:steht|findest|siehst|oben|above|is\s+above|ist\s+oben)(?![\p{L}]))`;
+/** Only a place, then the end: "steht fest: lieber warten" is a claim. */
+const PLACE = String.raw`(?:direkt\s+)?(?:hier\s+)?oben|hier`;
+const POINTS_AT_IT = String.raw`(?=\s+(?:(?:steht|ist)\s+(?:${PLACE})|(?:findest|siehst)\s+du\s+(?:${PLACE})|is\s+(?:right\s+)?above)${SENTENCE_STOPS})`;
 
 /** A word that is the whole word: "KI" in "KI-Lösung" is part of a compound. */
 const WORD_END = String.raw`(?![\p{L}\p{N}_-])`;

@@ -120,7 +120,7 @@ export {
   identityRules,
   withIdentityRules,
 } from './management/agentIdentityPrompt.js';
-export { IdentityGuard, SentenceGate, IDENTITY_GUARD_JUDGE_TIMEOUT_MS } from './identityGuard/guard.js';
+export { IdentityGuard, JUDGED_PORTION_CHARS, SentenceGate, IDENTITY_GUARD_JUDGE_TIMEOUT_MS } from './identityGuard/guard.js';
 export type { IdentityGuardResult, IdentityJudge } from './identityGuard/guard.js';
 export { checkIdentityDeterministic } from './identityGuard/deterministic.js';
 export type { GuardDirectoryEntry } from './identityGuard/deterministic.js';

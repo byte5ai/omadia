@@ -215,8 +215,8 @@ test('criterion 16: knowledge from the HR chat reaches a sales consultation only
   assert.deepEqual(decideDisclosure({ ...base, policy: { context: 'existence' } }), { kind: 'existence' });
   // Even `full` never delivers a refused flow.
   assert.deepEqual(decideDisclosure({ ...base, policy: { context: 'full' } }), { kind: 'existence' });
-  assert.equal(existenceText('Hanna', 'en'), 'Hanna can help with this, but not here. Best ask Hanna directly.');
-  assert.match(existenceText('Hanna', 'de-DE'), /^Hanna kann dazu etwas beitragen/);
+  assert.equal(existenceText('en'), 'I can help with this, but not here. Best ask me directly.');
+  assert.match(existenceText('de-DE'), /^Ich kann dazu etwas beitragen/);
 });
 
 test('a contribution adds nothing new: delivered in full; novel knowledge is capped by the grant', () => {

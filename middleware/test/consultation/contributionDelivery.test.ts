@@ -151,7 +151,7 @@ describe('posting a contribution as the colleague\'s own message', () => {
 
   it('goes out through its own bot with nothing but its words', async () => {
     const send = provider();
-    assert.equal(await delivery({}, send.value).post(identity, ben, 'Das Budget reicht.'), true);
+    assert.equal(await delivery({}, send.value).post(identity, ben, 'Das Budget reicht.'), 'delivered');
     assert.deepEqual(send.sent, [
       { conversationId: CHAT, message: { text: 'Das Budget reicht.', speaker: ben }, asChannelKey: `28:${BEN_APP}` },
     ]);
@@ -178,11 +178,16 @@ describe('posting a contribution as the colleague\'s own message', () => {
     const unreachable = provider({
       sendToConversation: async () => ({ outcome: 'unreachable', code: 'no_binding', message: 'gone' }),
     });
-    assert.equal(await delivery({}, unreachable.value).post(identity, ben, 'x'), false);
+    assert.equal(await delivery({}, unreachable.value).post(identity, ben, 'x'), 'failed');
+    const half = provider({
+      sendToConversation: async () =>
+        ({ outcome: 'unreachable', code: 'channel_error', message: 'part two', messageId: 'm1' }) as never,
+    });
+    assert.equal(await delivery({}, half.value).post(identity, ben, 'x'), 'partial');
     const throwing = provider({ sendToConversation: () => Promise.reject(new Error('boom')) });
-    assert.equal(await delivery({}, throwing.value).post(identity, ben, 'x'), false);
+    assert.equal(await delivery({}, throwing.value).post(identity, ben, 'x'), 'failed');
     const shared = provider({ supports: {} });
-    assert.equal(await delivery({}, shared.value).post(identity, ben, 'x'), false);
+    assert.equal(await delivery({}, shared.value).post(identity, ben, 'x'), 'failed');
     assert.equal(shared.sent.length, 0, 'never through a shared bot');
   });
 });

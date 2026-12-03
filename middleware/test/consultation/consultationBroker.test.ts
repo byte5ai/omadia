@@ -359,7 +359,7 @@ describe('consultation broker', () => {
     });
     const hint = await inTurn(() => existence.consult(request()));
     assert.ok(hint.kind === 'answered');
-    assert.equal(hint.contribution.text, 'Ben can help with this, but not here. Best ask Ben directly.');
+    assert.equal(hint.contribution.text, 'I can help with this, but not here. Best ask me directly.');
     assert.ok(!hint.labels.labels.some((l) => l.kind === 'context' && l.key === hrMemory.key));
   });
 
@@ -576,7 +576,7 @@ describe('consultation broker', () => {
     });
     const out = await inTurn(() => broker.consult(request()));
     assert.ok(out.kind === 'answered');
-    assert.equal(out.contribution.text, 'Ben can help with this, but not here. Best ask Ben directly.');
+    assert.equal(out.contribution.text, 'I can help with this, but not here. Best ask me directly.');
   });
 
   it('ADR-0379: a colleague that is not connected is refused before it runs, with the reason', async () => {
@@ -626,7 +626,7 @@ describe('consultation broker', () => {
     const crm: DiscretionLabel = { kind: 'source', system: '@idaria/crm', restricted: false };
     const { store, calls } = fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) });
     const broker = createConsultationBroker({
-      getDelivery: () => ownBotDelivery({ fails: true }).delivery,
+      getDelivery: () => ownBotDelivery({ outcome: 'failed' }).delivery,
       store,
       getRegistry: () =>
         new Map([
@@ -640,6 +640,22 @@ describe('consultation broker', () => {
     assert.deepEqual([out.contribution.status, out.contribution.text], ['failed', 'ben could not answer right now.']);
     assert.ok(!out.labels.labels.some((l) => l.kind === 'source'));
     assert.deepEqual(calls.map((c) => [c.status, c.outcome]), [['failed', 'undelivered']]);
+  });
+
+  it('ADR-0379: a post that arrives only in part is named as such, and A gets no words', async () => {
+    const { store, calls } = fakeStore({ grant: grant() });
+    const broker = createConsultationBroker({
+      getDelivery: () => ownBotDelivery({ outcome: 'partial' }).delivery,
+      store,
+      getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben', answer: () => 'long' })]]),
+    });
+    const out = await inTurn(() => broker.consult(request()));
+    assert.ok(out.kind === 'answered');
+    assert.deepEqual(
+      [out.via, out.contribution.status, out.contribution.text],
+      ['answer', 'failed', 'The answer of ben arrived only in part.'],
+    );
+    assert.deepEqual(calls.map((c) => c.outcome), ['undelivered_part']);
   });
 
   it('ADR-0379: what B\'s guard or verifier refused is never posted as B\'s words', async () => {
@@ -662,7 +678,7 @@ describe('consultation broker', () => {
         });
         const out = await inTurn(() => broker.consult(request()));
         assert.equal(out.kind === 'answered' && out.contribution.status, 'failed');
-        assert.deepEqual(posted.map((p) => p.text), ['ben could not answer right now.'], level);
+        assert.deepEqual(posted.map((p) => p.text), ['I could not answer right now.'], level);
       }
     }
   });
@@ -677,7 +693,7 @@ describe('consultation broker', () => {
     const out = await inTurn(() => broker.consult(request()));
     assert.ok(out.kind === 'answered');
     assert.equal(out.contribution.status, 'failed');
-    assert.deepEqual(posted.map((p) => p.text), ['ben could not answer right now.']);
+    assert.deepEqual(posted.map((p) => p.text), ['I could not answer right now.']);
   });
 
   it('criterion 4: the day budget is taken atomically with the ledger entry', async () => {

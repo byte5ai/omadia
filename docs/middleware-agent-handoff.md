@@ -12051,7 +12051,7 @@ Leserkreis, Offenlegungsstufe).
   Fehlschläge. Ledger-Ergebnis `undelivered` = B's Post kam nicht an.
 - **Diskretion des Beitrags:** Flussregel `agent` gegen A's Grants und Leserkreis,
   dann Offenlegungsstufe für das, was A nicht selbst wissen konnte. `existence` →
-  Kernel-Text „X kann dazu etwas beitragen, aber nicht hier“; `none` → B wird ohne
+  Kernel-Text „Ich kann dazu etwas beitragen, aber nicht hier“ (als B's eigene Nachricht); `none` → B wird ohne
   Memory und ohne Tools erneut gefragt (kein Schreibzugriff läuft doppelt), damit
   „zurückgehalten“ und „nicht vorhanden“ gleich aussehen. `redacted` liefert die
   maskierte Sicht nur, wenn B's Lauf einen Shield hatte; sonst `existence`.

@@ -60,7 +60,10 @@ Chosen option: **A**.
    failures. No renderer puts a delivered contribution inside A's message.
 6. **Failure:** when B's run fails, B's bot says that B could not answer. When B's post does not
    arrive, A gets neither B's text nor its labels, and the harness's failure line goes out with A's
-   answer. It is never dropped, also when A's answer is withheld, and B's words never go out
+   answer (when the channel split a long text and only a part arrived, it says so). What B's bot
+   posts for B, the failure and the `existence` text of a withheld answer, is a kernel template in
+   the first person; a line about B in the third person appears only with A's answer. A failure is
+   never dropped, also when A's answer is withheld, and B's words never go out
    under A. An answer of B that its own identity guard or verifier refused counts as a failure: the
    notice is the harness's, not B's.
 7. **One request, one set of contributions.** A verifier re-entry of A's turn replays `consult`
@@ -70,8 +73,12 @@ Chosen option: **A**.
 
 8. **A may stay silent, or say that B answered.** With nothing to add, A answers `NO_REPLY`. The
    identity guard's deterministic layer no longer blocks the bare fact ("Paul hat geantwortet.",
-   "Pauls Antwort steht oben"); the model layer still reads it, and anything attributed to B stays
-   blocked.
+   "Pauls Antwort steht oben."), only as a whole sentence; the model layer still reads it, and
+   anything attributed to B stays blocked. A streamed sentence that names nobody can attribute words
+   through the one before it ("Er empfiehlt, zu warten."). So after any released text the model layer
+   looked at, everything that follows goes to the judge with the whole answer, in portions of at
+   least 1,500 characters (`JUDGED_PORTION_CHARS`) and at the end. That also closes the same gap for
+   plain mentions, at the price of less fluent streaming after one and at least one more judge call.
 
 ### Accepted consequences
 

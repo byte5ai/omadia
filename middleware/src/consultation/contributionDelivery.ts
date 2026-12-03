@@ -64,12 +64,19 @@ export interface ConnectInput {
   readonly unattended: boolean;
 }
 
+/** `partial`: the channel split a long text and a later part did not arrive. */
+export type PostOutcome = 'delivered' | 'partial' | 'failed';
+
 export interface ContributionDelivery {
   connect(input: ConnectInput): Promise<ColleagueConnection>;
   /** Show that B is composing until the returned stop is called. Best effort. */
   startTyping(identity: ColleagueIdentity): () => void;
-  /** Post `text` as B's own message. `false` = it did not reach the conversation. */
-  post(identity: Extract<ColleagueIdentity, { kind: 'channel' }>, speaker: AgentSpeaker, text: string): Promise<boolean>;
+  /** Post `text` as B's own message. */
+  post(
+    identity: Extract<ColleagueIdentity, { kind: 'channel' }>,
+    speaker: AgentSpeaker,
+    text: string,
+  ): Promise<PostOutcome>;
 }
 
 export interface ContributionDeliveryDeps {
@@ -158,7 +165,7 @@ export function createContributionDelivery(deps: ContributionDeliveryDeps): Cont
       const provider = deps.providers.get(identity.channelType);
       // Only a provider that DECLARED named identities is asked: another one
       // would post B's words through its default bot and report success.
-      if (provider?.supports?.asChannelKey !== true) return false;
+      if (provider?.supports?.asChannelKey !== true) return 'failed';
       const marked = markOwnIdentityMessage(
         deps.disclosure,
         { agentSlug: speaker.slug, channelType: identity.channelType, target: identity.conversationId },
@@ -171,13 +178,16 @@ export function createContributionDelivery(deps: ContributionDeliveryDeps): Cont
         });
         if (outcome.outcome === 'delivered') {
           marked.delivered();
-          return true;
+          return 'delivered';
         }
         log(`[consultation] contribution of ${speaker.slug} undelivered on ${identity.channelType} (${outcome.code}): ${outcome.message}`);
+        // A provider names the message it did post (`messageId` next to
+        // `unreachable`, the Teams plugin): the person already has a part.
+        if (typeof (outcome as { messageId?: unknown }).messageId === 'string') return 'partial';
       } catch (err) {
         log(`[consultation] contribution of ${speaker.slug} undelivered on ${identity.channelType}: ${err instanceof Error ? err.message : String(err)}`);
       }
-      return false;
+      return 'failed';
     },
   };
 }

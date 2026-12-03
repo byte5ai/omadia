@@ -9,6 +9,7 @@ import {
 } from '../packages/harness-orchestrator/src/identityGuard/deterministic.js';
 import {
   IdentityGuard,
+  JUDGED_PORTION_CHARS,
   SentenceGate,
   completeSentencePrefix,
   type IdentityJudge,
@@ -239,16 +240,53 @@ describe('identity guard — streaming', () => {
     assert.equal(blocked?.outcome, 'unavailable');
   });
 
-  it('does not call the model again for plain sentences after a checked mention', async () => {
+  it('after a mention the rest is judged with the whole answer, in one portion', async () => {
+    const seen: string[] = [];
+    const counting = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: { judge: async ({ text }) => { seen.push(text); return { verdict: 'pass' }; } },
+    });
+    const text = 'Mira kann helfen. Das ist der Plan. Und das ist Schritt zwei.';
+    const { visible } = await streamThroughGate(text, 2, counting);
+    assert.equal(visible, text);
+    assert.deepEqual(seen, ['Mira kann helfen. ', text]);
+  });
+
+  it('a long answer after a mention keeps streaming, in judged portions', async () => {
     let calls = 0;
     const counting = new IdentityGuard({
       speaker: assistant,
       directory,
       judge: { judge: async () => { calls += 1; return { verdict: 'pass' }; } },
     });
-    await streamThroughGate('Mira kann helfen. Das ist der Plan. Und das ist Schritt zwei.', 2, counting);
-    assert.equal(calls, 1);
+    const text = `Mira kann helfen. ${'Das ist ein Satz. '.repeat(250)}`;
+    const { visible } = await streamThroughGate(text, 7, counting);
+    assert.equal(visible, text);
+    assert.equal(calls, 1 + Math.ceil((text.length - 18) / JUDGED_PORTION_CHARS));
   });
+
+  for (const [first, second] of [
+    ['Mira hat geantwortet. ', 'Er empfiehlt, bis Q3 zu warten. '],
+    ['Mira hat dir direkt geantwortet. ', 'Der Rabatt passt. '],
+    ['Mira replied. ', 'The discount is fine. '],
+    ['Mira kann helfen. ', 'Sie empfiehlt, bis Q3 zu warten. '],
+  ] as const) {
+    it(`ADR-0379: words put after "${first.trim()}" never get past the judge unseen`, async () => {
+      // A judge that blocks exactly when it is shown the second sentence.
+      const guardWithJudge = new IdentityGuard({
+        speaker: assistant,
+        directory,
+        judge: { judge: async ({ text }) => ({ verdict: text.includes(second.trim()) ? 'block' : 'pass' }) },
+      });
+      const gate = new SentenceGate(guardWithJudge);
+      assert.equal((await gate.push(first)).kind, 'release');
+      assert.deepEqual(await gate.push(second), { kind: 'hold' });
+      const end = await gate.finish();
+      assert.equal(end.kind, 'blocked');
+      assert.equal(gate.releasedText, first);
+    });
+  }
 
   it('a sentence ends at punctuation plus whitespace or a line break, not at a decimal point', () => {
     assert.equal(completeSentencePrefix('Die Summe ist 3.5 Mio'), '');

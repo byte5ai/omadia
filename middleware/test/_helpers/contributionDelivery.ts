@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 
-import type { ContributionDelivery } from '../../src/consultation/contributionDelivery.js';
+import type { ContributionDelivery, PostOutcome } from '../../src/consultation/contributionDelivery.js';
 
 /** The web chat: the colleague is connected, its contribution travels with A's answer. */
 export function webPersonaDelivery(): ContributionDelivery {
@@ -19,8 +19,8 @@ export interface PostedContribution {
   readonly text: string;
 }
 
-/** A messenger group with the colleague's own bot in it. `fails`: the post does not arrive. */
-export function ownBotDelivery(opts: { readonly fails?: boolean } = {}): {
+/** A messenger group with the colleague's own bot in it. `outcome`: what a post comes to. */
+export function ownBotDelivery(opts: { readonly outcome?: PostOutcome } = {}): {
   readonly delivery: ContributionDelivery;
   readonly posted: PostedContribution[];
 } {
@@ -34,9 +34,9 @@ export function ownBotDelivery(opts: { readonly fails?: boolean } = {}): {
       }),
       startTyping: () => () => undefined,
       post: async ({ channelKey, conversationId }, speaker, text) => {
-        if (opts.fails === true) return false;
+        if (opts.outcome !== undefined) return opts.outcome;
         posted.push({ slug: speaker.slug, channelKey, conversationId, text });
-        return true;
+        return 'delivered';
       },
     },
   };

@@ -284,7 +284,7 @@ describe('discretion across agents through real orchestrators', () => {
     const run = await consultFromSales({ hrMemory: true, disclosure: { context: 'existence' } });
     const [contribution] = run.answer.contributions ?? [];
     assert.equal(contribution?.status, 'delivered');
-    assert.equal(contribution?.text, 'Ben kann dazu etwas beitragen, aber nicht hier. Frag Ben am besten direkt.');
+    assert.equal(contribution?.text, 'Ich kann dazu etwas beitragen, aber nicht hier. Frag mich am besten direkt.');
     assert.equal(JSON.stringify(run.answer).includes('verlässt'), false);
     assert.equal(JSON.stringify(run.aRequests).includes('verlässt'), false);
   });

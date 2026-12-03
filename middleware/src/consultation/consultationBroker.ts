@@ -118,6 +118,8 @@ class ConsultTimeoutError extends Error {}
 /** What B says in the end, and how the call ledger records it. */
 interface Said {
   readonly text: string;
+  /** What B's own bot posts, when it differs from `text` (a line about B). */
+  readonly ownText?: string;
   readonly status: Contribution['status'];
   readonly labels: LabelSet;
   readonly ledger: {
@@ -166,10 +168,25 @@ function frameRequest(from: AgentSpeaker, request: string): string {
   );
 }
 
+const isGerman = (locale: string | undefined): boolean => locale?.toLowerCase().startsWith('de') === true;
+
+/** The harness's line ABOUT B, shown with A's answer. */
 function failedText(speaker: AgentSpeaker, locale: string | undefined): string {
-  return locale?.toLowerCase().startsWith('de')
+  return isGerman(locale)
     ? `${speaker.displayName} konnte gerade nicht antworten.`
     : `${speaker.displayName} could not answer right now.`;
+}
+
+/** The same fact as B's own message, through B's bot. */
+function ownFailedText(locale: string | undefined): string {
+  return isGerman(locale) ? 'Ich konnte gerade nicht antworten.' : 'I could not answer right now.';
+}
+
+/** B's long answer was split and a later part did not arrive. */
+function partialText(speaker: AgentSpeaker, locale: string | undefined): string {
+  return isGerman(locale)
+    ? `Die Antwort von ${speaker.displayName} kam nur teilweise an.`
+    : `The answer of ${speaker.displayName} arrived only in part.`;
 }
 
 export function createConsultationBroker(deps: ConsultationBrokerDeps): ConsultationBroker {
@@ -471,13 +488,14 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
 
       const failure = (status: 'withheld' | 'failed', outcome: string, toTurnId: string | undefined): Said => ({
         text: failedText(toSpeaker, locale),
+        ownText: ownFailedText(locale),
         status: 'failed',
         labels: request.labels,
         ledger: { status, outcome, toTurnId },
       });
       /** A learns only that B can help: nothing of B's labels joins A's turn. */
       const existence = (toTurnId: string | undefined): Said => ({
-        text: existenceText(toSpeaker.displayName, locale),
+        text: existenceText(locale),
         status: 'delivered',
         labels: request.labels,
         ledger: { status: 'withheld', outcome: 'existence', toTurnId },
@@ -532,16 +550,17 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       // A's answer, where the UI shows them as B's, elsewhere through B's bot
       // now. A post that fails takes them back entirely: A gets neither the
       // text nor its labels, and the person sees that B could not answer.
-      const isPosted = identity.kind === 'channel' && (await delivery.post(identity, toSpeaker, said.text));
-      if (identity.kind === 'channel' && !isPosted) {
-        said = failure('failed', 'undelivered', said.ledger.toTurnId);
+      const post = identity.kind === 'channel' ? await delivery.post(identity, toSpeaker, said.ownText ?? said.text) : undefined;
+      if (post === 'failed') said = failure('failed', 'undelivered', said.ledger.toTurnId);
+      if (post === 'partial') {
+        said = { ...failure('failed', 'undelivered_part', said.ledger.toTurnId), text: partialText(toSpeaker, locale) };
       }
       await finishCall(callId, said.ledger);
       return {
         kind: 'answered',
         contribution: { id, speaker: toSpeaker, text: said.text, status: said.status },
         labels: said.labels,
-        via: isPosted ? 'own_message' : 'answer',
+        via: post === 'delivered' ? 'own_message' : 'answer',
       };
     },
   };
