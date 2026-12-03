@@ -1,6 +1,6 @@
 # Desktop apps — builds the native idaria installer (the "demo apps") for
 # macOS, Windows and Linux and attaches the signed installers to the GitHub
-# Release that triggered the run.
+# Release of the tag it is started with.
 #
 # This is the no-Docker, one-click installer in `desktop/`: an Electron shell
 # that bundles + supervises the existing middleware kernel and web-ui (the
@@ -18,6 +18,11 @@
 # the installers and the update feeds to that release, and the `flag-latest`
 # job then moves the latest flag, which is what the desktop updater and the
 # download links follow.
+#
+# No `release: published` trigger (since 2026-12-03): with it, a release
+# published by hand (the recovery path `auto-release.yml` prints when an image
+# leg failed) started all four installer builds unasked. GITHUB_TOKEN-published
+# releases never fired it anyway. Starting by hand is the only way in.
 #
 # Signing is FAIL-SOFT — without the secrets below the build still produces
 # installers, just unsigned (ad-hoc on macOS):
@@ -37,8 +42,6 @@
 name: Desktop apps
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -93,7 +96,7 @@ on:
         value: ${{ jobs.mac-update-feed.outputs.published }}
 
 concurrency:
-  group: desktop-apps-${{ github.event.release.tag_name || inputs.tag }}
+  group: desktop-apps-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -139,13 +142,13 @@ jobs:
     # every Apple step (packaging, DMG notarization, ticket checks).
     timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 100 || 60 }}
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
-      # Undefined for the `release` and `workflow_dispatch` triggers, so those
-      # keep the historical soft-skip behaviour; only workflow_call opts in.
+      TAG: ${{ inputs.tag }}
+      # Undefined for `workflow_dispatch`, which keeps the historical
+      # soft-skip behaviour; only workflow_call opts in.
       REQUIRE_RELEASE: ${{ inputs.require_release && 'true' || 'false' }}
-      # 'yes' unless a workflow_dispatch explicitly passed notarize=false. The
-      # `release` event and workflow_call leave the input undefined, so they
-      # always notarize — a release can never accidentally skip it.
+      # 'yes' unless a workflow_dispatch explicitly passed notarize=false.
+      # workflow_call leaves the input undefined, so it always notarizes — a
+      # release can never accidentally skip it.
       NOTARIZE: ${{ inputs.notarize != 'false' && 'yes' || 'no' }}
       # Must match Supervisor.KERNEL_PORT in desktop/src/supervisor.ts — the
       # web-ui bakes this kernel URL into its routes-manifest at BUILD time, so
@@ -185,7 +188,7 @@ jobs:
       - name: Checkout the released tag
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ inputs.tag }}
 
       # The bundled operator UI comes from byte5ai/idaria-admin at the commit
       # admin-ui.json pins (ADR 0364), checked out into ./web-ui so the build
@@ -1069,12 +1072,12 @@ jobs:
       # latest flag (#928).
       published: ${{ steps.upload-feed.outputs.published }}
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TAG: ${{ inputs.tag }}
       REQUIRE_RELEASE: ${{ inputs.require_release && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ inputs.tag }}
 
       - uses: actions/setup-node@v7
         with:
