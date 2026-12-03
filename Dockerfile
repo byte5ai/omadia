@@ -4,6 +4,24 @@
 # middleware TypeScript app under `middleware/` together with its runtime
 # assets (plugin manifests, builder boilerplate, entity registry).
 
+# LAYER ORDER (ADR 0374). The dependency layers (`npm ci` in both stages, the
+# apt packages, the Claude CLI) depend only on the lockfile and the workspace
+# manifests, and the build stamp is the last layer. A commit that changes code
+# therefore rebuilds `npm run build` and the layers after it, and reuses the
+# rest from the cache. Until 2026-12-03 the full workspace sources sat in front
+# of `npm ci` and the stamp at the top of the runtime stage, so every commit
+# reinstalled every dependency twice and re-uploaded ~1 GB of cache.
+
+# --- manifests --------------------------------------------------------------
+# The workspace packages' package.json files and nothing else. `npm ci` needs
+# them to link the @idaria/* workspaces; with the sources next to them, any
+# code change would invalidate the install. COPY --from this stage is cached by
+# content, so it stays a hit while no manifest changes.
+FROM node:22.23.5-slim AS manifests
+WORKDIR /manifests
+COPY middleware/packages ./packages
+RUN find packages -mindepth 2 -maxdepth 2 ! -name package.json -exec rm -rf {} +
+
 # --- builder ----------------------------------------------------------------
 # Debian-slim instead of alpine because some transitive dependencies of
 # botbuilder (@azure/msal-node family) have post-install hooks that break on
@@ -13,12 +31,13 @@ FROM node:22.23.5-slim AS builder
 ARG TARGETARCH
 WORKDIR /app
 
-# Install ALL deps (incl. dev) so tsc can run. Workspace packages must be
+# Install ALL deps (incl. dev) so tsc can run. The workspace manifests must be
 # present BEFORE `npm ci` so the `workspaces: ["packages/*"]` entries in
 # package.json resolve — otherwise the @idaria/* symlinks in node_modules
-# would be missing and imports break at build/runtime.
+# would be missing and imports break at build/runtime. Their sources follow
+# after the install (see LAYER ORDER above).
 COPY middleware/package.json middleware/package-lock.json ./
-COPY middleware/packages ./packages
+COPY --from=manifests /manifests/packages ./packages
 # preinstall hook from package.json requires this file; copy it BEFORE
 # `npm ci` so the hook can resolve. Full `scripts/` overlay follows after.
 COPY middleware/scripts/check-node-version.mjs ./scripts/check-node-version.mjs
@@ -49,10 +68,15 @@ RUN NPM_CPU=$(case "${TARGETARCH:-amd64}" in arm64) echo arm64;; *) echo x64;; e
  && npm rebuild argon2 esbuild \
  && npm install --no-save --include=optional --os=linux --cpu="${NPM_CPU}" sharp
 
+COPY middleware/packages ./packages
 COPY middleware/tsconfig.json ./
 COPY middleware/src ./src
 COPY middleware/scripts ./scripts
-RUN npm run build
+# The nested node_modules of a workspace package hold only what npm could not
+# hoist; today that is typescript, a dev dependency of conductor-core. The
+# runtime stage installs its own and then copies these packages over it, so
+# they leave here: the image keeps only production dependencies.
+RUN npm run build && rm -rf packages/*/node_modules
 
 # --- runtime ----------------------------------------------------------------
 FROM node:22.23.5-slim AS runtime
@@ -61,27 +85,6 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=8080
-# Build identity (#432). Stamped by .github/workflows/publish-images.yml —
-# `vX.Y.Z` on a release build, `edge`/`sha-<short>` otherwise. `/health` and the
-# admin update page report this; the updater sidecar's health gate polls it to
-# confirm the new image is actually serving before it stops rolling back.
-# Left empty for a local build, which then honestly reports `unknown` rather
-# than repeating package.json's long-stale 0.2.0.
-ARG IDARIA_VERSION=
-ENV IDARIA_VERSION=${IDARIA_VERSION}
-# Loud but non-fatal: a local `docker compose build` legitimately has no stamp,
-# but a hand-typed deploy without it ships `/health` version "unknown"
-# (happened 2026-10, see ADR-0148). Placed right after the ARG so it adds no
-# cache invalidation beyond what the ENV line already causes.
-RUN if [ -z "$IDARIA_VERSION" ]; then \
-      printf '%s\n' \
-        '==============================================================' \
-        'WARNING: IDARIA_VERSION build arg is EMPTY (middleware image).' \
-        '/health will report version "unknown".' \
-        'Fine for a local build. For anything that gets deployed, pass' \
-        '--build-arg IDARIA_VERSION=sha-<8>.' \
-        '==============================================================' >&2; \
-    fi
 # Optional skills directory. Per-domain SKILL.md bundles ship here when a
 # deployment carries domain-specific runtime prompts. Empty by default.
 ENV SKILLS_DIR=/app/skills
@@ -139,16 +142,21 @@ RUN if [ "${INSTALL_SUBSCRIPTION_CLIS}" = "true" ]; then \
 # The detector + login flow both honor CLAUDE_CONFIG_DIR.
 ENV CLAUDE_CONFIG_DIR=/data/claude-cli
 
-COPY middleware/package.json middleware/package-lock.json ./
-# S+11+ workspace packages: pull from the builder stage (with compiled dist/ per
-# package). Must be in place BEFORE `npm ci --omit=dev` so npm can
-# create the @idaria/* plugin symlinks in node_modules (at runtime,
-# the compiled imports `@idaria/orchestrator` etc. resolve directly
-# through those symlinks). Per-package source/.ts files are harmlessly
-# copied along (image size ~MB-range, no security concern since internal).
-COPY --from=builder /app/packages ./packages
+# OWNERSHIP AT CREATION (ADR 0374). Everything under /app belongs to `node`,
+# as it did with the former `chown -R`: some dependencies write next to
+# themselves at runtime (the transformers model cache under node_modules). So
+# /app is handed over while empty, every COPY says --chown, and the install
+# runs as `node`.
+RUN chown node:node /app
+COPY --chown=node:node middleware/package.json middleware/package-lock.json ./
+# Workspace manifests only, so this install stays cached across code changes
+# (LAYER ORDER at the top). They must be in place BEFORE `npm ci --omit=dev`
+# so npm can create the @idaria/* plugin symlinks in node_modules (at runtime,
+# the compiled imports `@idaria/orchestrator` etc. resolve directly through
+# those symlinks). The compiled packages follow after the install.
+COPY --from=manifests --chown=node:node /manifests/packages ./packages
 # preinstall hook from package.json requires this file (Node-version guard).
-COPY middleware/scripts/check-node-version.mjs ./scripts/check-node-version.mjs
+COPY --chown=node:node middleware/scripts/check-node-version.mjs ./scripts/check-node-version.mjs
 # See the builder stage for why `--ignore-scripts` + an explicit rebuild is
 # required here (better-sqlite3 v13 + `npm ci` ignoring `gypfile: false`).
 # esbuild is dev-only, so this stage rebuilds argon2 alone.
@@ -156,62 +164,71 @@ COPY middleware/scripts/check-node-version.mjs ./scripts/check-node-version.mjs
 ENV NPM_CONFIG_FETCH_RETRIES=5 \
     NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=20000 \
     NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000
+# Installed as `node` through gosu rather than `USER node`, so the image's
+# configured user stays unset, as before. npm keeps its cache and debug logs
+# in /home/node/.npm; they go with the layer, so the middleware user's home
+# stays as empty as before.
 RUN NPM_CPU=$(case "${TARGETARCH:-amd64}" in arm64) echo arm64;; *) echo x64;; esac) \
- && npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
- && npm rebuild argon2 \
- && npm install --no-save --include=optional --os=linux --cpu="${NPM_CPU}" sharp \
- && npm cache clean --force
+ && gosu node sh -c "npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+      && npm rebuild argon2 \
+      && npm install --no-save --include=optional --os=linux --cpu=${NPM_CPU} sharp \
+      && npm cache clean --force" \
+ && rm -rf /home/node/.npm
 
-COPY --from=builder /app/dist ./dist
+# S+11+ workspace packages from the builder stage, with the compiled dist/ per
+# package. Per-package source/.ts files are harmlessly copied along (image
+# size ~MB-range, no security concern since internal).
+COPY --from=builder --chown=node:node /app/packages ./packages
+COPY --from=builder --chown=node:node /app/dist ./dist
 # Non-TS prompt assets — tsc skips .md, so copy them next to the compiled
 # loader (BUILDER_PROMPT_PATH expects them in dist/plugins/builder/prompts).
-COPY middleware/src/plugins/builder/prompts ./dist/plugins/builder/prompts
+COPY --chown=node:node middleware/src/plugins/builder/prompts ./dist/plugins/builder/prompts
 # Routines migrations — tsc skips .sql, so copy them next to the compiled
 # migrator (runRoutineMigrations resolves the dir relative to its own URL).
-COPY middleware/src/plugins/routines/migrations ./dist/plugins/routines/migrations
+COPY --chown=node:node middleware/src/plugins/routines/migrations ./dist/plugins/routines/migrations
 # Auth migrations (OB-49a) — same reason as routines: tsc doesn't bundle
 # .sql, so the runtime needs them copied next to the compiled migrator.
-COPY middleware/src/auth/migrations ./dist/auth/migrations
+COPY --chown=node:node middleware/src/auth/migrations ./dist/auth/migrations
 # Profile-storage migrations — runProfileStorageMigrations scans this dir
 # at boot; tsc skips .sql so the .sql files need explicit COPY.
-COPY middleware/src/profileStorage/migrations ./dist/profileStorage/migrations
+COPY --chown=node:node middleware/src/profileStorage/migrations ./dist/profileStorage/migrations
 # Profile-snapshots migrations — same pattern (palaia-phase profile snapshots).
-COPY middleware/src/profileSnapshots/migrations ./dist/profileSnapshots/migrations
+COPY --chown=node:node middleware/src/profileSnapshots/migrations ./dist/profileSnapshots/migrations
 # Conductor migrations (Spec 005) — tsc skips .sql, so copy them next to the
 # compiled migrator (runConductorMigrations scans dist/conductor/migrations).
-COPY middleware/src/conductor/migrations ./dist/conductor/migrations
+COPY --chown=node:node middleware/src/conductor/migrations ./dist/conductor/migrations
 # Multi-orchestrator runtime migrations — runMultiOrchestratorMigrations
 # (in @idaria/orchestrator) scans this dir. Top-level location matches the
 # spec convention (specs/001-multi-orchestrator-runtime/data-model.md); the
 # runner's defaultMigrationsDir resolves ../../../../migrations relative to
 # the compiled migrator.js, which lands here in the Docker layout.
-COPY middleware/migrations ./migrations
+COPY --chown=node:node middleware/migrations ./migrations
 # Graph services migrations — same pattern (KG schema bootstrap helpers).
 # Graph migrations now live inside the @idaria/knowledge-graph-neon plugin
 # package (consolidated into a single ordered series). The plugin's
 # copy-sql-assets.mjs build step puts them under dist/migrations/, which is
 # bundled via the `COPY --from=builder /app/packages` step above.
 # Seed files are bundled with the image so a fresh volume gets primed on first boot.
-COPY middleware/seed ./seed
+COPY --chown=node:node middleware/seed ./seed
 # Plugin manifests directory. The loader reads `<plugin-id>.manifest.yaml`
 # files here at boot to register external plugins without going through the
 # ZIP upload flow. Empty by default (ships with a README only).
-COPY middleware/plugin-manifests ./plugin-manifests
+COPY --chown=node:node middleware/plugin-manifests ./plugin-manifests
 # Bootstrap profiles — profileLoader.ts reads the curated plugin stacks
 # (production / minimal-dev / blank) here. Without this path the onboarding
 # modal cannot offer profile templates.
-COPY middleware/profiles ./profiles
+COPY --chown=node:node middleware/profiles ./profiles
 ENV PROFILES_DIR=/app/profiles
 # Plugin-Builder boilerplate — boilerplateSource.ts reads the template files
 # for the codegen engine here. Whole-tree COPY so both templates
 # (integration, tool) land in the image; BUILDER_BOILERPLATE_DIR
 # points at the root, individual templates are resolved via templateId.
-COPY middleware/assets/boilerplate ./boilerplate
+COPY --chown=node:node middleware/assets/boilerplate ./boilerplate
 ENV BUILDER_BOILERPLATE_DIR=/app/boilerplate
 # Entity-Registry (Builder vocabulary) — entityVocabulary.ts reads this yaml
 # at boot. Without the env var the dist-relative walk would target a docs/
 # path that doesn't ship in the public release.
-COPY middleware/assets/entity-registry.v1.yaml ./entity-registry.v1.yaml
+COPY --chown=node:node middleware/assets/entity-registry.v1.yaml ./entity-registry.v1.yaml
 ENV BUILDER_ENTITY_REGISTRY_PATH=/app/entity-registry.v1.yaml
 # Plugin-UI assets — the generated design-system stylesheet plugin UIs link
 # (`/api/_harness/plugin-ui.css`) plus any @font-face sources. Generated by
@@ -219,7 +236,7 @@ ENV BUILDER_ENTITY_REGISTRY_PATH=/app/entity-registry.v1.yaml
 # assets/plugin-ui/src are excluded by .dockerignore; the route only serves
 # plugin-ui.css and fonts/); a missing directory
 # aborts boot via verifyAssetBundles rather than 404ing at runtime.
-COPY middleware/assets/plugin-ui ./plugin-ui
+COPY --chown=node:node middleware/assets/plugin-ui ./plugin-ui
 ENV PLUGIN_UI_ASSETS_DIR=/app/plugin-ui
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
@@ -230,7 +247,34 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 # even when the deployment ships no domain skill bundles. (No /data/memory —
 # memory is Postgres- or RAM-backed, there is no on-disk memory store.)
 # /data is 0700 (#2306): only `node` reads platform state, not a stdio child.
-RUN mkdir -p /data /app/skills && chown -R node:node /data /app && chmod 0700 /data
+# Everything under /app is owned by `node` already, set when it was copied or
+# installed. A `chown -R /app` here rewrote every file into a second layer,
+# 249 MB compressed, a copy of node_modules (ADR 0374).
+RUN mkdir -p /data /app/skills && chown node:node /data /app/skills && chmod 0700 /data
+
+# Build identity (#432). Stamped by .github/workflows/publish-images.yml —
+# `vX.Y.Z` on a release build, `edge`/`sha-<short>` otherwise. `/health` and the
+# admin update page report this; the updater sidecar's health gate polls it to
+# confirm the new image is actually serving before it stops rolling back.
+# Left empty for a local build, which then honestly reports `unknown` rather
+# than repeating package.json's long-stale 0.2.0.
+# LAST on purpose (ADR 0374): a build arg is part of the cache key of every
+# RUN after its ARG line, and the stamp differs on every build. Anywhere
+# earlier it rebuilds all layers below it.
+ARG IDARIA_VERSION=
+ENV IDARIA_VERSION=${IDARIA_VERSION}
+# Loud but non-fatal: a local `docker compose build` legitimately has no stamp,
+# but a hand-typed deploy without it ships `/health` version "unknown"
+# (happened 2026-10, see ADR-0148).
+RUN if [ -z "$IDARIA_VERSION" ]; then \
+      printf '%s\n' \
+        '==============================================================' \
+        'WARNING: IDARIA_VERSION build arg is EMPTY (middleware image).' \
+        '/health will report version "unknown".' \
+        'Fine for a local build. For anything that gets deployed, pass' \
+        '--build-arg IDARIA_VERSION=sha-<8>.' \
+        '==============================================================' >&2; \
+    fi
 
 EXPOSE 8080
 

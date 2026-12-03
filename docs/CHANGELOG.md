@@ -36,6 +36,24 @@ changelog.
 
 ## [Unreleased]
 
+### CI — image dependency layers survive code changes; no duplicate layer (2026-12-03)
+
+The middleware image reinstalled every dependency on every build and carried a second copy of
+them. All workspace sources were copied in front of both `npm ci` steps, the `IDARIA_VERSION`
+build arg sat at the top of the runtime stage (a build arg is part of the cache key of every
+`RUN` after it), and a final `chown -R node:node /app` rewrote all of `/app` into a new layer,
+249 MB compressed of 719 MB. With a warm cache a leg of v0.254.2 still took 4.3 to 5.5 minutes
+and uploaded about 1 GB of cache. Now a `manifests` stage feeds both installs with the
+`package.json` files only, the stamp is the last layer, and ownership is set on creation
+(`COPY --chown`, the runtime install runs as `node` through gosu). A code change rebuilds
+`npm run build` and the copies after it; both installs, apt and the Claude CLI come from the
+cache. The image has the same files, owners, modes and config as before, except that the
+`typescript` dev dependency nested under `conductor-core` no longer comes along from the builder
+stage (the runtime install had already removed it); it is about a third smaller. The PR checks
+`middleware (build, no push)` and `admin-ui pin (build, no push)` read the cache of main's
+amd64 image leg and write none: their pull-request-scoped entries had pushed the repository
+to 13 GB of Actions cache against a 10 GB limit and evicted main's (ADR 0374).
+
 ### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
