@@ -36,7 +36,6 @@ changelog.
 
 ## [Unreleased]
 
-<<<<<<< HEAD
 ### Chore — cleanup after 2026-12-03: latest flag, ADR status, flaky Postgres file, REST rule (2026-12-03)
 
 - **`flag-latest` reads every release page.** `desktop-apps.yml` asked only the first 100
@@ -53,7 +52,7 @@ changelog.
   own; the test count is unchanged.
 - **AGENTS.md:** sessions read GitHub over REST (`gh api repos/…`), not GraphQL; the shared
   GraphQL budget ran out twice on 2026-12-03.
-=======
+
 ### Feature — operator UI: permission templates for agents (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `2241175` (#29). The permissions dialog of an agent on the
@@ -72,7 +71,6 @@ dozens of unrelated, titled meeting chats into the „Bind a conversation“ res
 and hyphens). The directory cache also serves an expired list at once and renews it in the
 background (stale-while-revalidate, TTL still 15 min; a failed renewal keeps the old list), so only
 the first search after a kernel start waits for the ~2-minute chat enumeration. ADR 0378.
->>>>>>> origin/main
 
 ### Tooling — local test environment `scripts/dev-env/idaria-dev` (2026-12-03)
 
