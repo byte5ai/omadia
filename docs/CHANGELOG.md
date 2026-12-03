@@ -36,6 +36,14 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — one script provides the SDK checkout for plugin repositories (2026-12-03)
+
+`scripts/plugin-sdk-setup.mjs` clones the core into `~/.idaria/plugin-sdk`, builds it there and links
+it as the sibling (`odoo-bot` by default) from which the plugin repositories resolve `@idaria/*`. The
+packages are on no registry (ADR 0158). Until now that sibling was linked by hand, last to a build
+under `/tmp` that a reboot removes. The script refuses a temporary directory. See
+`docs/creating-plugins.md`, section 0.
+
 ### Fix — operator UI: a conversation without a message yet is not a stale binding (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `89591e2` (#26). A binding on a key its channel does not list
