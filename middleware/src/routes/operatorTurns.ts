@@ -5,13 +5,20 @@
 // `running` are the turns in flight in THIS process, `recent` the ones that
 // ended within `linger_ms` (so a reader polling every few seconds also sees a
 // short turn). Per turn: the agent, the channel type and conversation id it
-// came through, the asking agent of a consultation, and the tools it is
-// waiting for, each with the plugin that owns it. Never message text, tool
-// input or output, a user id or a principal.
+// came through, what started it (`origin`, ADR 0376), the asking agent and
+// the asking turn of a consultation, and the tools it is waiting for, each
+// with the plugin that owns it. Never message text, tool input or output, a
+// user id or a principal.
 
 import { Router, type Request, type Response } from 'express';
 
-import { LIVE_TURN_LINGER_MS, type LiveTurn, type LiveTurnSnapshot } from '@idaria/orchestrator';
+import {
+  LIVE_TURN_LINGER_MS,
+  type LiveTurn,
+  type LiveTurnOrigin,
+  type LiveTurnOriginKind,
+  type LiveTurnSnapshot,
+} from '@idaria/orchestrator';
 
 /** The prefix the subscription CLI puts in front of an idaria tool's name. */
 const CLI_TOOL_PREFIX = 'mcp__idaria__';
@@ -33,6 +40,16 @@ function toolDto(deps: OperatorTurnsDeps, rawName: string): ToolDto {
   return { name, plugin_id: deps.toolOwner(name) ?? null };
 }
 
+/** ADR 0376 — what started the turn; `null` when nothing names it. */
+interface OriginDto {
+  readonly kind: LiveTurnOriginKind;
+  readonly ref: string | null;
+}
+
+function originDto(origin: LiveTurnOrigin | undefined): OriginDto | null {
+  return origin ? { kind: origin.kind, ref: origin.ref ?? null } : null;
+}
+
 function turnDto(deps: OperatorTurnsDeps, turn: LiveTurn): Record<string, unknown> {
   return {
     id: turn.id,
@@ -40,6 +57,8 @@ function turnDto(deps: OperatorTurnsDeps, turn: LiveTurn): Record<string, unknow
     channel_type: turn.channelType ?? null,
     conversation_id: turn.conversationId ?? null,
     asked_by: turn.askedBy ?? null,
+    asked_by_turn: turn.askedByTurn ?? null,
+    origin: originDto(turn.origin),
     started_at: new Date(turn.startedAt).toISOString(),
     ended_at: turn.endedAt !== undefined ? new Date(turn.endedAt).toISOString() : null,
     tools: turn.tools.map((tool) => ({

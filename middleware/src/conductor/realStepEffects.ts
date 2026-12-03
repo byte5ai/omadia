@@ -1,4 +1,9 @@
-import { assertArchetypeAllows, type OrchestratorRegistry } from '@idaria/orchestrator';
+import {
+  assertArchetypeAllows,
+  runWithLiveTurnOrigin,
+  type LiveTurnOrigin,
+  type OrchestratorRegistry,
+} from '@idaria/orchestrator';
 import {
   addressedBotKey,
   isChannelEvent,
@@ -178,13 +183,15 @@ export class RealStepEffects implements StepEffects {
     let answer;
     try {
       answer = await withTimeout(
-        entry.built.bundle.agent.chat(
-          // #2217 — a preview turn runs without tools and without a session
-          // scope: no transcript row, no graph turn, no recall into a later
-          // live run. A live step keeps its per-run bucket.
-          isPreview
-            ? { userMessage, toolsOff: true }
-            : { userMessage, sessionScope: `conductor:${meta.runId}:${step.id}` },
+        runWithLiveTurnOrigin(stepTurnOrigin(meta, participants !== undefined), () =>
+          entry.built.bundle.agent.chat(
+            // #2217 — a preview turn runs without tools and without a session
+            // scope: no transcript row, no graph turn, no recall into a later
+            // live run. A live step keeps its per-run bucket.
+            isPreview
+              ? { userMessage, toolsOff: true }
+              : { userMessage, sessionScope: `conductor:${meta.runId}:${step.id}` },
+          ),
         ),
         this.stepTimeoutMs,
         `agent step '${step.id}'`,
@@ -301,6 +308,15 @@ export class RealStepEffects implements StepEffects {
 /** ADR-0018 — the cast of a run the discussion service started (it marks the
  *  context with {@link DISCUSSION_AUTHORIZATION}); `undefined` for any other
  *  run, so a user workflow with its own `participants` key needs no grants. */
+/**
+ * ADR 0376 — what starts an agent step's turn: an agent discussion (#2067, a
+ * run agents started themselves) or a workflow, named by its workflow id.
+ */
+export function stepTurnOrigin(meta: StepMeta, isDiscussion: boolean): LiveTurnOrigin {
+  const kind = isDiscussion ? 'discussion' : 'workflow';
+  return meta.workflowId ? { kind, ref: meta.workflowId } : { kind };
+}
+
 function discussionParticipants(context: JsonObject): readonly string[] | undefined {
   if (context.authorization !== DISCUSSION_AUTHORIZATION || !Array.isArray(context.participants)) return undefined;
   return context.participants.filter((p): p is string => typeof p === 'string');

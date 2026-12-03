@@ -36,6 +36,43 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — agents carry an optional area for grouping; migration 0129 (2026-12-03)
+
+Migration **0129** (`0129_agent_area.sql`) adds `agents.area`: optional free text naming the
+part of the organisation an agent is filed under (Sales, Service), so the operator UI's canvas
+can group the workforce as an org chart. The kernel stores it trimmed, with inner whitespace
+collapsed, without control characters, 1 to 60 characters, blank = `null`. The CHECK
+`agents_area_shape` holds the same rules for every other writer, with Postgres' notion of
+whitespace; its probe is scoped to the table (lesson of 0056).
+
+- `PUT /api/v1/operator/agents/:slug/area` takes `{ area, expected_revision? }`. `area` is its
+  own config revision (ADR 0277); a stale write is a 409.
+- `POST /api/v1/operator/agents` accepts `area`.
+- `GET /api/v1/operator/agents` and the agent detail (`/agents/:slug/graph`) return it.
+- Changes are audited as `agent.area_change`.
+
+The area has no effect at run time: no routing, rights, prompt, availability or rebuild reads
+it. A source guard in `test/agentArea.test.ts` holds that. It is not a team, not a role and not a
+supervisor; agents stay peers (ADR 0377, terminology "Area | Bereich").
+`createAgent` names the column only when an area is set, so an insert without one still runs on
+a table before 0129. `agentArea.pg.test.ts` adds two Postgres tests; `PG_TEST_FLOOR` is 906.
+
+### Feature — a running turn names its origin and the turn that asked (2026-12-03)
+
+`GET /api/v1/operator/turns` gives each turn `origin` (`{ kind, ref }` or `null`) and
+`asked_by_turn` (`string | null`). `kind` is `channel`, `web`, `consultation`, `routine`,
+`trigger`, `workflow` or `discussion`. `ref` is the routine id, trigger id, workflow id or the
+facilitation engine's process id, and `null` where another field names the turn already. Every
+start path states its origin itself (`runWithLiveTurnOrigin` in `@idaria/orchestrator`); a turn
+started inside another does not inherit it. The consultation broker states the asking turn's live
+id (`ConsultationRunScope.askedByTurn`). Both fields are metadata only; nothing decides on them.
+
+Routine turns on an in-process runtime were missing from the list. They call the orchestrator's
+`runTurn`, which bypasses the wrapper that lists every agent turn; the routine wiring
+(`routineOrchestratorOf`) now lists that call itself, tools included. ADR 0368 is now marked as superseded in part by ADR 0371 (tools
+of non-streamed turns) and refined by ADR 0376 (origin and asking turn). The plugin API and the
+channel SDK are unchanged.
+
 ### CI — desktop installers only on request; image tags without a BuildKit container (2026-12-03)
 
 `desktop-apps.yml` no longer listens to `release: published`. A release published by hand (the

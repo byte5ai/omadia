@@ -21,6 +21,7 @@ import {
   isAnswerWithheldText,
   narrowFieldClasses,
   readersWithin,
+  runWithLiveTurnOrigin,
   runWithSeededDiscretion,
   today,
   turnContext,
@@ -262,8 +263,9 @@ export function createKernelExecutors(deps: KernelExecutorDeps): StepExecutors {
       // ADR-0206 — a firing has no human to sign in or fill in a form: its
       // MCP calls are unattended. A fresh scope, so a firing never inherits
       // the identity of whatever turn happens to be open.
+      // ADR 0376 — the firing states what starts the turn it runs.
       const unattended = (work: () => Promise<SemanticAnswer>): Promise<SemanticAnswer> =>
-        runUnattended(work);
+        runUnattended(() => runWithLiveTurnOrigin({ kind: 'trigger', ref: trigger.id }, work));
       const chat = (): Promise<SemanticAnswer> =>
         discretion && room
           ? runWithSeededDiscretion(

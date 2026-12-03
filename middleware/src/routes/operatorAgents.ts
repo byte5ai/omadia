@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { AgentTombstone } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
+import { AgentAreaField } from '../agents/agentArea.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
@@ -255,6 +256,8 @@ const AgentCreateSchema = z.object({
   status: z.enum(['enabled', 'disabled', 'draft']).optional(),
   // #2088 — only on create: the archetype is fixed for the agent's lifetime.
   archetype: z.string().refine(isArchetypeId, 'archetype must be a registered archetype id').optional(),
+  // ADR-0377 — the area the agent is filed under; `null`/blank = none.
+  area: AgentAreaField.optional(),
   // The name of `archetype` before #2088. Not accepted any more, and named
   // here so a client that still sends it is told, instead of getting a
   // standard agent where it asked for another archetype.
@@ -266,6 +269,9 @@ const AgentCreateSchema = z.object({
 // slug of a tombstone starts with `deleted-`, which no route addresses.
 // `onboarding`: the first-run flow (#2054).
 const RESERVED_AGENT_SLUGS: ReadonlySet<string> = new Set(['facilitation-engine', 'deleted', 'onboarding']);
+
+/** ADR-0377 — `PUT /:slug/area`. */
+const AgentAreaSchema = z.object({ area: AgentAreaField });
 
 const AgentPatchSchema = z.object({
   name: z.string().min(1).max(120).optional(),
@@ -2697,6 +2703,8 @@ export function createOperatorAgentsRouter(
           privacy_profile: a.privacyProfile,
           status: a.status,
           archetype: archetypeOf(a),
+          // ADR-0377 — grouping only; `null` = no area.
+          area: a.area ?? null,
           created_at: a.createdAt,
           updated_at: a.updatedAt,
           active: active.has(a.id),
@@ -2845,6 +2853,7 @@ export function createOperatorAgentsRouter(
           : {}),
         ...(body.status ? { status: body.status } : {}),
         archetype,
+        ...(body.area ? { area: body.area } : {}),
       });
       await auditAgent(req, created.slug, 'agent.create', undefined, {
         id: created.id, status: created.status, archetype: archetypeOf(created),
@@ -3214,6 +3223,36 @@ export function createOperatorAgentsRouter(
         console.warn(`[security-audit] fast_lane ${String(previous)} -> ${String(body.enabled)} for agent ${agent.slug}`);
       }
       res.json({ ok: true, enabled: body.enabled, revision });
+    } catch (err) {
+      badRequest(res, err);
+    }
+  });
+
+  // ── area (ADR-0377) ──────────────────────────────────────────────────
+  // The area the operator files the agent under, for grouping the workforce.
+  // Its own revision (`area`, ADR-0277): a drag in the org chart must not
+  // overwrite a rename made in another tab. Ordering only: nothing at run
+  // time reads it, so the write reloads nothing.
+  router.put('/:slug/area', async (req: Request, res: Response) => {
+    const live = svc();
+    if (!live) return unavailable(res);
+    try {
+      const { expected, rest } = splitExpectedRevision(req.body);
+      const body = AgentAreaSchema.parse(rest);
+      const slug = slugParam(req, res);
+      if (!slug) return;
+      const agent = await live.store.getAgentBySlug(slug);
+      if (!agent) {
+        res.status(404).json({ error: 'not_found' });
+        return;
+      }
+      const previous = agent.area ?? null;
+      const revision = await claimRevision(live.store, agent.id, 'area', expected);
+      await live.store.setAgentArea(agent.id, body.area);
+      if (previous !== body.area) {
+        await auditAgent(req, agent.slug, 'agent.area_change', { area: previous }, { area: body.area });
+      }
+      res.json({ ok: true, area: body.area, revision });
     } catch (err) {
       badRequest(res, err);
     }
