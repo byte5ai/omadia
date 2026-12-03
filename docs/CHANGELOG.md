@@ -52,6 +52,23 @@ changelog.
   own; the test count is unchanged.
 - **AGENTS.md:** sessions read GitHub over REST (`gh api repos/…`), not GraphQL; the shared
   GraphQL budget ran out twice on 2026-12-03.
+### Tooling — local test environment `scripts/dev-env/idaria-dev` (2026-12-03)
+
+A reusable local environment for end-to-end checks of kernel and admin UI changes, runbook in
+[`docs/local-dev.md`](local-dev.md). `idaria-dev up|down|reset|seed` drives its own compose
+project `idaria-dev` (kernel on 127.0.0.1:8180, pgvector Postgres on 5442), so it runs next to a
+product stack. The kernel is a GHCR tag or an image built from any idaria worktree
+(`--kernel <tag|path>`). `idaria-dev ui <idaria-admin worktree>` runs the operator UI as
+`next dev` against it (port 3410), with a local admin from `ADMIN_BOOTSTRAP_*`. `seed` builds a
+"workforce" through the operator API only: seven agents with every kind of availability, a
+facilitator, a disabled agent, five consultation grants across the disclosure levels, plugin
+grants, two schedules (triggers) and a routine. Teams: `azure-bot` (dry run by default) creates a
+single-tenant Entra app and Azure Bot with the az CLI, `teams` installs the M365 connector and
+channel-teams from the registry, `teams app` renders the app package from the channel-teams
+template, and `tunnel` runs a persistent Microsoft dev tunnel (signed in as the dev app's service
+principal) in front of `tunnel-gate.mjs`, which forwards only the Teams paths to the kernel.
+Settings and secrets live in `~/.idaria-dev/`, never in a checkout; a worktree's
+`middleware/.env` is not read. No product code changes.
 
 ### Feature — operator UI: workforce org chart, agents instead of orchestrators (2026-12-03)
 
