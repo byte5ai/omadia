@@ -61,6 +61,19 @@ keine Persona und keinen System-Prompt; Persona-Vorlagen liefert es als
 - Wenn dein Plugin eine **Nicht-Host-Dependency** braucht (z.B. ein Channel,
   der `@whiskeysockets/baileys` nutzt): zusätzlich `esbuild` als devDependency
   zum Bundlen (siehe §5).
+- Für Plugin-Repos, die `@idaria/*` aus einem Geschwisterverzeichnis beziehen
+  (`../odoo-bot/middleware/packages/*`, teils `../_idaria-main/…`): ein gebauter
+  Core-Checkout an einem dauerhaften Ort. Die Pakete liegen auf keiner Registry
+  (ADR 0158). Anlegen und aktualisieren aus einem Core-Checkout:
+
+  ```bash
+  node scripts/plugin-sdk-setup.mjs --link <Verzeichnis mit den Plugin-Checkouts>
+  # Repos mit ../_idaria-main: --name _idaria-main (wiederholbar, ersetzt den Default odoo-bot)
+  ```
+
+  Das Skript baut nach `~/.idaria/plugin-sdk` (änderbar über
+  `IDARIA_PLUGIN_SDK_DIR`) und setzt den Symlink. Nie auf ein Verzeichnis unter
+  `/tmp` verlinken: nach einem Neustart ist es leer.
 
 ---
 

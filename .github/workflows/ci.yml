@@ -147,9 +147,10 @@ jobs:
           tags: idaria-web-ui:ci-${{ github.sha }}
           build-args: |
             IDARIA_VERSION=${{ steps.changes.outputs.stamp }}
-          cache-from: type=gha,scope=web-ui
-          # See the middleware job: a cache-export error is non-fatal.
-          cache-to: type=gha,scope=web-ui,mode=max,ignore-error=true
+          # Reads the cache of main's amd64 UI leg (publish-images.yml) and
+          # writes none, like `middleware (build, no push)` in build.yml
+          # (ADR 0374).
+          cache-from: type=gha,scope=publish-web-ui-amd64
 
       - name: Image size + layer summary
         if: steps.changes.outputs.pin == 'true'
@@ -159,66 +160,33 @@ jobs:
           docker history --no-trunc idaria-web-ui:ci-${{ github.sha }} | head -10
 
   # ------------------------------------------------------------------
-  # Middleware: lint + typecheck + node:test against tsx
+  # Middleware: lint + typecheck + node:test against tsx (ADR 0375).
+  #
+  # Four jobs side by side instead of one: `middleware-checks` (build, lint,
+  # typecheck and the gates), `middleware-unit` (the unit suite in three
+  # shards) and `middleware-pg` (the Postgres suites in two shards, each on
+  # its own pgvector). `middleware` keeps the name of the required check and
+  # passes only when all of them succeeded; it also holds PG_TEST_FLOOR over
+  # the sum of the shards. One job ran 22 minutes (median, 16 to 28): the unit
+  # suite (~10 min) and then the Postgres suites (~8 min), and branch
+  # protection is strict, so every landing paid it again.
   # ------------------------------------------------------------------
-  middleware:
-    name: middleware (lint + typecheck + test)
+  middleware-checks:
+    name: middleware checks (build, lint, typecheck)
     needs: scope
     if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
     runs-on: ubuntu-latest
-    # 15 minutes was too tight: the unit suite alone runs 9 to 10 minutes on
-    # the runner, and `test:pg` starts after it. Two runs were cancelled by
-    # the limit in the middle of `test:pg` (2026-11-19), which reads as a hang
-    # and is not a test failure. 25 → 40 on 2026-11-27: with the wave-6
-    # memory-ACL suites the job takes 17–21 minutes on a good runner, and main
-    # (5ddf9cbf) plus train #2337 were cancelled at 25 inside `test:pg`.
-    timeout-minutes: 40
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: middleware
-    # Postgres for the *.pg.test.ts suites. Without this the whole
-    # Postgres-backed layer (migration backfills, embedding-gate suites,
-    # job/webhook/memory stores, ~25 files) self-skips on an unreachable
-    # DB and the job still reports green — the silent-coverage hole from
-    # issue #565. pgvector image because several suites create a vector(n)
-    # column as the thing under test.
-    services:
-      postgres:
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_DB: idaria
-          POSTGRES_USER: idaria
-          POSTGRES_PASSWORD: idaria-ci
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U idaria -d idaria"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: middleware/package-lock.json
+      - uses: ./.github/actions/middleware-setup
 
       - name: Orb resume regression
         run: node --test ../.agents/resume.test.mjs
-
-      - name: npm ci (middleware + workspaces)
-        run: npm ci --include=optional --no-audit --no-fund
-
-      # sharp's native binary is platform-specific. package-lock.json was
-      # generated on macOS (darwin-arm64) and has no `node_modules/@img/
-      # sharp-linux-x64` entry, so `npm ci` even with --include=optional
-      # skips it. Force-install the linux-x64 variant for the CI runner.
-      - name: Install sharp linux-x64 native binary
-        run: npm install --no-save --no-audit --no-fund --os=linux --cpu=x64 sharp
-
-      - name: Build workspace packages (compiled dist/ for cross-package imports)
-        run: npm run build
 
       - name: Lint
         run: npm run lint
@@ -264,31 +232,6 @@ jobs:
       - name: Prompt-PII C0 eval gate (per-locale floors)
         run: npx tsx packages/harness-plugin-privacy-guard/src/validation/promptDetectorEval.ts --check
 
-      # Non-Postgres suites, run in parallel as before. No pg DSN is set for
-      # this step, so the *.pg.test.ts files probe the unreachable default
-      # and self-skip — same as today. They get real coverage in the
-      # dedicated serial step below.
-      #
-      # `test` pins --test-concurrency=4 (issue #605). Node's default is
-      # derived from the core count, so a 16-core dev machine ran far more
-      # files at once than CI ever does — and the suite spins up many
-      # short-lived Express servers on localhost. Three consecutive full runs
-      # each failed a DIFFERENT test (runtimeSecretsRoute,
-      # conductorTemplateRoutes, inboundWebhookRoutes), two with a
-      # connection-level `fetch failed`; every one passed in isolation. That
-      # is contention, not logic. Pinning makes the number the same
-      # everywhere, so a red run means a real failure instead of training
-      # everyone to re-run — the habit that let #549 break main.
-      - name: Test (node --test via tsx)
-        run: npm run test
-        env:
-          # #1017 — the loopback MCP tests bind a localhost listener. Where a
-          # sandbox denies that, they used to skip themselves, so the whole
-          # file could pass green while asserting nothing about the CLI spawn
-          # gate. This flag turns that skip into a failure: on a runner that
-          # can listen, a skip now means the test is broken, not the sandbox.
-          IDARIA_EXPECT_LOOPBACK: '1'
-
       # #764 — the workspace packages carry their own test suites, and until
       # this step NO workflow ran them: `npm run test` above globs only
       # `middleware/test/**`. That was found the expensive way — #759 broke two
@@ -306,20 +249,6 @@ jobs:
           npm run test -w @idaria/conductor-core
           npm run test -w @idaria/plugin-api
           npm run test -w @idaria/transcription-adapter-openai
-
-      # `--test-timeout` is applied to the FILE, not to each leaf (#566): a
-      # file whose leaves are all fast but whose total crosses the ceiling is
-      # killed as a unit, and the failure is reported against whichever leaf
-      # happened to be running. #550 sized the ceiling on the slowest file of
-      # the day and nothing has watched the margin since — the spec and tap
-      # reporters flatten a glob to suite names, so the per-file total was not
-      # observable at all. The step above now also writes it; this turns it
-      # into a gate. Deliberately a fraction of the ceiling rather than a
-      # committed ms baseline: the same suite measures ~36s locally on 16
-      # cores and ~172s here, so an absolute number would be either
-      # permanently red or permanently asleep.
-      - name: Test file durations (per-file timeout headroom, #566)
-        run: npm run test:filetimes
 
       # Updater sidecar (#432). It is a STANDALONE zero-dependency `.mjs`
       # service, so it is outside the `test/**/*.test.ts` glob above and would
@@ -388,6 +317,112 @@ jobs:
       - name: Postgres tests are named *.pg.test.ts
         run: npm run test:pg:names
 
+  middleware-unit:
+    name: middleware unit (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
+    runs-on: ubuntu-latest
+    # The whole suite ran 9 to 13 minutes in one job; a third of it plus the
+    # install and build is about six.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The shard count is `strategy.job-total`; change it here only.
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: middleware
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/middleware-setup
+
+      # Non-Postgres suites, run in parallel as before. No pg DSN is set for
+      # this step, so the *.pg.test.ts files probe the unreachable default
+      # and self-skip — same as today. They get real coverage in the
+      # `middleware-pg` job.
+      #
+      # `test` pins --test-concurrency=4 (issue #605). Node's default is
+      # derived from the core count, so a 16-core dev machine ran far more
+      # files at once than CI ever does — and the suite spins up many
+      # short-lived Express servers on localhost. Three consecutive full runs
+      # each failed a DIFFERENT test (runtimeSecretsRoute,
+      # conductorTemplateRoutes, inboundWebhookRoutes), two with a
+      # connection-level `fetch failed`; every one passed in isolation. That
+      # is contention, not logic. Pinning makes the number the same
+      # everywhere, so a red run means a real failure instead of training
+      # everyone to re-run — the habit that let #549 break main.
+      #
+      # Sharded (ADR 0375): node splits the file list into equal parts and
+      # this leg runs one. NODE_OPTIONS, because npm appends extra arguments
+      # after the file globs, where `node --test` no longer reads options.
+      - name: Test (node --test via tsx, shard ${{ matrix.shard }}/${{ strategy.job-total }})
+        run: npm run test
+        env:
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          # #1017 — the loopback MCP tests bind a localhost listener. Where a
+          # sandbox denies that, they used to skip themselves, so the whole
+          # file could pass green while asserting nothing about the CLI spawn
+          # gate. This flag turns that skip into a failure: on a runner that
+          # can listen, a skip now means the test is broken, not the sandbox.
+          IDARIA_EXPECT_LOOPBACK: '1'
+
+      # `--test-timeout` is applied to the FILE, not to each leaf (#566): a
+      # file whose leaves are all fast but whose total crosses the ceiling is
+      # killed as a unit, and the failure is reported against whichever leaf
+      # happened to be running. #550 sized the ceiling on the slowest file of
+      # the day and nothing has watched the margin since — the spec and tap
+      # reporters flatten a glob to suite names, so the per-file total was not
+      # observable at all. The step above now also writes it; this turns it
+      # into a gate. Deliberately a fraction of the ceiling rather than a
+      # committed ms baseline: the same suite measures ~36s locally on 16
+      # cores and ~172s here, so an absolute number would be either
+      # permanently red or permanently asleep. Each shard checks the files it
+      # ran; together the shards cover every file.
+      - name: Test file durations (per-file timeout headroom, #566)
+        run: npm run test:filetimes
+
+  middleware-pg:
+    name: middleware postgres (${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
+    runs-on: ubuntu-latest
+    # The whole set ran 7 to 12 minutes in one job (2026-12).
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # The shard count is `strategy.job-total`; change it here only.
+        shard: [1, 2]
+    defaults:
+      run:
+        working-directory: middleware
+    # Postgres for the *.pg.test.ts suites. Without this the whole
+    # Postgres-backed layer (migration backfills, embedding-gate suites,
+    # job/webhook/memory stores, ~25 files) self-skips on an unreachable
+    # DB and the job still reports green — the silent-coverage hole from
+    # issue #565. pgvector image because several suites create a vector(n)
+    # column as the thing under test. Each shard has its own service, so
+    # each shard's suites still own one database, serially.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: idaria
+          POSTGRES_USER: idaria
+          POSTGRES_PASSWORD: idaria-ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U idaria -d idaria"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/middleware-setup
+
       # Anti-silent-skip guard (#565). The pg suites self-skip when the DB
       # is unreachable, so a broken/renamed service would once again pass
       # green with zero Postgres coverage. Fail loudly here instead if the
@@ -420,9 +455,9 @@ jobs:
       # and were written to each own a private DB (locally each defaults to
       # its own port), so running the files in parallel lets one suite's job
       # poller claim another's rows. Serial file execution isolates them;
-      # the whole set runs in ~20s.
+      # each shard runs its part of the set in about four minutes.
       #
-      # The test-count ratchet below is the real anti-#565 guard. node --test
+      # The test-count ratchet in the `middleware` job is the real anti-#565 guard. node --test
       # exits 0 when a suite self-skips, and — critically — a describe-level
       # skip does NOT increment "skipped": its tests simply never register
       # and vanish from the total. So "skipped == 0" is blind to exactly the
@@ -442,11 +477,83 @@ jobs:
       # drifted to 240 against an actual 269, i.e. 29 tests of slack in which
       # a whole suite could self-skip unnoticed — precisely the #565 failure
       # this guard exists to catch. Re-pinned to the measured count (the
-      # step below prints `ran=` on every run; read it there, don't guess).
-      - name: Test — Postgres suites (serial, real pgvector)
+      # `middleware` job prints the summed `ran=` on every run; read it
+      # there, don't guess).
+      - name: Test — Postgres suites (serial, real pgvector, shard ${{ matrix.shard }}/${{ strategy.job-total }})
         env:
           GRAPH_PG_TEST_URL: postgres://idaria:idaria-ci@localhost:5432/idaria
           MEMORY_PG_TEST_URL: postgres://idaria:idaria-ci@localhost:5432/idaria
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -eo pipefail
+          npm run test:pg 2>&1 | tee pg-test.out
+          # node's spec reporter wraps the summary as "\e[34mℹ tests 238\e[39m"
+          # whenever it decides to colorize, which turns the ^-anchored greps
+          # below into zero matches (ran=0 => a spurious red). Actions is
+          # currently uncoloured, but that is the runner's choice, not ours,
+          # and it is what a developer re-running this locally hits. Strip SGR
+          # sequences first; printf '\033' keeps this working on BSD sed too.
+          esc=$(printf '\033')
+          sed "s/${esc}\[[0-9;]*m//g" pg-test.out > pg-test.plain
+          ran=$(grep -m1 -oE '^ℹ tests [0-9]+' pg-test.plain | grep -oE '[0-9]+' || echo 0)
+          skipped=$(grep -m1 -oE '^ℹ skipped [0-9]+' pg-test.plain | grep -oE '[0-9]+' || echo 0)
+          echo "Postgres shard ${SHARD}: ran=${ran} skipped=${skipped}"
+          # A shard that ran nothing is a fault, not an empty share: the
+          # floor in the `middleware` job would only notice it in the sum.
+          if [ "${ran:-0}" -eq 0 ] || [ "${skipped:-0}" -ne 0 ]; then
+            echo "::error::Postgres shard ${SHARD} regressed (#565): got ran=${ran} skipped=${skipped}. A suite silently self-skipped — check the DSN and *.pg.test.ts env-var resolution."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/pg-count"
+          printf '%s %s\n' "$ran" "$skipped" > "$RUNNER_TEMP/pg-count/shard-${SHARD}"
+
+      # The count travels to the `middleware` job, which holds the floor.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pg-count-${{ matrix.shard }}
+          path: ${{ runner.temp }}/pg-count/shard-${{ matrix.shard }}
+          if-no-files-found: error
+          retention-days: 1
+
+  # ------------------------------------------------------------------
+  # The required check `middleware (lint + typecheck + test)`. It runs unless
+  # `scope` said `full=false` (ADR 0369) and is green only when every
+  # middleware job above succeeded: a failed, cancelled or skipped one is red
+  # here, so a job that never ran cannot pass as a skipped required check.
+  # ------------------------------------------------------------------
+  middleware:
+    name: middleware (lint + typecheck + test)
+    needs: [scope, middleware-checks, middleware-unit, middleware-pg]
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every middleware job succeeded
+        env:
+          CHECKS: ${{ needs.middleware-checks.result }}
+          UNIT: ${{ needs.middleware-unit.result }}
+          PG: ${{ needs.middleware-pg.result }}
+        run: |
+          echo "checks=$CHECKS unit=$UNIT postgres=$PG"
+          if [ "$CHECKS" != success ] || [ "$UNIT" != success ] || [ "$PG" != success ]; then
+            echo "::error::a middleware job did not succeed: checks=$CHECKS unit=$UNIT postgres=$PG"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/pg-count
+          pattern: pg-count-*
+          merge-multiple: true
+
+      # PG_TEST_FLOOR (#565, ADR 0035) over the sum of the Postgres shards.
+      # Each shard already fails on skipped > 0 or ran = 0; the floor needs the
+      # total, because a suite that vanishes moves files between shards.
+      - name: Postgres test count holds the floor (sum of shards)
+        env:
+          # The number of `middleware-pg` legs; ci-scope.test.mjs holds the two equal.
+          SHARDS: '2'
           # 269 → 252 with epic #470 C10: the Postgres suites of the extracted
           # subsystem left core together with the code they covered (their
           # successors run in the plugin repository). Measured on the C10
@@ -532,28 +639,23 @@ jobs:
           # a fresh database and again on the same one: tests 904, pass 904.
           PG_TEST_FLOOR: '904'
         run: |
-          set -eo pipefail
-          npm run test:pg 2>&1 | tee pg-test.out
-          # node's spec reporter wraps the summary as "\e[34mℹ tests 238\e[39m"
-          # whenever it decides to colorize, which turns the ^-anchored greps
-          # below into zero matches (ran=0 => a spurious red). Actions is
-          # currently uncoloured, but that is the runner's choice, not ours,
-          # and it is what a developer re-running this locally hits. Strip SGR
-          # sequences first; printf '\033' keeps this working on BSD sed too.
-          esc=$(printf '\033')
-          sed "s/${esc}\[[0-9;]*m//g" pg-test.out > pg-test.plain
-          ran=$(grep -m1 -oE '^ℹ tests [0-9]+' pg-test.plain | grep -oE '[0-9]+' || echo 0)
-          skipped=$(grep -m1 -oE '^ℹ skipped [0-9]+' pg-test.plain | grep -oE '[0-9]+' || echo 0)
+          set -euo pipefail
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/pg-count/shard-*)
+          if [ "${#files[@]}" -ne "$SHARDS" ]; then
+            echo "::error::expected $SHARDS Postgres shard counts, found ${#files[@]}"
+            exit 1
+          fi
+          ran=0; skipped=0
+          for f in "${files[@]}"; do
+            read -r r s < "$f"
+            ran=$((ran + r)); skipped=$((skipped + s))
+          done
           echo "Postgres suites: ran=${ran} skipped=${skipped} (floor=${PG_TEST_FLOOR})"
-          if [ "${ran:-0}" -lt "${PG_TEST_FLOOR}" ] || [ "${skipped:-0}" -ne 0 ]; then
+          if [ "$ran" -lt "$PG_TEST_FLOOR" ] || [ "$skipped" -ne 0 ]; then
             echo "::error::Postgres coverage regressed (#565): expected >=${PG_TEST_FLOOR} tests and 0 skipped, got ran=${ran} skipped=${skipped}. A suite silently self-skipped — check the DSN and *.pg.test.ts env-var resolution."
             exit 1
           fi
-
-      # Smoke scripts (middleware/scripts/smoke-*.ts) live outside this
-      # public repo by design — they hit byte5-internal endpoints. The
-      # privacy-shield v2 smoke that previously ran here has the same
-      # coverage as the in-suite privacyOutputValidator tests.
 
   # ------------------------------------------------------------------
   # Desktop: typecheck + node:test for the Electron shell.

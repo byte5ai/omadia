@@ -45,10 +45,12 @@ test('every job of ci.yml that needs scope runs when scope gives no answer', () 
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
   const jobs = yml.split(/\n(?=  [a-z][a-z0-9_-]*:\n)/).slice(1);
-  const gated = jobs.filter((job) => /\n    needs: (scope|\[scope, admin-ui-pin\])\n/.test(job));
+  // `needs: scope` or a list that names it first, e.g. the `middleware` job
+  // that collects the middleware jobs (ADR 0375).
+  const gated = jobs.filter((job) => /\n    needs: (scope|\[scope(, [a-z0-9_-]+)*\])\n/.test(job));
   assert.deepEqual(
     gated.map((job) => job.match(/^  ([a-z0-9_-]+):/)[1]).sort(),
-    ['audit', 'desktop', 'middleware', 'schema'],
+    ['audit', 'desktop', 'middleware', 'middleware-checks', 'middleware-pg', 'middleware-unit', 'schema'],
   );
   for (const job of gated) {
     const name = job.match(/^  ([a-z0-9_-]+):/)[1];
@@ -73,4 +75,33 @@ test('audit waits for the pin build and fails when a pin-only pull request has n
     ),
   );
   assert.match(first, /exit 1/);
+});
+
+// ADR 0375: the required check `middleware (lint + typecheck + test)` is a job
+// that collects the middleware jobs. It must wait for every one of them and
+// fail unless each succeeded, or a job that never ran would pass as a skipped
+// required check. The floor counts every Postgres shard.
+test('the middleware check collects every middleware job and every Postgres shard', () => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const yml = fs.readFileSync(path.join(repo, '.github/workflows/ci.yml'), 'utf8');
+  const jobs = Object.fromEntries(
+    yml
+      .split(/\n(?=  [a-z][a-z0-9_-]*:\n)/)
+      .slice(1)
+      .map((job) => [job.match(/^  ([a-z0-9_-]+):/)[1], job]),
+  );
+  const collector = jobs.middleware;
+  assert.match(collector, /\n    name: middleware \(lint \+ typecheck \+ test\)\n/);
+  assert.match(collector, /\n    needs: \[scope, middleware-checks, middleware-unit, middleware-pg\]\n/);
+  for (const [job, env] of [
+    ['middleware-checks', 'CHECKS'],
+    ['middleware-unit', 'UNIT'],
+    ['middleware-pg', 'PG'],
+  ]) {
+    assert.ok(collector.includes(`${env}: \${{ needs.${job}.result }}`), job);
+    assert.ok(collector.includes(`[ "$${env}" != success ]`), job);
+  }
+  const shards = jobs['middleware-pg'].match(/\n        shard: \[([0-9, ]+)\]\n/)[1].split(',').length;
+  assert.ok(collector.includes(`\n          SHARDS: '${shards}'\n`), `SHARDS must be ${shards}`);
+  assert.match(collector, /\n          PG_TEST_FLOOR: '[0-9]+'\n/);
 });
