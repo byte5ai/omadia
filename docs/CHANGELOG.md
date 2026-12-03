@@ -36,6 +36,13 @@ changelog.
 
 ## [Unreleased]
 
+### Fix — operator UI on @xyflow/react 13 and current dependencies (2026-12-03)
+
+The admin-ui pin moves to idaria-admin `255a55e` (#27, Dependabot rollup). The agent canvas and the
+flow designer use the change API of @xyflow/react 13; the canvas looks and fits as before (light
+colour mode forced, fit padding 5%). Also next 16.4.6, next-intl 4.16.2, vitest 5 and the Docker
+build actions v4/v7 in that repo. Held there: Node 26 image, TypeScript 7, ESLint 10.
+
 ### Dependencies — Dependabot rollup (2026-12-03)
 
 Rolls up #2388 #2391 #2394 #2397 #2410 #2411 #2412. middleware: `@anthropic-ai/sdk` 1.12 → 1.14,
