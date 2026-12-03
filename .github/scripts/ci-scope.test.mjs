@@ -111,3 +111,41 @@ test('the middleware check collects every middleware job and every Postgres shar
   assert.ok(collector.includes(`\n          SHARDS: '${shards}'\n`), `SHARDS must be ${shards}`);
   assert.match(collector, /\n          PG_TEST_FLOOR: '[0-9]+'\n/);
 });
+
+// ADR 0381: main lands through a merge queue. A merge group must trigger the
+// workflow (else every group waits until the queue's timeout), always runs in
+// full, and never runs the job that holds a secret.
+const ciYml = () =>
+  fs.readFileSync(
+    path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), '.github/workflows/ci.yml'),
+    'utf8',
+  );
+const jobsOf = (yml) =>
+  Object.fromEntries(
+    yml
+      .split(/\n(?=  [a-z][a-z0-9_-]*:\n)/)
+      .slice(1)
+      .map((job) => [job.match(/^  ([a-z0-9_-]+):/)[1], job]),
+  );
+
+test('ci.yml runs for merge groups', () => {
+  assert.match(ciYml(), /\non:\n[\s\S]*?\n  merge_group:\n    types: \[checks_requested\]\n/);
+});
+
+test('a merge group is always the full run', () => {
+  const decision = decideScope({ event: 'merge_group', sameRepository: true, files: ['admin-ui.json'] });
+  assert.equal(decision.full, true);
+  assert.match(decision.reason, /merge group/);
+});
+
+test('no job of a merge group can read a secret', () => {
+  const jobs = jobsOf(ciYml());
+  const withSecrets = Object.entries(jobs)
+    .filter(([, body]) => /\$\{\{\s*secrets\./.test(body))
+    .map(([name]) => name);
+  assert.deepEqual(withSecrets, ['admin-ui-pin'], 'a new job with a secret needs the same pull_request-only guard');
+  assert.match(
+    jobs['admin-ui-pin'],
+    /\n    if: github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name == github\.repository\n/,
+  );
+});

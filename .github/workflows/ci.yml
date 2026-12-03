@@ -20,6 +20,15 @@ on:
     branches: ['**']
   push:
     branches: [main]
+  # Merge queue (ADR 0381): `main` lands through GitHub's merge queue, which
+  # tests each merge group (main + the queued pull requests) on a temporary
+  # ref `gh-readonly-queue/main/pr-<n>-<sha>` and merges only when the
+  # required checks pass there. Without this trigger every group waits for
+  # its checks until the queue's timeout. A merge group always runs in full
+  # (`scope`), and no job of a merge group may use a secret: queued code
+  # gets repository context, also from a fork (see `admin-ui-pin`).
+  merge_group:
+    types: [checks_requested]
 
 # Cancel in-flight runs on the same ref when a newer push lands.
 concurrency:
@@ -54,7 +63,8 @@ jobs:
   # (admin-ui.json, plus its fragment in docs/changelog.d/) touches no code of
   # this repository. Its suites are skipped; `admin-ui pin (build, no push)`
   # below builds the pinned commit and `audit` waits for it. Everything else
-  # runs in full.
+  # runs in full, a merge group (ADR 0381) always: the queue tests the
+  # combined tree, and the pin was built in the pull request's own run.
   #
   # The jobs below run unless this job said `full=false` in so many words:
   # when it fails or is skipped they still run, because a job skipped through
@@ -120,6 +130,9 @@ jobs:
   # for fork pull requests (they never take the pin-only path, and release CI
   # would catch a broken pin). It lives in this workflow so that `audit` can
   # wait for it: no required check is green before a moved pin has built.
+  # Never in a merge group (ADR 0381): it uses the admin deploy key, and a
+  # merge-group run has secrets even for queued fork code. A test holds the
+  # condition; the pull request's own run has built the pin already.
   # ------------------------------------------------------------------
   admin-ui-pin:
     name: admin-ui pin (build, no push)
