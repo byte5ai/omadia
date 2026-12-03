@@ -44,8 +44,9 @@ and nothing else.
 
 ## Postgres tests must be named `*.pg.test.ts`
 
-CI runs the Postgres suites in exactly one step, `npm run test:pg`, which globs
-`test/**/*.pg.test.ts` and is the only step with a test DSN. `npm run test`
+CI runs the Postgres suites in exactly one job, `middleware-pg`: `npm run test:pg`,
+which globs `test/**/*.pg.test.ts`, split into shards that each own a database
+(ADR 0375). It is the only step with a test DSN. `npm run test`
 sets none, so there a Postgres suite skips. A Postgres case in a file named
 `foo.test.ts` therefore runs nowhere in CI, and `PG_TEST_FLOOR` cannot notice,
 because it counts only what `test:pg` sees.
@@ -56,7 +57,8 @@ because it counts only what `test:pg` sees.
 `foo.test.ts`, Postgres cases in `foo.pg.test.ts`, shared code in a module that
 is not a test (`memoryStoreConformance.ts`, `kgFindEntitiesByIdContract.ts`,
 `recallDerivedUnprotected1536Contract.ts`). After adding Postgres tests, raise
-`PG_TEST_FLOOR` in `.github/workflows/ci.yml` to the `ran=` the CI step prints.
+`PG_TEST_FLOOR` in `.github/workflows/ci.yml` to the summed `ran=` the `middleware`
+job prints.
 
 To run what CI runs:
 
