@@ -10,7 +10,8 @@
  *    partition under `scopeGraphKey` (`IDARIA_INJECTIVE_SCOPE_KEYS=1`).
  *
  * The Postgres jobs (promotion, scratch reaper, auto-merge, decay, backfill,
- * purge) run in `lifecycleInvariants.pg.test.ts`.
+ * purge) run in `lifecycleInvariants.pg.test.ts`, `lifecycleCleanup.pg.test.ts`
+ * and `lifecycleMerge.pg.test.ts`.
  */
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';

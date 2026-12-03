@@ -1,6 +1,7 @@
 /**
  * Memory-ACL plan, step 5 — the harness the lifecycle suites share
- * (`lifecycleInvariants.pg.test.ts`, `lifecycleCleanup.pg.test.ts`). Each
+ * (`lifecycleInvariants.pg.test.ts`, `lifecycleCleanup.pg.test.ts`,
+ * `lifecycleMerge.pg.test.ts`). Each
  * suite seeds the world on Neon once, runs real lifecycle jobs on it, and
  * reads the memorable-knowledge search for every viewer and mode (the options
  * a turn of that mode passes, `aclContract.ts`) around each job:
@@ -10,7 +11,7 @@
  * - `assertOracleBounds`: what a job creates is readable only as the
  *   hand-written oracle allows for an item of that shape.
  *
- * Two files, each with its own world, so neither nears the per-file timeout.
+ * Three files, each with its own world, so none nears the per-file timeout.
  * Needs a pgvector Postgres in GRAPH_PG_TEST_URL or MEMORY_PG_TEST_URL;
  * the suites skip without one.
  */

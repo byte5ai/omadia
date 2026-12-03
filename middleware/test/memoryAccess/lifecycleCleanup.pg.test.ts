@@ -1,7 +1,7 @@
 /**
  * Memory-ACL plan, step 5 — lifecycle invariants on Neon, the jobs that age,
- * replay, merge and erase memory: the decay sweep (on rows aged 90 days, the
- * fake clock), the transcript backfill, auto-merge and a user purge
+ * replay and erase memory: the decay sweep (on rows aged 90 days, the
+ * fake clock), the transcript backfill and a user purge
  * (ADR-0186). Around each, access must not widen without an ACL audit row
  * (`lifecycle.ts`). A replay must keep each turn's owners, user and Privacy
  * Shield flag; a user purge must remove what the person owned alone from
@@ -14,16 +14,15 @@ import { describe, it } from 'node:test';
 import express from 'express';
 
 import { InMemoryMemoryStore } from '@idaria/memory';
-import { backfillGraph, createMergeCandidateDetector } from '@idaria/orchestrator-extras';
+import { backfillGraph } from '@idaria/orchestrator-extras';
 import { runDecaySweep } from '@idaria/knowledge-graph-neon/dist/decayJob.js';
-import type { EmbeddingClient } from '@idaria/plugin-api';
 
 import { createMemoryPurgeRouter } from '../../src/routes/memoryPurge.js';
 import { invoke } from '../_helpers/httpInvoke.js';
 import { ADMIN_SESSION } from '../_helpers/memoryPurgeHarness.js';
 import { canariesIn } from './aclContract.js';
 import { guarded, pool, widenedBy, world } from './lifecycle.js';
-import { axis, mkGroup, readBack, scratchPath } from './seed.js';
+import { readBack, scratchPath } from './seed.js';
 import { USERS } from './world.js';
 
 /** What the user purge widened; asserted by its own test (#2278). */
@@ -32,7 +31,7 @@ let purgeWidening: string[] | undefined;
 const purgeMemoryLeft: string[] = [];
 let purgeRan = false;
 
-describe('memory lifecycle invariants on Neon: jobs that age, merge and erase memory (memory-ACL plan step 5)', () => {
+describe('memory lifecycle invariants on Neon: jobs that age, replay and erase memory (memory-ACL plan step 5)', () => {
   it('the decay sweep on 90-day-old rows changes nobody\'s access', async (t) => {
     const n = world();
     if (!n) return t.skip('no test database');
@@ -100,71 +99,6 @@ describe('memory lifecycle invariants on Neon: jobs that age, merge and erase me
     }
     assert.equal(afterRows.size, beforeRows.size, 'a replay wrote new turns instead of the same ones');
     assert.deepEqual(changed, [], 'a replay changed who owns a turn');
-  });
-
-  it('auto-merge removes duplicates without widening access', async (t) => {
-    const n = world();
-    if (!n) return t.skip('no test database');
-    const mks = n.seeded.world.byStore['memorable-knowledge'].filter((x) => x.tenant === 'main');
-    const byCanary = new Map(mks.map((x) => [x.canary, x]));
-    // The world's embedding: one axis per (owners × visibility) group.
-    const embeddingClient = {
-      async embed(text: string) {
-        const item = byCanary.get(canariesIn(text)[0] ?? '');
-        return item ? axis(mkGroup(item)) : axis(599);
-      },
-    } as unknown as EmbeddingClient;
-    const detector = createMergeCandidateDetector({
-      graph: n.seeded.stores.main.graph,
-      embeddingClient,
-      autoMergeThreshold: 0.9,
-      minSimilarity: 0.9,
-      // The whole group shares one axis; scan all of it so the copy is seen.
-      topK: 1000,
-      log: () => undefined,
-    });
-    const count = async (): Promise<number> =>
-      Number((await pool!.query<{ c: string }>(
-        `SELECT count(*) AS c FROM graph_nodes WHERE tenant_id = $1 AND type = 'MemorableKnowledge'`,
-        [n.tenants.main],
-      )).rows[0]!.c);
-    const sources = mks.filter((x) => x.authorship === 'conversation' && x.provenance === 'protected');
-    // ADR-0190: only a machine-made copy with the same text is retired; the
-    // world's group mates differ in their canary and stay open pairs. Give
-    // each source such a copy (same owners, visibility and agent, same axis).
-    const graph = n.seeded.stores.main.graph;
-    for (const mk of sources) {
-      const id = n.seeded.location.get(mk.canary)!;
-      const row = (await pool!.query<{ properties: Record<string, unknown>; visibility: string | null }>(
-        `SELECT properties, visibility FROM graph_nodes WHERE tenant_id = $1 AND external_id = $2`,
-        [n.tenants.main, id],
-      )).rows[0]!;
-      const p = row.properties;
-      const owners = Array.isArray(p['acl_owners']) ? (p['acl_owners'] as string[]) : [];
-      const copy = await graph.createMemorableKnowledge({
-        kind: p['kind'] as 'reference',
-        summary: String(p['summary']),
-        createdBy: String(p['created_by']),
-        ...(owners.length > 0 ? { aclOwners: owners } : {}),
-        ...(row.visibility ? { visibility: row.visibility as 'private' } : {}),
-        ...(typeof p['origin_agent'] === 'string' ? { originAgent: p['origin_agent'] } : {}),
-      });
-      await pool!.query(
-        `UPDATE graph_nodes SET embedding = $3::vector WHERE tenant_id = $1 AND external_id = $2`,
-        [n.tenants.main, copy.memorableKnowledgeNodeId, `[${axis(mkGroup(mk)).join(',')}]`],
-      );
-    }
-    const beforeCount = await count();
-    await guarded(n, 'auto-merge', async () => {
-      // Sources: one memory per owners × visibility × agent; their duplicates
-      // are searched among all of them.
-      for (const mk of sources) {
-        const id = n.seeded.location.get(mk.canary)!;
-        if (await graph.getMemorableKnowledge(id)) await detector.detectFor(id);
-      }
-    });
-    // Positive control: duplicates were found and retired.
-    assert.ok((await count()) < beforeCount, 'auto-merge retired nothing; the check proved nothing');
   });
 
   it('a user purge erases what the person owned alone, everywhere, and de-owns the rest (ADR-0186)', async (t) => {

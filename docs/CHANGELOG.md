@@ -50,6 +50,22 @@ the version sections for those releases are generated from the commit subjects.
 
 ---
 
+## [0.258.0] - 2026-12-03
+
+### Added
+
+- operator UI offers permission templates for agents (#2447)
+
+---
+
+## [0.257.1] - 2026-12-03
+
+### Fixed
+
+- Teams chat search skips ids for words, renews in background (#2444)
+
+---
+
 ## [0.257.0] - 2026-12-03
 
 ### Added
@@ -5262,7 +5278,9 @@ Initial public release of idaria — *An Agentic OS*.
 - The full pre-release development history is preserved in the maintainer's
   internal repository and is not part of the public git history.
 
-[Unreleased]: https://github.com/byte5ai/idaria/compare/v0.257.0...HEAD
+[Unreleased]: https://github.com/byte5ai/idaria/compare/v0.258.0...HEAD
+[0.258.0]: https://github.com/byte5ai/idaria/compare/v0.257.1...v0.258.0
+[0.257.1]: https://github.com/byte5ai/idaria/compare/v0.257.0...v0.257.1
 [0.257.0]: https://github.com/byte5ai/idaria/compare/v0.256.0...v0.257.0
 [0.256.0]: https://github.com/byte5ai/idaria/compare/v0.255.0...v0.256.0
 [0.255.0]: https://github.com/byte5ai/idaria/compare/v0.254.3...v0.255.0
