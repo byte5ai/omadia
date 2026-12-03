@@ -143,6 +143,8 @@ interface AgentMem {
   /** #2055 — optional like the real row; absent = available to nobody. */
   availableToEveryone?: boolean;
   availableChannels?: string[] | null;
+  /** ADR-0377 — optional like the real row; absent models a pre-0129 agent. */
+  area?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -254,6 +256,7 @@ class FakeConfigStore {
     description?: string | null;
     privacyProfile?: 'strict' | 'default';
     status?: 'enabled' | 'disabled';
+    area?: string | null;
   }): Promise<AgentMem> {
     for (const a of this.agents.values()) {
       if (a.slug === input.slug) {
@@ -267,11 +270,20 @@ class FakeConfigStore {
       description: input.description ?? null,
       privacyProfile: input.privacyProfile ?? 'default',
       status: input.status ?? 'enabled',
+      ...(input.area !== undefined ? { area: input.area } : {}),
       createdAt: new Date(),
       updatedAt: new Date(),
     };
     this.agents.set(row.id, row);
     return Promise.resolve(row);
+  }
+  /** ADR-0377 — like the SQL store: a plain column write. */
+  setAgentArea(id: string, area: string | null): Promise<AgentMem> {
+    const row = this.agents.get(id);
+    if (!row) return Promise.reject(new ConfigValidationError(`not found`));
+    const updated: AgentMem = { ...row, area, updatedAt: new Date() };
+    this.agents.set(id, updated);
+    return Promise.resolve(updated);
   }
   updateAgent(
     id: string,
@@ -1076,6 +1088,67 @@ describe('createOperatorAgentsRouter', () => {
       assert.equal(all.revisions['bindings'], 1);
       assert.equal(all.revisions['availability'], 1);
       assert.equal(all.revisions['model_policy'], 0);
+    });
+
+    it('ADR-0377: PUT /:slug/area sets, clears and checks the area revision; the list and create carry it', async () => {
+      await store.createAgent({ slug: 'public', name: 'Public' });
+      const put = (body: Record<string, unknown>): Promise<Response> =>
+        fetch(`${baseUrl}/public/area`, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      const listed = async (slug: string): Promise<unknown> => {
+        const list = (await (await fetch(`${baseUrl}/`)).json()) as { agents: Array<{ slug: string; area: unknown }> };
+        return list.agents.find((a) => a.slug === slug)?.area;
+      };
+      assert.equal(await listed('public'), null);
+
+      const first = await put({ area: '  Vertrieb ', expected_revision: 0 });
+      assert.equal(first.status, 200);
+      assert.deepEqual(await first.json(), { ok: true, area: 'Vertrieb', revision: 1 });
+      assert.equal(await listed('public'), 'Vertrieb');
+
+      // A drag based on the old state conflicts instead of overwriting.
+      const stale = await put({ area: 'Service', expected_revision: 0 });
+      assert.equal(stale.status, 409);
+      assert.deepEqual(
+        { ...((await stale.json()) as Record<string, unknown>), message: undefined },
+        {
+          error: 'config_revision_conflict',
+          code: 'operator_agents.config_revision_conflict',
+          message: undefined,
+          resource: 'area',
+          expected_revision: 0,
+          current_revision: 1,
+        },
+      );
+      assert.equal(await listed('public'), 'Vertrieb');
+
+      // Blank clears; too long and a missing field are 400s that write nothing.
+      assert.equal((await put({ area: 'x'.repeat(61) })).status, 400);
+      assert.equal((await put({})).status, 400);
+      const cleared = await put({ area: ' ', expected_revision: 1 });
+      assert.deepEqual(await cleared.json(), { ok: true, area: null, revision: 2 });
+      assert.equal(await listed('public'), null);
+      const revisions = (await (await fetch(`${baseUrl}/public/config-revisions`)).json()) as {
+        revisions: Record<string, number>;
+      };
+      assert.equal(revisions.revisions['area'], 2);
+      const ghost = await fetch(`${baseUrl}/ghost/area`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ area: 'x' }),
+      });
+      assert.equal(ghost.status, 404);
+
+      const created = await fetch(`${baseUrl}/`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ slug: 'service-desk', name: 'Service Desk', area: ' Service ' }),
+      });
+      assert.equal(created.status, 201);
+      assert.equal(await listed('service-desk'), 'Service');
     });
 
     it('PUT /:slug/agent-to-agent rejects a mode outside the union with 400', async () => {

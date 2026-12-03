@@ -51,6 +51,7 @@ export type AuditAction =
   | 'agent.model_policy_change'
   | 'agent.identity_change'
   | 'agent.fast_lane_change'
+  | 'agent.area_change'
   | 'agent.peer_mode_change'
   | 'agent.channel_policy_change'
   | 'agent.plugin_change'

@@ -159,6 +159,15 @@ src/
   `identityRules`), Snapshots in `test/fixtures/agentPrompt/` (`test/agentIdentityRules.test.ts`).
 - **Endpoints:** `/api/v1/operator/default-agents`,
   `/api/v1/operator/agents/:slug/availability`, `/api/v1/agents/directory`.
+- **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
+  (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
+  `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
+  Leerraum-Begriff).
+  Schreiben über `PUT /api/v1/operator/agents/:slug/area` (`{ area, expected_revision? }`, eigene
+  Revision `area` nach ADR-0277) oder beim Anlegen (`POST …/agents`). Lesen in `GET …/agents` und
+  `GET …/agents/:slug/graph` (`agent.area`). Nur Ordnung fürs Organigramm: weder Routing noch
+  Rechte, Prompt, Verfügbarkeit oder Rebuild lesen ihn (Guard in `test/agentArea.test.ts`). Kein
+  Team, keine Rolle, kein Vorgesetzter.
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 

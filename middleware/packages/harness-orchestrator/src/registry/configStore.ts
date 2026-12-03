@@ -89,6 +89,13 @@ export interface AgentRow {
   /** Cosmetic canvas coordinate; `null`/absent until first laid out. */
   readonly canvasPosition?: CanvasPosition | null;
   /**
+   * ADR-0377 — the area ("Bereich") the operator files the agent under, for
+   * grouping the workforce (`agents.area`, migration 0129); `null`/absent =
+   * none. Ordering only: no runtime path reads it — not routing, rights,
+   * prompts or availability. Not a team, not a role, not a supervisor.
+   */
+  readonly area?: string | null;
+  /**
    * W5 memory-ACL — per-agent rollout switch for chat-context-scoped memory
    * (`agents.context_memory`, migration 0050). Lifted into
    * `AgentRuntimeConfig.contextMemory`, where the `MemoryBinder` consumes it.
@@ -275,6 +282,8 @@ export interface AgentInput {
   readonly status?: AgentStatus;
   /** #2088 — only settable here: the archetype is fixed at creation. */
   readonly archetype?: ArchetypeId;
+  /** ADR-0377 — normalised by the caller (`normalizeAgentArea`). */
+  readonly area?: string | null;
 }
 
 export interface AgentPatch {
@@ -325,6 +334,8 @@ export const AGENT_CONFIG_RESOURCES = [
   'fast_lane',
   'agent_to_agent',
   'availability',
+  // ADR-0377 — `PUT /:slug/area`.
+  'area',
 ] as const;
 export type AgentConfigResource = (typeof AGENT_CONFIG_RESOURCES)[number];
 
@@ -457,6 +468,8 @@ interface AgentDbRow {
   archetype?: string | null;
   model_routing: Record<string, unknown> | null;
   canvas_position: CanvasPosition | null;
+  /** ADR-0377 — `agents.area`; absent on a DB that predates migration 0129. */
+  area?: string | null;
   /** W5 — `agents.context_memory`; absent on a DB that predates migration 0050. */
   context_memory?: string | null;
   /** #2290 — `agents.context_memory_switched_at`; absent before migration 0122. */
@@ -578,6 +591,7 @@ function mapAgent(row: AgentDbRow): AgentRow {
     archetype: parseArchetype(row.archetype),
     modelRouting: row.model_routing ?? null,
     canvasPosition: row.canvas_position ?? null,
+    area: row.area ?? null,
     contextMemory: parseContextMemoryMode(row.context_memory),
     contextMemorySwitchedAt: row.context_memory_switched_at
       ? row.context_memory_switched_at.toISOString()
@@ -718,9 +732,12 @@ export class ConfigStore {
       );
     }
     try {
+      // ADR-0377 — `area` is named only when set, so an insert without one
+      // runs on a table that predates migration 0129 as it did before.
+      const area = input.area ?? null;
       const { rows } = await this.pool.query<AgentDbRow>(
-        `INSERT INTO agents (slug, name, description, privacy_profile, status, archetype)
-         VALUES ($1, $2, $3, COALESCE($4, 'default'), COALESCE($5, 'enabled'), COALESCE($6, 'standard'))
+        `INSERT INTO agents (slug, name, description, privacy_profile, status, archetype${area !== null ? ', area' : ''})
+         VALUES ($1, $2, $3, COALESCE($4, 'default'), COALESCE($5, 'enabled'), COALESCE($6, 'standard')${area !== null ? ', $7' : ''})
          RETURNING *`,
         [
           input.slug,
@@ -729,6 +746,7 @@ export class ConfigStore {
           input.privacyProfile ?? null,
           input.status ?? null,
           input.archetype ?? null,
+          ...(area !== null ? [area] : []),
         ],
       );
       // INSERT ... RETURNING with non-zero rowcount always yields exactly
@@ -781,6 +799,23 @@ export class ConfigStore {
         patch.modelPolicy ? JSON.stringify(patch.modelPolicy) : null,
         patch.fastLane ?? null,
       ],
+    );
+    const row = rows[0];
+    if (!row) {
+      throw new ConfigValidationError(`agent ${id} not found`);
+    }
+    return mapAgent(row);
+  }
+
+  /**
+   * ADR-0377 — set or clear the agent's area. A plain column write: the
+   * caller normalised the value and claimed the `area` revision. Nothing at
+   * run time reads the column, so no registry reload follows.
+   */
+  async setAgentArea(id: string, area: string | null): Promise<AgentRow> {
+    const { rows } = await this.pool.query<AgentDbRow>(
+      `UPDATE agents SET area = $2, updated_at = now() WHERE id = $1 RETURNING *`,
+      [id, area],
     );
     const row = rows[0];
     if (!row) {

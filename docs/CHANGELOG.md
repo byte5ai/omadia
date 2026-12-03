@@ -36,6 +36,27 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — agents carry an optional area for grouping; migration 0129 (2026-12-03)
+
+Migration **0129** (`0129_agent_area.sql`) adds `agents.area`: optional free text naming the
+part of the organisation an agent is filed under (Sales, Service), so the operator UI's canvas
+can group the workforce as an org chart. The kernel stores it trimmed, with inner whitespace
+collapsed, without control characters, 1 to 60 characters, blank = `null`. The CHECK
+`agents_area_shape` holds the same rules for every other writer, with Postgres' notion of
+whitespace; its probe is scoped to the table (lesson of 0056).
+
+- `PUT /api/v1/operator/agents/:slug/area` takes `{ area, expected_revision? }`. `area` is its
+  own config revision (ADR 0277); a stale write is a 409.
+- `POST /api/v1/operator/agents` accepts `area`.
+- `GET /api/v1/operator/agents` and the agent detail (`/agents/:slug/graph`) return it.
+- Changes are audited as `agent.area_change`.
+
+The area has no effect at run time: no routing, rights, prompt, availability or rebuild reads
+it. A source guard in `test/agentArea.test.ts` holds that. It is not a team, not a role and not a
+supervisor; agents stay peers (ADR 0377, terminology "Area | Bereich").
+`createAgent` names the column only when an area is set, so an insert without one still runs on
+a table before 0129. `agentArea.pg.test.ts` adds two Postgres tests; `PG_TEST_FLOOR` is 906.
+
 ### Feature — a running turn names its origin and the turn that asked (2026-12-03)
 
 `GET /api/v1/operator/turns` gives each turn `origin` (`{ kind, ref }` or `null`) and
