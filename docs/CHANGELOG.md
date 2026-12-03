@@ -36,6 +36,17 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — operator UI: workforce org chart, agents instead of orchestrators (2026-12-03)
+
+The admin-ui pin moves to idaria-admin `fbcd376` (#28). The agents canvas opens on the org chart
+of the workforce (channels, triggers and routines on top, agents framed by area, systems below;
+the columns stay as „Verbindungen“, `?view=connections`). A line from a channel's foot asks what
+it means (may use the channel, answers in a conversation, default agent there); a key on each
+agent opens its permissions; areas are set in the agent dialog; running routines and turns with
+an origin light their card (uses #2442). The UI says „Agent“ everywhere it said „Orchestrator“
+(terminology, ADR 0012); the agent list moves to `/agents/all`, `/agents/orchestrators/*` answers
+308. Kernel contracts with „orchestrator“ in their names are unchanged.
+
 ### Feature — agents carry an optional area for grouping; migration 0129 (2026-12-03)
 
 Migration **0129** (`0129_agent_area.sql`) adds `agents.area`: optional free text naming the
