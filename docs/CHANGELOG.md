@@ -64,6 +64,24 @@ a restart, looked stale while its binding routed. Canvas and channel routing now
 binding whose channel type nothing serves. Companion: `@idaria/channel-teams` 0.51.0 keeps the
 conversations it has seen across restarts.
 
+### CI — a release is published when its images are pushed; desktop installers on request (2026-12-03)
+
+A release was published only after its desktop installers, and the kernel's update check read
+`releases/latest`: v0.254.0 was installable 64 minutes after the merge, 18 of them after its images
+were already in the registry (v0.253.0: 98 and 43). Three changes (ADR 0372):
+
+- `auto-release.yml`: the new `publish-release` job publishes the draft as soon as `publish-images`
+  succeeded, without the latest flag. A failed image leg leaves the draft and fails the job.
+  `desktop-apps` and `promote-release` are gone from this workflow.
+- The update check (`middleware/src/update/releaseLookup.ts`) reads the release list and offers the
+  highest published version that is no draft and no prerelease. A kernel older than this still reads
+  `releases/latest`; move it once with the version typed in (`POST /api/v1/admin/update`).
+- `desktop-apps.yml` runs on request (Actions → Desktop apps → Run workflow, with the tag). Its new
+  `flag-latest` job puts the latest flag on the highest published release that carries the macOS
+  feed. The flag is what desktop apps and the `releases/latest` download links follow; it no
+  longer names the newest release.
+
+No migration, no new ENV variable.
 ### CI — images are built on a runner of their own architecture (2026-12-03)
 
 `publish-images.yml` built both architectures of an image in one job and emulated arm64. Of the 46
