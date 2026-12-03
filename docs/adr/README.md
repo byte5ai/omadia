@@ -349,19 +349,19 @@ that date.
 | 0362 | [The product name is idaria: a hard cut with a one-time instance migration](0362-product-name-is-idaria.md) | Accepted | 2026-11-29 |
 | 0363 | [byte5's own instance runs released images on Azure; the Fly instance and its deploy script are retired](0363-byte5s-own-instance-runs-released-images-on-azure.md) | Accepted | 2026-11-30 |
 | 0364 | [The operator UI lives in its own repository; the core pins a commit and publishes the image under the unchanged name](0364-operator-ui-lives-in-its-own-repository-core-pins-a-commit.md) | Accepted | 2026-11-30 |
-| 0365 | [The public registry default is registry.idaria.ai; hub.idaria.ai stays a working alias](0365-public-registry-default-is-registry-idaria-ai.md) | Proposed | 2026-12-01 |
-| 0366 | [The instance default agent holds only the base modules; every further capability is an explicit grant](0366-the-instance-default-agent-holds-only-the-base-modules.md) | Proposed | 2026-12-01 |
-| 0367 | [The host themes plugin UIs; core keeps the vocabulary and the fallback](0367-plugin-ui-theme-comes-from-the-host-core-keeps-the-vocabulary.md) | Proposed | 2026-12-01 |
-| 0368 | [Running turns are a process-local list of metadata that operators read by polling](0368-running-turns-are-a-process-local-list-read-by-operators.md) | Proposed; Superseded in part by [0371](0371-a-non-streamed-turn-lists-the-tools-its-own-loop-runs.md); refined by [0376](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) | 2026-12-02 |
-| 0369 | [A pull request that only moves the operator UI pin skips the core suites](0369-a-pin-only-pull-request-skips-the-core-suites.md) | Proposed | 2026-12-02 |
-| 0370 | [Releases are tagged one at a time; their artifacts build in parallel and never move a pointer backwards](0370-releases-are-tagged-one-at-a-time-and-built-in-parallel.md) | Proposed | 2026-12-02 |
-| 0371 | [A non-streamed turn lists the tools its own loop runs](0371-a-non-streamed-turn-lists-the-tools-its-own-loop-runs.md) | Proposed | 2026-12-03 |
-| 0372 | [A release is published when its images are pushed; desktop installers are built on request and carry the latest flag](0372-a-release-is-published-with-its-images-desktop-installers-on-request.md) | Proposed | 2026-12-03 |
-| 0373 | [Images are built on a runner of their own architecture and joined by digest](0373-images-are-built-on-a-runner-of-their-own-architecture.md) | Proposed | 2026-12-03 |
-| 0374 | [Image dependency layers survive code changes; the build stamp is the last layer](0374-image-dependency-layers-survive-code-changes.md) | Proposed | 2026-12-03 |
-| 0375 | [The middleware suite runs as parallel jobs behind one required check](0375-the-middleware-suite-runs-as-parallel-jobs-behind-one-required-check.md) | Proposed | 2026-12-03 |
-| 0376 | [A running turn names its origin and the turn that asked](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) | Proposed | 2026-12-03 |
-| 0377 | [An agent may carry an area, for grouping the workforce only](0377-an-agent-may-carry-an-area-for-grouping-only.md) | Proposed | 2026-12-03 |
+| 0365 | [The public registry default is registry.idaria.ai; hub.idaria.ai stays a working alias](0365-public-registry-default-is-registry-idaria-ai.md) | Accepted | 2026-12-01 |
+| 0366 | [The instance default agent holds only the base modules; every further capability is an explicit grant](0366-the-instance-default-agent-holds-only-the-base-modules.md) | Accepted | 2026-12-01 |
+| 0367 | [The host themes plugin UIs; core keeps the vocabulary and the fallback](0367-plugin-ui-theme-comes-from-the-host-core-keeps-the-vocabulary.md) | Accepted | 2026-12-01 |
+| 0368 | [Running turns are a process-local list of metadata that operators read by polling](0368-running-turns-are-a-process-local-list-read-by-operators.md) | Accepted; Superseded in part by [0371](0371-a-non-streamed-turn-lists-the-tools-its-own-loop-runs.md); refined by [0376](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) | 2026-12-02 |
+| 0369 | [A pull request that only moves the operator UI pin skips the core suites](0369-a-pin-only-pull-request-skips-the-core-suites.md) | Accepted | 2026-12-02 |
+| 0370 | [Releases are tagged one at a time; their artifacts build in parallel and never move a pointer backwards](0370-releases-are-tagged-one-at-a-time-and-built-in-parallel.md) | Accepted | 2026-12-02 |
+| 0371 | [A non-streamed turn lists the tools its own loop runs](0371-a-non-streamed-turn-lists-the-tools-its-own-loop-runs.md) | Accepted | 2026-12-03 |
+| 0372 | [A release is published when its images are pushed; desktop installers are built on request and carry the latest flag](0372-a-release-is-published-with-its-images-desktop-installers-on-request.md) | Accepted | 2026-12-03 |
+| 0373 | [Images are built on a runner of their own architecture and joined by digest](0373-images-are-built-on-a-runner-of-their-own-architecture.md) | Accepted | 2026-12-03 |
+| 0374 | [Image dependency layers survive code changes; the build stamp is the last layer](0374-image-dependency-layers-survive-code-changes.md) | Accepted | 2026-12-03 |
+| 0375 | [The middleware suite runs as parallel jobs behind one required check](0375-the-middleware-suite-runs-as-parallel-jobs-behind-one-required-check.md) | Accepted | 2026-12-03 |
+| 0376 | [A running turn names its origin and the turn that asked](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) | Accepted | 2026-12-03 |
+| 0377 | [An agent may carry an area, for grouping the workforce only](0377-an-agent-may-carry-an-area-for-grouping-only.md) | Accepted | 2026-12-03 |
 
 ### The agent model (0012–0022)
 

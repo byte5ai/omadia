@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-02
 - **Deciders:** Marcel Wege (owner), platform engineering
