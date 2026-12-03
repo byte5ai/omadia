@@ -48,6 +48,43 @@ contributions and failures; `renderPlainAnswer` no longer prints "Name: …" blo
 **1.115.0**, channel-sdk **0.3.24**; chat transcripts keep `contributions`. Needs channel-teams
 0.52.0 for the block to disappear from failures there; older versions show nothing twice.
 
+### Feature — operator UI: permission templates for agents (2026-12-03)
+
+The admin-ui pin moves to idaria-admin `2241175` (#29). The permissions dialog of an agent on the
+canvas offers the templates Basis, Fachbereich and Vertraulich: they preset who may use the agent
+(everyone or the people and roles named for it), in which channels, and whether colleagues may
+consult it. Every change is previewed before it is applied; applying writes the availability (with
+its revision, ADR 0277) and the consultation switches. A UI preset only: the kernel knows no
+permission levels and stores none.
+
+### Fix — Teams chat picker: no unrelated hits, no second two-minute wait (2026-12-03)
+
+`GET /v1/operator/agents/:slug/teams/targets?q=` matched the search text inside chat and team ids.
+Meeting chat ids are base64 (`19:meeting_Mzk1ZDI4…`), so words like „mit“, „nge“ or „meeting“ put
+dozens of unrelated, titled meeting chats into the „Bind a conversation“ results (live: 1,393 of
+2,000 chats for „meeting“). Ids are now searched only for id-like text (`:`/`@`, or ≥ 8 hex digits
+and hyphens). The directory cache also serves an expired list at once and renews it in the
+background (stale-while-revalidate, TTL still 15 min; a failed renewal keeps the old list), so only
+the first search after a kernel start waits for the ~2-minute chat enumeration. ADR 0378.
+
+### Tooling — local test environment `scripts/dev-env/idaria-dev` (2026-12-03)
+
+A reusable local environment for end-to-end checks of kernel and admin UI changes, runbook in
+[`docs/local-dev.md`](local-dev.md). `idaria-dev up|down|reset|seed` drives its own compose
+project `idaria-dev` (kernel on 127.0.0.1:8180, pgvector Postgres on 5442), so it runs next to a
+product stack. The kernel is a GHCR tag or an image built from any idaria worktree
+(`--kernel <tag|path>`). `idaria-dev ui <idaria-admin worktree>` runs the operator UI as
+`next dev` against it (port 3410), with a local admin from `ADMIN_BOOTSTRAP_*`. `seed` builds a
+"workforce" through the operator API only: seven agents with every kind of availability, a
+facilitator, a disabled agent, five consultation grants across the disclosure levels, plugin
+grants, two schedules (triggers) and a routine. Teams: `azure-bot` (dry run by default) creates a
+single-tenant Entra app and Azure Bot with the az CLI, `teams` installs the M365 connector and
+channel-teams from the registry, `teams app` renders the app package from the channel-teams
+template, and `tunnel` runs a persistent Microsoft dev tunnel (signed in as the dev app's service
+principal) in front of `tunnel-gate.mjs`, which forwards only the Teams paths to the kernel.
+Settings and secrets live in `~/.idaria-dev/`, never in a checkout; a worktree's
+`middleware/.env` is not read. No product code changes.
+
 ### Feature — operator UI: workforce org chart, agents instead of orchestrators (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `fbcd376` (#28). The agents canvas opens on the org chart

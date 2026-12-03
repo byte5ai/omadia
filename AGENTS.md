@@ -65,6 +65,10 @@ Eigener Klon bzw. Worktree von `byte5ai/idaria-admin`, dort `cp .env.example .en
 (`MIDDLEWARE_URL` zeigt auf den laufenden Kernel, ohne `/api`), `npm install`, `npm run dev`
 (Port 3400). Regeln und Gates stehen in dessen `AGENTS.md`/`CLAUDE.md`.
 
+**End-to-end lokal prüfen (Kernel + UI-Worktree + Seed + Teams-Dev-Bot):**
+`scripts/dev-env/idaria-dev` mit eigenem Compose-Projekt und eigenen Ports, Runbook
+[`docs/local-dev.md`](docs/local-dev.md).
+
 **UI-Änderung ausliefern:** (1) PR in `idaria-admin` mergen, (2) hier einen PR öffnen, der `ref`
 in `admin-ui.json` auf den vollen 40-stelligen Commit setzt. Der CI-Job `admin-ui pin` baut das
 UI-Image aus genau diesem Commit. Ändert der PR nur `admin-ui.json` (und `docs/CHANGELOG.md`), überspringt `ci.yml` die Core-Suiten (ADR 0369); die beiden `audit`-Checks warten dann auf `admin-ui pin` und sind rot, wenn das UI-Image nicht baut. Mit `feat:`/`fix:` im Titel entsteht daraus ein Release.
