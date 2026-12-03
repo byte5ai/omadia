@@ -1,5 +1,5 @@
 // ADR 0369: only a pull request from this repository that changes the operator
-// UI pin and nothing but its changelog line may skip the suites. Every other
+// UI pin and nothing but its changelog fragment (ADR 0380) may skip the suites. Every other
 // case, and every unclear one, runs them.
 //
 // Run: node --test .github/scripts/
@@ -14,9 +14,15 @@ import { decideScope } from './ci-scope.mjs';
 const pr = (files, over = {}) =>
   decideScope({ event: 'pull_request', sameRepository: true, files, ...over });
 
-test('a pin bump with its changelog line skips the suites', () => {
+test('a pin bump with its changelog fragment skips the suites', () => {
   assert.equal(pr(['admin-ui.json']).full, false);
-  assert.equal(pr(['admin-ui.json', 'docs/CHANGELOG.md']).full, false);
+  assert.equal(pr(['admin-ui.json', 'docs/changelog.d/2026-12-03-pin-admin-ui.md']).full, false);
+});
+
+test('a pin bump that writes docs/CHANGELOG.md directly runs the suites (ADR 0380)', () => {
+  assert.equal(pr(['admin-ui.json', 'docs/CHANGELOG.md']).full, true);
+  assert.equal(pr(['admin-ui.json', 'docs/changelog.d/README.md']).full, true);
+  assert.equal(pr(['admin-ui.json', 'docs/changelog.d/nested/2026-12-03-x.md']).full, true);
 });
 
 test('anything beside the pin runs the suites', () => {
@@ -27,8 +33,8 @@ test('anything beside the pin runs the suites', () => {
   assert.equal(pr(['admin-ui.json', 'middleware/admin-ui.json']).full, true);
 });
 
-test('a changelog edit without the pin is no pin bump', () => {
-  assert.equal(pr(['docs/CHANGELOG.md']).full, true);
+test('a changelog fragment without the pin is no pin bump', () => {
+  assert.equal(pr(['docs/changelog.d/2026-12-03-x.md']).full, true);
 });
 
 test('doubt runs the suites', () => {

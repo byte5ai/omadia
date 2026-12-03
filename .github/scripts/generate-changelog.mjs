@@ -21,9 +21,20 @@
 //     `## [x.y.z]` section, insert a generated section in the right place
 //     (newest-first, above the oldest already-documented version). Leaves
 //     [Unreleased] untouched.
+//
+//   fold
+//     Moves every changelog fragment in docs/changelog.d/ (ADR 0380) into
+//     docs/CHANGELOG.md and deletes it. Runs `backfill` first, then puts each
+//     fragment, verbatim, at the top of the version section of the first tag
+//     that contains the commit which added it; a fragment no tag contains yet
+//     goes under [Unreleased]. Newest fragment first within a section.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { FRAGMENT_DIR, isFragmentPath, validateFragment } from './changelog-fragments.mjs';
 
 const CHANGELOG_PATH = 'docs/CHANGELOG.md';
 const REPO_URL = 'https://github.com/byte5ai/idaria';
@@ -168,23 +179,91 @@ function backfill() {
   console.log(`Backfilled ${missing.length} version section(s): ${missing.map((m) => m.version).join(', ')}`);
 }
 
-const [, , mode, ...args] = process.argv;
-
-switch (mode) {
-  case 'notes': {
-    const [fromRef, toRef, outPath] = args;
-    writeFileSync(outPath, categorize(`${fromRef}..${toRef}`));
-    break;
-  }
-  case 'cut': {
-    const [fromRef, toRef, version, date, notesOutPath] = args;
-    cut(fromRef, toRef, version, date, notesOutPath);
-    break;
-  }
-  case 'backfill':
-    backfill();
-    break;
-  default:
-    console.error('Usage: generate-changelog.mjs <notes|cut|backfill> ...');
-    process.exit(1);
+/** The version (without `v`) of the first tag that contains the commit adding `file`, or null. */
+function releasedIn(file) {
+  const added = git(['log', '--diff-filter=A', '--format=%H', '--', file]).trim().split('\n').filter(Boolean);
+  const sha = added.at(-1);
+  if (!sha) return null; // not committed yet
+  const tags = git(['tag', '--contains', sha, '--sort=v:refname', '--list', 'v[0-9]*.[0-9]*.[0-9]*'])
+    .trim()
+    .split('\n')
+    .filter(Boolean);
+  return tags.length ? tags[0].replace(/^v/, '') : null;
 }
+
+/**
+ * Inserts `entries` (fragment bodies) at the top of a section's body.
+ * @param {string} content the changelog
+ * @param {string} heading e.g. `## [Unreleased]` or `## [0.200.0]`
+ * @param {string[]} entries
+ */
+export function insertUnderHeading(content, heading, entries) {
+  const start = content.indexOf(`\n${heading}`);
+  if (start < 0) throw new Error(`fold: ${CHANGELOG_PATH} has no "${heading}" section`);
+  const lineEnd = content.indexOf('\n', start + 1);
+  const block = entries.map((e) => `${e.trim()}\n\n`).join('');
+  return `${content.slice(0, lineEnd + 1)}\n${block}${content.slice(lineEnd + 1).replace(/^\n+/, '')}`;
+}
+
+function fold() {
+  const names = readdirSync(FRAGMENT_DIR)
+    .map((name) => path.posix.join(FRAGMENT_DIR, name))
+    .filter(isFragmentPath)
+    .sort()
+    .reverse();
+  if (!names.length) {
+    console.log(`Nothing to fold — ${FRAGMENT_DIR} holds no fragments.`);
+    return;
+  }
+  for (const file of names) {
+    const problems = validateFragment(path.posix.basename(file), readFileSync(file, 'utf8'));
+    if (problems.length) throw new Error(`fold: ${file}: ${problems.join('; ')}`);
+  }
+
+  backfill();
+
+  const bySection = new Map();
+  for (const file of names) {
+    const version = releasedIn(file);
+    const exists = version && readChangelog().includes(`\n## [${version}]`);
+    const heading = exists ? `## [${version}]` : '## [Unreleased]';
+    bySection.set(heading, [...(bySection.get(heading) ?? []), file]);
+  }
+
+  let content = readChangelog();
+  for (const [heading, files] of bySection) {
+    content = insertUnderHeading(content, heading, files.map((f) => readFileSync(f, 'utf8')));
+  }
+  writeFileSync(CHANGELOG_PATH, content);
+  for (const file of names) rmSync(file);
+  for (const [heading, files] of bySection) console.log(`Folded ${files.length} fragment(s) into ${heading}`);
+}
+
+function main() {
+  const [, , mode, ...args] = process.argv;
+
+  switch (mode) {
+    case 'notes': {
+      const [fromRef, toRef, outPath] = args;
+      writeFileSync(outPath, categorize(`${fromRef}..${toRef}`));
+      break;
+    }
+    case 'cut': {
+      const [fromRef, toRef, version, date, notesOutPath] = args;
+      cut(fromRef, toRef, version, date, notesOutPath);
+      break;
+    }
+    case 'backfill':
+      backfill();
+      break;
+    case 'fold':
+      fold();
+      break;
+    default:
+      console.error('Usage: generate-changelog.mjs <notes|cut|backfill|fold> ...');
+      process.exit(1);
+  }
+}
+
+// Imported by its test for insertUnderHeading; only a direct run acts.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

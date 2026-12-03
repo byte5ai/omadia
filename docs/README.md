@@ -8,19 +8,21 @@ Dieser Ordner ist das kollektive Gedächtnis des idaria-Projekts. Mehrere Agents
 2. **dieses README** — Landkarte
 3. [`architecture.md`](architecture.md): System-Überblick (Component-Map, Request-Flow), Einstieg vor dem Deep-Dive
 4. [`middleware-agent-handoff.md`](middleware-agent-handoff.md) — Vollständige Tech-Übersicht
-5. [`CHANGELOG.md`](CHANGELOG.md) — Was ist zuletzt passiert
+5. [`changelog.d/`](changelog.d/README.md) (neueste Fragmente) und [`CHANGELOG.md`](CHANGELOG.md) — Was ist zuletzt passiert
 6. [`security-architecture.md`](security-architecture.md) — Security-Design-Patterns
 
 ## Dokument-Verzeichnis
 
 | Doc | Scope | Update-Frequenz | Wer pflegt |
 |---|---|---|---|
-| [`/AGENTS.md`](../AGENTS.md) | **Policy** für Multi-Agent-Arbeit | Nur bei Regelwechsel | Jeder, der die Regeln ändert — MIT CHANGELOG-Eintrag |
+| [`/AGENTS.md`](../AGENTS.md) | **Policy** für Multi-Agent-Arbeit | Nur bei Regelwechsel | Jeder, der die Regeln ändert — MIT Changelog-Fragment |
 | [`architecture.md`](architecture.md) | System-Überblick: Component-Map, Request-Flow, Key-Decisions. Die **Landkarte** vor den Deep-Dive-Docs | Bei strukturellen Architektur-Änderungen | Feature-Agents |
 | [`middleware-agent-handoff.md`](middleware-agent-handoff.md) | Architektur, Layout, Commands, Config, Roadmap — der **primäre** Tech-Einstieg | Bei jeder strukturellen Änderung | Feature-Agents |
 | [`upgrading.md`](upgrading.md) | Upgrade- und Migrations-Pfade pro Minor-Version (Env-Vars, Schema, Plugin-API) | Bei jedem Release mit Breaking Changes | Release-Thread |
 | [`rca/`](rca/) | Root-Cause-Analysen für operative Incidents (Template + Index) | Nach jedem Incident | Operator / betroffener Thread |
-| [`CHANGELOG.md`](CHANGELOG.md) | Rolling chronologische Chronik aller signifikanten Änderungen | Nach jeder Aufgabe | Der Agent, der die Änderung macht |
+| [`changelog.d/`](changelog.d/README.md) | Changelog-Fragmente: ein File pro PR (`<YYYY-MM-DD>-<slug>.md`), die laufende Chronik aller signifikanten Änderungen (ADR 0380) | Nach jeder Aufgabe | Der Agent, der die Änderung macht |
+| [`CHANGELOG.md`](CHANGELOG.md) | Spiegel der Releases; Fragmente werden per `generate-changelog.mjs fold` hineingefaltet. **Nie direkt schreiben** | Beim Fold-PR (Label `changelog-fold`) | Wer foldet |
+| [`changelog-journal-2026-07-06-to-2026-12-03.md`](changelog-journal-2026-07-06-to-2026-12-03.md) | Eingefrorenes Journal: der frühere `[Unreleased]`-Block (721 Einträge, alle ausgeliefert) | Nie | — |
 | [`security-architecture.md`](security-architecture.md) | Security-Design-Patterns (Vault-Credentials, Proxy-Routes, Scope-Locked Sub-Agents, signed URLs) | Bei Security-Architektur-Änderungen | Security-Thread |
 | [`model-gateway-call-sites.md`](model-gateway-call-sites.md) | Jede Modell-Aufrufstelle mit ihrem Ausführungskontext (Spec 2042 §5.10, #2053) und die Lücken bis zum `enforce`-Schritt | Bei jeder neuen Modell-Aufrufstelle | Wer die Aufrufstelle einführt |
 | [`creating-plugins.md`](creating-plugins.md) | HowTo: Plugin bauen (Scaffold → Manifest → ZIP) + Publish auf den Hub | Bei Änderungen am Package-Contract / Publish-Flow | Plugin-/Registry-Thread |
@@ -42,7 +44,7 @@ Werden aktiv gepflegt, müssen stimmen:
 - `AGENTS.md`
 - `docs/README.md`
 - `docs/middleware-agent-handoff.md`
-- `docs/CHANGELOG.md`
+- `docs/changelog.d/` (Fragmente) und `docs/CHANGELOG.md`
 - `docs/security-architecture.md`
 
 > Operator-UI: Quellcode, Tests und i18n-Kataloge liegen seit 2026-11-30 in [`byte5ai/idaria-admin`](https://github.com/byte5ai/idaria-admin) (ADR 0364). Dieses Repo pinnt den ausgelieferten Commit in `admin-ui.json`; `node scripts/admin-ui-checkout.mjs` holt ihn nach `./web-ui`.
@@ -61,11 +63,11 @@ Werden aktiv gepflegt, müssen stimmen:
 
 Wenn du einen Fakt dokumentieren willst und keinen passenden Ort findest:
 1. Prüfe die Tabelle oben
-2. Zweifel → `docs/CHANGELOG.md` + Hinweis „gehört eigentlich nach X"
+2. Zweifel → Changelog-Fragment in `docs/changelog.d/` + Hinweis „gehört eigentlich nach X"
 3. Konsolidierung erfolgt später — wichtig ist, dass der Fakt persistiert ist
 
 ## Meta-Regel
 
-Jede signifikante Änderung an diesem Repo erzeugt **mindestens** einen CHANGELOG-Eintrag. Viele erzeugen zusätzlich einen thematischen Doc-Update. **Kein CHANGELOG-Eintrag = Aufgabe nicht fertig.**
+Jede signifikante Änderung an diesem Repo erzeugt **mindestens** ein Changelog-Fragment (`docs/changelog.d/`, ADR 0380). Viele erzeugen zusätzlich einen thematischen Doc-Update. **Kein Changelog-Fragment = Aufgabe nicht fertig.**
 
 — byte5

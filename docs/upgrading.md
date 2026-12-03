@@ -1,7 +1,9 @@
 # Upgrade and migration guide
 
 How to move an idaria deployment from one version to the next.
-[`CHANGELOG.md`](CHANGELOG.md) records *what* changed; this guide covers *how
+[`CHANGELOG.md`](CHANGELOG.md) and the GitHub Release notes record *what*
+changed (entries not folded yet sit in [`changelog.d/`](changelog.d/README.md));
+this guide covers *how
 to migrate*: renamed environment variables, schema changes, removed config
 keys, and shifts in the plugin API.
 
@@ -17,7 +19,8 @@ keys, and shifts in the plugin API.
 ## General upgrade steps
 
 1. Read the section for your target version below, plus the
-   [`CHANGELOG.md`](CHANGELOG.md) entries since your current one.
+   [`CHANGELOG.md`](CHANGELOG.md) entries (or GitHub Release notes) since your
+   current one.
 2. Back up your Postgres volume, your `VAULT_KEY` and your
    `CREDENTIAL_KEYCHAIN_KEY`.
 3. Pull the new image. Pin a release with `IDARIA_VERSION`, see the

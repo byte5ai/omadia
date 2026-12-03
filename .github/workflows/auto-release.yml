@@ -44,7 +44,8 @@ name: auto-release
 # release for someone to merge by hand (exactly the manual step this is
 # supposed to remove) — both worse than the problem. `docs/CHANGELOG.md`
 # stays a periodically-refreshed mirror: run
-# `node .github/scripts/generate-changelog.mjs backfill` locally when you
+# `node .github/scripts/generate-changelog.mjs fold` locally (it backfills
+# missing tags and folds the docs/changelog.d/ fragments, ADR 0380) when you
 # want it caught up; GitHub Releases are the automated source of truth.
 #
 #   fix:                      -> patch  (0.2.0 -> 0.2.1)
