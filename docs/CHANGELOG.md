@@ -54,6 +54,14 @@ stage (the runtime install had already removed it); it is about a third smaller.
 amd64 image leg and write none: their pull-request-scoped entries had pushed the repository
 to 13 GB of Actions cache against a 10 GB limit and evicted main's (ADR 0374).
 
+### Chore — one script provides the SDK checkout for plugin repositories (2026-12-03)
+
+`scripts/plugin-sdk-setup.mjs` clones the core into `~/.idaria/plugin-sdk`, builds it there and links
+it as the sibling (`odoo-bot` by default) from which the plugin repositories resolve `@idaria/*`. The
+packages are on no registry (ADR 0158). Until now that sibling was linked by hand, last to a build
+under `/tmp` that a reboot removes. The script refuses a temporary directory. See
+`docs/creating-plugins.md`, section 0.
+
 ### Fix — operator UI on @xyflow/react 13 and current dependencies (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `255a55e` (#27, Dependabot rollup). The agent canvas and the
