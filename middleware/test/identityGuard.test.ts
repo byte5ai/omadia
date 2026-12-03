@@ -13,6 +13,7 @@ import {
   SentenceGate,
   completeSentencePrefix,
   type IdentityJudge,
+  type IdentityJudgeRequest,
   type IdentityGuardResult,
 } from '../packages/harness-orchestrator/src/identityGuard/guard.js';
 import { parseJudgeVerdict } from '../packages/harness-orchestrator/src/identityGuard/llmJudge.js';
@@ -287,6 +288,53 @@ describe('identity guard — streaming', () => {
       assert.equal(gate.releasedText, first);
     });
   }
+
+  it('ADR-0379: after a consult everything is judged, named or not, with the colleague\'s name', async () => {
+    const seen: Array<readonly string[]> = [];
+    const judging = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: {
+        judge: async ({ text, colleagues }) => {
+          seen.push(colleagues);
+          return { verdict: text.includes('empfiehlt') ? 'block' : 'pass' };
+        },
+      },
+    });
+    const text = 'Er hat geantwortet. Er empfiehlt Q3.';
+    // Without a consultation the text names nobody: no judge, as before.
+    assert.equal((await streamThroughGate(text, 3, judging)).visible, text);
+    assert.equal(seen.length, 0);
+
+    for (const seed of CHUNK_SEEDS) {
+      const gate = new SentenceGate(judging, () => ['Mira']);
+      for (const part of chunk(text, seed)) assert.equal((await gate.push(part)).kind, 'hold');
+      assert.equal((await gate.finish()).kind, 'blocked', `seed ${seed}`);
+      assert.equal(gate.releasedText, '');
+    }
+    assert.equal((await judging.check(text, undefined, ['Mira'])).outcome, 'blocked', 'buffered answers too');
+    assert.ok(seen.every((names) => names.includes('Mira')));
+  });
+
+  it('a colleague named outside the judge\'s excerpt still reaches the judge by name', async () => {
+    const requests: IdentityJudgeRequest[] = [];
+    const judging = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: { judge: async (request) => { requests.push(request); return { verdict: 'pass' }; } },
+    });
+    const far = `Mira kann helfen. ${'Das ist ein Satz. '.repeat(600)}Er empfiehlt Q3.`;
+    assert.ok(far.length > 8_000);
+    await judging.check(far);
+    await judging.check(far.replace('Mira kann helfen. ', ''), undefined, ['Strategist']);
+    assert.deepEqual(requests.map((r) => r.colleagues), [['Mira'], ['Strategist']]);
+  });
+
+  it('a deliberate silence after a consult asks no judge', async () => {
+    const failing = new IdentityGuard({ speaker: assistant, directory });
+    assert.equal((await failing.check('NO_REPLY', undefined, ['Mira'])).outcome, 'pass');
+    assert.equal((await failing.check('Fertig.', undefined, ['Mira'])).outcome, 'unavailable', 'anything else fails closed');
+  });
 
   it('a sentence ends at punctuation plus whitespace or a line break, not at a decimal point', () => {
     assert.equal(completeSentencePrefix('Die Summe ist 3.5 Mio'), '');

@@ -19,6 +19,8 @@
 
 import type { AgentSpeaker } from '@idaria/plugin-api';
 
+import { NO_REPLY_SENTINEL } from '@idaria/channel-sdk';
+
 import {
   IdentityGuardPatterns,
   type GuardDirectoryEntry,
@@ -121,8 +123,10 @@ export class IdentityGuard {
    * one adds nothing, so the earlier verdict stands without a model call. Any
    * other one is judged with the whole text, also when it names nobody: a
    * pronoun may refer to a colleague mentioned before.
+   * `consulted`: colleagues the agent asked in this turn (ADR-0379). Then every
+   * text is judged, named or not, and the judge is told their names.
    */
-  async check(text: string, segment?: string): Promise<IdentityGuardResult> {
+  async check(text: string, segment?: string, consulted: readonly string[] = []): Promise<IdentityGuardResult> {
     const started = this.now();
     const deterministic = this.patterns.check(text);
     if (deterministic.verdict === 'block') {
@@ -134,7 +138,10 @@ export class IdentityGuard {
         latencyMs: this.now() - started,
       };
     }
-    if (!deterministic.suspicious || (segment !== undefined && segment.trim().length === 0)) {
+    const isPlain = !deterministic.suspicious && consulted.length === 0;
+    // Nothing said, or the agent's deliberate silence: nothing to attribute.
+    const isSilent = (segment ?? text).trim().length === 0 || text.trim() === NO_REPLY_SENTINEL;
+    if (isPlain || isSilent) {
       return { outcome: 'pass', latencyMs: this.now() - started, modelLayer: false };
     }
     const judge = this.options.judge;
@@ -148,7 +155,9 @@ export class IdentityGuard {
         {
           text: masked,
           speakerName: this.options.speaker.displayName,
-          colleagues: deterministic.mentions,
+          // From the whole text and the turn, so a name outside the judge's
+          // excerpt still reaches it.
+          colleagues: [...new Set([...deterministic.mentions, ...consulted])],
         },
         signal,
       );
@@ -224,7 +233,11 @@ export class SentenceGate {
   private releasedSuspicious = false;
   private readonly latencies: number[] = [];
 
-  constructor(private readonly guard: IdentityGuard) {}
+  /** `consulted`: the colleagues the turn has asked so far, read per check. */
+  constructor(
+    private readonly guard: IdentityGuard,
+    private readonly consulted: () => readonly string[] = () => [],
+  ) {}
 
   /** Text released so far. */
   get releasedText(): string {
@@ -241,7 +254,8 @@ export class SentenceGate {
     this.buffer += delta;
     const complete = completeSentencePrefix(this.buffer);
     if (complete.length === 0) return { kind: 'hold' };
-    if (this.releasedSuspicious && complete.length < JUDGED_PORTION_CHARS) return { kind: 'hold' };
+    const needsJudge = this.releasedSuspicious || this.consulted().length > 0;
+    if (needsJudge && complete.length < JUDGED_PORTION_CHARS) return { kind: 'hold' };
     return this.release(complete);
   }
 
@@ -281,6 +295,7 @@ export class SentenceGate {
     const result = await this.guard.check(
       this.released + chunk,
       this.released.length > 0 ? chunk : undefined,
+      this.consulted(),
     );
     this.latencies.push(result.latencyMs);
     if (usedModelLayer(result)) this.judged = true;

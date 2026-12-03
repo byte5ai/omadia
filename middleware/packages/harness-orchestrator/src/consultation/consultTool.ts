@@ -19,6 +19,7 @@ import type { TurnOrigin } from '@idaria/channel-sdk';
 
 import { turnContext } from '../turnContext.js';
 import type { DomainTool } from '../tools/domainQueryTool.js';
+import { currentAnswerRecordGate } from '../identityGuard/answerRecordGate.js';
 import { addTurnLabels, currentDiscretion, resolvedTurnLabels } from '../discretion/turnLabels.js';
 import { UNKNOWN_READERS, type LabelSet, type Readers } from '../discretion/labels.js';
 import { isConsultationRunOf } from './consultationScope.js';
@@ -239,11 +240,17 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
         state.calls += 1;
         state.sequence = sequence;
       }
+      // The guard outside this turn judges all that A says from here on, after
+      // a refusal too: words of a colleague can be invented without an answer.
+      const slug = agent.trim();
+      currentAnswerRecordGate()?.noteConsulted(
+        port.targetsFor(agentSlug).find((target) => target.slug === slug)?.displayName ?? slug,
+      );
       const discretion = currentDiscretion();
       const outcome = await port.consult({
         fromAgentSlug: agentSlug,
         fromTurnId: ctx.turnId,
-        toAgentSlug: agent.trim(),
+        toAgentSlug: slug,
         request: request.trim(),
         callsThisTurn,
         sequence,

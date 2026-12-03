@@ -37,6 +37,7 @@ import {
   checkFlow,
   currentConsultation,
   currentLiveTurnId,
+  currentRoutedSender,
   decideDisclosure,
   existenceText,
   labelSummary,
@@ -53,6 +54,7 @@ import {
   type ConsultationRunScope,
   type DiscretionAuditEntry,
   type LabelSet,
+  type RoutedSender,
   today,
 } from '@idaria/orchestrator';
 
@@ -96,6 +98,11 @@ export interface ConsultationBrokerDeps {
   readonly getRegistry: () => ConsultRegistry | undefined;
   /** ADR-0379 — where B speaks for itself. `undefined` (not wired yet) = nowhere. */
   readonly getDelivery: () => ContributionDelivery | undefined;
+  /**
+   * May this sender address the agent (its availability)? Decides only what a
+   * `not_connected` refusal tells, never whether B is consulted. Absent = no.
+   */
+  readonly isAvailableTo?: (agentId: string, sender: RoutedSender) => boolean;
   readonly audit?: (entry: DiscretionAuditEntry) => void;
   /** Deadline of B's run. Default 120 s. */
   readonly timeoutMs?: number;
@@ -325,7 +332,12 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     });
     if (!delivery || connection?.connected !== true) {
       const cause = connection?.connected === false ? connection.cause : 'no_conversation';
-      return { ok: false, outcome: refused('not_connected', notConnectedMessage(cause, speakerOf(to).displayName)) };
+      const sender = currentRoutedSender();
+      const isAvailable = sender !== undefined && deps.isAvailableTo?.(to.agent.id, sender) === true;
+      return {
+        ok: false,
+        outcome: refused('not_connected', notConnectedMessage(cause, isAvailable ? speakerOf(to).displayName : undefined)),
+      };
     }
     // Spec §5.4 step 5 — no consultation without an active audience floor.
     if (!turnContext.current()?.audienceFloor) {

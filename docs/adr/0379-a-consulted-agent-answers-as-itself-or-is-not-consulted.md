@@ -51,8 +51,13 @@ Chosen option: **A**.
    Everything else, and everything that cannot be determined, is not connected.
 2. **Refusal:** `not_connected`, a typed `consult` result with the reason and what the person can
    do (write to B, add B to the conversation, use the web chat). A explains it and does not answer
-   in B's place.
-3. **B's availability for the person is not checked.** The operator's grant A→B decides, as before.
+   in B's place. The reason and the ways out are told **only when B is available to the person who
+   asks** (owner decision 2026-12-03): the availability routing applies, for the sender the turn was
+   routed for (`currentRoutedSender`, kept by `managementChatAgent`; `TurnOrigin.principal` is another
+   form in Teams). Otherwise, also when the sender is unknown, A learns neither the name nor a cause
+   and says only that it cannot ask a colleague here.
+3. **B's availability does not decide whether B is consulted.** The operator's grant A→B decides, as
+   before; availability only decides what a refusal tells.
 4. **Delivery:** in a messenger the kernel posts B's answer through B's bot while A's turn runs,
    with B's words only and the AI marking every own-identity post carries. In the web chat the
    contribution travels on the answer and the UI shows it as B's own message.
@@ -79,6 +84,9 @@ Chosen option: **A**.
    looked at, everything that follows goes to the judge with the whole answer, in portions of at
    least 1,500 characters (`JUDGED_PORTION_CHARS`) and at the end. That also closes the same gap for
    plain mentions, at the price of less fluent streaming after one and at least one more judge call.
+   After a `consult` in the turn, answered or refused, the whole answer is judged whether it names
+   anybody or not ("Er hat geantwortet. Er empfiehlt Q3."). The judge gets the names of the colleagues
+   asked or mentioned explicitly, because its excerpt is the last 8,000 characters.
 
 ### Accepted consequences
 

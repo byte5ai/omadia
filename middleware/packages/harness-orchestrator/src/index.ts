@@ -1209,6 +1209,7 @@ export * from './discretion/seededTurn.js';
 export * from './discretion/fieldRights.js';
 export * from './privacyAudience.js';
 // Spec 2042 §5.4 (#2047) — consultation instead of delegation.
+export * from './routing/routedSender.js';
 export * from './consultation/consultationScope.js';
 export * from './consultation/consultTool.js';
 export * from './discretion/toolFlow.js';

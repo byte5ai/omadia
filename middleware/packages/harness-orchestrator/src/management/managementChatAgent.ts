@@ -20,6 +20,7 @@ import {
 } from '@idaria/channel-sdk';
 import { SYSTEM_SPEAKER, type NoticeAgentRef, type SystemNotice } from '@idaria/plugin-api';
 
+import { runAsRoutedSender, runGeneratorAsRoutedSender, type RoutedSender } from '../routing/routedSender.js';
 import { buildSystemNotice } from './systemNotices.js';
 
 export interface ManagementTurnContext {
@@ -86,13 +87,19 @@ export function managementChatAgent(
 ): ChatAgent {
   const fallbackNotice = (): SystemNotice =>
     refusal ?? buildSystemNotice('no_agent', context.locale ? { locale: context.locale } : {});
+  const sender: RoutedSender = {
+    channelType: context.channelType,
+    ...(context.principal !== undefined ? { principal: context.principal } : {}),
+  };
   // The sender's language reaches the agent's own notices (identity guard).
   const withLocale = <I extends { locale?: string }>(input: I): I =>
     input.locale === undefined && context.locale !== undefined ? { ...input, locale: context.locale } : input;
   const chat = async (input: Parameters<ChatAgent['chat']>[0]): Promise<SemanticAnswer> => {
     const notice = await commandNotice(input.userMessage, context);
     if (notice) return systemNoticeAnswer(notice);
-    return inner ? inner.chat(withLocale(input)) : systemNoticeAnswer(fallbackNotice());
+    return inner
+      ? runAsRoutedSender(sender, () => inner.chat(withLocale(input)))
+      : systemNoticeAnswer(fallbackNotice());
   };
   async function* chatStream(
     input: Parameters<ChatAgent['chatStream']>[0],
@@ -107,7 +114,7 @@ export function managementChatAgent(
       yield systemNoticeDone(fallbackNotice());
       return;
     }
-    yield* inner.chatStream(withLocale(input), observer);
+    yield* runGeneratorAsRoutedSender(sender, () => inner.chatStream(withLocale(input), observer));
   }
   if (!inner) return { chat, chatStream };
   return new Proxy(inner, {

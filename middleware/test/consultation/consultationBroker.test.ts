@@ -16,6 +16,7 @@ import {
   consultationAllowsTool,
   currentConsultation,
   readersOf,
+  runAsRoutedSender,
   turnContext,
   unionLabels,
   type ConsultRequest,
@@ -580,6 +581,7 @@ describe('consultation broker', () => {
   });
 
   it('ADR-0379: a colleague that is not connected is refused before it runs, with the reason', async () => {
+    const asked: unknown[] = [];
     const { store, calls } = fakeStore({ grant: grant() });
     const seen: Seen[] = [];
     const registry = new Map([
@@ -591,13 +593,34 @@ describe('consultation broker', () => {
         ...webPersonaDelivery(),
         connect: async () => ({ connected: false, cause: 'direct_conversation' }),
       }),
+      isAvailableTo: (agentId, sender) => {
+        asked.push([agentId, sender]);
+        return sender.principal === 'user:anna@example.com';
+      },
       store,
       getRegistry: () => registry,
     });
-    const out = await inTurn(() => broker.consult(request()));
+    const out = await inTurn(() =>
+      runAsRoutedSender({ channelType: 'teams', principal: 'user:anna@example.com' }, () => broker.consult(request())),
+    );
     assert.ok(out.kind === 'refused');
     assert.equal(out.reason, 'not_connected');
     assert.match(out.message, /Ben is not connected to this conversation: this is a one-to-one chat/);
+    assert.deepEqual(asked, [['b', { channelType: 'teams', principal: 'user:anna@example.com' }]]);
+
+    // Not available to the person, or nobody known to ask: no name, no way out.
+    const hidden = [
+      await inTurn(() =>
+        runAsRoutedSender({ channelType: 'teams', principal: 'user:other@example.com' }, () => broker.consult(request())),
+      ),
+      await inTurn(() => broker.consult(request())),
+    ];
+    for (const refusal of hidden) {
+      assert.ok(refusal.kind === 'refused');
+      assert.equal(refusal.reason, 'not_connected');
+      assert.doesNotMatch(refusal.message, /ben|one-to-one|group|directly/i);
+      assert.match(refusal.message, /Ich kann hier keinen Kollegen dazu fragen\./);
+    }
     assert.equal(seen.length, 0, 'the colleague never ran');
     assert.equal(calls.length, 0, 'and no call was counted');
 

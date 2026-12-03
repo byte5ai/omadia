@@ -18,7 +18,7 @@
  * layer sees the text with the restored values masked again.
  */
 
-import type { ChatAgent, ChatStreamEvent, SemanticAnswer } from '@idaria/channel-sdk';
+import { withoutFoldedAiDisclosure, type ChatAgent, type ChatStreamEvent, type SemanticAnswer } from '@idaria/channel-sdk';
 import {
   SYSTEM_SPEAKER,
   type AgentSpeaker,
@@ -112,7 +112,7 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
       return answer;
     }
     const text = proseToCheck(answer);
-    const result = await emitter.guardFor(answer.maskedValues).check(text);
+    const result = await emitter.guardFor(answer.maskedValues).check(text, undefined, recordGate.consulted);
     const outcome = await emitter.emit(
       {
         type: 'prose',
@@ -149,8 +149,8 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
     input: Parameters<ChatAgent['chatStream']>[0],
     observer?: Parameters<ChatAgent['chatStream']>[1],
   ): AsyncGenerator<ChatStreamEvent> {
-    const gate = new SentenceGate(emitter.guardFor());
     const recordGate = new AnswerRecordGate();
+    const gate = new SentenceGate(emitter.guardFor(), () => recordGate.consulted);
     let failure: Exclude<IdentityGuardResult, { outcome: 'pass' }> | undefined;
     let judged = false;
     let doneLatency = 0;
@@ -194,11 +194,13 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
         // `done.answer` is authoritative and may differ from the preview
         // (privacy render, folded disclosure): check what was not checked.
         const released = gate.releasedText;
-        const checked = proseToCheck(event);
-        const segment = checked.startsWith(released) ? checked.slice(released.length) : undefined;
+        // The folded AI disclosure is the harness's sentence, not prose.
+        const checked = withoutFoldedAiDisclosure(proseToCheck(event), event.aiDisclosure);
+        const segment = checked.startsWith(released.trimEnd()) ? checked.slice(released.trimEnd().length) : undefined;
         const result = await emitter.guardFor(event.maskedValues).check(
           checked,
           segment !== undefined && released.length > 0 ? segment : undefined,
+          recordGate.consulted,
         );
         emitter.reportGuardResult(result);
         doneLatency = result.latencyMs;

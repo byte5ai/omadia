@@ -15,6 +15,10 @@ import {
   type ConsultRequest,
   type ConsultationPort,
 } from '../../packages/harness-orchestrator/src/consultation/consultTool.js';
+import {
+  AnswerRecordGate,
+  runWithAnswerRecordGate,
+} from '../../packages/harness-orchestrator/src/identityGuard/answerRecordGate.js';
 import { turnContext } from '../../packages/harness-orchestrator/src/turnContext.js';
 
 const MAX_PER_TURN = 2;
@@ -99,5 +103,24 @@ describe('consult tool: per-turn budget under parallel calls', () => {
     );
     assert.deepEqual(state.contributions, []);
     assert.match(result, /^\[contribution c1 from Ben: the user has it as Ben's own message\./);
+  });
+
+  it('ADR-0379: a consult, answered or refused, tells the identity guard whom the agent asked', async () => {
+    const refusing: ConsultationPort = {
+      targetsFor: () => [{ slug: 'ben', displayName: 'Ben' }],
+      consult: async () => ({ kind: 'refused', reason: 'not_connected', message: 'not here' }),
+    };
+    const gate = new AnswerRecordGate();
+    await runWithAnswerRecordGate(gate, () =>
+      turnContext.run(
+        {
+          turnId: 'turn-1',
+          turnDate: '2026-11-20',
+          audienceFloor: (async () => ({ capabilities: new Set<string>() })) as never,
+        },
+        () => createConsultTool(refusing, 'anna').handle({ agent: 'ben', request: 'Q?' }),
+      ),
+    );
+    assert.deepEqual(gate.consulted, ['Ben']);
   });
 });

@@ -168,6 +168,8 @@ import {
   buildSystemNotice,
   ChannelResolver as ManagementChannelResolver,
   KernelAgentSelectionService,
+  ADDRESSABLE_STATUS,
+  ManagementRouter,
   emitterOf,
   setRoleMembership,
   speakerFor,
@@ -1806,6 +1808,18 @@ async function main(): Promise<void> {
   const consultationBroker = createConsultationBroker({
     store: consultationStore,
     getDelivery: () => contributionDeliveryRef.current,
+    // The same availability routing applies (spec 2042 §5.3).
+    isAvailableTo: (agentId, sender) => {
+      const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
+      const agent = view?.agentById(agentId);
+      return (
+        view !== undefined &&
+        agent !== undefined &&
+        !agent.deleted &&
+        agent.status === ADDRESSABLE_STATUS &&
+        new ManagementRouter({ view }).isAvailable(agent, sender)
+      );
+    },
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
     log: (m) => console.log(m),
