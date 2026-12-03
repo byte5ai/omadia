@@ -93,10 +93,14 @@ export interface SemanticAnswer {
   systemNotice?: SystemNotice;
 
   /**
-   * #2047 — colleagues' delivered contributions, in order (spec 2042 §5.4).
-   * Each is the consulted agent's own verbatim block, attributed to it; the
-   * speaking agent's `text` refers to one only by its id. A failed
-   * contribution is shown as failed, never dropped.
+   * #2047 / ADR-0379 — colleagues' contributions the harness did not post
+   * itself, in order. A consulted agent speaks through its own identity, so a
+   * messenger finds nothing here but failures:
+   *  - `delivered` (web chat): show it as the colleague's OWN message, its
+   *    words unchanged, never as a block inside the speaking agent's message;
+   *  - `failed`: show `text`, the harness's line that the colleague could not
+   *    answer; never drop it.
+   * What a colleague's own bot already posted is not listed.
    */
   contributions?: readonly Contribution[];
 

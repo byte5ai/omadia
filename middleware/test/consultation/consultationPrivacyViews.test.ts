@@ -29,6 +29,7 @@ import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/c
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
 import { RAW_EMAIL, countingService, echoingProvider, textResponse } from '../_helpers/privacyEgressHarness.js';
 import { toolResultContents } from '../_helpers/replayTurnFixture.js';
+import { webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 
 /** A `user:` principal; `makePrincipal` only refuses an empty id. */
 function user(id: string): Principal {
@@ -140,6 +141,7 @@ async function consultation(opts: { readonly denied?: string; readonly group?: b
     ['ben', entry('b', 'ben', 'Ben', ben)],
   ]);
   const broker = createConsultationBroker({
+    getDelivery: webPersonaDelivery,
     store: {
       getSwitches: async () => ({ consultable: true, mayConsult: true }),
       getGrant: async () => grant(),

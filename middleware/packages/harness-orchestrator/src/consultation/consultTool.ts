@@ -9,9 +9,9 @@
  *
  * What reaches A's model is the masked model view: this tool runs as a domain
  * tool, so A's privacy shield interns the returned text exactly as it interns
- * any sub-agent narration. What reaches the user is B's contribution, kept on
- * the turn and delivered by the harness, attributed to B. A refers to it only
- * by its id.
+ * any sub-agent narration. What reaches the user is B's contribution as B's
+ * own message (ADR-0379): posted through B's bot while A's turn runs, or
+ * carried with the answer where the UI shows every agent as its own persona.
  */
 
 import type { Contribution } from '@idaria/plugin-api';
@@ -61,6 +61,7 @@ export type ConsultRefusalReason =
   | 'may_not_consult'
   | 'no_grant'
   | 'channel_not_granted'
+  | 'not_connected'
   | 'archetype'
   | 'depth'
   | 'turn_budget'
@@ -77,6 +78,11 @@ export type ConsultOutcome =
       readonly contribution: Contribution;
       /** Labels of B's contribution; they join A's turn label set. */
       readonly labels: LabelSet;
+      /**
+       * `own_message`: B's bot already posted it. `answer`: it travels on A's
+       * structured answer (web persona, or a failure B could not post itself).
+       */
+      readonly via: 'own_message' | 'answer';
     };
 
 export interface ConsultationPort {
@@ -89,6 +95,7 @@ export interface ConsultationPort {
 export interface ConsultationTurnState {
   readonly origin?: TurnOrigin;
   readonly userId?: string;
+  /** What still has to travel with A's answer; never what B already posted. */
   readonly contributions: Contribution[];
   /** Calls that ran or are running (the per-turn budget); a refusal gives its slot back. */
   calls: number;
@@ -116,11 +123,14 @@ function describe(targets: readonly ConsultTarget[]): string {
     .map((t) => `- ${t.slug}: ${t.displayName}${t.description ? ` — ${t.description}` : ''}`)
     .join('\n');
   return (
-    'Ask a colleague agent for a contribution. The colleague answers as itself; ' +
-    'its answer is delivered to the user unchanged and attributed to it. You see ' +
-    'a masked copy and refer to it only by its contribution id: never quote, ' +
-    'reword or present it as your own. The colleague gets no access you do not ' +
-    'have yourself. Colleagues you may consult:\n' +
+    'Ask a colleague agent for a contribution. The colleague answers the user ' +
+    'itself, in a message of its own under its own name; you only get a masked ' +
+    'copy. Do not announce, introduce, quote, reword or summarise that message, ' +
+    'never present it as your own and never write the contribution id to the ' +
+    'user. Add only what the user still needs from you. It works only where the ' +
+    'colleague has an identity of its own in this conversation; otherwise the ' +
+    'call is refused with the reason, which you explain to the user. The ' +
+    'colleague gets no access you do not have yourself. Colleagues you may consult:\n' +
     list
   );
 }
@@ -136,9 +146,9 @@ export function contributionModelText(contribution: Contribution): string {
   const name = contribution.speaker.displayName.replace(/[\r\n\]]+/g, ' ').trim();
   const header =
     contribution.status === 'delivered'
-      ? `[contribution ${contribution.id} from ${name}: delivered to the user unchanged. ` +
-        'Refer to it by its id; do not repeat or reword it.]'
-      : `[contribution ${contribution.id} from ${name}: FAILED, shown to the user as failed.]`;
+      ? `[contribution ${contribution.id} from ${name}: the user has it as ${name}'s own message. ` +
+        'Do not announce, repeat or reword it.]'
+      : `[contribution ${contribution.id} from ${name}: FAILED, the user sees that ${name} could not answer.]`;
   return `${header}\n\n${contribution.text}`;
 }
 
@@ -233,7 +243,7 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
         if (state) state.calls -= 1;
         return refusalText(outcome.message);
       }
-      state?.contributions.push(outcome.contribution);
+      if (outcome.via === 'answer') state?.contributions.push(outcome.contribution);
       // A now knows what B contributed: its labels join A's turn.
       addTurnLabels(outcome.labels);
       return contributionModelText(outcome.contribution);

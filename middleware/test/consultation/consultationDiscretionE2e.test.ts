@@ -40,6 +40,7 @@ import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/c
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
 import { textResponse } from '../_helpers/privacyEgressHarness.js';
 import { toolResultContents } from '../_helpers/replayTurnFixture.js';
+import { webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 
 const SECRET = 'P verlässt das Unternehmen zum Monatsende';
 const NOTHING = 'Dazu liegt mir nichts vor.';
@@ -161,6 +162,7 @@ async function consultFromSales(scenario: Scenario) {
     ['ben', entry('b', 'ben', 'Ben', ben)],
   ]);
   const broker = createConsultationBroker({
+    getDelivery: webPersonaDelivery,
     store: {
       getSwitches: async () => ({ consultable: true, mayConsult: true }),
       getGrant: async () => grant(scenario.disclosure),

@@ -43,6 +43,7 @@ import { createDataActionRunner } from '../src/triggers/dataActions.js';
 import { createKernelExecutors } from '../src/triggers/kernelExecutors.js';
 import type { TriggerStore } from '../src/triggers/triggerStore.js';
 import type { Trigger } from '../src/triggers/types.js';
+import { webPersonaDelivery } from './_helpers/contributionDelivery.js';
 
 const runningOf = (slug: string): LiveTurn[] =>
   liveTurns().snapshot().running.filter((turn) => turn.agentSlug === slug);
@@ -225,7 +226,7 @@ describe('live turn origin: consultation', () => {
       ['origin-anna', entry('a', 'origin-anna', {} as ChatAgent)],
       ['origin-ben', entry('b', 'origin-ben', ben)],
     ]);
-    const broker = createConsultationBroker({ store: store(), getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store: store(), getRegistry: () => registry });
     const teams = {
       channelType: 'teams',
       scope: { kind: 'conversation', conversationId: '19:sales@thread.v2' },

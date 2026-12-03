@@ -292,12 +292,12 @@ needs B's access writes to B directly, where B's own rules apply.
      returning a masked view to A is a contract this work implements.
 4. **Delivery of B's contribution.** `SemanticAnswer` carries an ordered list
    `contributions: [{ id, speaker, text, status }]` replacing the singular
-   `delegatedAnswer`. If B has its own identity present in the conversation (for example
-   B's Teams bot is a member), B's contribution is posted by B's identity; otherwise A's
-   message carries it with a plain, natural attribution ("Mira: …"), no chips, footers or
-   buttons. A may add its own text, attributed
-   to A; it cannot remove or rewrite a contribution and refers to it only by its `id`. A
-   failed delivery is shown as failed, never dropped.
+   `delegatedAnswer`. *(Amended 2026-12-03, ADR-0379.)* B must have its own identity in the
+   conversation (B's own bot is a member of the group; in the web chat B's persona);
+   otherwise the consultation is refused (`not_connected`) before B runs. B's contribution
+   is posted by B's identity as B's own message, never inside A's. A may add its own text,
+   attributed to A; it cannot remove or rewrite a contribution. A failed delivery is shown
+   as failed, never dropped.
 5. **Audience floor required.** A consultation runs only when the audience floor is
    active for the turn; without an audience provider the harness refuses the consultation
    with a `system` notice. idaria ships an audience provider enabled by default as part of
@@ -875,7 +875,7 @@ Each existing element keeps its purpose, moved out of the message body:
 |---|---|---|
 | AI disclosure | EU AI Act Art. 50 | Stays as the law requires, in the most discreet form the channel offers. Today the text line appears once per conversation (`middleware/packages/harness-channel-sdk/src/aiDisclosure.ts:249-265`), the structured field on every answer, and Teams adds its own chip to every card. How often channel markers appear becomes an operator setting (#2087); default: today's behaviour until OD-5 is settled. |
 | Verifier badge, system-data chip | Show that facts were checked or come from a system | In details; the agent says how sure it is in words when it matters (§5.8). |
-| "Konsultiert" footer, "Direkte Antwort von" chip | Tamper-evident attribution (#332) | Contributions of other agents appear with a plain attribution in the text or as that agent's own post (§5.4); the full trace stays in details. |
+| "Konsultiert" footer, "Direkte Antwort von" chip | Tamper-evident attribution (#332) | Contributions of other agents appear as that agent's own message (§5.4, ADR-0379). |
 | "Kürzer / Mehr Details" buttons | Change answer length without retyping | Not on every answer; the user just asks ("kürzer bitte"), the agent's verbosity setting covers the default. |
 | "Nächste Varianten" follow-up buttons | Suggest next steps | Only when the agent actually proposes options it expects the user to pick; otherwise the agent offers next steps in words if useful. |
 | Direct-Line buttons | Talk to a sub-agent directly | Gone with Direct Line. |

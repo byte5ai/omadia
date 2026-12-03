@@ -38,6 +38,7 @@ function port(seen: ConsultRequest[]): ConsultationPort {
           status: 'delivered',
         },
         labels: { labels: [] },
+        via: 'answer',
       };
     },
   };
@@ -69,5 +70,34 @@ describe('consult tool: per-turn budget under parallel calls', () => {
     assert.equal(new Set(seen.map((r) => r.sequence)).size, 4);
     // Refused calls give their slot back.
     assert.equal(state.calls, 2);
+  });
+
+  it('ADR-0379: what the colleague posted itself never travels with A\'s answer', async () => {
+    const posting: ConsultationPort = {
+      targetsFor: () => [{ slug: 'ben', displayName: 'Ben' }],
+      consult: async () => ({
+        kind: 'answered',
+        contribution: {
+          id: 'c1',
+          speaker: { kind: 'agent', agentId: 'b', slug: 'ben', displayName: 'Ben' },
+          text: 'ok',
+          status: 'delivered',
+        },
+        labels: { labels: [] },
+        via: 'own_message',
+      }),
+    };
+    const state = createConsultationTurnState({});
+    const result = await turnContext.run(
+      {
+        turnId: 'turn-1',
+        turnDate: '2026-11-20',
+        consultation: state,
+        audienceFloor: (async () => ({ capabilities: new Set<string>() })) as never,
+      },
+      () => createConsultTool(posting, 'anna').handle({ agent: 'ben', request: 'Q?' }),
+    );
+    assert.deepEqual(state.contributions, []);
+    assert.match(result, /^\[contribution c1 from Ben: the user has it as Ben's own message\./);
   });
 });

@@ -48,7 +48,7 @@ describe('speaker name line (INV-4)', () => {
 });
 
 describe('plain answer (criterion 29: telegram is plain text)', () => {
-  it('renders contributions as plain attribution, failed ones too', () => {
+  it('ADR-0379: the words of a colleague are not in the message, only that it could not answer', () => {
     const answer: SemanticAnswer = {
       text: 'Ich habe Jonas gefragt.',
       speaker: mira,
@@ -64,7 +64,7 @@ describe('plain answer (criterion 29: telegram is plain text)', () => {
     };
     assert.equal(
       plain(answer),
-      'Ich habe Jonas gefragt.\n\nJonas: Das Budget reicht.\n\nJonas: Jonas konnte nicht antworten.',
+      'Ich habe Jonas gefragt.\n\nJonas konnte nicht antworten.',
     );
   });
 

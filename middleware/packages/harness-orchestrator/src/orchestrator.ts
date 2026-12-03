@@ -4575,7 +4575,7 @@ export class Orchestrator {
    */
   public async cliDiscretionTurnFields(
     input: ChatTurnInput,
-  ): Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor'>> {
+  ): Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor' | 'consultation'>> {
     const parent = turnContext.current();
     const turnOwner = await resolveTurnOwnerIdentity(this.identityGraph, input, this.identityDirectory?.());
     const runTraceUserId = await resolveRunTraceOwner(
@@ -4585,8 +4585,12 @@ export class Orchestrator {
       turnOwner.originClusterUserId,
     );
     const floorFields = this.audienceFloorFor(input, parent, runTraceUserId);
-    const { discretion } = this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor);
-    return { ...floorFields, discretion };
+    // ADR-0379 — the consultation state too: without the turn's origin no
+    // colleague counts as connected.
+    return {
+      ...floorFields,
+      ...this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor),
+    };
   }
 
   /**

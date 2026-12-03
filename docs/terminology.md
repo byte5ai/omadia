@@ -64,8 +64,8 @@ is no orchestrator agent.
 
 | Term | German | Definition | Not to be confused with |
 |---|---|---|---|
-| **Consultation** | Rückfrage | One agent asking another agent, as a colleague, for a contribution. Off by default, configured per agent and per pair; never gives the asking agent more access than it has itself. | Not delegation to a hidden sub-agent. |
-| **Contribution** | Beitrag | What a consulted agent answers: delivered unchanged and attributed to it. In a facilitation: what a participant contributes (idea, position, vote, commitment …). | |
+| **Consultation** | Rückfrage | One agent asking another agent, as a colleague, for a contribution. Off by default, configured per agent and per pair; possible only where the asked agent has an identity of its own in the conversation; never gives the asking agent more access than it has itself. | Not delegation to a hidden sub-agent. |
+| **Contribution** | Beitrag | What a consulted agent answers: unchanged, as that agent's own message under its own identity (ADR 0379). In a facilitation: what a participant contributes (idea, position, vote, commitment …). | |
 | **Speaker** | Absender | Who a message is from: an agent, or `system`. Stamped by the management layer, never by a model. | |
 | **System notice** | Systemhinweis | A message of the management layer (for example "this agent is not available"), never attributed to an agent. | |
 | **Agent discussion** | Agentendiskussion | A visible conversation between agents in a chat, run by the Conductor, authorised like a consultation. | Not a discussion step of a facilitation. |

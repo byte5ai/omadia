@@ -411,6 +411,35 @@ describe('a CLI turn runs with the in-process discretion state (#2194)', () => {
     }
   });
 
+  it('ADR-0379: a CLI turn knows where it runs for a consultation and carries its contributions', async () => {
+    const { orchestrator } = build(planFromHr);
+    const contribution = {
+      id: 'c1',
+      speaker: { kind: 'agent', agentId: 'b', slug: 'ben', displayName: 'Ben' },
+      text: 'ok',
+      status: 'delivered',
+    } as const;
+    const origins: unknown[] = [];
+    const agent = cliAgentFor(orchestrator, true, {
+      discretionTurnFields: async (input) => {
+        const fields = await orchestrator.cliDiscretionTurnFields(input);
+        origins.push(fields.consultation?.origin);
+        fields.consultation?.contributions.push(contribution);
+        return fields;
+      },
+    });
+    const { input, participants } = groupTurn(['hr-mgr', 'p']);
+    const answer = await turnContext.runWithChatParticipants(participants as never, () => agent.chat(input));
+    assert.deepEqual(origins, [input.origin]);
+    assert.deepEqual(answer.contributions, [contribution]);
+    const events: ChatStreamEvent[] = [];
+    await turnContext.runWithChatParticipants(participants as never, async () => {
+      for await (const ev of agent.chatStream(input)) events.push(ev);
+    });
+    const done = events.find((e) => e.type === 'done');
+    assert.deepEqual(done?.type === 'done' && done.contributions, [contribution]);
+  });
+
   it('chat() of a CLI turn returns the withheld line too', async () => {
     const { orchestrator } = build(planFromHr);
     const agent = cliAgentFor(orchestrator, true);

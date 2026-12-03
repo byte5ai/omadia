@@ -130,10 +130,11 @@ export interface SystemNotice {
 }
 
 /**
- * A colleague's delivered contribution (spec §5.4, ADR-0018): the verbatim,
- * attributed block of a consulted agent. The harness delivers it from that
- * agent's own output; the consulting agent cannot remove or reword it and
- * refers to it only by `id`. Replaces the singular `delegatedAnswer`.
+ * A colleague's contribution (spec §5.4, ADR-0379): what a consulted agent
+ * answered, verbatim. It reaches people as that agent's own message, under its
+ * own identity; the harness takes it from the agent's own output, and the
+ * consulting agent cannot remove or reword it. Never rendered as a block
+ * inside the consulting agent's message.
  */
 export interface Contribution {
   /** Unique within the answer; two consultations of one agent get two ids. */

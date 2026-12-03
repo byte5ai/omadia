@@ -8,6 +8,17 @@ Versioning is SemVer over the **exported type surface**. Removing or narrowing
 an exported type, or adding a required member to an interface a plugin
 implements, is a major.
 
+## 1.115.0 — 2026-12-03
+
+No type changes; the meaning of `Contribution` on an answer changes (ADR-0379, channel-sdk 0.3.24).
+
+- A consulted agent's contribution is its **own message**. In a messenger the kernel posts it through
+  that agent's own bot (`ConversationSendProvider.sendToConversation` with `asChannelKey`), and
+  `SemanticAnswer.contributions` no longer lists it. What the field still carries: `delivered`
+  contributions of the web chat (show each as the colleague's own message) and `failed` ones (show
+  `text`). A channel plugin never renders a contribution as a block inside the asking agent's message.
+- A plugin that stops rendering `delivered` contributions needs this kernel: `compat.core: ">=1.115.0 <2.0"`.
+
 ## 1.114.0 — 2026-11-27
 
 Additive (ADR-0300, #2335; 1.113.0 is W43 #2360, the lander renumbers if needed).

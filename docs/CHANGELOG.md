@@ -36,6 +36,18 @@ changelog.
 
 ## [Unreleased]
 
+### Feature — a consulted agent answers as itself, or is not consulted (2026-12-03)
+
+ADR 0379 replaces the delivery rule of ADR 0018. `consult` is refused (`not_connected`, with the
+reason for the person) unless the asked agent has an identity of its own in the conversation: its
+own bot in a group chat, or the web chat of a signed-in account. The shared bot never counts, and a
+one-to-one messenger chat has no consultations. The answer is the colleague's own message: in a
+messenger the kernel posts it through the colleague's bot, in the web chat the operator UI shows it
+as that agent's message (until now it showed nothing). `SemanticAnswer.contributions` lists only web
+contributions and failures; `renderPlainAnswer` no longer prints "Name: …" blocks. plugin-api
+**1.115.0**, channel-sdk **0.3.24**; chat transcripts keep `contributions`. Needs channel-teams
+0.52.0 for the block to disappear from failures there; older versions show nothing twice.
+
 ### Feature — operator UI: workforce org chart, agents instead of orchestrators (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `fbcd376` (#28). The agents canvas opens on the org chart
