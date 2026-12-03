@@ -5,10 +5,17 @@
 // `GET /api/v1/operator/turns`. It holds where a turn runs and which tools it
 // is waiting for: no message text, no tool input or output, no person.
 //
+// A stream reports its tool calls as events. A non-streamed call (`chat()`,
+// the way Teams and Telegram ask) has no events to read, so the loop that
+// runs its tools reports them itself (`trackLiveTurnTool`,
+// `noteLiveTurnEvent`) to the turn around it.
+//
 // A turn leaves the list when its call settles or its stream ends, whichever
 // way (answer, error, the consumer hanging up). A stream nobody drains and
 // nobody closes cannot be seen ending, so a turn older than
 // {@link LIVE_TURN_MAX_AGE_MS} is dropped when the list is read.
+
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 import type { ChatStreamEvent, ChatTurnInput } from '@idaria/channel-sdk';
 import { channelConversationId } from './channelConversationId.js';
@@ -178,14 +185,44 @@ export function liveTurnStartOf(agentSlug: string, input: ChatTurnInput): LiveTu
   };
 }
 
+/**
+ * The non-streamed turn the running code belongs to. `undefined` inside a
+ * stream and inside a tool call: what runs there is not this turn's own loop.
+ */
+const ownTurn = new AsyncLocalStorage<LiveTurnHandle | undefined>();
+
 /** Run one call as a listed turn. */
 export async function trackLiveTurn<T>(start: LiveTurnStart, work: () => Promise<T>): Promise<T> {
   const handle = liveTurns().begin(start);
   try {
-    return await work();
+    return await ownTurn.run(handle, work);
   } finally {
     handle.end();
   }
+}
+
+/**
+ * Run one tool call of a non-streamed turn's loop as a call the turn waits
+ * for. Outside such a turn the work runs as it is. A turn the tool starts in
+ * turn (a helper, a consultation) does not report to this one.
+ */
+export async function trackLiveTurnTool<T>(callId: string, name: string, work: () => Promise<T>): Promise<T> {
+  const handle = ownTurn.getStore();
+  if (handle === undefined) return work();
+  handle.toolStarted(callId, name);
+  try {
+    return await ownTurn.run(undefined, work);
+  } finally {
+    handle.toolEnded(callId);
+  }
+}
+
+/** Note the tool call an event of a non-streamed turn's runtime reports. */
+export function noteLiveTurnEvent(event: ChatStreamEvent): void {
+  const handle = ownTurn.getStore();
+  if (handle === undefined) return;
+  if (event.type === 'tool_use') handle.toolStarted(event.id, event.name);
+  else if (event.type === 'tool_result') handle.toolEnded(event.id);
 }
 
 /** Run one stream as a listed turn, noting the tool calls it reports. */
@@ -194,13 +231,23 @@ export async function* trackLiveTurnStream(
   make: () => AsyncGenerator<ChatStreamEvent>,
 ): AsyncGenerator<ChatStreamEvent> {
   const handle = liveTurns().begin(start);
+  // Stepped by hand: a stream inside a non-streamed turn reports to its own
+  // entry, never to the turn around it.
+  const stream = ownTurn.run(undefined, make);
   try {
-    for await (const event of make()) {
+    for (;;) {
+      const step = await ownTurn.run(undefined, () => stream.next());
+      if (step.done) return;
+      const event = step.value;
       if (event.type === 'tool_use') handle.toolStarted(event.id, event.name);
       else if (event.type === 'tool_result') handle.toolEnded(event.id);
       yield event;
     }
   } finally {
-    handle.end();
+    try {
+      await ownTurn.run(undefined, () => stream.return(undefined));
+    } finally {
+      handle.end();
+    }
   }
 }

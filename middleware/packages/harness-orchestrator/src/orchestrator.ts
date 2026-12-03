@@ -224,6 +224,7 @@ import {
   runNudgePipeline,
   type NudgeTurnCounter,
 } from './nudgePipeline.js';
+import { trackLiveTurnTool } from './liveTurns.js';
 import { LoopGuard } from './loopGuard.js';
 import { fastLaneToolResultNote } from './fastLaneHandoff.js';
 import {
@@ -7830,12 +7831,16 @@ export class Orchestrator {
         const subToolTally = new SubToolOutcomeTally();
         const settled = await Promise.allSettled(
           toolUses.map((use: ContentBlock, i: number) =>
-            this.dispatchTool(
-              use.name,
-              use.input,
-              subToolTally.observe(use.id, invocations[i]?.observer),
-              turnMemory,
-              metas[i],
+            // ADR 0368: a non-streamed turn has no events to read its tool
+            // calls from, so the loop lists them itself.
+            trackLiveTurnTool(String(use.id), String(use.name), () =>
+              this.dispatchTool(
+                use.name,
+                use.input,
+                subToolTally.observe(use.id, invocations[i]?.observer),
+                turnMemory,
+                metas[i],
+              ),
             ),
           ),
         );

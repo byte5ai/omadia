@@ -20,8 +20,13 @@ import {
   LIVE_TURN_MAX_AGE_MS,
   LiveTurnRegistry,
   liveTurns,
+  noteLiveTurnEvent,
+  trackLiveTurnTool,
 } from '../packages/harness-orchestrator/src/liveTurns.js';
+import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
+import { Orchestrator, type OrchestratorOptions } from '../packages/harness-orchestrator/src/orchestrator.js';
 import { createOperatorTurnsRouter } from '../src/routes/operatorTurns.js';
+import { scriptedModel, text, toolCalls } from './_helpers/replayTurnFixture.js';
 
 const ofAgent = (slug: string) => liveTurns().snapshot().running.filter((turn) => turn.agentSlug === slug);
 const endedOf = (slug: string) => liveTurns().snapshot().recent.filter((turn) => turn.agentSlug === slug);
@@ -165,6 +170,107 @@ describe('live turns: every agent turn is listed', () => {
     assert.equal(ofAgent(slug).length, 0);
   });
 
+  it('a non-streamed call lists the tools its loop runs, and the ones it has called', async () => {
+    const slug = 'live-call-tools-agent';
+    const wait = gate();
+    const agent = withAgentTurnExecution(
+      {
+        async chat(): Promise<SemanticAnswer> {
+          await trackLiveTurnTool('c1', 'seo_check', () => wait.promise);
+          assert.deepEqual(ofAgent(slug)[0]?.tools, [], 'a settled call is no longer waited for');
+          return { text: 'ok' } as SemanticAnswer;
+        },
+      } as unknown as ChatAgent,
+      slug,
+    );
+    const call = agent.chat(teamsInput('x'));
+    assert.deepEqual(ofAgent(slug)[0]?.tools.map((tool) => tool.name), ['seo_check']);
+    wait.open();
+    await call;
+    assert.deepEqual(endedOf(slug)[0]?.toolsUsed, ['seo_check']);
+    assert.deepEqual(endedOf(slug)[0]?.tools, []);
+  });
+
+  it('a non-streamed call lists the tool calls its runtime reports as events', async () => {
+    const slug = 'live-call-events-agent';
+    const agent = withAgentTurnExecution(
+      {
+        async chat(): Promise<SemanticAnswer> {
+          noteLiveTurnEvent({ type: 'tool_use', id: 'c1', name: 'seo_check', input: {} });
+          assert.deepEqual(ofAgent(slug)[0]?.tools.map((tool) => tool.name), ['seo_check']);
+          noteLiveTurnEvent({ type: 'tool_result', id: 'c1', output: 'ok', durationMs: 1 });
+          return { text: 'ok' } as SemanticAnswer;
+        },
+      } as unknown as ChatAgent,
+      slug,
+    );
+    await agent.chat(teamsInput('x'));
+    assert.deepEqual(endedOf(slug)[0]?.toolsUsed, ['seo_check']);
+  });
+
+  it('a tool that fails is no longer waited for, and its error reaches the loop', async () => {
+    const slug = 'live-call-failing-tool-agent';
+    const agent = withAgentTurnExecution(
+      {
+        async chat(): Promise<SemanticAnswer> {
+          await assert.rejects(
+            trackLiveTurnTool('c1', 'seo_check', () => Promise.reject(new Error('tool down'))),
+            /tool down/,
+          );
+          assert.deepEqual(ofAgent(slug)[0]?.tools, []);
+          return { text: 'ok' } as SemanticAnswer;
+        },
+      } as unknown as ChatAgent,
+      slug,
+    );
+    await agent.chat(teamsInput('x'));
+    assert.deepEqual(endedOf(slug)[0]?.toolsUsed, ['seo_check']);
+  });
+
+  it('what a tool starts reports to its own turn, never to the turn around it', async () => {
+    const outer = 'live-outer-agent';
+    const inner = 'live-inner-agent';
+    const helper = withAgentTurnExecution(
+      {
+        async chat(): Promise<SemanticAnswer> {
+          await trackLiveTurnTool('h1', 'helper_tool', async () => undefined);
+          return { text: 'ok' } as SemanticAnswer;
+        },
+      } as unknown as ChatAgent,
+      inner,
+    );
+    const agent = withAgentTurnExecution(
+      {
+        async chat(): Promise<SemanticAnswer> {
+          await trackLiveTurnTool('c1', 'ask_helper', async () => {
+            // a loop without a turn of its own (an unlisted helper) reports nowhere
+            await trackLiveTurnTool('u1', 'unlisted_tool', async () => undefined);
+            noteLiveTurnEvent({ type: 'tool_use', id: 'u2', name: 'unlisted_event', input: {} });
+            await helper.chat(teamsInput('y'));
+            for await (const _event of withAgentTurnExecution(toolAgent(Promise.resolve()), inner).chatStream(
+              teamsInput('z'),
+            )) {
+              noteLiveTurnEvent({ type: 'tool_use', id: 'u3', name: 'inside_stream', input: {} });
+            }
+          });
+          return { text: 'ok' } as SemanticAnswer;
+        },
+      } as unknown as ChatAgent,
+      outer,
+    );
+    await agent.chat(teamsInput('x'));
+    assert.deepEqual(endedOf(outer)[0]?.toolsUsed, ['ask_helper']);
+    assert.deepEqual(
+      endedOf(inner).map((turn) => turn.toolsUsed).sort(),
+      [['helper_tool'], ['odoo_search']],
+    );
+  });
+
+  it('outside a listed turn a tool runs as it is', async () => {
+    assert.equal(await trackLiveTurnTool('c1', 'seo_check', async () => 7), 7);
+    noteLiveTurnEvent({ type: 'tool_use', id: 'c1', name: 'seo_check', input: {} });
+  });
+
   it('the web chat is listed under the routing type web, and a consulted agent names who asked', async () => {
     const asked = 'live-asked-agent';
     const asking = 'live-asking-agent';
@@ -204,6 +310,49 @@ describe('live turns: every agent turn is listed', () => {
     assert.equal(ofAgent(step)[0]?.askedBy, undefined);
     wait.open();
     await call;
+  });
+});
+
+describe('live turns: the orchestrator\'s non-streamed loop', () => {
+  it('a turn asked through chat() lists the tool it waits for and the tools it called', async () => {
+    const slug = 'live-orchestrator-agent';
+    const wait = gate();
+    const started = gate();
+    const registry = new NativeToolRegistry();
+    registry.register('seo_check', {
+      handler: async () => {
+        started.open();
+        await wait.promise;
+        return 'score 80';
+      },
+      spec: {
+        name: 'seo_check',
+        description: 'seo_check (test tool)',
+        input_schema: { type: 'object' as const, properties: {}, required: [] },
+      } as never,
+      domain: 'test.seo',
+    });
+    const orchestrator = new Orchestrator({
+      provider: scriptedModel([toolCalls(['seo_check', { url: 'never listed' }]), text('done')]).provider,
+      model: 'test',
+      maxTokens: 1024,
+      maxToolIterations: 4,
+      domainTools: [],
+      nativeToolRegistry: registry,
+    } as OrchestratorOptions);
+
+    const call = withAgentTurnExecution(orchestrator, slug).chat(teamsInput('check the page'));
+    await started.promise;
+    const [running] = ofAgent(slug);
+    assert.equal(running?.channelType, 'teams');
+    assert.deepEqual(running?.tools.map((tool) => tool.name), ['seo_check']);
+    assert.ok(!JSON.stringify(running).includes('never listed'));
+
+    wait.open();
+    assert.match((await call).text, /^done/);
+    const [ended] = endedOf(slug);
+    assert.deepEqual(ended?.toolsUsed, ['seo_check']);
+    assert.deepEqual(ended?.tools, []);
   });
 });
 
