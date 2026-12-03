@@ -9,7 +9,9 @@
 // Allowed: /api/teams/* (Bot Framework endpoints, default and per-agent bots),
 // /api/messages (legacy endpoint), /p/channel-teams/* (Teams tabs), /health.
 // Everything else answers 404 without reaching the kernel.
+import { realpathSync } from 'node:fs';
 import http from 'node:http';
+import { fileURLToPath } from 'node:url';
 
 const GATE_PORT = Number(process.env.IDARIA_DEV_GATE_PORT ?? '8181');
 const KERNEL_PORT = Number(process.env.IDARIA_DEV_KERNEL_PORT ?? '8180');
@@ -49,7 +51,9 @@ function forward(req, res) {
   req.pipe(upstream);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Started as a script (not imported): compare paths as paths (entryPointGuard.test.ts).
+const isEntryPoint = Boolean(process.argv[1]) && fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
+if (isEntryPoint) {
   http.createServer(forward).listen(GATE_PORT, '127.0.0.1', () => {
     console.log(`[tunnel-gate] 127.0.0.1:${GATE_PORT} → 127.0.0.1:${KERNEL_PORT} (Teams paths and /health only)`);
   });

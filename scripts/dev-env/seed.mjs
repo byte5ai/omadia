@@ -194,8 +194,33 @@ async function listRoutines(k) {
   return Array.isArray(res) ? res : (res.routines ?? res.items ?? []);
 }
 
+// A web routine delivers into the chat it was created in. `POST /api/chat`
+// does not create that chat document (the UI saves it through the sessions
+// route), and a routine whose chat is missing pauses itself on its first run
+// ("web chat conversation … no longer exists"). So the seed saves the chat
+// first, the same way the UI does.
+async function ensureSeedChat(k) {
+  const path = `/api/chat/sessions/${enc(SEED_CHAT_SESSION)}`;
+  try {
+    await k.get(path);
+    return;
+  } catch (err) {
+    if (!(err instanceof KernelError) || err.status !== 404) throw err;
+  }
+  const now = Date.now();
+  await k.put(path, { id: SEED_CHAT_SESSION, title: 'idaria-dev Seed', createdAt: now, updatedAt: now, messages: [] });
+  log(`web chat "${SEED_CHAT_SESSION}" created (delivery target of the routine)`);
+}
+
 async function ensureRoutine(k, routine) {
-  if ((await listRoutines(k)).some((r) => r.name === routine.name)) {
+  await ensureSeedChat(k);
+  const existing = (await listRoutines(k)).find((r) => r.name === routine.name);
+  if (existing) {
+    // Heals a routine that paused itself while its chat was missing.
+    if (existing.status === 'paused') {
+      await k.patch(`/api/v1/routines/${enc(existing.id)}/status`, { status: 'active' });
+      return log(`routine "${routine.name}" was paused; resumed`);
+    }
     return log(`routine "${routine.name}" exists`);
   }
   log(`asking ${routine.agent} to create routine "${routine.name}" (one LLM turn)`);
