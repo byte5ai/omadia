@@ -14,15 +14,19 @@
 //     full list). Opening the picker asks for teams and for the chats the
 //     instance's bots are already in (`teamsRecentTargets.ts`), nothing more;
 //   * ONE enumeration per half at a time, shared by every caller, its result
-//     kept for fifteen minutes;
+//     kept; after fifteen minutes it is renewed IN THE BACKGROUND while the
+//     kept list is still answered (stale-while-revalidate), so only the first
+//     enumeration after a start makes anyone wait;
 //   * a BOUNDED WAIT: a caller gets the result if it arrives within
 //     `waitMs`, otherwise the half answers `loading` at once while the
 //     enumeration goes on, and the next call picks it up;
 //   * SEARCH AND A SIZE LIMIT on the server: `q` filters by name, topic and
-//     member names, `limit` caps what is sent, and each half says how many
-//     there are in total, so a truncated list is never mistaken for all of it.
+//     member names (ids only for an id-like `q`, see `ID_LIKE`), `limit`
+//     caps what is sent, and each half says how many there are in total, so
+//     a truncated list is never mistaken for all of it.
 //
-// A failed half is not kept: the next call looks again. The cache is ONE
+// A failed half is not kept: the next call looks again (a failed renewal
+// leaves the previous list in place). The cache is ONE
 // object per router (see `createTeamsTargetDirectoryCache`).
 
 import type { TeamsChatSummary, TeamsTeamSummary } from '../platform/teamsTargetDirectory.js';
@@ -109,19 +113,33 @@ export interface TeamsTargetDirectoryCacheOptions {
 
 const fold = (value: string): string => value.normalize('NFKD').toLowerCase();
 
+/**
+ * Whether a search text is (part of) an id rather than a name: a chat id
+ * fragment (`19:…`, `…@thread.v2`) or a run of at least eight hex digits and
+ * hyphens (a team's group id). Only then are ids searched. A meeting chat's
+ * id is base64 (`19:meeting_Mzk1ZDI4…`), so matching any word against it
+ * found dozens of unrelated, titled meeting chats for "mit", "nge" or
+ * "meeting" itself.
+ */
+const ID_LIKE = /[:@]|^[0-9a-f-]{8,}$/i;
+
 function page<T>(
   listing: TeamsTargetDirectory['teams'] | TeamsTargetDirectory['chats'],
-  haystackOf: (item: T) => readonly (string | null | undefined)[],
+  namesOf: (item: T) => readonly (string | null | undefined)[],
+  idOf: (item: T) => string,
   query: TeamsTargetQuery,
 ): TeamsTargetPage<T> {
   if (!listing.available) return { available: false, reason: listing.reason };
   const all = listing.items as readonly T[];
   const needle = fold((query.q ?? '').trim());
+  const searchesIds = ID_LIKE.test(needle);
   const matches =
     needle === ''
       ? all
-      : all.filter((item) =>
-          haystackOf(item).some((text) => typeof text === 'string' && fold(text).includes(needle)),
+      : all.filter(
+          (item) =>
+            namesOf(item).some((text) => typeof text === 'string' && fold(text).includes(needle)) ||
+            (searchesIds && fold(idOf(item)).includes(needle)),
         );
   const limit = Math.min(
     Math.max(1, Math.trunc(query.limit ?? TEAMS_TARGETS_DEFAULT_LIMIT)),
@@ -157,11 +175,17 @@ export function pageOfTeamsTargets(
   // so the picker can tell the operator instead of silently finding less.
   const chats = page<TeamsChatSummary>(
     directory.chats,
-    (chat) => [chat.topic, chat.id, ...(chat.memberNames ?? [])],
+    (chat) => [chat.topic, ...(chat.memberNames ?? [])],
+    (chat) => chat.id,
     query,
   );
   return {
-    teams: page<TeamsTeamSummary>(directory.teams, (team) => [team.displayName, team.id], query),
+    teams: page<TeamsTeamSummary>(
+      directory.teams,
+      (team) => [team.displayName],
+      (team) => team.id,
+      query,
+    ),
     chats:
       chats.available && directory.chats.available
         ? { ...chats, memberSearch: memberSearchOf(directory.chats.items) }
@@ -218,7 +242,14 @@ function createHalf<L extends Listing<unknown>>(
   };
   return {
     async read(refresh) {
-      if (!refresh && kept !== undefined && opts.now() - kept.at <= opts.ttlMs) return kept.listing;
+      if (!refresh && kept !== undefined) {
+        // Stale-while-revalidate: an expired list is still answered at once,
+        // and ONE enumeration renews it in the background. A chat enumeration
+        // takes about two minutes in a large tenant; only the very first one
+        // after a start (nothing kept yet) is waited for.
+        if (opts.now() - kept.at > opts.ttlMs) void enumerate();
+        return kept.listing;
+      }
       const settled = await Promise.race([
         enumerate().then((listing) => ({ listing })),
         opts.sleep(opts.waitMs).then(() => undefined),
