@@ -36,6 +36,26 @@ changelog.
 
 ## [Unreleased]
 
+### Chore — cleanup after 2026-12-03: latest flag, ADR status, flaky Postgres file, REST rule (2026-12-03)
+
+- **`flag-latest` reads every release page.** `desktop-apps.yml` asked only the first 100
+  releases for the highest one carrying the macOS feed. The API lists drafts first and the repo
+  has 532 releases, so 29 stuck drafts left 71 published ones on page one; the job now uses
+  `gh api --paginate`.
+- **Stuck release drafts.** v0.254.3 (#2435, #2439) is published without the latest flag, so its
+  notes are no longer missing. 28 older drafts (v0.181.7 … v0.249.0) remain; whether to publish
+  or delete them is open. Tags stay either way.
+- **ADRs 0365–0378 are Accepted.** They landed on main as Proposed; files and index follow.
+- **`lifecycleCleanup.pg.test.ts` no longer nears its timeout.** It ran ~95 s of its 120 s
+  file-scoped `--test-timeout` (world seed ~30 s, auto-merge ~32 s) and was killed once in #2432
+  when the seed took 58 s. Auto-merge moved to `lifecycleMerge.pg.test.ts` with a world of its
+  own; the test count is unchanged.
+  Moving the file reshuffled the Postgres shards and exposed an order dependency:
+  `postgresGrantStore.pg.test.ts` created only the 0035 grant tables but the store also reads the
+  0037 denial tables, which an earlier suite in the shard used to create. It now creates both.
+- **AGENTS.md:** sessions read GitHub over REST (`gh api repos/…`), not GraphQL; the shared
+  GraphQL budget ran out twice on 2026-12-03.
+
 ### Feature — operator UI: permission templates for agents (2026-12-03)
 
 The admin-ui pin moves to idaria-admin `2241175` (#29). The permissions dialog of an agent on the

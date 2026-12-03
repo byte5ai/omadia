@@ -3,8 +3,8 @@
  * memory: identity resolution, turn promotion, bulk promotion, the scratch
  * reaper and owner removal. Around each, access must not widen without an ACL
  * audit row, and what a job creates is readable only as the oracle allows
- * (`lifecycle.ts`). Decay, backfill, auto-merge and the user purge are in
- * `lifecycleCleanup.pg.test.ts`; random operation sequences and scope-key
+ * (`lifecycle.ts`). Decay, backfill and the user purge are in
+ * `lifecycleCleanup.pg.test.ts`, auto-merge in `lifecycleMerge.pg.test.ts`; random operation sequences and scope-key
  * injectivity in `lifecycleInvariants.test.ts`.
  */
 import { strict as assert } from 'node:assert';
