@@ -63,7 +63,7 @@ import type {
   ConsultationGrant,
   ConsultationStore,
 } from './consultationStore.js';
-import { notConnectedMessage, type ColleagueIdentity, type ContributionDelivery } from './contributionDelivery.js';
+import { COLLEAGUE_HIDDEN_MESSAGE, notConnectedMessage, type ColleagueIdentity, type ContributionDelivery } from './contributionDelivery.js';
 
 /** What the broker needs of a registry entry (structural, for tests). */
 export interface ConsultRegistryEntry {
@@ -100,7 +100,7 @@ export interface ConsultationBrokerDeps {
   readonly getDelivery: () => ContributionDelivery | undefined;
   /**
    * May this sender address the agent (its availability)? Decides only what a
-   * `not_connected` refusal tells, never whether B is consulted. Absent = no.
+   * refusal tells, never whether B is consulted. Absent = no.
    */
   readonly isAvailableTo?: (agentId: string, sender: RoutedSender) => boolean;
   readonly audit?: (entry: DiscretionAuditEntry) => void;
@@ -309,18 +309,21 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     if (!fromSwitches?.mayConsult) {
       return { ok: false, outcome: refused('may_not_consult', 'you are not allowed to consult colleagues.') };
     }
+    // ADR-0379 — what a refusal tells about B depends on whether the sender may
+    // address B; an unknown sender counts as no.
+    const sender = currentRoutedSender();
+    const isAvailable = sender !== undefined && deps.isAvailableTo?.(to.agent.id, sender) === true;
+    const refusedAbout = (reason: ConsultRefusalReason, message: string) =>
+      ({ ok: false, outcome: refused(reason, isAvailable ? message : COLLEAGUE_HIDDEN_MESSAGE) }) as const;
     if (!toSwitches?.consultable) {
-      return { ok: false, outcome: refused('not_consultable', `${to.agent.slug} does not take consultations.`) };
+      return refusedAbout('not_consultable', `${to.agent.slug} does not take consultations.`);
     }
     if (!grant) {
-      return { ok: false, outcome: refused('no_grant', `you have no grant to consult ${to.agent.slug}.`) };
+      return refusedAbout('no_grant', `you have no grant to consult ${to.agent.slug}.`);
     }
     const channelType = request.origin?.channelType ?? NO_ORIGIN_CHANNEL;
     if (grant.channelScope !== null && !grant.channelScope.includes(channelType)) {
-      return {
-        ok: false,
-        outcome: refused('channel_not_granted', `you may not consult ${to.agent.slug} in this channel.`),
-      };
+      return refusedAbout('channel_not_granted', `you may not consult ${to.agent.slug} in this channel.`);
     }
     // ADR-0379 — B answers as itself in this conversation, or is not asked.
     const delivery = deps.getDelivery();
@@ -332,12 +335,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     });
     if (!delivery || connection?.connected !== true) {
       const cause = connection?.connected === false ? connection.cause : 'no_conversation';
-      const sender = currentRoutedSender();
-      const isAvailable = sender !== undefined && deps.isAvailableTo?.(to.agent.id, sender) === true;
-      return {
-        ok: false,
-        outcome: refused('not_connected', notConnectedMessage(cause, isAvailable ? speakerOf(to).displayName : undefined)),
-      };
+      return refusedAbout('not_connected', notConnectedMessage(cause, speakerOf(to).displayName));
     }
     // Spec §5.4 step 5 — no consultation without an active audience floor.
     if (!turnContext.current()?.audienceFloor) {

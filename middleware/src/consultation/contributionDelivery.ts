@@ -193,21 +193,21 @@ export function createContributionDelivery(deps: ContributionDeliveryDeps): Cont
 }
 
 /**
- * Why the colleague cannot be asked here, as A gets it: what the cause is and
- * what the person can do about it, so A can say both.
- *
- * `displayName` undefined: the colleague is not available to the person who
- * asks. Then A learns no cause and no way out, and says nothing about it: who
- * may not address an agent is not told where it is or how to reach it.
+ * The refusal when the colleague is not available to the person who asks: A
+ * learns no cause and no way out, and says nothing about it. Who may not
+ * address an agent is not told where it is or how to reach it.
  */
-export function notConnectedMessage(cause: NotConnectedCause, displayName: string | undefined): string {
-  if (displayName === undefined) {
-    return (
-      'no colleague can be asked in this conversation. Tell the person only that you cannot ask a colleague ' +
-      'about this here ("Ich kann hier keinen Kollegen dazu fragen."), in their language. Name no colleague, ' +
-      'give no reason and no way to reach one; do not answer in its place.'
-    );
-  }
+export const COLLEAGUE_HIDDEN_MESSAGE =
+  'no colleague can be asked in this conversation. Tell the person only that you cannot ask a colleague ' +
+  'about this here ("Ich kann hier keinen Kollegen dazu fragen."), in their language. Name no colleague, ' +
+  'give no reason and no way to reach one; do not answer in its place.';
+
+/**
+ * Why the colleague cannot be asked here, as A gets it: what the cause is and
+ * what the person can do about it, so A can say both. Only for a person the
+ * colleague is available to ({@link COLLEAGUE_HIDDEN_MESSAGE} otherwise).
+ */
+export function notConnectedMessage(cause: NotConnectedCause, displayName: string): string {
   const reason: Record<NotConnectedCause, string> = {
     no_conversation: 'this turn runs outside a conversation in which a colleague could answer for itself.',
     direct_conversation:

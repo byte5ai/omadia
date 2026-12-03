@@ -630,6 +630,31 @@ describe('consultation broker', () => {
     assert.equal(early.kind === 'refused' && early.reason, 'not_connected');
   });
 
+  it('ADR-0379: every refusal about B\'s configuration names B only to a person B is available to', async () => {
+    const registry = new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben' })]]);
+    const cases = [
+      ['not_consultable', fakeStore({ grant: grant(), switches: { b: { consultable: false, mayConsult: false } } })],
+      ['no_grant', fakeStore({ grant: undefined })],
+      ['channel_not_granted', fakeStore({ grant: grant({ channelScope: ['slack'] }) })],
+    ] as const;
+    for (const [reason, { store }] of cases) {
+      const broker = createConsultationBroker({
+        getDelivery: webPersonaDelivery,
+        store,
+        getRegistry: () => registry,
+        isAvailableTo: (_id, sender) => sender.principal === 'user:anna@example.com',
+      });
+      const ask = (principal: string) =>
+        inTurn(() => runAsRoutedSender({ channelType: 'teams', principal }, () => broker.consult(request())));
+      const told = await ask('user:anna@example.com');
+      const hidden = await ask('user:other@example.com');
+      assert.ok(told.kind === 'refused' && hidden.kind === 'refused');
+      assert.deepEqual([told.reason, hidden.reason], [reason, reason]);
+      assert.match(told.message, /\bben\b/);
+      assert.doesNotMatch(hidden.message, /\bben\b/i);
+    }
+  });
+
   it('ADR-0379: with its own bot the colleague posts its answer itself', async () => {
     const { store, calls } = fakeStore({ grant: grant() });
     const { delivery, posted } = ownBotDelivery();

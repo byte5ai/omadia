@@ -121,6 +121,9 @@ export function createConsultationTurnState(opts: {
 
 const MAX_REQUEST_CHARS = 8_000;
 
+/** What the identity guard is told when A asked for somebody it may not consult. */
+export const UNLISTED_COLLEAGUE = 'a colleague';
+
 function describe(targets: readonly ConsultTarget[]): string {
   const list = targets
     .map((t) => `- ${t.slug}: ${t.displayName}${t.description ? ` — ${t.description}` : ''}`)
@@ -242,9 +245,11 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
       }
       // The guard outside this turn judges all that A says from here on, after
       // a refusal too: words of a colleague can be invented without an answer.
+      // Only the operator's name of a listed colleague goes there, never the
+      // model's own argument: it ends up in the judge's instructions.
       const slug = agent.trim();
       currentAnswerRecordGate()?.noteConsulted(
-        port.targetsFor(agentSlug).find((target) => target.slug === slug)?.displayName ?? slug,
+        port.targetsFor(agentSlug).find((target) => target.slug === slug)?.displayName ?? UNLISTED_COLLEAGUE,
       );
       const discretion = currentDiscretion();
       const outcome = await port.consult({

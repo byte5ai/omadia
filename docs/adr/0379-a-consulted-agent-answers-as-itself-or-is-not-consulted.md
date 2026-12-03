@@ -55,7 +55,8 @@ Chosen option: **A**.
    asks** (owner decision 2026-12-03): the availability routing applies, for the sender the turn was
    routed for (`currentRoutedSender`, kept by `managementChatAgent`; `TurnOrigin.principal` is another
    form in Teams). Otherwise, also when the sender is unknown, A learns neither the name nor a cause
-   and says only that it cannot ask a colleague here.
+   and says only that it cannot ask a colleague here. The same holds for `not_consultable`,
+   `no_grant` and `channel_not_granted`.
 3. **B's availability does not decide whether B is consulted.** The operator's grant A→B decides, as
    before; availability only decides what a refusal tells.
 4. **Delivery:** in a messenger the kernel posts B's answer through B's bot while A's turn runs,
@@ -86,7 +87,9 @@ Chosen option: **A**.
    plain mentions, at the price of less fluent streaming after one and at least one more judge call.
    After a `consult` in the turn, answered or refused, the whole answer is judged whether it names
    anybody or not ("Er hat geantwortet. Er empfiehlt Q3."). The judge gets the names of the colleagues
-   asked or mentioned explicitly, because its excerpt is the last 8,000 characters.
+   asked or mentioned explicitly, because its excerpt is the last 8,000 characters. Those names come
+   from the agent directory only; a `consult` argument that names no listed colleague counts as "a
+   colleague", so no text of the model reaches the judge's instructions.
 
 ### Accepted consequences
 
