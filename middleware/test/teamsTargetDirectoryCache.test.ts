@@ -98,6 +98,35 @@ describe('teams target directory: bounded, shared, searchable (#2043 D8)', () =>
     const byId = pageOfTeamsTargets(directory, { q: '19:0003@' });
     assert.ok(byId.chats.available);
     assert.equal(byId.chats.matched, 1);
+    const byTeamId = pageOfTeamsTargets(directory, { q: 'c6031502-025c' });
+    assert.ok(byTeamId.teams.available);
+    assert.equal(byTeamId.teams.matched, 1);
+  });
+
+  it('a name search does not match inside ids: base64 meeting ids held words like "mit" (live: dozens of unrelated meeting chats)', () => {
+    const directory: TeamsTargetDirectory = {
+      teams: { available: true, items: [{ id: 'c6031502-025c-4297-92c6-b734e17e46c5', displayName: 'Vertrieb' }] },
+      chats: {
+        available: true,
+        items: [
+          { id: '19:meeting_Mzk1ZDI4ZDktOTNmNS00YmI3mitLWFi@thread.v2', topic: 'Kaffee-Küche', chatType: 'meeting' },
+          { id: '19:meeting_ZmU1MGJhZTgtYjRmMy00N2NlLWE2@thread.v2', topic: 'Weekly', chatType: 'meeting' },
+          { id: '19:abc@thread.v2', topic: null, chatType: 'group', memberNames: ['Anna Schmitt'] },
+        ],
+      },
+    };
+    const byWord = pageOfTeamsTargets(directory, { q: 'mit' });
+    assert.ok(byWord.chats.available);
+    assert.deepEqual(byWord.chats.items.map((chat) => chat.id), ['19:abc@thread.v2']);
+    const byMeeting = pageOfTeamsTargets(directory, { q: 'meeting' });
+    assert.ok(byMeeting.chats.available);
+    assert.equal(byMeeting.chats.matched, 0, 'the word in the id is no match');
+    const byHex = pageOfTeamsTargets(directory, { q: 'b6' });
+    assert.ok(byHex.teams.available);
+    assert.equal(byHex.teams.matched, 0, 'a short hex-looking word does not search team ids');
+    const byPastedId = pageOfTeamsTargets(directory, { q: '19:meeting_ZmU1MGJh' });
+    assert.ok(byPastedId.chats.available);
+    assert.deepEqual(byPastedId.chats.items.map((chat) => chat.topic), ['Weekly']);
   });
 
   it('limits what is sent and marks the list as truncated instead of passing it off as complete', () => {
@@ -161,6 +190,64 @@ describe('teams target directory: bounded, shared, searchable (#2043 D8)', () =>
     time = 2000;
     await cache.get();
     assert.equal(calls, 2);
+  });
+
+  it('an expired list is still answered at once while ONE background enumeration renews it', async () => {
+    let time = 0;
+    let loads = 0;
+    let finish: ((chats: TeamsTargetDirectory['chats']) => void) | undefined;
+    const cache = createTeamsTargetDirectoryCache({
+      loadTeams: async () => tenant(1).teams,
+      loadChats: () => {
+        loads += 1;
+        if (loads === 1) return Promise.resolve(tenant(2).chats);
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      },
+      ttlMs: 1000,
+      now: () => time,
+      // A wait that never ends: any read that waited would hang the test.
+      sleep: () => new Promise(() => undefined),
+    });
+    const first = await cache.get();
+    assert.ok(first.chats.available);
+    assert.equal(first.chats.total, 2);
+    time = 5000;
+    const stale = await cache.get({ q: 'person' });
+    assert.ok(stale.chats.available, 'the expired list is answered, not `loading`');
+    assert.equal(stale.chats.total, 2);
+    assert.equal(loads, 2, 'the renewal started in the background');
+    await cache.get();
+    assert.equal(loads, 2, 'callers during the renewal join it');
+    finish?.(tenant(3).chats);
+    await new Promise((r) => setImmediate(r));
+    const renewed = await cache.get();
+    assert.ok(renewed.chats.available);
+    assert.equal(renewed.chats.total, 3);
+    assert.equal(loads, 2);
+  });
+
+  it('a failed renewal keeps the previous list', async () => {
+    let time = 0;
+    let loads = 0;
+    const cache = createTeamsTargetDirectoryCache({
+      loadTeams: async () => tenant(1).teams,
+      loadChats: async () => {
+        loads += 1;
+        if (loads === 2) throw new Error('graph 503');
+        return tenant(2).chats;
+      },
+      ttlMs: 1000,
+      now: () => time,
+    });
+    await cache.get();
+    time = 5000;
+    await cache.get();
+    await new Promise((r) => setImmediate(r));
+    const after = await cache.get();
+    assert.ok(after.chats.available);
+    assert.equal(after.chats.total, 2);
   });
 
   it('connector 0.9.1: an incomplete source list is reported, and so is whose members a search can match', () => {
