@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="docs/media/idaria-wordmark.png" alt="idaria" width="820">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/idaria-readme-header-day.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/idaria-readme-header-night.png">
+  <img src="docs/media/idaria-readme-header-night.png" alt="idaria: an agentic OS for professionals" width="820">
+</picture>
 
 ### An Agentic OS for professionals
 
