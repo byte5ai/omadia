@@ -52,6 +52,7 @@ changelog.
   own; the test count is unchanged.
 - **AGENTS.md:** sessions read GitHub over REST (`gh api repos/…`), not GraphQL; the shared
   GraphQL budget ran out twice on 2026-12-03.
+
 ### Tooling — local test environment `scripts/dev-env/idaria-dev` (2026-12-03)
 
 A reusable local environment for end-to-end checks of kernel and admin UI changes, runbook in
