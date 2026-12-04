@@ -6,3 +6,6 @@ asking agent: in the first live check Paul began with "Karen, deinen Resturlaub 
 that the answer is read by the person and not by the asking agent, tells the colleague to address
 that person and never the asking agent by name, and marks the asking agent's request as such. No
 contract change.
+
+Operator UI: `admin-ui.json` pins idaria-admin `616756b5` (#31): in the web chat a short speaker name
+("Paul") is no longer painted as "P…".
