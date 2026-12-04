@@ -1,0 +1,213 @@
+// The check of a workforce plan against the instance (ADR-0385): schema,
+// then every reference. Pure: a plan and an inventory in, the normalised
+// plan and its issues out. An `error` blocks applying the plan; a `warning`
+// is shown and does not.
+
+import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
+
+import { normalizeAgentArea } from '../agents/agentArea.js';
+import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
+import type { InventoryAgent, WorkforceInventory } from './workforceInventory.js';
+import {
+  schemaIssues,
+  WorkforcePlanSchema,
+  type WorkforcePlan,
+  type WorkforcePlanAgent,
+  type WorkforcePlanIssue,
+} from './workforcePlan.js';
+
+export interface WorkforcePlanCheck {
+  /** `null` when the plan does not read as a plan at all. */
+  readonly plan: WorkforcePlan | null;
+  readonly issues: readonly WorkforcePlanIssue[];
+}
+
+const error = (code: string, path: string, message: string): WorkforcePlanIssue => ({
+  severity: 'error',
+  code: `workforce.${code}`,
+  path,
+  message,
+});
+
+const warning = (code: string, path: string, message: string): WorkforcePlanIssue => ({
+  severity: 'warning',
+  code: `workforce.${code}`,
+  path,
+  message,
+});
+
+const unique = <T>(items: readonly T[]): T[] => [...new Set(items)];
+
+/** Duplicate grants, members and pairs say nothing new; keep the first. */
+function normalise(plan: WorkforcePlan): WorkforcePlan {
+  const seenPairs = new Set<string>();
+  return {
+    ...plan,
+    agents: plan.agents.map((agent) => ({ ...agent, capabilities: unique(agent.capabilities) })),
+    teams: plan.teams.map((team) => ({ ...team, members: unique(team.members) })),
+    consultations: plan.consultations.filter((pair) => {
+      const key = `${pair.from}\u0000${pair.to}`;
+      if (seenPairs.has(key)) return false;
+      seenPairs.add(key);
+      return true;
+    }),
+  };
+}
+
+function agentIssues(
+  agent: WorkforcePlanAgent,
+  index: number,
+  existing: InventoryAgent | undefined,
+  inventory: WorkforceInventory,
+): WorkforcePlanIssue[] {
+  const at = `agents.${String(index)}`;
+  const issues: WorkforcePlanIssue[] = [];
+  if (!existing && (inventory.reservedSlugs.includes(agent.slug) || isPreviewDraftAgentSlug(agent.slug))) {
+    issues.push(error('slug_reserved', `${at}.slug`, `the slug "${agent.slug}" is reserved`));
+  }
+  if (existing && existing.archetype !== STANDARD_ARCHETYPE) {
+    issues.push(
+      error('archetype', `${at}.slug`, `"${agent.slug}" is an agent of archetype "${existing.archetype}"; a plan changes standard agents only`),
+    );
+  }
+  if (!existing && !agent.instructions) {
+    issues.push(warning('no_instructions', `${at}.instructions`, `"${agent.slug}" has no instructions; it would answer without a role`));
+  }
+  if (agent.area !== undefined) {
+    try {
+      normalizeAgentArea(agent.area);
+    } catch (err) {
+      issues.push(error('area', `${at}.area`, err instanceof Error ? err.message : 'invalid area'));
+    }
+  }
+  const held = new Set(existing?.capabilities ?? []);
+  const adds = agent.capabilities.filter((id) => !held.has(id));
+  if (existing?.isInstanceDefault && adds.length > 0) {
+    issues.push(
+      error('default_agent_base_only', `${at}.capabilities`, `"${agent.slug}" is the instance's default agent and holds only the base modules (ADR-0366)`),
+    );
+  }
+  agent.capabilities.forEach((id, i) => {
+    const capability = inventory.capabilities.find((entry) => entry.id === id);
+    if (!capability) {
+      issues.push(error('unknown_capability', `${at}.capabilities.${String(i)}`, `"${id}" is not a capability installed on this instance`));
+    } else if (capability.unavailable) {
+      issues.push(warning('capability_unavailable', `${at}.capabilities.${String(i)}`, `"${id}" is installed but not active right now`));
+    }
+  });
+  return issues;
+}
+
+/** The first agent that leads itself through the given memberships, if any. */
+function teamCycle(leadOf: ReadonlyMap<string, string>): string | undefined {
+  for (const start of leadOf.keys()) {
+    const seen = new Set<string>([start]);
+    let current = leadOf.get(start);
+    while (current !== undefined) {
+      if (seen.has(current)) return start;
+      seen.add(current);
+      current = leadOf.get(current);
+    }
+  }
+  return undefined;
+}
+
+function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inventory: WorkforceInventory): WorkforcePlanIssue[] {
+  const issues: WorkforcePlanIssue[] = [];
+  if (plan.teams.length > 0 && inventory.teams === null) {
+    issues.push(warning('team_relation_unavailable', 'teams', 'this instance has no team relation yet; the team steps are listed but cannot run'));
+  }
+  // member → lead, the instance's memberships first, then the plan's.
+  const leadOf = new Map((inventory.teams ?? []).map((team) => [team.member, team.lead]));
+  const planned = new Map<string, string>();
+  plan.teams.forEach((team, t) => {
+    const at = `teams.${String(t)}`;
+    if (!known.has(team.lead)) issues.push(error('unknown_agent', `${at}.lead`, `"${team.lead}" is neither in the plan nor an agent of this instance`));
+    else if (known.get(team.lead) !== STANDARD_ARCHETYPE) issues.push(error('archetype', `${at}.lead`, `"${team.lead}" is not a standard agent`));
+    team.members.forEach((member, m) => {
+      const path = `${at}.members.${String(m)}`;
+      if (!known.has(member)) {
+        issues.push(error('unknown_agent', path, `"${member}" is neither in the plan nor an agent of this instance`));
+        return;
+      }
+      if (known.get(member) !== STANDARD_ARCHETYPE) issues.push(error('archetype', path, `"${member}" is not a standard agent`));
+      if (member === team.lead) {
+        issues.push(error('team_self', path, `"${member}" cannot be a member of its own team`));
+        return;
+      }
+      const other = planned.get(member) ?? leadOf.get(member);
+      if (other !== undefined && other !== team.lead) {
+        issues.push(error('team_two_leads', path, `"${member}" already is a member of the team of "${other}"`));
+        return;
+      }
+      planned.set(member, team.lead);
+      leadOf.set(member, team.lead);
+    });
+  });
+  const cycle = teamCycle(leadOf);
+  if (cycle !== undefined) {
+    issues.push(error('team_cycle', 'teams', `the teams form a cycle through "${cycle}": an agent cannot lead its own lead`));
+  }
+  return issues;
+}
+
+function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inventory: WorkforceInventory): WorkforcePlanIssue[] {
+  const issues: WorkforcePlanIssue[] = [];
+  const everyone = new Map<string, boolean>([
+    ...inventory.agents.map((agent) => [agent.slug, agent.availableToEveryone] as const),
+    ...plan.agents
+      .filter((agent) => !inventory.agents.some((existing) => existing.slug === agent.slug))
+      .map((agent) => [agent.slug, agent.available_to_everyone] as const),
+  ]);
+  plan.consultations.forEach((pair, i) => {
+    const at = `consultations.${String(i)}`;
+    for (const side of ['from', 'to'] as const) {
+      const slug = pair[side];
+      if (!known.has(slug)) issues.push(error('unknown_agent', `${at}.${side}`, `"${slug}" is neither in the plan nor an agent of this instance`));
+      else if (known.get(slug) !== STANDARD_ARCHETYPE) issues.push(error('archetype', `${at}.${side}`, `"${slug}" is not a standard agent and neither consults nor is consulted`));
+    }
+    if (pair.from === pair.to) issues.push(error('consult_self', at, `"${pair.from}" cannot consult itself`));
+    // ADR-0382 — a colleague is only offered to people it is available to.
+    if (known.has(pair.to) && everyone.get(pair.to) === false) {
+      issues.push(
+        warning('consult_needs_availability', `${at}.to`, `"${pair.from}" can consult "${pair.to}" only for people "${pair.to}" is available to; it is not available to everyone`),
+      );
+    }
+  });
+  return issues;
+}
+
+export function checkWorkforcePlan(raw: unknown, inventory: WorkforceInventory): WorkforcePlanCheck {
+  const parsed = WorkforcePlanSchema.safeParse(raw);
+  if (!parsed.success) return { plan: null, issues: schemaIssues(parsed.error) };
+  const plan = normalise(parsed.data);
+  const issues: WorkforcePlanIssue[] = [];
+
+  if (plan.agents.length === 0 && plan.teams.length === 0 && plan.consultations.length === 0) {
+    issues.push(error('empty', '', 'the plan changes nothing: no agents, teams or consultations'));
+  }
+
+  const existingBySlug = new Map(inventory.agents.map((agent) => [agent.slug, agent]));
+  const seen = new Set<string>();
+  plan.agents.forEach((agent, index) => {
+    if (seen.has(agent.slug)) {
+      issues.push(error('slug_twice', `agents.${String(index)}.slug`, `the slug "${agent.slug}" is in the plan twice`));
+      return;
+    }
+    seen.add(agent.slug);
+    issues.push(...agentIssues(agent, index, existingBySlug.get(agent.slug), inventory));
+  });
+
+  // slug → archetype of every agent a relation may name.
+  const known = new Map<string, string>([
+    ...inventory.agents.map((agent) => [agent.slug, agent.archetype] as const),
+    ...plan.agents
+      .filter((agent) => !existingBySlug.has(agent.slug))
+      .map((agent) => [agent.slug, STANDARD_ARCHETYPE] as const),
+  ]);
+  issues.push(...teamIssues(plan, known, inventory), ...consultationIssues(plan, known, inventory));
+  return { plan, issues };
+}
+
+export const hasBlockingIssue = (issues: readonly WorkforcePlanIssue[]): boolean =>
+  issues.some((issue) => issue.severity === 'error');

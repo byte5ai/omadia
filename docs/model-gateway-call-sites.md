@@ -94,6 +94,7 @@ Line numbers drift; the names are what to search for.
 | Plugin Builder preview (`previewChatService.ts`, `previewRuntime.ts`) | complete | OJ:plugin_builder_preview | |
 | Plugin Builder `autoFixOrchestrator.ts`, runtime smoke, preview refresh, rebuilds | complete, run_loop | **NONE or inherited** | `PLUGIN_BUILDER_AUTOFIX` is defined, not wired |
 | Conductor `builderAgent.ts` | complete | OJ:workflow_designer_turn with AT nested | |
+| `src/workforce/workforcePlanModel.ts` (`POST /api/v1/operator/workforce/plan`) | complete | OJ:workforce_plan | prompt to workforce (ADR-0385): one call and one correction round, writes nothing |
 | Conductor steps, schedules, `routes/chat.ts`, `orchestratorDispatcher.ts` | complete | AT | through the agent's chat agent |
 | `agents/agentTurnService.ts` (`agentTurn@2`) | complete | ES with AT nested | |
 | `plugins/routines/routineRunner.ts` | complete | AT | every run (scheduled through its trigger, or "run now" from the route or a chat action) is the turn of the agent that runs it, screener and emitter included |
@@ -115,6 +116,7 @@ sites.
 | `packages/harness-usage-telemetry/src/withProviderUsageTracking.ts` | `complete` / `stream` of the wrapped provider, for the ledger |
 | `packages/plugin-api/src/embeddingClient.ts` | `embed` of the wrapped client, with a concurrency limit |
 | `packages/plugin-api/src/transcription.ts`, `transcriptionGuardrails.ts` | the `transcription` service contract and its quota wrapper |
+| `src/workforce/workforcePlanGenerator.ts` | `complete` of the `WorkforcePlanModel` it is handed (`workforcePlanModel.ts`, OJ:workforce_plan) |
 
 ## Gaps: calls with no context today
 

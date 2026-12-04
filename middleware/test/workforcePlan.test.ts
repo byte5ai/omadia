@@ -1,0 +1,487 @@
+/**
+ * ADR-0385 — prompt to workforce. A workforce plan is data:
+ *
+ *   - the check reads it strictly and against the instance (capabilities
+ *     that exist, agents a relation may name, no team cycle);
+ *   - the compile is a diff into calls of the existing operator routes, in a
+ *     fixed order, and lists only what is still missing;
+ *   - the model step writes a plan from a prompt; it cannot make an agent
+ *     available or grant what the instance does not have;
+ *   - the routes write nothing.
+ */
+
+import { strict as assert } from 'node:assert';
+import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { after, before, describe, it } from 'node:test';
+
+import express from 'express';
+
+import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
+import { createOperatorWorkforceRouter } from '../src/routes/operatorWorkforce.js';
+import type { InventoryAgent, WorkforceInventory } from '../src/workforce/workforceInventory.js';
+import { checkWorkforcePlan, hasBlockingIssue } from '../src/workforce/workforcePlanCheck.js';
+import { compileWorkforcePlan, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
+import {
+  extractJsonObject,
+  generateWorkforcePlan,
+  sanitizeModelPlan,
+  WorkforcePlanGenerationError,
+  type WorkforcePlanModel,
+} from '../src/workforce/workforcePlanGenerator.js';
+import type { WorkforcePlan } from '../src/workforce/workforcePlan.js';
+
+const ODOO = '@idaria/integration-odoo';
+
+function agent(slug: string, over: Partial<InventoryAgent> = {}): InventoryAgent {
+  return {
+    slug,
+    name: slug,
+    description: null,
+    archetype: 'standard',
+    area: null,
+    isInstanceDefault: false,
+    availableToEveryone: false,
+    availableChannels: null,
+    availablePrincipals: [],
+    mayConsult: false,
+    consultable: false,
+    capabilities: [],
+    identity: null,
+    ...over,
+  };
+}
+
+function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
+  return {
+    agents: [agent('assistent', { isInstanceDefault: true, availableToEveryone: true })],
+    capabilities: [
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, writes: true, networkOutbound: [] },
+      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, writes: false, networkOutbound: [] },
+    ],
+    consultations: [],
+    teams: null,
+    reservedSlugs: ['deleted', 'onboarding'],
+    ...over,
+  };
+}
+
+/** Marcel's example: a lead with an accountant and an HR colleague, both on Odoo. */
+const EXAMPLE = {
+  version: 1,
+  summary: 'Geschäftsführung mit Buchhaltung und HR.',
+  agents: [
+    { slug: 'geschaeftsfuehrung', name: 'Geschäftsführung', role: 'Leitung', instructions: 'Du bist die Geschäftsführung.' },
+    {
+      slug: 'buchhaltung',
+      name: 'Buchhalter',
+      role: 'Buchhaltung',
+      instructions: 'Du bist der Buchhalter.',
+      persona: { axes: { formality: 80, humor: 10 } },
+      capabilities: [ODOO],
+    },
+    {
+      slug: 'hr',
+      name: 'HR-Mitarbeiter',
+      role: 'Personal',
+      instructions: 'Du bist der HR-Kollege.',
+      persona: { axes: { warmth: 85 } },
+      capabilities: [ODOO],
+    },
+  ],
+  teams: [{ lead: 'geschaeftsfuehrung', members: ['buchhaltung', 'hr'] }],
+  consultations: [
+    { from: 'geschaeftsfuehrung', to: 'buchhaltung' },
+    { from: 'geschaeftsfuehrung', to: 'hr' },
+  ],
+};
+
+function checked(raw: unknown, inv: WorkforceInventory = inventory()): WorkforcePlan {
+  const check = checkWorkforcePlan(raw, inv);
+  assert.ok(check.plan, JSON.stringify(check.issues));
+  assert.equal(hasBlockingIssue(check.issues), false, JSON.stringify(check.issues));
+  return check.plan;
+}
+
+const codes = (raw: unknown, inv: WorkforceInventory = inventory()): string[] =>
+  checkWorkforcePlan(raw, inv).issues.map((issue) => `${issue.severity}:${issue.code}`);
+
+const ids = (steps: readonly WorkforceStep[]): string[] => steps.map((step) => step.id);
+
+describe('workforce plan: check', () => {
+  it('accepts the example and defaults availability to off', () => {
+    const plan = checked(EXAMPLE);
+    assert.deepEqual(plan.agents.map((a) => a.available_to_everyone), [false, false, false]);
+  });
+
+  it('rejects a plan that is not a plan, with the path of the fault', () => {
+    const check = checkWorkforcePlan({ version: 1, agents: [{ slug: 'Not A Slug', name: 'X' }] }, inventory());
+    assert.equal(check.plan, null);
+    assert.equal(check.issues[0]?.path, 'agents.0.slug');
+    assert.equal(checkWorkforcePlan({ version: 2 }, inventory()).plan, null);
+    assert.equal(checkWorkforcePlan({ version: 1, agents: [{ slug: 'a', name: 'A', surprise: 1 }] }, inventory()).plan, null);
+  });
+
+  it('refuses a capability the instance does not have', () => {
+    const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: ['@acme/sap'] }] };
+    assert.deepEqual(codes(raw), ['error:workforce.unknown_capability']);
+  });
+
+  it('warns about an installed capability that is not active', () => {
+    const inv = inventory({
+      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, writes: false, networkOutbound: [] }],
+    });
+    const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [ODOO] }] };
+    assert.deepEqual(codes(raw, inv), ['warning:workforce.capability_unavailable']);
+  });
+
+  it('refuses reserved and repeated slugs, and an empty plan', () => {
+    assert.ok(codes({ version: 1, agents: [{ slug: 'onboarding', name: 'A', instructions: 'x' }] }).includes('error:workforce.slug_reserved'));
+    assert.ok(
+      codes({ version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x' }, { slug: 'a', name: 'B', instructions: 'x' }] }).includes(
+        'error:workforce.slug_twice',
+      ),
+    );
+    assert.deepEqual(codes({ version: 1 }), ['error:workforce.empty']);
+  });
+
+  it('refuses capabilities for the instance default agent (ADR-0366)', () => {
+    const raw = { version: 1, agents: [{ slug: 'assistent', name: 'Assistent', capabilities: [ODOO] }] };
+    assert.deepEqual(codes(raw), ['error:workforce.default_agent_base_only']);
+  });
+
+  it('refuses to change an agent of another archetype, also in relations', () => {
+    const inv = inventory({ agents: [agent('moderation', { archetype: 'facilitator' }), agent('lead')] });
+    assert.ok(codes({ version: 1, agents: [{ slug: 'moderation', name: 'M' }] }, inv).includes('error:workforce.archetype'));
+    assert.ok(codes({ version: 1, consultations: [{ from: 'lead', to: 'moderation' }] }, inv).includes('error:workforce.archetype'));
+  });
+
+  it('refuses relations to unknown agents and to oneself', () => {
+    const raw = {
+      version: 1,
+      agents: [{ slug: 'a', name: 'A', instructions: 'x' }],
+      teams: [{ lead: 'a', members: ['a', 'ghost'] }],
+      consultations: [{ from: 'a', to: 'a' }],
+    };
+    const found = codes(raw, inventory({ teams: [] }));
+    assert.ok(found.includes('error:workforce.team_self'));
+    assert.ok(found.includes('error:workforce.unknown_agent'));
+    assert.ok(found.includes('error:workforce.consult_self'));
+  });
+
+  it('refuses a team cycle, across the plan and the instance', () => {
+    const inv = inventory({ agents: [agent('a'), agent('b'), agent('c')], teams: [{ lead: 'a', member: 'b' }] });
+    const raw = { version: 1, teams: [{ lead: 'b', members: ['c'] }, { lead: 'c', members: ['a'] }] };
+    assert.ok(codes(raw, inv).includes('error:workforce.team_cycle'));
+  });
+
+  it('refuses a second lead for a member', () => {
+    const inv = inventory({ agents: [agent('a'), agent('b'), agent('c')], teams: [{ lead: 'a', member: 'c' }] });
+    assert.ok(codes({ version: 1, teams: [{ lead: 'b', members: ['c'] }] }, inv).includes('error:workforce.team_two_leads'));
+  });
+
+  it('says that team steps cannot run without a team relation, and what ADR-0382 means', () => {
+    const found = codes(EXAMPLE);
+    assert.ok(found.includes('warning:workforce.team_relation_unavailable'));
+    assert.equal(found.filter((code) => code === 'warning:workforce.consult_needs_availability').length, 2);
+  });
+});
+
+describe('workforce plan: compile', () => {
+  it('orders the example: agents, identity and grants, relations', () => {
+    const steps = compileWorkforcePlan(checked(EXAMPLE), inventory());
+    assert.deepEqual(ids(steps), [
+      'agent.create:geschaeftsfuehrung',
+      'agent.create:buchhaltung',
+      'agent.create:hr',
+      'agent.identity:geschaeftsfuehrung',
+      'agent.identity:buchhaltung',
+      `agent.capability:buchhaltung:${ODOO}`,
+      'agent.identity:hr',
+      `agent.capability:hr:${ODOO}`,
+      'consultation.switch:geschaeftsfuehrung',
+      'consultation.switch:buchhaltung',
+      'consultation.switch:hr',
+      'consultation.grant:geschaeftsfuehrung:buchhaltung',
+      'consultation.grant:geschaeftsfuehrung:hr',
+      'team.member:geschaeftsfuehrung:buchhaltung',
+      'team.member:geschaeftsfuehrung:hr',
+    ]);
+  });
+
+  it('writes the bodies the operator routes accept', () => {
+    const steps = compileWorkforcePlan(checked(EXAMPLE), inventory());
+    const byId = new Map(steps.map((step) => [step.id, step]));
+    assert.deepEqual(byId.get('agent.create:buchhaltung')?.request, {
+      method: 'POST',
+      path: '/api/v1/operator/agents',
+      body: { slug: 'buchhaltung', name: 'Buchhalter', description: 'Buchhaltung' },
+    });
+    assert.deepEqual(byId.get('agent.identity:buchhaltung')?.request?.body, {
+      display_name: null,
+      short_description: 'Buchhaltung',
+      long_description: null,
+      instructions: 'Du bist der Buchhalter.',
+      accent_color: null,
+      verbosity: null,
+      language: null,
+      persona: { axes: { formality: 80, humor: 10 } },
+      quality: null,
+    });
+    assert.deepEqual(byId.get(`agent.capability:hr:${ODOO}`)?.request, {
+      method: 'PATCH',
+      path: '/api/v1/operator/agents/hr/plugins',
+      body: { id: ODOO, enabled: true },
+    });
+    assert.deepEqual(byId.get('consultation.switch:geschaeftsfuehrung')?.request?.body, { mayConsult: true });
+    assert.deepEqual(byId.get('consultation.switch:hr')?.request?.body, { consultable: true });
+    assert.equal(
+      byId.get('consultation.grant:geschaeftsfuehrung:hr')?.request?.path,
+      '/api/v1/operator/agents/geschaeftsfuehrung/consultation/grants/hr',
+    );
+  });
+
+  it('lists a team step as not runnable without a team relation, and runnable with one', () => {
+    const plan = checked(EXAMPLE);
+    const without = compileWorkforcePlan(plan, inventory()).filter((step) => step.kind === 'team.member');
+    assert.deepEqual(without.map((step) => [step.request, step.unavailable]), [
+      [null, 'team_relation'],
+      [null, 'team_relation'],
+    ]);
+    const teamRequest = (lead: string, member: string) =>
+      ({ method: 'PUT', path: `/api/v1/operator/agents/${lead}/team/${member}`, body: {} }) as const;
+    const withRelation = compileWorkforcePlan(plan, inventory({ teams: [] }), { teamRequest });
+    assert.equal(withRelation.find((step) => step.kind === 'team.member')?.request?.path, '/api/v1/operator/agents/geschaeftsfuehrung/team/buchhaltung');
+  });
+
+  it('is a diff: what already holds yields no step', () => {
+    const plan = checked(EXAMPLE);
+    const done = inventory({
+      agents: [
+        agent('assistent', { isInstanceDefault: true }),
+        agent('geschaeftsfuehrung', {
+          mayConsult: true,
+          identity: {
+            display_name: null, short_description: 'Leitung', long_description: null,
+            instructions: 'Du bist die Geschäftsführung.', accent_color: null, verbosity: null,
+            language: null, persona: null, quality: null,
+          },
+        }),
+        agent('buchhaltung', { consultable: true, capabilities: [ODOO] }),
+      ],
+      consultations: [{ from: 'geschaeftsfuehrung', to: 'buchhaltung' }],
+      teams: [{ lead: 'geschaeftsfuehrung', member: 'buchhaltung' }],
+    });
+    assert.deepEqual(ids(compileWorkforcePlan(plan, done)), [
+      'agent.create:hr',
+      'agent.identity:buchhaltung',
+      'agent.identity:hr',
+      `agent.capability:hr:${ODOO}`,
+      'consultation.switch:hr',
+      'consultation.grant:geschaeftsfuehrung:hr',
+      'team.member:geschaeftsfuehrung:hr',
+    ]);
+  });
+
+  it('changes an existing agent by adding: stored identity fields stay, grants are only added', () => {
+    const inv = inventory({
+      agents: [
+        agent('buchhaltung', {
+          area: 'Finanzen',
+          capabilities: ['kernel:routines'],
+          identity: {
+            display_name: 'Berta', short_description: 'Buchhaltung', long_description: 'Lang',
+            instructions: 'Alt', accent_color: '#112233', verbosity: 'brief', language: 'de',
+            persona: { axes: { formality: 80 } }, quality: null,
+          },
+        }),
+      ],
+    });
+    const plan = checked({ version: 1, agents: [{ slug: 'buchhaltung', name: 'Berta', instructions: 'Neu', capabilities: [ODOO] }] }, inv);
+    const steps = compileWorkforcePlan(plan, inv);
+    assert.deepEqual(ids(steps), ['agent.identity:buchhaltung', `agent.capability:buchhaltung:${ODOO}`]);
+    assert.deepEqual(steps[0]?.request?.body, {
+      display_name: 'Berta', short_description: 'Buchhaltung', long_description: 'Lang',
+      instructions: 'Neu', accent_color: '#112233', verbosity: 'brief', language: 'de',
+      persona: { axes: { formality: 80 } }, quality: null,
+    });
+  });
+
+  it('makes an agent available last, only when the plan says so, keeping channels and people', () => {
+    const inv = inventory({ agents: [agent('hr', { availableChannels: ['teams'], availablePrincipals: ['user:a@b.de'] })] });
+    const plan = checked(
+      { version: 1, agents: [{ slug: 'neu', name: 'Neu', instructions: 'x', available_to_everyone: true }, { slug: 'hr', name: 'HR', available_to_everyone: true }] },
+      inv,
+    );
+    const steps = compileWorkforcePlan(plan, inv);
+    assert.deepEqual(ids(steps).slice(-2), ['agent.availability:neu', 'agent.availability:hr']);
+    assert.deepEqual(steps.at(-1)?.request?.body, { everyone: true, channels: ['teams'], principals: ['user:a@b.de'] });
+    assert.deepEqual(steps.at(-2)?.request?.body, { everyone: true, channels: null, principals: [] });
+  });
+});
+
+function scripted(...answers: string[]): WorkforcePlanModel & { calls: { system: string; user: string }[] } {
+  const calls: { system: string; user: string }[] = [];
+  return {
+    modelId: 'test-model',
+    calls,
+    async complete(input) {
+      calls.push(input);
+      const next = answers[calls.length - 1];
+      if (next === undefined) throw new Error('no scripted answer left');
+      return next;
+    },
+  };
+}
+
+describe('workforce plan: model step', () => {
+  it('reads a plan out of a fenced answer', async () => {
+    const model = scripted(`Here you go:\n\`\`\`json\n${JSON.stringify(EXAMPLE)}\n\`\`\``);
+    const result = await generateWorkforcePlan({ prompt: 'Bau mir ein Team', inventory: inventory(), model });
+    assert.equal(result.attempts, 1);
+    assert.deepEqual(result.plan.agents.map((a) => a.slug), ['geschaeftsfuehrung', 'buchhaltung', 'hr']);
+    assert.match(model.calls[0]?.user ?? '', /Bau mir ein Team/);
+    assert.match(model.calls[0]?.user ?? '', /@idaria\/integration-odoo/);
+  });
+
+  it('never lets the model make an agent available', async () => {
+    const answer = { ...EXAMPLE, agents: EXAMPLE.agents.map((a) => ({ ...a, available_to_everyone: true })) };
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model: scripted(JSON.stringify(answer)) });
+    assert.deepEqual(result.plan.agents.map((a) => a.available_to_everyone), [false, false, false]);
+  });
+
+  it('turns an invented capability into an open point instead of a grant', () => {
+    const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [ODOO, '@acme/sap'] }] };
+    const plan = checked(sanitizeModelPlan(raw, inventory()));
+    assert.deepEqual(plan.agents[0]?.capabilities, [ODOO]);
+    assert.deepEqual(plan.open_points.map((p) => [p.agent, p.kind]), [['a', 'capability_not_installed']]);
+  });
+
+  it('asks once more with the errors, then accepts the corrected plan', async () => {
+    const broken = { ...EXAMPLE, consultations: [{ from: 'geschaeftsfuehrung', to: 'ghost' }] };
+    const model = scripted(JSON.stringify(broken), JSON.stringify(EXAMPLE));
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model });
+    assert.equal(result.attempts, 2);
+    assert.match(model.calls[1]?.user ?? '', /"ghost" is neither in the plan/);
+  });
+
+  it('returns a readable plan with its errors after the correction round', async () => {
+    const broken = JSON.stringify({ ...EXAMPLE, consultations: [{ from: 'geschaeftsfuehrung', to: 'ghost' }] });
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model: scripted(broken, broken) });
+    assert.equal(hasBlockingIssue(result.issues), true);
+  });
+
+  it('fails as malformed after two unreadable answers, and as model_failed when the call throws', async () => {
+    await assert.rejects(
+      generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model: scripted('no json', '{"version":1,"agents":"none"}') }),
+      (err: unknown) => err instanceof WorkforcePlanGenerationError && err.code === 'malformed',
+    );
+    await assert.rejects(
+      generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model: scripted() }),
+      (err: unknown) => err instanceof WorkforcePlanGenerationError && err.code === 'model_failed',
+    );
+  });
+
+  it('hands a follow-up prompt the current draft', async () => {
+    const model = scripted(JSON.stringify(EXAMPLE));
+    await generateWorkforcePlan({ prompt: 'gib HR auch Routinen', draft: checked(EXAMPLE), inventory: inventory(), model });
+    assert.match(model.calls[0]?.user ?? '', /name="current_draft"/);
+  });
+
+  it('keeps data apart from instructions with a tag the prompt cannot guess', async () => {
+    const model = scripted(JSON.stringify(EXAMPLE), JSON.stringify(EXAMPLE));
+    await generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model });
+    await generateWorkforcePlan({ prompt: 'x', inventory: inventory(), model });
+    const tags = model.calls.map((call) => /<(workforce_data_[0-9a-f]{12}) name="request">/.exec(call.user)?.[1]);
+    assert.ok(tags[0] && tags[1] && tags[0] !== tags[1]);
+    assert.ok(model.calls[0]?.system.includes(tags[0]));
+  });
+
+  it('extracts the first balanced object, braces in strings included', () => {
+    assert.deepEqual(extractJsonObject('x {"a":"}{","b":{"c":1}} y {"d":2}'), { a: '}{', b: { c: 1 } });
+    assert.equal(extractJsonObject('nothing'), undefined);
+    assert.equal(extractJsonObject('{"a":'), undefined);
+  });
+});
+
+describe('workforce plan: operator routes', () => {
+  let server: Server;
+  let base = '';
+  let model: WorkforcePlanModel | undefined;
+  let inv: WorkforceInventory | undefined;
+  const audits: AuditEntryInput[] = [];
+
+  before(async () => {
+    const app = express();
+    app.use(express.json());
+    app.use(
+      '/api/v1/operator',
+      createOperatorWorkforceRouter({
+        readInventory: async () => inv,
+        resolveModel: async () => model,
+        recordAudit: async (entry) => {
+          audits.push(entry);
+        },
+      }),
+    );
+    await new Promise<void>((resolve) => {
+      server = app.listen(0, '127.0.0.1', () => resolve());
+    });
+    base = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}/api/v1/operator/workforce`;
+  });
+
+  after(async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  });
+
+  const post = async (path: string, body: unknown): Promise<{ status: number; json: Record<string, unknown> }> => {
+    const res = await fetch(`${base}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, json: (await res.json()) as Record<string, unknown> };
+  };
+
+  it('compiles a plan without a model', async () => {
+    inv = inventory();
+    model = undefined;
+    const { status, json } = await post('/plan/compile', { plan: EXAMPLE });
+    assert.equal(status, 200);
+    assert.equal((json['steps'] as unknown[]).length, 15);
+  });
+
+  it('returns no steps while an error blocks the plan', async () => {
+    inv = inventory();
+    const { status, json } = await post('/plan/compile', { plan: { version: 1, agents: [{ slug: 'a', name: 'A', capabilities: ['@acme/sap'] }] } });
+    assert.equal(status, 200);
+    assert.deepEqual(json['steps'], []);
+    assert.ok((json['issues'] as { code: string }[]).some((issue) => issue.code === 'workforce.unknown_capability'));
+  });
+
+  it('generates, compiles and audits without the prompt text', async () => {
+    inv = inventory();
+    model = scripted(JSON.stringify(EXAMPLE));
+    audits.length = 0;
+    const { status, json } = await post('/plan', { prompt: 'Geheimes Vorhaben' });
+    assert.equal(status, 200);
+    assert.equal((json['steps'] as unknown[]).length, 15);
+    assert.equal(audits.length, 1);
+    assert.equal(audits[0]?.action, 'workforce.plan_generate');
+    assert.equal(JSON.stringify(audits[0]).includes('Geheimes Vorhaben'), false);
+  });
+
+  it('answers 503 without model access or registry, 400 for a bad body, 502 for an unreadable answer', async () => {
+    inv = inventory();
+    model = undefined;
+    assert.equal((await post('/plan', { prompt: 'x' })).json['code'], 'workforce.model_unavailable');
+    assert.equal((await post('/plan', { prompt: '' })).status, 400);
+    assert.equal((await post('/plan', { prompt: 'x', plan: { version: 7 } })).json['code'], 'workforce.invalid_plan');
+    model = scripted('nope', 'nope');
+    const failed = await post('/plan', { prompt: 'x' });
+    assert.equal(failed.status, 502);
+    assert.equal(failed.json['code'], 'workforce.malformed');
+    inv = undefined;
+    assert.equal((await post('/plan/compile', { plan: EXAMPLE })).status, 503);
+  });
+});

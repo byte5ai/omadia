@@ -52,6 +52,9 @@ export type AuditAction =
   | 'agent.identity_change'
   | 'agent.fast_lane_change'
   | 'agent.area_change'
+  // ADR-0385 — a model wrote a workforce plan from an operator's prompt. The
+  // plan writes nothing; each applied step is audited by its own route.
+  | 'workforce.plan_generate'
   | 'agent.peer_mode_change'
   | 'agent.channel_policy_change'
   | 'agent.plugin_change'

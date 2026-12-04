@@ -162,6 +162,18 @@ src/
   `identityRules`), Snapshots in `test/fixtures/agentPrompt/` (`test/agentIdentityRules.test.ts`).
 - **Endpoints:** `/api/v1/operator/default-agents`,
   `/api/v1/operator/agents/:slug/availability`, `/api/v1/agents/directory`.
+- **Prompt to Belegschaft (ADR-0385):** `POST /api/v1/operator/workforce/plan` (`{ prompt, plan? }`,
+  Operator-Job `workforce_plan`, ein Modellaufruf plus höchstens eine Korrekturrunde) und
+  `POST /api/v1/operator/workforce/plan/compile` (`{ plan }`, ohne Modell) antworten
+  `{ plan, issues, steps }`. Der Belegschaftsplan ist Daten (`src/workforce/workforcePlan.ts`):
+  Agenten mit Identität, Persona, Fähigkeiten, dazu Teams, Konsultationen und offene Punkte.
+  `workforcePlanCheck.ts` prüft gegen das Inventar (`workforceInventory.ts`),
+  `workforcePlanCompile.ts` übersetzt als Diff in Aufrufe der bestehenden Operator-Routen. Der
+  Kernel wendet nichts an: die Oberfläche ruft die Schritte nach Bestätigung einzeln auf; erneutes
+  Übersetzen nach Teilfehler liefert den Rest. Das Modell kann keine Verfügbarkeit setzen und
+  nichts gewähren, was nicht installiert ist (`sanitizeModelPlan`). Team-Schritte brauchen die
+  Team-Beziehung (`teamRequest` in `createOperatorWorkforceRouter`, `teams` im Inventar); ohne sie
+  stehen sie mit `request: null` in der Liste. Audit: `workforce.plan_generate`.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
@@ -7261,6 +7273,8 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 ---
 
 ## 13. Offene Roadmap
+
+- **Prompt to Belegschaft, Folgeschritte (ADR-0385):** Entfernen und Umbenennen per Plan; `expected_revision` in den Schritten (ADR-0277); Team-Schritte an die Team-Route anschließen, sobald sie steht; Entwurfs-Karten direkt auf der Canvas-Zeichnung statt im eigenen Fenster.
 
 - **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen
   (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des

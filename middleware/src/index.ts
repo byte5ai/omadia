@@ -70,6 +70,7 @@ import {
 } from './platform/agentChannelIdentityService.js';
 import {
   createOperatorAgentsRouter,
+  RESERVED_AGENT_SLUGS,
   type OperatorAgentIdentityStore,
   type OperatorTeamsIdentityDeps,
   type OperatorTeamsIdentityStore,
@@ -548,6 +549,9 @@ import { createModelWorkRouter } from './routes/modelWork.js';
 import { createOperatorTriggersRouter } from './routes/operatorTriggers.js';
 import { createConversationReaders } from './triggers/conversationReaders.js';
 import { OPERATOR_JOB_ROUTES } from './platform/operatorJobRoutes.js';
+import { createOperatorWorkforceRouter } from './routes/operatorWorkforce.js';
+import { readWorkforceInventory } from './workforce/workforceInventory.js';
+import { resolveWorkforcePlanModel } from './workforce/workforcePlanModel.js';
 import { createAgentTemplatesRouter } from './routes/agentTemplates.js';
 import { createSetupOptionsResolver } from './plugins/setupOptionsResolver.js';
 import { createModelGatewayStatusRouter } from './routes/modelGatewayStatus.js';
@@ -5364,6 +5368,35 @@ async function main(): Promise<void> {
       consultationStore,
       discretionStore,
       refreshBroker: () => consultationBroker.refresh(),
+      recordAudit: async (entry) => {
+        await adminAudit?.record(entry);
+      },
+    }),
+  );
+  // ADR-0385 — prompt to workforce: a plan from a prompt, checked against the
+  // instance and compiled into calls of the operator routes above. Writes
+  // nothing itself; `/workforce/plan` runs as an operator job.
+  app.use(
+    '/api/v1/operator',
+    requireAuth,
+    createOperatorWorkforceRouter({
+      readInventory: async () => {
+        const store = serviceRegistry.get<MultiOrchestratorConfigStore>('configStore');
+        const registry = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry');
+        const identities = serviceRegistry.get<AgentIdentityStore>('agentIdentityStore');
+        if (!store || !registry || !identities) return undefined;
+        return readWorkforceInventory({
+          store,
+          identities,
+          consultation: consultationStore,
+          listPlugins: () => pluginCatalog.list().map((entry) => entry.plugin),
+          installedStatus: (pluginId) => installedRegistry.get(pluginId)?.status,
+          instanceDefaultSlug: () => registry.instanceDefaultSlug(),
+          reservedSlugs: [...RESERVED_AGENT_SLUGS],
+        });
+      },
+      resolveModel: () =>
+        resolveWorkforcePlanModel({ vault: secretVault, installedRegistry, llmProviderCatalog }),
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

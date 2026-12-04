@@ -268,7 +268,7 @@ const AgentCreateSchema = z.object({
 // `deleted`: the list of tombstones and their purge (#2088). The placeholder
 // slug of a tombstone starts with `deleted-`, which no route addresses.
 // `onboarding`: the first-run flow (#2054).
-const RESERVED_AGENT_SLUGS: ReadonlySet<string> = new Set(['facilitation-engine', 'deleted', 'onboarding']);
+export const RESERVED_AGENT_SLUGS: ReadonlySet<string> = new Set(['facilitation-engine', 'deleted', 'onboarding']);
 
 /** ADR-0377 — `PUT /:slug/area`. */
 const AgentAreaSchema = z.object({ area: AgentAreaField });

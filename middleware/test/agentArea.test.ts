@@ -133,6 +133,13 @@ describe('agent area: no runtime effect', () => {
       'src/agents/agentArea.ts',
       'src/routes/operatorAgents.ts',
       'src/routes/agentBuilder.ts',
+      // ADR-0385 — a workforce plan names an agent's area like the create
+      // form does: the check validates it, the compile diffs it against the
+      // stored one, the model step lists it. Operator tooling, no turn reads it.
+      'src/workforce/workforceInventory.ts',
+      'src/workforce/workforcePlanCheck.ts',
+      'src/workforce/workforcePlanCompile.ts',
+      'src/workforce/workforcePlanGenerator.ts',
     ]);
     const files = [...(await sources(join(MIDDLEWARE, 'src'))), ...(await sources(join(MIDDLEWARE, 'packages')))];
     const readers: string[] = [];

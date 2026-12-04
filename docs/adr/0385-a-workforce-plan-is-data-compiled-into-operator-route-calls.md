@@ -1,0 +1,132 @@
+# 0385 — A workforce plan is data, compiled into calls of the operator routes
+
+## Status
+
+Proposed
+
+- **Date:** 2026-12-04
+- **Deciders:** Owner (Marcel Wege), Core
+- **Supersedes:** –
+
+## Context and Problem Statement
+
+An operator wants to describe a workforce in one prompt ("a managing director with an accountant
+and an HR colleague as its team, both on Odoo, each with a personality that fits the role") and
+get the agents, their grants and their relations. Setting this up by hand is about fifteen
+separate writes across four routers. Who writes them when a model reads the prompt, and what may
+the model decide?
+
+## Decision Drivers
+
+- Builders are admin tools and never agents; their model steps are operator jobs
+  ([ADR-0014](0014-plugins-are-only-the-delivery-form.md),
+  [ADR-0017](0017-model-gateway-and-execution-contexts.md)).
+- There is no orchestrator agent ([ADR-0012](0012-agents-are-virtual-employees.md)): nothing may
+  come out of this that configures agents by itself.
+- Configuration is written explicitly, with the operator's confirmation
+  ([ADR-0238](0238-agent-canvas-writes-configuration-explicitly.md)).
+- Every write already has one route that checks and audits it: archetype rules, the base-only
+  default agent ([ADR-0366](0366-the-instance-default-agent-holds-only-the-base-modules.md)),
+  broad reach, consultation rules. A second way in would have to repeat all of them.
+- A fresh agent is available to nobody (migration 0083). A model must not change that.
+
+## Considered Options
+
+- **A — The model writes a plan as data; the kernel checks it and compiles it into calls of the
+  existing operator routes; the operator's client makes the calls after confirmation.**
+- **B — The kernel applies a plan itself, in one request.**
+- **C — A builder agent with tools that create and configure agents.**
+
+## Decision Outcome
+
+Chosen option: **A**.
+
+1. **The plan.** A workforce plan (`middleware/src/workforce/workforcePlan.ts`, version 1) lists
+   agents (slug, name, role, description, instructions, language, area, persona, capabilities,
+   `available_to_everyone`), teams (a lead and its members), directed consultations and open
+   points. The agent fields are those of an agent template plus the area; persona and limits are
+   the schemas of the identity route. A plan is inactive data: nothing in it runs.
+2. **Only what the instance has.** `capabilities` are ids of installed capability plugins and
+   kernel capabilities (the list `GET /operator/agents/plugin-catalog` marks as grantable). An
+   unknown id is an error of the check. What a prompt asks for and the instance lacks is an
+   `open_point`, never a grant.
+3. **A plan adds.** An entry whose slug exists changes that agent: only the stated fields, and
+   grants and relations are added. Version 1 removes and renames nothing. Only agents of the
+   archetype `standard` are created or changed.
+4. **The model step** (`POST /api/v1/operator/workforce/plan`, `{ prompt, plan? }`) is the operator
+   job `workforce_plan`: one `complete` call on the instance's main model and at most one
+   correction round. It runs as no agent, has no tools and writes nothing. Its answer is read as
+   data against the schema. Before the check the kernel sets `available_to_everyone` to `false`
+   for every agent and turns each capability the instance does not have into an open point
+   (`sanitizeModelPlan`). A follow-up prompt gets the current draft and returns the whole changed
+   plan. The audit entry `workforce.plan_generate` records the actor, the model, the agents and
+   the prompt's length and SHA-256, not its text.
+5. **Check and compile** (`POST /api/v1/operator/workforce/plan/compile`, `{ plan }`, no model;
+   also the second half of the model step). The check reads the plan strictly and against the
+   instance: slugs, capabilities, the agents a relation may name, no self relation, one lead per
+   member, no team cycle, no grant for the instance default agent. An `error` blocks the plan,
+   a `warning` does not. The compile is a **diff**: what already holds yields no step. Both are
+   pure functions of the plan and an inventory read once per request.
+6. **The steps** are calls of existing operator routes, in a fixed order: create every new agent;
+   per agent identity, area, one grant per capability; consultation switches; consultation
+   grants; team memberships; availability last. The answer is `{ plan, issues, steps }`, each
+   step with `id`, `kind`, `agent`, `subject` and `request: { method, path, body }`.
+7. **The client runs the steps**, one by one, with the operator's session, after the operator
+   confirmed the plan. Each route checks and audits its own write under that operator. The kernel
+   has no route that applies a plan.
+8. **Partial failure.** A failed step stops the run. Compiling the plan again lists what is still
+   missing, so a run is continued, not repeated. Every step that ran is an ordinary setting the
+   operator can see and undo.
+9. **Team steps** depend on the team relation of the workforce (its own ADR). On an instance
+   without it, a team step is listed with `request: null` and `unavailable: 'team_relation'`, and
+   the check says so. A team in a plan writes no consultation grant by itself: the plan names the
+   consultations, and each is its own step.
+10. **The area** ([ADR-0377](0377-an-agent-may-carry-an-area-for-grouping-only.md)) is read by the
+    workforce plan's inventory, check, compile and model step, as operator tooling: the plan names
+    an agent's area like the create form does. No turn reads it; the reader guard lists these four
+    files.
+
+### Consequences
+
+- 🟢 **Good:** One way to write agent configuration. A plan can do nothing the operator could not
+  do by hand, and a rule added to a route applies to plans at once.
+- 🟢 **Good:** The model decides nothing that takes effect: its output is a proposal an operator
+  reads, changes and confirms, and it cannot widen who reaches an agent.
+- 🟢 **Good:** Check and compile are pure and testable without a database or a model.
+- 🔴 **Bad:** Applying is not atomic. A closed browser or a failed step leaves part of the plan in
+  place; the operator continues by compiling again or undoes the steps by hand.
+- 🔴 **Bad:** The steps do not send `expected_revision`
+  ([ADR-0277](0277-agent-config-writes-carry-a-revision-per-resource.md)); a form opened before a
+  plan ran is not warned, as with agent creation and templates today.
+- 🔴 **Bad:** The step list is a contract between kernel and client: a route that changes its body
+  must change the compile with it (`middleware/test/workforcePlan.test.ts` pins the bodies).
+- ⚪ **Neutral:** Removing and renaming through a plan, other archetypes and channel bots are not
+  part of version 1.
+
+## Pros and Cons of the Options
+
+### A — Plan as data, compiled into operator route calls, run by the client
+
+- 🟢 No second write path; every guard and audit entry stays where it is.
+- 🟢 The preview shows exactly what will be called.
+- 🔴 Not atomic; needs a client that runs the steps.
+
+### B — The kernel applies a plan in one request
+
+- 🟢 One call, and it survives a closed browser.
+- 🔴 Needs the route guards as shared functions first (they live in the handlers today) or
+  repeats them. Registry reload, vault and audit are not transactional either, so it would not be
+  atomic in effect.
+
+### C — A builder agent with configuration tools
+
+- 🟢 Conversational by nature.
+- 🔴 An agent that configures agents is the orchestrator ADR-0012 rules out, and a builder is
+  never an agent (ADR-0014). The model would decide writes directly.
+
+## More Information
+
+- Code: `middleware/src/workforce/`, `middleware/src/routes/operatorWorkforce.ts`,
+  `WORKFORCE_PLAN` in `middleware/src/platform/modelWorkKinds.ts`.
+- Tests: `middleware/test/workforcePlan.test.ts`.
+- UI: `byte5ai/idaria-admin`, `src/features/agents/workforce-prompt/`.
