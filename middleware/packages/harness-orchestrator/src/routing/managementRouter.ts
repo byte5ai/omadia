@@ -105,6 +105,52 @@ function installedTeamRoomAccess(): TeamRoomAccess | undefined {
   return (globalThis as unknown as TeamRoomAccessHolder)[TEAM_ROOM_ACCESS_KEY];
 }
 
+/**
+ * ADR-0389 — who gave a person an agent in a room they invited it into.
+ * `givenBy` is the giver's routing principal; absent = the operator gave it,
+ * and it rests on nobody.
+ */
+export interface RoomAccessGiver {
+  readonly givenBy?: string;
+}
+
+/**
+ * ADR-0389 — the room access: a person who may use an agent by its own
+ * availability invited it into a room and gave it to the people there, in
+ * that room only. The router knows no table. It asks this question, the
+ * kernel answers it from its index, and the router checks every giver's own
+ * availability on every turn (item 7): access whose giver lost the agent
+ * counts for nothing, and comes back when the giver gets it back.
+ *
+ * Returns who gave `principal` the agent in this room; empty = nobody.
+ */
+export type RoomAccess = (agentId: string, channelType: string, room: RouteRoom, principal: string) => readonly RoomAccessGiver[];
+
+const ROOM_ACCESS_KEY = Symbol.for('idaria.routing.roomAccess');
+type RoomAccessHolder = Record<symbol, RoomAccess | undefined>;
+
+/** Kernel-only: install (or, with `undefined`, remove) the room access. Not installed = nobody has any. */
+export function setRoomAccess(access: RoomAccess | undefined): void {
+  (globalThis as unknown as RoomAccessHolder)[ROOM_ACCESS_KEY] = access;
+}
+
+function installedRoomAccess(): RoomAccess | undefined {
+  return (globalThis as unknown as RoomAccessHolder)[ROOM_ACCESS_KEY];
+}
+
+/**
+ * The room a routed turn happens in, as the router reads it: what the channel
+ * stated, and for every match but the agent's own bot the conversation key
+ * (with its own bot the key is the bot). `undefined` = no room is known.
+ */
+export function routeRoomOf(match: RouteMatch, request: Pick<RouteRequest, 'channelKey' | 'room'>): RouteRoom | undefined {
+  const room: RouteRoom = {
+    ...(match !== 'identity' ? { conversationId: request.channelKey } : {}),
+    ...request.room,
+  };
+  return room.conversationId === undefined && room.scopeId === undefined ? undefined : room;
+}
+
 /** The matches by which a person addresses an agent themselves. */
 const ADDRESSED_BY_THE_PERSON: readonly string[] = ['identity', 'explicit', 'selection'];
 
@@ -157,6 +203,8 @@ export interface ManagementRouterOptions {
   readonly hasRole?: RoleMembership;
   /** Overrides the process's installed room exception (tests). */
   readonly teamRoomAccess?: TeamRoomAccess;
+  /** Overrides the process's installed room access (tests). */
+  readonly roomAccess?: RoomAccess;
 }
 
 function ref(agent: RoutingAgentRecord): NoticeAgentRef {
@@ -226,7 +274,11 @@ export class ManagementRouter {
     if ((match === 'binding' && !agent.bindable) || (match === 'default' && !agent.defaultable)) {
       return { kind: 'notice', code: 'agent_not_available', agent: ref(agent), match };
     }
-    if (!this.isAvailable(agent, request) && !this.reachedThroughItsLead(agent, match, request)) {
+    if (
+      !this.isAvailable(agent, request) &&
+      !this.coveredByRoomAccess(agent, match, request) &&
+      !this.reachedThroughItsLead(agent, match, request)
+    ) {
       return { kind: 'notice', code: 'agent_not_available', agent: ref(agent), match };
     }
     return { kind: 'agent', agentId: agent.id, slug: agent.slug, match, exclusive };
@@ -243,15 +295,48 @@ export class ManagementRouter {
     if (!ADDRESSED_BY_THE_PERSON.includes(match)) return false;
     const access = this.options.teamRoomAccess ?? installedTeamRoomAccess();
     if (!access) return false;
-    // With a bot of its own the key is the bot; any other match is keyed by the conversation.
-    const room: RouteRoom = {
-      ...(match !== 'identity' ? { conversationId: request.channelKey } : {}),
-      ...request.room,
-    };
-    if (room.conversationId === undefined && room.scopeId === undefined) return false;
+    const room = routeRoomOf(match, request);
+    if (room === undefined) return false;
     for (const leadId of access(agent.id, request.channelType, room)) {
       const lead = this.options.view.agentById(leadId);
-      if (lead && !lead.deleted && lead.status === ADDRESSABLE_STATUS && this.isAvailable(lead, request)) return true;
+      if (!lead || lead.deleted || lead.status !== ADDRESSABLE_STATUS) continue;
+      // ADR-0389 item 6 — the lead counts here also for a person who has it through this room.
+      if (this.isAvailable(lead, request) || this.hasRoomAccess(lead, { ...request, room })) return true;
+    }
+    return false;
+  }
+
+  /**
+   * ADR-0389 item 6 — routing: only for the matches by which a person
+   * addresses the agent themselves. A binding or a default entry never takes
+   * this path.
+   */
+  private coveredByRoomAccess(agent: RoutingAgentRecord, match: RouteMatch, request: RouteRequest): boolean {
+    if (!ADDRESSED_BY_THE_PERSON.includes(match)) return false;
+    const room = routeRoomOf(match, request);
+    return room !== undefined && this.hasRoomAccess(agent, { ...request, room });
+  }
+
+  /**
+   * ADR-0389 — may this person use the agent in this room because somebody
+   * gave it to them there? The agent's own channel condition holds; every
+   * giver is checked by its OWN availability (never by room access: what was
+   * handed on cannot be handed on again), on every call. The caller checks
+   * that the agent is live and enabled.
+   */
+  hasRoomAccess(
+    agent: RoutingAgentRecord,
+    request: Pick<RouteRequest, 'channelType' | 'principal'> & { readonly room?: RouteRoom | undefined },
+  ): boolean {
+    const { principal, room } = request;
+    if (principal === undefined || room === undefined) return false;
+    if (room.conversationId === undefined && room.scopeId === undefined) return false;
+    if (agent.availableChannels !== null && !agent.availableChannels.includes(request.channelType)) return false;
+    const access = this.options.roomAccess ?? installedRoomAccess();
+    if (!access) return false;
+    for (const giver of access(agent.id, request.channelType, room, principal)) {
+      if (giver.givenBy === undefined) return true;
+      if (this.isAvailable(agent, { channelType: request.channelType, principal: giver.givenBy })) return true;
     }
     return false;
   }
