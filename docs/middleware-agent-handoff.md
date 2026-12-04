@@ -352,7 +352,11 @@ src/
   verlangen `confirmBroadReach: true`, wenn ein Mitglied mit mindestens einem Grant jenseits
   der Basismodule unter einer Leitung für alle steht (`requireTeamReachConfirmation`); ebenso
   ein späterer Grant an so ein Mitglied (`change: "member_grant"`, `ReachSources.leadsForEveryone`).
-  Der 409 nennt Mitglieder, Grants und Systeme (`exposed`); Audit `agent.broad_reach_team`. Das Löschen eines Agenten ruft
+  Der 409 nennt Mitglieder, Grants und Systeme (`exposed`); Audit `agent.broad_reach_team`.
+  Trifft eine Anfrage mehrere Prüfungen zugleich (Grant macht den Agenten breit **und** öffnet ihn
+  über seine Leitung für alle), nennt der 409 alle in `changes[]`; die erste steht weiter flach im
+  Body. Eine Bestätigung deckt nie eine Prüfung, die der Operator nicht gesehen hat
+  (`refusalOf` in `broadReachGate.ts`); der Audit-Eintrag nennt alle bestätigten in `changes`. Das Löschen eines Agenten ruft
   denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)

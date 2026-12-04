@@ -75,6 +75,7 @@ describe('team reach confirmation', () => {
       members: ['hr', 'accounting'],
       grants: { hr: [`plugin:${ODOO}`], accounting: [`plugin:${ODOO}`, `plugin:${SEARCH}`] },
       change: 'lead_available_to_everyone',
+      changes: ['lead_available_to_everyone'],
       confirmed: true,
     });
   });
@@ -134,6 +135,7 @@ describe('a grant to a member of a lead everyone may use', () => {
         leads: ['management'],
         grants: [`plugin:${ODOO}`],
         change: 'member_grant',
+        changes: ['member_grant'],
         confirmed: true,
       });
     }
@@ -143,3 +145,89 @@ describe('a grant to a member of a lead everyone may use', () => {
     assert.equal((await grant(false, ['management'], holds(ODOO))).ok, true);
   });
 });
+
+describe('one confirmation never covers a check the operator was not shown', () => {
+  const both = (confirmed: boolean) =>
+    requireBroadReachConfirmation({
+      sources: { ...twoSystems(), leadsForEveryone: async () => ['management'] },
+      agent: { id: 'id-hr', slug: 'hr' },
+      change: 'grant',
+      currentPlugins: holds(),
+      // Every connected system at once, to a member of a lead everyone may use.
+      proposed: { plugins: holds(ODOO, SEARCH) },
+      confirmed,
+      actor,
+    });
+
+  it('names both checks when a grant makes the agent broad AND reaches everyone through its lead', async () => {
+    const gate = await both(false);
+    assert.equal(gate.ok, false);
+    if (gate.ok) return;
+    const body = gate.body as BroadReachRefusalBody;
+    assert.deepEqual(body.changes.map((check) => check.change), ['grant', 'member_grant']);
+    // The first check stays flat on the body, as before.
+    assert.equal(body.change, 'grant');
+    assert.equal(body.slug, 'hr');
+    assert.equal(body.leads, undefined);
+    assert.deepEqual(body.changes[0], { message: body.message, change: 'grant', slug: 'hr', reach: body.reach });
+    const team = body.changes[1];
+    assert.deepEqual(team?.leads, ['management']);
+    assert.deepEqual(team?.exposed?.[0]?.grants, [`plugin:${ODOO}`, `plugin:${SEARCH}`]);
+    assert.deepEqual(team?.exposed?.[0]?.systems.map((s) => s.name).sort(), ['Odoo', 'Web search']);
+    assert.match(team?.message ?? '', /team of "management"/);
+  });
+
+  it('audits every change the confirmation covered', async () => {
+    const gate = await both(true);
+    assert.equal(gate.ok, true);
+    if (!gate.ok) return;
+    assert.equal(gate.audit?.action, 'agent.broad_reach_grant');
+    const after = gate.audit?.after as { changes: string[]; through_leads: string[]; grants: string[] };
+    assert.deepEqual(after.changes, ['grant', 'member_grant']);
+    assert.deepEqual(after.through_leads, ['management']);
+    assert.deepEqual(after.grants, [`plugin:${ODOO}`, `plugin:${SEARCH}`]);
+  });
+
+  it('lists a single check too, at every gate', async () => {
+    const memberOnly = await requireBroadReachConfirmation({
+      sources: { ...twoSystems(), leadsForEveryone: async () => ['management'] },
+      agent: { id: 'id-hr', slug: 'hr' },
+      change: 'grant',
+      currentPlugins: holds(),
+      proposed: { plugins: holds(ODOO) },
+      confirmed: false,
+      actor,
+    });
+    const broadOnly = await requireBroadReachConfirmation({
+      sources: twoSystems(),
+      agent: { id: 'id-hr', slug: 'hr' },
+      change: 'grant',
+      currentPlugins: holds(),
+      proposed: { plugins: holds(ODOO, SEARCH) },
+      confirmed: false,
+      actor,
+    });
+    const team = await requireTeamReachConfirmation({
+      sources: twoSystems(),
+      lead,
+      leadForEveryone: true,
+      members: [some],
+      change: 'team_member',
+      confirmed: false,
+      actor,
+    });
+    for (const [gate, expected] of [
+      [memberOnly, 'member_grant'],
+      [broadOnly, 'grant'],
+      [team, 'team_member'],
+    ] as const) {
+      assert.equal(gate.ok, false);
+      if (gate.ok) continue;
+      const body = gate.body as BroadReachRefusalBody;
+      assert.deepEqual(body.changes.map((check) => check.change), [expected]);
+      const { error: _error, changes: _changes, ...flat } = body;
+      assert.deepEqual(body.changes[0], flat, 'the flat fields are the first entry');
+    }
+  });
+});
+

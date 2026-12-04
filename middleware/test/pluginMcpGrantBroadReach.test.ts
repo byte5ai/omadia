@@ -111,6 +111,11 @@ describe('#2054 — a plugin MCP grant is checked for every agent holding the pl
     assert.equal(refused.status, 409);
     assert.equal(refused.json['error'], 'broad_reach_confirmation_required');
     assert.deepEqual(refused.json['slugs'], ['sales']);
+    // Every check of every agent the one confirmation would cover.
+    assert.deepEqual(
+      (refused.json['changes'] as { change: string; slug: string }[]).map((c) => [c.change, c.slug]),
+      [['grant', 'sales']],
+    );
     assert.deepEqual(h.writes, [], 'nothing written');
 
     const ok = await put(h, { pluginId: ODOO, mcpServerId: JIRA, confirmBroadReach: true });

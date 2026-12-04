@@ -398,6 +398,7 @@ describe('operator teams router (ADR-0384)', () => {
     assert.equal(body['error'], 'broad_reach_confirmation_required');
     assert.equal(body['change'], 'team_member');
     assert.equal(body['lead'], 'management');
+    assert.deepEqual((body['changes'] as { change: string; lead: string }[]).map((c) => [c.change, c.lead]), [['team_member', 'management']]);
     assert.deepEqual(body['members'], ['accounting']);
     assert.deepEqual(body['exposed'], [
       {
@@ -422,6 +423,7 @@ describe('operator teams router (ADR-0384)', () => {
       members: ['accounting'],
       grants: { accounting: ['plugin:@acme/integration-odoo'] },
       change: 'team_member',
+      changes: ['team_member'],
       confirmed: true,
     });
     // Under a lead for named people nobody is asked.
