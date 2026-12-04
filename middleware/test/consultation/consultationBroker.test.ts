@@ -30,6 +30,7 @@ import {
   type ConsultRegistryEntry,
   type ConsultationBrokerStore,
 } from '../../src/consultation/consultationBroker.js';
+import { COLLEAGUE_HIDDEN_MESSAGE } from '../../src/consultation/contributionDelivery.js';
 import { ownBotDelivery, webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
 
@@ -224,6 +225,8 @@ describe('consultation broker', () => {
     switches.b.consultable = true;
     const r3 = await inTurn(() => broker.consult(request({ toAgentSlug: 'fac' })));
     assert.equal(r3.kind === 'refused' && r3.reason, 'archetype');
+    // ADR-0382 — that a colleague is a facilitator is not told.
+    assert.equal(r3.kind === 'refused' && r3.message, COLLEAGUE_HIDDEN_MESSAGE);
 
     const scoped = createConsultationBroker({
       getDelivery: webPersonaDelivery,
@@ -620,9 +623,14 @@ describe('consultation broker', () => {
       ),
       await inTurn(() => broker.consult(request())),
     ];
+    // ADR-0382 — the person B is not available to is refused before anything
+    // about B is looked up; with nobody known to ask, the grant decides.
+    assert.deepEqual(
+      hidden.map((refusal) => refusal.kind === 'refused' && refusal.reason),
+      ['not_available', 'not_connected'],
+    );
     for (const refusal of hidden) {
       assert.ok(refusal.kind === 'refused');
-      assert.equal(refusal.reason, 'not_connected');
       assert.doesNotMatch(refusal.message, /ben|one-to-one|group|directly/i);
       assert.match(refusal.message, /Ich kann hier keinen Kollegen dazu fragen\./);
     }
@@ -654,7 +662,7 @@ describe('consultation broker', () => {
       const told = await ask('user:anna@example.com');
       const hidden = await ask('user:other@example.com');
       assert.ok(told.kind === 'refused' && hidden.kind === 'refused');
-      assert.deepEqual([told.reason, hidden.reason], [reason, reason]);
+      assert.deepEqual([told.reason, hidden.reason], [reason, 'not_available']);
       assert.match(told.message, /\bben\b/);
       assert.doesNotMatch(hidden.message, /\bben\b/i);
     }
@@ -769,5 +777,68 @@ describe('consultation broker', () => {
     await broker.refresh();
     assert.deepEqual(broker.targetsFor('anna'), [{ slug: 'ben', displayName: 'Ben' }]);
     assert.deepEqual(broker.targetsFor('ben'), []);
+  });
+});
+
+describe('ADR-0382: a consultation offers and asks only colleagues available to the asker', () => {
+  const ANNA_SENDER = { channelType: 'teams', principal: 'user:anna@example.com' } as const;
+  const OTHER_SENDER = { channelType: 'teams', principal: 'user:other@example.com' } as const;
+
+  function setup() {
+    const seen: Seen[] = [];
+    const { store, calls } = fakeStore({ grant: grant() });
+    const registry = new Map([
+      ['anna', A()],
+      ['ben', colleague({ id: 'b', slug: 'ben', name: 'Ben', seen, answer: () => 'Yes.' })],
+    ]);
+    const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
+      store,
+      getRegistry: () => registry,
+      isAvailableTo: (agentId, sender) => agentId === 'b' && sender.principal === ANNA_SENDER.principal,
+    });
+    return { broker, seen, calls };
+  }
+
+  it('the list holds a colleague only for a sender it is available to, and all granted ones without a sender', async () => {
+    const { broker } = setup();
+    await broker.refresh();
+    const ben = [{ slug: 'ben', displayName: 'Ben' }];
+    assert.deepEqual(runAsRoutedSender(ANNA_SENDER, () => broker.targetsFor('anna')), ben);
+    assert.deepEqual(runAsRoutedSender(OTHER_SENDER, () => broker.targetsFor('anna')), [], 'empty: consult is not offered');
+    // Trigger, routine, API: nobody asks, the grant decides.
+    assert.deepEqual(broker.targetsFor('anna'), ben);
+  });
+
+  it('a granted colleague the sender may not address is refused hidden and never runs', async () => {
+    const { broker, seen, calls } = setup();
+    const out = await inTurn(() => runAsRoutedSender(OTHER_SENDER, () => broker.consult(request())));
+    assert.ok(out.kind === 'refused');
+    assert.equal(out.reason, 'not_available');
+    assert.equal(out.message, COLLEAGUE_HIDDEN_MESSAGE);
+    assert.equal(seen.length, 0, 'the colleague never ran');
+    assert.equal(calls.length, 0, 'and no call was counted');
+  });
+
+  it('the sender it is available to, and a turn without a sender, still consult it', async () => {
+    const { broker, seen } = setup();
+    const told = await inTurn(() => runAsRoutedSender(ANNA_SENDER, () => broker.consult(request())));
+    const unrouted = await inTurn(() => broker.consult(request()));
+    assert.equal(told.kind, 'answered');
+    assert.equal(unrouted.kind, 'answered');
+    assert.equal(seen.length, 2);
+  });
+
+  it('whether a colleague exists is not told: an unknown or disabled one gets the hidden text', async () => {
+    const { store } = fakeStore({ grant: grant() });
+    const registry = new Map([['anna', A()], ['off', { ...colleague({ id: 'o', slug: 'off' }), agent: { id: 'o', slug: 'off', name: 'off', status: 'disabled' } } as never]]);
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store, getRegistry: () => registry });
+    for (const toAgentSlug of ['lisa', 'off']) {
+      const out = await inTurn(() => broker.consult(request({ toAgentSlug })));
+      assert.ok(out.kind === 'refused');
+      assert.equal(out.reason, 'unknown_agent');
+      assert.equal(out.message, COLLEAGUE_HIDDEN_MESSAGE);
+      assert.doesNotMatch(out.message, new RegExp(toAgentSlug));
+    }
   });
 });

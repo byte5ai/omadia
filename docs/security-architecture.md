@@ -1249,6 +1249,12 @@ Agent A may ask agent B through the harness tool `consult`. The boundary:
   an identity of its own: its own bot is in the group conversation, or the turn is the
   web chat of a signed-in account. The shared bot, one-to-one messenger chats, API and
   unattended turns are refused (`not_connected`) before B runs. Unknown counts as no.
+- **Available colleagues only (ADR-0382):** in a turn routed for a sender, `consult` lists
+  and asks only colleagues available to that sender; a granted colleague the sender may
+  not address is refused (`not_available`) before anything about it is looked up. That
+  refusal, a missing or disabled colleague and a facilitator all answer with the same
+  hidden text, so nobody learns from a refusal which colleagues exist. Turns without a
+  sender (trigger, routine, API) consult by the grant alone.
 - **What comes back:** the user view (B's restored answer) goes out as B's own message,
   in a messenger through B's bot, posted by the kernel after the agent egress rule
   passed for the room's readers. If the post fails, A gets neither text nor labels. A's
@@ -8075,7 +8081,10 @@ settings: a deterministic layer against all agents' names and aliases and
 claims to be human, then a model layer on the masked text (values the privacy
 shield restored are masked again) for text that mentions a colleague or
 introduces someone. A judge error, timeout (8 s) or missing judge withholds the
-text. Streaming releases complete sentences only, each checked with all text
+text. A text over 8,000 characters is judged in overlapping windows of 8,000
+characters, in parallel; one BLOCK or one window without a verdict withholds it,
+and more than 8 windows (about 50,000 characters) get no verdict (ADR-0383).
+Streaming releases complete sentences only, each checked with all text
 so far. The guard is a strong guard with test-defined coverage, not a proof
 (ADR-0013).
 

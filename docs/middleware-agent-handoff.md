@@ -147,6 +147,9 @@ src/
   Menschen-Behauptungen), `identityGuard/llmJudge.ts` (Modellschicht, Klassifizier-
   Modell des Agenten, nur bei verdächtigem Text), `identityGuard/guard.ts`
   (`SentenceGate`: satzweise Freigabe beim Streaming, Timeout 8 s → fail-closed).
+  Texte über 8.000 Zeichen prüft der Judge in überlappenden Fenstern (`judgeWindows`,
+  8.000 Zeichen, 2.000 Überlappung, parallel, höchstens 8 Fenster; ein Fenster ohne
+  Urteil sperrt), beim Streaming nur ab `checkFrom` (ADR-0383).
   `identityGuard/answerRecordGate.ts`: der Orchestrator schreibt die Turn-Zeile, bevor
   der Guard (außen) entscheidet; der `TurnRecordWriter` meldet jede Zeile dem Record-Gate
   des Turns und hält die Fakten-Extraktion zurück. Nach dem Urteil patcht der Guard den
@@ -12011,7 +12014,12 @@ Leserkreis, Offenlegungsstufe).
   (`packages/harness-orchestrator/src/consultation/consultTool.ts`), angeboten nur,
   solange der Broker einen Kollegen listet (Snapshot, 30 s, Refresh nach jeder
   Operator-Änderung) und der Agent nicht selbst gerade eine Rückfrage beantwortet
-  (Tiefe 1). Ohne aktiven Audience-Floor im Turn wird abgelehnt.
+  (Tiefe 1). Ohne aktiven Audience-Floor im Turn wird abgelehnt. In einem gerouteten
+  Turn (`currentRoutedSender`) listet und fragt der Broker nur Kollegen, die dem Sender
+  zur Verfügung stehen; einen anderen gegranteten lehnt er mit `not_available` ab, ohne
+  B anzufassen. `not_available`, `unknown_agent` und `archetype` antworten mit
+  `COLLEAGUE_HIDDEN_MESSAGE` (ADR-0382). Ohne Sender (Trigger, Routine, API) gilt nur
+  der Grant.
 - **Broker** (`middleware/src/consultation/consultationBroker.ts`, Dienst
   `consultation@1`): prüft bei jedem Aufruf frisch Schalter, Grant, Kanal,
   Audience-Floor, Tiefe (kein `consult` innerhalb einer Rückfrage, egal welcher
