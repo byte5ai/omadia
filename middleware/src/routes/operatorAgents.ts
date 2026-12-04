@@ -5502,10 +5502,15 @@ export function createOperatorAgentsRouter(
         }
       }
       await live.registry.reload();
-      // ADR-0389 item 12 — every binding of the set gives its people the agent
-      // (drawing it again gives the roster of now). Additive in the answer.
+      // ADR-0389 item 12 — a binding that is NEW for this agent in this PUT
+      // gives its people the agent. One the set merely keeps is not touched:
+      // saving the set is no decision about latecomers in those rooms (item
+      // 5); re-drawing one binding (`PUT /operator/channels/binding`) or the
+      // operator's refresh is. Additive in the answer.
+      const kept = new Set(current.map((b) => `${b.channelType}|${b.channelKey}`));
       const roomAccess: Array<{ channel_type: string; channel_key: string } & BindingRoomAccessResult> = [];
       for (const b of body.bindings) {
+        if (kept.has(`${b.channel_type}|${b.channel_key}`)) continue;
         const result = await giveBoundRoom(options.roomAccess?.(), req, b.channel_type, b.channel_key, existing);
         if (result) roomAccess.push({ channel_type: b.channel_type, channel_key: b.channel_key, ...result });
       }
