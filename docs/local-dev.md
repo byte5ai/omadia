@@ -52,7 +52,7 @@ Datenbank-URL.
 | `idaria-dev down` | stoppt, Daten bleiben |
 | `idaria-dev reset [--kernel …]` | löscht beide Volumes, startet neu, verbindet Teams (falls konfiguriert) und spielt den Seed ein |
 | `idaria-dev seed [--skip-routine]` | Seed einspielen oder nachziehen (idempotent) |
-| `idaria-dev scenario [--skip-odoo]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
+| `idaria-dev scenario [--skip-odoo] [--refresh-avatars]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
 | `idaria-dev ui <idaria-admin-worktree>` | Admin-UI per `next dev` gegen den lokalen Kernel |
 | `idaria-dev status` / `logs [middleware]` / `psql` | Zustand, Logs, SQL-Konsole zum Lesen |
 
@@ -118,6 +118,11 @@ Rückfrage-Freigaben: Geschäftsführung → Buchhalter und Geschäftsführung �
 Rückfragen pro Turn). Die Befragten antworten als sie selbst (ADR 0379). Alle drei sind für
 jeden erreichbar, weil eine Rückfrage nur an Kollegen geht, die für die fragende Person
 erreichbar sind (ADR 0382).
+
+Profilbilder: `scripts/dev-env/avatars.mjs` zeichnet je Agent eine schlichte Büste (PNG, ohne
+Abhängigkeiten, keine Fotos, kein externer Dienst). Das Skript lädt sie als rohen Body nach
+`POST …/agents/<slug>/identity/avatar` (PNG, JPEG oder WebP, höchstens 2 MB; der Kernel leitet
+das 192-px-Icon ab). Hat ein Agent schon ein Bild, bleibt es; `--refresh-avatars` lädt neu.
 
 Zwei Eigenheiten der Rückfrage, die das Szenario berücksichtigt:
 

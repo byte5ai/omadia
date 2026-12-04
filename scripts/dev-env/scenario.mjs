@@ -13,10 +13,13 @@
 // access to Odoo". Its instructions keep the lead from searching itself.
 // The Odoo plugins come from the plugin
 // registry and only read; the connection is taken from IDARIA_DEV_ODOO_* in
-// dev.env. `--skip-odoo` builds the agents without them.
+// dev.env. `--skip-odoo` builds the agents without them. Each agent gets a
+// profile picture drawn by avatars.mjs, once; `--refresh-avatars` uploads it
+// again.
 //
 // Every operator-API call is printed in order: the list is the blueprint for
 // creating a team from a prompt.
+import { avatarPng } from './avatars.mjs';
 import { connect, KernelError } from './kernel-client.mjs';
 import { ensureLlm, installFromRegistry, installedPlugin, reconfigurePlugin } from './kernel-ops.mjs';
 
@@ -114,10 +117,10 @@ function recording(k) {
   const call = (method) => async (path, body, opts) => {
     const result = await k[method](path, body, opts);
     step += 1;
-    console.log(`[api] ${String(step).padStart(2, '0')} ${method.toUpperCase()} ${path}`);
+    console.log(`[api] ${String(step).padStart(2, '0')} ${method === 'postRaw' ? 'POST' : method.toUpperCase()} ${path}`);
     return result;
   };
-  return { get: (path, opts) => k.get(path, opts), post: call('post'), put: call('put'), patch: call('patch') };
+  return { get: (path, opts) => k.get(path, opts), post: call('post'), put: call('put'), patch: call('patch'), postRaw: call('postRaw') };
 }
 
 function odooSettings() {
@@ -180,6 +183,18 @@ async function setIdentity(k, raw, agent) {
   });
 }
 
+// The picture is its own upload (raw PNG, JPEG or WebP, at most 2 MB); the
+// kernel derives the 192 px icon. Every upload moves the identity revision, so
+// an agent that has a picture keeps it unless asked.
+async function ensureAvatar(k, raw, agent, refresh) {
+  const png = avatarPng(agent.slug);
+  if (!png) return;
+  const current = await raw.get(agentPath(agent.slug, '/identity'));
+  if (current?.identity?.avatar && !refresh) return log(`agent ${agent.slug} has a profile picture`);
+  await k.postRaw(agentPath(agent.slug, '/identity/avatar'), png, 'image/png');
+  log(`agent ${agent.slug} profile picture uploaded`);
+}
+
 async function grantPlugins(k, agent, grantable) {
   const wanted = agent.plugins.filter((id) => grantable.has(id));
   const missing = agent.plugins.filter((id) => !grantable.has(id));
@@ -215,6 +230,7 @@ async function ensureTeam(k, raw, team) {
 
 async function main() {
   const skipOdoo = process.argv.includes('--skip-odoo');
+  const refreshAvatars = process.argv.includes('--refresh-avatars');
   const raw = await connect();
   const k = recording(raw);
   await ensureLlm(raw, log);
@@ -228,6 +244,7 @@ async function main() {
   for (const agent of SCENARIO.agents) {
     await ensureAgent(k, agent);
     await setIdentity(k, raw, agent);
+    await ensureAvatar(k, raw, agent, refreshAvatars);
     await grantPlugins(k, agent, grantable);
     await k.put(agentPath(agent.slug, '/availability'), agent.availability);
     await k.put(agentPath(agent.slug, '/consultation'), agent.consultation);
