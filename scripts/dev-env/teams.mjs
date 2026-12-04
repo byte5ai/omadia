@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connect, requireEnv } from './kernel-client.mjs';
-import { installFromRegistry, installedPlugin, reconfigurePlugin } from './kernel-ops.mjs';
+import { ensureDeclaredGrants, installFromRegistry, installedPlugin, reconfigurePlugin } from './kernel-ops.mjs';
 
 const M365_ID = '@idaria/integration-microsoft365';
 const CHANNEL_TEAMS_ID = '@idaria/channel-teams';
@@ -43,6 +43,7 @@ async function connectTeams() {
   } else {
     await installFromRegistry(k, CHANNEL_TEAMS_ID, process.env.IDARIA_DEV_CHANNEL_TEAMS_VERSION, {}, log);
   }
+  await ensureDeclaredGrants(k, CHANNEL_TEAMS_ID, log);
   console.log(`
   Messaging endpoint for the Azure Bot: ${bot.publicUrl}/api/teams/messages
   Next: idaria-dev tunnel (own terminal), idaria-dev teams app, upload the zip in Teams.`);

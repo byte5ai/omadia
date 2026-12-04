@@ -77,3 +77,22 @@ export async function reconfigurePlugin(k, id, config, secrets, log) {
   if (Object.keys(secrets).length) await k.patch(`/api/v1/admin/runtime/installed/${enc(id)}/secrets`, { set: secrets });
   log(`${id} already installed; configuration updated`);
 }
+
+// A plugin that declares `permissions.sql` or public paths gets neither until
+// an operator grants them: without the SQL grant it has no database (Teams
+// then knows no conversation and no one counts as present in a channel),
+// without the path grant its pages answer 404 `public_path.not_granted`.
+// Grants what the manifest declares and is still missing; an install or an
+// upload of a new version does not do that by itself.
+export async function ensureDeclaredGrants(k, id, log) {
+  const path = `/api/v1/admin/runtime/installed/${enc(id)}/grants`;
+  const { missing = [] } = await k.get(path);
+  if (!missing.length) return log(`${id}: declared permissions are granted`);
+  const paths = missing.filter((m) => m.kind === 'public_path').map((m) => m.path);
+  const body = {
+    ...(missing.some((m) => m.kind === 'sql') ? { sql: true } : {}),
+    ...(paths.length ? { public_paths: paths } : {}),
+  };
+  await k.put(path, body, { timeoutMs: INSTALL_REQUEST_TIMEOUT_MS });
+  log(`${id}: granted ${Object.keys(body).join(' and ')}`);
+}
