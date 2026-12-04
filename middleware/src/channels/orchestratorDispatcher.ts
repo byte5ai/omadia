@@ -9,6 +9,7 @@ import type {
   TurnOrigin,
 } from '@idaria/channel-sdk';
 import type { ChannelKind } from '@idaria/plugin-api';
+import { runGeneratorAsRoutedSender, type RoutedSender } from '@idaria/orchestrator';
 import { runGeneratorInExecutionContext, type ModelExecutionContext } from '@idaria/usage-telemetry';
 
 /**
@@ -302,6 +303,9 @@ export function createOrchestratorDispatcher(
       /** Spec 2042 §5.10 — the addressed agent's turn, opened around the
        *  channel's service when it takes the turn (set with `handedAgentId`) */
       let handedTurn: ModelExecutionContext | undefined;
+      /** ADR-0382 — the sender the addressed agent was routed for, kept around
+       *  the channel's service as the management layer keeps it around the agent */
+      let handedSender: RoutedSender | undefined;
       /** the turn is answered by a notice or by the channel's own service, not by a model of an agent */
       let modelFree = false;
       const origin = readTurnOrigin(input.metadata?.['origin'], input.channelId);
@@ -319,11 +323,12 @@ export function createOrchestratorDispatcher(
         const channelType =
           input.channelType ?? deps.channelTypeFor?.(input.channelId) ?? input.channelId;
         const channelKey = input.channelKey ?? input.scope;
+        const principal = turnPrincipal(input.userRef, origin?.principal);
         const routed = deps.resolveAgent?.(
           addressedId,
           { channelType, channelKey },
           {
-            principal: turnPrincipal(input.userRef, origin?.principal),
+            principal,
             ...(locale ? { locale } : {}),
           },
         );
@@ -360,6 +365,10 @@ export function createOrchestratorDispatcher(
             // own stream. It is that agent's turn all the same.
             const slug = routed.speaker?.slug ?? addressedId;
             handedTurn = { kind: 'agent_turn', ownerId: slug, agentSlug: slug };
+            // The service bypasses `routed.chatAgent`, which would keep the
+            // sender for the agent's turn: keep it here, so the agent's
+            // consultations see whom they answer (ADR-0382).
+            handedSender = { channelType, ...(principal !== undefined ? { principal } : {}) };
           }
         }
       }
@@ -447,9 +456,14 @@ export function createOrchestratorDispatcher(
         ...(input.target !== undefined ? { target: input.target } : {}),
       };
       const chosen = agent;
-      yield* handedTurn
-        ? runGeneratorInExecutionContext(handedTurn, () => chosen.chatStream(turnInput))
-        : chosen.chatStream(turnInput);
+      if (handedTurn && handedSender) {
+        const turn = handedTurn;
+        yield* runGeneratorAsRoutedSender(handedSender, () =>
+          runGeneratorInExecutionContext(turn, () => chosen.chatStream(turnInput)),
+        );
+        return;
+      }
+      yield* chosen.chatStream(turnInput);
     },
   };
 }

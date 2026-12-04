@@ -42,8 +42,10 @@ Does B's availability to the asker decide whether B is offered and consulted?
 
 Chosen option: **A** (owner decision 2026-12-04).
 
-1. **The list.** With a routed sender (`currentRoutedSender`, set by `managementChatAgent` for web
-   chat and messenger turns alike), `targetsFor` lists only colleagues available to that sender.
+1. **The list.** With a routed sender, `targetsFor` lists only colleagues available to that
+   sender. `currentRoutedSender` is set by `managementChatAgent` for web chat and messenger turns,
+   and by the channel dispatcher around a channel's own service that takes an addressed turn (the
+   canvas helper), which runs the agent without the management layer's chat agent.
    The list is built per turn. When none is left, `consult` is not offered.
 2. **The call.** With a routed sender, the broker refuses a granted colleague the sender may not
    address with `not_available` and `COLLEAGUE_HIDDEN_MESSAGE`. It checks this before any switch,
@@ -84,7 +86,9 @@ Chosen option: **A** (owner decision 2026-12-04).
 
 - Code: `middleware/src/consultation/consultationBroker.ts` (`targetsFor`, `check`),
   `middleware/packages/harness-orchestrator/src/consultation/consultTool.ts`
-  (`ConsultRefusalReason` `not_available`), `middleware/packages/harness-orchestrator/src/routing/routedSender.ts`.
-- Tests: `middleware/test/consultation/consultationBroker.test.ts`.
+  (`ConsultRefusalReason` `not_available`), `middleware/packages/harness-orchestrator/src/routing/routedSender.ts`,
+  `middleware/src/channels/orchestratorDispatcher.ts` (the sender around a channel's service).
+- Tests: `middleware/test/consultation/{consultationBroker,canvasConsultationAvailability}.test.ts`,
+  `middleware/test/dispatcherAgentAddressing.test.ts`.
 - Related: [ADR-0018](0018-consultation-instead-of-delegation.md),
   [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md).

@@ -80,6 +80,10 @@ clean report was never blocked.
 - 🔴 **Bad:** How well the judge finds a claim inside a window depends on the judge model. The
   two models measured above did; another model set as judge (`topic_classifier_model` with per-turn
   model routing, otherwise the agent's own model) is not covered by these numbers.
+- 🔴 **Bad:** A window sees at most 8,000 characters of context. An attribution whose subject
+  stands further back than the overlap of 2,000 characters ("Mira has answered." … "She recommends
+  waiting.") reaches the judge without that sentence; the judge then has only the colleagues' names
+  from its instructions, and whether it reads the pronoun as theirs depends on the judge model.
 - ⚪ **Neutral:** Every window call is recorded as `identity-guard` usage, as before.
 
 ## Pros and Cons of the Options

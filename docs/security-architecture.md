@@ -1253,8 +1253,10 @@ Agent A may ask agent B through the harness tool `consult`. The boundary:
   and asks only colleagues available to that sender; a granted colleague the sender may
   not address is refused (`not_available`) before anything about it is looked up. That
   refusal, a missing or disabled colleague and a facilitator all answer with the same
-  hidden text, so nobody learns from a refusal which colleagues exist. Turns without a
-  sender (trigger, routine, API) consult by the grant alone.
+  hidden text, so nobody learns from a refusal which colleagues exist. The sender is kept
+  by the management layer and, for an addressed turn a channel's own service takes (the
+  canvas helper), by the channel dispatcher. Turns without a sender (trigger, routine,
+  API) consult by the grant alone.
 - **What comes back:** the user view (B's restored answer) goes out as B's own message,
   in a messenger through B's bot, posted by the kernel after the agent egress rule
   passed for the room's readers. If the post fails, A gets neither text nor labels. A's
