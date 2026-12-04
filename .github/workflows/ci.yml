@@ -686,7 +686,7 @@ jobs:
           # tests 926, pass 926.
           # 926 → 931: coupled rooms (ADR-0386, migration 0131), agentTeams.pg
           # +3 and teamCoInviteEndToEnd.pg +2.
-          PG_TEST_FLOOR: '931'
+          PG_TEST_FLOOR: '935'
         run: |
           set -euo pipefail
           shopt -s nullglob
