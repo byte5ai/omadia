@@ -118,7 +118,8 @@ own shield (a name, an amount or a date of the person's message) could be read b
 real figure and calculated with: the member's turn now reports whether its shield vouches that
 the wording holds none (`ConsultationRunResult.wireSurrogateFree`, set in a consultation run
 only), and anything but a clear yes is interned whole, as outside a team; a redaction that ran
-degraded no longer counts as redacted. (3) A turn without an origin was read as a person's own
+degraded no longer counts as redacted. A shield that cannot count its surrogates, or answers with
+something that is not a number, is no yes either (`PrivacyTurnHandle.surrogateFree`). (3) A turn without an origin was read as a person's own
 room on every channel: now only on web chat and API, otherwise no team. (4) In the identity
 judge's user message a colleague's text or a remembered note could contain the divider `ANSWER
 TO CHECK` or open a part of its own: both are neutralised in the data parts (`asJudgeData`).
