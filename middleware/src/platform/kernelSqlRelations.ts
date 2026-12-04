@@ -97,6 +97,7 @@ export const KERNEL_SQL_RELATIONS: ReadonlySet<string> = new Set([
   'conversation_reservations',
   'conversation_agent_presence',
   'conversation_team_invites',
+  'conversation_room_access',
   'credential_ask_deliveries',
   'credential_asks',
   'credential_grants',

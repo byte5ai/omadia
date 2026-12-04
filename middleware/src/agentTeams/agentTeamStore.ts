@@ -14,6 +14,14 @@ import type { Pool } from 'pg';
 
 import { liveAgentRow } from '@idaria/orchestrator';
 
+import {
+  ROOM_ACCESS_OUTCOMES,
+  type RoomAccessOutcome,
+  type RoomAccessResult,
+  type RoomAccessRoomView,
+  type RoomAccessUncovered,
+} from './roomAccessStore.js';
+
 export interface TeamEdge {
   readonly leadAgentId: string;
   readonly memberAgentId: string;
@@ -67,6 +75,11 @@ export interface AgentRoomPresence {
 }
 
 export type TeamInviteInput = Omit<TeamInviteRecord, 'createdAt' | 'updatedAt' | 'removalPending'>;
+/** A presence row with what its last invitation came to (operator list). */
+export type AgentRoomPresenceWithAccess = AgentRoomPresence & RoomAccessRoomView;
+
+/** Bound of the stored list of people not covered in one room. */
+export const MAX_UNCOVERED_LISTED = 50;
 
 /** Why a member could not be added. Mapped to a 409 by the route. */
 export class TeamMembershipError extends Error {
@@ -531,5 +544,138 @@ export class AgentTeamStore {
       [leadAgentId],
     );
     return rows.map(mapInvite);
+  }
+
+  /**
+   * ADR-0389 item 9 — what the last invitation of the agent's bot into this
+   * conversation came to. Only an open presence row takes it.
+   */
+  async noteRoomAccess(
+    channelType: string,
+    conversationId: string,
+    agentId: string,
+    result: RoomAccessResult,
+  ): Promise<void> {
+    await this.pool.query(
+      `UPDATE conversation_agent_presence
+          SET room_access_outcome = $4, room_access_detail = $5, room_access_covered = $6,
+              room_access_not_covered = $7, room_access_uncovered = $8::jsonb, room_access_at = now()
+        WHERE channel_type = $1 AND conversation_id = $2 AND agent_id = $3 AND ended_at IS NULL`,
+      [
+        channelType,
+        conversationId,
+        agentId,
+        result.outcome,
+        result.detail,
+        result.covered,
+        result.notCovered,
+        JSON.stringify(result.uncovered.slice(0, MAX_UNCOVERED_LISTED)),
+      ],
+    );
+  }
+
+  /**
+   * ADR-0389 item 5 — people who joined later and are not covered: added to
+   * the list of the open presence rows in these rooms (bounded), counted.
+   */
+  async noteRoomAccessUncovered(
+    channelType: string,
+    rooms: readonly string[],
+    agentId: string,
+    people: readonly RoomAccessUncovered[],
+  ): Promise<void> {
+    if (rooms.length === 0 || people.length === 0) return;
+    const { rows } = await this.pool.query<{ conversation_id: string; room_access_uncovered: unknown }>(
+      `SELECT conversation_id, room_access_uncovered FROM conversation_agent_presence
+        WHERE channel_type = $1 AND agent_id = $2 AND ended_at IS NULL
+          AND (scope_id = ANY($3::text[]) OR conversation_id = ANY($3::text[]))`,
+      [channelType, agentId, rooms],
+    );
+    for (const row of rows) {
+      const before = Array.isArray(row.room_access_uncovered) ? (row.room_access_uncovered as RoomAccessUncovered[]) : [];
+      const known = new Set(before.map((p) => p.principal ?? `name:${p.name ?? ''}`));
+      const added = people.filter((p) => !known.has(p.principal ?? `name:${p.name ?? ''}`));
+      if (added.length === 0) continue;
+      await this.pool.query(
+        `UPDATE conversation_agent_presence
+            SET room_access_uncovered = $4::jsonb,
+                room_access_not_covered = COALESCE(room_access_not_covered, 0) + $5
+          WHERE channel_type = $1 AND conversation_id = $2 AND agent_id = $3 AND ended_at IS NULL`,
+        [channelType, row.conversation_id, agentId, JSON.stringify([...before, ...added].slice(0, MAX_UNCOVERED_LISTED)), added.length],
+      );
+    }
+  }
+
+  /**
+   * ADR-0389 item 8 — the agents whose own bot is in one of these rooms, with
+   * the outcome of their last invitation. Read by the room access on a
+   * membership event; decides nothing about routing.
+   */
+  async presentIn(
+    channelType: string,
+    rooms: readonly string[],
+  ): Promise<readonly { readonly agentId: string; readonly conversationId: string; readonly outcome: RoomAccessOutcome | null }[]> {
+    if (rooms.length === 0) return [];
+    const { rows } = await this.pool.query<{ agent_id: string; conversation_id: string; room_access_outcome: string | null }>(
+      `SELECT agent_id, conversation_id, room_access_outcome FROM conversation_agent_presence
+        WHERE channel_type = $1 AND ended_at IS NULL
+          AND (scope_id = ANY($2::text[]) OR conversation_id = ANY($2::text[]))`,
+      [channelType, rooms],
+    );
+    return rows.map((row) => ({
+      agentId: row.agent_id,
+      conversationId: row.conversation_id,
+      outcome: (ROOM_ACCESS_OUTCOMES as readonly string[]).includes(row.room_access_outcome ?? '')
+        ? (row.room_access_outcome as RoomAccessOutcome)
+        : null,
+    }));
+  }
+
+  /** ADR-0389 item 10 — the rooms the agent's bot is in, with their last invitation's outcome (bounded). */
+  async roomAccessOf(agentId: string): Promise<readonly AgentRoomPresenceWithAccess[]> {
+    const { rows } = await this.pool.query<{
+      channel_type: string;
+      conversation_id: string;
+      scope_id: string | null;
+      agent_id: string;
+      added_by: string | null;
+      room_access_outcome: string | null;
+      room_access_detail: string | null;
+      room_access_covered: number | null;
+      room_access_not_covered: number | null;
+      room_access_uncovered: unknown;
+      room_access_at: Date | null;
+    }>(
+      `SELECT channel_type, conversation_id, scope_id, agent_id, added_by, room_access_outcome, room_access_detail,
+              room_access_covered, room_access_not_covered, room_access_uncovered, room_access_at
+         FROM conversation_agent_presence
+        WHERE agent_id = $1 AND ended_at IS NULL
+        ORDER BY updated_at DESC
+        LIMIT ${MAX_INVITES_LISTED}`,
+      [agentId],
+    );
+    return rows.map((row) => {
+      const outcome = (ROOM_ACCESS_OUTCOMES as readonly string[]).includes(row.room_access_outcome ?? '')
+        ? (row.room_access_outcome as RoomAccessOutcome)
+        : null;
+      return {
+        channelType: row.channel_type,
+        conversationId: row.conversation_id,
+        scopeId: row.scope_id,
+        agentId: row.agent_id,
+        addedBy: row.added_by,
+        roomAccess:
+          outcome === null || row.room_access_at === null
+            ? null
+            : {
+                outcome,
+                detail: row.room_access_detail,
+                covered: row.room_access_covered ?? 0,
+                notCovered: row.room_access_not_covered ?? 0,
+                uncovered: Array.isArray(row.room_access_uncovered) ? (row.room_access_uncovered as RoomAccessUncovered[]) : [],
+                at: row.room_access_at,
+              },
+      };
+    });
   }
 }

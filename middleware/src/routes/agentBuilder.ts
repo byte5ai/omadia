@@ -63,6 +63,7 @@ import {
 import { Router, type Request, type Response } from 'express';
 
 import { auditActorFromRequest, readOperatorAuditState, type AuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
+import { endBoundRoom, giveBoundRoom, roomAccessView, type BindingRoomAccess } from './bindingRoomAccess.js';
 import {
   requireBroadReachConfirmation,
   unconfirmedRefusal,
@@ -166,6 +167,8 @@ export interface AgentBuilderRouterOptions {
   readonly agentTeams?: Pick<AgentTeamStore, 'membersOf' | 'leadsOf'>;
   /** #2082 — a schedule was created or deleted: arm or end its trigger now. */
   readonly onSchedulesChanged?: () => void;
+  /** ADR-0389 item 12 — a binding gives the people of the conversation the agent there. */
+  readonly roomAccess?: () => BindingRoomAccess | undefined;
   /** #2082 — re-enable a schedule with a fresh deadline (ADR-0020). */
   readonly renewSchedule?: (scheduleId: string, by: string) => Promise<ScheduleRow | undefined>;
   readonly getConfigStore: () => ConfigStore | undefined;
@@ -1002,7 +1005,12 @@ export function createAgentBuilderRouter(
       const edge = await createEdge(l, agent, req.body ?? {}, (entry) => auditMutation(req, entry));
       await recordBroadReachAudit(audit);
       const diff = await reload(l);
-      res.json({ edge, diff });
+      // ADR-0389 item 12 — a line from a room to the agent gives the room's people the agent.
+      const bound = edge.kind === 'channel_bind' ? parseChannel(edge.source) : undefined;
+      const roomAccess = bound
+        ? await giveBoundRoom(options.roomAccess?.(), req, bound.channelType, bound.channelKey, agent)
+        : undefined;
+      res.json({ edge, diff, ...roomAccessView(roomAccess) });
     } catch (err) {
       fail(res, err);
     }
@@ -1020,6 +1028,12 @@ export function createAgentBuilderRouter(
         await deleteEdge(l, agent, str(req.params.id), kind,
           options.recordAudit ? (entry) => auditMutation(req, entry) : undefined);
         await reload(l);
+        if (kind === 'channel_bind') {
+          // ADR-0389 item 12 — the binding is gone: its access there ends.
+          const rest = str(req.params.id).slice('channel_bind:'.length);
+          const sep = rest.indexOf(':');
+          if (sep >= 0) await endBoundRoom(options.roomAccess?.(), req, rest.slice(0, sep), rest.slice(sep + 1), agent.id);
+        }
         res.status(204).end();
       } catch (err) {
         fail(res, err);

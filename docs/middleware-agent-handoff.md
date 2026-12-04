@@ -323,11 +323,62 @@ src/
   sein Entra-Verzeichnis (`directory_people`, ADR-0300); unbekannt heißt: nur für alle
   verfügbare Leitungen bringen ihr Team mit, der Grund steht im Protokoll. Die übrigen
   Kanal-Plugins liefern `botChannelKey` und einen Provider noch nicht (siehe §13).
-- **Operator-Installation als Einladung (ADR-0386):** `POST /operator/agents/:slug/teams` merkt
+- **Operator-Installation als Einladung (ADR-0386, ADR-0389 Punkt 2):** `POST /operator/agents/:slug/teams` merkt
   den Operator der Session als Einladenden (`agentTeams/operatorInstallIntents.ts`, im Speicher,
-  30 Minuten, einmal verwendbar). `TeamCoInvite` nimmt die Notiz nur, wenn der Kanal keine
-  identifizierbare Person nennt (Teams meldet bei einer Kernel-Installation die App); der
-  Operator wird wie jede Person gegen die Erreichbarkeit der Leitung geprüft.
+  10 Minuten, einmal verwendbar). Solange die eigene Installation des Kernels in diesen Raum
+  läuft oder erfasst ist, ist der Operator der Einladende, **auch wenn der Kanal eine Person
+  nennt** (Teams nennt bei einer App-only-Installation über Graph womöglich eine fremde Person).
+  Der Operator wird wie jede Person gegen die Erreichbarkeit der Leitung geprüft; Mit-Einladung
+  und Raum-Zugriff nutzen denselben Einladenden.
+- **Raum-Zugriff durch Einladung (ADR-0389, Migration 0135):** Fügt eine Person, die einen
+  Agenten über dessen **eigene** Verfügbarkeit nutzen darf, den eigenen Bot des Agenten einem
+  Raum hinzu (`bot_added`, nicht Direktchat, nicht `bot_present`, nicht ein vom Kernel
+  mitgebrachter Mitglieds-Bot), dürfen die Personen auf der vollständigen Teilnehmerliste dieses
+  Moments den Agenten **in diesem Raum** nutzen. `TeamCoInvite.onBotAdded` reicht den Einladenden
+  an `src/agentTeams/roomAccess.ts` weiter; der liest den Roster über den eigenen Bot ohne Cache
+  (`getRoster(…, { asChannelKey, fresh: true })`, Schranke `ROOM_ACCESS_ROSTER_TIMEOUT_MS` = 15 s)
+  und schreibt eine Zeile je Person in `conversation_room_access` (ein Batch-Insert, keine
+  Größengrenze, Owner-Entscheidung). Unbekannter Einladender, nicht verfügbarer Einladender,
+  `partial`/`unknown`/kein Roster/Fehler/Zeitüberschreitung: niemand, Ergebnis
+  (`granted`, `inviter_unknown`, `inviter_not_available`, `roster_unavailable`) mit Zahlen und den
+  nicht Abgedeckten auf der Presence-Zeile (`room_access_*`, gibt niemandem etwas). Routing liest
+  über `src/agentTeams/roomAccessIndex.ts` (Reload nach eigener Änderung, alle 30 s, leer bei
+  Lesefehler) und die installierte Frage `setRoomAccess`; der Router prüft je Turn, dass der Geber
+  den Agenten noch über die eigene Verfügbarkeit nutzen darf (`hasRoomAccess`, Operator-Vergaben
+  ausgenommen). Gilt nur für `identity`/`explicit`/`selection` im Raum des Turns (`routeRoomOf`,
+  `RoutedSender.room`) und für eine Bindung dieses Raums (Punkt 12), nie für einen Default-Eintrag, nie im Direktchat, anderen Raum oder Web-Chat.
+  Der Broker zählt den Raum-Zugriff für Absender und Roster (ADR-0387) und
+  `reachedThroughItsLead` für die Leitung (ADR-0386 Punkt 8). Spätere Personen
+  (`members_added`) nur, wenn `MembersAddedEvent.addedBy` (channel-sdk, additiv) eine
+  berechtigte Person nennt; sonst als nicht abgedeckt gelistet. Nach jedem Mitgliederereignis
+  wird der Roster neu gelesen und der Zugriff Gegangener beendet; der Bot geht, der Kernel
+  entfernt ihn oder der Agent wird gelöscht: Ende für alle. Audit `agent.room_access`
+  (Akteur `system:room-access` oder Operator). Routen (`src/routes/operatorAgentRoomAccess.ts`):
+  `GET /api/v1/operator/agents/:slug/room-access` (Räume, letzte Einladung, abgedeckt mit
+  Geber/Art, nicht abgedeckt), `DELETE …/room-access/:channelType/:conversationId` (für alle im
+  Raum zurücknehmen), `POST …/room-access/:channelType/:conversationId/refresh` (Roster jetzt,
+  Operator als Geber; 409 mit `roster_unavailable`, wenn unvollständig).
+- **Raum-Zugriff durch Bindung (ADR-0389 Punkt 12):** Wer eine Konversation an einen Agenten
+  bindet (`PUT /api/v1/operator/channels/binding`, `PUT /operator/agents/:slug/bindings`, die
+  Kante `channel_bind` im Agent-Builder; die Linie Raum → Agent im Belegschafts-Canvas), gibt den
+  Personen auf dem vollständigen Roster dieser Konversation den Agenten dort: Geber ist der
+  angemeldete Operator (`requestPrincipal`), nur wenn er den Agenten über die eigene
+  Verfügbarkeit nutzen darf; Art `bound`, Quelle `binding` (Schlüssel der Tabelle enthält die
+  Quelle, dieselbe Person kann über Einladung und Bindung abgedeckt sein). Roster über den
+  eigenen Bot, sonst über die Standard-Identität des Kanals. Die Bindung wird immer geschrieben;
+  die Antwort trägt additiv `roomAccess: { status, covered, notCovered, detail? }`
+  (`PUT …/bindings`: Liste nur für Bindungen, die in diesem PUT **neu** für den Agenten sind;
+  eine nur gespeicherte, unveränderte Bindung deckt keine Nachzügler ab, Review-Befund 1;
+  bewusstes Neuziehen: `PUT /operator/channels/binding` oder `POST …/room-access/…/refresh`).
+  `GET …/room-access` listet die Vereinigung aus Räumen mit eigenem Bot und Räumen mit offenen
+  Zugriffszeilen (reine Bindungsräume: `bot_present: false`, `last_invitation: null`), je Raum
+  `sources` und je Person `how`, `source`, `given_by` und `giver_holds` (Geber hält den Agenten
+  noch selbst; sonst „ruht“ der Zugriff, Punkt 7). `DELETE` beendet alle Quellen; `refresh`
+  zieht in einem reinen Bindungsraum die Bindung neu (Roster über die Standard-Identität). Seam `src/routes/bindingRoomAccess.ts`. Ende: Bindung
+  entfernt oder umgezeigt (`onUnbound`, Zeilen der Quelle `binding`); zusätzlich prüft der
+  Router je Turn, dass die Bindung noch auf den Agenten zeigt (`RoomAccessGiver.boundTo`), also
+  auch bei Schreibwegen ohne Haken (Aufräumen flüchtiger Anhänge). Der Abgang des Bots beendet
+  nur Einladungszeilen. Der Match `binding` zählt Raum-Zugriff, `default` nie.
 - **Gekoppelter Raum (ADR-0386 Punkt 8/9, Migration 0131):** In dem Raum, in den die Leitung
   geholt wurde und in den das Mitglied mitkam (Protokollzeile `invited`/`already_present`; in
   Teams das ganze Team, `scope_id`), darf ein Mensch das Mitglied direkt ansprechen, wenn er die
@@ -7475,6 +7526,12 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
   für eine Unterhaltung, in der die Leitung schon ist; heute versucht es das nächste `bot_added`
   der Leitung erneut. (4) Verfügbarkeit wird gegen die einladende Person geprüft, nicht gegen
   alle Teilnehmer der Unterhaltung (bewusst, ADR-0386).
+- **Raum-Zugriff durch Einladung (ADR-0389) — Reste:** (1) Schalter je Agent: „wird nicht per
+  Einladung weitergegeben“ (Owner: später). (2) Kanal-Plugins: `MembersAddedEvent.addedBy` füllen
+  (Teams: `conversationUpdate.from` bei `membersAdded`), sonst bleibt jede später hinzugefügte
+  Person unabgedeckt. (3) Operator-UI in `idaria-admin`: Liste `GET …/room-access` auf der
+  Agentenseite mit Zurücknehmen und Neu-Lesen. (4) Live-Mitschnitt von `from` bei einer
+  Graph-Installation in Teams.
 - **Prompt to Belegschaft, Folgeschritte (ADR-0385):** Entfernen und Umbenennen per Plan; `expected_revision` in den Schritten (ADR-0277); Team-Schritte an die Team-Route anschließen, sobald sie steht; Entwurfs-Karten direkt auf der Canvas-Zeichnung statt im eigenen Fenster.
 
 - **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen

@@ -47,6 +47,14 @@ export interface BotAddedEvent extends ConversationEventBase {
 
 export interface MembersAddedEvent extends ConversationEventBase {
   kind: 'members_added';
+  /**
+   * ADR-0389 item 5 — who added these people, when the channel can say
+   * (best-effort, like `BotAddedEvent.addedBy`). The kernel covers them with
+   * the room access of an agent in the room only when this person may use
+   * that agent by its own availability. Absent = nobody is covered by the
+   * addition.
+   */
+  addedBy?: ChannelUserRef;
 }
 
 export interface MembersRemovedEvent extends ConversationEventBase {

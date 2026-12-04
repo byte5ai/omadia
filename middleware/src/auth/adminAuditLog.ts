@@ -57,6 +57,8 @@ export type AuditAction =
   // ADR-0386 — a lead was added to a conversation and its team asked along;
   // system actor `system:team-invite`, `target` `agent:<lead slug>`.
   | 'agent.team_invite'
+  // ADR-0389 — room access given, refused, extended, ended, taken back.
+  | 'agent.room_access'
   // ADR-0385 — a model wrote a workforce plan from an operator's prompt. The
   // plan writes nothing; each applied step is audited by its own route.
   | 'workforce.plan_generate'

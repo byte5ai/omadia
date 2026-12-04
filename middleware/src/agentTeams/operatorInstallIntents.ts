@@ -4,8 +4,9 @@
  * An operator who installs an agent into a team or chat through the operator
  * route is the person who invited it. The platform does not say so: the
  * `bot_added` it reports afterwards names the installing app, or nobody. The
- * route notes the operator here, and the co-invitation takes the note when
- * the channel could not identify a person.
+ * route notes the operator here, and the co-invitation takes the note while
+ * that install runs or is recorded, whatever person the channel names
+ * (ADR-0389 item 2).
  *
  * In memory and short-lived on purpose: a note that is lost (restart) or too
  * old leaves the inviter unknown, and an unknown inviter only brings the team

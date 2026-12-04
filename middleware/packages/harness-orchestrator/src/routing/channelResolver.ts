@@ -6,7 +6,7 @@ import { speakerFor } from '../management/speakerFor.js';
 import { buildSystemNotice } from '../management/systemNotices.js';
 import type { ActiveAgent, OrchestratorRegistry } from '../registry/index.js';
 
-import { ManagementRouter, type RoleMembership, type RouteMatch } from './managementRouter.js';
+import { ManagementRouter, routeRoomOf, type RoleMembership, type RouteMatch, type RouteRoom } from './managementRouter.js';
 
 export type { SystemNoticeRequest } from '../management/systemNoticeRequest.js';
 
@@ -113,24 +113,27 @@ export class ChannelResolver {
       view: registry.routingView(),
       ...(this.options.hasRole ? { hasRole: this.options.hasRole } : {}),
     });
+    const room: RouteRoom | undefined =
+      context.conversationId !== undefined || context.scopeId !== undefined
+        ? {
+            ...(context.conversationId !== undefined ? { conversationId: context.conversationId } : {}),
+            ...(context.scopeId !== undefined ? { scopeId: context.scopeId } : {}),
+          }
+        : undefined;
     const outcome = router.route({
       channelType,
       channelKey,
       ...(context.principal !== undefined ? { principal: context.principal } : {}),
       ...(context.explicitSlug !== undefined ? { explicitSlug: context.explicitSlug } : {}),
       ...(explicitAgentId !== undefined ? { explicitAgentId } : {}),
-      ...(context.conversationId !== undefined || context.scopeId !== undefined
-        ? {
-            room: {
-              ...(context.conversationId !== undefined ? { conversationId: context.conversationId } : {}),
-              ...(context.scopeId !== undefined ? { scopeId: context.scopeId } : {}),
-            },
-          }
-        : {}),
+      ...(room !== undefined ? { room } : {}),
     });
+    // ADR-0389 — the room the router read; room access counts only there.
+    const turnRoom = outcome.match !== undefined ? routeRoomOf(outcome.match, { channelKey, ...(room ? { room } : {}) }) : room;
     const turn = {
       channelType,
       conversationKey: channelKey,
+      ...(turnRoom !== undefined ? { room: turnRoom } : {}),
       ...(context.principal !== undefined ? { principal: context.principal } : {}),
       ...(context.locale !== undefined ? { locale: context.locale } : {}),
       ...(this.options.selection ? { selection: this.options.selection } : {}),

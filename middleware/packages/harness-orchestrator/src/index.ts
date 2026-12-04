@@ -91,12 +91,17 @@ export {
   ADDRESSABLE_STATUS,
   ManagementRouter,
   defaultEntryFor,
+  routeRoomOf,
   setRoleMembership,
+  setRoomAccess,
   setTeamRoomAccess,
 } from './routing/managementRouter.js';
 export type {
   RoleMembership,
+  RoomAccess,
+  RoomAccessGiver,
   RouteMatch,
+  RouteRoom,
   RouteOutcome,
   RouteRequest,
   RoutingAgentRecord,
