@@ -15,3 +15,7 @@ portions of at least 1,500 characters. An answer that mentions a colleague strea
 
 plugin-api **1.115.0**, channel-sdk **0.3.24**; chat transcripts keep `contributions`. channel-teams
 0.52.0 belongs to it; an older one shows nothing twice. No migration, no new ENV variable.
+
+Operator UI: `admin-ui.json` pins idaria-admin `d0fc488b` (#30): the colleague's own message in the
+web chat, and the consultation line on the agents canvas says where it works (web chat only, or the
+channels on which the colleague has a bot of its own).
