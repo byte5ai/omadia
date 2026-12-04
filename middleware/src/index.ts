@@ -253,7 +253,8 @@ import type {
 } from '@idaria/plugin-api';
 import { createHarnessAdminUiRouter } from './routes/harnessAdminUi.js';
 import { createPluginUiStaticRouter } from './routes/pluginUiStatic.js';
-import { createStoreRouter } from './routes/store.js';
+import { createStoreRouter, registryEntryToPlugin } from './routes/store.js';
+import { computeReadiness } from './plugins/readiness.js';
 import { createInstallRouter } from './routes/install.js';
 import { readGrantSnapshot } from './routes/runtimeGrants.js';
 import { createAdminRegistriesRouter } from './routes/adminRegistries.js';
@@ -5391,6 +5392,12 @@ async function main(): Promise<void> {
           consultation: consultationStore,
           listPlugins: () => pluginCatalog.list().map((entry) => entry.plugin),
           installedStatus: (pluginId) => installedRegistry.get(pluginId)?.status,
+          // The same readiness the store shows, so a plan knows which systems
+          // still need the "connect" step. Key names only, never a value.
+          readinessOf: async (plugin) =>
+            (await computeReadiness(plugin, installedRegistry, secretVault, undefined, pluginStatusRegistry)).state,
+          listOfferedPlugins: async () =>
+            registryClient.hasRegistries() ? (await registryClient.listAll()).plugins.map(registryEntryToPlugin) : [],
           instanceDefaultSlug: () => registry.instanceDefaultSlug(),
           reservedSlugs: [...RESERVED_AGENT_SLUGS],
           // The team relation is not in this kernel yet: with it, pass `teams`

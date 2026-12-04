@@ -174,6 +174,13 @@ src/
   nichts gewähren, was nicht installiert ist (`sanitizeModelPlan`). Team-Schritte brauchen die
   Team-Beziehung (`teams` im Inventar und `compile: { teamRequest: teamMemberRequest }` in `createOperatorWorkforceRouter`, Route `PUT /agents/:lead/team/members/:member`); ohne sie
   stehen sie mit `request: null` in der Liste. Audit: `workforce.plan_generate`.
+  **Systeme verbinden:** Das Inventar trägt je Fähigkeit einen `state` (Readiness des Stores,
+  `readinessOf`) und nimmt Pakete auf, die der Store nur anbietet (`listOfferedPlugins`,
+  `not_installed`). Nicht verbundene Systeme sind Warnungen (`capability_not_installed`,
+  `capability_not_connected`); der Grant eines nicht installierten Plugins steht mit
+  `request: null`, `unavailable: 'system_not_installed'` in der Liste, bis der Operator das System
+  in der Oberfläche verbunden hat (Store-Installation und Setup-Felder, keine neue Route). Das
+  Modell sieht nur `ready | needs_setup | not_installed`, nie Feldwerte.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

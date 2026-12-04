@@ -80,7 +80,7 @@ ${SCHEMA_TEXT}
 
 Rules:
 - Agents are colleagues with a role, not tools. Give each agent a personality that fits its role through "persona": set only the axes that should differ clearly from a neutral assistant (${PERSONA_AXES}; 0 = not at all, 50 = neutral, 100 = very), and put what sliders cannot say into "custom_notes". Two agents with different roles get visibly different personas.
-- "capabilities" may hold only ids listed in inventory.capabilities. When the request needs a system that is not listed, grant nothing for it and add an open point of kind "capability_not_installed" naming the system. When a listed capability has "unavailable": true, you may grant it and add an open point of kind "capability_unavailable".
+- "capabilities" may hold only ids listed in inventory.capabilities. Each entry has a "state": "ready" (connected), "needs_setup" (installed, not connected yet) or "not_installed" (offered by the store). Grant a capability in any of these states when the request needs that system: the operator connects it in a guided step after the plan, so add no open point for it. When the request needs a system that is not listed at all, grant nothing for it and add an open point of kind "capability_not_installed" naming the system. When a listed capability has "unavailable": true, you may grant it and add an open point of kind "capability_unavailable".
 - Grant a capability only to the agents the request names for it. Never grant more than asked.
 - A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. When a lead should be able to ask a member something, say so with a consultation { "from": lead, "to": member }. A consulted agent can only use capabilities that BOTH agents hold; do not grant the lead a capability for that reason alone, but note it as an open point of kind "question" when the lead holds none of the member's capabilities. Add consultations in the other direction only when the request asks for them.
 - An agent in inventory.agents already exists. Name it by its slug to change it; state only the fields that change and only the capabilities to ADD. Do not repeat existing agents that do not change. A plan cannot remove or rename anything: put such a wish into an open point of kind "unsupported".
@@ -110,6 +110,7 @@ function inventoryForModel(inventory: WorkforceInventory): Record<string, unknow
       name: capability.name,
       ...(capability.description ? { description: capability.description.slice(0, 300) } : {}),
       kind: capability.kind,
+      state: capability.state === 'ready' || capability.state === 'not_installed' ? capability.state : 'needs_setup',
       ...(capability.unavailable ? { unavailable: true } : {}),
     })),
     teams: inventory.teams ?? [],
@@ -183,7 +184,7 @@ export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory, d
             invented.push({
               ...(slug !== undefined ? { agent: slug } : {}),
               kind: 'capability_not_installed',
-              text: `"${id.slice(0, 200)}" is not installed on this instance and was not granted.`,
+              text: `"${id.slice(0, 200)}" is neither installed on this instance nor offered by its store and was not granted.`,
             });
           }
         }

@@ -93,9 +93,13 @@ function agentIssues(
   agent.capabilities.forEach((id, i) => {
     const capability = inventory.capabilities.find((entry) => entry.id === id);
     if (!capability) {
-      issues.push(error('unknown_capability', `${at}.capabilities.${String(i)}`, `"${id}" is not a capability installed on this instance`));
+      issues.push(error('unknown_capability', `${at}.capabilities.${String(i)}`, `"${id}" is not a capability this instance has or its store offers`));
+    } else if (capability.state === 'not_installed') {
+      issues.push(warning('capability_not_installed', `${at}.capabilities.${String(i)}`, `"${id}" is not installed yet; its grant waits until the system is connected`));
     } else if (capability.unavailable) {
       issues.push(warning('capability_unavailable', `${at}.capabilities.${String(i)}`, `"${id}" is installed but not active right now`));
+    } else if (capability.state !== 'ready') {
+      issues.push(warning('capability_not_connected', `${at}.capabilities.${String(i)}`, `"${id}" is installed but not connected yet (${capability.state})`));
     }
   });
   return issues;

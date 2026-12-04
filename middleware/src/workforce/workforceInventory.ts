@@ -10,7 +10,7 @@ import {
   type ConfigStore,
 } from '@idaria/orchestrator';
 
-import type { Plugin } from '../api/admin-v1.js';
+import type { Plugin, PluginReadiness } from '../api/admin-v1.js';
 import type { ConsultationStore } from '../consultation/consultationStore.js';
 import type { AgentIdentityRecord } from '../platform/agentIdentityStore.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
@@ -57,10 +57,18 @@ export interface InventoryCapability {
   readonly kind: string;
   /** The plugin is installed but errored or switched off. */
   readonly unavailable: boolean;
+  /**
+   * How far the system is connected: `not_installed` for a package the store
+   * offers, `config_required` and the like for an installed plugin that still
+   * needs its setup. Never a setup value: a plan and a model see states only.
+   */
+  readonly state: InventoryCapabilityState;
   /** A tool of the plugin declares a write in a connected system. */
   readonly writes: boolean;
   readonly networkOutbound: readonly string[];
 }
+
+export type InventoryCapabilityState = PluginReadiness['state'];
 
 export interface InventoryTeamMembership {
   readonly lead: string;
@@ -91,6 +99,10 @@ export interface WorkforceInventoryDeps {
   readonly listPlugins: () => readonly Plugin[];
   /** `undefined` for a plugin that is not installed. */
   readonly installedStatus: (pluginId: string) => 'active' | 'inactive' | 'errored' | undefined;
+  /** The store's readiness of an installed plugin; without it, the status decides. */
+  readonly readinessOf?: (plugin: Plugin) => Promise<InventoryCapabilityState>;
+  /** Packages the store's registries offer. A registry that fails offers nothing. */
+  readonly listOfferedPlugins?: () => Promise<readonly Plugin[]>;
   readonly instanceDefaultSlug: () => string | undefined;
   readonly reservedSlugs: readonly string[];
   readonly teams?: WorkforceTeamSource;
@@ -111,32 +123,66 @@ function identityOf(record: AgentIdentityRecord | undefined): InventoryIdentity 
   };
 }
 
-function capabilityOf(plugin: Plugin, status: 'active' | 'inactive' | 'errored'): InventoryCapability {
+function capabilityOf(plugin: Plugin, status: InstalledStatus | undefined, state: InventoryCapabilityState): InventoryCapability {
   return {
     id: plugin.id,
     name: plugin.name,
     description: plugin.description,
     kind: plugin.kind,
-    unavailable: status !== 'active',
+    unavailable: status !== undefined && status !== 'active',
+    state,
     writes: Object.values(plugin.tool_side_effects ?? {}).includes('write'),
     networkOutbound: plugin.permissions_summary?.network_outbound ?? [],
   };
 }
 
-function listCapabilities(deps: WorkforceInventoryDeps): InventoryCapability[] {
-  const plugins = deps.listPlugins().flatMap((plugin) => {
-    const status = deps.installedStatus(plugin.id);
-    return status !== undefined && isCapabilityPlugin(plugin) ? [capabilityOf(plugin, status)] : [];
+type InstalledStatus = 'active' | 'inactive' | 'errored';
+
+async function stateOf(
+  deps: WorkforceInventoryDeps,
+  plugin: Plugin,
+  status: InstalledStatus | undefined,
+): Promise<InventoryCapabilityState> {
+  if (status === undefined) return 'not_installed';
+  const fallback: InventoryCapabilityState = status === 'errored' ? 'errored' : 'ready';
+  if (!deps.readinessOf) return fallback;
+  return deps.readinessOf(plugin).catch(() => fallback);
+}
+
+async function offeredPlugins(deps: WorkforceInventoryDeps): Promise<readonly Plugin[]> {
+  if (!deps.listOfferedPlugins) return [];
+  return deps.listOfferedPlugins().catch((err: unknown) => {
+    console.warn('[workforce] store registries not read for the inventory:', err instanceof Error ? err.message : err);
+    return [];
   });
-  const kernel = kernelCapabilityEntries().map((entry) => ({
-    id: entry.id,
-    name: entry.name,
-    description: '',
-    kind: 'kernel',
-    unavailable: false,
-    writes: false,
-    networkOutbound: [],
-  }));
+}
+
+/**
+ * Everything an agent can be granted or a wizard can connect first: installed
+ * capability plugins, packages the store offers, and kernel capabilities.
+ */
+async function listCapabilities(deps: WorkforceInventoryDeps): Promise<InventoryCapability[]> {
+  const local = deps.listPlugins();
+  const localIds = new Set(local.map((plugin) => plugin.id));
+  const offered = (await offeredPlugins(deps)).filter((plugin) => !localIds.has(plugin.id));
+  const plugins = await Promise.all(
+    [...local, ...offered].filter(isCapabilityPlugin).map(async (plugin) => {
+      const status = deps.installedStatus(plugin.id);
+      return capabilityOf(plugin, status, await stateOf(deps, plugin, status));
+    }),
+  );
+  const kernel = kernelCapabilityEntries().map(
+    (entry): InventoryCapability => ({
+      id: entry.id,
+      name: entry.name,
+      description: '',
+      kind: 'kernel',
+      unavailable: false,
+      state: 'ready',
+      writes: false,
+      networkOutbound: [],
+    }),
+  );
   return [...plugins, ...kernel];
 }
 
@@ -144,11 +190,12 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
   const rows: readonly AgentRow[] = (await deps.store.listAgents()).filter(
     (agent) => !isPreviewDraftAgentSlug(agent.slug),
   );
-  const [grants, principals, identities, teams] = await Promise.all([
+  const [grants, principals, identities, teams, capabilities] = await Promise.all([
     deps.store.listAllAgentPlugins(),
     deps.store.routing.listAvailabilityPrincipals(),
     deps.identities.listAll(),
     deps.teams ? deps.teams.list() : Promise.resolve(null),
+    listCapabilities(deps),
   ]);
   const slugById = new Map(rows.map((agent) => [agent.id, agent.slug]));
   const identityById = new Map(identities.map((identity) => [identity.agentId, identity]));
@@ -189,7 +236,7 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
 
   return {
     agents,
-    capabilities: listCapabilities(deps),
+    capabilities,
     consultations: [...pairs.values()],
     teams,
     reservedSlugs: deps.reservedSlugs,

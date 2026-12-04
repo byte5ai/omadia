@@ -57,8 +57,8 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
   return {
     agents: [agent('assistent', { isInstanceDefault: true, availableToEveryone: true })],
     capabilities: [
-      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, writes: true, networkOutbound: [] },
-      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, writes: false, networkOutbound: [] },
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [] },
+      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, state: 'ready', writes: false, networkOutbound: [] },
     ],
     consultations: [],
     teams: null,
@@ -130,7 +130,7 @@ describe('workforce plan: check', () => {
 
   it('warns about an installed capability that is not active', () => {
     const inv = inventory({
-      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, writes: false, networkOutbound: [] }],
+      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, state: 'errored', writes: false, networkOutbound: [] }],
     });
     const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [ODOO] }] };
     assert.deepEqual(codes(raw, inv), ['warning:workforce.capability_unavailable']);
@@ -543,5 +543,61 @@ describe('workforce plan: operator routes', () => {
     assert.equal(failed.json['code'], 'workforce.malformed');
     inv = undefined;
     assert.equal((await post('/plan/compile', { plan: EXAMPLE })).status, 503);
+  });
+});
+
+describe('workforce plan: systems that are not connected yet', () => {
+  const CONFLUENCE = '@idaria/integration-confluence';
+  const withStates = inventory({
+    capabilities: [
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'config_required', writes: true, networkOutbound: [] },
+      { id: CONFLUENCE, name: 'Confluence', description: 'Wiki', kind: 'integration', unavailable: false, state: 'not_installed', writes: false, networkOutbound: [] },
+    ],
+  });
+  const raw = {
+    version: 1,
+    agents: [
+      { slug: 'lead', name: 'Lead', instructions: 'x', capabilities: [ODOO, CONFLUENCE] },
+      { slug: 'member', name: 'Member', instructions: 'x', capabilities: [ODOO, CONFLUENCE] },
+    ],
+    consultations: [{ from: 'lead', to: 'member' }],
+  };
+
+  it('warns instead of refusing, so the plan can be applied before the wizard ran', () => {
+    const check = checkWorkforcePlan(raw, withStates);
+    assert.equal(hasBlockingIssue(check.issues), false);
+    const found = check.issues.map((issue) => issue.code);
+    assert.equal(found.filter((code) => code === 'workforce.capability_not_connected').length, 2);
+    assert.equal(found.filter((code) => code === 'workforce.capability_not_installed').length, 2);
+  });
+
+  it('lists the grant of a system nobody installed as a step that waits', () => {
+    const check = checkWorkforcePlan(raw, withStates);
+    assert.ok(check.plan);
+    const steps = compileWorkforcePlan(check.plan, withStates);
+    const byId = new Map(steps.map((step) => [step.id, step]));
+    assert.deepEqual(
+      [byId.get(`agent.capability:lead:${CONFLUENCE}`)?.request, byId.get(`agent.capability:lead:${CONFLUENCE}`)?.unavailable],
+      [null, 'system_not_installed'],
+    );
+    assert.equal(byId.get(`agent.capability:lead:${ODOO}`)?.request?.method, 'PATCH');
+    // The consultation grant names only what the agents will really hold.
+    assert.deepEqual(byId.get('consultation.grant:lead:member')?.request?.body['allowedCapabilities'], [ODOO]);
+  });
+
+  it('tells the model the state of a system and never more', async () => {
+    let seen = '';
+    const model: WorkforcePlanModel = {
+      modelId: 'test',
+      complete: async ({ user }) => {
+        seen = user;
+        return JSON.stringify(raw);
+      },
+    };
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: withStates, model });
+    assert.match(seen, /"state": "needs_setup"/);
+    assert.match(seen, /"state": "not_installed"/);
+    assert.deepEqual(result.plan.agents[0]?.capabilities, [ODOO, CONFLUENCE]);
+    assert.deepEqual(result.plan.open_points, []);
   });
 });

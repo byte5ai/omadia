@@ -46,10 +46,11 @@ Chosen option: **A**.
    `available_to_everyone`), teams (a lead and its members), directed consultations and open
    points. The agent fields are those of an agent template plus the area; persona and limits are
    the schemas of the identity route. A plan is inactive data: nothing in it runs.
-2. **Only what the instance has.** `capabilities` are ids of installed capability plugins and
-   kernel capabilities (the list `GET /operator/agents/plugin-catalog` marks as grantable). An
-   unknown id is an error of the check. What a prompt asks for and the instance lacks is an
-   `open_point`, never a grant.
+2. **Only what the instance has or its store offers.** `capabilities` are ids of capability
+   plugins and kernel capabilities. A capability plugin may be installed and connected, installed
+   but not connected yet, or a package the store's registries offer and nobody installed. An
+   unknown id is an error of the check. What a prompt asks for and neither the instance nor its
+   store has is an `open_point`, never a grant.
 3. **A plan adds.** An entry whose slug exists changes that agent: only the stated fields, and
    grants and relations are added. Version 1 removes and renames nothing. Only agents of the
    archetype `standard` are created or changed.
@@ -98,6 +99,19 @@ Chosen option: **A**.
     workforce plan's inventory, check, compile and model step, as operator tooling: the plan names
     an agent's area like the create form does. No turn reads it; the reader guard lists these four
     files.
+13. **A system that is not connected is a guided step, not a dead end.** The inventory carries a
+    `state` per capability, the store's readiness (`not_installed`, `config_required`,
+    `connection_failed`, `awaiting_llm`, `errored`, `ready`). The plan response returns it, and
+    the model sees it reduced to `ready`, `needs_setup` or `not_installed`: a state, never a setup
+    value, a field name or what a system is connected with. A capability that is not `ready` is a
+    warning of the check (`capability_not_installed`, `capability_not_connected`), so a plan can
+    be applied before its systems are connected. The grant of a plugin nobody installed is listed
+    with `request: null` and `unavailable: 'system_not_installed'`, and a consultation grant does
+    not name it; compiling again after the operator connected the system lists the real calls.
+    Connecting is the operator's work in the client, through the store's install and the plugin's
+    setup: this ADR adds no install or configuration route, and a plan never carries a credential.
+    The kernel holds one configuration per plugin and grants a plugin as a whole; credentials per
+    agent and rights per tool are not part of this decision.
 
 ### Consequences
 

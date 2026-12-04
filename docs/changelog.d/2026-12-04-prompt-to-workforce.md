@@ -10,8 +10,12 @@ membership, availability last); the kernel applies none of them. The operator's 
 calls after confirmation, and compiling again after a partial run lists only what is missing
 ([ADR-0385](../adr/0385-a-workforce-plan-is-data-compiled-into-operator-route-calls.md)).
 
-A plan grants only capabilities installed on the instance; what a prompt asks for beyond that is
-an open point. The model cannot make an agent available: `available_to_everyone` is forced to
+A plan names capabilities the instance has or its store offers; what a prompt asks for beyond
+that is an open point. Each capability carries a `state` (the store's readiness). A system that
+is not connected yet is a warning, not an error: the operator connects it in a guided step of the
+client, and the grant of a plugin nobody installed waits as a step with `request: null`
+(`unavailable: 'system_not_installed'`) until then. The model sees the state of a system
+(`ready`, `needs_setup`, `not_installed`) and never a setup value. The model cannot make an agent available: `available_to_everyone` is forced to
 `false` in its answer, and only the operator turns it on in the preview. A plan adds and never
 removes. New audit action `workforce.plan_generate` (model, agents, length and SHA-256 of the
 prompt, not its text). No migration, no new environment variable. Team steps need the team

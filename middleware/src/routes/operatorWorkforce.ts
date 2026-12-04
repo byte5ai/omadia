@@ -29,7 +29,7 @@ import {
   WorkforcePlanGenerationError,
   type WorkforcePlanModel,
 } from '../workforce/workforcePlanGenerator.js';
-import type { WorkforceInventory } from '../workforce/workforceInventory.js';
+import type { InventoryCapability, WorkforceInventory } from '../workforce/workforceInventory.js';
 import type { WorkforcePlan, WorkforcePlanIssue } from '../workforce/workforcePlan.js';
 
 export const MAX_WORKFORCE_PROMPT_CHARS = 8000;
@@ -60,8 +60,11 @@ interface WorkforcePlanResponse {
   /** Empty while an issue blocks the plan. */
   readonly steps: readonly WorkforceStep[];
   /** What the preview says about each capability the plan names. */
-  readonly capabilities: readonly { id: string; name: string; kind: string; writes: boolean; unavailable: boolean }[];
+  readonly capabilities: readonly WorkforcePlanCapability[];
 }
+
+/** A capability the plan names. `state` says how far the system is connected, never with what. */
+type WorkforcePlanCapability = Pick<InventoryCapability, 'id' | 'name' | 'kind' | 'writes' | 'unavailable' | 'state'>;
 
 export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOptions): Router {
   const router = Router();
@@ -76,7 +79,7 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
     capabilities: inventory.capabilities
       .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))
-      .map(({ id, name, kind, writes, unavailable }) => ({ id, name, kind, writes, unavailable })),
+      .map(({ id, name, kind, writes, unavailable, state }) => ({ id, name, kind, writes, unavailable, state })),
   });
 
   function fail(res: Response, err: unknown): void {

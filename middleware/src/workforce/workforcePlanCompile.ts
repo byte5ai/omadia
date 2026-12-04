@@ -36,7 +36,8 @@ export interface WorkforceStep {
   readonly subject?: string;
   /** `null`: this instance cannot run the step (see `unavailable`). */
   readonly request: WorkforceStepRequest | null;
-  readonly unavailable?: 'team_relation';
+  /** `system_not_installed`: the grant waits until the operator connected the system. */
+  readonly unavailable?: 'team_relation' | 'system_not_installed';
   /** An identity step of an existing agent: the fields it changes. */
   readonly changes?: readonly string[];
 }
@@ -87,7 +88,11 @@ function plannedIdentity(agent: WorkforcePlanAgent, stored: InventoryIdentity): 
   };
 }
 
-function agentSteps(agent: WorkforcePlanAgent, existing: InventoryAgent | undefined): WorkforceStep[] {
+function agentSteps(
+  agent: WorkforcePlanAgent,
+  existing: InventoryAgent | undefined,
+  notInstalled: ReadonlySet<string>,
+): WorkforceStep[] {
   const steps: WorkforceStep[] = [];
   const stored = existing?.identity ?? EMPTY_IDENTITY;
   const identity = plannedIdentity(agent, stored);
@@ -125,7 +130,9 @@ function agentSteps(agent: WorkforcePlanAgent, existing: InventoryAgent | undefi
       kind: 'agent.capability',
       agent: agent.slug,
       subject: id,
-      request: { method: 'PATCH', path: agentPath(agent.slug, '/plugins'), body: { id, enabled: true } },
+      ...(notInstalled.has(id)
+        ? { request: null, unavailable: 'system_not_installed' as const }
+        : { request: { method: 'PATCH' as const, path: agentPath(agent.slug, '/plugins'), body: { id, enabled: true } } }),
     });
   }
   return steps;
@@ -148,6 +155,9 @@ function createStep(agent: WorkforcePlanAgent): WorkforceStep {
     },
   };
 }
+
+const notInstalledIds = (inventory: WorkforceInventory): ReadonlySet<string> =>
+  new Set(inventory.capabilities.filter((capability) => capability.state === 'not_installed').map((capability) => capability.id));
 
 function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforceStep[] {
   const existing = new Map(inventory.agents.map((agent) => [agent.slug, agent]));
@@ -177,6 +187,7 @@ function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): 
   const planned = new Map(plan.agents.map((agent) => [agent.slug, agent.capabilities]));
   const capabilitiesOf = (slug: string): Set<string> =>
     new Set([...(existing.get(slug)?.capabilities ?? []), ...(planned.get(slug) ?? [])]);
+  const notInstalled = notInstalledIds(inventory);
   const grants = missing.map((pair): WorkforceStep => {
     const held = capabilitiesOf(pair.from);
     return {
@@ -188,7 +199,11 @@ function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): 
         method: 'PUT',
         path: agentPath(pair.from, `/consultation/grants/${encodeURIComponent(pair.to)}`),
         body: {
-          allowedCapabilities: [...capabilitiesOf(pair.to)].filter((id) => held.has(id) && !id.startsWith('kernel:')),
+          // A system nobody installed yet is granted to neither agent, so the
+          // grant cannot name it; compiling again after it is connected does.
+          allowedCapabilities: [...capabilitiesOf(pair.to)].filter(
+            (id) => held.has(id) && !id.startsWith('kernel:') && !notInstalled.has(id),
+          ),
           disclosure: { default: pair.disclosure },
         },
       },
@@ -229,6 +244,7 @@ export function compileWorkforcePlan(
 ): WorkforceStep[] {
   const existing = new Map(inventory.agents.map((agent) => [agent.slug, agent]));
   const fresh = plan.agents.filter((agent) => !existing.has(agent.slug));
+  const notInstalled = notInstalledIds(inventory);
   // Channels and named people stay as they are: the plan only says "everyone".
   const availability = plan.agents
     .filter((agent) => agent.available_to_everyone && existing.get(agent.slug)?.availableToEveryone !== true)
@@ -250,7 +266,7 @@ export function compileWorkforcePlan(
     );
   return [
     ...fresh.map(createStep),
-    ...plan.agents.flatMap((agent) => agentSteps(agent, existing.get(agent.slug))),
+    ...plan.agents.flatMap((agent) => agentSteps(agent, existing.get(agent.slug), notInstalled)),
     ...consultationSteps(plan, inventory),
     ...teamSteps(plan, inventory, options),
     ...availability,
