@@ -1,6 +1,5 @@
 
 
-Where the team relation lets an agent have several leads (`teams.multipleLeads` in the inventory
-wiring, `team_multiple_leads` in the response), a plan may put an agent under another lead: one
-team step per missing pair, and a membership an agent has is never removed. Without it a second
-lead stays the error `team_two_leads`.
+A plan no longer writes who belongs to whose team into an agent's role, description, instructions
+or persona notes: the model is told to describe role and way of working only, and the check warns
+(`text_names_agents`) where such a text names another agent by slug or name.

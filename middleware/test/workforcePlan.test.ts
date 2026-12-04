@@ -699,6 +699,32 @@ describe('workforce plan: a model never overwrites an existing identity', () => 
   });
 });
 
+describe('workforce plan: a text does not say who is in a team', () => {
+  const inv = inventory({ agents: [agent('assistent', { isInstanceDefault: true }), agent('buchhalter')] });
+  const plan = (lead: Record<string, unknown>) => ({
+    version: 1,
+    agents: [
+      { slug: 'leitung', name: 'Vera Vertrieb', instructions: 'Du setzt Prioritäten.', ...lead },
+      { slug: 'crm', name: 'Carla CRM', instructions: 'Du pflegst Kundendaten.' },
+    ],
+  });
+  const warned = (lead: Record<string, unknown>) =>
+    checkWorkforcePlan(plan(lead), inv).issues.filter((issue) => issue.code === 'workforce.text_names_agents');
+
+  it('warns where instructions name a colleague by first name, full name or slug', () => {
+    assert.equal(warned({ instructions: 'Für Kundendaten fragst du Carla.' })[0]?.path, 'agents.0.instructions');
+    assert.equal(warned({ description: 'Arbeitet mit Carla CRM zusammen.' })[0]?.path, 'agents.0.description');
+    assert.equal(warned({ instructions: 'Frag den Agenten crm.' }).length, 0, 'a slug of three letters is too short to tell');
+    assert.equal(warned({ instructions: 'Zahlen liefert der buchhalter der Instanz.' })[0]?.path, 'agents.0.instructions');
+    assert.equal(warned({ persona: { axes: {}, custom_notes: 'Stimmt sich mit Carla ab.' } })[0]?.path, 'agents.0.persona');
+  });
+
+  it('is silent for a role and a way of working, and for the agent\'s own name', () => {
+    assert.deepEqual(warned({ instructions: 'Du bist Vera. Du fragst dein Team, statt selbst nachzusehen.' }), []);
+    assert.deepEqual(warned({ instructions: 'Die Carlasche Methode hilft.' }), []);
+  });
+});
+
 describe('workforce plan: a capability works through a package of the instance', () => {
   const TOOLS = '@idaria/agent-odoo-accounting';
   const tools = (requires: { id: string; name: string; state: 'config_required' | 'not_installed' }[]) =>

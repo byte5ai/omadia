@@ -157,6 +157,13 @@ Chosen option: **A**.
     Cycles through any lead and a member of its own team stay errors. On a kernel that holds one
     lead per agent a second lead stays the error `team_two_leads`, because its step would be
     refused. The model is told to give an agent one lead unless the request asks for more.
+17. **A plan's texts do not say who is in a team.** Role, description, instructions and persona
+    notes describe a role and a way of working, never colleagues by name or slug: the team
+    relation changes without these texts changing, and an agent that reads an old list of its
+    team contradicts the kernel (seen live: a lead denied a member it had just been given). The
+    model is told so, and the check warns (`text_names_agents`) where such a text names another
+    agent of the plan or the instance by slug, full name or first name. Names shorter than four
+    letters are not matched. What an agent's team is, the kernel says on each turn.
 
 ### Consequences
 

@@ -54,11 +54,61 @@ function normalise(plan: WorkforcePlan): WorkforcePlan {
   };
 }
 
+/** An agent a text may name: of the plan or of the instance. */
+interface Colleague {
+  readonly slug: string;
+  readonly name: string;
+}
+
+/** A name shorter than this is too likely an ordinary word ("HR", "IT"). */
+const MIN_NAME_LENGTH = 4;
+
+/** The texts of a plan's agent that describe it and are written into its identity. */
+function describingTexts(agent: WorkforcePlanAgent): [string, string][] {
+  const notes = agent.persona?.custom_notes;
+  return (
+    [
+      ['role', agent.role],
+      ['description', agent.description],
+      ['instructions', agent.instructions],
+      ['persona', typeof notes === 'string' ? notes : undefined],
+    ] as [string, string | undefined][]
+  ).filter((entry): entry is [string, string] => entry[1] !== undefined);
+}
+
+const escapeForPattern = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** `value` as a whole word of `text`, whatever the case. */
+function mentions(text: string, value: string): boolean {
+  return new RegExp(`(^|[^\\p{L}\\p{N}_-])${escapeForPattern(value)}($|[^\\p{L}\\p{N}_-])`, 'iu').test(text);
+}
+
+/**
+ * The other agents a text names: by slug, by full name, or by the first word
+ * of a name of several words (a first name). A word the agent's own name
+ * holds is not somebody else.
+ */
+function namedColleagues(text: string, self: string, others: readonly Colleague[]): string[] {
+  const own = others.find((other) => other.slug === self)?.name.toLowerCase() ?? '';
+  return others
+    .filter((other) => other.slug !== self)
+    .filter((other) => {
+      const words = other.name.trim().split(/\s+/);
+      const first = words.length > 1 ? words[0] : undefined;
+      const candidates = [other.slug, other.name.trim(), ...(first ? [first] : [])].filter(
+        (value) => value.length >= MIN_NAME_LENGTH && !own.split(/\s+/).includes(value.toLowerCase()),
+      );
+      return candidates.some((value) => mentions(text, value));
+    })
+    .map((other) => other.slug);
+}
+
 function agentIssues(
   agent: WorkforcePlanAgent,
   index: number,
   existing: InventoryAgent | undefined,
   inventory: WorkforceInventory,
+  others: readonly Colleague[],
 ): WorkforcePlanIssue[] {
   const at = `agents.${String(index)}`;
   const issues: WorkforcePlanIssue[] = [];
@@ -75,6 +125,21 @@ function agentIssues(
   }
   if (existing && agent.name !== (existing.identity?.display_name ?? existing.name)) {
     issues.push(warning('rename_ignored', `${at}.name`, `"${agent.slug}" exists; a plan does not rename an agent`));
+  }
+  // Who belongs to whose team changes without the agent's text changing: an
+  // instruction that names colleagues is wrong the day a team changes. The
+  // kernel tells an agent its team on every turn.
+  for (const [field, text] of describingTexts(agent)) {
+    const named = namedColleagues(text, agent.slug, others);
+    if (named.length > 0) {
+      issues.push(
+        warning(
+          'text_names_agents',
+          `${at}.${field}`,
+          `the ${field} of "${agent.slug}" names other agents (${named.join(', ')}); who is in a team changes, and this text would not`,
+        ),
+      );
+    }
   }
   if (agent.area !== undefined) {
     try {
@@ -260,6 +325,13 @@ export function checkWorkforcePlan(raw: unknown, inventory: WorkforceInventory):
   }
 
   const existingBySlug = new Map(inventory.agents.map((agent) => [agent.slug, agent]));
+  // Everybody a text could name: the plan's agents first, then the instance's.
+  const colleagues: Colleague[] = [
+    ...plan.agents.map((agent) => ({ slug: agent.slug, name: agent.name })),
+    ...inventory.agents
+      .filter((agent) => !plan.agents.some((planned) => planned.slug === agent.slug))
+      .map((agent) => ({ slug: agent.slug, name: agent.identity?.display_name ?? agent.name })),
+  ];
   const seen = new Set<string>();
   plan.agents.forEach((agent, index) => {
     if (seen.has(agent.slug)) {
@@ -267,7 +339,7 @@ export function checkWorkforcePlan(raw: unknown, inventory: WorkforceInventory):
       return;
     }
     seen.add(agent.slug);
-    issues.push(...agentIssues(agent, index, existingBySlug.get(agent.slug), inventory));
+    issues.push(...agentIssues(agent, index, existingBySlug.get(agent.slug), inventory, colleagues));
   });
 
   // slug → archetype of every agent a relation may name.
