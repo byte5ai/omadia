@@ -73,6 +73,14 @@ joins later is not covered) and item 4 (the limit of 25 people).
    group). No administrator role is needed, and none is enough: an operator who may not use
    the agent gives it to nobody. Room access is never read for this question, so a person who
    has an agent only through a room cannot give it to another room. Unknown inviter: nothing.
+   - **An install the kernel does** (amends ADR-0386 item 2). Teams installs an app through
+     Graph without a user, and may still name a person in the event (seen 2026-12-04: the
+     chat said "Teresita Biel hat hinzugefügt" for an install nobody of that name did; whether
+     the event's `from` carries the same person is not verified). So while the kernel's own
+     install of that agent into that room is running or recorded (the operator's note of
+     ADR-0386 item 2, ten minutes, used once), the inviter is the operator who called the
+     route, **whatever person the channel names**. Before, the note counted only when the
+     channel named nobody. The same inviter is used for the co-invitation of the team.
 3. **To whom.** The people on the room's roster at that moment. The kernel asks the channel's
    roster provider, through the agent's own bot and without the cache
    (`getRoster(conversationId, { asChannelKey, fresh: true })`).
@@ -209,7 +217,8 @@ joins later is not covered) and item 4 (the limit of 25 people).
   (`setRoomAccess`), `middleware/src/consultation/consultationBroker.ts` (`roomMayUseLead`),
   `middleware/src/routes/operatorAgentRoomAccess.ts`, migration
   `middleware/migrations/0135_conversation_room_access.sql`.
-- Teams attribution: on 2026-12-04 Teams showed "Teresita Biel hat hinzugefügt" for a bot the
-  owner had added. The giver is the person the kernel identifies (item 2), not the line Teams
-  renders; a person it cannot identify, or one who may not use the agent, gives nothing.
+- Teams attribution: the line "… hat hinzugefügt" is rendered by Teams. The Teams plugin
+  (0.54.0, `teamsBot.ts`) passes `conversationUpdate.from` on as `addedBy` unchanged. The giver
+  is the person the kernel identifies (item 2); a person it cannot identify, or one who may not
+  use the agent, gives nothing. Open: a live capture of `from` for an install through Graph.
 - Related: ADR 0012, 0018, 0019, 0134, 0300, 0382, 0384, 0386, 0387, 0388.
