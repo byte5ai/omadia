@@ -166,11 +166,17 @@ export function consultationEnvelope(
   return new Set(grant.allowedCapabilities.filter((id) => fromSystems.has(id) && toSystems.has(id)));
 }
 
+/**
+ * B's answer is read by the person in A's conversation, not by A (ADR-0379).
+ * "Write to them" alone let B address A by name ("Karen, deinen Resturlaub …").
+ */
 function frameRequest(from: AgentSpeaker, request: string): string {
   return (
-    `Your colleague ${from.displayName} asks you for a contribution. Answer as yourself; ` +
-    `your answer is posted in ${from.displayName}'s conversation as your own message under your name. ` +
-    'Write to them directly, without introducing yourself as consulted.\n\n' +
+    `Your colleague ${from.displayName} asks you for a contribution to a conversation with a person. ` +
+    `Your answer is posted there as your own message under your name and is read by that person, ` +
+    `not by ${from.displayName}. Answer as yourself and address the person who asked, never ` +
+    `${from.displayName}; do not introduce yourself as consulted.\n\n` +
+    `${from.displayName}'s request:\n` +
     request
   );
 }

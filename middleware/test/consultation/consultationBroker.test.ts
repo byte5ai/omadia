@@ -252,6 +252,11 @@ describe('consultation broker', () => {
     assert.equal(seen[0]!.input.sessionScope, undefined);
     assert.equal(seen[0]!.input.userId, undefined);
     assert.equal(seen[0]!.input.origin?.channelType, 'teams');
+    // B's answer goes to the person, not to A: B must not address A by name.
+    const framed = seen[0]!.input.userMessage;
+    assert.match(framed, /read by that person, not by /);
+    assert.match(framed, /address the person who asked, never /);
+    assert.doesNotMatch(framed, /Write to them directly/);
   });
 
   it('criterion 13: inside the run the HR system and memory are refused to the colleague', async () => {
