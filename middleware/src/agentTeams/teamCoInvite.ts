@@ -23,6 +23,7 @@ import {
   type CoInviteRemovalRequest,
   type ConversationCoInviteProvider,
   type ConversationMembershipEvent,
+  type MembersAddedEvent,
   type MembersRemovedEvent,
 } from '@idaria/channel-sdk';
 
@@ -33,6 +34,7 @@ import {
   type TeamInviteRecord,
   type TeamInviteStatus,
 } from './agentTeamStore.js';
+import type { RoomAccess } from './roomAccess.js';
 
 /**
  * The system actor of every co-invitation audit entry. Written through
@@ -117,6 +119,12 @@ export interface TeamCoInviteDeps {
     channelType: string,
     rooms: readonly string[],
   ) => string | undefined | Promise<string | undefined>;
+  /**
+   * ADR-0389 — the room access. Told of every invitation of an agent's own
+   * bot (with the same inviter as the team's co-invitation), of people who
+   * join or leave, and of every end of the bot's presence. Absent = none.
+   */
+  readonly roomAccess?: Pick<RoomAccess, 'onInvited' | 'onMembersAdded' | 'onMembersRemoved' | 'botLeft' | 'agentLeavesService'>;
   readonly audit?: (entry: AuditEntryInput) => Promise<void>;
   readonly log?: (message: string) => void;
   readonly inviteTimeoutMs?: number;
@@ -185,7 +193,9 @@ export class TeamCoInvite {
           ? this.onBotAdded(event)
           : event.kind === 'members_removed'
             ? this.onMembersRemoved(event)
-            : undefined;
+            : event.kind === 'members_added'
+              ? this.onMembersAdded(event)
+              : undefined;
       void work?.catch((err: unknown) => {
         this.deps.log?.(`[team-invite] failed: ${err instanceof Error ? err.message : String(err)}`);
       });
@@ -264,6 +274,8 @@ export class TeamCoInvite {
       agentId: lead.id,
       addedBy: invitedBy,
     });
+    // ADR-0389 — the same invitation gives the room the agent, by the same inviter.
+    await this.giveRoom(event, lead, inviter);
 
     const members = await this.deps.store.membersOf(lead.id);
     if (members.length === 0) return [];
@@ -446,16 +458,68 @@ export class TeamCoInvite {
    */
   async onMembersRemoved(event: MembersRemovedEvent): Promise<readonly TeamInviteRecord[]> {
     const { channelType } = event;
-    if (!channelType || !event.removedBotChannelKeys?.length) return [];
+    if (!channelType) return [];
     const rooms = [...new Set([event.scopeId, event.conversationId].filter((id): id is string => !!id))];
     const ended: TeamInviteRecord[] = [];
-    for (const rawKey of event.removedBotChannelKeys) {
+    for (const rawKey of event.removedBotChannelKeys ?? []) {
       const agentId = this.deps.identityOwnerFor(channelType, normalizeAgentIdentityKey(rawKey));
       if (agentId === undefined) continue;
       await this.deps.store.endPresence(agentId, { channelType, rooms });
+      await this.roomAccessStep('a bot left', () => this.deps.roomAccess?.botLeft(channelType, agentId, rooms));
       ended.push(...(await this.deps.store.endInRoom(channelType, rooms, agentId, LEAD_LEFT, MEMBER_LEFT)));
     }
+    // ADR-0389 item 8 — a person left: the access of whoever is no longer on a complete roster ends.
+    if (this.namesAPerson(channelType, event.members)) {
+      await this.roomAccessStep('a person left', () => this.deps.roomAccess?.onMembersRemoved(event));
+    }
     return this.settleEnded(ended, (record) => record.detail === LEAD_LEFT, event.conversationType);
+  }
+
+  /**
+   * ADR-0389 item 5 — people joined a room. They are covered only when the
+   * person who added them may use the agent by its own availability; that
+   * person is identified as an inviter is (no operator note: no kernel install).
+   */
+  async onMembersAdded(event: MembersAddedEvent): Promise<void> {
+    const { channelType } = event;
+    if (!channelType || !this.deps.roomAccess || !this.namesAPerson(channelType, event.members)) return;
+    const adder = await this.inviterOf(channelType, event.addedBy);
+    await this.roomAccessStep('people joined', () =>
+      this.deps.roomAccess?.onMembersAdded(event, {
+        ...(adder.principal !== undefined ? { principal: adder.principal } : {}),
+        identified: adder.unidentified === null,
+      }),
+    );
+  }
+
+  /** Does an event name somebody who is not one of the kernel's bots? */
+  private namesAPerson(channelType: string, members: MembersAddedEvent['members']): boolean {
+    return members.some((ref) => this.deps.identityOwnerFor(channelType, normalizeAgentIdentityKey(ref.id)) === undefined);
+  }
+
+  /** ADR-0389 — the room access follows the invitation; its failure never stops the team's. */
+  private async giveRoom(event: BotAddedEvent, agent: CoInviteAgent, inviter: Inviter): Promise<void> {
+    const access = this.deps.roomAccess;
+    if (!access || !event.channelType) return;
+    const channelType = event.channelType;
+    await this.roomAccessStep('an invitation', () =>
+      access.onInvited(
+        { channelType, conversationId: event.conversationId, scopeId: event.scopeId },
+        agent,
+        {
+          ...(inviter.principal !== undefined ? { principal: inviter.principal } : {}),
+          identified: inviter.unidentified === null,
+        },
+      ),
+    );
+  }
+
+  private async roomAccessStep(what: string, step: () => Promise<unknown> | undefined): Promise<void> {
+    try {
+      await step();
+    } catch (err) {
+      this.deps.log?.(`[room-access] ${what} could not be handled: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   /**
@@ -465,6 +529,7 @@ export class TeamCoInvite {
    */
   async agentLeftRoom(channelType: string, agentId: string, rooms: readonly string[]): Promise<readonly TeamInviteRecord[]> {
     await this.deps.store.endPresence(agentId, { channelType, rooms });
+    await this.roomAccessStep('a bot the kernel removed', () => this.deps.roomAccess?.botLeft(channelType, agentId, rooms));
     const ended = await this.deps.store.endInRoom(channelType, rooms, agentId, LEAD_LEFT, MEMBER_LEFT);
     return this.settleEnded(ended, (record) => record.detail === LEAD_LEFT);
   }
@@ -485,6 +550,7 @@ export class TeamCoInvite {
    */
   async agentLeavesService(agentId: string): Promise<readonly TeamInviteRecord[]> {
     await this.deps.store.endPresence(agentId);
+    await this.roomAccessStep('a deleted agent', () => this.deps.roomAccess?.agentLeavesService(agentId));
     const ended = await this.deps.store.endOfAgent(agentId, LEAD_DELETED, MEMBER_DELETED);
     return this.settleEnded(ended, () => true);
   }

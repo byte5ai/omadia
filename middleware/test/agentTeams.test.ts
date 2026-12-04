@@ -168,6 +168,9 @@ describe('agent teams: who reads the relation', () => {
       'src/agentTeams/coupledRooms.ts',
       'src/agentTeams/teamView.ts',
       'src/routes/operatorAgentTeams.ts',
+      // ADR-0389 — the operator's room access list: the rooms an agent's bot
+      // is in (presence) and the access given there. It reads no team.
+      'src/routes/operatorAgentRoomAccess.ts',
       'src/routes/operatorAgents.ts',
       'src/routes/agentBuilder.ts',
       // The list of kernel tables, and the bootstrap that hands the store to
@@ -197,6 +200,12 @@ describe('agent teams: who reads the relation', () => {
       .filter((line) => /\bagentTeamStore\b/.test(line) && !line.startsWith('import '))
       .sort();
     assert.deepEqual(uses, [
+      // ADR-0389 — the room access writes what an invitation came to on the
+      // presence row and the people who joined later without being covered.
+      // None of it reaches a turn: routing reads room access through its own
+      // index (`roomAccessIndex.ts`).
+      'agentTeamStore.noteRoomAccess(channelType, conversationId, agentId, result),',
+      'agentTeamStore.noteRoomAccessUncovered(channelType, rooms, agentId, people),',
       // the operator agents router (list, delete) and the agent graph
       'agentTeams: agentTeamStore,',
       'agentTeams: agentTeamStore,',
@@ -208,8 +217,12 @@ describe('agent teams: who reads the relation', () => {
       // for? Nothing else of the relation reaches a turn.
       'leadsMember: (lead, member) => agentTeamStore.isLeadOf(lead, member),',
       'listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),',
+      // ADR-0389 — the agents whose bot is in a room, on a membership event
+      'presentIn: (channelType, rooms) => agentTeamStore.presentIn(channelType, rooms),',
       // prompt to workforce reads the relation for its inventory (ADR-0385)
       'return teamPairsOf(await agentTeamStore.listEdges(), (id) => slugs.get(id));',
+      // ADR-0389 — the operator's room access list
+      'roomsOf: (agentId) => agentTeamStore.roomAccessOf(agentId),',
       // the co-invitation
       'store: agentTeamStore,',
       // the operator teams router
@@ -226,5 +239,57 @@ describe('agent teams: who reads the relation', () => {
     // ADR-0387 item 9: remembered team figures live as long as their basis).
     assert.equal(text.match(/deps\.listLeadPairs\?\.\(/g)?.length, 2, 'listed in two places');
     assert.match(text, /async reachableSystemsFor\(agentSlug: string\)/);
+  });
+});
+
+describe('room access: who reads it (ADR-0389)', () => {
+  /** Ways code reaches the room access record. */
+  const ROOM_ACCESS: readonly RegExp[] = [/\bconversation_room_access\b/, /\bRoomAccessStore\b/, /\broomAccessStore\b/];
+
+  async function sources(dir: string): Promise<string[]> {
+    const out: string[] = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (['node_modules', 'dist', 'test', 'tests', '__tests__'].includes(entry.name)) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await sources(path)));
+      else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) out.push(path);
+    }
+    return out;
+  }
+
+  it('routing reads the record through the index only; nothing else that decides a turn touches it', async () => {
+    const allowed = new Set([
+      'src/agentTeams/roomAccessStore.ts',
+      // the index routing asks, and the grant/reconcile/end logic
+      'src/agentTeams/roomAccessIndex.ts',
+      'src/agentTeams/roomAccess.ts',
+      // types of the presence outcome live with the store
+      'src/agentTeams/agentTeamStore.ts',
+      'src/routes/operatorAgentRoomAccess.ts',
+      'src/platform/kernelSqlRelations.ts',
+      'src/index.ts',
+    ]);
+    const files = [...(await sources(join(MIDDLEWARE, 'src'))), ...(await sources(join(MIDDLEWARE, 'packages')))];
+    const readers: string[] = [];
+    for (const file of files) {
+      const text = await readFile(file, 'utf8');
+      if (ROOM_ACCESS.some((pattern) => pattern.test(text))) readers.push(relative(MIDDLEWARE, file).split('\\').join('/'));
+    }
+    assert.deepEqual(readers.filter((file) => !allowed.has(file)), []);
+    const index = await readFile(join(MIDDLEWARE, 'src/index.ts'), 'utf8');
+    assert.equal(index.match(/setRoomAccess\(/g)?.length, 1, 'installed in one place');
+    assert.equal(index.match(/roomAccessIndex\.giversOf\(/g)?.length, 1, 'answered from the index only');
+  });
+
+  it('who may give an agent never reads room access: the giver is checked by its own availability', async () => {
+    const access = await readFile(join(MIDDLEWARE, 'src/agentTeams/roomAccess.ts'), 'utf8');
+    assert.doesNotMatch(access, /hasRoomAccess|giversOf/);
+    const index = await readFile(join(MIDDLEWARE, 'src/index.ts'), 'utf8');
+    assert.match(index, /mayGive: \(agentId, sender\) => isAgentAvailableTo\(agentId, sender\)/);
+    // The co-invitation of a team (ADR-0386 item 2) asks the same own availability.
+    assert.doesNotMatch(await readFile(join(MIDDLEWARE, 'src/agentTeams/teamCoInvite.ts'), 'utf8'), /hasRoomAccess|giversOf/);
+    const router = await readFile(join(MIDDLEWARE, 'packages/harness-orchestrator/src/routing/managementRouter.ts'), 'utf8');
+    // The giver check inside the router is `isAvailable`, never room access again.
+    assert.match(router, /if \(this\.isAvailable\(agent, \{ channelType: request\.channelType, principal: giver\.givenBy \}\)\) return true;/);
   });
 });
