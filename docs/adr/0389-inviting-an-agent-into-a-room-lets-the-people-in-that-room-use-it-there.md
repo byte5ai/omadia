@@ -114,8 +114,8 @@ given away by invitation: "später" (follow-up below).
    its channels). For a turn in that room, a covered person counts as a person who may use
    the agent, in every place that asks:
    - routing, for the matches by which a person addresses an agent themselves (its own bot,
-     an explicit address, a stored selection). A binding or a default entry never takes this
-     path;
+     an explicit address, a stored selection), and for a binding of that room (item 12). A
+     default entry never takes this path;
    - `consult`: the sender who may use the lead, and "every person on the roster may use the
      lead" of ADR-0387;
    - ADR-0386 item 8: a member that came along may be addressed there by a person who has the
@@ -137,8 +137,8 @@ given away by invitation: "später" (follow-up below).
    - The operator takes it back (item 10).
    - Disabling the agent ends nothing; a disabled agent answers nobody.
 9. **The record and the audit.** `conversation_room_access` (migration 0135): one row per
-   room, agent and person, with who gave it, how (`invited`, `joined`, `operator`) and when it
-   ended. The agent's presence row (`conversation_agent_presence`) gets what the last
+   room, agent and person, with who gave it, how (`invited`, `joined`, `bound`, `operator`) and
+   when it ended. The agent's presence row (`conversation_agent_presence`) gets what the last
    invitation came to: `granted`, or why not (`inviter_unknown`, `inviter_not_available`,
    `roster_unavailable`), with the number of people covered and not
    covered. Routing reads the access rows through one in-memory index, loaded like the
@@ -160,6 +160,28 @@ given away by invitation: "später" (follow-up below).
       written to any of them.
     - Rooms an agent was in before this change: no backfill. They were recorded under the
       promise that the record gives nobody anything.
+12. **Binding a conversation to an agent is the same act** (owner decision 2026-12-04, on the
+    workforce canvas: "Wenn ich die Linie ziehe sollte das dann schon gehen"). An operator who
+    binds a conversation to an agent (`PUT /api/v1/operator/channels/binding`, the line from a
+    room to an agent on the canvas) gives the people of that conversation the agent there, by
+    the rules above:
+    - *Who gives:* the signed-in operator (`requestPrincipal`), and only when that operator
+      may use the agent by its own availability (item 2). Otherwise the binding is written as
+      before and gives nobody anything.
+    - *To whom:* the complete roster of that conversation (item 3), read through the agent's
+      own bot when it is in the conversation, else through the channel's default identity.
+      People who come later: item 5.
+    - *The room* is the bound conversation. A binding names no wider container.
+    - *How:* `bound`. It rests on the operator who drew it (item 7).
+    - *The answer of the route* carries what the binding came to (`roomAccess: { status,
+      covered, notCovered, detail? }`), so the canvas can say that a line gave nobody
+      anything, and why.
+    - *It ends* when the binding is removed or names another agent: for everyone who has the
+      agent there through the binding. People who have it through an invitation into the
+      same room keep it, and the other way round.
+    - Existing bindings: no backfill; drawing the line again gives the access.
+    - A binding still routes only to an agent the sender may use. New is that in the bound
+      conversation the people covered here count (item 6).
 
 ### Consequences
 
