@@ -95,6 +95,7 @@ import {
 import {
   buildTeamsBotMessagingEndpoint,
   getTeamsProvisioner,
+  supportsChatInstall,
   requireTeamsProvisioner,
   supportsTeamLookup,
   TeamsProvisionerUnavailableError,
@@ -762,6 +763,11 @@ import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
 import { AgentTeamStore } from './agentTeams/agentTeamStore.js';
 import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
+import {
+  KERNEL_TEAMS_CO_INVITE_OWNER,
+  TEAMS_CHANNEL_TYPE,
+  createTeamsCoInviteProvider,
+} from './agentTeams/teamsCoInviteProvider.js';
 import { createOperatorAgentTeamsRouter } from './routes/operatorAgentTeams.js';
 import { createConsultationBroker } from './consultation/consultationBroker.js';
 import { createContributionDelivery, type ContributionDelivery } from './consultation/contributionDelivery.js';
@@ -1858,6 +1864,32 @@ async function main(): Promise<void> {
     },
     log: (m) => console.log(m),
   }).attach(conversationEventHub);
+  // ADR-0386 — Teams apps are provisioned by the kernel (ADR-0134), so the
+  // kernel brings a member's app along itself, through the same store and
+  // runner as the operator's "install into a team". Resolved per call: the
+  // stores and the connector come and go with their plugins.
+  coInviteProviderRegistry.register(
+    KERNEL_TEAMS_CO_INVITE_OWNER,
+    createTeamsCoInviteProvider({
+      agentIdForBotKey: (channelKey) =>
+        serviceRegistry
+          .get<MultiOrchestratorRegistry>('orchestratorRegistry')
+          ?.identityOwnerFor(TEAMS_CHANNEL_TYPE, channelKey),
+      provisioning: () => {
+        const store = serviceRegistry.get<OperatorTeamsIdentityStore>('agentTeamsIdentityStore');
+        const runner = serviceRegistry.get<OperatorTeamsProvisioningRunner>('teamsProvisioningJobRunner');
+        if (!store || !runner) return undefined;
+        const installs = serviceRegistry.get<OperatorTeamsInstallStore>('agentTeamsInstallStore');
+        return {
+          store,
+          runner,
+          ...(installs ? { installs } : {}),
+          isProvisionerInstalled: () => serviceRegistry.has('teamsProvisioner'),
+          supportsChatInstall: () => supportsChatInstall(getTeamsProvisioner(serviceRegistry)),
+        };
+      },
+    }),
+  );
   // #2194 — a stored process keeps the labels of the turns that wrote it and
   // hands them to every turn that reads it (process tools, plan-runner reuse,
   // context recall), whoever provides `processMemory`.

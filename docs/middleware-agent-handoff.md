@@ -195,8 +195,12 @@ src/
   `conversation_team_invites` (`invited`, `already_present`, `needs_human`, `no_own_bot`,
   `not_available`, `unsupported`, `failed`), lesbar über
   `GET /api/v1/operator/agents/:slug/team/invitations`; Audit `agent.team_invite` (Akteur
-  `system:team-invite`). Eine Ebene, kein Ersatz-Bot, kein Entfernen durch den Kernel. Die
-  Kanal-Plugins liefern `botChannelKey` und den Provider noch nicht (siehe §13).
+  `system:team-invite`). Eine Ebene, kein Ersatz-Bot, kein Entfernen durch den Kernel. Für
+  Teams stellt der Kernel den Provider selbst (`src/agentTeams/teamsCoInviteProvider.ts`): Er
+  installiert die App des Mitglieds über denselben Store und Runner wie
+  `POST …/agents/:slug/teams` in das Team (`scopeId` des Ereignisses) oder den Chat, nur für Apps,
+  die schon im Tenant-Katalog liegen. Die übrigen Kanal-Plugins liefern `botChannelKey` und
+  einen Provider noch nicht (siehe §13).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 
@@ -7291,7 +7295,8 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 - **Team und Mit-Einladung (ADR-0384, ADR-0386) — Reste:** Der Kernel steht (Beziehung,
   Routen, `botChannelKey`, `registerCoInviteProvider`, Protokoll je Mitglied). Offen:
   (1) Kanal-Plugins: `botChannelKey` im `bot_added`-Ereignis und ein
-  `ConversationCoInviteProvider` je Plugin — Teams (Graph `installedApps` für Chat/Team), Slack
+  `ConversationCoInviteProvider` je Plugin — Teams braucht nur `botChannelKey` und `scopeId`
+  (Team-Id) im Ereignis, den Provider stellt der Kernel; Slack
   (`conversations.join` als Mitglieds-App, sonst `conversations.invite`), Discord und Telegram
   (`needs_human` mit Einladungslink); bis dahin lädt kein Kanal mit. (2) Operator-UI in
   `idaria-admin`: Team-Kante im Organigramm, Mitglieder am Agenten pflegen, Protokoll der

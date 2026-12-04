@@ -129,12 +129,29 @@ members only. It is not built; changing it means superseding ADR-0379, not this 
 
 | Channel | A bot can bring another bot in | What the plugin's provider would do |
 |---|---|---|
-| Teams | Yes, through the M365 connector's `teamsProvisioner@1` (Graph `POST /teams/{id}/installedApps`, `POST /chats/{id}/installedApps`), which needs the tenant's admin consent for app installation. | Install the member's app into the conversation's team or chat; a 409 is `already_present`; missing consent is `failed` with the consent hint; an app that is not in the tenant catalog is `needs_human`. The plugin's `TeamsAgentInstaller` already does this for its `teams_agent_apps`. |
+| Teams | Yes. An agent's Teams app is installed into a team or a chat through Graph `installedApps` by the M365 connector, with the application permissions the operator's own "install into a team" already uses. | **The kernel provides this one itself** (`teamsCoInviteProvider.ts`): the member's app is installed through the Teams identity store and the provisioning runner, as for the operator route `POST /operator/agents/:slug/teams`. The plugin states `botChannelKey` and, for a channel conversation, the team's group id as `scopeId`. |
 | Slack | Yes for public channels (the member's app joins itself, `channels:join`); for private channels only when the lead's app may invite (`groups:write.invites`), else a person. | `conversations.join` as the member app, else `conversations.invite` as the lead app, else `needs_human`. |
 | Discord | No. Bots are members of a server, added by a person with "Manage Server" through an OAuth link. A member bot already in the server sees the channel when its permissions allow. | `already_present` when the member bot can see the channel, else `needs_human` with the OAuth link. |
 | Telegram | No. Only a person adds a bot to a group. | `needs_human` with `https://t.me/<bot>?startgroup=true`. |
 | WhatsApp, iMessage | No per-agent bots in group conversations. | No provider: `unsupported` / `no_own_bot`. |
 | Web chat | No bots and no shared conversation; a person picks the agent. | No provider, and no `bot_added`. |
+
+**Teams is provided by the kernel.** ADR-0134 keeps Teams apart: the kernel provisions an
+agent's Teams app and records where it is installed (`agent_teams_identities`,
+`agent_teams_installs`). Which app belongs to a bot key, and the step that installs it, are
+therefore the kernel's, and the Teams plugin could only repeat them from a second,
+hand-maintained list. So the kernel registers the `teams` provider itself:
+
+- The target is `scopeId` of the event (`BotAddedEvent.scopeId`, the group id of the team) or,
+  for a chat, the conversation id. A channel conversation without `scopeId` fails; the kernel
+  does not guess a team from a channel (the rule of `teamsInstallTarget.ts`).
+- It installs only an app that is already in the tenant catalog (`catalog_uploaded`,
+  `installed`). Any earlier state is `needs_human`: co-invitation never starts the
+  provisioning chain, which creates an Entra app and a bot.
+- It refuses what the operator route refuses (a run of that agent towards another target, a
+  second target without the bindings table) and uses no permission that route does not use.
+- The run is awaited within the kernel's bound. A run that takes longer is recorded `failed`
+  and becomes `invited` when the member's `bot_added` arrives (item 4).
 
 **The Teams plugin's own auto-invite.** `idaria-channel-teams` (0.44.1) already installs agent
 apps when its bot is added to a team: every app listed in its `teams_agent_apps` setting, for
@@ -183,10 +200,10 @@ change, noted in the roadmap.
 ## More Information
 
 - `middleware/packages/harness-channel-sdk/src/coInvite.ts`, `membershipEvent.ts`
-  (`botChannelKey`), `coreApi.ts` (`registerCoInviteProvider`);
+  (`botChannelKey`, `scopeId`), `middleware/src/agentTeams/teamsCoInviteProvider.ts`, `coreApi.ts` (`registerCoInviteProvider`);
   `middleware/src/agentTeams/teamCoInvite.ts`, `agentTeamStore.ts`;
   `middleware/src/channels/{coreApi,scopedCoreApi,channelRegistry}.ts`;
   `middleware/src/routes/operatorAgentTeams.ts`; `middleware/migrations/0130_agent_teams.sql`.
-- Tests: `middleware/test/teamCoInvite.test.ts`, `agentTeams.pg.test.ts`,
+- Tests: `middleware/test/teamCoInvite.test.ts`, `teamsCoInviteProvider.test.ts`, `agentTeams.pg.test.ts`,
   `coreApiOptionalCapabilities.test.ts`, `scopedCoreApi.test.ts`.
 - Related: ADR 0012, ADR 0018, ADR 0028, ADR 0134, ADR 0379, ADR 0382, ADR 0384.

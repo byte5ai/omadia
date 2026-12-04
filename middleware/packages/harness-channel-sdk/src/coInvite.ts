@@ -11,6 +11,10 @@
 // for the one it was asked about, and it answers `needs_human` instead of
 // working around a platform that lets only a person add a bot.
 //
+// Teams is the exception: its agent apps are provisioned by the kernel, which
+// provides the `teams` capability itself. The Teams plugin only states
+// `botChannelKey` and `scopeId` on its `bot_added` events.
+//
 // The kernel learns that a lead was added from `BotAddedEvent.botChannelKey`.
 // A channel that does not state it has no co-invitation, with or without a
 // provider.
@@ -25,6 +29,11 @@ export interface CoInviteRequest {
   readonly leadChannelKey: string;
   /** The member's bot to bring in. Same string as `asChannelKey`. */
   readonly memberChannelKey: string;
+  /**
+   * The container the lead was added to when it is wider than the
+   * conversation (`BotAddedEvent.scopeId`; Teams: the team's group id).
+   */
+  readonly scopeId?: string;
   /** The person who added the lead, when the channel reported one. */
   readonly addedBy?: ChannelUserRef;
 }

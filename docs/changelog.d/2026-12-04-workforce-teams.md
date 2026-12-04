@@ -32,6 +32,10 @@ display_name, short_description, accent_color, avatar: { etag, url } | null }` p
 same values as `GET …/:slug/identity` resolves, so the org chart draws its cards without one
 request per agent. The single-agent route is unchanged.
 
-No channel plugin states `botChannelKey` or registers a provider yet, so nothing is co-invited
-until the plugins follow (roadmap in `docs/middleware-agent-handoff.md` §13). No new ENV
+For Microsoft Teams the kernel provides the capability itself, because it provisions the
+agents' Teams apps: a member's app is installed into the team (`scopeId` of the event) or the
+chat through the same store and runner as `POST …/agents/:slug/teams`, only when the app is
+already in the tenant catalog. The Teams plugin has to state `botChannelKey` and `scopeId`; the
+other channel plugins state neither and register no provider yet, so nothing is co-invited
+there until they follow (roadmap in `docs/middleware-agent-handoff.md` §13). No new ENV
 variable.

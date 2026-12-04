@@ -36,6 +36,13 @@ export interface BotAddedEvent extends ConversationEventBase {
    * co-invited then.
    */
   botChannelKey?: string;
+  /**
+   * ADR-0386 — the platform container the bot was added to, when that is
+   * wider than `conversationId` and the platform installs bots per container
+   * (Teams: the group id of the team a channel conversation belongs to).
+   * Absent = the conversation itself.
+   */
+  scopeId?: string;
 }
 
 export interface MembersAddedEvent extends ConversationEventBase {

@@ -225,6 +225,7 @@ export class TeamCoInvite {
           ...(event.conversationType ? { conversationType: event.conversationType } : {}),
           leadChannelKey,
           memberChannelKey: normalizeAgentIdentityKey(memberChannelKey),
+          ...(event.scopeId ? { scopeId: event.scopeId } : {}),
           ...(event.addedBy ? { addedBy: event.addedBy } : {}),
         }),
         this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS,
