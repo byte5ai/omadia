@@ -500,6 +500,13 @@ export class TeamCoInvite {
   ): Promise<readonly TeamInviteRecord[]> {
     if (ended.length === 0) return [];
     await this.deps.onRoomsChanged?.();
+    // The member's own bot left the room (a person removed it, or the
+    // operator did): the kernel has no bot there any more. Whoever brings it
+    // back later, it is theirs, and the kernel takes it out for nobody.
+    for (const record of ended) {
+      if (record.detail !== MEMBER_LEFT || !record.broughtByKernel) continue;
+      await this.deps.store.recordInvite({ ...record, broughtByKernel: false });
+    }
     // Resolved before anything else: after a delete the bots are unknown.
     const removals = ended
       .filter((record) => record.broughtByKernel && takeOutWhen(record))

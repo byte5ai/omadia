@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-04
 - **Deciders:** Marcel Wege (owner), kernel maintainers
@@ -194,8 +194,10 @@ Chosen option: **A**.
      lead is still in the room (its presence row, or another member it holds there).
      Records the kernel refused itself (`not_available`, `no_own_bot`, `unsupported`) stay.
    - **Whose bot it is.** `brought_by_kernel` says the kernel has a bot in the room that it
-     must take out. It is cleared when the bot is out, or when another lead's coupling takes
-     the duty over. A record that ended while the removal failed or is still pending keeps
+     must take out. It is cleared when the bot is out (taken out by the kernel, or removed by a
+     person or the operator), or when another lead's coupling takes the duty over. A bot a
+     person removed and later added again is that person's: the kernel takes it out for
+     nobody. A record that ended while the removal failed or is still pending keeps
      it, so a lead that returns and finds the member there (`already_present`) leaves the
      bot the kernel's for the next end.
    - **A removal does not need the lead.** The channel is asked with the member's bot and

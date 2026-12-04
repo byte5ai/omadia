@@ -1972,16 +1972,14 @@ async function restoreTurnAnswer(
 
 /**
  * ADR-0387 item 13 — true only when the shield vouches that `answer` holds
- * none of its surrogates: restoring changes nothing and no reserved surrogate
- * shape is left. A surrogate amount or date reads like a real figure, so a
+ * none of its surrogates (`PrivacyTurnHandle.surrogateFree`). A surrogate amount or date reads like a real figure, so a
  * lead must never calculate with one. Fail closed on any doubt.
  */
 async function holdsNoSurrogate(privacy: PrivacyTurnHandle | undefined, answer: string): Promise<boolean> {
-  if (privacy === undefined) return false;
+  // No handle, or one that cannot say: no clear yes.
+  if (typeof privacy?.surrogateFree !== 'function') return false;
   try {
-    if ((await privacy.restorePromptPseudonyms(answer)) !== answer) return false;
-    const left = await privacy.countUnresolvedSurrogates?.(answer, { unreadableLiterals: false, reservedShapes: true });
-    return (left ?? 0) === 0;
+    return (await privacy.surrogateFree(answer)) === true;
   } catch (err) {
     console.warn(`[orchestrator] surrogate check of a consultation answer failed (${errorClassForLog(err)}) — treated as holding surrogates`);
     return false;

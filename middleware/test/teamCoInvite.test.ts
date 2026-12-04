@@ -846,6 +846,36 @@ describe('team co-invitation', () => {
         assert.equal(t.records.get('management>accounting')?.broughtByKernel, false);
       });
 
+      it('N1: a bot a person removed and added again is not the kernel\'s to take out', async () => {
+        let present = false;
+        const t = setup({
+          teams: [['management', 'accounting']],
+          bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+          provider: async () => (present ? { status: 'already_present' } : { status: 'invited' }),
+          remove: async () => ({ status: 'removed' }),
+        });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        assert.equal(t.records.get('management>accounting')?.broughtByKernel, true);
+        // A person takes the member's bot out of the room.
+        await t.coInvite.onMembersRemoved(removed(['bot:acc'], { scopeId: 'team-1' }));
+        const left = t.records.get('management>accounting');
+        assert.equal(left?.status, 'ended');
+        assert.equal(left?.detail, 'the member left the room');
+        assert.equal(left?.broughtByKernel, false, 'the kernel has no bot there any more');
+        assert.equal(t.removals.length, 0);
+        // The person adds it again themselves; the platform then reports the lead once more.
+        present = true;
+        t.clock.now += 60 * 60_000;
+        await t.coInvite.onBotAdded(botAdded('bot:acc', { scopeId: 'team-1' }));
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        assert.equal(t.records.get('management>accounting')?.status, 'already_present');
+        assert.equal(t.records.get('management>accounting')?.broughtByKernel, false);
+        // The lead leaves: the person's bot stays.
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.equal(t.removals.length, 0, 'the kernel takes out only what it brought in');
+        assert.equal(t.records.get('management>accounting')?.detail, 'the lead left the room');
+      });
+
       it('B3: the sweep takes a member out though its lead is deleted, and keeps the mark while it cannot ask', async () => {
         let listed = false;
         const gone = new Set<string>();
