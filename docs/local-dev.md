@@ -110,7 +110,7 @@ an und ist idempotent. Die Daten stehen oben in der Datei (`SCENARIO`).
 
 | Agent | Bereich | Persönlichkeit | Odoo |
 |---|---|---|---|
-| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | keins, fragt Buchhalter und HR |
+| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | beide Tool-Pakete (siehe unten), sucht laut Anweisung nicht selbst |
 | Buchhalter (`buchhalter`) | Finanzen | genau, zahlenorientiert, nennt nichts ohne Beleg | `@idaria/agent-odoo-accounting` |
 | HR (`hr`) | Personal | zugewandt, diskret bei Personaldaten | `@idaria/agent-odoo-hr`, dazu der Privacy Guard |
 
@@ -119,26 +119,39 @@ Rückfragen pro Turn). Die Befragten antworten als sie selbst (ADR 0379). Alle d
 jeden erreichbar, weil eine Rückfrage nur an Kollegen geht, die für die fragende Person
 erreichbar sind (ADR 0382).
 
+Zwei Eigenheiten der Rückfrage, die das Szenario berücksichtigt:
+
+- **Schnittmenge (ADR 0018):** Ein befragter Kollege arbeitet in `allowedCapabilities` der
+  Freigabe ∩ seinen Plugin-Freigaben ∩ denen des Fragenden. Hält die Geschäftsführung das
+  Odoo-Paket nicht selbst, oder nennt die Freigabe es nicht, antwortet der Buchhalter „kein
+  Zugriff auf Odoo“. Deshalb hält die Geschäftsführung beide Tool-Pakete, und jede Freigabe
+  nennt ihr Paket.
+- **`memoryAccess: 'discreet'`:** Nur damit gibt der Kernel dem Turn des Befragten die
+  fragende Person mit. Mit `none` kennt der Befragte im Web-Chat seine Leserschaft nicht, und
+  jedes Werkzeug wird abgelehnt (`[audience-floor] … audience unknown (no_provider)`).
+
 Odoo: Das Skript installiert `@idaria/integration-odoo` und die beiden Tool-Pakete aus der
 Registry und trägt die Verbindung aus `IDARIA_DEV_ODOO_URL`, `_DB`, `_LOGIN`, `_API_KEY`
 (`dev.env`) ein. Alle drei Pakete lesen nur; das HR-Paket sperrt Gehälter und private Daten
-serverseitig. Ohne diese Werte, oder mit `--skip-odoo`, entstehen die Agenten ohne Odoo-Werkzeuge.
+serverseitig. Ohne diese Werte, oder mit `--skip-odoo`, entstehen die Agenten ohne Odoo-Werkzeuge:
+Der Connector lässt sich ohne Verbindung nicht installieren, und die Tool-Pakete hängen an ihm.
+Sind die Werte später da, zieht ein erneuter Lauf Installation und Freigaben nach.
 
 Das Skript gibt jeden schreibenden Operator-Aufruf nummeriert aus (`[api] 01 POST …`). Die
 Reihenfolge ist: Plugins installieren, dann je Agent anlegen → Identität → Plugin-Freigaben →
-Erreichbarkeit → Rückfrage-Schalter, danach die Rückfrage-Freigaben. Eine Team-Beziehung
-schreibt es nur, wenn der Kernel sie kennt; sonst meldet es das.
+Erreichbarkeit → Rückfrage-Schalter, danach die Rückfrage-Freigaben. Die Team-Beziehung
+Geschäftsführung → Buchhalter, HR (`PUT …/agents/<leitung>/team/members/<mitglied>`) schreibt
+es nur, wenn der Kernel sie kennt; sonst meldet es das. Die Seed-Agenten fasst es nicht an.
 
 ### Zweite Umgebung neben `idaria-dev`
 
-Eine weitere Umgebung bekommt ein eigenes Verzeichnis und in dessen `dev.env` einen eigenen
-Compose-Projektnamen und eigene Ports:
+Selten nötig. Eine weitere Umgebung bekommt ein eigenes Verzeichnis und in dessen `dev.env`
+einen eigenen Compose-Projektnamen und eigene Ports:
 
 ~~~bash
-export IDARIA_DEV_HOME=~/.idaria-belegschaft
-idaria-dev up          # legt dev.env an; dort IDARIA_DEV_PROJECT=idaria-belegschaft und
+export IDARIA_DEV_HOME=~/.idaria-zwei
+idaria-dev up          # legt dev.env an; dort IDARIA_DEV_PROJECT=idaria-zwei und
                        # IDARIA_DEV_KERNEL_PORT / _PG_PORT / _UI_PORT eintragen, dann erneut up
-idaria-dev scenario
 ~~~
 
 Ohne `IDARIA_DEV_PROJECT` heißt das Projekt `idaria-dev`; zwei Verzeichnisse mit demselben

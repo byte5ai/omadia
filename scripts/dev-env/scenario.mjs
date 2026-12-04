@@ -5,8 +5,13 @@
 //   Geschäftsführung ──may consult──▶ Buchhalter   (Odoo accounting, read-only)
 //                    ──may consult──▶ HR           (Odoo HR, read-only)
 //
-// The lead holds no Odoo tools: it asks its colleagues (ADR 0018), and each of
-// them answers as itself (ADR 0379). The Odoo plugins come from the plugin
+// The lead asks its colleagues (ADR 0018), and each of them answers as itself
+// (ADR 0379). A consulted colleague works inside `grant.allowedCapabilities ∩
+// its own grants ∩ the asker's grants`: a consultation never widens what the
+// asker may reach. So the lead holds both Odoo tool packages as well, and each
+// grant names the package it opens; without that the colleague answers "no
+// access to Odoo". Its instructions keep the lead from searching itself.
+// The Odoo plugins come from the plugin
 // registry and only read; the connection is taken from IDARIA_DEV_ODOO_* in
 // dev.env. `--skip-odoo` builds the agents without them.
 //
@@ -33,7 +38,7 @@ const SCENARIO = {
         short_description: 'Leitung: knapp, entscheidungsorientiert, fragt ihr Team.',
         instructions:
           'Du bist die Geschäftsführung. Du antwortest knapp und entscheidungsorientiert: zuerst die Aussage, dann höchstens drei Punkte Begründung, am Ende die Entscheidung oder der nächste Schritt.\n\n' +
-          'Du hast selbst keinen Zugriff auf Odoo und suchst dort nicht. Für Zahlen aus der Buchhaltung (Rechnungen, offene Posten, Zahlungen, Kostenstellen) fragst du den Buchhalter, für Personalthemen (Mitarbeitende, Abteilungen, Abwesenheiten, Verträge) fragst du HR. ' +
+          'Du suchst nie selbst in Odoo und benutzt die Odoo-Werkzeuge nicht. Für Zahlen aus der Buchhaltung (Rechnungen, offene Posten, Zahlungen, Kostenstellen) fragst du den Buchhalter, für Personalthemen (Mitarbeitende, Abteilungen, Abwesenheiten, Verträge) fragst du HR. ' +
           'Betrifft eine Frage beide, fragst du beide. Du gibst nie eine Zahl aus dem Kopf wieder und nennst, von wem eine Auskunft stammt.',
         persona: {
           axes: { formality: 65, directness: 90, warmth: 40, humor: 10, conciseness: 90, proactivity: 70, autonomy: 70 },
@@ -41,7 +46,7 @@ const SCENARIO = {
         },
         accent_color: '#1F3A5F',
       },
-      plugins: [],
+      plugins: [ODOO_ACCOUNTING, ODOO_HR],
       availability: { everyone: true, channels: null, principals: [] },
       consultation: { consultable: false, mayConsult: true },
     },
@@ -91,8 +96,8 @@ const SCENARIO = {
   ],
   // from → to (ADR 0018: directed, visible, revocable).
   consultationGrants: [
-    { from: 'geschaeftsfuehrung', to: 'buchhalter', grant: { disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
-    { from: 'geschaeftsfuehrung', to: 'hr', grant: { disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
+    { from: 'geschaeftsfuehrung', to: 'buchhalter', grant: { allowedCapabilities: [ODOO_ACCOUNTING], disclosure: { default: 'full' }, memoryAccess: 'discreet', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
+    { from: 'geschaeftsfuehrung', to: 'hr', grant: { allowedCapabilities: [ODOO_HR], disclosure: { default: 'full' }, memoryAccess: 'discreet', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
   ],
   // lead → members. Written only when the kernel has the team relation.
   team: { lead: 'geschaeftsfuehrung', members: ['buchhalter', 'hr'] },
@@ -130,7 +135,7 @@ function odooSettings() {
 async function ensureOdoo(k, raw) {
   const odoo = odooSettings();
   if (!odoo) {
-    warn('Odoo is not configured (IDARIA_DEV_ODOO_URL, _LOGIN, _API_KEY in dev.env): the agents are built without Odoo tools');
+    warn('Odoo is not configured (IDARIA_DEV_ODOO_URL, _LOGIN, _API_KEY in dev.env). The connector cannot be installed without a connection and the tool packages depend on it: the agents are built without Odoo tools');
     return;
   }
   const config = { odoo_url: odoo.url, odoo_login: odoo.login, ...(odoo.db ? { odoo_db: odoo.db } : {}) };
@@ -185,21 +190,26 @@ async function grantPlugins(k, agent, grantable) {
   });
 }
 
-// The team relation is built in another work stream. Until this kernel has
-// its route, the scenario stops at consultation grants and says so.
+// The team relation (lead → member) exists only in kernels that carry it; an
+// older kernel answers 404 on the read route, and the scenario stops at the
+// consultation grants and says so. The kernel writes no grants itself: the
+// answer names what lead → member still lacks.
 async function ensureTeam(k, raw, team) {
   const path = agentPath(team.lead, '/team');
   try {
     await raw.get(path);
   } catch (err) {
     if (err instanceof KernelError && err.status === 404) {
-      warn(`this kernel has no team relation yet (GET ${path} → 404): ${team.lead} → ${team.members.join(', ')} not written`);
+      warn(`this kernel has no team relation (GET ${path} → 404): ${team.lead} → ${team.members.join(', ')} not written`);
       return false;
     }
     throw err;
   }
-  await k.put(path, { members: team.members });
-  log(`team ${team.lead} → ${team.members.join(', ')}`);
+  for (const member of team.members) {
+    const { consultation } = await k.put(`${path}/members/${enc(member)}`, {});
+    if (consultation && !consultation.ready) warn(`team ${team.lead} → ${member}: consultation is not ready (${JSON.stringify(consultation)})`);
+    log(`team ${team.lead} → ${member}`);
+  }
   return true;
 }
 
@@ -223,7 +233,8 @@ async function main() {
     await k.put(agentPath(agent.slug, '/consultation'), agent.consultation);
   }
   for (const { from, to, grant } of SCENARIO.consultationGrants) {
-    await k.put(agentPath(from, `/consultation/grants/${enc(to)}`), grant);
+    const allowedCapabilities = grant.allowedCapabilities.filter((id) => grantable.has(id));
+    await k.put(agentPath(from, `/consultation/grants/${enc(to)}`), { ...grant, allowedCapabilities });
     log(`consultation ${from} → ${to}`);
   }
   const hasTeam = await ensureTeam(k, raw, SCENARIO.team);
