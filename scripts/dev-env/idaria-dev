@@ -337,8 +337,9 @@ cmd_tunnel() {
   local provider="${IDARIA_DEV_TUNNEL:-devtunnel}"
   use_node22
   node "${SCRIPT_DIR}/tunnel-gate.mjs" &
-  local gate_pid=$!
-  trap 'kill "${gate_pid}" 2>/dev/null || true' EXIT INT TERM
+  # Not `local`: the EXIT trap runs after this function has returned.
+  TUNNEL_GATE_PID=$!
+  trap 'kill "${TUNNEL_GATE_PID}" 2>/dev/null || true' EXIT INT TERM
   case "${provider}" in
     devtunnel)
       [[ -n "${IDARIA_DEV_DEVTUNNEL_ID:-}" ]] || die "no tunnel yet: idaria-dev tunnel setup"
