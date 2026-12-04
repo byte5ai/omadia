@@ -12087,6 +12087,10 @@ Leserkreis, Offenlegungsstufe).
     (dann begrenzt auf A's Leserkreis);
   - kein `sessionScope`: nichts wird geloggt, ingestiert oder promotet; der
     Fast Path läuft nicht;
+  - Audience-Floor = der des fragenden Turns (`audienceFloorFor`): B antwortet in A's
+    Raum, also begrenzen die Rechte der Menschen dort B's Tools und Feldrechte,
+    unabhängig von `memory_access`. Die User-Id reicht der Broker weiter nur bei
+    `discreet` durch (Recall braucht sie);
   - Deadline 120 s; Fehler/Timeout → Beitrag mit Status `failed`, nie verworfen.
     B's Lauf lässt sich nicht abbrechen: nach der Deadline bekommt er kein Tool mehr
     (`result.expired`), seine Antwort wird verworfen.
