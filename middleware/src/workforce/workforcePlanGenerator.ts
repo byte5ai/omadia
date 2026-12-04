@@ -62,6 +62,7 @@ const SCHEMA_TEXT = `{
     "language": string (optional BCP 47 tag, e.g. "de"),
     "area": string (optional, max 60; a group name for the org chart, no effect at run time),
     "persona": { "axes": { <axis>: integer 0-100 }, "custom_notes": string (optional, max 2000) } (optional),
+    "replace_persona_notes": boolean (optional; existing agents only, see the rules),
     "capabilities": [string] (ids from inventory.capabilities ONLY),
     "template": { "capability": string, "id": string } (optional; the template of a granted capability this agent starts from)
   }],
@@ -92,7 +93,7 @@ Rules:
 - A capability may list "templates": agents its package suggests, with a role, instructions and a persona. When you grant an agent a capability and one of its templates fits the agent's role, start from that template: take its persona and instructions as the base, adapt them to the request, and name it in "template". Use at most one template per agent, only from a capability that agent is granted, and none when no template fits.
 - Grant a capability only to the agents the request names for it. Never grant more than asked.
 ${teamRule}
-- An agent in inventory.agents already exists. Name it by its slug to change it; state only the fields the request clearly means to change and only the capabilities to ADD. Leave every other field out: do not restate, polish or rewrite the role, description, instructions or persona of an existing agent unless the request asks for exactly that. A request that only relates existing agents (a team, a consultation) changes none of their fields. Do not repeat existing agents that do not change. A plan cannot remove or rename anything: put such a wish into an open point of kind "unsupported".
+- An agent in inventory.agents already exists. Name it by its slug to change it; state only the fields the request clearly means to change and only the capabilities to ADD. Leave every other field out: do not restate, polish or rewrite the role, description, instructions or persona of an existing agent unless the request asks for exactly that. A request that only relates existing agents (a team, a consultation) changes none of their fields. The "custom_notes" of an existing agent's persona are kept: what you write there is ADDED to the stored note, so write only the new part and never restate or rephrase the old note. Set "replace_persona_notes": true only when the request explicitly asks to replace, rewrite or remove that agent's notes; then "custom_notes" is the full new note. Do not repeat existing agents that do not change. A plan cannot remove or rename anything: put such a wish into an open point of kind "unsupported".
 - New slugs are short and derived from the role in the language of the request (for example "buchhaltung"), and differ from every slug in inventory.agents and inventory.reservedSlugs.
 - Write names, roles, descriptions, instructions and open points in the language of the request.
 - Who may use an agent is the operator's decision alone; the plan has no field for it. Channels, bots, credentials and models are not part of a plan either: mention what the request asks for there as an open point of kind "unsupported".

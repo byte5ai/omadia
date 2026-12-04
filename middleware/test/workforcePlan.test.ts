@@ -758,6 +758,54 @@ describe('workforce plan: a persona change keeps the sliders it does not name', 
     });
   });
 
+  const withNotes = (notes: string, extra: Record<string, unknown> = {}) => ({
+    version: 1,
+    agents: [{ slug: 'buchhalter', name: 'buchhalter', persona: { axes: { formality: 90 }, custom_notes: notes }, ...extra }],
+  });
+  const personaOf = (plan: unknown) => compileWorkforcePlan(checked(plan, inv), inv)[0]?.request?.body['persona'] as Record<string, unknown> | undefined;
+
+  it('adds a note to the stored one instead of replacing it, and shows what would be written', () => {
+    const added = 'Tabellen statt Fließtext.\nSpricht in der Sie-Form.';
+    const proposals = identityProposals(checked(withNotes('Spricht in der Sie-Form.'), inv), inv);
+    assert.deepEqual(proposals.map((p) => [p.field, p.before, p.after]), [
+      ['persona', { axes: { formality: 75 }, custom_notes: 'Tabellen statt Fließtext.' }, { axes: { formality: 90 }, custom_notes: added }],
+    ]);
+    assert.equal(personaOf(withNotes('Spricht in der Sie-Form.', { confirmed_changes: ['persona'] }))?.['custom_notes'], added);
+    // A note that already holds the stored one is taken as it is.
+    const holds = 'Tabellen statt Fließtext. Immer mit Beleg.';
+    assert.equal(personaOf(withNotes(holds, { confirmed_changes: ['persona'] }))?.['custom_notes'], holds);
+  });
+
+  it('never cuts the stored note when both do not fit', () => {
+    const long = 'x'.repeat(1990);
+    const tight = inventory({
+      agents: [agent('buchhalter', { identity: { ...inv.agents[0]!.identity!, persona: { axes: {}, custom_notes: long } } })],
+    });
+    const body = compileWorkforcePlan(checked(withNotes('y'.repeat(100), { confirmed_changes: ['persona'] }), tight), tight)[0]?.request?.body;
+    const notes = (body?.['persona'] as { custom_notes: string }).custom_notes;
+    assert.equal(notes.length, 2000);
+    assert.ok(notes.startsWith(`${long}\n`));
+  });
+
+  it('replaces the note only as its own confirmed proposal', () => {
+    const replace = (confirmed: string[]) => withNotes('Nur noch Stichpunkte.', { replace_persona_notes: true, confirmed_changes: confirmed });
+    assert.deepEqual(
+      identityProposals(checked(replace([]), inv), inv).map((p) => [p.field, p.before, p.after, p.confirmed]),
+      [
+        ['persona', { axes: { formality: 75 } }, { axes: { formality: 90 } }, false],
+        ['persona_notes', 'Tabellen statt Fließtext.', 'Nur noch Stichpunkte.', false],
+      ],
+    );
+    assert.equal(compileWorkforcePlan(checked(replace([]), inv), inv).length, 0);
+    // The sliders alone keep the note; the note alone keeps the sliders.
+    assert.deepEqual(personaOf(replace(['persona'])), { axes: { formality: 90, humor: 5, warmth: 35 }, custom_notes: 'Tabellen statt Fließtext.' });
+    assert.deepEqual(personaOf(replace(['persona_notes'])), { axes: { formality: 75, humor: 5, warmth: 35 }, custom_notes: 'Nur noch Stichpunkte.' });
+    assert.deepEqual(personaOf(replace(['persona', 'persona_notes'])), {
+      axes: { formality: 90, humor: 5, warmth: 35 },
+      custom_notes: 'Nur noch Stichpunkte.',
+    });
+  });
+
   it('is no proposal when the plan repeats what is stored', () => {
     const same = { version: 1, agents: [{ slug: 'buchhalter', name: 'buchhalter', persona: { axes: { formality: 75 } } }] };
     assert.deepEqual(identityProposals(checked(same, inv), inv), []);

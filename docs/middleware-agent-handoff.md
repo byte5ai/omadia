@@ -191,6 +191,8 @@ src/
   erzeugt der Plan für Leitung → direktes Mitglied keine `consultation.*`-Schritte und keine
   Warnungen dazu (`consult_covered_by_team`); außerhalb einer Team-Kante gelten die alten Regeln. Leitet der
   Instanz-Standardagent ein Team, gilt das nicht (ADR 0366): Warnung `team_lead_is_default_agent`.
+  **Persona-Notiz:** Die freie Notiz eines bestehenden Agenten bleibt, der Plan hängt seine an;
+  Ersetzen nur mit `agents[].replace_persona_notes` als eigener Vorschlag `persona_notes`.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

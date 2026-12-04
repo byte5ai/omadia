@@ -7,7 +7,13 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { teamConsultationPairs, type InventoryAgent, type InventoryIdentity, type WorkforceInventory } from './workforceInventory.js';
-import { WORKFORCE_IDENTITY_FIELDS, type WorkforceIdentityField, type WorkforcePlan, type WorkforcePlanAgent } from './workforcePlan.js';
+import {
+  WORKFORCE_IDENTITY_FIELDS,
+  type WorkforceConfirmableChange,
+  type WorkforceIdentityField,
+  type WorkforcePlan,
+  type WorkforcePlanAgent,
+} from './workforcePlan.js';
 
 export type WorkforceStepKind =
   | 'agent.create'
@@ -84,26 +90,77 @@ function plannedIdentity(agent: WorkforcePlanAgent, stored: InventoryIdentity): 
     ...(agent.description !== undefined ? { long_description: agent.description } : {}),
     ...(agent.instructions !== undefined ? { instructions: agent.instructions } : {}),
     ...(agent.language !== undefined ? { language: agent.language } : {}),
-    ...(agent.persona !== undefined ? { persona: mergedPersona(agent.persona, stored.persona) } : {}),
+    ...(agent.persona !== undefined ? { persona: mergedPersona(agent.persona, stored.persona, agent.replace_persona_notes) } : {}),
   };
 }
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const NOTES_KEY = 'custom_notes';
+const MAX_PERSONA_NOTES = 2000;
+const notesOf = (persona: Record<string, unknown> | null): string => {
+  const notes = persona?.[NOTES_KEY];
+  return typeof notes === 'string' ? notes.trim() : '';
+};
+
 /**
- * A plan's persona over a stored one: the sliders and notes the plan states
- * win, every other slider stays. A plan that says "more formal" must not
- * cost an agent the rest of its character. A new agent has no stored persona
- * and gets the plan's as it is.
+ * A plan's note over a stored one: the stored note stays and the plan's is
+ * added to it. A plan's note that already holds the stored one is taken as
+ * it is. What does not fit behind the stored note is cut, never the stored
+ * note itself.
  */
-function mergedPersona(planned: Record<string, unknown>, stored: Record<string, unknown> | null): Record<string, unknown> {
+function addedNotes(stored: string, planned: string): string {
+  if (stored === '' || planned.includes(stored)) return planned;
+  if (planned === '' || stored.includes(planned)) return stored;
+  const room = MAX_PERSONA_NOTES - stored.length - 1;
+  return room > 0 ? `${stored}\n${planned.slice(0, room)}` : stored;
+}
+
+/**
+ * A plan's persona over a stored one: the sliders the plan states win, every
+ * other slider stays, and the plan's note is added to the stored note. A
+ * plan that says "more formal" must not cost an agent the rest of its
+ * character. A plan that asks to replace the note (`replaceNotes`) leaves it
+ * alone here: that is `replacedNotes`, confirmed on its own. A new agent has
+ * no stored persona and gets the plan's as it is.
+ */
+function mergedPersona(
+  planned: Record<string, unknown>,
+  stored: Record<string, unknown> | null,
+  replaceNotes: boolean,
+): Record<string, unknown> {
   if (stored === null) return planned;
   const axes = {
     ...(isPlainObject(stored['axes']) ? stored['axes'] : {}),
     ...(isPlainObject(planned['axes']) ? planned['axes'] : {}),
   };
-  return { ...stored, ...planned, ...(Object.keys(axes).length > 0 ? { axes } : {}) };
+  const before = notesOf(stored);
+  const notes = replaceNotes && before !== '' ? before : addedNotes(before, notesOf(planned));
+  const { [NOTES_KEY]: _plannedNotes, ...rest } = planned;
+  return {
+    ...stored,
+    ...rest,
+    ...(Object.keys(axes).length > 0 ? { axes } : {}),
+    ...(notes !== '' ? { [NOTES_KEY]: notes } : {}),
+  };
+}
+
+/**
+ * The note a plan wants in place of a stored one, or null: only when the
+ * plan asks to replace, the agent has a note today and the plan's differs.
+ */
+function replacedNotes(agent: WorkforcePlanAgent, stored: InventoryIdentity): string | null {
+  if (!agent.replace_persona_notes || agent.persona === undefined) return null;
+  const before = notesOf(stored.persona);
+  const after = notesOf(agent.persona);
+  return before !== '' && after !== before ? after : null;
+}
+
+/** A persona with its note replaced; an empty note drops it. */
+function withNotes(persona: Record<string, unknown> | null, notes: string): Record<string, unknown> {
+  const { [NOTES_KEY]: _old, ...rest } = persona ?? {};
+  return notes === '' ? rest : { ...rest, [NOTES_KEY]: notes };
 }
 
 /** Only what differs between two personas: the changed sliders, and the notes when they change. */
@@ -126,7 +183,8 @@ function personaChange(before: unknown, after: unknown): { before: unknown; afte
 /** A change a plan proposes to the identity of an agent that exists. */
 export interface WorkforceIdentityProposal {
   readonly agent: string;
-  readonly field: WorkforceIdentityField;
+  /** `persona_notes`: the free note of the persona is replaced, not added to. */
+  readonly field: WorkforceConfirmableChange;
   readonly before: unknown;
   readonly after: unknown;
   /** The operator confirmed it; only then it is part of a step. */
@@ -155,13 +213,26 @@ export function identityProposals(plan: WorkforcePlan, inventory: WorkforceInven
     if (!existing) return [];
     const stored = existing.identity ?? EMPTY_IDENTITY;
     const planned = plannedIdentity(agent, stored);
-    return overwrittenFields(planned, stored).map((field) => ({
+    const fields: WorkforceIdentityProposal[] = overwrittenFields(planned, stored).map((field) => ({
       agent: agent.slug,
       field,
       // A persona shows what changes in it, not the sliders that stay.
       ...(field === 'persona' ? personaChange(stored.persona, planned.persona) : { before: stored[field], after: planned[field] }),
       confirmed: agent.confirmed_changes.includes(field),
     }));
+    const notes = replacedNotes(agent, stored);
+    return notes === null
+      ? fields
+      : [
+          ...fields,
+          {
+            agent: agent.slug,
+            field: 'persona_notes' as const,
+            before: notesOf(stored.persona),
+            after: notes,
+            confirmed: agent.confirmed_changes.includes('persona_notes'),
+          },
+        ];
   });
 }
 
@@ -176,17 +247,21 @@ function agentSteps(
   // A new agent gets everything the plan states. An agent that exists keeps
   // every stored value the operator did not confirm to overwrite: a plan
   // never replaces an identity on its own, whatever a model wrote into it.
-  const changes = existing
+  // Replacing the note of a persona is confirmed apart from its sliders.
+  const notes = existing && agent.confirmed_changes.includes('persona_notes') ? replacedNotes(agent, stored) : null;
+  const confirmed = existing
     ? proposedFields(planned, stored).filter((field) => stored[field] === null || agent.confirmed_changes.includes(field))
     : (Object.keys(planned) as (keyof InventoryIdentity)[]).filter((field) => !isDeepStrictEqual(planned[field], stored[field]));
+  const changes = notes !== null && !confirmed.includes('persona') ? [...confirmed, 'persona' as const] : confirmed;
   // The identity route replaces the whole document, so the step states it in
   // full. For an existing agent it names the revision it was read at
   // (ADR-0216): an identity someone edited since is a 409, not overwritten.
   if (changes.length > 0) {
-    const identity: InventoryIdentity = {
+    const fields: InventoryIdentity = {
       ...stored,
-      ...Object.fromEntries(changes.map((field) => [field, planned[field]])),
+      ...Object.fromEntries(confirmed.map((field) => [field, planned[field]])),
     };
+    const identity: InventoryIdentity = notes === null ? fields : { ...fields, persona: withNotes(fields.persona, notes) };
     steps.push({
       id: `agent.identity:${agent.slug}`,
       kind: 'agent.identity',

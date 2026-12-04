@@ -37,6 +37,13 @@ const slug = z
 /** The identity fields a plan can state, in the identity route's names. */
 export const WORKFORCE_IDENTITY_FIELDS = ['short_description', 'long_description', 'instructions', 'language', 'persona'] as const;
 export type WorkforceIdentityField = (typeof WORKFORCE_IDENTITY_FIELDS)[number];
+/**
+ * What an operator can confirm on an agent that exists: an identity field, or
+ * replacing the free note of its persona (`replace_persona_notes`), which is
+ * its own decision next to the sliders.
+ */
+export const WORKFORCE_CONFIRMABLE_CHANGES = [...WORKFORCE_IDENTITY_FIELDS, 'persona_notes'] as const;
+export type WorkforceConfirmableChange = (typeof WORKFORCE_CONFIRMABLE_CHANGES)[number];
 
 export const WorkforcePlanAgentSchema = z
   .object({
@@ -66,7 +73,14 @@ export const WorkforcePlanAgentSchema = z
      * confirmed ones become a step. A plan a model wrote confirms none
      * (`sanitizeModelPlan`). Without meaning for a new agent.
      */
-    confirmed_changes: z.array(z.enum(WORKFORCE_IDENTITY_FIELDS)).max(WORKFORCE_IDENTITY_FIELDS.length).default([]),
+    confirmed_changes: z.array(z.enum(WORKFORCE_CONFIRMABLE_CHANGES)).max(WORKFORCE_CONFIRMABLE_CHANGES.length).default([]),
+    /**
+     * For an agent that exists: the request asks to replace or drop the free
+     * note of its persona. Without it a plan's note is added to the stored
+     * one. Replacing is proposed on its own and confirmed on its own
+     * (`persona_notes`).
+     */
+    replace_persona_notes: z.boolean().default(false),
     /**
      * Only the operator turns this on, in the preview. A plan a model wrote
      * always carries `false` (`sanitizeModelPlan`).

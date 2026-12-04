@@ -42,3 +42,7 @@ plan states change, the others stay, and the proposal lists just the changed sli
 
 A team led by the instance default agent does not let it ask its members (ADR 0366): the plan
 warns (`team_lead_is_default_agent`) instead of counting the pair as covered by the team.
+
+The free note of an existing agent's persona is kept: a plan's note is added to it. Replacing the
+note takes `agents[].replace_persona_notes` and is its own proposal (`persona_notes`), confirmed
+apart from the sliders.
