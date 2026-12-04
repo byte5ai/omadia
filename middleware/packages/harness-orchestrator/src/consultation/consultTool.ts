@@ -113,6 +113,12 @@ export interface ConsultationPort {
    */
   targetsFor(agentSlug: string): readonly ConsultTarget[];
   consult(request: ConsultRequest): Promise<ConsultOutcome>;
+  /**
+   * ADR-0387 item 9 — the systems `agentSlug` reaches now: those it holds
+   * itself and those the direct members of its team hold. Decides whether
+   * what a member once read for it may be reused. Absent = none.
+   */
+  reachableSystemsFor?(agentSlug: string): Promise<ReadonlySet<string>>;
 }
 
 /** Per-turn consultation state, a mutable box on the turn context. */

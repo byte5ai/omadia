@@ -1205,6 +1205,7 @@ export * from './discretion/disclosure.js';
 export * from './discretion/port.js';
 export * from './discretion/turnLabels.js';
 export * from './discretion/turnSetup.js';
+export * from './discretion/teamKnowledge.js';
 export * from './discretion/seededTurn.js';
 export * from './discretion/fieldRights.js';
 export * from './privacyAudience.js';

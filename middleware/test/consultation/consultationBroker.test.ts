@@ -976,6 +976,11 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     assert.equal(out.contribution.text, '68 invoices are open.', 'the person gets the member\'s words');
     assert.deepEqual(out.modelView, { kind: 'readable', text: WIRE }, 'the lead\'s model gets the masked wording');
     assert.ok(hasLedgerLabel(out.labels), 'what the lead read joins its turn');
+    // ADR-0387 item 9 — marked as read through the team: the lead holds no ledger.
+    assert.deepEqual(
+      out.labels.labels.filter((l) => l.kind === 'source'),
+      [{ kind: 'source', system: LEDGER, restricted: true, viaTeam: true }],
+    );
     // The default terms: no memory, and the call is in the ledger of both agents.
     assert.equal(seen[0]!.memoryAccess, 'none');
     assert.equal(seen[0]!.input.userId, undefined);

@@ -14,6 +14,8 @@ Proposed
   [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) and makes the
   "masked model view" of ADR-0018 precise. Changes items 2c, 3 and 4 of
   [ADR-0384](0384-an-agent-may-lead-a-team-of-agents.md) (still Proposed, edited in place).
+  Adds one condition to the people egress of
+  [ADR-0019](0019-discretion-as-information-flow-control.md) (item 9).
 
 ## Context and Problem Statement
 
@@ -144,6 +146,42 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
    (ADR-0019, unchanged). The identity judge also passes "the agent saying that it could not ask
    a colleague or that a colleague could not answer, without what the colleague would have said".
 
+9. **What the lead remembers of its team lives as long as its basis.** (Decided by the task
+   coordinator under the owner's mandate of 2026-12-04; to be confirmed by the owner before this
+   lands on `main`.) The lead reads its members' answers and keeps conclusions, so figures from a
+   system it does not hold would outlive the assignment that let it read them: remove the
+   accountant from the team, and management would still quote the ledger. Therefore:
+   - When a member's labels join the lead's turn, every **source the lead does not hold itself**
+     is marked as read through the team (`viaTeam` on the source label, set by the broker). The
+     mark travels with the label set like everything else: into the stored turn, a memorable, a
+     plan, a process, a note of the memory tool. Merging keeps it (strictest wins).
+   - Anything that keeps such a label is **reused only while the agent reaches that system**:
+     it holds it itself, or a direct, active member of its team holds it. Read fresh per turn
+     through the broker (`reachableSystemsFor`), and only when a marked label is in play.
+   - Checked **at reuse**: the context assembler leaves such turns, plans, memorables and
+     processes out before anything is rendered (`leaveOut`), the session briefing is skipped in
+     that turn, and a note of the memory tool cannot be read or edited (the tool returns an
+     error that says why). The model is told that something it remembered is not available
+     because it cannot ask anyone in its team right now, and to say so instead of quoting
+     figures from memory. No colleague and no system is named (ADR-0382).
+   - Checked **at the people egress** as the net: a turn that holds such a label all the same
+     (the knowledge-graph tool, process memory, a seeded trigger turn) is refused as a whole
+     (`team_source_unreachable`), with the line "I cannot answer that at the moment, because
+     right now I cannot ask anyone in my team about it".
+   - **Nothing is deleted or rewritten.** The labels stay; when the member returns, gets the
+     system back, or the lead comes to hold the system itself, the same knowledge is usable
+     again with the next turn.
+   - Unchanged: who may read it. The conversation label still decides, so another person does
+     not get the figures whether the basis exists or not.
+   - **Existing data.** Labels written before this change carry no mark and stay as they are:
+     no backfill, no migration. Notes and turns a lead kept from its team before the change are
+     not covered by the rule.
+   - **Deliberately not decided here:** the wide rule, under which *any* agent that loses a
+     system no longer gives out what it once read from it. A source an agent read itself
+     carries no mark, so an agent that loses a plugin keeps its old memories as before. The
+     wide rule would change the behaviour of every agent and is a follow-up question of its
+     own, with its own ADR.
+
 **Base modules are held by every agent** (a correction that holds for every consultation, not
 only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
 holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
@@ -172,6 +210,7 @@ base modules as held by both agents.
 
 **Readers of the relation.** The consultation broker is the one run-time reader, through two
 questions the bootstrap hands it: "does A lead B?" and "which lead → member pairs exist?".
+The second one also answers what an agent reaches through its direct members (item 9).
 `middleware/test/agentTeams.test.ts` holds both and still refuses any other reader.
 
 ### Consequences
@@ -200,6 +239,14 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   it without that context, and it sees the whole message, also the parts meant for a colleague.
   Letting the lead pass one member's data on to another member in its own words is a further
   decision this ADR does not take.
+- 🔴 **Bad (accepted):** labels are per turn and per note, not per sentence. A note or turn that
+  holds one team figure is unavailable as a whole while the basis is gone, with everything else
+  in it; in the same conversation the lead loses those earlier turns from its context.
+- 🔴 **Accepted risk — what the people already saw stays seen.** The rule stops the lead from
+  using the figures again; the member's own earlier messages remain in the channel's history,
+  and a channel that hands its own thread history to the model is outside the labels.
+- 🔴 **Bad (accepted):** one more lookup of the team per turn that holds a marked label, and a
+  failed lookup makes such knowledge unavailable for that turn (fail closed).
 - ⚪ **Neutral:** `consultation` of the team routes reports what the broker would do when a person
   asks the lead, from the same rule (`teamConsultationBlock`): `ready`, `by` (`team`, `grant` or
   `null`) and `reason` (why the assignment alone is not enough, e.g. `lead_is_default_agent`). It
@@ -225,11 +272,14 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
 ## More Information
 
 - Code: `middleware/src/consultation/consultationBroker.ts` (`asksOwnTeam`, `roomMayUseLead`,
-  `TEAM_CONSULTATION_TERMS`, `LEAD_READS_MEMBER_ANSWER`),
+  `TEAM_CONSULTATION_TERMS`, `LEAD_READS_MEMBER_ANSWER`, `readThroughTeam`, `reachableSystemsFor`),
+  `middleware/packages/harness-orchestrator/src/discretion/{teamKnowledge,labels,flowRule,turnLabels,labelledMemoryStore,disclosure}.ts`,
+  `middleware/packages/harness-orchestrator-extras/src/contextRetriever.ts` (`leaveOut`),
   `middleware/packages/harness-orchestrator/src/consultation/{consultTool,readableContribution}.ts`,
   `…/orchestrator.ts` (the `consult` result in `dispatchTool`), `…/identityGuard/llmJudge.ts`,
   `middleware/src/routes/operatorAgentTeams.ts` (`ConsultationReadiness`), wiring in
   `middleware/src/index.ts`.
 - Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
+  `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts`,
   `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
 - Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

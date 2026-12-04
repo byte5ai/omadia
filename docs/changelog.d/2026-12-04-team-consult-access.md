@@ -48,3 +48,26 @@ ADR-0387 gives no team consultation. Broker and routes now share one rule
 or `null`) and `reason` (`lead_is_default_agent`, `lead_not_active`, `member_not_active`,
 `archetype`, or `null`). The one-time check after a silent end of a lead's turn now logs
 `[consultation] silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
+
+### Remembered team figures live only as long as their basis (ADR-0387 item 9)
+
+A lead reads what its members answer and keeps conclusions. Until now those figures outlived
+the assignment: with the accountant removed from the team, or its ERP grant taken away,
+management could still quote the ledger from its memory, because the flow rule checks sources
+only towards agents and integrations, never towards people. Now the broker marks every source
+a member read for a lead that does not hold the system itself (`viaTeam` on the source label,
+`readThroughTeam`), and anything that keeps such a label (a stored turn, a memorable, a plan, a
+process, a memory note) is reused only while the agent reaches that system: it holds it itself,
+or a direct, active member holds it (`ConsultationPort.reachableSystemsFor`, read fresh, at most
+once per turn and only when a marked label is in play). The context assembler leaves such
+subjects out before rendering (new `leaveOut` on `assembleForBudget`, exclusion reason
+`withheld`), the session briefing is skipped in that turn, a memory note answers `view` and
+edits with an error that says why, and the model gets a notice so it says that it cannot ask
+anyone in its team right now instead of quoting from memory. The people egress holds the same
+rule as the net (`team_source_unreachable`) with its own withheld line. Nothing is deleted: the
+labels stay, and the knowledge is usable again when the member, its grant, or a grant of the
+lead's own returns. Who may read it is unchanged (the conversation label), sources an agent
+read itself carry no mark, and labels stored before this change are not covered. No migration:
+the mark is an optional field in the stored JSON, and a damaged one reads back as unreadable.
+Decided by the task coordinator under the owner's mandate of 2026-12-04, to be confirmed by
+the owner before `main`.

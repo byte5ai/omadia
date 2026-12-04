@@ -153,11 +153,32 @@ export function existenceText(locale: string | undefined): string {
 }
 
 /**
- * The line that replaces an answer refused as a whole at the people egress:
- * honest that something cannot be shared here, revealing nothing of it.
+ * Why an answer was refused at the people egress, as far as the line that
+ * replaces it says: `team` when the only thing in the way is something a
+ * member of the agent's team once read and nobody in the team holds that
+ * system now (ADR-0387 item 9), else `readers`.
  */
-export function answerWithheldText(locale: string | undefined): string {
-  if (locale?.toLowerCase().startsWith('de')) {
+export type WithheldCause = 'readers' | 'team';
+
+export function withheldCauseOf(decision: FlowDecision | undefined): WithheldCause {
+  if (!decision || decision.allowed) return 'readers';
+  return decision.violations.every((violation) => violation.reason === 'team_source_unreachable') ? 'team' : 'readers';
+}
+
+/**
+ * The line that replaces an answer refused as a whole at the people egress:
+ * honest that something cannot be shared here, revealing nothing of it. For
+ * `team` it says that nobody in the team can be asked right now, and names
+ * no colleague (ADR-0382).
+ */
+export function answerWithheldText(locale: string | undefined, cause: WithheldCause = 'readers'): string {
+  const german = locale?.toLowerCase().startsWith('de') === true;
+  if (cause === 'team') {
+    return german
+      ? 'Dazu kann ich im Moment nichts sagen, weil ich dazu gerade niemanden in meinem Team fragen kann.'
+      : 'I cannot answer that at the moment, because right now I cannot ask anyone in my team about it.';
+  }
+  if (german) {
     return 'Dazu kann ich in dieser Runde nichts sagen, weil nicht alle hier diese Informationen kennen dürfen. Frag mich gern direkt.';
   }
   return 'I cannot answer that in this conversation, because not everyone here may know the information involved. Feel free to ask me directly.';
@@ -169,5 +190,7 @@ export function answerWithheldText(locale: string | undefined): string {
  * nobody asked, so there is nothing to decline.
  */
 export function isAnswerWithheldText(text: string): boolean {
-  return [answerWithheldText('de'), answerWithheldText('en')].some((line) => text.includes(line));
+  return (['readers', 'team'] as const)
+    .flatMap((cause) => [answerWithheldText('de', cause), answerWithheldText('en', cause)])
+    .some((line) => text.includes(line));
 }

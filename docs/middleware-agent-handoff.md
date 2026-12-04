@@ -216,6 +216,18 @@ src/
   API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
   jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`). Log: `[consultation]
   silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
+- **Gemerkte Team-Zahlen (ADR-0387 Punkt 9):** Was ein Mitglied für eine Leitung gelesen hat, die
+  das System selbst nicht hält, trägt am Quellen-Label das Merkmal `viaTeam` (setzt der Broker,
+  `readThroughTeam`). Alles, was so ein Label behält (Turn, Memorable, Plan, Prozess, Notiz des
+  Memory-Tools), wird nur wiederverwendet, solange der Agent das System erreicht: selbst oder über
+  ein direktes, aktives Mitglied (`ConsultationPort.reachableSystemsFor`, frisch gelesen, höchstens
+  einmal pro Turn). Beim Abruf lässt der Kontext-Assembler solche Einträge weg
+  (`AssembleForBudgetInput.leaveOut`), das Session-Briefing entfällt in dem Turn, eine Notiz
+  antwortet mit einem Fehler, und das Modell bekommt `TEAM_KNOWLEDGE_LEFT_OUT_NOTICE`. Als Netz
+  verweigert der Ausgang an Menschen (`team_source_unreachable`, eigene Zeile in
+  `answerWithheldText(locale, 'team')`). Kein Löschlauf: kommt die Grundlage zurück, gilt das
+  Wissen wieder. Code `discretion/teamKnowledge.ts`; Tests `test/discretion/teamKnowledge*.test.ts`.
+  Nicht abgedeckt: Labels von vor dieser Änderung und Verlauf, den ein Kanal selbst mitliefert.
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person

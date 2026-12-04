@@ -351,6 +351,28 @@ export interface AssembleForBudgetInput {
   tailLimit?: number;
   /** Optional override; otherwise `defaultBudgetTokens` from ContextRetriever-Opts. */
   budget?: { tokens: number };
+  /**
+   * ADR-0387 item 9 — asked once with everything the legs found, before
+   * anything is ranked or rendered: the subjects the caller's turn must not
+   * reuse. A turn left out is recorded as excluded (`withheld`); a plan goes
+   * with its writing turn. It has to be applied here for the reason
+   * `restrictToScope` is: the result is rendered text. Absent = nothing is
+   * left out.
+   */
+  leaveOut?: (subjects: RecallSubjects) => Promise<RecallSubjectsLeftOut>;
+}
+
+/** What one assembly would reuse, by the ids discretion labels are kept under. */
+export interface RecallSubjects {
+  readonly turnIds: readonly string[];
+  readonly memorableIds: readonly string[];
+  readonly processIds: readonly string[];
+}
+
+export interface RecallSubjectsLeftOut {
+  readonly turnIds: ReadonlySet<string>;
+  readonly memorableIds: ReadonlySet<string>;
+  readonly processIds: ReadonlySet<string>;
 }
 
 export type AssembledHitReason =
@@ -387,7 +409,7 @@ export interface AssembledHit {
 
 export interface AssembledExclusion {
   turnId: string;
-  reason: 'budget-exceeded' | 'agent-blocked' | 'audience-scope';
+  reason: 'budget-exceeded' | 'agent-blocked' | 'audience-scope' | 'withheld';
 }
 
 // Cross-session recall payload types (RecalledContext / RecalledPlan /
@@ -742,10 +764,10 @@ export class ContextRetriever {
       entityHits,
       ftsHits,
       prioritiesIndex,
-      planHits,
-      processHits,
-      memoryHits,
-      durableHits,
+      foundPlans,
+      foundProcesses,
+      foundMemory,
+      foundDurable,
     ] = await Promise.all([
       this.loadTail(buildInput),
       this.loadEntityHits(buildInput, extractedTerms),
@@ -823,10 +845,31 @@ export class ContextRetriever {
       });
     }
 
+    // ADR-0387 item 9 — what the caller's turn must not reuse leaves before
+    // the judge sees it and before anything is rendered.
+    const leftOut = await input.leaveOut?.({
+      turnIds: [
+        ...candidates.map((c) => c.turnId),
+        ...foundPlans.flatMap((p) => (p.turnId !== undefined ? [p.turnId] : [])),
+      ],
+      memorableIds: [...foundMemory, ...foundDurable].map((h) => h.mk.id),
+      processIds: foundProcesses.map((p) => p.id),
+    });
+    const planHits = leftOut
+      ? foundPlans.filter((p) => p.turnId === undefined || !leftOut.turnIds.has(p.turnId))
+      : foundPlans;
+    const processHits = leftOut ? foundProcesses.filter((p) => !leftOut.processIds.has(p.id)) : foundProcesses;
+    const memoryHits = leftOut ? foundMemory.filter((h) => !leftOut.memorableIds.has(h.mk.id)) : foundMemory;
+    const durableHits = leftOut ? foundDurable.filter((h) => !leftOut.memorableIds.has(h.mk.id)) : foundDurable;
+
     // Apply agent block + boost.
     const excluded: AssembledExclusion[] = [];
     const filtered: CandidateHit[] = [];
     for (const c of candidates) {
+      if (leftOut?.turnIds.has(c.turnId)) {
+        excluded.push({ turnId: c.turnId, reason: 'withheld' });
+        continue;
+      }
       // #575 — drop hits from other conversations before ranking, so a
       // restricted room narrows its recall instead of losing it entirely.
       // Recorded as an exclusion rather than skipped silently: an operator

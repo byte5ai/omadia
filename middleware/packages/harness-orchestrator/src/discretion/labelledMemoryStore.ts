@@ -19,6 +19,8 @@
  *  - labels only grow per path until the note is deleted (a turn that
  *    rewrites a note read it first, so its labels are in the turn anyway);
  *  - a failed lookup on read labels the turn unreadable;
+ *  - a note that keeps what a member of the agent's team read is not read
+ *    while the agent no longer reaches that system (ADR-0387 item 9);
  *  - a renamed or deleted directory takes its files' labels along.
  *
  * Outside a labelled turn (background jobs, durable-rule hooks) writes record
@@ -31,6 +33,7 @@ import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@idaria/
 
 import { UNKNOWN_READERS, type LabelSet } from './labels.js';
 import type { DiscretionPort } from './port.js';
+import { teamBasisGone, TeamKnowledgeUnavailableError } from './teamKnowledge.js';
 import { mergeSubjectLabels } from './toolFlow.js';
 import { addTurnLabels, currentDiscretion, resolvedTurnLabels } from './turnLabels.js';
 
@@ -77,14 +80,23 @@ export class LabelledMemoryStore implements MemoryStore {
 
   async readFile(virtualPath: string): Promise<string> {
     const content = await this.inner.readFile(virtualPath);
-    if (this.labelReads && currentDiscretion()) {
+    const state = this.labelReads ? currentDiscretion() : undefined;
+    if (state) {
       const path = canonicalMemoryPath(virtualPath);
+      let basisGone = false;
       try {
         const labels = (await this.port.labelsOf(SUBJECT, [path])).get(path);
-        if (labels) addTurnLabels(labels);
+        // ADR-0387 item 9 — a note that keeps what a team member read is not
+        // read while nobody in the team holds that system; the note stays.
+        basisGone = labels !== undefined && (await teamBasisGone(state, labels));
+        if (labels && !basisGone) addTurnLabels(labels);
       } catch (err) {
         console.error('[discretion] memory note label lookup failed — labelling the turn unreadable:', err);
         addTurnLabels([{ kind: 'context', key: 'unreadable', readers: UNKNOWN_READERS }]);
+      }
+      if (basisGone) {
+        state.teamKnowledgeLeftOut = true;
+        throw new TeamKnowledgeUnavailableError();
       }
     }
     return content;

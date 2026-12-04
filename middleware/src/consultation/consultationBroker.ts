@@ -213,6 +213,19 @@ function grantedSystems(entry: ConsultRegistryEntry): Set<string> {
   return new Set(entry.plugins.filter((p) => p.enabled).map((p) => p.pluginId));
 }
 
+/**
+ * ADR-0387 item 9 — a member's labels as they join its lead's turn: every
+ * source the lead does not hold itself is marked as read through the team, so
+ * what keeps it is reused only while a direct member still holds that system.
+ */
+export function readThroughTeam(labels: LabelSet, leadHolds: ReadonlySet<string>): LabelSet {
+  return {
+    labels: labels.labels.map((label) =>
+      label.kind === 'source' && !leadHolds.has(label.system) ? { ...label, viaTeam: true as const } : label,
+    ),
+  };
+}
+
 /** `grant.allowed_capabilities ∩ B's grants ∩ A's grants`. */
 export function consultationEnvelope(
   grant: Pick<ConsultationGrant, 'allowedCapabilities'>,
@@ -607,6 +620,26 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       return targets;
     },
 
+    async reachableSystemsFor(agentSlug: string): Promise<ReadonlySet<string>> {
+      const registry = deps.getRegistry();
+      const self = registry?.get(agentSlug);
+      if (!registry || !self) return new Set<string>();
+      const reachable = heldSystems(self);
+      try {
+        // Read fresh, like every call: leaving the team ends it at once.
+        for (const { lead, member } of (await deps.listLeadPairs?.()) ?? []) {
+          if (lead !== agentSlug) continue;
+          const entry = registry.get(member);
+          if (!entry || entry.agent.status === 'disabled') continue;
+          for (const system of grantedSystems(entry)) reachable.add(system);
+        }
+      } catch (err) {
+        // Fail closed: without the answer the agent reaches its own systems only.
+        log(`[consultation] team lookup failed for ${agentSlug}: ${String(err)}`);
+      }
+      return reachable;
+    },
+
     async refresh(): Promise<void> {
       try {
         pairs = await deps.store.listActivePairs();
@@ -760,7 +793,9 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         return {
           text,
           status: 'delivered',
-          labels: unionLabels(request.labels, run.labels),
+          // ADR-0387 item 9 — what the member read for a lead that does not
+          // hold the system itself stays bound to the team.
+          labels: unionLabels(request.labels, inTeam ? readThroughTeam(run.labels, heldSystems(from)) : run.labels),
           ...(readable !== undefined ? { modelView: { kind: 'readable', text: readable } as const } : {}),
           ledger,
         };
