@@ -49,6 +49,13 @@ export interface InventoryAgent {
   readonly identityRevision: number;
 }
 
+/** A package a capability depends on and that is not ready. */
+export interface InventoryRequirement {
+  readonly id: string;
+  readonly name: string;
+  readonly state: InventoryCapabilityState;
+}
+
 export interface InventoryCapability {
   readonly id: string;
   readonly name: string;
@@ -63,6 +70,13 @@ export interface InventoryCapability {
    * needs its setup. Never a setup value: a plan and a model see states only.
    */
   readonly state: InventoryCapabilityState;
+  /**
+   * The packages this one depends on (`depends_on`, the whole chain) that are
+   * not ready. A dependency is about the instance: the kernel resolves a
+   * parent's service for every installed plugin, so the parent need not be
+   * granted to the agent, but it has to be installed and connected.
+   */
+  readonly requires: readonly InventoryRequirement[];
   /** A tool of the plugin declares a write in a connected system. */
   readonly writes: boolean;
   readonly networkOutbound: readonly string[];
@@ -142,7 +156,12 @@ function identityOf(record: AgentIdentityRecord | undefined): InventoryIdentity 
   };
 }
 
-function capabilityOf(plugin: Plugin, status: InstalledStatus | undefined, state: InventoryCapabilityState): InventoryCapability {
+function capabilityOf(
+  plugin: Plugin,
+  status: InstalledStatus | undefined,
+  state: InventoryCapabilityState,
+  requires: readonly InventoryRequirement[],
+): InventoryCapability {
   return {
     id: plugin.id,
     name: plugin.name,
@@ -150,6 +169,7 @@ function capabilityOf(plugin: Plugin, status: InstalledStatus | undefined, state
     kind: plugin.kind,
     unavailable: status !== undefined && status !== 'active',
     state,
+    requires,
     writes: Object.values(plugin.tool_side_effects ?? {}).includes('write'),
     networkOutbound: plugin.permissions_summary?.network_outbound ?? [],
     templates: (plugin.agent_templates ?? [])
@@ -177,6 +197,28 @@ async function stateOf(
   return deps.readinessOf(plugin).catch(() => fallback);
 }
 
+/** The parents of a plugin, through the whole `depends_on` chain, that are not ready. */
+export function requirementsOf(
+  plugin: Pick<Plugin, 'id' | 'name' | 'depends_on'>,
+  byId: ReadonlyMap<string, Pick<Plugin, 'id' | 'name' | 'depends_on'>>,
+  states: ReadonlyMap<string, InventoryCapabilityState>,
+): InventoryRequirement[] {
+  const seen = new Set<string>([plugin.id]);
+  const chain: string[] = [];
+  const visit = (ids: readonly string[]): void => {
+    for (const id of ids) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      chain.push(id);
+      visit(byId.get(id)?.depends_on ?? []);
+    }
+  };
+  visit(plugin.depends_on ?? []);
+  return chain
+    .map((id) => ({ id, name: byId.get(id)?.name ?? id, state: states.get(id) ?? ('not_installed' as const) }))
+    .filter((parent) => parent.state !== 'ready');
+}
+
 async function offeredPlugins(deps: WorkforceInventoryDeps): Promise<readonly Plugin[]> {
   if (!deps.listOfferedPlugins) return [];
   return deps.listOfferedPlugins().catch((err: unknown) => {
@@ -193,12 +235,18 @@ async function listCapabilities(deps: WorkforceInventoryDeps): Promise<Inventory
   const local = deps.listPlugins();
   const localIds = new Set(local.map((plugin) => plugin.id));
   const offered = (await offeredPlugins(deps)).filter((plugin) => !localIds.has(plugin.id));
-  const plugins = await Promise.all(
-    [...local, ...offered].filter(isCapabilityPlugin).map(async (plugin) => {
-      const status = deps.installedStatus(plugin.id);
-      return capabilityOf(plugin, status, await stateOf(deps, plugin, status));
-    }),
+  const all = [...local, ...offered];
+  const states = new Map(
+    await Promise.all(
+      all.map(async (plugin) => [plugin.id, await stateOf(deps, plugin, deps.installedStatus(plugin.id))] as const),
+    ),
   );
+  const byId = new Map(all.map((plugin) => [plugin.id, plugin]));
+  const plugins = all
+    .filter(isCapabilityPlugin)
+    .map((plugin) =>
+      capabilityOf(plugin, deps.installedStatus(plugin.id), states.get(plugin.id) ?? 'not_installed', requirementsOf(plugin, byId, states)),
+    );
   const kernel = kernelCapabilityEntries().map(
     (entry): InventoryCapability => ({
       id: entry.id,
@@ -207,6 +255,7 @@ async function listCapabilities(deps: WorkforceInventoryDeps): Promise<Inventory
       kind: 'kernel',
       unavailable: false,
       state: 'ready',
+      requires: [],
       writes: false,
       networkOutbound: [],
       templates: [],

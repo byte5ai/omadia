@@ -101,6 +101,17 @@ function agentIssues(
     } else if (capability.state !== 'ready') {
       issues.push(warning('capability_not_connected', `${at}.capabilities.${String(i)}`, `"${id}" is installed but not connected yet (${capability.state})`));
     }
+    // What the capability works through has to be connected on the instance;
+    // it is not granted to the agent (ADR-0016).
+    for (const parent of capability?.requires ?? []) {
+      issues.push(
+        warning(
+          'capability_requires_system',
+          `${at}.capabilities.${String(i)}`,
+          `"${id}" works through "${parent.id}", which is not connected yet (${parent.state})`,
+        ),
+      );
+    }
   });
   if (agent.template !== undefined) {
     const { capability, id } = agent.template;

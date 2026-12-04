@@ -19,7 +19,7 @@ import express from 'express';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createOperatorWorkforceRouter } from '../src/routes/operatorWorkforce.js';
-import type { InventoryAgent, WorkforceInventory } from '../src/workforce/workforceInventory.js';
+import { requirementsOf, type InventoryAgent, type WorkforceInventory } from '../src/workforce/workforceInventory.js';
 import { checkWorkforcePlan, hasBlockingIssue } from '../src/workforce/workforcePlanCheck.js';
 import { compileWorkforcePlan, identityProposals, teamMemberRequest, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
 import {
@@ -57,8 +57,8 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
   return {
     agents: [agent('assistent', { isInstanceDefault: true, availableToEveryone: true })],
     capabilities: [
-      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [], templates: [] },
-      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, state: 'ready', writes: false, networkOutbound: [], templates: [] },
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, requires: [], networkOutbound: [], templates: [] },
+      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, state: 'ready', writes: false, requires: [], networkOutbound: [], templates: [] },
     ],
     consultations: [],
     teams: null,
@@ -131,7 +131,7 @@ describe('workforce plan: check', () => {
 
   it('warns about an installed capability that is not active', () => {
     const inv = inventory({
-      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, state: 'errored', writes: false, networkOutbound: [], templates: [] }],
+      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, state: 'errored', writes: false, requires: [], networkOutbound: [], templates: [] }],
     });
     const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [ODOO] }] };
     assert.deepEqual(codes(raw, inv), ['warning:workforce.capability_unavailable']);
@@ -563,8 +563,8 @@ describe('workforce plan: systems that are not connected yet', () => {
   const CONFLUENCE = '@idaria/integration-confluence';
   const withStates = inventory({
     capabilities: [
-      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'config_required', writes: true, networkOutbound: [], templates: [] },
-      { id: CONFLUENCE, name: 'Confluence', description: 'Wiki', kind: 'integration', unavailable: false, state: 'not_installed', writes: false, networkOutbound: [], templates: [] },
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'config_required', writes: true, requires: [], networkOutbound: [], templates: [] },
+      { id: CONFLUENCE, name: 'Confluence', description: 'Wiki', kind: 'integration', unavailable: false, state: 'not_installed', writes: false, requires: [], networkOutbound: [], templates: [] },
     ],
   });
   const raw = {
@@ -619,7 +619,7 @@ describe('workforce plan: agent templates of a capability', () => {
   const withTemplate = inventory({
     capabilities: [
       {
-        id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [],
+        id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, requires: [], networkOutbound: [],
         templates: [{ id: 'accountant', name: 'Accountant', role: 'Books', instructions: 'You keep the books.', persona: { axes: { formality: 90 } } }],
       },
     ],
@@ -662,6 +662,45 @@ describe('workforce plan: a model never overwrites an existing identity', () => 
     const draft = checked({ version: 1, agents: [{ slug: 'hr', name: 'HR', instructions: 'Neu', confirmed_changes: ['instructions'] }] });
     const followUp = sanitizeModelPlan(answer, inventory(), draft) as { agents: { confirmed_changes: string[] }[] };
     assert.deepEqual(followUp.agents[0]?.confirmed_changes, ['instructions']);
+  });
+});
+
+describe('workforce plan: a capability works through a package of the instance', () => {
+  const TOOLS = '@idaria/agent-odoo-accounting';
+  const tools = (requires: { id: string; name: string; state: 'config_required' | 'not_installed' }[]) =>
+    inventory({
+      capabilities: [
+        { id: TOOLS, name: 'Odoo Accounting', description: '', kind: 'tool', unavailable: false, state: 'ready', requires, writes: false, networkOutbound: [], templates: [] },
+      ],
+    });
+  const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [TOOLS] }] };
+
+  it('lists the parents of the whole chain that are not ready, and survives a cycle', () => {
+    const plugin = (id: string, depends_on: string[]) => ({ id, name: id.toUpperCase(), depends_on });
+    const byId = new Map([plugin('tools', ['mid']), plugin('mid', ['base', 'tools']), plugin('base', [])].map((p) => [p.id, p]));
+    const states = new Map<string, 'ready' | 'config_required'>([['tools', 'ready'], ['mid', 'ready'], ['base', 'config_required']]);
+    assert.deepEqual(requirementsOf(byId.get('tools')!, byId, states), [{ id: 'base', name: 'BASE', state: 'config_required' }]);
+    // A parent nobody knows is not installed.
+    assert.deepEqual(requirementsOf(plugin('x', ['gone']), byId, states), [{ id: 'gone', name: 'gone', state: 'not_installed' }]);
+  });
+
+  it('is silent when the parent is connected, though the agent does not hold it', () => {
+    const inv = tools([]);
+    assert.equal(codes(raw, inv).some((code) => code.includes('capability_')), false);
+    // Only the tool package is granted.
+    assert.deepEqual(
+      compileWorkforcePlan(checked(raw, inv), inv).filter((step) => step.kind === 'agent.capability').map((step) => step.id),
+      [`agent.capability:a:${TOOLS}`],
+    );
+  });
+
+  it('warns when the parent is not connected, and still grants only the tool package', () => {
+    const inv = tools([{ id: ODOO, name: 'Odoo', state: 'config_required' }]);
+    assert.ok(codes(raw, inv).includes('warning:workforce.capability_requires_system'));
+    assert.deepEqual(
+      compileWorkforcePlan(checked(raw, inv), inv).filter((step) => step.kind === 'agent.capability').map((step) => step.id),
+      [`agent.capability:a:${TOOLS}`],
+    );
   });
 });
 

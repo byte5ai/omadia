@@ -126,6 +126,11 @@ Chosen option: **A**.
     setup: this ADR adds no install or configuration route, and a plan never carries a credential.
     The kernel holds one configuration per plugin and grants a plugin as a whole; credentials per
     agent and rights per tool are not part of this decision.
+    A capability that works through another package (`depends_on`, the whole chain) names the
+    parents that are not ready (`requires`, warning `capability_requires_system`). The parent is
+    connected on the instance and never granted to the agent because of it: the kernel resolves
+    a parent's service for every installed plugin, and an agent holds only what it needs
+    (ADR-0016).
 14. **A package's agent template is a starting point the plan names.** The inventory lists the
     agent templates of a capability plugin's manifest (standard archetype). The model may start
     an agent from one template of a capability it grants that agent, adapts role, instructions
