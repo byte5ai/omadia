@@ -950,6 +950,27 @@ describe('workforce plan: a package\'s texts reach the model cut and as data', (
   });
 });
 
+describe('workforce plan: an empty text in a model\'s answer states nothing', () => {
+  it('drops empty optional texts instead of failing the answer, and shows the model no empty role', async () => {
+    const inv = inventory({ agents: [agent('assistent', { isInstanceDefault: true }), agent('alt')] });
+    let user = '';
+    const model: WorkforcePlanModel = {
+      modelId: 'test',
+      complete: async (call) => {
+        user = call.user;
+        return JSON.stringify({
+          version: 1,
+          agents: [{ slug: 'alt', name: 'alt', role: '', description: '  ', instructions: '', area: '', language: '', persona: { axes: { formality: 80 } } }],
+        });
+      },
+    };
+    const result = await generateWorkforcePlan({ prompt: 'förmlicher', inventory: inv, model });
+    assert.equal(result.attempts, 1);
+    assert.deepEqual(Object.keys(result.plan.agents[0] ?? {}).filter((key) => ['role', 'description', 'instructions', 'area', 'language'].includes(key)), []);
+    assert.equal(/"role": ""/.test(user), false);
+  });
+});
+
 describe('workforce plan: a text does not say who is in a team', () => {
   const inv = inventory({ agents: [agent('assistent', { isInstanceDefault: true }), agent('buchhalter')] });
   const plan = (lead: Record<string, unknown>) => ({

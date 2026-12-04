@@ -120,13 +120,20 @@ const MAX_TEMPLATE_ROLE_CHARS = 200;
 /** How much of a template's instructions the model reads as a starting point. */
 const MAX_TEMPLATE_INSTRUCTION_CHARS = 1500;
 
+/** The optional texts of a plan's agent; empty in a model's answer means "not stated". */
+const OPTIONAL_TEXTS: ReadonlySet<string> = new Set(['role', 'description', 'instructions', 'language', 'area']);
+
+const roleOf = (agent: WorkforceInventory['agents'][number]): string =>
+  (agent.identity?.short_description ?? agent.description ?? '').trim();
+
 /** The inventory as the model sees it: names and ids, no configuration. */
 function inventoryForModel(inventory: WorkforceInventory): Record<string, unknown> {
   return {
     agents: inventory.agents.map((agent) => ({
       slug: agent.slug,
       name: agent.identity?.display_name ?? agent.name,
-      role: agent.identity?.short_description ?? agent.description ?? '',
+      // No empty role: a model copies what it reads.
+      ...(roleOf(agent) !== '' ? { role: roleOf(agent) } : {}),
       archetype: agent.archetype,
       ...(agent.area !== null ? { area: agent.area } : {}),
       ...(agent.isInstanceDefault ? { instanceDefault: true, note: 'holds base modules only; cannot be granted capabilities' } : {}),
@@ -289,7 +296,12 @@ export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory, d
             });
           }
         }
-        const { template, ...rest } = agent;
+        const { template, ...stated } = agent;
+        // An empty text states nothing. A model that copies the empty role of
+        // an agent from the inventory would otherwise fail the whole answer.
+        const rest = Object.fromEntries(
+          Object.entries(stated).filter(([key, value]) => !(OPTIONAL_TEXTS.has(key) && typeof value === 'string' && value.trim() === '')),
+        );
         return {
           ...rest,
           ...(isKnownTemplate(template, inventory) ? { template } : {}),
