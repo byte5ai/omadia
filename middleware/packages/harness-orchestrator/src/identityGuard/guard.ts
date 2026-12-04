@@ -37,6 +37,12 @@ export interface IdentityJudgeRequest {
   readonly speakerName: string;
   /** Colleagues the text mentions. */
   readonly colleagues: readonly string[];
+  /**
+   * Where in `text` the part not judged before starts (streaming, ADR-0383):
+   * the judge may leave out what lies further back than its context needs.
+   * Absent: the whole text is new.
+   */
+  readonly checkFrom?: number;
 }
 
 export interface IdentityJudgeVerdict {
@@ -150,14 +156,16 @@ export class IdentityGuard {
     }
     const timeoutMs = this.options.judgeTimeoutMs ?? IDENTITY_GUARD_JUDGE_TIMEOUT_MS;
     const judged = await withTimeout(async (signal) => {
-      const masked = this.options.mask ? await this.options.mask(text) : text;
+      const masked = await this.masked(text);
+      const checkFrom = await this.maskedCheckFrom(text, masked, segment);
       return judge.judge(
         {
           text: masked,
           speakerName: this.options.speaker.displayName,
           // From the whole text and the turn, so a name outside the judge's
-          // excerpt still reaches it.
+          // excerpts still reaches it.
           colleagues: [...new Set([...deterministic.mentions, ...consulted])],
+          ...(checkFrom > 0 ? { checkFrom } : {}),
         },
         signal,
       );
@@ -175,6 +183,21 @@ export class IdentityGuard {
       return { outcome: 'blocked', layer: 'model', latencyMs };
     }
     return { outcome: 'pass', latencyMs, modelLayer: true };
+  }
+
+  private async masked(text: string): Promise<string> {
+    return this.options.mask ? this.options.mask(text) : text;
+  }
+
+  /**
+   * Where `segment` starts in the masked text. Masking changes lengths, so
+   * this is the earlier of two estimates; the judge's window overlap covers
+   * the rest of a masked value split at the boundary.
+   */
+  private async maskedCheckFrom(text: string, masked: string, segment: string | undefined): Promise<number> {
+    if (segment === undefined || segment.length >= text.length) return 0;
+    const prefix = await this.masked(text.slice(0, text.length - segment.length));
+    return Math.max(0, Math.min(prefix.length, masked.length - segment.length));
   }
 
   /** Whether the model layer looks at `text` (deterministic, no model call). */

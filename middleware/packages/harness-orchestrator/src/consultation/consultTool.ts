@@ -58,6 +58,8 @@ export interface ConsultRequest {
 export type ConsultRefusalReason =
   | 'invalid_input'
   | 'unknown_agent'
+  /** ADR-0382 — the colleague is not available to the person the turn was routed for. */
+  | 'not_available'
   | 'not_consultable'
   | 'may_not_consult'
   | 'no_grant'
@@ -87,7 +89,10 @@ export type ConsultOutcome =
     };
 
 export interface ConsultationPort {
-  /** Colleagues `agentSlug` may consult at all (snapshot, for offering the tool). */
+  /**
+   * Colleagues `agentSlug` may consult (snapshot, for offering the tool): its
+   * grants, and in a routed turn only those available to the sender (ADR-0382).
+   */
   targetsFor(agentSlug: string): readonly ConsultTarget[];
   consult(request: ConsultRequest): Promise<ConsultOutcome>;
 }

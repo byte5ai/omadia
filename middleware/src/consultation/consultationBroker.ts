@@ -99,8 +99,9 @@ export interface ConsultationBrokerDeps {
   /** ADR-0379 — where B speaks for itself. `undefined` (not wired yet) = nowhere. */
   readonly getDelivery: () => ContributionDelivery | undefined;
   /**
-   * May this sender address the agent (its availability)? Decides only what a
-   * refusal tells, never whether B is consulted. Absent = no.
+   * May this sender address the agent (its availability)? With a routed
+   * sender, B is offered and consulted only when this holds (ADR-0382); it
+   * also decides what a refusal tells. Absent = no.
    */
   readonly isAvailableTo?: (agentId: string, sender: RoutedSender) => boolean;
   readonly audit?: (entry: DiscretionAuditEntry) => void;
@@ -215,6 +216,9 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     message,
   });
 
+  const isAvailableTo = (agentId: string, sender: RoutedSender): boolean =>
+    deps.isAvailableTo?.(agentId, sender) === true;
+
   async function finishCall(callId: string, { status, outcome, toTurnId }: Said['ledger']): Promise<void> {
     await deps.store
       .finishCall(callId, { status, outcome, ...(toTurnId ? { toTurnId } : {}) })
@@ -298,14 +302,24 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     const from = registry.get(request.fromAgentSlug);
     const to = registry.get(request.toAgentSlug);
     if (!from) return { ok: false, outcome: refused('unavailable', 'your own agent is not active.') };
+    // ADR-0382 — whether a colleague exists, or is a facilitator, is told to
+    // nobody: the same text as for one the person may not address.
     if (!to || to.agent.status === 'disabled') {
-      return { ok: false, outcome: refused('unknown_agent', `there is no active colleague '${request.toAgentSlug}'.`) };
+      return { ok: false, outcome: refused('unknown_agent', COLLEAGUE_HIDDEN_MESSAGE) };
     }
     if (from.agent.id === to.agent.id) {
       return { ok: false, outcome: refused('no_grant', 'an agent cannot consult itself.') };
     }
     if (archetypeOmits(from.agent, 'consultation') || archetypeOmits(to.agent, 'consultation')) {
-      return { ok: false, outcome: refused('archetype', 'facilitators neither consult nor are consulted.') };
+      return { ok: false, outcome: refused('archetype', COLLEAGUE_HIDDEN_MESSAGE) };
+    }
+    // ADR-0382 — a routed turn consults only colleagues available to its
+    // sender, before anything about B is looked up; an unknown sender (trigger,
+    // routine, API) leaves it to the grant.
+    const sender = currentRoutedSender();
+    const isAvailable = sender !== undefined && isAvailableTo(to.agent.id, sender);
+    if (sender !== undefined && !isAvailable) {
+      return { ok: false, outcome: refused('not_available', COLLEAGUE_HIDDEN_MESSAGE) };
     }
     const [fromSwitches, toSwitches, grant] = await Promise.all([
       deps.store.getSwitches(from.agent.id),
@@ -315,10 +329,8 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     if (!fromSwitches?.mayConsult) {
       return { ok: false, outcome: refused('may_not_consult', 'you are not allowed to consult colleagues.') };
     }
-    // ADR-0379 — what a refusal tells about B depends on whether the sender may
-    // address B; an unknown sender counts as no.
-    const sender = currentRoutedSender();
-    const isAvailable = sender !== undefined && deps.isAvailableTo?.(to.agent.id, sender) === true;
+    // ADR-0379 — what a refusal tells about B: an unknown sender learns no
+    // name and no cause.
     const refusedAbout = (reason: ConsultRefusalReason, message: string) =>
       ({ ok: false, outcome: refused(reason, isAvailable ? message : COLLEAGUE_HIDDEN_MESSAGE) }) as const;
     if (!toSwitches?.consultable) {
@@ -397,11 +409,15 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         });
       }
       const registry = deps.getRegistry();
+      // ADR-0382 — per turn: a routed sender sees only colleagues available
+      // to it; without one the grant alone decides.
+      const sender = currentRoutedSender();
       const targets: ConsultTarget[] = [];
       for (const pair of pairs) {
         if (pair.fromSlug !== agentSlug) continue;
         const entry = registry?.get(pair.toSlug);
         if (!entry || archetypeOmits(entry.agent, 'consultation')) continue;
+        if (sender !== undefined && !isAvailableTo(entry.agent.id, sender)) continue;
         const description = entry.agent.identityShortDescription?.trim();
         targets.push({
           slug: entry.agent.slug,

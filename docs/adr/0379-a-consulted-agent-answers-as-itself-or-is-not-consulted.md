@@ -2,7 +2,10 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0382](0382-consult-offers-only-colleagues-available-to-the-asker.md)
+(item 3: availability decides whether B is offered and consulted) and
+[ADR-0383](0383-the-identity-judge-reads-long-answers-in-overlapping-windows.md) (item 8: the
+judge's excerpt is overlapping windows, not the last 8,000 characters)
 
 - **Date:** 2026-12-03
 - **Deciders:** Owner (byte5)
