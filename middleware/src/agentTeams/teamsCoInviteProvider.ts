@@ -219,6 +219,7 @@ export function createTeamsCoInviteProvider(deps: TeamsCoInviteDeps): Conversati
         return {
           status: 'failed',
           detail: 'Teams does not list the install yet (it was made moments ago); it is still recorded, remove it again in a few minutes',
+          retryable: true,
         };
       }
       await provisioning.installs.remove(agentId, target.id);

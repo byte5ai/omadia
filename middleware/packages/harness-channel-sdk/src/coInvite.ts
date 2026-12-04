@@ -60,7 +60,12 @@ export type CoInviteRemoval =
   /** It was not there. */
   | { readonly status: 'already_absent' }
   /** It is still there (no permission, platform error, only a person can). No secret in `detail`. */
-  | { readonly status: 'failed'; readonly detail: string };
+  | {
+      readonly status: 'failed';
+      readonly detail: string;
+      /** The platform could not confirm it right now; asking again shortly may succeed. */
+      readonly retryable?: boolean;
+    };
 
 export interface ConversationCoInviteProvider {
   /** The channel type this provider serves (`slack`, `teams`). */

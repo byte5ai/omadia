@@ -134,6 +134,7 @@ function setup(world: World) {
       audits.push(entry);
     },
     inviteTimeoutMs: 50,
+    removeRetryDelaysMs: [15, 15],
     now: () => clock.now,
   });
   const statusOf = (lead: string, member: string): string | undefined =>
@@ -200,6 +201,13 @@ describe('team co-invitation', () => {
         { member: 'hr', status: 'invited' },
       ],
     });
+  });
+
+  it('brings nobody into a person\'s own chat with the lead', async () => {
+    const t = setup(TEAM);
+    assert.deepEqual(await t.coInvite.onBotAdded(botAdded('bot:mgmt', { conversationType: 'direct' })), []);
+    assert.equal(t.requests.length, 0);
+    assert.equal(t.records.size, 0);
   });
 
   it('does nothing when the channel does not say which bot was added', async () => {
@@ -540,6 +548,39 @@ describe('team co-invitation', () => {
       await failing.coInvite.onMembersRemoved(removed(['bot:mgmt']));
       assert.match(failing.records.get('management>hr')?.detail ?? '', /could not be taken out: consent missing/);
       assert.equal(failing.statusOf('management', 'hr'), 'ended', 'the room has ended either way');
+    });
+
+    it('asks again when the channel could not confirm a removal, until it is out', async () => {
+      let calls = 0;
+      const t = setup({
+        ...TEAM,
+        remove: async () => {
+          calls += 1;
+          return calls <= 2 ? { status: 'failed', detail: 'not listed yet', retryable: true } : { status: 'removed' };
+        },
+      });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await t.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      assert.match(t.records.get('management>accounting')?.detail ?? '', /could not be taken out: not listed yet/);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      for (const member of ['accounting', 'hr']) {
+        assert.match(t.records.get(`management>${member}`)?.detail ?? '', /taken out with it/, member);
+      }
+    });
+
+    it('stops asking when the lead came back, and never retries a plain failure', async () => {
+      const back = setup({ ...TEAM, remove: async () => ({ status: 'failed', detail: 'x', retryable: true }) });
+      await back.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await back.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      const afterFirst = back.removals.length;
+      await back.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      assert.equal(back.removals.length, afterFirst, 'the room is open again: nothing more is taken out');
+      const plain = setup({ ...TEAM, remove: async () => ({ status: 'failed', detail: 'consent missing' }) });
+      await plain.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await plain.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      assert.equal(plain.removals.length, 2, 'one attempt per member');
     });
 
     it('a member leaves: only its own row ends, nothing is taken out', async () => {

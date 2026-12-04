@@ -57,6 +57,8 @@ Chosen option: **A**.
    (channel-sdk, additive), the bot's routing key, the same string as `asChannelKey`.
    - The kernel resolves the agent that owns the key. No key, the channel's default bot, or a
      bot of a deleted agent: nothing happens.
+   - A person's own chat with the lead (`conversationType: 'direct'`) is not a room: nobody
+     is brought along there.
    - `bot_present` and member changes invite nobody. `bot_present` only says a bot is there;
      the deliberate entry stays `bot_added`.
 2. **Who is asked for.** The **direct** members of that agent's team, in the order they were
@@ -160,6 +162,10 @@ Chosen option: **A**.
      bot that was there before, or that a person added, stays: it is not the kernel's to
      remove, and it is addressed by its own availability from then on. The record says what
      became of each: taken out, could not be taken out and why, or the channel cannot.
+     A removal the channel could not confirm (`retryable`) is asked again after one and after
+     five minutes, unless the lead came back. Seen with Teams on 2026-12-04: Graph answered
+     "not installed" for a member while the lead's removal from the same team was in progress,
+     and removed it a minute later.
    - **A member leaves:** its own record becomes `ended`. Nothing else changes.
    - **The lead comes back:** `ended` is not settled, so its team is asked for again.
    - Removing a team edge takes no bot out of any room. It ends the exception; the bots stay

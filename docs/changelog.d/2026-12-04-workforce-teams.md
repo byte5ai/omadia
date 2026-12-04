@@ -69,3 +69,10 @@ until the first load. (4) A member recorded as
 present was never asked for again, although nothing had told the kernel that its bot had been
 removed: Teams reported no removal for apps taken out through Graph. Every `bot_added` of the
 lead now asks the channel again for every member.
+
+**From the check in Microsoft Teams (2026-12-04).** A person adding the lead to a team brought
+both members along, a member could be addressed in the team and was refused in a one-to-one
+chat, and Teams reported the lead's removal, which ended the room. Two changes came of it: a
+person's own chat with the lead brings nobody along (it used to record two failures), and a
+removal Teams could not confirm is asked again after one and five minutes instead of being left
+to the operator.
