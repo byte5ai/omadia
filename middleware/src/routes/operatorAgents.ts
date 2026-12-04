@@ -1844,6 +1844,13 @@ export interface OperatorAgentsRouterOptions {
    */
   agentTeams?: Pick<AgentTeamStore, 'listEdges' | 'removeAgent'> | undefined;
   /**
+   * ADR-0386 — an operator asked for the agent's Teams app to be installed
+   * into `targetId` (a team's group id or a chat id). The co-invitation takes
+   * that operator as the person who invited the agent, since Teams reports
+   * the installing app instead.
+   */
+  onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorEmail: string) => void) | undefined;
+  /**
    * #2319 / ADR-0290 — the credentials granted to an agent and their declared
    * hosts, listed in its reach as `credential_hosts`. Absent = an empty list.
    */
@@ -4984,6 +4991,8 @@ export function createOperatorAgentsRouter(
         agent,
         updated.displayName,
       );
+      const operatorEmail = auditActorFromRequest(req).email;
+      if (operatorEmail) options.onOperatorTeamsInstall?.(agent.id, target.id, operatorEmail);
       startProvisioningRun(deps, agent, target.id, { targetKind: target.kind });
       res.status(202).json({
         ok: true,

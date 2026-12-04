@@ -79,6 +79,13 @@ export interface TeamCoInviteDeps {
    * id only, which a named availability rarely holds. Never a guess.
    */
   readonly emailOfChannelUser?: (channelType: string, user: ChannelUserRef) => Promise<string | undefined>;
+  /**
+   * The operator who asked the kernel to install this agent into one of these
+   * rooms, as a routing principal, once. Asked only when the channel named no
+   * person the kernel can identify: the platform reports an app, or nobody,
+   * for an install the kernel did itself.
+   */
+  readonly operatorWhoInstalled?: (agentId: string, channelType: string, rooms: readonly string[]) => string | undefined;
   readonly audit?: (entry: AuditEntryInput) => Promise<void>;
   readonly log?: (message: string) => void;
   readonly inviteTimeoutMs?: number;
@@ -176,7 +183,7 @@ export class TeamCoInvite {
     if (!lead) return [];
 
     const existing = await this.deps.store.invitesIn(channelType, conversationId);
-    const inviter = await this.inviterOf(channelType, event.addedBy);
+    const inviter = this.operatorBehind(lead.id, event, await this.inviterOf(channelType, event.addedBy));
     const principal = inviter.principal;
     const invitedBy = principal ?? null;
 
@@ -457,6 +464,17 @@ export class TeamCoInvite {
       principal: channelUserPrincipal(addedBy),
       unidentified: 'the person who added the agent is not known to this instance by e-mail; only agents available to everyone come along',
     };
+  }
+
+  /**
+   * An install the kernel did for an operator has that operator as its
+   * inviter. A person the channel identified stays the inviter.
+   */
+  private operatorBehind(leadId: string, event: BotAddedEvent, named: Inviter): Inviter {
+    if (named.unidentified === null) return named;
+    const rooms = [event.scopeId, event.conversationId].filter((room): room is string => Boolean(room));
+    const operator = this.deps.operatorWhoInstalled?.(leadId, event.channelType ?? '', rooms);
+    return operator === undefined ? named : { principal: operator, unidentified: null };
   }
 
   private async auditOutcomes(

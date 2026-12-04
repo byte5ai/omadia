@@ -84,3 +84,7 @@ that colleague there. And when the Microsoft 365 connector (0.13.2) says that Te
 but did not remove it, the kernel keeps its record: `DELETE /operator/agents/:slug/teams/:teamId`
 answers 409 `team_install_not_confirmed`, the automatic removal of a co-invited member asks
 again later.
+
+### Co-invitation: an operator install has the operator as its inviter
+
+Installing a lead into a team through `POST /operator/agents/:slug/teams` made Teams report the installing app as the inviter, so a lead that is available to named people only brought nobody. The route now notes the operator of the session (`OperatorInstallIntents`, in memory, 30 minutes, used once) and `TeamCoInvite` takes that note when the channel named no identifiable person. The operator is checked against the lead's availability like any person (ADR 0386).

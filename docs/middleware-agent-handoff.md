@@ -222,6 +222,11 @@ src/
   sein Entra-Verzeichnis (`directory_people`, ADR-0300); unbekannt heißt: nur für alle
   verfügbare Leitungen bringen ihr Team mit, der Grund steht im Protokoll. Die übrigen
   Kanal-Plugins liefern `botChannelKey` und einen Provider noch nicht (siehe §13).
+- **Operator-Installation als Einladung (ADR-0386):** `POST /operator/agents/:slug/teams` merkt
+  den Operator der Session als Einladenden (`agentTeams/operatorInstallIntents.ts`, im Speicher,
+  30 Minuten, einmal verwendbar). `TeamCoInvite` nimmt die Notiz nur, wenn der Kanal keine
+  identifizierbare Person nennt (Teams meldet bei einer Kernel-Installation die App); der
+  Operator wird wie jede Person gegen die Erreichbarkeit der Leitung geprüft.
 - **Gekoppelter Raum (ADR-0386 Punkt 8/9, Migration 0131):** In dem Raum, in den die Leitung
   geholt wurde und in den das Mitglied mitkam (Protokollzeile `invited`/`already_present`; in
   Teams das ganze Team, `scope_id`), darf ein Mensch das Mitglied direkt ansprechen, wenn er die

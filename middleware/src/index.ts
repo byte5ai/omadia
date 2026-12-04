@@ -752,7 +752,7 @@ import type {
   DefaultChannelKeyProvider,
   MeetingSourceProvider,
 } from '@idaria/channel-sdk';
-import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@idaria/channel-sdk';
+import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, channelUserPrincipal, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@idaria/channel-sdk';
 import { DynamicChannelPluginResolver } from './channels/dynamicChannelResolver.js';
 import type { TurnDispatcher } from './channels/coreApi.js';
 import { createOrchestratorDispatcher } from './channels/orchestratorDispatcher.js';
@@ -765,6 +765,7 @@ import { ConsultationStore } from './consultation/consultationStore.js';
 import { AgentTeamStore } from './agentTeams/agentTeamStore.js';
 import { CoupledRooms } from './agentTeams/coupledRooms.js';
 import { teamPairsOf } from './agentTeams/teamView.js';
+import { OperatorInstallIntents } from './agentTeams/operatorInstallIntents.js';
 import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
 import {
   KERNEL_TEAMS_CO_INVITE_OWNER,
@@ -1864,8 +1865,16 @@ async function main(): Promise<void> {
   setTeamRoomAccess((agentId, channelType, room) => coupledRooms.leadsOf(channelType, room, agentId));
   // ADR-0386 — the co-invitation of a team when its lead's own bot is added
   // to a conversation.
+  // ADR-0386 — an install the kernel does for an operator has that operator
+  // as its inviter; Teams reports the installing app.
+  const operatorInstallIntents = new OperatorInstallIntents();
+  const noteOperatorTeamsInstall = (agentId: string, targetId: string, operatorEmail: string): void => {
+    const operator = channelUserPrincipal({ kind: 'operator', id: agentId, email: operatorEmail });
+    operatorInstallIntents.note(agentId, 'teams', targetId, operator);
+  };
   new TeamCoInvite({
     store: agentTeamStore,
+    operatorWhoInstalled: (agentId, channelType, rooms) => operatorInstallIntents.take(agentId, channelType, rooms),
     identityOwnerFor: (channelType, channelKey) =>
       serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.identityOwnerFor(channelType, channelKey),
     agentById: (agentId) => {
@@ -5300,6 +5309,7 @@ async function main(): Promise<void> {
       getInstalledRegistry: () => installedRegistry,
       // ADR-0384 — the team per agent, and its end when an agent is deleted.
       agentTeams: agentTeamStore,
+      onOperatorTeamsInstall: noteOperatorTeamsInstall,
       // #1942 — an assigned plugin whose package is gone shows as such.
       hasPackage: (id: string) => hasPackage(id, packageSources),
       // #2088 — end of service before a disable or a delete; the audit of both.

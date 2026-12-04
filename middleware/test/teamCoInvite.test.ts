@@ -40,6 +40,8 @@ interface World {
   readonly remove?: (request: CoInviteRequest) => Promise<CoInviteRemoval>;
   /** what the kernel knows about people: channel user id → e-mail */
   readonly directory?: Readonly<Record<string, string>> | 'down';
+  /** operators who asked the kernel for an install: `agent>room` → principal */
+  readonly operatorInstalls?: Record<string, string>;
 }
 
 function setup(world: World) {
@@ -129,6 +131,15 @@ function setup(world: World) {
     emailOfChannelUser: async (_type, user) => {
       if (world.directory === 'down') throw new Error('directory down');
       return world.directory?.[user.id];
+    },
+    operatorWhoInstalled: (agentId, _type, rooms) => {
+      for (const room of rooms) {
+        const principal = world.operatorInstalls?.[`${agentId}>${room}`];
+        if (principal === undefined) continue;
+        delete world.operatorInstalls![`${agentId}>${room}`];
+        return principal;
+      }
+      return undefined;
     },
     audit: async (entry) => {
       audits.push(entry);
@@ -292,6 +303,33 @@ describe('team co-invitation', () => {
   });
 
 
+  it('an install the kernel did for an operator has that operator as its inviter', async () => {
+    const restricted = { ...TEAM, onlyFor: { management: 'user:olga@example.org' } };
+    // Teams reports the installing app, or nobody, for an operator install.
+    for (const addedBy of [undefined, { kind: 'teams-aad', id: 'app-oid' }] as const) {
+      const t = setup({ ...restricted, operatorInstalls: { 'management>team-1': 'user:olga@example.org' } });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy, scopeId: 'team-1' }));
+      assert.equal(t.statusOf('management', 'hr'), 'invited');
+      assert.equal(t.records.get('management>hr')?.invitedBy, 'user:olga@example.org');
+    }
+    // An operator who may not use the lead brings nobody, like any person.
+    const other = setup({ ...restricted, operatorInstalls: { 'management>team-1': 'user:peter@example.org' } });
+    await other.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: undefined, scopeId: 'team-1' }));
+    assert.equal(other.statusOf('management', 'hr'), 'not_available');
+    // The note is for that room only.
+    const elsewhere = setup({ ...restricted, operatorInstalls: { 'management>team-2': 'user:olga@example.org' } });
+    await elsewhere.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: undefined, scopeId: 'team-1' }));
+    assert.equal(elsewhere.statusOf('management', 'hr'), 'not_available');
+  });
+
+  it('a person the channel identified stays the inviter, whatever an operator asked for', async () => {
+    const installs = { 'management>team-1': 'user:olga@example.org' };
+    const t = setup({ ...TEAM, onlyFor: { management: 'user:olga@example.org' }, operatorInstalls: installs });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+    assert.equal(t.statusOf('management', 'hr'), 'not_available');
+    assert.equal(t.records.get('management>hr')?.invitedBy, 'user:marta@example.org');
+    assert.equal(installs['management>team-1'], 'user:olga@example.org', 'the note is not used up');
+  });
 
   it('never replaces a member that has no bot of its own', async () => {
     const t = setup({ ...TEAM, bots: { management: 'bot:mgmt', accounting: 'bot:acc' } });

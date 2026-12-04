@@ -72,6 +72,14 @@ Chosen option: **A**.
      its team. Otherwise every member is `not_available`, with the reason in `detail`, and the
      channel is not asked. The member's own availability is not asked; a member that is
      disabled does not come.
+   - **An install the kernel did for an operator.** `POST /operator/agents/:slug/teams` makes
+     the kernel install the lead's app; Teams then reports the installing app, or nobody, as
+     the inviter. The operator who called the route is the person who invited the lead: the
+     route notes `user:<e-mail>` of the session for that agent and target (in memory, 30
+     minutes, used once), and the co-invitation takes the note **only** when the channel named
+     no person the kernel can identify. The operator is then checked like any person; one who
+     may not use the lead brings nobody. A note lost to a restart leaves the inviter unknown
+     (fail closed).
    - **Who the person is.** A channel that verified the person's e-mail states it, and the
      principal is `user:<e-mail>` as for a routed turn. Teams names the inviter by Entra
      object id only. The kernel then asks what it already knows about people, the Entra
