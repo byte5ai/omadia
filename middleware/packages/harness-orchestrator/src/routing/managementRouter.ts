@@ -67,7 +67,46 @@ export interface RouteRequest {
   readonly explicitSlug?: string;
   /** An explicit address by agent id (a canvas or UI picker, #2059). */
   readonly explicitAgentId?: string;
+  /**
+   * ADR-0386 — where the turn happens, when the channel says so: the
+   * conversation and, on a platform that installs bots per container, that
+   * container (Teams: the team). With an agent's own bot `channelKey` is the
+   * bot, so the conversation is known only from here.
+   */
+  readonly room?: RouteRoom;
 }
+
+export interface RouteRoom {
+  readonly conversationId?: string;
+  readonly scopeId?: string;
+}
+
+/**
+ * ADR-0386 — the one exception to "an agent's own availability decides":
+ * in a room a lead was added to, a member that came along may be addressed
+ * by whoever may use that lead. The router knows no team. It asks this
+ * question, the kernel answers it from the co-invitation record, and the
+ * router checks the lead it is given exactly as it checks any agent.
+ *
+ * Returns the agent ids of the leads the addressed agent came along with into
+ * this room; empty = no exception.
+ */
+export type TeamRoomAccess = (agentId: string, channelType: string, room: RouteRoom) => readonly string[];
+
+const TEAM_ROOM_ACCESS_KEY = Symbol.for('idaria.routing.teamRoomAccess');
+type TeamRoomAccessHolder = Record<symbol, TeamRoomAccess | undefined>;
+
+/** Kernel-only: install (or, with `undefined`, remove) the room exception. Not installed = no exception. */
+export function setTeamRoomAccess(access: TeamRoomAccess | undefined): void {
+  (globalThis as unknown as TeamRoomAccessHolder)[TEAM_ROOM_ACCESS_KEY] = access;
+}
+
+function installedTeamRoomAccess(): TeamRoomAccess | undefined {
+  return (globalThis as unknown as TeamRoomAccessHolder)[TEAM_ROOM_ACCESS_KEY];
+}
+
+/** The matches by which a person addresses an agent themselves. */
+const ADDRESSED_BY_THE_PERSON: readonly string[] = ['identity', 'explicit', 'selection'];
 
 export type RouteMatch = 'identity' | 'explicit' | 'selection' | 'binding' | 'default';
 
@@ -116,6 +155,8 @@ export interface ManagementRouterOptions {
   readonly view: RoutingView;
   /** Overrides the process's installed role membership (tests). */
   readonly hasRole?: RoleMembership;
+  /** Overrides the process's installed room exception (tests). */
+  readonly teamRoomAccess?: TeamRoomAccess;
 }
 
 function ref(agent: RoutingAgentRecord): NoticeAgentRef {
@@ -185,10 +226,34 @@ export class ManagementRouter {
     if ((match === 'binding' && !agent.bindable) || (match === 'default' && !agent.defaultable)) {
       return { kind: 'notice', code: 'agent_not_available', agent: ref(agent), match };
     }
-    if (!this.isAvailable(agent, request)) {
+    if (!this.isAvailable(agent, request) && !this.reachedThroughItsLead(agent, match, request)) {
       return { kind: 'notice', code: 'agent_not_available', agent: ref(agent), match };
     }
     return { kind: 'agent', agentId: agent.id, slug: agent.slug, match, exclusive };
+  }
+
+  /**
+   * ADR-0386 — the agent is not available to the sender itself. Is it a
+   * member that came along with a lead into this room, and may the sender use
+   * that lead? The lead is checked like any routing target: live, enabled,
+   * the channel, then the sender. Without an installed exception, without a
+   * room, or for a match the person did not choose: no.
+   */
+  private reachedThroughItsLead(agent: RoutingAgentRecord, match: RouteMatch, request: RouteRequest): boolean {
+    if (!ADDRESSED_BY_THE_PERSON.includes(match)) return false;
+    const access = this.options.teamRoomAccess ?? installedTeamRoomAccess();
+    if (!access) return false;
+    // With a bot of its own the key is the bot; any other match is keyed by the conversation.
+    const room: RouteRoom = {
+      ...(match !== 'identity' ? { conversationId: request.channelKey } : {}),
+      ...request.room,
+    };
+    if (room.conversationId === undefined && room.scopeId === undefined) return false;
+    for (const leadId of access(agent.id, request.channelType, room)) {
+      const lead = this.options.view.agentById(leadId);
+      if (lead && !lead.deleted && lead.status === ADDRESSABLE_STATUS && this.isAvailable(lead, request)) return true;
+    }
+    return false;
   }
 
   /** Availability (spec §5.3): the channel, then the sender. */

@@ -34,12 +34,21 @@ export interface DiscretionTurnState {
    * none (fail closed).
    */
   readonly resolveFieldClasses: () => Promise<FieldClassAllowance>;
+  /**
+   * ADR-0387 item 9 — the systems this turn's agent reaches now: its own and
+   * those of the direct members of its team. Asked only when a label read
+   * through a team is in play. Absent from the options = none (fail closed).
+   */
+  readonly resolveReachableSystems: () => Promise<ReadonlySet<string>>;
+  /** Set when reuse left something out because its team basis is gone. */
+  teamKnowledgeLeftOut?: boolean;
 }
 
 export function createDiscretionTurnState(opts: {
   readonly contextKey?: string;
   readonly resolveReaders?: () => Promise<Readers>;
   readonly resolveFieldClasses?: () => Promise<FieldClassAllowance>;
+  readonly resolveReachableSystems?: () => Promise<ReadonlySet<string>>;
   readonly initial?: LabelSet;
 }): DiscretionTurnState {
   return {
@@ -47,6 +56,7 @@ export function createDiscretionTurnState(opts: {
     ...(opts.contextKey !== undefined ? { contextKey: opts.contextKey } : {}),
     resolveReaders: opts.resolveReaders ?? (() => Promise.resolve(UNKNOWN_READERS)),
     resolveFieldClasses: opts.resolveFieldClasses ?? (() => Promise.resolve(NO_FIELD_CLASS)),
+    resolveReachableSystems: opts.resolveReachableSystems ?? (() => Promise.resolve(new Set<string>())),
   };
 }
 
@@ -90,10 +100,16 @@ export async function peopleEgressDecision(
 ): Promise<FlowDecision | undefined> {
   if (!state || state.labels.labels.length === 0) return undefined;
   const readers = await state.resolveReaders();
+  // The team is looked up only when the turn holds something read through it.
+  const viaTeam = state.labels.labels.some((label) => label.kind === 'source' && label.viaTeam === true);
+  const reachableSystems = viaTeam
+    ? await state.resolveReachableSystems().catch((): ReadonlySet<string> => new Set<string>())
+    : undefined;
   return checkFlow(state.labels, {
     kind: 'people',
     ...(state.contextKey !== undefined ? { contextKey: state.contextKey } : {}),
     readers,
     fieldClasses: await state.resolveFieldClasses(),
+    ...(reachableSystems !== undefined ? { reachableSystems } : {}),
   });
 }

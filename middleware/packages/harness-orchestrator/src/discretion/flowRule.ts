@@ -4,7 +4,7 @@
  *
  * | Egress | Allowed only if |
  * |---|---|
- * | people | every reader of the target conversation may know it |
+ * | people | every reader of the target conversation may know it, and a source read through the agent's team is still reachable |
  * | agent | the receiving agent's grants cover it and every reader of its conversation may know it |
  * | memory | every reader of the target tier may know it |
  * | integration | the integration's declared readership covers it |
@@ -47,6 +47,12 @@ export type DiscretionEgress =
        * `fieldRights.ts`). Absent = none: a classification label fails.
        */
       readonly fieldClasses?: FieldClassAllowance;
+      /**
+       * ADR-0387 item 9 — the systems the answering agent reaches now: its own
+       * and those of the direct members of its team. A source read through the
+       * team (`viaTeam`) passes only while it is among them. Absent = none.
+       */
+      readonly reachableSystems?: ReadonlySet<string>;
     }
   | {
       readonly kind: 'agent';
@@ -72,6 +78,7 @@ export interface FlowViolation {
   readonly reason:
     | 'readers_not_covered'
     | 'agent_lacks_grant'
+    | 'team_source_unreachable'
     | 'integration_undeclared'
     | 'integration_readership'
     | 'classification_not_accepted'
@@ -102,9 +109,13 @@ function checkSource(
 ): FlowViolation['reason'] | undefined {
   switch (egress.kind) {
     case 'people':
-    case 'memory':
       // People's rights to a system are the audience floor's, checked when the
-      // read happened; reuse elsewhere is covered by the context label.
+      // read happened; reuse elsewhere is covered by the context label. What a
+      // member of the agent's team read for it is the exception: it goes out
+      // only while the agent still reaches that system (ADR-0387 item 9).
+      if (label.viaTeam !== true) return undefined;
+      return egress.reachableSystems?.has(label.system) === true ? undefined : 'team_source_unreachable';
+    case 'memory':
       return undefined;
     case 'agent':
       return egress.grantedSystems.has(label.system) ? undefined : 'agent_lacks_grant';

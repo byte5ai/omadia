@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0386](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md) (item 4: inside a lead's coupled room a member may be addressed without its own availability) and by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (item 4: a member asked by its lead is not checked against its own availability)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77

@@ -77,6 +77,8 @@ import type {
   ContextRetriever,
   FactExtractor,
   RecalledContext,
+  RecallSubjects,
+  RecallSubjectsLeftOut,
 } from '@idaria/orchestrator-extras';
 import {
   RECALL_HEADINGS,
@@ -303,6 +305,7 @@ import {
   failedContributionsField,
   createConsultationTurnState,
   splitContributionModelText,
+  silenceRecheck,
   type ConsultationPort,
 } from './consultation/consultTool.js';
 import type { DiscretionPort } from './discretion/port.js';
@@ -318,11 +321,12 @@ import {
 } from './discretion/toolFlow.js';
 import { violationSummary } from './discretion/flowRule.js';
 import { peopleEgressDecision } from './discretion/turnLabels.js';
+import { hasTeamSource, subjectsWithoutTeamBasis, TEAM_KNOWLEDGE_LEFT_OUT_NOTICE } from './discretion/teamKnowledge.js';
 import { fieldClassesForTurn, personalFieldsWithheld } from './discretion/fieldRights.js';
 import { FIELD_WITHHELD_NOTICE, renderedAnswerForAudience } from './privacyAudience.js';
-import { answerWithheldText } from './discretion/disclosure.js';
+import { answerWithheldText, withheldCauseOf } from './discretion/disclosure.js';
 import { ToolOutputHold } from './toolOutputHold.js';
-import { withoutAnswer } from './identityGuard/answerRecordGate.js';
+import { currentAnswerRecordGate, withoutAnswer } from './identityGuard/answerRecordGate.js';
 import { labelSummary } from './discretion/labels.js';
 import {
   addTurnLabels,
@@ -335,6 +339,8 @@ import {
 import { conversationContextKey, once, ownerContextKey, readersFromAudience } from './discretion/turnSetup.js';
 import { withReplayedAnswerNote } from './replayedAnswerNote.js';
 import { announcesFileBuild } from './fileAnnouncement.js';
+import { redactReadableContribution } from './consultation/readableContribution.js';
+import { isDeliberateSilence } from './verifierDelivery.js';
 import {
   consultationAllowsTool,
   consultationToolRefusal,
@@ -1955,8 +1961,29 @@ async function restoreTurnAnswer(
   answer: string,
 ): Promise<string> {
   const box = turnContext.current()?.wireView;
-  if (box) box.answer = answer;
+  if (box) {
+    box.answer = answer;
+    // Only a consultation run needs it: the broker decides with it whether
+    // the consulting agent's model may read this wording.
+    if (currentConsultation() !== undefined) box.answerSurrogateFree = await holdsNoSurrogate(privacy, answer);
+  }
   return restorePromptForPersistence(privacy, answer);
+}
+
+/**
+ * ADR-0387 item 13 — true only when the shield vouches that `answer` holds
+ * none of its surrogates (`PrivacyTurnHandle.surrogateFree`). A surrogate amount or date reads like a real figure, so a
+ * lead must never calculate with one. Fail closed on any doubt.
+ */
+async function holdsNoSurrogate(privacy: PrivacyTurnHandle | undefined, answer: string): Promise<boolean> {
+  // No handle, or one that cannot say: no clear yes.
+  if (typeof privacy?.surrogateFree !== 'function') return false;
+  try {
+    return (await privacy.surrogateFree(answer)) === true;
+  } catch (err) {
+    console.warn(`[orchestrator] surrogate check of a consultation answer failed (${errorClassForLog(err)}) — treated as holding surrogates`);
+    return false;
+  }
 }
 
 /** The wire view this turn recorded — both halves, or nothing to verify. */
@@ -3569,7 +3596,7 @@ export class Orchestrator {
               // the line that replaced it belongs in the agent's memory.
               return decision === undefined || decision.allowed
                 ? entry
-                : withoutAnswer(entry, answerWithheldText(this.aiDisclosure?.locale));
+                : withoutAnswer(entry, answerWithheldText(this.aiDisclosure?.locale, withheldCauseOf(decision)));
             },
             onTurnWritten: async (turnId: string, discretion: DiscretionTurnState | undefined) => {
               if (!discretion) return;
@@ -4596,7 +4623,7 @@ export class Orchestrator {
     // colleague counts as connected.
     return {
       ...floorFields,
-      ...this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor),
+      ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor), input)),
     };
   }
 
@@ -5042,25 +5069,33 @@ export class Orchestrator {
         ...(input.canvasSessionId !== undefined
           ? { tailLimit: CANVAS_RECALL_TAIL_TURNS }
           : {}),
+        // ADR-0387 item 9 — what a member of this agent's team read for it is
+        // not reused once nobody in the team holds that system.
+        ...(this.discretion ? { leaveOut: (subjects: RecallSubjects) => this.recallWithoutTeamBasis(subjects) } : {}),
       });
       // Spec 2042 §5.11 — reusing a written turn adds the labels it kept.
-      await this.labelRecalledTurns(result.included.map((hit) => hit.turnId));
-      // … and so does reusing a memorable …
-      await labelTurnWithSubjects(
-        this.discretion,
-        'memorable',
-        result.recalled?.insights.map((insight) => insight.mkId) ?? [],
+      const reused = unionLabels(
+        await this.labelRecalledTurns(result.included.map((hit) => hit.turnId)),
+        // … and so does reusing a memorable …
+        await labelTurnWithSubjects(
+          this.discretion,
+          'memorable',
+          result.recalled?.insights.map((insight) => insight.mkId) ?? [],
+        ),
+        // … a plan, the labels of the turn that wrote it (#2194) …
+        await this.labelRecalledTurns(
+          (result.recalled?.plans ?? []).flatMap((plan) => (plan.turnId !== undefined ? [plan.turnId] : [])),
+        ),
+        // … and a process, the labels its writes kept.
+        await labelTurnWithSubjects(
+          this.discretion,
+          'process',
+          result.recalled?.processes.map((process) => process.id) ?? [],
+        ),
       );
-      // … a plan, the labels of the turn that wrote it (#2194) …
-      await this.labelRecalledTurns(
-        (result.recalled?.plans ?? []).flatMap((plan) => (plan.turnId !== undefined ? [plan.turnId] : [])),
-      );
-      // … and a process, the labels its writes kept.
-      await labelTurnWithSubjects(
-        this.discretion,
-        'process',
-        result.recalled?.processes.map((process) => process.id) ?? [],
-      );
+      // ADR-0387 item 10 — what the agent recalled of its team's earlier
+      // reports is the identity judge's reference for this turn's answer.
+      if (hasTeamSource(reused)) currentAnswerRecordGate()?.noteTeamKnowledge(result.text);
       console.error(
         `[context] assembled scope=${input.sessionScope ?? '-'} user=${input.userId ?? '-'} pool=${String(result.stats.candidatePool)} included=${String(result.included.length)} excluded=${String(result.excluded.length)} compact=${String(result.stats.compactMode)} tokens=${String(result.stats.tokensUsed)} rendered=${String(result.text.length)}B`,
       );
@@ -5073,7 +5108,9 @@ export class Orchestrator {
       let briefingText = '';
       // `members`: the briefing summarises the whole conversation, including
       // turns from before someone present joined it — not theirs to read.
-      if (this.sessionBriefing && input.sessionScope && audienceOwners === undefined) {
+      // … nor, once reuse left something out, a summary of the turns it was in.
+      const teamKnowledgeLeftOut = currentDiscretion()?.teamKnowledgeLeftOut === true;
+      if (this.sessionBriefing && input.sessionScope && audienceOwners === undefined && !teamKnowledgeLeftOut) {
         try {
           const briefing = await this.sessionBriefing.loadSessionBriefing({
             // Qualified scope so the briefing reads THIS Agent's turns only.
@@ -5096,22 +5133,33 @@ export class Orchestrator {
         }
       }
 
+      // The model is told that something is missing, so it can say so
+      // instead of guessing; the notice names no colleague and no system.
+      const notice = teamKnowledgeLeftOut ? TEAM_KNOWLEDGE_LEFT_OUT_NOTICE : '';
+      const assembled =
+        notice.length > 0 && result.text.length > 0 ? `${notice}\n\n${result.text}` : notice.length > 0 ? notice : result.text;
       const merged =
-        briefingText.length > 0 && result.text.length > 0
-          ? `${briefingText}\n\n---\n\n${result.text}`
+        briefingText.length > 0 && assembled.length > 0
+          ? `${briefingText}\n\n---\n\n${assembled}`
           : briefingText.length > 0
             ? briefingText
-            : result.text;
+            : assembled;
       // The same composition, kept partitioned: the briefing (with its
       // separator) is one unit, the assembler's segments follow unchanged.
+      const assembledSegments =
+        result.segments === undefined || notice.length === 0
+          ? result.segments
+          : result.text.length > 0
+            ? [`${notice}\n\n`, ...result.segments]
+            : [notice];
       const segments =
-        result.segments === undefined
+        assembledSegments === undefined
           ? undefined
-          : briefingText.length > 0 && result.text.length > 0
-            ? [`${briefingText}\n\n---\n\n`, ...result.segments]
+          : briefingText.length > 0 && assembled.length > 0
+            ? [`${briefingText}\n\n---\n\n`, ...assembledSegments]
             : briefingText.length > 0
               ? [briefingText]
-              : result.segments;
+              : assembledSegments;
       // Recall vs. tail. `AssembledHit.origin` is the leg that DELIVERED the
       // hit: `'tail'` is the verbatim window of THIS conversation, `'entity'`
       // and `'fts'` are topical recall the retriever went looking for. Only the
@@ -6365,7 +6413,7 @@ export class Orchestrator {
           ? { canvasSentinelSink: parent.canvasSentinelSink }
           : {}),
         toolReplayLedger,
-        ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor, boundLedger),
+        ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor, boundLedger), input)),
       },
       () => this.closePassOnThrow(undeliveredPass, async () => {
         // W2-1 (#544) — forced replay of the parked MCP tool call, before the
@@ -7045,6 +7093,17 @@ export class Orchestrator {
     };
   }
 
+  /**
+   * ADR-0387 — the question the model gets once when it ends a turn silently
+   * (`NO_REPLY` or nothing) after it could read a team member's contribution.
+   * Undefined for any other turn end.
+   */
+  private silenceRecheckFor(answer: string): string | undefined {
+    if (answer.trim() !== '' && !isDeliberateSilence(answer)) return undefined;
+    const readableFrom = turnContext.current()?.consultation?.readableFrom ?? [];
+    return readableFrom.length > 0 ? silenceRecheck(readableFrom) : undefined;
+  }
+
   /** #332 Layer 3 — synthetic reminder pushed when an obligation is unmet. */
   private obligationReminder(toolName: string): string {
     return (
@@ -7437,6 +7496,7 @@ export class Orchestrator {
     const answerText = new AnswerTextAccumulator();
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
+    let silenceRechecked = false;
 
     const traceCollector = input.sessionScope
       ? new RunTraceCollector({
@@ -7677,6 +7737,24 @@ export class Orchestrator {
               '[orchestrator] file announced but not built — forcing one retry to call create_xlsx/create_docx',
             );
             continue;
+          }
+          // ADR-0387 — a silent end after reading a team member's message is
+          // asked about once: the model decides again whether the user asked
+          // for more than the member delivered.
+          const silenceCheck =
+            !finalizeThisIter && !silenceRechecked && !responseHasToolUse ? this.silenceRecheckFor(answer) : undefined;
+          if (silenceCheck !== undefined) {
+            silenceRechecked = true;
+            messages.push({ role: 'user', content: silenceCheck });
+            answerText.reset();
+            console.log(`[consultation] silence-recheck asked agent=${this.agentId} turn=${turnId}`);
+            continue;
+          }
+          if (silenceRechecked) {
+            const stayedSilent = answer.trim() === '' || isDeliberateSilence(answer);
+            console.log(
+              `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
+            );
           }
           const iterations = iteration + 1;
           const runTrace = traceCollector?.finish({
@@ -8338,7 +8416,7 @@ export class Orchestrator {
         ? { canvasSentinelSink: parent.canvasSentinelSink }
         : {}),
       toolReplayLedger,
-      ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor, boundLedger),
+      ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor, boundLedger), input)),
     };
     // `input` is re-bound above (envelope normalisation); capture the final
     // value so the body cannot observe the pre-normalisation message.
@@ -8840,6 +8918,7 @@ export class Orchestrator {
     const answerText = new AnswerTextAccumulator();
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
+    let silenceRechecked = false;
     // Issue #506 — generic, tool-agnostic record of which tool(s) already
     // committed a successful side effect THIS turn (a `tool_result` yielded
     // with `isError` falsy). If a LATER exception (a subsequent model call,
@@ -9207,6 +9286,24 @@ export class Orchestrator {
               '[orchestrator] file announced but not built — forcing one retry to call create_xlsx/create_docx',
             );
             continue;
+          }
+          // ADR-0387 — a silent end after reading a team member's message is
+          // asked about once: the model decides again whether the user asked
+          // for more than the member delivered.
+          const silenceCheck =
+            !finalizeThisIter && !silenceRechecked && !responseHasToolUse ? this.silenceRecheckFor(answer) : undefined;
+          if (silenceCheck !== undefined) {
+            silenceRechecked = true;
+            messages.push({ role: 'user', content: silenceCheck });
+            answerText.reset();
+            console.log(`[consultation] silence-recheck asked agent=${this.agentId} turn=${turnId}`);
+            continue;
+          }
+          if (silenceRechecked) {
+            const stayedSilent = answer.trim() === '' || isDeliberateSilence(answer);
+            console.log(
+              `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
+            );
           }
           const iterations = iteration + 1;
           const attachments =
@@ -10750,6 +10847,14 @@ export class Orchestrator {
         // merely carries the name.
         const isKernelConsult = this.consultTool !== undefined && this.domainToolsByName.get(name) === this.consultTool;
         const contribution = isKernelConsult ? splitContributionModelText(result) : undefined;
+        // ADR-0387 — a contribution A's model does not get, and one it may
+        // read: redacted by this turn's shield, or interned whole below when
+        // the shield cannot vouch for the text.
+        if (contribution?.body.trim() === '') return contribution.header;
+        if (contribution?.readable === true) {
+          const readable = await redactReadableContribution(privacy, name, contribution.body);
+          if (readable !== undefined) return `${contribution.header}\n\n${readable}`;
+        }
         const v4 = await privacy.internToolResultV4({
           toolName: name,
           rawResult: contribution?.body ?? result,
@@ -11938,6 +12043,22 @@ export class Orchestrator {
   }
 
   /**
+   * ADR-0387 item 12 — asks once, before the turn lists its tools, whether
+   * its room may be told this agent's team. Not for a consultation run, which
+   * consults nobody (depth 1). No answer leaves the field unset: no team.
+   */
+  private async withTeamRoom<T extends Pick<TurnContextValue, 'consultation'>>(fields: T, input: ChatTurnInput): Promise<T> {
+    const state = fields.consultation;
+    if (!state || !this.consultation?.teamRoomFor || isConsultationRunOf(this.agentId)) return fields;
+    try {
+      state.teamInRoom = await this.consultation.teamRoomFor(this.agentId, input.origin);
+    } catch (err) {
+      console.warn(`[orchestrator] team room lookup failed (${errorClassForLog(err)}) — the turn is told no team`);
+    }
+    return fields;
+  }
+
+  /**
    * Spec 2042 §5.4 / §5.11 — the per-turn discretion and consultation state,
    * spread into both turn scopes (`runTurnCore`, `chatStream`). The room is
    * resolved lazily and once: only a turn that consults, writes outward or
@@ -11983,11 +12104,20 @@ export class Orchestrator {
         ...(initial !== undefined ? { initial } : {}),
         resolveReaders,
         resolveFieldClasses: () => fieldClassesForTurn(audienceFloor, seed),
+        // ADR-0387 item 9 — asked only when something read through the team
+        // is in play, and then once per turn.
+        resolveReachableSystems: once(
+          async (): Promise<ReadonlySet<string>> =>
+            (await this.consultation?.reachableSystemsFor?.(this.agentId)) ?? new Set<string>(),
+        ),
       }),
       consultation: createConsultationTurnState({
         contributions: this.contributionsOfRequest(boundLedger),
         ...(input.origin ? { origin: input.origin } : {}),
         ...(input.userId ? { userId: input.userId } : {}),
+        // ADR-0387 — the person's own words, for a member the lead's wording
+        // may not reach. Not in a consultation run: its message is a colleague's.
+        ...(input.userMessage && !isConsultationRunOf(this.agentId) ? { userMessage: input.userMessage } : {}),
       }),
     };
   }
@@ -12019,6 +12149,7 @@ export class Orchestrator {
     scope.result.shielded = ctx?.privacyHandle !== undefined;
     const wire = ctx?.wireView?.answer;
     if (wire !== undefined) scope.result.wireAnswer = wire;
+    scope.result.wireSurrogateFree = ctx?.wireView?.answerSurrogateFree === true;
   }
 
   /**
@@ -12057,7 +12188,7 @@ export class Orchestrator {
     // so no attachment, file, card, surface, recall or contribution goes out
     // with it; only that a colleague could not answer stays (no content).
     return {
-      answer: answerWithheldText(locale),
+      answer: answerWithheldText(locale, withheldCauseOf(decision)),
       toolCalls: result.toolCalls,
       iterations: result.iterations,
       ...(result.turnId !== undefined ? { turnId: result.turnId } : {}),
@@ -12106,7 +12237,7 @@ export class Orchestrator {
     console.warn(`[discretion] streamed answer of ${this.agentId} withheld: ${violationSummary(decision).join(', ')}`);
     const refused: Extract<ChatStreamEvent, { type: 'done' }> = {
       type: 'done',
-      answer: answerWithheldText(locale),
+      answer: answerWithheldText(locale, withheldCauseOf(decision)),
       toolCalls: done.toolCalls,
       iterations: done.iterations,
       ...(done.turnId !== undefined ? { turnId: done.turnId } : {}),
@@ -12160,12 +12291,30 @@ export class Orchestrator {
   }
 
   /**
+   * ADR-0387 item 9 — the recalled subjects whose team basis is gone for this
+   * agent (`subjectsWithoutTeamBasis`). They are not rendered and their labels
+   * do not join the turn.
+   */
+  private async recallWithoutTeamBasis(subjects: RecallSubjects): Promise<RecallSubjectsLeftOut> {
+    const [turnIds, memorableIds, processIds] = await Promise.all([
+      subjectsWithoutTeamBasis(this.discretion, 'turn', subjects.turnIds),
+      subjectsWithoutTeamBasis(this.discretion, 'memorable', subjects.memorableIds),
+      subjectsWithoutTeamBasis(this.discretion, 'process', subjects.processIds),
+    ]);
+    const count = turnIds.size + memorableIds.size + processIds.size;
+    if (count > 0) {
+      console.warn(`[discretion] recall of ${this.agentId} left out ${String(count)} subject(s): team basis gone`);
+    }
+    return { turnIds, memorableIds, processIds };
+  }
+
+  /**
    * Spec 2042 §5.11 — labels persist transitively: a recalled turn brings the
    * label set it was written with into this turn (a lookup failure fails
    * closed, see `labelTurnWithSubjects`).
    */
-  private async labelRecalledTurns(turnIds: readonly string[]): Promise<void> {
-    await labelTurnWithSubjects(this.discretion, 'turn', turnIds);
+  private async labelRecalledTurns(turnIds: readonly string[]): Promise<LabelSet> {
+    return labelTurnWithSubjects(this.discretion, 'turn', turnIds);
   }
 
   /** Spec 2042 §5.11 — a memorable keeps the labels of the turn that wrote it. */

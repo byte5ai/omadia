@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (item 9: a condition on the people egress for what a lead remembers of its team)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77

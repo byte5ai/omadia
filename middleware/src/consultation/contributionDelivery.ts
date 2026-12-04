@@ -98,6 +98,14 @@ export interface ContributionDeliveryDeps {
 
 const notConnected = (cause: NotConnectedCause): ColleagueConnection => ({ connected: false, cause });
 
+const TEAMS_THREAD_MARKER = ';messageid=';
+
+/** The channel a Teams thread id belongs to; `undefined` when the id names no thread. */
+export function teamsChannelOfThread(conversationId: string): string | undefined {
+  const at = conversationId.indexOf(TEAMS_THREAD_MARKER);
+  return at > 0 ? conversationId.slice(0, at) : undefined;
+}
+
 export function createContributionDelivery(deps: ContributionDeliveryDeps): ContributionDelivery {
   const log = deps.log ?? (() => undefined);
 
@@ -110,7 +118,16 @@ export function createContributionDelivery(deps: ContributionDeliveryDeps): Cont
     if (channelType === TEAMS_CHANNEL_TYPE) {
       const appId = channelKey.trim().toLowerCase().slice(TEAMS_BOT_KEY_PREFIX.length);
       const present = (await deps.botPresence?.botAppIdsIn(conversationId)) ?? [];
-      return present.includes(appId);
+      if (present.includes(appId)) return true;
+      // A thread of a channel (`<channel>;messageid=<root>`): a bot that is in
+      // the channel is in its threads. Teams hands a bot its reference for the
+      // channel when the app is added to the team, and the channel plugin posts
+      // into a thread from that reference. Without this a colleague that came
+      // into a team with its lead (ADR-0386) could not be asked in any thread
+      // until somebody had addressed it there.
+      const channelId = teamsChannelOfThread(conversationId);
+      if (channelId === undefined) return false;
+      return ((await deps.botPresence?.botAppIdsIn(channelId)) ?? []).includes(appId);
     }
     const roster = await deps.getRoster(channelType, conversationId, { asChannelKey: channelKey });
     return roster?.conversationType === 'group';

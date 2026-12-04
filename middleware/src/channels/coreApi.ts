@@ -4,6 +4,7 @@ import type {
   AgentIdentityProvider,
   ChannelIdentityLinks,
   ChatStreamEvent,
+  ConversationCoInviteProvider,
   DefaultChannelKeyProvider,
   ChannelSocketHandler,
   ChannelUserRef,
@@ -198,6 +199,8 @@ export interface CreateCoreApiOptions {
   agentIdentities?: ChannelProviderRegistry<AgentIdentityProvider>;
   /** The default bot of a channel without identity provider (Teams), same lifecycle. */
   defaultChannelKeys?: ChannelProviderRegistry<DefaultChannelKeyProvider>;
+  /** ADR-0386 — co-invitation of an agent's team, per channel type. */
+  coInvites?: ChannelProviderRegistry<ConversationCoInviteProvider>;
   sessionCapabilities?: Pick<SessionCapabilityHub, 'emitSnapshot' | 'emitSessionEvent'>;
   /**
    * #1086 — routines principal producer. Present only when the routines
@@ -483,6 +486,12 @@ export function createCoreApi(opts: CreateCoreApiOptions): CoreApi {
     const defaultChannelKeys = opts.defaultChannelKeys;
     api.registerDefaultChannelKeyProvider = (channelId: string, provider: DefaultChannelKeyProvider): void => {
       defaultChannelKeys.register(channelId, provider);
+    };
+  }
+  if (opts.coInvites) {
+    const coInvites = opts.coInvites;
+    api.registerCoInviteProvider = (channelId: string, provider: ConversationCoInviteProvider): void => {
+      coInvites.register(channelId, provider);
     };
   }
   if (opts.sessionCapabilities) {

@@ -186,3 +186,28 @@ describe('a streamed check tells the judge where the new text starts', () => {
     assert.equal(requests[0]?.checkFrom, undefined);
   });
 });
+
+describe('ADR-0387: the judge tells building on a colleague\'s message from speaking for the colleague', () => {
+  it('its instructions pass an own assessment and still block what a colleague said, thinks or recommends', async () => {
+    let instructions = '';
+    const capturing = {
+      id: 'fake',
+      complete: (req: { system?: unknown }) => {
+        instructions = typeof req.system === 'string' ? req.system : JSON.stringify(req.system);
+        return Promise.resolve({
+          content: [{ type: 'text', text: 'PASS' }],
+          finishReason: 'stop',
+          model: 'fake',
+          usage: { inputTokens: 0, outputTokens: 0 },
+        });
+      },
+    } as never;
+    const guard = new IdentityGuard({ speaker: lena, directory, judge: createLlmIdentityJudge({ provider: capturing, model: 'm' }) });
+    await guard.check('Auf dieser Grundlage entscheide ich: kein Handlungsbedarf.', undefined, ['Mira']);
+    const block = instructions.slice(instructions.indexOf('Answer BLOCK'), instructions.indexOf('Answer PASS'));
+    const pass = instructions.slice(instructions.indexOf('Answer PASS'));
+    assert.match(block, /states, quotes or paraphrases what a colleague said, thinks, recommends or decided/);
+    assert.match(pass, /own assessment or decision that builds on a colleague's message without restating it/);
+    assert.match(pass, /could not ask a colleague or that a colleague could not answer, without what the colleague would have said/);
+  });
+});

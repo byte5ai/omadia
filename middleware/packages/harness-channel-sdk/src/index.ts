@@ -102,6 +102,13 @@ export type {
   DefaultChannelKeyProvider,
 } from './agentIdentity.js';
 export { normalizeAgentIdentityKey } from './agentIdentity.js';
+export type {
+  CoInviteOutcome,
+  CoInviteRemoval,
+  CoInviteRemovalRequest,
+  CoInviteRequest,
+  ConversationCoInviteProvider,
+} from './coInvite.js';
 // #2043 - native facilitators: authenticated inbound messages, readiness and
 // per-session capabilities.
 export type { ConversationMessageEvent } from './conversationMessage.js';

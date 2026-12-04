@@ -60,6 +60,12 @@ export interface ConsultationRunScope {
 export interface ConsultationRunResult {
   labels?: LabelSet;
   wireAnswer?: string;
+  /**
+   * ADR-0387 item 13 — true only when B's shield vouched that the wire answer
+   * holds none of its surrogates (a surrogate amount or date reads like a
+   * real figure). Anything else: A's model does not read the wording.
+   */
+  wireSurrogateFree?: boolean;
   /** True when B's turn ran with a privacy shield (the wire answer is masked). */
   shielded?: boolean;
   /**

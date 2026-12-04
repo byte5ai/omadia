@@ -30,6 +30,7 @@ import type {
   ToolGrantRow,
 } from '@idaria/orchestrator';
 
+import type { TeamEdge } from '../src/agentTeams/agentTeamStore.js';
 import { createAgentBuilderRouter } from '../src/routes/agentBuilder.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
 
@@ -89,7 +90,13 @@ interface State {
 }
 const state: State = { helpers: [], grants: [], writes: [], natives: [], domainTools: [] };
 
+/** ADR-0384 — the team edges the graph route sees. */
+let teamEdges: TeamEdge[] = [];
+const COLLEAGUES: Record<string, string> = { 'lead-id': 'lena', 'member-id': 'max' };
+
 const config = {
+  getAgentById: (id: string) =>
+    Promise.resolve(id === AGENT.id ? AGENT : COLLEAGUES[id] ? { id, slug: COLLEAGUES[id] } : undefined),
   getAgentBySlug: (slug: string) => Promise.resolve(slug === AGENT.slug ? AGENT : undefined),
   listChannelBindingsForAgent: () => Promise.resolve([]),
 } as unknown as ConfigStore;
@@ -149,6 +156,11 @@ before(async () => {
       getGraphStore: () => graph,
       getRegistry: () => registry,
       getActiveProvider: () => 'anthropic',
+      // ADR-0384 — per test; empty = the agent has no team.
+      agentTeams: {
+        membersOf: async (id: string) => teamEdges.filter((e) => e.leadAgentId === id),
+        leadsOf: async (id: string) => teamEdges.filter((e) => e.memberAgentId === id),
+      },
     }),
   );
   server = await listenLoopback(app);
@@ -249,6 +261,37 @@ describe('#2050 — fail loud: the graph shows each helper the runtime puts out 
     assert.equal(strong?.outOfService?.code, 'helper_model_not_allowed');
     assert.match(strong?.outOfService?.reason ?? '', /stronger than the agent's own balanced model/);
     assert.equal(nodes.find((n) => n.id === 'h-fit')?.outOfService, null);
+  });
+});
+
+describe('ADR-0384 — the agent graph names the team', () => {
+  const graphTeam = async (): Promise<unknown> => {
+    const g = graph as unknown as { listMcpServers: () => Promise<unknown[]> };
+    const listServers = g.listMcpServers;
+    g.listMcpServers = () => Promise.resolve([]);
+    const res = await call('GET', '/agents/mira/graph').finally(() => {
+      g.listMcpServers = listServers;
+    });
+    assert.equal(res.status, 200, JSON.stringify(res.json));
+    return (res.json as { agent: { team: unknown } }).agent.team;
+  };
+
+  it('is empty for an agent without a team', async () => {
+    assert.deepEqual(await graphTeam(), { lead: null, leads: [], members: [] });
+  });
+
+  it('lists the lead and the members as slugs, and leaves out an agent that is gone', async () => {
+    const at = new Date(0);
+    teamEdges = [
+      { leadAgentId: 'lead-id', memberAgentId: AGENT.id, createdBy: 'op', createdAt: at },
+      { leadAgentId: AGENT.id, memberAgentId: 'member-id', createdBy: 'op', createdAt: at },
+      { leadAgentId: AGENT.id, memberAgentId: 'gone-id', createdBy: 'op', createdAt: at },
+    ];
+    try {
+      assert.deepEqual(await graphTeam(), { lead: 'lena', leads: ['lena'], members: ['max'] });
+    } finally {
+      teamEdges = [];
+    }
   });
 });
 

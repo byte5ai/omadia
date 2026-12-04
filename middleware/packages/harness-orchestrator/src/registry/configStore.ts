@@ -336,6 +336,8 @@ export const AGENT_CONFIG_RESOURCES = [
   'availability',
   // ADR-0377 — `PUT /:slug/area`.
   'area',
+  // ADR-0384 — the members of the team this agent leads.
+  'team',
 ] as const;
 export type AgentConfigResource = (typeof AGENT_CONFIG_RESOURCES)[number];
 
