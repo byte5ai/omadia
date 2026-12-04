@@ -1,7 +1,10 @@
 // The model the workforce planner runs on: the instance's main model on the
 // active provider, resolved per request so a changed provider or key applies
-// at once. The call itself is admitted by the model gateway in the operator
-// job the route was started in (`WORKFORCE_PLAN`, ADR-0017).
+// at once. This file reaches no backend itself: it hands the request to the
+// resolved provider, whose adapter passes the model gateway (`admitModelCall`)
+// in the operator job the route was started in (`WORKFORCE_PLAN`, ADR-0017,
+// `operatorJobRoutes.ts`). The provider is wrapped for the usage ledger, so a
+// plan's tokens are recorded under the source `workforce-plan`.
 
 import {
   collectText,
@@ -11,12 +14,16 @@ import {
   type LlmProviderCatalog,
 } from '@idaria/llm-provider';
 
+import { withProviderUsageTracking } from '@idaria/usage-telemetry';
+
 import type { InstalledRegistry } from '../plugins/installedRegistry.js';
 import { AGENT_RUNTIME_PLUGIN_ID } from '../plugins/capabilityPlugins.js';
 import type { SecretVault } from '../secrets/vault.js';
 import type { WorkforcePlanModel } from './workforcePlanGenerator.js';
 
 const DEFAULT_PROVIDER_ID = 'anthropic';
+/** The origin of a plan's model calls in the usage ledger. */
+export const WORKFORCE_PLAN_USAGE_SOURCE = 'workforce-plan';
 /** A plan for twelve agents with instructions fits well inside this. */
 const PLAN_MAX_TOKENS = 12_000;
 const PLAN_TIMEOUT_MS = 150_000;
@@ -59,13 +66,14 @@ export async function resolveWorkforcePlanModel(deps: WorkforcePlanModelDeps): P
   const rawModel = config['orchestrator_model'];
   const resolved = typeof rawModel === 'string' ? resolveConfiguredModel(rawModel, providerId) : undefined;
   const model = resolved || fallbackModelFor(providerId);
-  const provider = await resolveLlmProvider({
+  const resolvedProvider = await resolveLlmProvider({
     providerId,
     getSecret: (key) => deps.vault.get(AGENT_RUNTIME_PLUGIN_ID, key),
     ...(deps.llmProviderCatalog ? { catalog: deps.llmProviderCatalog } : {}),
     maxRetries: 2,
   });
-  if (!provider) return undefined;
+  if (!resolvedProvider) return undefined;
+  const provider = withProviderUsageTracking(resolvedProvider, { source: WORKFORCE_PLAN_USAGE_SOURCE });
   return {
     modelId: model,
     async complete({ system, user }) {

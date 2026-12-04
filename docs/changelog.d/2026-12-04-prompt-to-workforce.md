@@ -1,5 +1,4 @@
 
 
-A capability that works through another package lists the parents that are not ready
-(`capabilities[].requires`, warning `capability_requires_system`); the plan grants only the
-capability itself, never its parent.
+The planner's model call is recorded in the usage ledger (source `workforce-plan`), and
+`workforcePlanModel.ts` is listed as a delegate of the gated provider in the gateway guard test.
