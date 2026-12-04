@@ -29,6 +29,8 @@ import {
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
+import { requireTeamReachConfirmation } from '../agents/broadReachGate.js';
+import type { ReachSources } from '../agents/agentReachSources.js';
 import { teamPairsOf } from '../agentTeams/teamView.js';
 import { teamConsultationBlock, type TeamConsultationBlock } from '../consultation/teamConsultationStanding.js';
 import { TeamMembershipError, type AgentTeamStore, type TeamInviteRecord } from '../agentTeams/agentTeamStore.js';
@@ -47,7 +49,8 @@ import { splitExpectedRevision } from './operatorAgents.js';
 
 export interface OperatorAgentTeamsRouterOptions {
   readonly getConfigStore: () =>
-    | Pick<ConfigStore, 'getAgentBySlug' | 'getAgentById' | 'listAgents' | 'claimConfigRevision' | 'configRevisions'>
+    | (Pick<ConfigStore, 'getAgentBySlug' | 'getAgentById' | 'listAgents' | 'claimConfigRevision' | 'configRevisions'> &
+        Partial<Pick<ConfigStore, 'listAgentPlugins'>>)
     | undefined;
   readonly teamStore: Pick<
     AgentTeamStore,
@@ -73,6 +76,12 @@ export interface OperatorAgentTeamsRouterOptions {
    * lead reaches the member with the member's rights, so whoever may use one
    * of its leads has that access. Read only; absent = not shown.
    */
+  /**
+   * #2054 / ADR-0384 — what the broad-reach confirmation reads. With it, a
+   * member whose reach is broad joins a lead everyone may use only with
+   * `confirmBroadReach: true`. Absent (test seams): nothing can be classified.
+   */
+  readonly reachSources?: () => ReachSources;
   readonly listAvailabilityPrincipals?: () => Promise<readonly { readonly agentId: string; readonly principal: string }[]>;
 }
 
@@ -95,6 +104,8 @@ export interface ConsultationReadiness {
 }
 
 const EmptyBodySchema = z.object({}).strict();
+/** `PUT …/team/members/:member`: the broad-reach confirmation of #2054, nothing else. */
+const AddMemberBodySchema = z.object({ confirmBroadReach: z.boolean().optional() }).strict();
 /** Bound of the pre-check's walk up a chain of teams; the store has no bound. */
 const MAX_TEAM_AGENTS_WALKED = 1024;
 
@@ -330,7 +341,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
   router.put('/agents/:slug/team/members/:member', async (req, res) => {
     try {
       const { expected, rest } = splitExpectedRevision(req.body ?? {});
-      EmptyBodySchema.parse(rest ?? {});
+      const body = AddMemberBodySchema.parse(rest ?? {});
       const lead = await agentOr404(req, res);
       if (!lead) return;
       const member = await agentOr404(req, res, 'member');
@@ -367,9 +378,25 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
         return;
       }
       const actor = auditActorFromRequest(req);
+      // #2054 / ADR-0384 — before anything is written: everyone who may use
+      // the lead gets what this member delivers with its own rights.
+      const gate = await requireTeamReachConfirmation({
+        sources: options.reachSources?.() ?? {},
+        lead,
+        leadForEveryone: lead.availableToEveryone === true,
+        members: [{ id: member.id, slug: member.slug, plugins: (await store.listAgentPlugins?.(member.id)) ?? [] }],
+        change: 'team_member',
+        confirmed: body.confirmBroadReach === true,
+        actor,
+      });
+      if (!gate.ok) {
+        res.status(gate.status).json(gate.body);
+        return;
+      }
       const revision = await store.claimConfigRevision(lead.id, 'team', expected);
       const added = await options.teamStore.addMember(lead.id, member.id, actor.email ?? actor.id ?? 'operator');
       if (added.created) {
+        if (gate.audit) await recordAudit(gate.audit);
         await teamChanged();
         // In the background; bringing a bot into a room asks the platform.
         void options.teamCoupling?.memberJoinedTeam(lead.id, member.id).catch((err: unknown) => {

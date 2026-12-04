@@ -109,6 +109,14 @@ const INVITE_COLUMNS =
 const LIVE_EDGE = `EXISTS (SELECT 1 FROM agents l WHERE l.id = e.lead_agent_id AND ${liveAgentRow('l')})
   AND EXISTS (SELECT 1 FROM agents m WHERE m.id = e.member_agent_id AND ${liveAgentRow('m')})`;
 const MAX_INVITES_LISTED = 200;
+/**
+ * What an end closes: the settled rows, and the rows still waiting for a
+ * person or a retry (`needs_human`, `failed`). A waiting row that outlived
+ * its lead would couple the room without the lead once the member's bot
+ * arrived there on its own.
+ */
+export const TEAM_INVITE_OPEN: readonly TeamInviteStatus[] = ['invited', 'already_present', 'needs_human', 'failed'];
+const OPEN_STATUSES_SQL = TEAM_INVITE_OPEN.map((status) => `'${status}'`).join(', ');
 
 function mapEdge(row: EdgeDbRow): TeamEdge {
   return {
@@ -388,8 +396,8 @@ export class AgentTeamStore {
   }
 
   /**
-   * An agent's bot left a room: every settled co-invitation there that it
-   * led, or came along with, ends. `rooms` are the ids the event named (the
+   * An agent's bot left a room: every open co-invitation there that it led,
+   * or came along with, ends (settled ones and those still waiting). `rooms` are the ids the event named (the
    * scope and the conversation). Returns the rows that ended.
    */
   async endInRoom(
@@ -409,7 +417,7 @@ export class AgentTeamStore {
         WHERE channel_type = $1
           AND (scope_id = ANY($2::text[]) OR conversation_id = ANY($2::text[]))
           AND (lead_agent_id = $3 OR member_agent_id = $3)
-          AND status IN ('invited', 'already_present')
+          AND status IN (${OPEN_STATUSES_SQL})
         RETURNING ${INVITE_COLUMNS}`,
       [channelType, rooms, agentId, detailAsLead, detailAsMember],
     );
@@ -428,7 +436,7 @@ export class AgentTeamStore {
               invite_url = NULL,
               updated_at = now()
         WHERE (lead_agent_id = $1 OR member_agent_id = $1)
-          AND status IN ('invited', 'already_present')
+          AND status IN (${OPEN_STATUSES_SQL})
         RETURNING ${INVITE_COLUMNS}`,
       [agentId, detailAsLead, detailAsMember],
     );
@@ -456,7 +464,7 @@ export class AgentTeamStore {
       `UPDATE conversation_team_invites
           SET status = 'ended', detail = $3, invite_url = NULL, updated_at = now()
         WHERE lead_agent_id = $1 AND member_agent_id = $2
-          AND status IN ('invited', 'already_present')
+          AND status IN (${OPEN_STATUSES_SQL})
         RETURNING ${INVITE_COLUMNS}`,
       [leadAgentId, memberAgentId, detail],
     );

@@ -21,6 +21,7 @@
 import type {
   CoInviteOutcome,
   CoInviteRemoval,
+  CoInviteRemovalRequest,
   CoInviteRequest,
   ConversationCoInviteProvider,
 } from '@idaria/channel-sdk';
@@ -199,7 +200,7 @@ export function createTeamsCoInviteProvider(deps: TeamsCoInviteDeps): Conversati
      * `DELETE /operator/agents/:slug/teams/:teamId` does: the Graph removal
      * first, then the binding, then the identity's state when nothing is left.
      */
-    async remove(request: CoInviteRequest): Promise<CoInviteRemoval> {
+    async remove(request: CoInviteRemovalRequest): Promise<CoInviteRemoval> {
       const provisioning = deps.provisioning();
       if (!provisioning?.installs) return { status: 'failed', detail: 'Teams installs are not recorded on this instance' };
       const agentId = deps.agentIdForBotKey(request.memberChannelKey);

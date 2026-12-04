@@ -38,6 +38,15 @@ export interface CoInviteRequest {
   readonly addedBy?: ChannelUserRef;
 }
 
+/**
+ * What the kernel asks a channel to take out again: the member's bot and the
+ * room. The lead that left is named when the kernel still knows its bot; a
+ * lead that was deleted since has none, and the removal must not depend on it.
+ */
+export type CoInviteRemovalRequest = Omit<CoInviteRequest, 'leadChannelKey' | 'addedBy'> & {
+  readonly leadChannelKey?: string;
+};
+
 /** What the platform did. Returned, never thrown. */
 export type CoInviteOutcome =
   /** The member's bot is now in the conversation. */
@@ -79,8 +88,9 @@ export interface ConversationCoInviteProvider {
   /**
    * Optional: take the bot `memberChannelKey` out of the room again. The
    * kernel asks only for a bot its own `invite` brought in, when the lead
-   * left. `leadChannelKey` is the lead that left. Absent = the channel cannot;
-   * the bot stays and the operator reads that.
+   * left. `leadChannelKey` is the lead that left, when its bot is still
+   * known. Absent = the channel cannot; the bot stays and the operator reads
+   * that.
    */
-  remove?(request: CoInviteRequest): Promise<CoInviteRemoval>;
+  remove?(request: CoInviteRemovalRequest): Promise<CoInviteRemoval>;
 }

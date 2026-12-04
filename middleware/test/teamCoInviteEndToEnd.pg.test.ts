@@ -27,7 +27,7 @@ import {
   SnapshotRoutingView,
   type ConfigSnapshot,
 } from '@idaria/orchestrator';
-import type { CoInviteRequest, ConversationCoInviteProvider } from '@idaria/channel-sdk';
+import type { CoInviteRemovalRequest, CoInviteRequest, ConversationCoInviteProvider } from '@idaria/channel-sdk';
 
 import { AgentTeamStore } from '../src/agentTeams/agentTeamStore.js';
 import { CoupledRooms } from '../src/agentTeams/coupledRooms.js';
@@ -64,7 +64,7 @@ describe('team co-invitation, end to end (pg, ADR-0384/0386)', { skip: !pgAvaila
   let snapshot: ConfigSnapshot;
   let coInvite: TeamCoInvite;
   let rooms: CoupledRooms;
-  const platformRemovals: CoInviteRequest[] = [];
+  const platformRemovals: CoInviteRemovalRequest[] = [];
   const audits: AuditEntryInput[] = [];
   const platformCalls: CoInviteRequest[] = [];
   /** The room memberships of the stand-in platform: conversation → bot keys. */

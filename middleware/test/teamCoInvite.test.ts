@@ -12,6 +12,7 @@ import type {
   BotAddedEvent,
   CoInviteOutcome,
   CoInviteRemoval,
+  CoInviteRemovalRequest,
   CoInviteRequest,
   ConversationMembershipEvent,
   MembersRemovedEvent,
@@ -22,6 +23,8 @@ import type { AgentRoomPresence, TeamEdge, TeamInviteInput, TeamInviteRecord } f
 import { TEAM_INVITE_ACTOR, TeamCoInvite, type TeamCoInviteDeps } from '../src/agentTeams/teamCoInvite.js';
 
 const CHANNEL = 'testchat';
+/** What an end closes, as the store does (`TEAM_INVITE_OPEN`). */
+const OPEN: readonly string[] = ['invited', 'already_present', 'needs_human', 'failed'];
 const CONVERSATION = 'room-1';
 
 interface World {
@@ -37,9 +40,11 @@ interface World {
   /** agents that are disabled */
   readonly disabled?: readonly string[];
   /** how the channel answers a removal; absent = it has no removal */
-  readonly remove?: (request: CoInviteRequest) => Promise<CoInviteRemoval>;
+  readonly remove?: (request: CoInviteRemovalRequest) => Promise<CoInviteRemoval>;
   /** what the kernel knows about people: channel user id → e-mail */
   readonly directory?: Readonly<Record<string, string>> | 'down';
+  /** agents that are deleted by now: the kernel no longer knows them or their bots */
+  readonly gone?: ReadonlySet<string>;
   /** operators who asked the kernel for an install: `agent>room` → principal */
   readonly operatorInstalls?: Record<string, string>;
 }
@@ -49,7 +54,7 @@ function setup(world: World) {
   const presences = new Map<string, AgentRoomPresence>();
   const clock = { now: 1_000_000 };
   const requests: CoInviteRequest[] = [];
-  const removals: CoInviteRequest[] = [];
+  const removals: CoInviteRemovalRequest[] = [];
   let roomChanges = 0;
   const audits: AuditEntryInput[] = [];
   const keyOf = (r: Pick<TeamInviteRecord, 'leadAgentId' | 'memberAgentId'>): string =>
@@ -77,7 +82,7 @@ function setup(world: World) {
       const ended: TeamInviteRecord[] = [];
       for (const [key, record] of records) {
         const inRoom = rooms.includes(record.conversationId) || (record.scopeId !== null && rooms.includes(record.scopeId));
-        const settled = record.status === 'invited' || record.status === 'already_present';
+        const settled = OPEN.includes(record.status);
         if (!inRoom || !settled || (record.leadAgentId !== agentId && record.memberAgentId !== agentId)) continue;
         const next = { ...record, status: 'ended' as const, detail: record.leadAgentId === agentId ? asLead : asMember };
         records.set(key, next);
@@ -88,7 +93,7 @@ function setup(world: World) {
     endOfAgent: async (agentId, asLead, asMember) => {
       const ended: TeamInviteRecord[] = [];
       for (const [key, record] of records) {
-        const settled = record.status === 'invited' || record.status === 'already_present';
+        const settled = OPEN.includes(record.status);
         if (!settled || (record.leadAgentId !== agentId && record.memberAgentId !== agentId)) continue;
         const next = { ...record, status: 'ended' as const, detail: record.leadAgentId === agentId ? asLead : asMember };
         records.set(key, next);
@@ -99,7 +104,7 @@ function setup(world: World) {
     endOfPair: async (leadAgentId, memberAgentId, detail) => {
       const key = `${leadAgentId}>${memberAgentId}`;
       const record = records.get(key);
-      if (!record || (record.status !== 'invited' && record.status !== 'already_present')) return [];
+      if (!record || !OPEN.includes(record.status)) return [];
       const next = { ...record, status: 'ended' as const, detail };
       records.set(key, next);
       return [next];
@@ -121,6 +126,8 @@ function setup(world: World) {
         conversationId: input.conversationId,
         scopeId: input.scopeId,
         broughtByKernel: input.broughtByKernel,
+        // As the store: writing the row clears a pending removal.
+        removalPending: false,
         leadAgentId: input.leadAgentId,
         memberAgentId: input.memberAgentId,
         status: input.status,
@@ -145,7 +152,7 @@ function setup(world: World) {
           },
           ...(world.remove
             ? {
-                remove: async (request: CoInviteRequest): Promise<CoInviteRemoval> => {
+                remove: async (request: CoInviteRemovalRequest): Promise<CoInviteRemoval> => {
                   removals.push(request);
                   return world.remove!(request);
                 },
@@ -155,7 +162,7 @@ function setup(world: World) {
   const coInvite = new TeamCoInvite({
     store,
     identityOwnerFor: (_type, key) => Object.entries(world.bots).find(([, bot]) => bot === key)?.[0],
-    agentById: (id) => ({ id, slug: id }),
+    agentById: (id) => (world.gone?.has(id) ? undefined : { id, slug: id }),
     ownChannelKey: (slug) => world.bots[slug],
     isAvailableTo: (agentId, sender) => {
       if (world.unavailable?.includes(agentId)) return false;
@@ -764,6 +771,120 @@ describe('team co-invitation', () => {
         await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
         await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
         assert.equal(t.removals.length, 0);
+      });
+    });
+
+    describe('review findings (L1, 2026-12-04)', () => {
+      it('B1: a waiting row ends with its lead, so the member alone never couples the room', async () => {
+        const t = setup({
+          ...TEAM,
+          provider: async (r) =>
+            r.memberChannelKey === 'bot:hr' ? { status: 'needs_human', detail: 'private channel' } : { status: 'failed', detail: 'timeout' },
+        });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'hr'), 'needs_human');
+        assert.equal(t.statusOf('management', 'accounting'), 'failed');
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'hr'), 'ended', 'the waiting row went with the lead');
+        assert.equal(t.statusOf('management', 'accounting'), 'ended');
+        // Weeks later somebody adds the member's bot on its own.
+        t.clock.now += 30 * 24 * 60 * 60_000;
+        await t.coInvite.onBotAdded(botAdded('bot:hr', { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'hr'), 'ended', 'no room is coupled without its lead');
+      });
+
+      it('B1: a waiting row written before that fix is not settled while its lead is gone', async () => {
+        const t = setup({ ...TEAM, provider: async () => ({ status: 'needs_human' }) });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        // As an older kernel left it: the lead is gone, the row still waits.
+        t.presences.clear();
+        t.clock.now += 30 * 24 * 60 * 60_000;
+        await t.coInvite.onBotAdded(botAdded('bot:hr', { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'hr'), 'needs_human');
+        // With the lead there, a person who adds the member settles it, as before.
+        const here = setup({ ...TEAM, provider: async () => ({ status: 'needs_human' }) });
+        await here.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        here.clock.now += 60 * 60_000;
+        await here.coInvite.onBotAdded(botAdded('bot:hr', { scopeId: 'team-1' }));
+        assert.equal(here.statusOf('management', 'hr'), 'invited');
+      });
+
+      it('B2: a lead that returns while the removal is still open keeps the bot the kernel\'s', async () => {
+        let present = false;
+        const t = setup({
+          teams: [['management', 'accounting']],
+          bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+          provider: async () => (present ? { status: 'already_present' } : { status: 'invited' }),
+          remove: async () => ({ status: 'failed', detail: 'not listed yet', retryable: true }),
+        });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        present = true;
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        const ended = t.records.get('management>accounting');
+        assert.equal(ended?.status, 'ended');
+        assert.equal(ended?.removalPending, true);
+        // The lead comes back before the bot was taken out.
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        const back = t.records.get('management>accounting');
+        assert.equal(back?.status, 'already_present');
+        assert.equal(back?.broughtByKernel, true, 'still the kernel\'s to take out next time');
+      });
+
+      it('B2: a bot that was taken out and is there again by a person is not the kernel\'s', async () => {
+        let present = false;
+        const t = setup({
+          teams: [['management', 'accounting']],
+          bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+          provider: async () => (present ? { status: 'already_present' } : { status: 'invited' }),
+          remove: async () => ({ status: 'removed' }),
+        });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.equal(t.records.get('management>accounting')?.broughtByKernel, false, 'out of the room');
+        present = true; // a person added the member since
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        assert.equal(t.records.get('management>accounting')?.broughtByKernel, false);
+      });
+
+      it('B3: the sweep takes a member out though its lead is deleted, and keeps the mark while it cannot ask', async () => {
+        let listed = false;
+        const gone = new Set<string>();
+        const t = setup({
+          teams: [['management', 'accounting']],
+          bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+          remove: async () => (listed ? { status: 'removed' } : { status: 'failed', detail: 'not listed yet', retryable: true }),
+          gone,
+        });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await t.coInvite.agentLeavesService('management');
+        assert.equal(t.records.get('management>accounting')?.removalPending, true);
+        gone.add('management'); // the delete has happened: its bot is unknown now
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        listed = true;
+        const asked = t.removals.length;
+        await t.coInvite.retryPendingRemovals();
+        const last = t.removals.at(-1);
+        assert.equal(t.removals.length, asked + 1, 'asked without the lead');
+        assert.equal(last?.memberChannelKey, 'bot:acc');
+        assert.equal(last?.leadChannelKey, undefined);
+        assert.equal(last?.scopeId, 'team-1');
+        assert.equal(t.records.get('management>accounting')?.removalPending, false);
+        assert.match(t.records.get('management>accounting')?.detail ?? '', /taken out with it/);
+
+        // The member's own bot unknown for a moment: nothing is asked, the mark stays.
+        const waiting = setup({
+          teams: [['management', 'accounting']],
+          bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+          remove: async () => ({ status: 'failed', detail: 'not listed yet', retryable: true }),
+          gone,
+        });
+        gone.clear();
+        await waiting.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await waiting.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        gone.add('accounting');
+        await waiting.coInvite.retryPendingRemovals();
+        assert.equal(waiting.records.get('management>accounting')?.removalPending, true);
+        gone.clear();
       });
     });
 

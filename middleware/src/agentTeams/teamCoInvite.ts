@@ -20,7 +20,7 @@ import {
   type BotAddedEvent,
   type ChannelUserRef,
   type CoInviteOutcome,
-  type CoInviteRequest,
+  type CoInviteRemovalRequest,
   type ConversationCoInviteProvider,
   type ConversationMembershipEvent,
   type MembersRemovedEvent,
@@ -111,7 +111,11 @@ export interface TeamCoInviteDeps {
    * person the kernel can identify: the platform reports an app, or nobody,
    * for an install the kernel did itself.
    */
-  readonly operatorWhoInstalled?: (agentId: string, channelType: string, rooms: readonly string[]) => string | undefined;
+  readonly operatorWhoInstalled?: (
+    agentId: string,
+    channelType: string,
+    rooms: readonly string[],
+  ) => string | undefined | Promise<string | undefined>;
   readonly audit?: (entry: AuditEntryInput) => Promise<void>;
   readonly log?: (message: string) => void;
   readonly inviteTimeoutMs?: number;
@@ -212,7 +216,7 @@ export class TeamCoInvite {
     if (!lead) return [];
 
     const existing = await this.deps.store.invitesIn(channelType, conversationId);
-    const inviter = this.operatorBehind(lead.id, event, await this.inviterOf(channelType, event.addedBy));
+    const inviter = await this.operatorBehind(lead.id, event, await this.inviterOf(channelType, event.addedBy));
     const principal = inviter.principal;
     const invitedBy = principal ?? null;
 
@@ -232,6 +236,9 @@ export class TeamCoInvite {
       // A member the kernel refused (`not_available`, `no_own_bot`,
       // `unsupported`) keeps its row: nobody asked the channel for it.
       if (!WAITING_FOR_A_PERSON.includes(record.status)) continue;
+      // A waiting row couples the room only while its lead is still there. A
+      // lead that left ends its rows; this holds for one written before that.
+      if (!(await this.leadIsInRoom(record))) continue;
       // Within the window it is the kernel's late success; later a person did it.
       await this.deps.store.recordInvite({
         ...record,
@@ -279,6 +286,21 @@ export class TeamCoInvite {
   }
 
   /**
+   * Is the lead of this record still in the room? Its own bot's presence
+   * says so (migration 0133); for a room coupled before that, another member
+   * it holds there does. Neither: the lead is not known to be there.
+   */
+  private async leadIsInRoom(record: TeamInviteRecord): Promise<boolean> {
+    const rooms = new Set([record.scopeId, record.conversationId].filter((id): id is string => !!id));
+    const inRoom = (r: { channelType: string; scopeId: string | null; conversationId: string }): boolean =>
+      r.channelType === record.channelType && ((r.scopeId !== null && rooms.has(r.scopeId)) || rooms.has(r.conversationId));
+    if ((await this.deps.store.presenceOf(record.leadAgentId)).some(inRoom)) return true;
+    return (await this.deps.store.invitesOfLead(record.leadAgentId)).some(
+      (other) => inRoom(other) && TEAM_INVITE_SETTLED.includes(other.status),
+    );
+  }
+
+  /**
    * One member of a lead that is in a room: ask the channel, store the
    * outcome. `before` is the pair's record in this conversation, if any.
    */
@@ -294,7 +316,13 @@ export class TeamCoInvite {
     // A settled row is not proof that the bot is still there: a channel may
     // never report that a bot left. The channel is asked every time; a bot
     // that is there answers `already_present`.
-    const wasBroughtByKernel = before !== undefined && TEAM_INVITE_SETTLED.includes(before.status) && before.broughtByKernel;
+    // A row that ended while the kernel's bot is still in the room (its
+    // removal failed or is pending) keeps that bot the kernel's: a row loses
+    // `broughtByKernel` only when the bot is out or another lead took it over.
+    const wasBroughtByKernel =
+      before !== undefined &&
+      before.broughtByKernel &&
+      (TEAM_INVITE_SETTLED.includes(before.status) || before.status === 'ended');
     // Held until the outcome is stored, so the member's own `bot_added`
     // always finds either the running call or its record.
     const flight = this.key(channelType, event.conversationId, member.id);
@@ -484,7 +512,11 @@ export class TeamCoInvite {
       if (holder) {
         await this.deps.store.recordInvite({ ...holder, broughtByKernel: true });
         const by = this.deps.agentById(holder.leadAgentId)?.slug ?? 'another lead';
-        await this.deps.store.noteOnInvite(record, `${record.detail ?? LEAD_LEFT}; the member stays, ${by} still holds it in this room`);
+        await this.deps.store.recordInvite({
+          ...record,
+          detail: `${record.detail ?? LEAD_LEFT}; the member stays, ${by} still holds it in this room`,
+          broughtByKernel: false,
+        });
         continue;
       }
       await this.takeOut(record, request);
@@ -590,21 +622,26 @@ export class TeamCoInvite {
     );
   }
 
-  /** What the channel is asked to take out; `undefined` when a bot is no longer known. */
+  /**
+   * What the channel is asked to take out: the member's bot and the room.
+   * The lead's bot is named when it is still known; a lead deleted since has
+   * none, and the removal does not depend on it. `undefined` only when the
+   * member's own bot is no longer known.
+   */
   private removalRequest(
     record: TeamInviteRecord,
     conversationType?: MembersRemovedEvent['conversationType'],
-  ): CoInviteRequest | undefined {
+  ): CoInviteRemovalRequest | undefined {
     const lead = this.deps.agentById(record.leadAgentId);
     const member = this.deps.agentById(record.memberAgentId);
     const leadKey = lead && this.deps.ownChannelKey(lead.slug, record.channelType);
     const memberKey = member && this.deps.ownChannelKey(member.slug, record.channelType);
-    if (!leadKey || !memberKey) return undefined;
+    if (!memberKey) return undefined;
     return {
       conversationId: record.conversationId,
       ...(conversationType ? { conversationType } : {}),
       ...(record.scopeId ? { scopeId: record.scopeId } : {}),
-      leadChannelKey: normalizeAgentIdentityKey(leadKey),
+      ...(leadKey ? { leadChannelKey: normalizeAgentIdentityKey(leadKey) } : {}),
       memberChannelKey: normalizeAgentIdentityKey(memberKey),
     };
   }
@@ -615,7 +652,7 @@ export class TeamCoInvite {
    * membership is changing) is asked again later; the record says what became
    * of the member after each attempt. `record.detail` is why the end came.
    */
-  private async takeOut(record: TeamInviteRecord, request: CoInviteRequest | undefined, attempt = 0): Promise<void> {
+  private async takeOut(record: TeamInviteRecord, request: CoInviteRemovalRequest | undefined, attempt = 0): Promise<void> {
     const flight = `${this.key(record.channelType, record.conversationId, record.memberAgentId)}::${record.leadAgentId}`;
     if (this.removing.has(flight)) return;
     this.removing.add(flight);
@@ -626,6 +663,12 @@ export class TeamCoInvite {
       const why = (record.detail ?? LEAD_LEFT).split(';')[0] ?? LEAD_LEFT;
       const provider = this.deps.providerFor(record.channelType);
       let detail: string;
+      let out = false;
+      if (!request && record.removalPending === true) {
+        // The member's bot is not known right now (its agent is being
+        // replaced or its identity reloaded). The mark stays: asked again.
+        return;
+      }
       if (!provider?.remove || !request) {
         detail = `${why}; this channel cannot take the member out, it stays until a person removes it`;
       } else {
@@ -636,6 +679,7 @@ export class TeamCoInvite {
             detail = `${why}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`;
           } else {
             detail = `${why}; the member was taken out with it`;
+            out = true;
           }
         } catch (err) {
           detail = `${why}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
@@ -643,7 +687,9 @@ export class TeamCoInvite {
       }
       // A retryable failure stays marked: the timers below ask again soon,
       // the sweep later and after a restart.
-      await this.deps.store.noteOnInvite(record, detail, retry);
+      // Out of the room: the row no longer says the kernel has a bot there.
+      if (out) await this.deps.store.recordInvite({ ...record, detail, broughtByKernel: false });
+      else await this.deps.store.noteOnInvite(record, detail, retry);
     } finally {
       this.removing.delete(flight);
     }
@@ -671,7 +717,12 @@ export class TeamCoInvite {
         // Another lead brought the member into this room in the meantime.
         const by = this.deps.agentById(holder.leadAgentId)?.slug ?? 'another lead';
         const why = (record.detail ?? LEAD_LEFT).split(';')[0] ?? LEAD_LEFT;
-        await this.deps.store.noteOnInvite(record, `${why}; the member stays, ${by} still holds it in this room`);
+        await this.deps.store.recordInvite({ ...holder, broughtByKernel: true });
+        await this.deps.store.recordInvite({
+          ...record,
+          detail: `${why}; the member stays, ${by} still holds it in this room`,
+          broughtByKernel: false,
+        });
         continue;
       }
       await this.takeOut(record, this.removalRequest(record), noTimers);
@@ -691,7 +742,7 @@ export class TeamCoInvite {
   }
 
   /** A later attempt, unless the member is there for its lead again in the meantime. */
-  private async retryTakeOut(record: TeamInviteRecord, request: CoInviteRequest | undefined, attempt: number): Promise<void> {
+  private async retryTakeOut(record: TeamInviteRecord, request: CoInviteRemovalRequest | undefined, attempt: number): Promise<void> {
     try {
       const now = (await this.deps.store.invitesIn(record.channelType, record.conversationId)).find(
         (row) => row.leadAgentId === record.leadAgentId && row.memberAgentId === record.memberAgentId,
@@ -732,10 +783,10 @@ export class TeamCoInvite {
    * An install the kernel did for an operator has that operator as its
    * inviter. A person the channel identified stays the inviter.
    */
-  private operatorBehind(leadId: string, event: BotAddedEvent, named: Inviter): Inviter {
+  private async operatorBehind(leadId: string, event: BotAddedEvent, named: Inviter): Promise<Inviter> {
     if (named.unidentified === null) return named;
     const rooms = [event.scopeId, event.conversationId].filter((room): room is string => Boolean(room));
-    const operator = this.deps.operatorWhoInstalled?.(leadId, event.channelType ?? '', rooms);
+    const operator = await this.deps.operatorWhoInstalled?.(leadId, event.channelType ?? '', rooms);
     return operator === undefined ? named : { principal: operator, unidentified: null };
   }
 

@@ -90,6 +90,7 @@ import {
 import type { AgentCredentialReach } from '../credentials/agentCredentialGrants.js';
 import {
   requireBroadReachConfirmation,
+  requireTeamReachConfirmation,
   withPluginRow,
   type BroadReachConfirmation,
 } from '../agents/broadReachGate.js';
@@ -401,6 +402,8 @@ const AvailabilitySchema = z.object({
   principals: z
     .array(z.string().regex(/^(user|role):.+/, 'principals are user:<id> or role:<key>').max(320))
     .max(500),
+  /** #2054 / ADR-0384 — a lead with a broad-reach member becomes available to everyone. */
+  confirmBroadReach: z.boolean().optional(),
 });
 
 /**
@@ -1479,7 +1482,7 @@ function startProvisioningRun(
   deps: OperatorTeamsIdentityDeps,
   agent: { readonly id: string; readonly slug: string },
   teamId: string,
-  opts?: { readonly republish?: boolean; readonly targetKind?: TeamsTargetKind },
+  opts?: { readonly republish?: boolean; readonly targetKind?: TeamsTargetKind; readonly onNotStarted?: () => void },
 ): void {
   void Promise.resolve(
     deps.runner.enqueue({
@@ -1495,6 +1498,7 @@ function startProvisioningRun(
     .then((result: unknown) => {
       const refused = rejectedRunDetail(result);
       if (refused === null) return;
+      opts?.onNotStarted?.();
       console.warn(
         `[operator-agents] teams provisioning for '${agent.slug}' was refused: ${refused}`,
       );
@@ -1503,6 +1507,7 @@ function startProvisioningRun(
         .catch((persistErr: unknown) => logEnqueueFailurePersistError(agent.slug, persistErr));
     })
     .catch((err: unknown) => {
+      opts?.onNotStarted?.();
       console.error(
         `[operator-agents] teams provisioning enqueue for '${agent.slug}' failed:`,
         err,
@@ -1853,6 +1858,12 @@ export interface OperatorAgentsRouterOptions {
    * as every routed web turn names them (`requestPrincipal`), not a scope.
    */
   onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorPrincipal: string) => void) | undefined;
+  /**
+   * ADR-0386 — that install did not happen (refused or failed to start) or
+   * was undone: the note of who asked for it is void, so nobody who adds the
+   * agent there later is taken for that operator.
+   */
+  onOperatorTeamsInstallVoid?: ((agentId: string, targetId: string) => void) | undefined;
   /**
    * ADR-0386 — the ends of a coupled room the platform does not report: the
    * kernel took an agent's Teams app out of a room itself, or the agent is
@@ -2470,6 +2481,26 @@ export function createOperatorAgentsRouter(
     } catch (err) {
       console.error('[agent-teams] could not end the teams of a deleted agent:', err instanceof Error ? err.message : err);
     }
+  };
+
+  /**
+   * ADR-0384 — the direct members of a lead with their grants, for the
+   * broad-reach confirmation. A read that fails asks for the confirmation
+   * of nobody rather than blocking the availability edit on the team store.
+   */
+  const teamMembersWithPlugins = async (
+    store: ConfigStore,
+    leadAgentId: string,
+  ): Promise<{ id: string; slug: string; plugins: { pluginId: string; enabled: boolean }[] }[]> => {
+    if (!options.agentTeams) return [];
+    const edges = (await options.agentTeams.listEdges()).filter((edge) => edge.leadAgentId === leadAgentId);
+    const members = [];
+    for (const edge of edges) {
+      const member = await store.getAgentById(edge.memberAgentId);
+      if (!member) continue;
+      members.push({ id: member.id, slug: member.slug, plugins: [...(await store.listAgentPlugins(member.id))] });
+    }
+    return members;
   };
 
   /** #2315 — the current revision of one config resource, for a GET. */
@@ -5015,7 +5046,10 @@ export function createOperatorAgentsRouter(
       );
       const operator = requestPrincipal(req);
       if (operator) options.onOperatorTeamsInstall?.(agent.id, target.id, operator);
-      startProvisioningRun(deps, agent, target.id, { targetKind: target.kind });
+      startProvisioningRun(deps, agent, target.id, {
+        targetKind: target.kind,
+        onNotStarted: () => options.onOperatorTeamsInstallVoid?.(agent.id, target.id),
+      });
       res.status(202).json({
         ok: true,
         agent: agent.slug,
@@ -5247,6 +5281,7 @@ export function createOperatorAgentsRouter(
       // ADR-0386 — Teams reports no leave for a removal over Graph, so the
       // kernel says it itself: the coupling ends as it does when a person
       // removes the bot. In the background; taking the members out asks Graph.
+      options.onOperatorTeamsInstallVoid?.(agent.id, installedTeamId);
       void options.teamCoupling
         ?.agentLeftRoom('teams', agent.id, [installedTeamId])
         .catch((err: unknown) => {
@@ -5628,6 +5663,21 @@ export function createOperatorAgentsRouter(
         existing,
         (await live.store.routing.listAvailabilityPrincipals()).filter((p) => p.agentId === existing.id),
       );
+      // #2054 / ADR-0384 — a lead that becomes available to everyone opens
+      // what its members deliver with their own rights to everyone.
+      const teamGate = await requireTeamReachConfirmation({
+        sources: reachSources(),
+        lead: existing,
+        leadForEveryone: body.everyone && existing.availableToEveryone !== true,
+        members: await teamMembersWithPlugins(live.store, existing.id),
+        change: 'lead_available_to_everyone',
+        confirmed: body.confirmBroadReach === true,
+        actor: auditActorFromRequest(req),
+      });
+      if (!teamGate.ok) {
+        res.status(teamGate.status).json(teamGate.body);
+        return;
+      }
       const revision = await claimRevision(live.store, existing.id, 'availability', expected);
       await live.store.routing.setAvailability(existing.id, {
         everyone: body.everyone,
@@ -5640,6 +5690,7 @@ export function createOperatorAgentsRouter(
       );
       const updated = (await live.store.getAgentBySlug(slug)) ?? existing;
       const after = availabilityDto(updated, principals);
+      if (teamGate.audit) await recordAudit(teamGate.audit);
       await recordAudit({
         actor: auditActorFromRequest(req),
         action: 'agent.availability_change',

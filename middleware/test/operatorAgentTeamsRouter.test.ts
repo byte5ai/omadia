@@ -23,6 +23,7 @@ import {
   type TeamInviteRecord,
 } from '../src/agentTeams/agentTeamStore.js';
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
+import { twoSystems } from './_helpers/twoConnectedSystems.js';
 import { createOperatorAgentTeamsRouter, type OperatorAgentTeamsRouterOptions } from '../src/routes/operatorAgentTeams.js';
 
 function agent(slug: string, overrides: Partial<AgentRow> = {}): AgentRow {
@@ -76,6 +77,8 @@ describe('operator teams router (ADR-0384)', () => {
   let audits: AuditEntryInput[];
   /** ADR-0386 — the pairs the route reported as ended. */
   let left: string[] = [];
+  /** #2054 — the plugins each agent holds; the instance has two connected systems. */
+  let grantsOf = new Map<string, string[]>();
   /** …and the pairs it reported as new. */
   let joined: string[] = [];
   let switches: Map<string, { consultable: boolean; mayConsult: boolean }>;
@@ -90,6 +93,8 @@ describe('operator teams router (ADR-0384)', () => {
       getConfigStore: () => ({
         getAgentBySlug: async (slug: string) => agents.find((a) => a.slug === slug),
         getAgentById: async (id: string) => agents.find((a) => a.id === id),
+        listAgentPlugins: async (agentId: string) =>
+          (grantsOf.get(agentId) ?? []).map((pluginId) => ({ agentId, pluginId, config: {}, enabled: true, createdAt: new Date(0) })),
         listAgents: async () => agents,
         claimConfigRevision: async (agentId: string, resource: AgentConfigResource, expected?: number) => {
           const key = `${agentId}:${resource}`;
@@ -123,6 +128,7 @@ describe('operator teams router (ADR-0384)', () => {
       recordAudit: async (entry) => {
         audits.push(entry);
       },
+      reachSources: () => twoSystems(),
       listAvailabilityPrincipals: async () => [
         { agentId: 'id-hr', principal: 'user:olga@example.org' },
         { agentId: 'id-clerk', principal: 'user:nobody@example.org' },
@@ -162,6 +168,7 @@ describe('operator teams router (ADR-0384)', () => {
     revisions = new Map();
     audits = [];
     left = [];
+    grantsOf = new Map();
     joined = [];
     switches = new Map();
     grants = new Set();
@@ -380,6 +387,35 @@ describe('operator teams router (ADR-0384)', () => {
     const after = await json(await fetch(`${base}/accounting/team`));
     assert.deepEqual((after['leads'] as { slug: string }[]).map((l) => l.slug), ['hr']);
     assert.deepEqual(after['lead'], { slug: 'hr', name: 'HR' });
+  });
+
+  it('E2: a member with every system joins a lead everyone may use only with confirmBroadReach', async () => {
+    agents = agents.map((a) => (a.slug === 'management' ? { ...a, availableToEveryone: true } : a));
+    grantsOf.set('id-accounting', ['@acme/integration-odoo', '@acme/web-search']);
+    grantsOf.set('id-hr', ['@acme/integration-odoo']);
+    const refused = await put('management', 'accounting');
+    assert.equal(refused.status, 409);
+    const body = await json(refused);
+    assert.equal(body['error'], 'broad_reach_confirmation_required');
+    assert.equal(body['change'], 'team_member');
+    assert.equal(body['lead'], 'management');
+    assert.deepEqual(body['members'], ['accounting']);
+    assert.equal(teams.edges.length, 0, 'nothing was written');
+    assert.equal(revisions.get('id-management:team'), undefined, 'a refused add moves no revision');
+    assert.deepEqual(joined, []);
+
+    // A member short of everything needs no confirmation.
+    assert.equal((await put('management', 'hr')).status, 200);
+    // Confirmed: written, and the confirmation is audited.
+    audits = [];
+    const ok = await put('management', 'accounting', { confirmBroadReach: true });
+    assert.equal(ok.status, 200);
+    assert.equal(audits[0]?.action, 'agent.broad_reach_team');
+    assert.deepEqual(audits[0]?.after, { lead: 'management', members: ['accounting'], change: 'team_member', confirmed: true });
+    // Under a lead for named people nobody is asked.
+    assert.equal((await put('clerk', 'accounting')).status, 200);
+    // Any other field is still refused.
+    assert.equal((await put('management', 'clerk', { members: ['x'] })).status, 400);
   });
 
   it('refuses a cycle through any of several leads', async () => {

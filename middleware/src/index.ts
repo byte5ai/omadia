@@ -1881,7 +1881,20 @@ async function main(): Promise<void> {
   };
   const teamCoInvite = new TeamCoInvite({
     store: agentTeamStore,
-    operatorWhoInstalled: (agentId, channelType, rooms) => operatorInstallIntents.take(agentId, channelType, rooms),
+    // The note counts only while the kernel's own install into that room is
+    // running or recorded. An install that failed left neither, so a person
+    // who adds the agent there afterwards is not taken for the operator.
+    operatorWhoInstalled: async (agentId, channelType, rooms) => {
+      const operator = operatorInstallIntents.take(agentId, channelType, rooms);
+      if (operator === undefined) return undefined;
+      const wanted = new Set(rooms.map((room) => room.toLowerCase()));
+      const running = serviceRegistry
+        .get<OperatorTeamsProvisioningRunner>('teamsProvisioningJobRunner')
+        ?.runningTeamId(agentId);
+      if (running && wanted.has(running.toLowerCase())) return operator;
+      const installs = await serviceRegistry.get<OperatorTeamsInstallStore>('agentTeamsInstallStore')?.listForAgent(agentId);
+      return installs?.some((entry) => wanted.has(entry.teamId.toLowerCase())) ? operator : undefined;
+    },
     identityOwnerFor: (channelType, channelKey) =>
       serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.identityOwnerFor(channelType, channelKey),
     agentById: (agentId) => {
@@ -5320,6 +5333,7 @@ async function main(): Promise<void> {
       // ADR-0384 — the team per agent, and its end when an agent is deleted.
       agentTeams: agentTeamStore,
       onOperatorTeamsInstall: noteOperatorTeamsInstall,
+      onOperatorTeamsInstallVoid: (agentId, targetId) => operatorInstallIntents.forget(agentId, 'teams', targetId),
       teamCoupling: teamCoInvite,
       // A deleted agent's team edges are gone: whom a lead may ask and who is
       // reached through it in a room follow at once, as after a team edit.
@@ -5525,6 +5539,13 @@ async function main(): Promise<void> {
       teamCoupling: teamCoInvite,
       listAvailabilityPrincipals: async () =>
         (await serviceRegistry.get<MultiOrchestratorConfigStore>('configStore')?.routing.listAvailabilityPrincipals()) ?? [],
+      // #2054 / ADR-0384 — the broad-reach confirmation reads the same sources
+      // as the grant routes of the agents router.
+      reachSources: () => ({
+        catalog: pluginCatalog,
+        installed: installedRegistry,
+        graph: graphPool ? new AgentGraphStore(graphPool) : undefined,
+      }),
       instanceDefaultSlug: () =>
         serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.instanceDefaultSlug(),
       recordAudit: async (entry) => {

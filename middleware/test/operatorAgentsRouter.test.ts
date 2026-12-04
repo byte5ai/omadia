@@ -89,6 +89,8 @@ import {
   TEAMS_BOTS_CONFIG_KEY,
 } from '../src/services/teamsBotsConfigSync.js';
 import { listenLoopback } from './_helpers/listenLoopback.js';
+import type { PluginCatalog } from '../src/plugins/manifestLoader.js';
+import { TWO_SYSTEMS, twoSystems } from './_helpers/twoConnectedSystems.js';
 import { FakeConfigRevisions } from './_helpers/fakeConfigRevisions.js';
 
 /** #1033 — the model catalogue the policy routes validate against. */
@@ -758,6 +760,7 @@ describe('createOperatorAgentsRouter', () => {
    *  `undefined` by default so every pre-existing test keeps the exact mount
    *  it was written against; the sync tests below bind it per case. */
   let installedPlugins: InstalledRegistry | undefined;
+  let reachCatalog: PluginCatalog | undefined;
   /** Migration 0051 — `undefined` keeps the pre-0051 contract every existing
    *  case pins; the multi-team cases bind it per test. */
   let teamsInstalls: FakeTeamsInstallStore | undefined;
@@ -798,6 +801,9 @@ describe('createOperatorAgentsRouter', () => {
         onTeamChanged: () => {
           couplingCalls.push('team changed');
         },
+        onOperatorTeamsInstallVoid: (agentId: string, targetId: string) => {
+          couplingCalls.push(`install void:${agentId}:${targetId}`);
+        },
         teamCoupling: {
           agentLeftRoom: async (channelType: string, agentId: string, rooms: readonly string[]) => {
             couplingCalls.push(`left:${channelType}:${agentId}:${rooms.join(',')}`);
@@ -822,6 +828,8 @@ describe('createOperatorAgentsRouter', () => {
         getAgentGraphStore: () => graph as unknown as AgentGraphStore,
         // #910 — read live, like every other getter here.
         getInstalledRegistry: () => installedPlugins,
+        // #2054 — the reach reads the catalog; per-test fixture, undefined = nothing classified.
+        getPluginCatalog: () => reachCatalog,
         // #1018 — the chats each bot is in; per-test fixture, undefined = no DB.
         getPeerChatDirectory: () => peerChats,
         // …and their names: directory entries + live rosters, both per test.
@@ -868,6 +876,7 @@ describe('createOperatorAgentsRouter', () => {
 
   afterEach(() => {
     couplingCalls = [];
+    reachCatalog = undefined;
     store = new FakeConfigStore();
     graph = new FakeGraphStore();
     registry.reloadCalls = 0;
@@ -1732,6 +1741,37 @@ describe('createOperatorAgentsRouter', () => {
     const res = await fetch(`${baseUrl}/standard`, { method: 'DELETE' });
     assert.equal(res.status, 200);
     assert.equal(await store.getAgentBySlug('standard'), undefined);
+  });
+
+  it('E2 (#2054, ADR-0384): a lead with a broad-reach member becomes available to everyone only with confirmBroadReach', async () => {
+    const lead = await store.createAgent({ slug: 'management', name: 'Management' });
+    const member = await store.createAgent({ slug: 'accounting', name: 'Accounting' });
+    const systems = twoSystems();
+    reachCatalog = systems.catalog;
+    installedPlugins = systems.installed;
+    for (const pluginId of TWO_SYSTEMS) await store.upsertAgentPlugin(member.id, { pluginId });
+    teamEdges = [{ leadAgentId: lead.id, memberAgentId: member.id, createdBy: 'op', createdAt: new Date(0) }];
+    const put = (body: Record<string, unknown>): Promise<Response> =>
+      fetch(`${baseUrl}/management/availability`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    // Named people only: nobody is asked.
+    assert.equal((await put({ everyone: false, channels: null, principals: ['user:marta@example.org'] })).status, 200);
+    const refused = await put({ everyone: true, channels: null, principals: [] });
+    assert.equal(refused.status, 409);
+    const body = (await refused.json()) as Record<string, unknown>;
+    assert.equal(body['error'], 'broad_reach_confirmation_required');
+    assert.equal(body['change'], 'lead_available_to_everyone');
+    assert.equal(body['lead'], 'management');
+    assert.deepEqual(body['members'], ['accounting']);
+    assert.notEqual((await store.getAgentBySlug('management'))?.availableToEveryone, true, 'nothing was written');
+    assert.equal((await put({ everyone: true, channels: null, principals: [], confirmBroadReach: true })).status, 200);
+    assert.equal((await store.getAgentBySlug('management'))?.availableToEveryone, true);
+    // Already for everyone: saving it again widens nothing and asks nobody.
+    assert.equal((await put({ everyone: true, channels: ['teams'], principals: [] })).status, 200);
+    teamEdges = [];
   });
 
   it('ADR-0386: DELETE /:slug ends the coupled rooms of the agent while its bots are still known', async () => {
@@ -3453,6 +3493,21 @@ describe('createOperatorAgentsRouter', () => {
         targetKind: 'team',
       },
     ]);
+    assert.deepEqual(couplingCalls, [], 'the install started: the note of who asked for it stands');
+  });
+
+  it('B9: POST /:slug/teams voids the note of who asked when the install does not start', async () => {
+    const agent = await store.createAgent({ slug: 'sales', name: 'Sales' });
+    seedIdentity(agent.id, { state: 'catalog_uploaded', teamId: null });
+    teamsRunner.enqueueError = new Error('queue down');
+    const res = await fetch(`${baseUrl}/sales/teams`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ team_id: 'bbbbbbbb-0000-4000-8000-000000000002' }),
+    });
+    assert.equal(res.status, 202);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual(couplingCalls, [`install void:${agent.id}:bbbbbbbb-0000-4000-8000-000000000002`]);
   });
 
   it('POST /:slug/teams is idempotent for the team the agent is already installed in', async () => {
@@ -3660,7 +3715,11 @@ describe('createOperatorAgentsRouter', () => {
       ['bbbbbbbb-0000-4000-8000-000000000002'],
     );
     // ADR-0386 — Teams reports no leave for this, so the route says it.
-    assert.deepEqual(couplingCalls, [`left:teams:${agent.id}:aaaaaaaa-0000-4000-8000-000000000001`]);
+    assert.deepEqual(couplingCalls, [
+      // …and an install that was undone is nobody's invitation any more (B9).
+      `install void:${agent.id}:aaaaaaaa-0000-4000-8000-000000000001`,
+      `left:teams:${agent.id}:aaaaaaaa-0000-4000-8000-000000000001`,
+    ]);
   });
 
   it('DELETE /:slug/teams/:teamId → 404 for a team this agent is not bound to', async () => {

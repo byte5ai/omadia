@@ -154,6 +154,9 @@ export type AuditAction =
   // credential.
   | 'agent.broad_reach_grant'
   | 'agent.broad_reach_default'
+  // ADR-0384 — the operator confirmed that a member with access to every
+  // connected system is reached by everyone through its lead.
+  | 'agent.broad_reach_team'
   // S3c — an invalid grant (an archetype plugin on an agent of another
   // archetype, from before #2088) removed with a replace of the agent's grants.
   | 'agent.plugin_grant_revoked'

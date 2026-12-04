@@ -290,7 +290,12 @@ src/
   Ein Entfernen, das der Kanal nicht bestätigt, bleibt markiert (`removal_pending_since`,
   Migration 0134); `TeamCoInvite.startRemovalSweep` fragt alle fünf Minuten erneut, auch nach
   einem Neustart, bis zu einem Tag. Der Operator liest `removal_pending` in
-  `GET …/team/invitations`. Das Löschen eines Agenten ruft
+  `GET …/team/invitations`. Ein Ende schließt auch wartende Zeilen (`needs_human`, `failed`);
+  `brought_by_kernel` heißt „der Kernel hat dort einen Bot“ und fällt erst, wenn er draußen ist.
+  Breite Reichweite (#2054): `PUT …/team/members/:member` und `PUT …/:slug/availability`
+  verlangen `confirmBroadReach: true`, wenn ein Mitglied mit Zugriff auf alle verbundenen
+  Systeme unter einer Leitung für alle steht (`requireTeamReachConfirmation`, Audit
+  `agent.broad_reach_team`). Das Löschen eines Agenten ruft
   denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)

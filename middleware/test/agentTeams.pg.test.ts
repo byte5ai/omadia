@@ -346,6 +346,22 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       assert.deepEqual(await teams.presenceOf(id('management')), []);
     });
 
+    it('B1: an end closes the rows that still wait, so none outlives its lead', async () => {
+      for (const member of ['hr', 'accounting', 'clerk']) await teams.addMember(id('management'), id(member), 'op');
+      await invite('hr', { status: 'needs_human', broughtByKernel: false });
+      await invite('accounting', { status: 'failed', broughtByKernel: false });
+      await invite('clerk', { status: 'not_available', broughtByKernel: false });
+      const ended = await teams.endInRoom('teams', ['team-1'], id('management'), 'lead', 'member');
+      assert.deepEqual(ended.map((r) => r.memberAgentId).sort(), [id('accounting'), id('hr')].sort());
+      const after = await teams.invitesOfLead(id('management'));
+      // A refusal the kernel made itself stays as it is: nobody was asked for.
+      assert.equal(after.find((r) => r.memberAgentId === id('clerk'))?.status, 'not_available');
+      await invite('hr', { status: 'needs_human', broughtByKernel: false });
+      assert.equal((await teams.endOfPair(id('management'), id('hr'), 'left')).length, 1);
+      await invite('hr', { status: 'failed', broughtByKernel: false });
+      assert.equal((await teams.endOfAgent(id('management'), 'lead', 'member')).length, 1);
+    });
+
     it('keeps a removal that is still pending, for the sweep and the operator (migration 0134)', async () => {
       await teams.addMember(id('management'), id('hr'), 'op');
       await invite('hr');

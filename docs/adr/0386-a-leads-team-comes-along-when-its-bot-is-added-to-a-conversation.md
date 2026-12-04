@@ -75,9 +75,12 @@ Chosen option: **A**.
    - **An install the kernel did for an operator.** `POST /operator/agents/:slug/teams` makes
      the kernel install the lead's app; Teams then reports the installing app, or nobody, as
      the inviter. The operator who called the route is the person who invited the lead: the
-     route notes the signed-in person (`requestPrincipal`, `user:<e-mail>`) for that agent and target (in memory, 30
+     route notes the signed-in person (`requestPrincipal`, `user:<e-mail>`) for that agent and target (in memory, ten
      minutes, used once), and the co-invitation takes the note **only** when the channel named
-     no person the kernel can identify. The operator is then checked like any person; one who
+     no person the kernel can identify. The note is void when the install does not start or
+     is undone, lives ten minutes, and counts only while the kernel's own install into that
+     room is running or recorded: after a failed install, a person who adds the lead there
+     is not taken for the operator. The operator is then checked like any person; one who
      may not use the lead brings nobody. A note lost to a restart leaves the inviter unknown
      (fail closed).
    - **Who the person is.** A channel that verified the person's e-mail states it, and the
@@ -184,6 +187,22 @@ Chosen option: **A**.
      The Microsoft 365 connector (0.13.2) no longer reports such a removal as done: it confirms
      absence against the full list of the team and otherwise throws, which the kernel records
      as "not confirmed" and asks again.
+   - **What an end closes.** Not only the settled records: also those still waiting for a
+     person or a retry (`needs_human`, `failed`). A waiting record that outlived its lead
+     would couple the room without the lead once the member's bot arrived there on its own.
+     For the same reason a waiting record is settled by the member's arrival only while its
+     lead is still in the room (its presence row, or another member it holds there).
+     Records the kernel refused itself (`not_available`, `no_own_bot`, `unsupported`) stay.
+   - **Whose bot it is.** `brought_by_kernel` says the kernel has a bot in the room that it
+     must take out. It is cleared when the bot is out, or when another lead's coupling takes
+     the duty over. A record that ended while the removal failed or is still pending keeps
+     it, so a lead that returns and finds the member there (`already_present`) leaves the
+     bot the kernel's for the next end.
+   - **A removal does not need the lead.** The channel is asked with the member's bot and
+     the room; the lead's bot is named only while it is known
+     (`CoInviteRemovalRequest.leadChannelKey` is optional). A lead deleted since does not
+     stop the sweep. While the member's own bot is not known, nothing is asked and the mark
+     stays.
    - **A removal that stays unconfirmed.** The two timers live in memory. A row whose
      removal the channel called retryable is therefore marked
      (`removal_pending_since`, migration 0134), and a sweep asks again every five minutes,

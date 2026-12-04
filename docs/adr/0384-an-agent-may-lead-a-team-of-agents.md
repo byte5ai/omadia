@@ -139,6 +139,18 @@ Chosen option: **A**.
    - **Refusals:** 400 `self_member`; 409 `team_cycle`, 409 `archetype_omits`, 409
      `preview_draft_agent`. Adding a member that has another lead is **not** refused and
      does not detach it there (`team_member_has_lead` and `current_lead` no longer exist).
+   - **Confirmation for a broad reach (#2054).** A lead reaches its members with the
+     members' own rights (ADR-0387). A member with access to every connected system under a
+     lead that is available to everyone is therefore that access for everyone, which is the
+     case spec 2042 §5.7 wants confirmed. `PUT …/team/members/:member` and
+     `PUT …/agents/:slug/availability` (a lead that becomes available to everyone while it
+     has such a member) answer 409 `broad_reach_confirmation_required` with
+     `change: "team_member"` or `"lead_available_to_everyone"`, `lead`, `members` (the
+     members with a broad reach) and the `reach` of the first, and pass with
+     `{ "confirmBroadReach": true }`. The confirmed write is audited as
+     `agent.broad_reach_team` on the lead. One mechanism (`broadReachGate.ts`), no second
+     path. A grant that makes a member's reach broad later is asked for by the grant routes
+     as before; they do not look at the member's leads.
    - **Reads.** `team` on an agent is `{ lead, leads, members }`: `leads` holds every lead
      (oldest edge first), `lead` stays as the first of them for readers that draw one line.
      `GET …/agents/:slug/team` lists `leads` with each lead's status and availability, so

@@ -12,8 +12,12 @@
  * of a lead that is available to everyone.
  */
 
-/** Provisioning a fresh identity can take minutes before the app arrives. */
-export const OPERATOR_INSTALL_INTENT_TTL_MS = 30 * 60_000;
+/**
+ * Provisioning a fresh identity can take minutes before the app arrives. Kept
+ * short: the note stands for one install, and whoever takes it must also see
+ * that install running or recorded (the bootstrap checks that).
+ */
+export const OPERATOR_INSTALL_INTENT_TTL_MS = 10 * 60_000;
 
 interface Intent {
   readonly principal: string;
@@ -52,6 +56,11 @@ export class OperatorInstallIntents {
       return intent.principal;
     }
     return undefined;
+  }
+
+  /** The install was refused, failed or undone: nobody invited through it. */
+  forget(agentId: string, channelType: string, room: string): void {
+    this.intents.delete(this.key(agentId, channelType, room));
   }
 
   private prune(): void {
