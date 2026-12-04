@@ -99,8 +99,8 @@ const SCENARIO = {
   ],
   // from → to (ADR 0018: directed, visible, revocable).
   consultationGrants: [
-    { from: 'geschaeftsfuehrung', to: 'buchhalter', grant: { allowedCapabilities: [ODOO_ACCOUNTING], disclosure: { default: 'full' }, memoryAccess: 'discreet', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
-    { from: 'geschaeftsfuehrung', to: 'hr', grant: { allowedCapabilities: [ODOO_HR], disclosure: { default: 'full' }, memoryAccess: 'discreet', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
+    { from: 'geschaeftsfuehrung', to: 'buchhalter', grant: { allowedCapabilities: [ODOO_ACCOUNTING], disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
+    { from: 'geschaeftsfuehrung', to: 'hr', grant: { allowedCapabilities: [ODOO_HR], disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
   ],
   // lead → members. Written only when the kernel has the team relation.
   team: { lead: 'geschaeftsfuehrung', members: ['buchhalter', 'hr'] },

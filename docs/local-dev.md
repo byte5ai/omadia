@@ -131,9 +131,11 @@ Zwei Eigenheiten der Rückfrage, die das Szenario berücksichtigt:
   Odoo-Paket nicht selbst, oder nennt die Freigabe es nicht, antwortet der Buchhalter „kein
   Zugriff auf Odoo“. Deshalb hält die Geschäftsführung beide Tool-Pakete, und jede Freigabe
   nennt ihr Paket.
-- **`memoryAccess: 'discreet'`:** Nur damit gibt der Kernel dem Turn des Befragten die
-  fragende Person mit. Mit `none` kennt der Befragte im Web-Chat seine Leserschaft nicht, und
-  jedes Werkzeug wird abgelehnt (`[audience-floor] … audience unknown (no_provider)`).
+- **Leserschaft des Befragten:** Bis einschließlich 0.259.x gab der Kernel dem Turn des
+  Befragten die fragende Person nur bei `memoryAccess: 'discreet'` mit; mit `none` lehnte er im
+  Web-Chat jedes Werkzeug ab (`[audience-floor] … audience unknown (no_provider)`). Mit dem Fix
+  `fix/consult-in-teams` übernimmt der Befragte die Leserschaft des fragenden Turns; das
+  Szenario setzt `none`. Auf einem älteren Kernel liefert die Rückfrage deshalb keine Odoo-Daten.
 
 Odoo: Das Skript installiert `@idaria/integration-odoo` und die beiden Tool-Pakete aus der
 Registry und trägt die Verbindung aus `IDARIA_DEV_ODOO_URL`, `_DB`, `_LOGIN`, `_API_KEY`
