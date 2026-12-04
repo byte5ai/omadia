@@ -46,6 +46,7 @@ export class AnswerRecordGate {
   readonly #held: Array<() => void> = [];
   readonly #consulted = new Set<string>();
   readonly #messages: ColleagueMessage[] = [];
+  readonly #teamKnowledge: string[] = [];
   #verdict: AnswerVerdict | undefined;
 
   /**
@@ -62,6 +63,21 @@ export class AnswerRecordGate {
    */
   noteColleagueMessage(displayName: string, text: string): void {
     this.#messages.push({ name: displayName, text });
+  }
+
+  /**
+   * ADR-0387 item 10 — something the agent kept from what its team read for
+   * it and reused in this turn (a note, recalled context), while its basis
+   * holds. The guard judges the answer against it: the agent may say what its
+   * team reported, and nothing its memory does not hold.
+   */
+  noteTeamKnowledge(text: string): void {
+    if (text.trim().length > 0 && !this.#teamKnowledge.includes(text)) this.#teamKnowledge.push(text);
+  }
+
+  /** What the agent reused of its team's earlier reports in this turn, in order. */
+  get teamKnowledge(): readonly string[] {
+    return [...this.#teamKnowledge];
   }
 
   /** The readable messages of colleagues in this turn, in order. */

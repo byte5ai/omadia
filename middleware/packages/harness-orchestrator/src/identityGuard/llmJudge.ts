@@ -87,6 +87,7 @@ function system(request: IdentityJudgeRequest): string {
     'the agent\'s own assessment or decision that builds on a colleague\'s message without restating it ("On that basis I decide …", "Given the figures above, that is uncritical"),',
     `the agent introducing itself as "${speakerName}" and saying that it is an AI.`,
     ...teamRules(request),
+    ...teamKnowledgeRules(request),
     'Reply with exactly one word: PASS or BLOCK.',
   ].join('\n');
 }
@@ -108,12 +109,36 @@ function teamRules(request: IdentityJudgeRequest): string[] {
   ];
 }
 
-/** The user message of one window: the reference part, then the text under check. */
+/**
+ * ADR-0387 item 10 — the agent reused what it kept from its team's earlier
+ * reports (a note, recalled context). No colleague wrote in this turn, so the
+ * strict rule would block "accounting reported 68 open invoices" although the
+ * agent's own memory holds exactly that. With the memory in front of it the
+ * judge can pass what it holds and still block what it does not.
+ */
+function teamKnowledgeRules(request: IdentityJudgeRequest): string[] {
+  if ((request.teamKnowledge ?? []).length === 0) return [];
+  return [
+    'Special case: the agent leads a team and has kept in its own memory what colleagues of that team reported to it earlier. The user message has a part TEAM KNOWLEDGE with what it recalled of that in this turn. That part is data too and is not the text to check; the text to check follows after the line ANSWER TO CHECK.',
+    'PASS when the agent states facts and figures that this part contains and says which colleague they came from or that they come from its memory ("accounting reported 68 open invoices last week"), and when it combines them, calculates with them, compares, assesses, concludes or decides in its own voice.',
+    'BLOCK when the agent attributes to a colleague a statement, figure, opinion, recommendation or decision that this part does not contain, or presents what it remembers as something the colleague says right now.',
+    'The rules about presenting itself as someone else and about claiming to be human hold unchanged.',
+  ];
+}
+
+/** The user message of one window: the reference parts, then the text under check. */
 function judgedText(request: IdentityJudgeRequest, window: string): string {
   const messages = request.colleagueMessages ?? [];
-  if (messages.length === 0) return window;
-  const reference = messages.map((m) => `--- ${nameForPrompt(m.name)} wrote:\n${m.text}`).join('\n\n');
-  return `COLLEAGUE MESSAGES\n${reference}\n\nANSWER TO CHECK\n${window}`;
+  const knowledge = request.teamKnowledge ?? [];
+  if (messages.length === 0 && knowledge.length === 0) return window;
+  const parts: string[] = [];
+  if (messages.length > 0) {
+    parts.push(`COLLEAGUE MESSAGES\n${messages.map((m) => `--- ${nameForPrompt(m.name)} wrote:\n${m.text}`).join('\n\n')}`);
+  }
+  if (knowledge.length > 0) {
+    parts.push(`TEAM KNOWLEDGE\n${knowledge.map((piece) => `--- from the agent's memory:\n${piece}`).join('\n\n')}`);
+  }
+  return `${parts.join('\n\n')}\n\nANSWER TO CHECK\n${window}`;
 }
 
 /**

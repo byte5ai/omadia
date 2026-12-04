@@ -33,7 +33,8 @@ import { appendToMemoryFile, type MemoryEntry, type MemoryStore } from '@idaria/
 
 import { UNKNOWN_READERS, type LabelSet } from './labels.js';
 import type { DiscretionPort } from './port.js';
-import { teamBasisGone, TeamKnowledgeUnavailableError } from './teamKnowledge.js';
+import { currentAnswerRecordGate } from '../identityGuard/answerRecordGate.js';
+import { hasTeamSource, teamBasisGone, TeamKnowledgeUnavailableError } from './teamKnowledge.js';
 import { mergeSubjectLabels } from './toolFlow.js';
 import { addTurnLabels, currentDiscretion, resolvedTurnLabels } from './turnLabels.js';
 
@@ -89,7 +90,12 @@ export class LabelledMemoryStore implements MemoryStore {
         // ADR-0387 item 9 — a note that keeps what a team member read is not
         // read while nobody in the team holds that system; the note stays.
         basisGone = labels !== undefined && (await teamBasisGone(state, labels));
-        if (labels && !basisGone) addTurnLabels(labels);
+        if (labels && !basisGone) {
+          addTurnLabels(labels);
+          // ADR-0387 item 10 — a note that keeps what the team reported is
+          // the identity judge's reference for what the agent says of it.
+          if (hasTeamSource(labels)) currentAnswerRecordGate()?.noteTeamKnowledge(content);
+        }
       } catch (err) {
         console.error('[discretion] memory note label lookup failed — labelling the turn unreadable:', err);
         addTurnLabels([{ kind: 'context', key: 'unreadable', readers: UNKNOWN_READERS }]);

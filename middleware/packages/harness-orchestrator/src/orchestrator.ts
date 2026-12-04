@@ -321,12 +321,12 @@ import {
 } from './discretion/toolFlow.js';
 import { violationSummary } from './discretion/flowRule.js';
 import { peopleEgressDecision } from './discretion/turnLabels.js';
-import { subjectsWithoutTeamBasis, TEAM_KNOWLEDGE_LEFT_OUT_NOTICE } from './discretion/teamKnowledge.js';
+import { hasTeamSource, subjectsWithoutTeamBasis, TEAM_KNOWLEDGE_LEFT_OUT_NOTICE } from './discretion/teamKnowledge.js';
 import { fieldClassesForTurn, personalFieldsWithheld } from './discretion/fieldRights.js';
 import { FIELD_WITHHELD_NOTICE, renderedAnswerForAudience } from './privacyAudience.js';
 import { answerWithheldText, withheldCauseOf } from './discretion/disclosure.js';
 import { ToolOutputHold } from './toolOutputHold.js';
-import { withoutAnswer } from './identityGuard/answerRecordGate.js';
+import { currentAnswerRecordGate, withoutAnswer } from './identityGuard/answerRecordGate.js';
 import { labelSummary } from './discretion/labels.js';
 import {
   addTurnLabels,
@@ -5053,23 +5053,28 @@ export class Orchestrator {
         ...(this.discretion ? { leaveOut: (subjects: RecallSubjects) => this.recallWithoutTeamBasis(subjects) } : {}),
       });
       // Spec 2042 §5.11 — reusing a written turn adds the labels it kept.
-      await this.labelRecalledTurns(result.included.map((hit) => hit.turnId));
-      // … and so does reusing a memorable …
-      await labelTurnWithSubjects(
-        this.discretion,
-        'memorable',
-        result.recalled?.insights.map((insight) => insight.mkId) ?? [],
+      const reused = unionLabels(
+        await this.labelRecalledTurns(result.included.map((hit) => hit.turnId)),
+        // … and so does reusing a memorable …
+        await labelTurnWithSubjects(
+          this.discretion,
+          'memorable',
+          result.recalled?.insights.map((insight) => insight.mkId) ?? [],
+        ),
+        // … a plan, the labels of the turn that wrote it (#2194) …
+        await this.labelRecalledTurns(
+          (result.recalled?.plans ?? []).flatMap((plan) => (plan.turnId !== undefined ? [plan.turnId] : [])),
+        ),
+        // … and a process, the labels its writes kept.
+        await labelTurnWithSubjects(
+          this.discretion,
+          'process',
+          result.recalled?.processes.map((process) => process.id) ?? [],
+        ),
       );
-      // … a plan, the labels of the turn that wrote it (#2194) …
-      await this.labelRecalledTurns(
-        (result.recalled?.plans ?? []).flatMap((plan) => (plan.turnId !== undefined ? [plan.turnId] : [])),
-      );
-      // … and a process, the labels its writes kept.
-      await labelTurnWithSubjects(
-        this.discretion,
-        'process',
-        result.recalled?.processes.map((process) => process.id) ?? [],
-      );
+      // ADR-0387 item 10 — what the agent recalled of its team's earlier
+      // reports is the identity judge's reference for this turn's answer.
+      if (hasTeamSource(reused)) currentAnswerRecordGate()?.noteTeamKnowledge(result.text);
       console.error(
         `[context] assembled scope=${input.sessionScope ?? '-'} user=${input.userId ?? '-'} pool=${String(result.stats.candidatePool)} included=${String(result.included.length)} excluded=${String(result.excluded.length)} compact=${String(result.stats.compactMode)} tokens=${String(result.stats.tokensUsed)} rendered=${String(result.text.length)}B`,
       );
@@ -12270,8 +12275,8 @@ export class Orchestrator {
    * label set it was written with into this turn (a lookup failure fails
    * closed, see `labelTurnWithSubjects`).
    */
-  private async labelRecalledTurns(turnIds: readonly string[]): Promise<void> {
-    await labelTurnWithSubjects(this.discretion, 'turn', turnIds);
+  private async labelRecalledTurns(turnIds: readonly string[]): Promise<LabelSet> {
+    return labelTurnWithSubjects(this.discretion, 'turn', turnIds);
   }
 
   /** Spec 2042 §5.11 — a memorable keeps the labels of the turn that wrote it. */

@@ -228,6 +228,9 @@ src/
   `answerWithheldText(locale, 'team')`). Kein Löschlauf: kommt die Grundlage zurück, gilt das
   Wissen wieder. Code `discretion/teamKnowledge.ts`; Tests `test/discretion/teamKnowledge*.test.ts`.
   Nicht abgedeckt: Labels von vor dieser Änderung und Verlauf, den ein Kanal selbst mitliefert.
+  Nennt die Leitung gemerktes Team-Wissen mit Herkunft („laut Buchhaltung …“), bekommt der
+  Identity-Judge den wiederverwendeten Text als Vergleich (`teamKnowledge`, Punkt 10): erlaubt ist,
+  was darin steht; geblockt, was dem Kollegen darüber hinaus zugeschrieben wird.
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person

@@ -23,8 +23,10 @@ import type { AssembleForBudgetInput } from '@idaria/orchestrator-extras';
 import {
   MemberBaselineGrantStore,
   NativeToolRegistry,
+  AnswerRecordGate,
   Orchestrator,
   TEAM_KNOWLEDGE_LEFT_OUT_NOTICE,
+  runWithAnswerRecordGate,
   answerWithheldText,
   isAnswerWithheldText,
   readersOf,
@@ -140,9 +142,13 @@ function management(opts: { reachable: () => string[]; retrieverAsks: boolean; a
       },
     },
   } as never);
+  // The identity guard wraps a turn from outside and opens its record gate.
+  const gate = new AnswerRecordGate();
   const ask = () =>
-    agent.chat({ userMessage: 'How many invoices are open?', sessionScope: 'board', userId: 'u-board' } as ChatTurnInput);
-  return { ask, requests, audits, teamLookups: () => teamLookups };
+    runWithAnswerRecordGate(gate, () =>
+      agent.chat({ userMessage: 'How many invoices are open?', sessionScope: 'board', userId: 'u-board' } as ChatTurnInput),
+    );
+  return { ask, requests, audits, teamLookups: () => teamLookups, judgeReference: () => gate.teamKnowledge };
 }
 
 const promptOf = (requests: LlmRequest[]) => JSON.stringify(requests[0]);
@@ -161,6 +167,8 @@ describe('ADR-0387 item 9, end to end: remembered team figures and their basis',
     assert.ok(!promptOf(lead.requests).includes('cannot ask anyone in your team'));
     assert.equal(result.text.includes('68 open invoices'), true);
     assert.equal(lead.teamLookups(), 1, 'the team is looked up once per turn, for recall and egress together');
+    // ADR-0387 item 10 — what it recalled of its team is the identity judge's reference.
+    assert.deepEqual(lead.judgeReference(), [`${FIGURES}\n${OTHER}`]);
   });
 
   it('nobody in the team holds it: the turn is left out, the model is told, its honest answer goes out', async () => {
@@ -176,6 +184,7 @@ describe('ADR-0387 item 9, end to end: remembered team figures and their basis',
     assert.match(prompt, /Thursday/, 'the rest of what it remembers stays');
     assert.match(result.text, /cannot ask anyone in my team/);
     assert.equal(isAnswerWithheldText(result.text), false, 'nothing had to be withheld');
+    assert.deepEqual(lead.judgeReference(), [], 'and the judge gets no figures either');
     assert.equal(lead.teamLookups(), 1, 'the team is looked up once per turn');
   });
 

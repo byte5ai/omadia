@@ -45,6 +45,17 @@ import {
   type ConsultRegistryEntry,
 } from '../../src/consultation/consultationBroker.js';
 import { webPersonaDelivery } from '../_helpers/contributionDelivery.js';
+import {
+  AnswerRecordGate,
+  runWithAnswerRecordGate,
+} from '../../packages/harness-orchestrator/src/identityGuard/answerRecordGate.js';
+import {
+  IdentityGuard,
+  MAX_TEAM_KNOWLEDGE_CHARS,
+  MAX_TEAM_KNOWLEDGE_PIECES,
+  type IdentityJudgeRequest,
+} from '../../packages/harness-orchestrator/src/identityGuard/guard.js';
+import { createLlmIdentityJudge } from '../../packages/harness-orchestrator/src/identityGuard/llmJudge.js';
 
 const LEDGER = '@idaria/agent-odoo-accounting';
 const MEMORY = '@idaria/memory-postgres';
@@ -384,5 +395,141 @@ describe('ADR-0387 item 9: recall leaves out what lost its basis', () => {
   it('the notice for the model names no colleague and no system', () => {
     assert.match(TEAM_KNOWLEDGE_LEFT_OUT_NOTICE, /cannot ask anyone in your team/);
     assert.match(TEAM_KNOWLEDGE_LEFT_OUT_NOTICE, /Do not state or estimate/);
+  });
+});
+
+describe('ADR-0387 item 10: the lead may say what its team reported, from its own memory', () => {
+  const speaker = { kind: 'agent', agentId: 'm', slug: 'management', displayName: 'Management' } as const;
+  const directory = [
+    { agentId: 'm', slug: 'management', displayName: 'Management' },
+    { agentId: 'b', slug: 'accounting', displayName: 'Accounting' },
+  ];
+  const FROM_MEMORY = 'Accounting reported 68 open invoices for Q4. For our size that is uncritical.';
+  const INVENTED_FIGURE = 'Accounting reported 99 open invoices for Q4.';
+  const HONEST = 'I cannot tell you the figure right now: at the moment I cannot ask anyone in my team about it.';
+
+  /**
+   * A stand-in for the judge model that applies the written rules: without a
+   * reference any statement of what a colleague reported is blocked (ADR-0379);
+   * with the agent's team knowledge, only a figure that knowledge does not hold.
+   */
+  function ruleJudge(requests: IdentityJudgeRequest[]) {
+    return {
+      judge: async (request: IdentityJudgeRequest) => {
+        requests.push(request);
+        const attributes = /Accounting (reported|says|recommends)/.test(request.text);
+        if (!attributes) return { verdict: 'pass' as const };
+        const reference = (request.teamKnowledge ?? []).join('\n');
+        const figures = request.text.match(/\d+/g) ?? [];
+        const held = reference.length > 0 && figures.every((figure) => reference.includes(figure));
+        return held ? { verdict: 'pass' as const } : { verdict: 'block' as const };
+      },
+    };
+  }
+
+  /** One turn of the lead: it looks at its note, then answers with `answer`. */
+  async function turn(org: Organisation, answer: string) {
+    const inner = new InMemoryMemoryStore();
+    await inner.createFile(NOTE, FIGURES);
+    const store = new LabelledMemoryStore(inner, fakePort([['memory_file', NOTE, remembered]]).port, 'management');
+    const requests: IdentityJudgeRequest[] = [];
+    const guard = new IdentityGuard({ speaker, directory, judge: ruleJudge(requests) });
+    const gate = new AnswerRecordGate();
+    return leadTurn(org, () =>
+      runWithAnswerRecordGate(gate, async () => {
+        const view = await new MemoryToolHandler(store).handle({ command: 'view', path: NOTE });
+        const egress = await peopleEgressDecision(currentDiscretion());
+        const result = await guard.check(answer, undefined, gate.consulted, gate.colleagueMessages, gate.teamKnowledge);
+        return { view, egress, outcome: result.outcome, reference: gate.teamKnowledge, requests };
+      }),
+    );
+  }
+
+  it('the three steps, with the answer: remembered, basis gone, basis back', async () => {
+    const org = organisation();
+
+    // 1. The basis holds: the lead reads its note and names the figure with its origin.
+    const first = await turn(org, FROM_MEMORY);
+    assert.deepEqual(first.reference, [FIGURES], 'the note is the judge\'s reference');
+    assert.equal(first.outcome, 'pass');
+    assert.equal(first.egress?.allowed, true);
+
+    // 2. The basis is gone: no note, no reference; the honest answer passes
+    //    without a judge, and a figure from somewhere else would be blocked.
+    org.setMember([]);
+    const gone = await turn(org, HONEST);
+    assert.match(gone.view, /^Error: /);
+    assert.deepEqual(gone.reference, []);
+    assert.equal(gone.outcome, 'pass');
+    assert.equal(gone.requests.length, 0, 'it names no colleague, so nothing is judged');
+    const quoting = await turn(org, FROM_MEMORY);
+    assert.equal(quoting.outcome, 'blocked', 'without its memory the strict rule of ADR-0379 holds');
+    assert.equal(quoting.requests[0]?.teamKnowledge, undefined);
+
+    // 3. The basis is back: the same answer as in step 1 goes out again
+    //    (live on 2026-12-04 this was withheld: the judge had no reference).
+    org.setMember([LEDGER]);
+    const back = await turn(org, FROM_MEMORY);
+    assert.deepEqual(back.requests[0]?.teamKnowledge, [FIGURES]);
+    assert.equal(back.outcome, 'pass');
+    assert.equal(back.egress?.allowed, true);
+
+    // And it still invents nothing: a figure its memory does not hold is blocked.
+    assert.equal((await turn(org, INVENTED_FIGURE)).outcome, 'blocked');
+  });
+
+  it('a note without a team mark is no reference: nothing changes for other agents', async () => {
+    const inner = new InMemoryMemoryStore();
+    await inner.createFile(NOTE, FIGURES);
+    const own = unionLabels([boardChat, ledgerDirect]);
+    const store = new LabelledMemoryStore(inner, fakePort([['memory_file', NOTE, own]]).port, 'management');
+    const gate = new AnswerRecordGate();
+    await leadTurn(organisation(), () => runWithAnswerRecordGate(gate, async () => void (await store.readFile(NOTE))));
+    assert.deepEqual(gate.teamKnowledge, []);
+  });
+
+  it('the judge model gets the knowledge as data and the rules for it', async () => {
+    const seen: Array<{ system: string; user: string }> = [];
+    const provider = {
+      id: 'fake',
+      complete: (req: { system?: unknown; messages: Array<{ content: Array<{ text: string }> }> }) => {
+        seen.push({ system: String(req.system), user: req.messages[0]?.content[0]?.text ?? '' });
+        return Promise.resolve({
+          content: [{ type: 'text', text: 'PASS' }],
+          finishReason: 'stop',
+          model: 'fake',
+          usage: { inputTokens: 0, outputTokens: 0 },
+        });
+      },
+    } as never;
+    const guard = new IdentityGuard({ speaker, directory, judge: createLlmIdentityJudge({ provider, model: 'm' }) });
+    assert.equal((await guard.check(FROM_MEMORY, undefined, [], [], [FIGURES])).outcome, 'pass');
+    const { system, user } = seen[0]!;
+    assert.match(system, /has kept in its own memory what colleagues of that team reported to it earlier/);
+    assert.match(system, /PASS when the agent states facts and figures that this part contains and says which colleague they came from/);
+    assert.match(system, /BLOCK when the agent attributes to a colleague a statement, figure, opinion, recommendation or decision that this part does not contain/);
+    assert.match(system, /or presents what it remembers as something the colleague says right now/);
+    assert.ok(!system.includes(FIGURES), 'the knowledge never reaches the instructions');
+    assert.equal(user, `TEAM KNOWLEDGE\n--- from the agent's memory:\n${FIGURES}\n\nANSWER TO CHECK\n${FROM_MEMORY}`);
+
+    // Without it the judge is asked as before.
+    await guard.check(FROM_MEMORY);
+    assert.equal(seen[1]!.user, FROM_MEMORY);
+    assert.doesNotMatch(seen[1]!.system, /TEAM KNOWLEDGE/);
+  });
+
+  it('the knowledge is masked and bounded like the text under check', async () => {
+    const requests: IdentityJudgeRequest[] = [];
+    const guard = new IdentityGuard({
+      speaker,
+      directory,
+      mask: async (t: string) => t.replaceAll('Jane Doe', '[masked]'),
+      judge: { judge: async (request) => (requests.push(request), { verdict: 'pass' as const }) },
+    });
+    const pieces = Array.from({ length: MAX_TEAM_KNOWLEDGE_PIECES + 2 }, (_, i) => `Jane Doe ${String(i)} ${'x'.repeat(MAX_TEAM_KNOWLEDGE_CHARS)}`);
+    await guard.check('Accounting reported it.', undefined, [], [], pieces);
+    const knowledge = requests[0]!.teamKnowledge ?? [];
+    assert.equal(knowledge.length, MAX_TEAM_KNOWLEDGE_PIECES);
+    assert.ok(knowledge.every((piece) => piece.startsWith('[masked] ') && piece.length === MAX_TEAM_KNOWLEDGE_CHARS));
   });
 });

@@ -133,7 +133,7 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
     const text = proseToCheck(answer);
     const result = await emitter
       .guardFor(answer.maskedValues)
-      .check(text, undefined, recordGate.consulted, recordGate.colleagueMessages);
+      .check(text, undefined, recordGate.consulted, recordGate.colleagueMessages, recordGate.teamKnowledge);
     const outcome = await emitter.emit(
       {
         type: 'prose',
@@ -176,6 +176,7 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
       emitter.guardFor(),
       () => recordGate.consulted,
       () => recordGate.colleagueMessages,
+      () => recordGate.teamKnowledge,
     );
     let failure: Exclude<IdentityGuardResult, { outcome: 'pass' }> | undefined;
     let judged = false;
@@ -228,6 +229,7 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
           segment !== undefined && released.length > 0 ? segment : undefined,
           recordGate.consulted,
           recordGate.colleagueMessages,
+          recordGate.teamKnowledge,
         );
         emitter.reportGuardResult(result);
         doneLatency = result.latencyMs;

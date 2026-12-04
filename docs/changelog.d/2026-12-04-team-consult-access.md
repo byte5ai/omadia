@@ -71,3 +71,17 @@ read itself carry no mark, and labels stored before this change are not covered.
 the mark is an optional field in the stored JSON, and a damaged one reads back as unreadable.
 Decided by the task coordinator under the owner's mandate of 2026-12-04, to be confirmed by
 the owner before `main`.
+
+### A lead's answer from remembered team knowledge was withheld by the identity guard
+
+Seen live in `idaria-dev` on 2026-12-04 with the commit above: with the basis back, discretion
+released the remembered figure, and the lead's answer was withheld three times
+(`identity_guard_blocked`, model layer, turns without a consultation). In such a turn no member
+writes, so the judge had nothing to compare with and applied the strict rule of ADR-0379 to
+"accounting reported …". A turn that reuses something that keeps a source read through the team
+(a memory note, recalled context) while its basis holds now hands that text to the judge as
+data (`IdentityJudgeRequest.teamKnowledge`, `AnswerRecordGate.noteTeamKnowledge`), with the rule
+that the lead may state what this part contains and say whose figure it is, and is blocked when
+it attributes to a colleague something the part does not contain or presents a memory as said
+right now. No reference, no change. `labelTurnWithSubjects` now returns the labels it added.
+ADR-0387 item 10.

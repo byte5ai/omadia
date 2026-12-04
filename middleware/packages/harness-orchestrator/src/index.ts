@@ -125,6 +125,7 @@ export type { IdentityGuardResult, IdentityJudge } from './identityGuard/guard.j
 export { checkIdentityDeterministic } from './identityGuard/deterministic.js';
 export type { GuardDirectoryEntry } from './identityGuard/deterministic.js';
 export { maskRestoredValues, withIdentityGuard } from './identityGuard/guardedChatAgent.js';
+export { AnswerRecordGate, runWithAnswerRecordGate } from './identityGuard/answerRecordGate.js';
 // US8 — per-Agent memory scope.
 export { computeMemoryScope } from './registry/index.js';
 export {

@@ -182,6 +182,24 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
      wide rule would change the behaviour of every agent and is a follow-up question of its
      own, with its own ADR.
 
+10. **The lead may say what its team reported, from its own memory.** Seen live on 2026-12-04
+    with item 9: once the basis was back, discretion let the remembered figure through and the
+    identity guard withheld the answer three times. In a later turn no member writes, so the
+    judge has no message to compare with (item 6) and falls back to ADR-0379: "accounting
+    reported 68 open invoices" is a statement of what a colleague said. The same held for every
+    later answer from remembered team knowledge, basis or not. Now, when a turn reuses something
+    that keeps a source read through the team (a note of the memory tool, recalled context) and
+    its basis holds, that text goes to the judge as data (`teamKnowledge`, masked, at most three
+    pieces of 8,000 characters). The rule for it: **pass** when the lead states facts and
+    figures this part contains and says which colleague they came from or that they come from
+    its memory, and when it combines, calculates, compares, assesses, concludes or decides;
+    **block** when it attributes to a colleague a statement, figure, opinion, recommendation or
+    decision this part does not contain, or presents what it remembers as something the
+    colleague says right now. Without such a reference (the basis is gone, or the agent has no
+    team knowledge) nothing changes. Not chosen: making the lead ask afresh whenever the basis
+    holds. It costs a member run for every follow-up, changes what the lead does instead of
+    what it may say, and the harness cannot make a model ask.
+
 **Base modules are held by every agent** (a correction that holds for every consultation, not
 only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
 holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
@@ -247,6 +265,10 @@ The second one also answers what an agent reaches through its direct members (it
   and a channel that hands its own thread history to the model is outside the labels.
 - 🔴 **Bad (accepted):** one more lookup of the team per turn that holds a marked label, and a
   failed lookup makes such knowledge unavailable for that turn (fail closed).
+- 🔴 **Accepted risk — the judge compares with what the lead kept, not with what the member
+  said.** A lead that stored a wrong figure repeats it with the member's name and passes. The
+  reference is the recalled context as a whole when any part of it carries the mark, cut at the
+  bounds above: a figure beyond the cut is blocked although the memory holds it.
 - ⚪ **Neutral:** `consultation` of the team routes reports what the broker would do when a person
   asks the lead, from the same rule (`teamConsultationBlock`): `ready`, `by` (`team`, `grant` or
   `null`) and `reason` (why the assignment alone is not enough, e.g. `lead_is_default_agent`). It
@@ -280,6 +302,6 @@ The second one also answers what an agent reaches through its direct members (it
   `middleware/src/routes/operatorAgentTeams.ts` (`ConsultationReadiness`), wiring in
   `middleware/src/index.ts`.
 - Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
-  `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts`,
+  `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts` (items 9 and 10),
   `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
 - Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

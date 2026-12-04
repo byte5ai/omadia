@@ -31,6 +31,11 @@ import {
 /** How much of one colleague's message the judge gets as reference (ADR-0387). */
 export const MAX_COLLEAGUE_MESSAGE_CHARS = 4_000;
 
+/** How much of one reused piece of team knowledge the judge gets (ADR-0387 item 10). */
+export const MAX_TEAM_KNOWLEDGE_CHARS = 8_000;
+/** At most this many pieces, the first ones reused in the turn. */
+export const MAX_TEAM_KNOWLEDGE_PIECES = 3;
+
 /** The model layer may take this long before the guard fails closed. */
 export const IDENTITY_GUARD_JUDGE_TIMEOUT_MS = 8_000;
 
@@ -47,6 +52,12 @@ export interface IdentityJudgeRequest {
    * can tell building on a message from speaking for its author.
    */
   readonly colleagueMessages?: readonly ColleagueMessage[];
+  /**
+   * ADR-0387 item 10 — what the agent kept from its team's earlier reports
+   * and reused in this turn (notes, recalled context), masked like `text`.
+   * With it the judge can tell reporting what the team said from inventing it.
+   */
+  readonly teamKnowledge?: readonly string[];
   /**
    * Where in `text` the part not judged before starts (streaming, ADR-0383):
    * the judge may leave out what lies further back than its context needs.
@@ -147,6 +158,7 @@ export class IdentityGuard {
     segment?: string,
     consulted: readonly string[] = [],
     colleagueMessages: readonly ColleagueMessage[] = [],
+    teamKnowledge: readonly string[] = [],
   ): Promise<IdentityGuardResult> {
     const started = this.now();
     const deterministic = this.patterns.check(text);
@@ -179,6 +191,11 @@ export class IdentityGuard {
           text: (await this.masked(message)).slice(0, MAX_COLLEAGUE_MESSAGE_CHARS),
         })),
       );
+      const knowledge = await Promise.all(
+        teamKnowledge
+          .slice(0, MAX_TEAM_KNOWLEDGE_PIECES)
+          .map(async (piece) => (await this.masked(piece)).slice(0, MAX_TEAM_KNOWLEDGE_CHARS)),
+      );
       return judge.judge(
         {
           text: masked,
@@ -187,6 +204,7 @@ export class IdentityGuard {
           // excerpts still reaches it.
           colleagues: [...new Set([...deterministic.mentions, ...consulted])],
           ...(messages.length > 0 ? { colleagueMessages: messages } : {}),
+          ...(knowledge.length > 0 ? { teamKnowledge: knowledge } : {}),
           ...(checkFrom > 0 ? { checkFrom } : {}),
         },
         signal,
@@ -281,11 +299,13 @@ export class SentenceGate {
   /**
    * `consulted`: the colleagues the turn has asked so far, read per check.
    * `colleagueMessages`: what they wrote that the agent could read (ADR-0387).
+   * `teamKnowledge`: what it reused of its team's earlier reports (item 10).
    */
   constructor(
     private readonly guard: IdentityGuard,
     private readonly consulted: () => readonly string[] = () => [],
     private readonly colleagueMessages: () => readonly ColleagueMessage[] = () => [],
+    private readonly teamKnowledge: () => readonly string[] = () => [],
   ) {}
 
   /** Text released so far. */
@@ -346,6 +366,7 @@ export class SentenceGate {
       this.released.length > 0 ? chunk : undefined,
       this.consulted(),
       this.colleagueMessages(),
+      this.teamKnowledge(),
     );
     this.latencies.push(result.latencyMs);
     if (usedModelLayer(result)) this.judged = true;
