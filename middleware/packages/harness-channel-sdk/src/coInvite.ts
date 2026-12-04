@@ -53,6 +53,15 @@ export type CoInviteOutcome =
   /** The attempt failed (missing permission, platform error). No secret in `detail`. */
   | { readonly status: 'failed'; readonly detail: string };
 
+/** What the platform did with a request to take a bot out again. Returned, never thrown. */
+export type CoInviteRemoval =
+  /** The bot is no longer in the room. */
+  | { readonly status: 'removed' }
+  /** It was not there. */
+  | { readonly status: 'already_absent' }
+  /** It is still there (no permission, platform error, only a person can). No secret in `detail`. */
+  | { readonly status: 'failed'; readonly detail: string };
+
 export interface ConversationCoInviteProvider {
   /** The channel type this provider serves (`slack`, `teams`). */
   readonly channelType: string;
@@ -62,4 +71,11 @@ export interface ConversationCoInviteProvider {
    * `already_present`.
    */
   invite(request: CoInviteRequest): Promise<CoInviteOutcome>;
+  /**
+   * Optional: take the bot `memberChannelKey` out of the room again. The
+   * kernel asks only for a bot its own `invite` brought in, when the lead
+   * left. `leadChannelKey` is the lead that left. Absent = the channel cannot;
+   * the bot stays and the operator reads that.
+   */
+  remove?(request: CoInviteRequest): Promise<CoInviteRemoval>;
 }

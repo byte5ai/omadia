@@ -28,11 +28,18 @@ interface World {
   runningTeamId?: string | null;
   run?: unknown;
   noProvisioning?: boolean;
+  /** the installs as recorded, for removals */
+  bindings?: { teamId: string; teamsAppId?: string | null; targetKind?: 'team' | 'group-chat' }[];
+  noUninstall?: boolean;
+  uninstallOutcome?: string;
 }
 
 function setup(world: World = {}) {
   const ensured: unknown[] = [];
   const enqueued: unknown[] = [];
+  const uninstalled: unknown[] = [];
+  const cleared: string[] = [];
+  let bindings = world.bindings ?? (world.installedIn ?? [OTHER_TEAM]).map((teamId) => ({ teamId, teamsAppId: 'app-hr' }));
   const identity: TeamsCoInviteIdentity | undefined =
     world.identity === null
       ? undefined
@@ -65,7 +72,32 @@ function setup(world: World = {}) {
             },
             ...(world.noInstallsTable
               ? {}
-              : { installs: { listForAgent: async () => (world.installedIn ?? [OTHER_TEAM]).map((teamId) => ({ teamId })) } }),
+              : {
+                  installs: {
+                    listForAgent: async () => bindings,
+                    remove: async (_agentId: string, teamId: string) => {
+                      const before = bindings.length;
+                      bindings = bindings.filter((b) => b.teamId !== teamId);
+                      return bindings.length < before;
+                    },
+                  },
+                }),
+            uninstall: () =>
+              world.noUninstall
+                ? {}
+                : {
+                    fromTeam: async (input: unknown) => {
+                      uninstalled.push(['team', input]);
+                      return { outcome: world.uninstallOutcome ?? 'removed' };
+                    },
+                    fromChat: async (input: unknown) => {
+                      uninstalled.push(['chat', input]);
+                      return { outcome: world.uninstallOutcome ?? 'removed' };
+                    },
+                  },
+            clearTeamInstall: async (agentId: string) => {
+              cleared.push(agentId);
+            },
             isProvisionerInstalled: () => world.provisioner ?? true,
             supportsChatInstall: () => world.chatInstall ?? true,
           },
@@ -78,7 +110,15 @@ function setup(world: World = {}) {
       scopeId: TEAM,
       ...overrides,
     });
-  return { provider, invite, ensured, enqueued };
+  const remove = (overrides: Record<string, unknown> = {}) =>
+    provider.remove!({
+      conversationId: CHANNEL,
+      leadChannelKey: '28:mgmt-app',
+      memberChannelKey: '28:hr-app',
+      scopeId: TEAM,
+      ...overrides,
+    });
+  return { provider, invite, remove, ensured, enqueued, uninstalled, cleared, bindings: () => bindings };
 }
 
 describe('Teams co-invite provider (kernel)', () => {
@@ -164,5 +204,47 @@ describe('Teams co-invite provider (kernel)', () => {
     assert.deepEqual(refused, { status: 'failed', detail: 'Teams install refused: already running' });
     const failedRun = await setup({ run: { status: 'failed', reason: 'consent_missing' } }).invite();
     assert.deepEqual(failedRun, { status: 'failed', detail: 'Teams install failed: consent_missing' });
+  });
+
+  describe('taking a member out again', () => {
+    it('removes the app from the team, then the binding; the identity keeps its other installs', async () => {
+      const t = setup({ installedIn: [OTHER_TEAM, TEAM] });
+      assert.deepEqual(await t.remove(), { status: 'removed' });
+      assert.deepEqual(t.uninstalled, [['team', { teamId: TEAM, teamsAppId: 'app-hr' }]]);
+      assert.deepEqual(t.bindings().map((b) => b.teamId), [OTHER_TEAM]);
+      assert.deepEqual(t.cleared, [], 'still installed elsewhere');
+    });
+
+    it('walks the identity back when it was the last install', async () => {
+      const t = setup({ installedIn: [TEAM] });
+      assert.deepEqual(await t.remove(), { status: 'removed' });
+      assert.deepEqual(t.cleared, ['agent-hr']);
+    });
+
+    it('removes from a chat through the chat removal', async () => {
+      const t = setup({ bindings: [{ teamId: CHAT, teamsAppId: 'app-hr', targetKind: 'group-chat' }] });
+      assert.deepEqual(await t.remove({ conversationId: CHAT, scopeId: undefined }), { status: 'removed' });
+      assert.deepEqual(t.uninstalled, [['chat', { chatId: CHAT, teamsAppId: 'app-hr' }]]);
+    });
+
+    it('is `already_absent` for an install nobody recorded, and when the platform says so', async () => {
+      const unknown = setup({ installedIn: [OTHER_TEAM] });
+      assert.deepEqual(await unknown.remove(), { status: 'already_absent' });
+      assert.deepEqual(unknown.uninstalled, []);
+      const absent = setup({ installedIn: [TEAM], uninstallOutcome: 'already-absent' });
+      assert.deepEqual(await absent.remove(), { status: 'already_absent' });
+      assert.deepEqual(absent.bindings(), [], 'the binding is dropped either way');
+    });
+
+    it('fails, and keeps the binding, when the connector cannot remove or the record cannot name the app', async () => {
+      const old = setup({ installedIn: [TEAM], noUninstall: true });
+      assert.equal((await old.remove()).status, 'failed');
+      assert.equal(old.bindings().length, 1);
+      const noApp = setup({ bindings: [{ teamId: TEAM, teamsAppId: null }] });
+      assert.equal((await noApp.remove()).status, 'failed');
+      assert.deepEqual(noApp.uninstalled, []);
+      assert.equal((await setup({ noInstallsTable: true }).remove()).status, 'failed');
+      assert.equal((await setup({ installedIn: [TEAM] }).remove({ memberChannelKey: '28:nobody' })).status, 'failed');
+    });
   });
 });

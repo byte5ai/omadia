@@ -61,11 +61,15 @@ Chosen option: **A**.
      the deliberate entry stays `bot_added`.
 2. **Who is asked for.** The **direct** members of that agent's team, in the order they were
    added. For each, in this order:
-   - **Availability.** The member must be enabled and available to the person who added the
-     lead, in that channel type, by the same rule as a routed turn (`ManagementRouter.isAvailable`).
-     The person is `addedBy` of the event as a routing principal. When the channel names no
-     inviter, only a member available to everyone passes. Otherwise: `not_available`, and the
-     channel is not asked.
+   - **The lead's availability, not the member's** (owner decision 2026-12-04, with
+     [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)).
+     A team hangs on its lead: the members come along when the person who added the lead may
+     use the **lead**, in that channel type, by the same rule as a routed turn
+     (`ManagementRouter.isAvailable`). The person is `addedBy` of the event as a routing
+     principal. When the channel names no inviter, only a lead available to everyone brings
+     its team. Otherwise every member is `not_available`, with the reason in `detail`, and the
+     channel is not asked. The member's own availability is not asked; a member that is
+     disabled does not come.
    - **Who the person is.** A channel that verified the person's e-mail states it, and the
      principal is `user:<e-mail>` as for a routed turn. Teams names the inviter by Entra
      object id only. The kernel then asks what it already knows about people, the Entra
@@ -95,7 +99,7 @@ Chosen option: **A**.
    or a `failed` outcome (a call that timed out in the kernel may still complete on the
    platform). Any other `bot_added` of that member is a person inviting that agent, and its
    direct members are asked for, also later in a conversation it once came along into.
-5. **The record.** `conversation_team_invites` (migration 0130) keeps one row per (channel
+5. **The record.** `conversation_team_invites` (migrations 0130, 0131) keeps one row per (channel
    type, conversation, lead, member): `status`, `detail`, `invite_url`, `invited_by`. It holds
    no message content and no credential.
    - `GET /api/v1/operator/agents/:slug/team/invitations` lists what a lead caused, newest
@@ -109,22 +113,58 @@ Chosen option: **A**.
 6. **Audit.** One entry `agent.team_invite` per event, actor `system:team-invite`, target
    `agent:<lead>`: channel type, conversation, the inviting principal and the outcome per
    member.
-7. **No substitute, no kernel-side presence.** Where a member's bot is not in the
-   conversation, the member is not in the conversation. It does not speak through the lead's
-   bot and the kernel keeps no second notion of "present".
-   - The lead can still **ask** such a member when a consultation grant allows it. Then
-     ADR-0379 applies unchanged: the member answers through its own bot, or, where it has
-     none there, is not consulted.
+7. **No substitute.** Where a member's bot is not in the conversation, the member is not in
+   the conversation. It does not speak through the lead's bot.
+   - The lead can still **ask** a member of its team (ADR-0387). ADR-0379 applies unchanged:
+     the member answers through its own bot, or, where it has none there, is not consulted.
    - So on a platform without the capability the operator reads `unsupported` or
      `needs_human` and adds the bots, and until then the team is not there. That is said, not
      papered over.
-8. **Leaving.** The kernel removes no bot. When the lead's bot is removed from a conversation
-   its members stay until a person removes them; each is an agent of its own that people may
-   have started to talk to. Removing a team edge changes no conversation either. The rows stay
-   as history and go with the agent's purge.
-9. **Nothing else reads it.** Being co-invited gives a member no binding, no selection and no
-   right. A message to its bot is routed and checked for availability like any other
-   (ADR-0012 item 3 and 4, ADR-0028 for channel-triggered workflows).
+8. **The room, and who may address a member in it** (owner decision 2026-12-04: "agentic
+   teams are coupled to human teams through the agents and their links").
+   - **The room** is where the lead was added and the member came along: the co-invitation
+     record while it is `invited` or `already_present`. The channel says what a room is. It
+     states `scopeId` on its membership events and with every routed turn
+     (`ChannelRouteContext.scopeId`) when the room is wider than the conversation, as in Teams,
+     where an app is installed per team and every channel of the team is one room. Without
+     `scopeId` the conversation is the room.
+   - **The exception.** In that room, a person who may use the **lead** may address the
+     member directly (its own bot, an explicit address, a stored selection). Everywhere else
+     the member's own availability decides, as ADR-0012 item 4 says: a one-to-one chat with the
+     member, another team or channel, the web chat.
+   - **How it is checked.** The management router knows no team. When the addressed agent is
+     not available to the sender itself, it asks one installed question
+     (`setTeamRoomAccess`): with which leads did this agent come along into this room? The
+     kernel answers from the record (`coupledRooms.ts`), and the router checks each lead like
+     any routing target: live, enabled, the channel, then the sender. A binding or a default
+     entry never takes this path.
+   - **Fail closed.** No installed question, no room stated by the channel, no settled record,
+     a team edge that is gone, a lead that is disabled or deleted, a records read that failed:
+     no exception. The person gets the ordinary `agent_not_available` notice naming the member;
+     the notice does not say why (ADR-0382). The reason is in the routing log and in the
+     record.
+   - **It ends at once** when the member is taken out of the team (the operator route reloads
+     the rooms), when the lead or the member is deleted or disabled, and when the lead's or the
+     member's bot leaves the room (below). The records are held in memory and reloaded after
+     each of these and every 30 seconds for changes made by another instance.
+   - The person's principal is the routed turn's own, the one every availability check uses.
+     No second resolution of who somebody is.
+9. **Leaving.** A channel that can tell says which of its bots left
+   (`MembersRemovedEvent.removedBotChannelKeys`).
+   - **The lead leaves:** every record it led in that room becomes `ended`; the exception of
+     item 8 is gone. The kernel then takes out again the member bots **its own request brought
+     in** (`brought_by_kernel`), through the optional `ConversationCoInviteProvider.remove`. A
+     bot that was there before, or that a person added, stays: it is not the kernel's to
+     remove, and it is addressed by its own availability from then on. The record says what
+     became of each: taken out, could not be taken out and why, or the channel cannot.
+   - **A member leaves:** its own record becomes `ended`. Nothing else changes.
+   - **The lead comes back:** `ended` is not settled, so its team is asked for again.
+   - Removing a team edge takes no bot out of any room. It ends the exception; the bots stay
+     until a person removes them.
+   - The rows stay as history and go with the agent's purge. Audit: `agent.team_invite`.
+10. **Nothing else reads it.** Being co-invited gives a member no binding, no selection, no
+    grant and no right outside the room. A message to its bot is routed like any other
+    (ADR-0012 item 3, ADR-0028 for channel-triggered workflows).
 
 **Departure from the first sketch.** The task's sketch let a member without a bot count as
 "present in the kernel's sense, reachable through the lead, contribution with attribution".
@@ -157,6 +197,9 @@ hand-maintained list. So the kernel registers the `teams` provider itself:
   provisioning chain, which creates an Entra app and a bot.
 - It refuses what the operator route refuses (a run of that agent towards another target, a
   second target without the bindings table) and uses no permission that route does not use.
+- Taking a member out again (`remove`) is the operator's
+  `DELETE /operator/agents/:slug/teams/:teamId` in the same order: the Graph removal, the
+  binding, then the identity's state when no install is left.
 - The run is awaited within the kernel's bound. A run that takes longer is recorded `failed`
   and becomes `invited` when the member's `bot_added` arrives (item 4).
 
@@ -173,14 +216,21 @@ effect by putting those agents into the team of the agent that is invited.
 
 - 🟢 **Good:** on Teams and Slack one invitation brings the team; elsewhere the operator sees
   per member what a person has to do, with a link where the platform has one.
-- 🟢 **Good:** a member never reaches people it is not available to, and never appears under
-  another agent's bot.
+- 🟢 **Good:** a human team gets an agent and with it that agent's team, in the place where
+  the team works, and nowhere else. A member never appears under another agent's bot.
+- 🟢 **Good:** what the kernel brought into a room it takes out again; nothing is left behind
+  that only an operator would know to clean up.
 - 🟢 **Good:** the kernel has no channel cases; a new platform is a provider.
 - 🔴 **Bad (accepted):** nothing happens until each channel plugin states `botChannelKey` and
   registers a provider. The kernel part ships first.
-- 🔴 **Bad (accepted):** availability is checked against the inviting person, not against
-  everyone in the room. A member can sit in a conversation with people who may not address
-  it; each of their messages to it is refused by routing as before.
+- 🔴 **Bad (accepted):** a member's own availability no longer keeps it out of a room its lead
+  is invited to. An operator who wants a member kept from certain people keeps the lead from
+  them, or keeps the member out of the team. Inside the room the check is per sender: who may
+  not use the lead is refused on every message.
+- 🔴 **Bad (accepted):** the room exception is a second way an agent becomes addressable. It
+  is bounded to the record of one room and one lead, and the router still decides.
+- 🔴 **Bad (accepted):** a room lives up to 30 seconds longer on another instance than on the
+  one that ended it.
 - 🔴 **Bad (accepted):** on Discord and Telegram "automatically" means "told what to click".
 - 🔴 **Bad (accepted):** a person who adds a member by hand within ten minutes of a failed
   attempt does not bring that member's own team; the kernel cannot tell the two apart.
@@ -208,10 +258,13 @@ effect by putting those agents into the team of the agent that is invited.
 ## More Information
 
 - `middleware/packages/harness-channel-sdk/src/coInvite.ts`, `membershipEvent.ts`
-  (`botChannelKey`, `scopeId`), `middleware/src/agentTeams/teamsCoInviteProvider.ts`, `coreApi.ts` (`registerCoInviteProvider`);
+  (`botChannelKey`, `scopeId`, `removedBotChannelKeys`), `channelRouting.ts`
+  (`ChannelRouteContext`), `middleware/src/agentTeams/coupledRooms.ts`,
+  `middleware/packages/harness-orchestrator/src/routing/managementRouter.ts`
+  (`setTeamRoomAccess`), `middleware/migrations/0131_team_invite_rooms.sql`, `middleware/src/agentTeams/teamsCoInviteProvider.ts`, `coreApi.ts` (`registerCoInviteProvider`);
   `middleware/src/agentTeams/teamCoInvite.ts`, `agentTeamStore.ts`;
   `middleware/src/channels/{coreApi,scopedCoreApi,channelRegistry}.ts`;
   `middleware/src/routes/operatorAgentTeams.ts`; `middleware/migrations/0130_agent_teams.sql`.
-- Tests: `middleware/test/teamCoInvite.test.ts`, `teamsCoInviteProvider.test.ts`, `agentTeams.pg.test.ts`,
+- Tests: `middleware/test/teamCoInvite.test.ts`, `teamRoomRouting.test.ts`, `teamsCoInviteProvider.test.ts`, `agentTeams.pg.test.ts`,
   `coreApiOptionalCapabilities.test.ts`, `scopedCoreApi.test.ts`.
 - Related: ADR 0012, ADR 0018, ADR 0028, ADR 0134, ADR 0379, ADR 0382, ADR 0384.

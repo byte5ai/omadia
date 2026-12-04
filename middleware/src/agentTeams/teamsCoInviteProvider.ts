@@ -18,7 +18,12 @@
  * guess the team from a channel.
  */
 
-import type { CoInviteOutcome, CoInviteRequest, ConversationCoInviteProvider } from '@idaria/channel-sdk';
+import type {
+  CoInviteOutcome,
+  CoInviteRemoval,
+  CoInviteRequest,
+  ConversationCoInviteProvider,
+} from '@idaria/channel-sdk';
 
 import { isChatTarget, resolveTeamsInstallTarget, type TeamsTargetKind } from '../platform/teamsInstallTarget.js';
 
@@ -61,7 +66,25 @@ export interface TeamsCoInviteDeps {
           runningTeamId(agentId: string): string | null;
         };
         /** Absent before migration 0051: one target per agent is all that is recorded. */
-        readonly installs?: { listForAgent(agentId: string): Promise<readonly { readonly teamId: string }[]> };
+        readonly installs?: {
+          listForAgent(
+            agentId: string,
+          ): Promise<
+            readonly {
+              readonly teamId: string;
+              readonly teamsAppId?: string | null;
+              readonly targetKind?: TeamsTargetKind;
+            }[]
+          >;
+          remove(agentId: string, teamId: string): Promise<boolean>;
+        };
+        /** The connector's removals, each present only when the installed connector has it. */
+        readonly uninstall?: () => {
+          readonly fromTeam?: (input: { teamId: string; teamsAppId: string }) => Promise<{ readonly outcome: string }>;
+          readonly fromChat?: (input: { chatId: string; teamsAppId: string }) => Promise<{ readonly outcome: string }>;
+        };
+        /** Walk the identity back when no install is left (as the operator's removal does). */
+        readonly clearTeamInstall?: (agentId: string) => Promise<unknown>;
         readonly isProvisionerInstalled: () => boolean;
         readonly supportsChatInstall: () => boolean;
       }
@@ -151,6 +174,36 @@ export function createTeamsCoInviteProvider(deps: TeamsCoInviteDeps): Conversati
         targetKind: target.kind,
       });
       return runOutcome(await provisioning.runner.enqueue({ agentId, teamId: target.id, targetKind: target.kind }));
+    },
+
+    /**
+     * Take the member's app out of the room again, as the operator's
+     * `DELETE /operator/agents/:slug/teams/:teamId` does: the Graph removal
+     * first, then the binding, then the identity's state when nothing is left.
+     */
+    async remove(request: CoInviteRequest): Promise<CoInviteRemoval> {
+      const provisioning = deps.provisioning();
+      if (!provisioning?.installs) return { status: 'failed', detail: 'Teams installs are not recorded on this instance' };
+      const agentId = deps.agentIdForBotKey(request.memberChannelKey);
+      if (agentId === undefined) return { status: 'failed', detail: 'the bot belongs to no agent' };
+      const target = resolveTeamsInstallTarget(request.scopeId ?? request.conversationId);
+      if (!target.ok) return { status: 'failed', detail: 'the room is neither a team nor a chat' };
+      const binding = (await provisioning.installs.listForAgent(agentId)).find((entry) => entry.teamId === target.id);
+      if (!binding) return { status: 'already_absent' };
+      if (!binding.teamsAppId) return { status: 'failed', detail: 'the install carries no Teams app id' };
+      const kind = binding.targetKind ?? target.kind;
+      const uninstall = provisioning.uninstall?.() ?? {};
+      const result = isChatTarget(kind)
+        ? await uninstall.fromChat?.({ chatId: target.id, teamsAppId: binding.teamsAppId })
+        : await uninstall.fromTeam?.({ teamId: target.id, teamsAppId: binding.teamsAppId });
+      if (!result) {
+        return { status: 'failed', detail: 'the Microsoft 365 connector on this instance cannot remove an app; remove the agent there by hand' };
+      }
+      await provisioning.installs.remove(agentId, target.id);
+      if ((await provisioning.installs.listForAgent(agentId)).length === 0) {
+        await provisioning.clearTeamInstall?.(agentId);
+      }
+      return result.outcome === 'already-absent' ? { status: 'already_absent' } : { status: 'removed' };
     },
   };
 }

@@ -19,10 +19,10 @@ routes as before. Deleting an agent ends its team edges.
 
 **Co-invitation (ADR-0386).** When a channel reports `bot_added` with the new optional
 `botChannelKey` and that bot belongs to a lead, the kernel asks for each direct member: it must
-be available to the person who invited, have a bot of its own on that channel, and the channel
+be in service, have a bot of its own on that channel, and the channel
 must offer the new optional capability `core.registerCoInviteProvider?.()`
 (`ConversationCoInviteProvider`, channel-sdk 0.3.25). The outcome per member (`invited`,
-`already_present`, `needs_human`, `no_own_bot`, `not_available`, `unsupported`, `failed`) is
+`already_present`, `needs_human`, `no_own_bot`, `not_available`, `unsupported`, `failed`, `ended`) is
 kept in `conversation_team_invites`, read through `GET …/agents/:slug/team/invitations`, and
 audited as `agent.team_invite`. A member never speaks through another bot, and the kernel
 removes no bot.
@@ -31,6 +31,17 @@ removes no bot.
 display_name, short_description, accent_color, avatar: { etag, url } | null }` per agent, the
 same values as `GET …/:slug/identity` resolves, so the org chart draws its cards without one
 request per agent. The single-agent route is unchanged.
+
+**The team hangs on its lead (owner decisions of 2026-12-04, migration
+`0131_team_invite_rooms.sql`).** Members come along when the person who added the lead may use
+the lead; the member's own availability is not asked. In the room the lead was added to (in
+Teams the whole team, `scope_id`), people who may use the lead may address the members
+directly; everywhere else a member's own availability decides. The router asks one installed
+question for this (`setTeamRoomAccess`) and holds no team. When the lead's bot leaves, the
+records become `ended`, the exception is gone, and the kernel takes out the member bots its own
+request brought in (`ConversationCoInviteProvider.remove`, for Teams the same steps as the
+operator's removal). Channel SDK 0.3.26: `scopeId` on every membership event,
+`MembersRemovedEvent.removedBotChannelKeys`, `ChannelRouteContext.conversationId`/`scopeId`.
 
 A person Teams names only by Entra object id is identified through the kernel's Entra directory
 (ADR-0300); someone it does not know is matched by nothing but "everyone", and the record says

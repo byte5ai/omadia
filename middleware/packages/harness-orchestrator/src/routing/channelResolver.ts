@@ -63,6 +63,10 @@ export interface ResolveContext {
   readonly explicitSlug?: string;
   /** Locale for the notice text (`de`, `en`); German by default. */
   readonly locale?: string;
+  /** ADR-0386 — the conversation the turn happens in, when `channelKey` is the agent's own bot. */
+  readonly conversationId?: string;
+  /** ADR-0386 — the container of that conversation where bots are installed per container (Teams: the team). */
+  readonly scopeId?: string;
 }
 
 export interface ChannelResolverOptions {
@@ -115,6 +119,14 @@ export class ChannelResolver {
       ...(context.principal !== undefined ? { principal: context.principal } : {}),
       ...(context.explicitSlug !== undefined ? { explicitSlug: context.explicitSlug } : {}),
       ...(explicitAgentId !== undefined ? { explicitAgentId } : {}),
+      ...(context.conversationId !== undefined || context.scopeId !== undefined
+        ? {
+            room: {
+              ...(context.conversationId !== undefined ? { conversationId: context.conversationId } : {}),
+              ...(context.scopeId !== undefined ? { scopeId: context.scopeId } : {}),
+            },
+          }
+        : {}),
     });
     const turn = {
       channelType,

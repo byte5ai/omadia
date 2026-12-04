@@ -348,6 +348,8 @@ describe('operator teams router (ADR-0384)', () => {
       {
         channelType: 'slack',
         conversationId: 'C1',
+        scopeId: null,
+        broughtByKernel: false,
         leadAgentId: 'id-management',
         memberAgentId: 'id-hr',
         status: 'needs_human',
@@ -365,6 +367,7 @@ describe('operator teams router (ADR-0384)', () => {
         conversation_id: 'C1',
         lead: 'management',
         member: 'hr',
+        scope_id: null,
         status: 'needs_human',
         detail: 'private channel',
         invite_url: 'https://example.org/add',

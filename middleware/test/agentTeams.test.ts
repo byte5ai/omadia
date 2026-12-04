@@ -82,7 +82,19 @@ describe('agent teams: who reads the relation', () => {
     /\bteamViewOf\b/,
     /\bteamPairsOf\b/,
     /\bTeamCoInvite\b/,
+    /\bCoupledRooms\b/,
+    /\bcoupledRooms\b/,
   ];
+
+  it('the router reads no team: it asks one installed question about a room', async () => {
+    for (const file of ['routing/managementRouter.ts', 'routing/channelResolver.ts']) {
+      const text = await readFile(join(MIDDLEWARE, 'packages/harness-orchestrator/src', file), 'utf8');
+      assert.ok(!TEAM_ACCESS.some((pattern) => pattern.test(text)), file);
+    }
+    const index = await readFile(join(MIDDLEWARE, 'src/index.ts'), 'utf8');
+    assert.equal(index.match(/setTeamRoomAccess\(/g)?.length, 1, 'installed in one place');
+    assert.equal(index.match(/coupledRooms\.leadsOf\(/g)?.length, 1, 'answered from the co-invitation record only');
+  });
 
   it('the guard sees every way of reaching the relation', () => {
     const samples = [
@@ -126,6 +138,9 @@ describe('agent teams: who reads the relation', () => {
     const allowed = new Set([
       'src/agentTeams/agentTeamStore.ts',
       'src/agentTeams/teamCoInvite.ts',
+      // ADR-0386 — the rooms a member is reached in through its lead. The
+      // router asks it one question and knows no team itself.
+      'src/agentTeams/coupledRooms.ts',
       'src/agentTeams/teamView.ts',
       'src/routes/operatorAgentTeams.ts',
       'src/routes/operatorAgents.ts',
@@ -161,6 +176,8 @@ describe('agent teams: who reads the relation', () => {
       'agentTeams: agentTeamStore,',
       'agentTeams: agentTeamStore,',
       "const agentTeamStore = new AgentTeamStore(() => serviceRegistry.get<Pool>('graphPool'));",
+      // ADR-0386 — the index of coupled rooms, read by the router's one question
+      'const coupledRooms = new CoupledRooms({ store: agentTeamStore, log: (m) => console.log(m) });',
       // ADR-0387 — the consultation broker: does the asking agent lead the
       // asked one directly, and which lead → member pairs is `consult` offered
       // for? Nothing else of the relation reaches a turn.

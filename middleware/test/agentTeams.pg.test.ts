@@ -30,6 +30,7 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
 });
 
 const MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0130_agent_teams.sql');
+const ROOMS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0131_team_invite_rooms.sql');
 const SCHEMA = `agentteams_${String(process.pid)}`;
 
 describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
@@ -51,9 +52,11 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
         deleted_at timestamptz,
         config_revisions jsonb NOT NULL DEFAULT '{}'::jsonb
       )`);
-    const sql = await readFile(MIGRATION, 'utf8');
-    await pool.query(sql);
-    await pool.query(sql);
+    for (const file of [MIGRATION, ROOMS_MIGRATION]) {
+      const sql = await readFile(file, 'utf8');
+      await pool.query(sql);
+      await pool.query(sql);
+    }
     teams = new AgentTeamStore(pool);
     config = new ConfigStore(pool);
   });
@@ -182,6 +185,8 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       detail: null,
       inviteUrl: null,
       invitedBy: null,
+      scopeId: null,
+      broughtByKernel: true,
     });
     await pool.query('DELETE FROM agents WHERE id = $1', [id('hr')]);
     assert.deepEqual(await teams.listEdges(), []);
@@ -206,6 +211,8 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       leadAgentId: id('management'),
       memberAgentId: id('hr'),
       inviteUrl: null,
+      scopeId: null,
+      broughtByKernel: false,
     };
     const first = await teams.recordInvite({
       ...base,
@@ -229,5 +236,65 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       ),
       /conversation_team_invites_status_check/,
     );
+  });
+
+  describe('coupled rooms (migration 0131)', () => {
+    const invite = (member: string, overrides: Record<string, unknown> = {}) =>
+      teams.recordInvite({
+        channelType: 'teams',
+        conversationId: '19:general@thread.tacv2',
+        scopeId: 'team-1',
+        leadAgentId: id('management'),
+        memberAgentId: id(member),
+        status: 'invited',
+        detail: null,
+        inviteUrl: null,
+        invitedBy: 'user:marta@example.org',
+        broughtByKernel: true,
+        ...overrides,
+      });
+
+    it('lists a settled co-invitation while its team edge exists, and no longer after', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await teams.addMember(id('management'), id('accounting'), 'op');
+      const stored = await invite('hr');
+      assert.equal(stored.scopeId, 'team-1');
+      assert.equal(stored.broughtByKernel, true);
+      await invite('accounting', { status: 'needs_human', broughtByKernel: false });
+      assert.deepEqual((await teams.listCoupledRooms()).map((r) => r.memberAgentId), [id('hr')]);
+      // Out of the team: the room is gone with the next read, the row stays.
+      await teams.removeMember(id('management'), id('hr'));
+      assert.deepEqual(await teams.listCoupledRooms(), []);
+      assert.equal((await teams.invitesOfLead(id('management'))).length, 2);
+    });
+
+    it('is gone when the lead or the member is deleted', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await invite('hr');
+      await pool.query('UPDATE agents SET deleted_at = now() WHERE id = $1', [id('management')]);
+      assert.deepEqual(await teams.listCoupledRooms(), []);
+    });
+
+    it('ends by the scope or the conversation the event named, for the lead or the member', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await teams.addMember(id('management'), id('accounting'), 'op');
+      await invite('hr');
+      await invite('accounting', { status: 'already_present', broughtByKernel: false });
+      assert.deepEqual(await teams.endInRoom('teams', ['another-team'], id('management'), 'lead', 'member'), []);
+      assert.deepEqual(await teams.endInRoom('slack', ['team-1'], id('management'), 'lead', 'member'), []);
+      // The member leaves, named by the conversation.
+      const one = await teams.endInRoom('teams', ['19:general@thread.tacv2'], id('accounting'), 'lead', 'member');
+      assert.deepEqual(one.map((r) => [r.memberAgentId, r.status, r.detail]), [[id('accounting'), 'ended', 'member']]);
+      // The lead leaves, named by the scope from another channel of the team.
+      const rest = await teams.endInRoom('teams', ['team-1', '19:other@thread.tacv2'], id('management'), 'lead', 'member');
+      assert.deepEqual(rest.map((r) => [r.memberAgentId, r.status, r.detail, r.broughtByKernel]), [
+        [id('hr'), 'ended', 'lead', true],
+      ]);
+      assert.deepEqual(await teams.listCoupledRooms(), []);
+      await teams.noteOnInvite(rest[0]!, 'lead; the member was taken out with it');
+      const after = (await teams.invitesOfLead(id('management'))).find((r) => r.memberAgentId === id('hr'));
+      assert.equal(after?.detail, 'lead; the member was taken out with it');
+      assert.equal(after?.status, 'ended');
+    });
   });
 });

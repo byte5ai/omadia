@@ -173,6 +173,7 @@ import {
   ManagementRouter,
   emitterOf,
   setRoleMembership,
+  setTeamRoomAccess,
   speakerFor,
   speakerOf,
 } from '@idaria/orchestrator';
@@ -762,6 +763,7 @@ import { currentDispatchCaller, looksUnauthorized, turnContext } from '@idaria/o
 import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
 import { AgentTeamStore } from './agentTeams/agentTeamStore.js';
+import { CoupledRooms } from './agentTeams/coupledRooms.js';
 import { teamPairsOf } from './agentTeams/teamView.js';
 import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
 import {
@@ -1854,6 +1856,12 @@ async function main(): Promise<void> {
     log: (m) => console.log(m),
   });
   serviceRegistry.provide('discretion', discretionStore);
+  // ADR-0386 — the rooms in which a member may be addressed by people who may
+  // use its lead. The router asks this one question; the lead it is given is
+  // checked by the router like any agent.
+  const coupledRooms = new CoupledRooms({ store: agentTeamStore, log: (m) => console.log(m) });
+  coupledRooms.start();
+  setTeamRoomAccess((agentId, channelType, room) => coupledRooms.leadsOf(channelType, room, agentId));
   // ADR-0386 — the co-invitation of a team when its lead's own bot is added
   // to a conversation.
   new TeamCoInvite({
@@ -1871,6 +1879,14 @@ async function main(): Promise<void> {
       serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.channelIdentityFor(slug, channelType)
         ?.channelKey,
     isAvailableTo: isAgentAvailableTo,
+    isInService: (agentId) => {
+      const agent = serviceRegistry
+        .get<MultiOrchestratorRegistry>('orchestratorRegistry')
+        ?.routingView()
+        .agentById(agentId);
+      return agent !== undefined && !agent.deleted && agent.status === ADDRESSABLE_STATUS;
+    },
+    onRoomsChanged: () => coupledRooms.refresh(),
     providerFor: (channelType) => coInviteProviderRegistry.get(channelType),
     // ADR-0300 — a Teams person is known by the Entra directory the Teams
     // plugin feeds; the kernel asks nobody else who an object id is.
@@ -1905,6 +1921,16 @@ async function main(): Promise<void> {
           store,
           runner,
           ...(installs ? { installs } : {}),
+          uninstall: () => {
+            const provisioner = getTeamsProvisioner(serviceRegistry);
+            const fromTeam = provisioner?.uninstallFromTeam;
+            const fromChat = provisioner?.uninstallFromChat;
+            return {
+              ...(fromTeam ? { fromTeam: (input) => fromTeam.call(provisioner, input) } : {}),
+              ...(fromChat ? { fromChat: (input) => fromChat.call(provisioner, input) } : {}),
+            };
+          },
+          ...(store.clearTeamInstall ? { clearTeamInstall: (agentId: string) => store.clearTeamInstall!(agentId) } : {}),
           isProvisionerInstalled: () => serviceRegistry.has('teamsProvisioner'),
           supportsChatInstall: () => supportsChatInstall(getTeamsProvisioner(serviceRegistry)),
         };
@@ -5465,7 +5491,11 @@ async function main(): Promise<void> {
       getConfigStore: () => serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
       teamStore: agentTeamStore,
       consultationStore,
-      onTeamChanged: () => consultationBroker.refresh(),
+      // A team edit changes whom the lead may ask (ADR-0387) and who is
+      // reached through it in a room (ADR-0386): both follow at once.
+      onTeamChanged: async () => {
+        await Promise.all([consultationBroker.refresh(), coupledRooms.refresh()]);
+      },
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

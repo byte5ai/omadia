@@ -3,12 +3,15 @@
  * conversation, the lead's team members come along where the platform allows
  * it, and the operator sees what happened to each of them.
  *
- * The kernel decides who is asked for (direct members of the team, available
- * to the person who invited, with a bot of their own on that channel). The
- * channel plugin's {@link ConversationCoInviteProvider} says what the platform
- * did. Nothing here lets a member speak through another bot, and nothing here
- * is read when a turn is routed: a member that came along is addressed, and
- * checked for availability, like any other agent.
+ * The team hangs on its lead: the members come along when the person who
+ * invited may use the LEAD (owner decision 2026-12-04, ADR-0387). The kernel
+ * asks for the direct members that are in service and have a bot of their own
+ * on that channel; the channel's {@link ConversationCoInviteProvider} says
+ * what the platform did. No member speaks through another bot.
+ *
+ * The record written here is also what lets people who may use the lead
+ * address a member directly in that room (`coupledRooms.ts`). It ends when
+ * the lead's or the member's bot leaves the room.
  */
 
 import {
@@ -19,6 +22,7 @@ import {
   type CoInviteOutcome,
   type ConversationCoInviteProvider,
   type ConversationMembershipEvent,
+  type MembersRemovedEvent,
 } from '@idaria/channel-sdk';
 
 import type { AuditEntryInput } from '../auth/adminAuditLog.js';
@@ -33,6 +37,7 @@ import {
 export const TEAM_INVITE_ACTOR = 'system:team-invite';
 const DEFAULT_INVITE_TIMEOUT_MS = 30_000;
 const MAX_DETAIL_LENGTH = 500;
+const LEAD_LEFT = 'the lead left the room';
 /**
  * How long after the kernel asked for a member its `bot_added` still counts
  * as the kernel's doing. Platforms report a join within seconds; a call that
@@ -48,15 +53,19 @@ export interface CoInviteAgent {
 }
 
 export interface TeamCoInviteDeps {
-  readonly store: Pick<AgentTeamStore, 'membersOf' | 'invitesIn' | 'recordInvite'>;
+  readonly store: Pick<AgentTeamStore, 'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'noteOnInvite'>;
   /** The agent that owns a bot key, whatever its state; undefined = nobody's bot. */
   readonly identityOwnerFor: (channelType: string, channelKey: string) => string | undefined;
   /** A live agent by id; undefined for a deleted or unknown one. */
   readonly agentById: (agentId: string) => CoInviteAgent | undefined;
   /** The agent's own bot on the channel type, if it has one that is served. */
   readonly ownChannelKey: (agentSlug: string, channelType: string) => string | undefined;
-  /** Availability routing (ADR-0012 item 4): enabled, the channel, then the person. */
+  /** Availability routing (ADR-0012 item 4): enabled, the channel, then the person. Asked for the LEAD. */
   readonly isAvailableTo: (agentId: string, sender: { channelType: string; principal?: string }) => boolean;
+  /** Is the agent enabled (in service)? A disabled member does not come along. */
+  readonly isInService: (agentId: string) => boolean;
+  /** The rooms index changed (a co-invitation settled or ended); reload it. */
+  readonly onRoomsChanged?: () => Promise<void>;
   readonly providerFor: (channelType: string) => ConversationCoInviteProvider | undefined;
   /**
    * The verified e-mail of a person the channel named without one, from what
@@ -126,8 +135,13 @@ export class TeamCoInvite {
   /** Subscribe at the conversation event hub; returns the unsubscribe function. */
   attach(hub: { subscribe(fn: (event: ConversationMembershipEvent) => void): () => void }): () => void {
     return hub.subscribe((event) => {
-      if (event.kind !== 'bot_added') return;
-      void this.onBotAdded(event).catch((err: unknown) => {
+      const work =
+        event.kind === 'bot_added'
+          ? this.onBotAdded(event)
+          : event.kind === 'members_removed'
+            ? this.onMembersRemoved(event)
+            : undefined;
+      void work?.catch((err: unknown) => {
         this.deps.log?.(`[team-invite] failed: ${err instanceof Error ? err.message : String(err)}`);
       });
     });
@@ -172,7 +186,15 @@ export class TeamCoInvite {
       // A member the kernel refused (`not_available`, `no_own_bot`,
       // `unsupported`) keeps its row: nobody asked the channel for it.
       if (!WAITING_FOR_A_PERSON.includes(record.status)) continue;
-      await this.deps.store.recordInvite({ ...record, status: 'invited', detail: null, inviteUrl: null });
+      // Within the window it is the kernel's late success; later a person did it.
+      await this.deps.store.recordInvite({
+        ...record,
+        status: 'invited',
+        detail: null,
+        inviteUrl: null,
+        broughtByKernel: record.status === 'failed' && recent(record),
+      });
+      await this.deps.onRoomsChanged?.();
     }
     // One level only: a member that came with its lead does not bring a team
     // of its own. A person who adds that member themselves does, also later
@@ -199,20 +221,80 @@ export class TeamCoInvite {
         const record = await this.deps.store.recordInvite({
           channelType,
           conversationId,
+          scopeId: event.scopeId ?? null,
           leadAgentId: lead.id,
           memberAgentId: member.id,
           status: result.status,
           detail: result.detail,
           inviteUrl: result.inviteUrl,
           invitedBy,
+          // `invited` is the provider's answer to the kernel's own request.
+          broughtByKernel: result.status === 'invited',
         });
         outcomes.push({ member, record });
       } finally {
         this.inFlight.delete(flight);
       }
     }
-    if (outcomes.length > 0) await this.auditOutcomes(event, lead, invitedBy, outcomes);
+    if (outcomes.length > 0) {
+      await this.deps.onRoomsChanged?.();
+      await this.auditOutcomes(event, lead, invitedBy, outcomes);
+    }
     return outcomes;
+  }
+
+  /**
+   * Bots of the channel left a room. What an agent's presence carried there
+   * ends: as a lead, the co-invitation of its members; as a member, its own.
+   * When a lead left, the kernel takes out again the member bots its own
+   * request brought in, where the channel can. A bot that was there before or
+   * that a person added stays, addressed by its own availability from now on.
+   * Returns the records that ended.
+   */
+  async onMembersRemoved(event: MembersRemovedEvent): Promise<readonly TeamInviteRecord[]> {
+    const { channelType } = event;
+    if (!channelType || !event.removedBotChannelKeys?.length) return [];
+    const rooms = [...new Set([event.scopeId, event.conversationId].filter((id): id is string => !!id))];
+    const ended: TeamInviteRecord[] = [];
+    for (const rawKey of event.removedBotChannelKeys) {
+      const agentId = this.deps.identityOwnerFor(channelType, normalizeAgentIdentityKey(rawKey));
+      if (agentId === undefined) continue;
+      ended.push(
+        ...(await this.deps.store.endInRoom(
+          channelType,
+          rooms,
+          agentId,
+          LEAD_LEFT,
+          'the member left the room',
+        )),
+      );
+    }
+    if (ended.length === 0) return [];
+    await this.deps.onRoomsChanged?.();
+    for (const record of ended) {
+      if (record.detail === LEAD_LEFT && record.broughtByKernel) await this.takeOut(event, record);
+    }
+    for (const leadAgentId of new Set(ended.map((record) => record.leadAgentId))) {
+      const lead = this.deps.agentById(leadAgentId);
+      await this.audit({
+        actor: { id: TEAM_INVITE_ACTOR },
+        action: 'agent.team_invite',
+        target: `agent:${lead?.slug ?? leadAgentId}`,
+        before: null,
+        after: {
+          channel_type: channelType,
+          conversation_id: event.conversationId,
+          scope_id: event.scopeId ?? null,
+          members: ended
+            .filter((record) => record.leadAgentId === leadAgentId)
+            .map((record) => ({
+              member: this.deps.agentById(record.memberAgentId)?.slug ?? record.memberAgentId,
+              status: record.status,
+            })),
+        },
+      });
+    }
+    return ended;
   }
 
   private async inviteMember(
@@ -225,12 +307,20 @@ export class TeamCoInvite {
     const channelType = event.channelType ?? '';
     const none = { detail: null, inviteUrl: null };
     const principal = inviter.principal;
-    // Availability decides first: who may not address the member does not get
-    // it brought into their conversation (ADR-0012 item 4, ADR-0382).
-    if (!this.deps.isAvailableTo(member.id, { channelType, ...(principal !== undefined ? { principal } : {}) })) {
+    // The team hangs on its lead: who may use the lead gets its team brought
+    // along (ADR-0387). The member's own availability is not asked; a member
+    // that is out of service does not come.
+    if (!this.deps.isAvailableTo(lead.id, { channelType, ...(principal !== undefined ? { principal } : {}) })) {
       // The operator reads why: a person the kernel could not identify is
       // matched by nothing but "everyone".
-      return { status: 'not_available', detail: inviter.unidentified, inviteUrl: null };
+      return {
+        status: 'not_available',
+        detail: inviter.unidentified ?? `the person who added ${lead.slug} may not use it, so its team does not come along`,
+        inviteUrl: null,
+      };
+    }
+    if (!this.deps.isInService(member.id)) {
+      return { status: 'not_available', detail: 'the agent is disabled', inviteUrl: null };
     }
     const memberChannelKey = this.deps.ownChannelKey(member.slug, channelType);
     if (memberChannelKey === undefined) return { status: 'no_own_bot', ...none };
@@ -266,6 +356,40 @@ export class TeamCoInvite {
       );
       return { status: 'failed', detail: clip(err instanceof Error ? err.message : String(err)), inviteUrl: null };
     }
+  }
+
+  /** The lead left: take a member bot the kernel brought in out of the room again. */
+  private async takeOut(event: MembersRemovedEvent, record: TeamInviteRecord): Promise<void> {
+    const lead = this.deps.agentById(record.leadAgentId);
+    const member = this.deps.agentById(record.memberAgentId);
+    const leadKey = lead && this.deps.ownChannelKey(lead.slug, record.channelType);
+    const memberKey = member && this.deps.ownChannelKey(member.slug, record.channelType);
+    const provider = this.deps.providerFor(record.channelType);
+    let detail: string;
+    if (!provider?.remove || !leadKey || !memberKey) {
+      detail = `${LEAD_LEFT}; this channel cannot take the member out, it stays until a person removes it`;
+    } else {
+      // The member's own `members_removed` must not end anything twice; it finds no settled row.
+      try {
+        const outcome = await withTimeout(
+          provider.remove({
+            conversationId: record.conversationId,
+            ...(event.conversationType ? { conversationType: event.conversationType } : {}),
+            ...(record.scopeId ? { scopeId: record.scopeId } : {}),
+            leadChannelKey: normalizeAgentIdentityKey(leadKey),
+            memberChannelKey: normalizeAgentIdentityKey(memberKey),
+          }),
+          this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS,
+        );
+        detail =
+          outcome.status === 'failed'
+            ? `${LEAD_LEFT}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`
+            : `${LEAD_LEFT}; the member was taken out with it`;
+      } catch (err) {
+        detail = `${LEAD_LEFT}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
+      }
+    }
+    await this.deps.store.noteOnInvite(record, detail);
   }
 
   /**
@@ -309,6 +433,10 @@ export class TeamCoInvite {
         members: outcomes.map((outcome) => ({ member: outcome.member.slug, status: outcome.record.status })),
       },
     };
+    await this.audit(entry);
+  }
+
+  private async audit(entry: AuditEntryInput): Promise<void> {
     try {
       if (this.deps.audit) await this.deps.audit(entry);
       else this.deps.log?.(`[security-audit] ${entry.action} ${entry.target}`);

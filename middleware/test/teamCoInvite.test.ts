@@ -8,7 +8,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { BotAddedEvent, CoInviteOutcome, CoInviteRequest, ConversationMembershipEvent } from '@idaria/channel-sdk';
+import type {
+  BotAddedEvent,
+  CoInviteOutcome,
+  CoInviteRemoval,
+  CoInviteRequest,
+  ConversationMembershipEvent,
+  MembersRemovedEvent,
+} from '@idaria/channel-sdk';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { TeamEdge, TeamInviteInput, TeamInviteRecord } from '../src/agentTeams/agentTeamStore.js';
@@ -27,6 +34,10 @@ interface World {
   /** agents only this principal may address */
   readonly onlyFor?: Readonly<Record<string, string>>;
   readonly provider?: ((request: CoInviteRequest) => Promise<CoInviteOutcome>) | null;
+  /** agents that are disabled */
+  readonly disabled?: readonly string[];
+  /** how the channel answers a removal; absent = it has no removal */
+  readonly remove?: (request: CoInviteRequest) => Promise<CoInviteRemoval>;
   /** what the kernel knows about people: channel user id → e-mail */
   readonly directory?: Readonly<Record<string, string>> | 'down';
 }
@@ -35,6 +46,8 @@ function setup(world: World) {
   const records = new Map<string, TeamInviteRecord>();
   const clock = { now: 1_000_000 };
   const requests: CoInviteRequest[] = [];
+  const removals: CoInviteRequest[] = [];
+  let roomChanges = 0;
   const audits: AuditEntryInput[] = [];
   const keyOf = (r: Pick<TeamInviteRecord, 'leadAgentId' | 'memberAgentId'>): string =>
     `${r.leadAgentId}>${r.memberAgentId}`;
@@ -44,10 +57,29 @@ function setup(world: World) {
         .filter(([lead]) => lead === leadAgentId)
         .map(([lead, member]) => ({ leadAgentId: lead, memberAgentId: member, createdBy: 'op', createdAt: new Date(0) })),
     invitesIn: async () => [...records.values()],
+    endInRoom: async (_type, rooms, agentId, asLead, asMember) => {
+      const ended: TeamInviteRecord[] = [];
+      for (const [key, record] of records) {
+        const inRoom = rooms.includes(record.conversationId) || (record.scopeId !== null && rooms.includes(record.scopeId));
+        const settled = record.status === 'invited' || record.status === 'already_present';
+        if (!inRoom || !settled || (record.leadAgentId !== agentId && record.memberAgentId !== agentId)) continue;
+        const next = { ...record, status: 'ended' as const, detail: record.leadAgentId === agentId ? asLead : asMember };
+        records.set(key, next);
+        ended.push(next);
+      }
+      return ended;
+    },
+    noteOnInvite: async (record, detail) => {
+      const key = keyOf(record);
+      const current = records.get(key);
+      if (current) records.set(key, { ...current, detail });
+    },
     recordInvite: async (input: TeamInviteInput): Promise<TeamInviteRecord> => {
       const record: TeamInviteRecord = {
         channelType: input.channelType,
         conversationId: input.conversationId,
+        scopeId: input.scopeId,
+        broughtByKernel: input.broughtByKernel,
         leadAgentId: input.leadAgentId,
         memberAgentId: input.memberAgentId,
         status: input.status,
@@ -70,6 +102,14 @@ function setup(world: World) {
             requests.push(request);
             return world.provider ? world.provider(request) : { status: 'invited' };
           },
+          ...(world.remove
+            ? {
+                remove: async (request: CoInviteRequest): Promise<CoInviteRemoval> => {
+                  removals.push(request);
+                  return world.remove!(request);
+                },
+              }
+            : {}),
         };
   const coInvite = new TeamCoInvite({
     store,
@@ -80,6 +120,10 @@ function setup(world: World) {
       if (world.unavailable?.includes(agentId)) return false;
       const only = world.onlyFor?.[agentId];
       return only === undefined || only === sender.principal;
+    },
+    isInService: (agentId) => !world.disabled?.includes(agentId),
+    onRoomsChanged: async () => {
+      roomChanges += 1;
     },
     providerFor: (type) => (type === CHANNEL ? provider : undefined),
     emailOfChannelUser: async (_type, user) => {
@@ -94,7 +138,7 @@ function setup(world: World) {
   });
   const statusOf = (lead: string, member: string): string | undefined =>
     records.get(`${lead}>${member}`)?.status;
-  return { coInvite, records, requests, audits, statusOf, clock };
+  return { coInvite, records, requests, removals, audits, statusOf, clock, roomChanges: () => roomChanges };
 }
 
 function botAdded(botChannelKey: string | undefined, overrides: Partial<BotAddedEvent> = {}): BotAddedEvent {
@@ -177,26 +221,48 @@ describe('team co-invitation', () => {
     assert.equal(outcomes.length, 2);
   });
 
-  it('leaves out a member the inviting person may not address', async () => {
+  it('the team hangs on its lead: a member comes along whatever its own availability', async () => {
+    // HR is available to somebody else only; Marta may use management.
     const t = setup({ ...TEAM, onlyFor: { hr: 'user:someone-else@example.org' } });
     await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
     assert.equal(t.statusOf('management', 'accounting'), 'invited');
-    assert.equal(t.statusOf('management', 'hr'), 'not_available');
-    assert.deepEqual(t.requests.map((r) => r.memberChannelKey), ['bot:acc'], 'the channel is never asked for it');
+    assert.equal(t.statusOf('management', 'hr'), 'invited');
   });
 
-  it('checks availability without a person when the channel names no inviter', async () => {
-    const t = setup({ ...TEAM, onlyFor: { hr: 'user:marta@example.org' } });
-    await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: undefined }));
-    assert.equal(t.statusOf('management', 'accounting'), 'invited', 'available to everyone');
-    assert.equal(t.statusOf('management', 'hr'), 'not_available', 'named people only, and nobody is named');
-    assert.equal(t.records.get('management>accounting')?.invitedBy, null);
+  it('brings nobody when the inviting person may not use the lead', async () => {
+    const t = setup({ ...TEAM, onlyFor: { management: 'user:someone-else@example.org' } });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    for (const member of ['accounting', 'hr']) {
+      assert.equal(t.statusOf('management', member), 'not_available', member);
+      assert.match(t.records.get(`management>${member}`)?.detail ?? '', /may not use it/);
+    }
+    assert.deepEqual(t.requests, [], 'the channel is never asked');
+  });
+
+  it('leaves a disabled member out', async () => {
+    const t = setup({ ...TEAM, disabled: ['hr'] });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    assert.equal(t.statusOf('management', 'accounting'), 'invited');
+    assert.equal(t.statusOf('management', 'hr'), 'not_available');
+    assert.equal(t.records.get('management>hr')?.detail, 'the agent is disabled');
+    assert.deepEqual(t.requests.map((r) => r.memberChannelKey), ['bot:acc']);
+  });
+
+  it('without a named inviter only a lead available to everyone brings its team', async () => {
+    const open = setup(TEAM);
+    await open.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: undefined }));
+    assert.equal(open.statusOf('management', 'hr'), 'invited');
+    assert.equal(open.records.get('management>hr')?.invitedBy, null);
+    const named = setup({ ...TEAM, onlyFor: { management: 'user:marta@example.org' } });
+    await named.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: undefined }));
+    assert.equal(named.statusOf('management', 'hr'), 'not_available');
+    assert.match(named.records.get('management>hr')?.detail ?? '', /did not say who added/);
   });
 
   it('knows a person the channel named without an e-mail from the kernel\'s own directory', async () => {
     const t = setup({
       ...TEAM,
-      onlyFor: { hr: 'user:marta@example.org' },
+      onlyFor: { management: 'user:marta@example.org' },
       directory: { 'oid-marta': 'Marta@Example.org' },
     });
     await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: { kind: 'teams-aad', id: 'oid-marta' } }));
@@ -206,22 +272,17 @@ describe('team co-invitation', () => {
 
   it('fails closed for a person nobody can identify, and tells the operator why', async () => {
     for (const directory of [{}, 'down'] as const) {
-      const t = setup({ ...TEAM, onlyFor: { hr: 'user:marta@example.org' }, directory });
+      const t = setup({ ...TEAM, onlyFor: { management: 'user:marta@example.org' }, directory });
       await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: { kind: 'teams-aad', id: 'oid-marta' } }));
-      assert.equal(t.statusOf('management', 'accounting'), 'invited', 'available to everyone');
       const hr = t.records.get('management>hr');
       assert.equal(hr?.status, 'not_available');
       assert.match(hr?.detail ?? '', /not known to this instance by e-mail/);
       assert.equal(hr?.invitedBy, 'user:teams-aad:oid-marta');
-      assert.deepEqual(t.requests.map((r) => r.memberChannelKey), ['bot:acc']);
+      assert.deepEqual(t.requests, []);
     }
   });
 
-  it('gives no reason beyond the rule when the person is known and simply may not address the member', async () => {
-    const t = setup({ ...TEAM, onlyFor: { hr: 'user:someone-else@example.org' } });
-    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
-    assert.equal(t.records.get('management>hr')?.detail, null);
-  });
+
 
   it('never replaces a member that has no bot of its own', async () => {
     const t = setup({ ...TEAM, bots: { management: 'bot:mgmt', accounting: 'bot:acc' } });
@@ -366,11 +427,37 @@ describe('team co-invitation', () => {
   });
 
   it('a member the kernel refused keeps its row when a person adds its bot', async () => {
-    const t = setup({ ...TEAM, unavailable: ['hr'] });
+    const t = setup({ ...TEAM, disabled: ['hr'] });
     await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
     assert.equal(t.statusOf('management', 'hr'), 'not_available');
     await t.coInvite.onBotAdded(botAdded('bot:hr'));
     assert.equal(t.statusOf('management', 'hr'), 'not_available');
+  });
+
+  it('records the room the platform named, and whether the kernel brought the bot in', async () => {
+    const t = setup({
+      ...TEAM,
+      provider: async (request) =>
+        request.memberChannelKey === 'bot:hr' ? { status: 'already_present' } : { status: 'invited' },
+    });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+    assert.equal(t.requests[0]?.scopeId, 'team-1');
+    assert.deepEqual(
+      ['accounting', 'hr'].map((m) => [t.records.get(`management>${m}`)?.scopeId, t.records.get(`management>${m}`)?.broughtByKernel]),
+      [
+        ['team-1', true],
+        ['team-1', false],
+      ],
+    );
+    assert.equal(t.roomChanges(), 1, 'the rooms index is reloaded');
+  });
+
+  it('a bot a person added after `needs_human` is not the kernel\'s to take out', async () => {
+    const t = setup({ ...TEAM, provider: async () => ({ status: 'needs_human' }) });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    await t.coInvite.onBotAdded(botAdded('bot:hr'));
+    assert.equal(t.statusOf('management', 'hr'), 'invited');
+    assert.equal(t.records.get('management>hr')?.broughtByKernel, false);
   });
 
   it('does not ask again for a member that is in the conversation', async () => {
@@ -381,7 +468,91 @@ describe('team co-invitation', () => {
     assert.equal(t.audits.length, 1);
   });
 
-  it('listens to `bot_added` only; presence and member changes invite nobody', async () => {
+  describe('when a bot leaves the room', () => {
+    function removed(keys: readonly string[], overrides: Partial<MembersRemovedEvent> = {}): MembersRemovedEvent {
+      return {
+        kind: 'members_removed',
+        channelId: 'test.channel',
+        channelType: CHANNEL,
+        conversationId: CONVERSATION,
+        conversationType: 'group',
+        members: [],
+        occurredAt: new Date(0).toISOString(),
+        removedBotChannelKeys: keys,
+        ...overrides,
+      };
+    }
+    const MIXED: World = {
+      ...TEAM,
+      provider: async (request) =>
+        request.memberChannelKey === 'bot:hr' ? { status: 'already_present' } : { status: 'invited' },
+    };
+
+    it('the lead leaves: the room ends for its members, and the kernel takes out what it brought in', async () => {
+      const t = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      const ended = await t.coInvite.onMembersRemoved(removed(['BOT:MGMT'], { scopeId: 'team-1', conversationId: 'another-channel' }));
+      assert.equal(ended.length, 2);
+      assert.equal(t.statusOf('management', 'accounting'), 'ended');
+      assert.equal(t.statusOf('management', 'hr'), 'ended');
+      // Only the bot the kernel's own request brought in is taken out.
+      assert.deepEqual(
+        t.removals.map((r) => [r.memberChannelKey, r.leadChannelKey, r.scopeId, r.conversationId]),
+        [['bot:acc', 'bot:mgmt', 'team-1', CONVERSATION]],
+      );
+      assert.match(t.records.get('management>accounting')?.detail ?? '', /taken out with it/);
+      assert.equal(t.records.get('management>hr')?.detail, 'the lead left the room');
+      const audit = t.audits.at(-1);
+      assert.equal(audit?.target, 'agent:management');
+      assert.deepEqual((audit?.after as { members: unknown }).members, [
+        { member: 'accounting', status: 'ended' },
+        { member: 'hr', status: 'ended' },
+      ]);
+    });
+
+    it('says so when the channel cannot take a member out, or fails to', async () => {
+      const none = setup(TEAM);
+      await none.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await none.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      assert.match(none.records.get('management>hr')?.detail ?? '', /cannot take the member out, it stays/);
+      const failing = setup({ ...TEAM, remove: async () => ({ status: 'failed', detail: 'consent missing' }) });
+      await failing.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await failing.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      assert.match(failing.records.get('management>hr')?.detail ?? '', /could not be taken out: consent missing/);
+      assert.equal(failing.statusOf('management', 'hr'), 'ended', 'the room has ended either way');
+    });
+
+    it('a member leaves: only its own row ends, nothing is taken out', async () => {
+      const t = setup({ ...TEAM, remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await t.coInvite.onMembersRemoved(removed(['bot:hr']));
+      assert.equal(t.statusOf('management', 'hr'), 'ended');
+      assert.equal(t.records.get('management>hr')?.detail, 'the member left the room');
+      assert.equal(t.statusOf('management', 'accounting'), 'invited');
+      assert.deepEqual(t.removals, []);
+    });
+
+    it('another room, a bot of nobody, or people leaving end nothing', async () => {
+      const t = setup(TEAM);
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      assert.deepEqual(await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { conversationId: 'other-room' })), []);
+      assert.deepEqual(await t.coInvite.onMembersRemoved(removed(['bot:stranger'])), []);
+      assert.deepEqual(await t.coInvite.onMembersRemoved(removed([])), []);
+      assert.equal(t.statusOf('management', 'hr'), 'invited');
+    });
+
+    it('the lead comes back: its team is asked for again', async () => {
+      const t = setup(TEAM);
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await t.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      t.clock.now += 60 * 60 * 1000;
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      assert.equal(t.statusOf('management', 'hr'), 'invited');
+      assert.equal(t.requests.length, 4);
+    });
+  });
+
+  it('presence and member changes invite nobody', async () => {
     const t = setup(TEAM);
     let subscriber: ((event: ConversationMembershipEvent) => void) | undefined;
     t.coInvite.attach({
@@ -393,6 +564,7 @@ describe('team co-invitation', () => {
     const base = botAdded('bot:mgmt');
     subscriber?.({ ...base, kind: 'bot_present' });
     subscriber?.({ ...base, kind: 'members_added' });
+    subscriber?.({ ...base, kind: 'members_removed', removedBotChannelKeys: ['bot:nobody'] });
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(t.requests.length, 0);
     subscriber?.(base);

@@ -28,6 +28,8 @@ export const TEAM_INVITE_STATUSES = [
   'not_available',
   'unsupported',
   'failed',
+  // The lead or the member left the room (migration 0131).
+  'ended',
 ] as const;
 export type TeamInviteStatus = (typeof TEAM_INVITE_STATUSES)[number];
 
@@ -37,12 +39,16 @@ export const TEAM_INVITE_SETTLED: readonly TeamInviteStatus[] = ['invited', 'alr
 export interface TeamInviteRecord {
   readonly channelType: string;
   readonly conversationId: string;
+  /** The container the lead was added to when it is wider than the conversation (Teams: the team). */
+  readonly scopeId: string | null;
   readonly leadAgentId: string;
   readonly memberAgentId: string;
   readonly status: TeamInviteStatus;
   readonly detail: string | null;
   readonly inviteUrl: string | null;
   readonly invitedBy: string | null;
+  /** The kernel's own request put the member's bot into the room (it may take it out again). */
+  readonly broughtByKernel: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -72,19 +78,21 @@ interface EdgeDbRow {
 interface InviteDbRow {
   channel_type: string;
   conversation_id: string;
+  scope_id: string | null;
   lead_agent_id: string;
   member_agent_id: string;
   status: string;
   detail: string | null;
   invite_url: string | null;
   invited_by: string | null;
+  brought_by_kernel: boolean;
   created_at: Date;
   updated_at: Date;
 }
 
 const EDGE_COLUMNS = 'e.lead_agent_id, e.member_agent_id, e.created_by, e.created_at';
 const INVITE_COLUMNS =
-  'channel_type, conversation_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by, created_at, updated_at';
+  'channel_type, conversation_id, scope_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by, brought_by_kernel, created_at, updated_at';
 /** Both ends of an edge are live agents (a tombstone has no team). */
 const LIVE_EDGE = `EXISTS (SELECT 1 FROM agents l WHERE l.id = e.lead_agent_id AND ${liveAgentRow('l')})
   AND EXISTS (SELECT 1 FROM agents m WHERE m.id = e.member_agent_id AND ${liveAgentRow('m')})`;
@@ -108,6 +116,7 @@ function mapInvite(row: InviteDbRow): TeamInviteRecord {
   return {
     channelType: row.channel_type,
     conversationId: row.conversation_id,
+    scopeId: row.scope_id,
     leadAgentId: row.lead_agent_id,
     memberAgentId: row.member_agent_id,
     // The CHECK holds the set; anything else reads as the outcome that claims least.
@@ -115,6 +124,7 @@ function mapInvite(row: InviteDbRow): TeamInviteRecord {
     detail: row.detail,
     inviteUrl: row.invite_url,
     invitedBy: row.invited_by,
+    broughtByKernel: row.brought_by_kernel === true,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -268,11 +278,12 @@ export class AgentTeamStore {
   async recordInvite(input: TeamInviteInput): Promise<TeamInviteRecord> {
     const { rows } = await this.pool.query<InviteDbRow>(
       `INSERT INTO conversation_team_invites
-         (channel_type, conversation_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         (channel_type, conversation_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by, scope_id, brought_by_kernel)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        ON CONFLICT (channel_type, conversation_id, lead_agent_id, member_agent_id) DO UPDATE
          SET status = EXCLUDED.status, detail = EXCLUDED.detail, invite_url = EXCLUDED.invite_url,
-             invited_by = EXCLUDED.invited_by, updated_at = now()
+             invited_by = EXCLUDED.invited_by, scope_id = EXCLUDED.scope_id,
+             brought_by_kernel = EXCLUDED.brought_by_kernel, updated_at = now()
        RETURNING ${INVITE_COLUMNS}`,
       [
         input.channelType,
@@ -283,6 +294,8 @@ export class AgentTeamStore {
         input.detail,
         input.inviteUrl,
         input.invitedBy,
+        input.scopeId,
+        input.broughtByKernel,
       ],
     );
     const row = rows[0];
@@ -290,11 +303,67 @@ export class AgentTeamStore {
     return mapInvite(row);
   }
 
+  /** Note on one row what became of the member's bot after the room ended. */
+  async noteOnInvite(record: Pick<TeamInviteRecord, 'channelType' | 'conversationId' | 'leadAgentId' | 'memberAgentId'>, detail: string): Promise<void> {
+    await this.pool.query(
+      `UPDATE conversation_team_invites SET detail = $5, updated_at = now()
+        WHERE channel_type = $1 AND conversation_id = $2 AND lead_agent_id = $3 AND member_agent_id = $4`,
+      [record.channelType, record.conversationId, record.leadAgentId, record.memberAgentId, detail],
+    );
+  }
+
   /** The co-invitations of one conversation, whoever led them. */
   async invitesIn(channelType: string, conversationId: string): Promise<readonly TeamInviteRecord[]> {
+    // By conversation: the row's key. A lead re-added in another channel of
+    // the same team writes a row of its own for that conversation.
     const { rows } = await this.pool.query<InviteDbRow>(
       `SELECT ${INVITE_COLUMNS} FROM conversation_team_invites WHERE channel_type = $1 AND conversation_id = $2`,
       [channelType, conversationId],
+    );
+    return rows.map(mapInvite);
+  }
+
+  /**
+   * The rooms a member shares with people through its lead: every settled
+   * co-invitation whose team edge still exists between two live agents.
+   * Read by the routing exception of ADR-0386 and by nothing else.
+   */
+  async listCoupledRooms(): Promise<readonly TeamInviteRecord[]> {
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `SELECT ${INVITE_COLUMNS.split(', ').map((column) => `i.${column}`).join(', ')}
+         FROM conversation_team_invites i
+         JOIN agent_team_members e
+           ON e.lead_agent_id = i.lead_agent_id AND e.member_agent_id = i.member_agent_id
+        WHERE i.status IN ('invited', 'already_present') AND ${LIVE_EDGE}`,
+    );
+    return rows.map(mapInvite);
+  }
+
+  /**
+   * An agent's bot left a room: every settled co-invitation there that it
+   * led, or came along with, ends. `rooms` are the ids the event named (the
+   * scope and the conversation). Returns the rows that ended.
+   */
+  async endInRoom(
+    channelType: string,
+    rooms: readonly string[],
+    agentId: string,
+    detailAsLead: string,
+    detailAsMember: string,
+  ): Promise<readonly TeamInviteRecord[]> {
+    if (rooms.length === 0) return [];
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `UPDATE conversation_team_invites
+          SET status = 'ended',
+              detail = CASE WHEN lead_agent_id = $3 THEN $4 ELSE $5 END,
+              invite_url = NULL,
+              updated_at = now()
+        WHERE channel_type = $1
+          AND (scope_id = ANY($2::text[]) OR conversation_id = ANY($2::text[]))
+          AND (lead_agent_id = $3 OR member_agent_id = $3)
+          AND status IN ('invited', 'already_present')
+        RETURNING ${INVITE_COLUMNS}`,
+      [channelType, rooms, agentId, detailAsLead, detailAsMember],
     );
     return rows.map(mapInvite);
   }

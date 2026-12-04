@@ -92,6 +92,7 @@ export {
   ManagementRouter,
   defaultEntryFor,
   setRoleMembership,
+  setTeamRoomAccess,
 } from './routing/managementRouter.js';
 export type {
   RoleMembership,

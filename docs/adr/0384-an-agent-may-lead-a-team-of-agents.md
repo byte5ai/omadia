@@ -75,8 +75,10 @@ Chosen option: **A**.
      agent (slugs); the agent detail `GET /api/v1/operator/agents/:slug/graph` carries the same
      as `agent.team`; `GET /api/v1/operator/agent-teams` lists every edge as
      `{ teams: [{ lead, member }] }`.
-   - **(b) Co-invitation.** When a person adds the lead's own bot to a conversation, the direct
-     members are brought along where the platform allows it (ADR-0386).
+   - **(b) Co-invitation and the room.** When a person who may use the lead adds the lead's own
+     bot to a conversation, the direct members are brought along where the platform allows it,
+     and in that room the people who may use the lead may address those members directly
+     (ADR-0386).
    - **(c) The lead may ask its direct members** when a person who may use the lead asks, and
      the member answers with its own rights
      ([ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)).
@@ -93,13 +95,14 @@ Chosen option: **A**.
    - **Not a grant of systems.** The lead gains no tool and no module of a member. It may ask
      its direct members (2c); a member cannot ask its lead, members cannot ask each other, and
      a lead does not reach the members of a member, unless a consultation grant says so.
-   - **Not availability for addressing.** Who may address the lead may not address a member:
-     each agent keeps its own availability (ADR-0012 item 4). What a member answers when its
+   - **Not availability for addressing**, outside the room of (b). Who may address the lead may
+     not address a member elsewhere: each agent keeps its own availability (ADR-0012 item 4). What a member answers when its
      lead asks does reach the people who may use the lead (ADR-0387).
 4. **No effect at run time** beyond (b) and (c). Nothing else that decides about a turn reads
    the relation:
-   - not routing or the default-agent table,
-   - not availability, grants or reach,
+   - routing only for the room of (b): the router asks one installed question about a room
+     and is given leads to check; it holds no team and reads no table (ADR-0386 item 8),
+   - not the default-agent table, grants or reach,
    - the consultation broker only for (c): whether the asking agent leads the asked one, and
      which pairs `consult` is offered for,
    - not discretion or the privacy shield,

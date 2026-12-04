@@ -206,8 +206,9 @@ src/
   jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`).
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
-  `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person
-  (dieselbe Regel wie beim Routing), eigener Bot auf dem Kanal, Kanal-Fähigkeit
+  `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: darf die einladende Person die
+  **Leitung** nutzen (dieselbe Regel wie beim Routing; die eigene Verfügbarkeit des Mitglieds
+  zählt nicht, Owner-Entscheidung 2026-12-04), ist das Mitglied aktiv, eigener Bot auf dem Kanal, Kanal-Fähigkeit
   `core.registerCoInviteProvider?.(channelId, provider)` (`ConversationCoInviteProvider`,
   `packages/harness-channel-sdk/src/coInvite.ts`). Ergebnis je Mitglied in
   `conversation_team_invites` (`invited`, `already_present`, `needs_human`, `no_own_bot`,
@@ -219,8 +220,21 @@ src/
   `POST …/agents/:slug/teams` in das Team (`scopeId` des Ereignisses) oder den Chat, nur für Apps,
   die schon im Tenant-Katalog liegen. Die einladende Person erkennt der Kernel bei Teams über
   sein Entra-Verzeichnis (`directory_people`, ADR-0300); unbekannt heißt: nur für alle
-  verfügbare Mitglieder kommen mit, der Grund steht im Protokoll. Die übrigen Kanal-Plugins liefern `botChannelKey` und
-  einen Provider noch nicht (siehe §13).
+  verfügbare Leitungen bringen ihr Team mit, der Grund steht im Protokoll. Die übrigen
+  Kanal-Plugins liefern `botChannelKey` und einen Provider noch nicht (siehe §13).
+- **Gekoppelter Raum (ADR-0386 Punkt 8/9, Migration 0131):** In dem Raum, in den die Leitung
+  geholt wurde und in den das Mitglied mitkam (Protokollzeile `invited`/`already_present`; in
+  Teams das ganze Team, `scope_id`), darf ein Mensch das Mitglied direkt ansprechen, wenn er die
+  Leitung nutzen darf. Überall sonst gilt die eigene Verfügbarkeit des Mitglieds. Der Router
+  kennt kein Team: Ist der adressierte Agent für den Absender nicht verfügbar, stellt er eine
+  installierte Frage (`setTeamRoomAccess`, beantwortet aus `src/agentTeams/coupledRooms.ts`)
+  und prüft die genannten Leitungen wie jedes Routing-Ziel. Der Kanal nennt den Raum im
+  Routing-Kontext (`ChannelRouteContext.conversationId`/`scopeId`). Greift es nicht, bleibt es
+  beim `system`-Hinweis `agent_not_available`. Verlässt der Bot der Leitung den Raum
+  (`MembersRemovedEvent.removedBotChannelKeys`), werden die Zeilen `ended`, die Ausnahme endet,
+  und der Kernel nimmt die Bots wieder heraus, die er selbst geholt hat (`brought_by_kernel`,
+  `ConversationCoInviteProvider.remove`; Teams: wie `DELETE …/agents/:slug/teams/:teamId`).
+  Ein Mitglied aus dem Team zu nehmen beendet die Ausnahme sofort, entfernt aber keinen Bot.
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 

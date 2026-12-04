@@ -20,6 +20,13 @@ interface ConversationEventBase {
   occurredAt: string;
   /** The original platform event, opaque to the kernel. */
   rawEvent?: unknown;
+  /**
+   * ADR-0386 — the platform container this happened in, when that is wider
+   * than `conversationId` and the platform installs bots per container
+   * (Teams: the group id of the team a channel conversation belongs to).
+   * Absent = the conversation itself.
+   */
+  scopeId?: string;
 }
 
 /** The agent itself was added to the conversation. `addedBy` is best-effort:
@@ -36,13 +43,6 @@ export interface BotAddedEvent extends ConversationEventBase {
    * co-invited then.
    */
   botChannelKey?: string;
-  /**
-   * ADR-0386 — the platform container the bot was added to, when that is
-   * wider than `conversationId` and the platform installs bots per container
-   * (Teams: the group id of the team a channel conversation belongs to).
-   * Absent = the conversation itself.
-   */
-  scopeId?: string;
 }
 
 export interface MembersAddedEvent extends ConversationEventBase {
@@ -51,6 +51,13 @@ export interface MembersAddedEvent extends ConversationEventBase {
 
 export interface MembersRemovedEvent extends ConversationEventBase {
   kind: 'members_removed';
+  /**
+   * ADR-0386 — the routing keys of the channel's own bots among the removed
+   * members (`28:<appId>`). The kernel ends what an agent's presence in the
+   * room carried. Absent = no bot of this channel left, or the adapter
+   * cannot say.
+   */
+  removedBotChannelKeys?: readonly string[];
 }
 
 /** #330 field report round 3 — the agent observed it is ALREADY a member of a

@@ -43,7 +43,10 @@ export interface OperatorAgentTeamsRouterOptions {
   >;
   readonly consultationStore: Pick<ConsultationStore, 'getSwitches' | 'getGrant'>;
   readonly recordAudit?: (entry: AuditEntryInput) => Promise<void>;
-  /** ADR-0387 — a team changed: the consultation broker re-reads whom it offers. */
+  /**
+   * A team changed. ADR-0387: the consultation broker re-reads whom it offers.
+   * ADR-0386: the room exception follows the team at once.
+   */
   readonly onTeamChanged?: () => void | Promise<void>;
 }
 
@@ -72,6 +75,7 @@ function inviteView(record: TeamInviteRecord, slugs: ReadonlyMap<string, string>
     conversation_id: record.conversationId,
     lead: slugs.get(record.leadAgentId) ?? record.leadAgentId,
     member: slugs.get(record.memberAgentId) ?? record.memberAgentId,
+    scope_id: record.scopeId,
     status: record.status,
     detail: record.detail,
     invite_url: record.inviteUrl,
