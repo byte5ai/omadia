@@ -118,6 +118,12 @@ export interface WorkforceInventory {
    * because its step would be refused.
    */
   readonly teamMultipleLeads: boolean;
+  /**
+   * The kernel refuses a write that opens a member's capabilities to
+   * everyone through its lead until the operator confirmed it. `false` on a
+   * kernel without that confirmation: there a plan names no such step.
+   */
+  readonly teamReachConfirmation: boolean;
   /** Slugs no agent may take (static routes of the agents router). */
   readonly reservedSlugs: readonly string[];
 }
@@ -129,6 +135,11 @@ export interface WorkforceTeamSource {
   readonly consultationByTeam?: boolean;
   /** The team relation lets an agent be a member of several teams. */
   readonly multipleLeads?: boolean;
+  /**
+   * The kernel asks for a confirmation before a team opens a member's
+   * capabilities to everyone (ADR-0384 item 5).
+   */
+  readonly reachConfirmation?: boolean;
 }
 
 export interface WorkforceInventoryDeps {
@@ -327,6 +338,7 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
     teams,
     teamConsultation: deps.teams?.consultationByTeam === true,
     teamMultipleLeads: deps.teams?.multipleLeads === true,
+    teamReachConfirmation: deps.teams?.reachConfirmation === true,
     reservedSlugs: deps.reservedSlugs,
   };
 }

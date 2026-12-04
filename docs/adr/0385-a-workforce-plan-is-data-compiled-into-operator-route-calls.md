@@ -164,6 +164,17 @@ Chosen option: **A**.
     model is told so, and the check warns (`text_names_agents`) where such a text names another
     agent of the plan or the instance by slug, full name or first name. Names shorter than four
     letters are not matched. What an agent's team is, the kernel says on each turn.
+18. **A step that opens a member's capabilities to everyone names it and waits.** Where the
+    kernel asks for a confirmation before a team does that (ADR-0384 item 5,
+    `broad_reach_confirmation_required`; the inventory says so with `teamReachConfirmation`,
+    wiring `teams.reachConfirmation`), the compile marks the steps that will be asked
+    (`steps[].confirmation`: `change`, `leads`, `exposed` with member and capabilities) from the
+    plan and the inventory: a member with a grant joins a lead everyone may use, a lead with
+    such a member becomes available to everyone, or a member of such a lead is granted
+    something. The check warns (`reach_needs_confirmation`). The compile never confirms on its
+    own: the request carries `confirmBroadReach` only for a step id the operator put into
+    `confirmed_reach`, and a model's answer confirms none. The prediction is a courtesy, the
+    route decides: it does not see MCP grants, and a client must handle the 409 of any step.
 
 ### Consequences
 

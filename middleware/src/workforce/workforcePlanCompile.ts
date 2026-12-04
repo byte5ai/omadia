@@ -6,6 +6,7 @@
 
 import { isDeepStrictEqual } from 'node:util';
 
+import { reachConfirmations, type WorkforceReachNeed } from './workforcePlanReach.js';
 import { teamConsultationPairs, type InventoryAgent, type InventoryIdentity, type WorkforceInventory } from './workforceInventory.js';
 import {
   WORKFORCE_IDENTITY_FIELDS,
@@ -46,6 +47,12 @@ export interface WorkforceStep {
   readonly unavailable?: 'team_relation' | 'system_not_installed';
   /** An identity step of an existing agent: the fields it changes. */
   readonly changes?: readonly string[];
+  /**
+   * The kernel will refuse this step until the operator confirmed what it
+   * opens to everyone through a team. `confirmed`: the plan carries the
+   * confirmation and the request says `confirmBroadReach`.
+   */
+  readonly confirmation?: Omit<WorkforceReachNeed, 'step'> & { readonly confirmed: boolean };
 }
 
 /** How a team membership is written, when the kernel has the relation. */
@@ -427,11 +434,36 @@ export function compileWorkforcePlan(
         },
       }),
     );
-  return [
+  const steps = [
     ...fresh.map(createStep),
     ...plan.agents.flatMap((agent) => agentSteps(agent, existing.get(agent.slug), notInstalled)),
     ...consultationSteps(plan, inventory),
     ...teamSteps(plan, inventory, options),
     ...availability,
   ];
+  return withReachConfirmations(steps, plan, inventory);
+}
+
+/**
+ * Marks the steps the kernel will ask a confirmation for. The request says
+ * `confirmBroadReach` only where the operator confirmed that step in the
+ * plan: a compile never confirms on its own.
+ */
+function withReachConfirmations(
+  steps: readonly WorkforceStep[],
+  plan: WorkforcePlan,
+  inventory: WorkforceInventory,
+): WorkforceStep[] {
+  const needs = new Map(reachConfirmations(plan, inventory).map((need) => [need.step, need]));
+  return steps.map((step) => {
+    const need = needs.get(step.id);
+    if (!need || step.request === null) return step;
+    const { step: _id, ...what } = need;
+    const confirmed = plan.confirmed_reach.includes(step.id);
+    return {
+      ...step,
+      confirmation: { ...what, confirmed },
+      ...(confirmed ? { request: { ...step.request, body: { ...step.request.body, confirmBroadReach: true } } } : {}),
+    };
+  });
 }

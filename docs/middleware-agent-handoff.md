@@ -200,6 +200,10 @@ src/
   gelöst); ohne das bleibt `team_two_leads` ein Fehler.
   **Keine Team-Zusammensetzung in Texten:** Rolle, Beschreibung, Anweisungen und Persona-Notiz
   nennen keine anderen Agenten (Warnung `text_names_agents`); das Team sagt der Kernel je Zug.
+  **Bestätigung für „über die Leitung für alle“:** Mit `teams: { …, reachConfirmation: true }`
+  markiert der Übersetzer die Schritte, die der Kernel mit 409 anhält (`steps[].confirmation`,
+  Warnung `reach_needs_confirmation`); `confirmBroadReach` trägt ein Schritt nur, wenn seine Id in
+  `confirmed_reach` des Plans steht.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

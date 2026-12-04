@@ -64,6 +64,7 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
     teams: null,
     teamConsultation: false,
     teamMultipleLeads: false,
+    teamReachConfirmation: false,
     reservedSlugs: ['deleted', 'onboarding'],
     ...over,
   };
@@ -696,6 +697,81 @@ describe('workforce plan: a model never overwrites an existing identity', () => 
     const draft = checked({ version: 1, agents: [{ slug: 'hr', name: 'HR', instructions: 'Neu', confirmed_changes: ['instructions'] }] });
     const followUp = sanitizeModelPlan(answer, inventory(), draft) as { agents: { confirmed_changes: string[] }[] };
     assert.deepEqual(followUp.agents[0]?.confirmed_changes, ['instructions']);
+  });
+});
+
+describe('workforce plan: what a team opens to everyone waits for a confirmation (ADR-0384)', () => {
+  const lead = (everyone: boolean) => agent('leitung', { availableToEveryone: everyone });
+  const base = (over: Partial<WorkforceInventory>) => inventory({ teams: [], teamReachConfirmation: true, ...over });
+  const stepOf = (raw: unknown, inv: WorkforceInventory, id: string) =>
+    compileWorkforcePlan(checked(raw, inv), inv, { teamRequest: teamMemberRequest }).find((step) => step.id === id);
+
+  it('marks a member with a capability that joins a lead everyone may use, and confirms only on the operator\'s word', () => {
+    const inv = base({ agents: [lead(true), agent('buch', { capabilities: [ODOO] })] });
+    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
+    assert.ok(codes(raw, inv).includes('warning:workforce.reach_needs_confirmation'));
+    const open = stepOf(raw, inv, 'team.member:leitung:buch');
+    assert.deepEqual(open?.confirmation, {
+      change: 'team_member',
+      leads: ['leitung'],
+      exposed: [{ member: 'buch', capabilities: [ODOO] }],
+      confirmed: false,
+    });
+    assert.deepEqual(open?.request?.body, {});
+    const confirmed = { ...raw, confirmed_reach: ['team.member:leitung:buch'] };
+    assert.equal(codes(confirmed, inv).includes('warning:workforce.reach_needs_confirmation'), false);
+    assert.deepEqual(stepOf(confirmed, inv, 'team.member:leitung:buch')?.request?.body, { confirmBroadReach: true });
+  });
+
+  it('asks nothing for a member that holds only the base modules, or a lead for named people', () => {
+    const plain = base({ agents: [lead(true), agent('buch')] });
+    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
+    assert.equal(stepOf(raw, plain, 'team.member:leitung:buch')?.confirmation, undefined);
+    const named = base({ agents: [lead(false), agent('buch', { capabilities: [ODOO] })] });
+    assert.equal(stepOf(raw, named, 'team.member:leitung:buch')?.confirmation, undefined);
+  });
+
+  it('marks the step that makes a lead available to everyone, with the members it has by then', () => {
+    const inv = base({ agents: [lead(false), agent('buch', { capabilities: [ODOO] })], teams: [{ lead: 'leitung', member: 'buch' }] });
+    const raw = { version: 1, agents: [{ slug: 'leitung', name: 'leitung', available_to_everyone: true }] };
+    assert.deepEqual(stepOf(raw, inv, 'agent.availability:leitung')?.confirmation, {
+      change: 'lead_available_to_everyone',
+      leads: ['leitung'],
+      exposed: [{ member: 'buch', capabilities: [ODOO] }],
+      confirmed: false,
+    });
+    // A plan that creates lead, member and grant at once: the member's grant counts.
+    const fresh = base({ agents: [] });
+    const all = {
+      version: 1,
+      agents: [
+        { slug: 'leitung', name: 'L', instructions: 'x', available_to_everyone: true },
+        { slug: 'buch', name: 'B', instructions: 'x', capabilities: [ODOO] },
+      ],
+      teams: [{ lead: 'leitung', members: ['buch'] }],
+    };
+    assert.equal(stepOf(all, fresh, 'team.member:leitung:buch')?.confirmation, undefined, 'the lead is not available yet when the member joins');
+    assert.equal(stepOf(all, fresh, 'agent.availability:leitung')?.confirmation?.exposed[0]?.member, 'buch');
+  });
+
+  it('marks a grant to an agent that already is a member of a lead everyone may use', () => {
+    const inv = base({ agents: [lead(true), agent('buch')], teams: [{ lead: 'leitung', member: 'buch' }] });
+    const raw = { version: 1, agents: [{ slug: 'buch', name: 'buch', capabilities: [ODOO] }] };
+    const step = stepOf(raw, inv, `agent.capability:buch:${ODOO}`);
+    assert.equal(step?.confirmation?.change, 'member_grant');
+    assert.deepEqual(step?.request?.body, { id: ODOO, enabled: true });
+    const confirmed = { ...raw, confirmed_reach: [`agent.capability:buch:${ODOO}`] };
+    assert.deepEqual(stepOf(confirmed, inv, `agent.capability:buch:${ODOO}`)?.request?.body, { id: ODOO, enabled: true, confirmBroadReach: true });
+  });
+
+  it('names nothing on a kernel without the confirmation, and a model confirms nothing', () => {
+    const old = inventory({ agents: [lead(true), agent('buch', { capabilities: [ODOO] })], teams: [] });
+    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }], confirmed_reach: ['team.member:leitung:buch'] };
+    const step = stepOf(raw, old, 'team.member:leitung:buch');
+    assert.equal(step?.confirmation, undefined);
+    assert.deepEqual(step?.request?.body, {});
+    const answer = sanitizeModelPlan(raw, old) as { confirmed_reach: string[] };
+    assert.deepEqual(answer.confirmed_reach, []);
   });
 });
 

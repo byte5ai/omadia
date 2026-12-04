@@ -7,6 +7,7 @@ import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import { normalizeAgentArea } from '../agents/agentArea.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
+import { reachConfirmations } from './workforcePlanReach.js';
 import { instanceDefaultSlug, teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
 import {
   schemaIssues,
@@ -262,6 +263,31 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
   return issues;
 }
 
+/**
+ * ADR-0384 item 5 — what a step would open to everyone through a team, said
+ * before the kernel refuses it. A warning, not an error: the operator
+ * confirms the step in the preview, and until then it stops when it runs.
+ */
+function reachIssues(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforcePlanIssue[] {
+  return reachConfirmations(plan, inventory)
+    .filter((need) => !plan.confirmed_reach.includes(need.step))
+    .map((need) => {
+      const what = need.exposed.map((entry) => `"${entry.member}" (${entry.capabilities.join(', ')})`).join('; ');
+      const leads = need.leads.map((lead) => `"${lead}"`).join(', ');
+      const path =
+        need.change === 'member_grant'
+          ? `agents.${String(plan.agents.findIndex((agent) => agent.slug === need.exposed[0]?.member))}.capabilities`
+          : need.change === 'team_member'
+            ? `teams.${String(plan.teams.findIndex((team) => team.lead === need.leads[0]))}`
+            : `agents.${String(plan.agents.findIndex((agent) => agent.slug === need.leads[0]))}.available_to_everyone`;
+      return warning(
+        'reach_needs_confirmation',
+        path,
+        `everyone may use ${leads} and would reach through it what ${what} delivers with its own rights; the step waits for your confirmation`,
+      );
+    });
+}
+
 function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inventory: WorkforceInventory): WorkforcePlanIssue[] {
   const issues: WorkforcePlanIssue[] = [];
   const everyone = new Map<string, boolean>([
@@ -350,6 +376,7 @@ export function checkWorkforcePlan(raw: unknown, inventory: WorkforceInventory):
       .map((agent) => [agent.slug, STANDARD_ARCHETYPE] as const),
   ]);
   issues.push(...teamIssues(plan, known, inventory), ...consultationIssues(plan, known, inventory));
+  issues.push(...reachIssues(plan, inventory));
   return { plan, issues };
 }
 

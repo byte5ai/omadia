@@ -269,6 +269,8 @@ export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory, d
   return {
     ...raw,
     version: WORKFORCE_PLAN_VERSION,
+    // Opening a member's capabilities to everyone is confirmed by the operator alone.
+    confirmed_reach: draft?.confirmed_reach ?? [],
     ...(agents !== undefined ? { agents } : {}),
     ...(consultations !== undefined ? { consultations } : {}),
     open_points: [...openPoints, ...invented],
