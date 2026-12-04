@@ -162,6 +162,48 @@ src/
   `identityRules`), Snapshots in `test/fixtures/agentPrompt/` (`test/agentIdentityRules.test.ts`).
 - **Endpoints:** `/api/v1/operator/default-agents`,
   `/api/v1/operator/agents/:slug/availability`, `/api/v1/agents/directory`.
+- **Prompt to Belegschaft (ADR-0385):** `POST /api/v1/operator/workforce/plan` (`{ prompt, plan? }`,
+  Operator-Job `workforce_plan`, ein Modellaufruf plus höchstens eine Korrekturrunde) und
+  `POST /api/v1/operator/workforce/plan/compile` (`{ plan }`, ohne Modell) antworten
+  `{ plan, issues, steps }`. Der Belegschaftsplan ist Daten (`src/workforce/workforcePlan.ts`):
+  Agenten mit Identität, Persona, Fähigkeiten, dazu Teams, Konsultationen und offene Punkte.
+  `workforcePlanCheck.ts` prüft gegen das Inventar (`workforceInventory.ts`),
+  `workforcePlanCompile.ts` übersetzt als Diff in Aufrufe der bestehenden Operator-Routen. Der
+  Kernel wendet nichts an: die Oberfläche ruft die Schritte nach Bestätigung einzeln auf; erneutes
+  Übersetzen nach Teilfehler liefert den Rest. Das Modell kann keine Verfügbarkeit setzen und
+  nichts gewähren, was nicht installiert ist (`sanitizeModelPlan`). Team-Schritte brauchen die
+  Team-Beziehung (`teams` im Inventar und `compile: { teamRequest: teamMemberRequest }` in `createOperatorWorkforceRouter`, Route `PUT /agents/:lead/team/members/:member`); ohne sie
+  stehen sie mit `request: null` in der Liste. Audit: `workforce.plan_generate`.
+  **Systeme verbinden:** Das Inventar trägt je Fähigkeit einen `state` (Readiness des Stores,
+  `readinessOf`) und nimmt Pakete auf, die der Store nur anbietet (`listOfferedPlugins`,
+  `not_installed`). Nicht verbundene Systeme sind Warnungen (`capability_not_installed`,
+  `capability_not_connected`); der Grant eines nicht installierten Plugins steht mit
+  `request: null`, `unavailable: 'system_not_installed'` in der Liste, bis der Operator das System
+  in der Oberfläche verbunden hat (Store-Installation und Setup-Felder, keine neue Route). Das
+  Modell sieht nur `ready | needs_setup | not_installed`, nie Feldwerte.
+  **Vorlagen:** Bringt ein Fähigkeits-Plugin Agenten-Vorlagen mit (`agent_templates`), stehen sie
+  im Inventar; das Modell darf einen Agenten von einer Vorlage einer ihm gewährten Fähigkeit aus
+  starten und nennt sie in `agents[].template`. Geschrieben werden nur die Felder des Plans.
+  **Bestehende Agenten:** Ein Plan überschreibt keinen gespeicherten Identitätswert von sich aus.
+  Vorschläge stehen als `proposals` (Feld, alt, neu) in der Antwort; geschrieben werden nur Felder
+  aus `agents[].confirmed_changes` (setzt nur der Operator, `sanitizeModelPlan` leert sie).
+  **Team als Erlaubnis (ADR 0387):** Mit `teams: { list, consultationByTeam: true }` im Inventar
+  erzeugt der Plan für Leitung → direktes Mitglied keine `consultation.*`-Schritte und keine
+  Warnungen dazu (`consult_covered_by_team`); außerhalb einer Team-Kante gelten die alten Regeln. Leitet der
+  Instanz-Standardagent ein Team, gilt das nicht (ADR 0366): Warnung `team_lead_is_default_agent`.
+  **Persona-Notiz:** Die freie Notiz eines bestehenden Agenten bleibt, der Plan hängt seine an;
+  Ersetzen nur mit `agents[].replace_persona_notes` als eigener Vorschlag `persona_notes`.
+  **Abhängigkeit eines Pakets:** `capabilities[].requires` nennt Eltern der `depends_on`-Kette,
+  die nicht bereit sind (Warnung `capability_requires_system`). Gewährt wird nur das Paket selbst.
+  **Mehrere Leitungen:** Mit `teams: { …, multipleLeads: true }` im Inventar darf ein Plan einen
+  Agenten unter eine weitere Leitung hängen (ein Team-Schritt je fehlendem Paar, nichts wird
+  gelöst); ohne das bleibt `team_two_leads` ein Fehler.
+  **Keine Team-Zusammensetzung in Texten:** Rolle, Beschreibung, Anweisungen und Persona-Notiz
+  nennen keine anderen Agenten (Warnung `text_names_agents`); das Team sagt der Kernel je Zug.
+  **Bestätigung für „über die Leitung für alle“:** Mit `teams: { …, reachConfirmation: true }`
+  markiert der Übersetzer die Schritte, die der Kernel mit 409 anhält (`steps[].confirmation`,
+  Warnung `reach_needs_confirmation`); `confirmBroadReach` trägt ein Schritt nur, wenn seine Id in
+  `confirmed_reach` des Plans steht.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
@@ -7411,6 +7453,7 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
   für eine Unterhaltung, in der die Leitung schon ist; heute versucht es das nächste `bot_added`
   der Leitung erneut. (4) Verfügbarkeit wird gegen die einladende Person geprüft, nicht gegen
   alle Teilnehmer der Unterhaltung (bewusst, ADR-0386).
+- **Prompt to Belegschaft, Folgeschritte (ADR-0385):** Entfernen und Umbenennen per Plan; `expected_revision` in den Schritten (ADR-0277); Team-Schritte an die Team-Route anschließen, sobald sie steht; Entwurfs-Karten direkt auf der Canvas-Zeichnung statt im eigenen Fenster.
 
 - **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen
   (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des

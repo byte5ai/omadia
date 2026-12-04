@@ -19,6 +19,16 @@ export const ISSUE_PREVIEW: ModelWorkKind = {
   effects: ['draft'],
 };
 
+/** Prompt to workforce (ADR-0385): one prompt becomes a workforce plan the
+ *  operator reviews. One call, and one correction round. Nothing is written. */
+export const WORKFORCE_PLAN: ModelWorkKind = {
+  kind: 'workforce_plan',
+  context: 'operator_job',
+  budgetCalls: 2,
+  deadlineMs: 6 * MINUTE,
+  effects: ['draft'],
+};
+
 /** A skill verification: the verdict on one skill is stored. */
 export const SKILL_VERIFICATION: ModelWorkKind = {
   kind: 'skill_verification',

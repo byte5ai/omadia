@@ -363,6 +363,8 @@ describe('#2090 every provider passes the gate', () => {
     'src/platform/anthropicLlmProvider.ts': 'the plugin `llm` service over the neutral Anthropic provider',
     'src/platform/pluginContext.ts': 'ctx.llm: hands the request to the resolved provider',
     'src/plugins/builder/previewRuntime.ts': 'ctx.llm of a builder preview: hands the request to the provider',
+    'src/workforce/workforcePlanModel.ts':
+      'the workforce planner: hands the request to the provider resolveLlmProvider returns (a gated adapter), inside the operator job WORKFORCE_PLAN',
   };
   const ROOT = new URL('../', import.meta.url);
   const read = (file: string): string => readFileSync(new URL(file, ROOT), 'utf8');

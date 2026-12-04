@@ -70,6 +70,7 @@ import {
 } from './platform/agentChannelIdentityService.js';
 import {
   createOperatorAgentsRouter,
+  RESERVED_AGENT_SLUGS,
   type OperatorAgentIdentityStore,
   type OperatorTeamsIdentityDeps,
   type OperatorTeamsIdentityStore,
@@ -255,7 +256,8 @@ import type {
 } from '@idaria/plugin-api';
 import { createHarnessAdminUiRouter } from './routes/harnessAdminUi.js';
 import { createPluginUiStaticRouter } from './routes/pluginUiStatic.js';
-import { createStoreRouter } from './routes/store.js';
+import { createStoreRouter, registryEntryToPlugin } from './routes/store.js';
+import { computeReadiness } from './plugins/readiness.js';
 import { createInstallRouter } from './routes/install.js';
 import { readGrantSnapshot } from './routes/runtimeGrants.js';
 import { createAdminRegistriesRouter } from './routes/adminRegistries.js';
@@ -551,6 +553,10 @@ import { createModelWorkRouter } from './routes/modelWork.js';
 import { createOperatorTriggersRouter } from './routes/operatorTriggers.js';
 import { createConversationReaders } from './triggers/conversationReaders.js';
 import { OPERATOR_JOB_ROUTES } from './platform/operatorJobRoutes.js';
+import { createOperatorWorkforceRouter } from './routes/operatorWorkforce.js';
+import { readWorkforceInventory } from './workforce/workforceInventory.js';
+import { teamMemberRequest } from './workforce/workforcePlanCompile.js';
+import { resolveWorkforcePlanModel } from './workforce/workforcePlanModel.js';
 import { createAgentTemplatesRouter } from './routes/agentTemplates.js';
 import { createSetupOptionsResolver } from './plugins/setupOptionsResolver.js';
 import { createModelGatewayStatusRouter } from './routes/modelGatewayStatus.js';
@@ -5536,6 +5542,8 @@ async function main(): Promise<void> {
       onTeamChanged: async () => {
         await Promise.all([consultationBroker.refresh(), coupledRooms.refresh()]);
       },
+      instanceDefaultSlug: () =>
+        serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.instanceDefaultSlug(),
       teamCoupling: teamCoInvite,
       listAvailabilityPrincipals: async () =>
         (await serviceRegistry.get<MultiOrchestratorConfigStore>('configStore')?.routing.listAvailabilityPrincipals()) ?? [],
@@ -5546,8 +5554,55 @@ async function main(): Promise<void> {
         installed: installedRegistry,
         graph: graphPool ? new AgentGraphStore(graphPool) : undefined,
       }),
-      instanceDefaultSlug: () =>
-        serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.instanceDefaultSlug(),
+      recordAudit: async (entry) => {
+        await adminAudit?.record(entry);
+      },
+    }),
+  );
+  // ADR-0385 — prompt to workforce: a plan from a prompt, checked against the
+  // instance and compiled into calls of the operator routes above. Writes
+  // nothing itself; `/workforce/plan` runs as an operator job.
+  app.use(
+    '/api/v1/operator',
+    requireAuth,
+    createOperatorWorkforceRouter({
+      readInventory: async () => {
+        const store = serviceRegistry.get<MultiOrchestratorConfigStore>('configStore');
+        const registry = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry');
+        const identities = serviceRegistry.get<AgentIdentityStore>('agentIdentityStore');
+        if (!store || !registry || !identities) return undefined;
+        return readWorkforceInventory({
+          store,
+          identities,
+          consultation: consultationStore,
+          listPlugins: () => pluginCatalog.list().map((entry) => entry.plugin),
+          installedStatus: (pluginId) => installedRegistry.get(pluginId)?.status,
+          // The same readiness the store shows, so a plan knows which systems
+          // still need the "connect" step. Key names only, never a value.
+          readinessOf: async (plugin) =>
+            (await computeReadiness(plugin, installedRegistry, secretVault, undefined, pluginStatusRegistry)).state,
+          listOfferedPlugins: async () =>
+            registryClient.hasRegistries() ? (await registryClient.listAll()).plugins.map(registryEntryToPlugin) : [],
+          instanceDefaultSlug: () => registry.instanceDefaultSlug(),
+          reservedSlugs: [...RESERVED_AGENT_SLUGS],
+          // ADR-0384 — the team relation as the plan sees it (slugs of live agents).
+          teams: {
+            list: async () => {
+              const slugs = new Map((await store.listAgents()).map((a) => [a.id, a.slug] as const));
+              return teamPairsOf(await agentTeamStore.listEdges(), (id) => slugs.get(id));
+            },
+            // ADR-0387 — this kernel derives the consultation from the team edge.
+            consultationByTeam: true,
+            // ADR-0384 — a member may have several leads on this kernel.
+            multipleLeads: true,
+            // The team routes ask for a confirmation before a broad reach opens.
+            reachConfirmation: true,
+          },
+        });
+      },
+      resolveModel: () =>
+        resolveWorkforcePlanModel({ vault: secretVault, installedRegistry, llmProviderCatalog }),
+      compile: { teamRequest: teamMemberRequest },
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },
