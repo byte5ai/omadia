@@ -62,6 +62,8 @@ export type {
   AssembledHit,
   AssembledHitReason,
   AssembledExclusion,
+  RecallSubjects,
+  RecallSubjectsLeftOut,
 } from './contextRetriever.js';
 // Cross-session recall payload types are canonically defined in
 // @idaria/plugin-api; re-exported here for back-compat with consumers that

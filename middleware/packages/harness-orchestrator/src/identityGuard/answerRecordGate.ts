@@ -35,10 +35,18 @@ export interface AnswerVerdict {
 /** Rewrites one recorded row with the verdict. Expected not to throw. */
 export type RecordedRowAmend = (verdict: AnswerVerdict) => Promise<void>;
 
+/** What a colleague wrote in the turn, in the wording its own model produced (masked). */
+export interface ColleagueMessage {
+  readonly name: string;
+  readonly text: string;
+}
+
 export class AnswerRecordGate {
   readonly #rows: RecordedRowAmend[] = [];
   readonly #held: Array<() => void> = [];
   readonly #consulted = new Set<string>();
+  readonly #messages: ColleagueMessage[] = [];
+  readonly #teamKnowledge: string[] = [];
   #verdict: AnswerVerdict | undefined;
 
   /**
@@ -47,6 +55,34 @@ export class AnswerRecordGate {
    */
   noteConsulted(displayName: string): void {
     this.#consulted.add(displayName);
+  }
+
+  /**
+   * ADR-0387 — a colleague's message the agent could read and may build on
+   * (a member of its team). The guard judges the answer against it.
+   */
+  noteColleagueMessage(displayName: string, text: string): void {
+    this.#messages.push({ name: displayName, text });
+  }
+
+  /**
+   * ADR-0387 item 10 — something the agent kept from what its team read for
+   * it and reused in this turn (a note, recalled context), while its basis
+   * holds. The guard judges the answer against it: the agent may say what its
+   * team reported, and nothing its memory does not hold.
+   */
+  noteTeamKnowledge(text: string): void {
+    if (text.trim().length > 0 && !this.#teamKnowledge.includes(text)) this.#teamKnowledge.push(text);
+  }
+
+  /** What the agent reused of its team's earlier reports in this turn, in order. */
+  get teamKnowledge(): readonly string[] {
+    return [...this.#teamKnowledge];
+  }
+
+  /** The readable messages of colleagues in this turn, in order. */
+  get colleagueMessages(): readonly ColleagueMessage[] {
+    return [...this.#messages];
   }
 
   /** The colleagues asked so far, by display name. */

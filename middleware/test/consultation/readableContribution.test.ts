@@ -43,8 +43,10 @@ describe('ADR-0387: the consult result for the lead\'s model', () => {
     assert.equal(split?.body, 'A customer owes 68 invoices.');
     assert.ok(!text.includes('Jane Doe'));
     assert.match(split?.header ?? '', /^\[readable contribution c1 from Accounting: /);
-    assert.match(split?.header ?? '', /assess, compare, decide/);
+    assert.match(split?.header ?? '', /asked you for an assessment, a conclusion or a decision, give it now, in your answer/);
+    assert.match(split?.header ?? '', /a note in your memory does not replace your answer/);
     assert.match(split?.header ?? '', /do not say what Accounting said, thinks or recommends/);
+    assert.match(split?.header ?? '', /NO_REPLY only when the user asked you for nothing beyond Accounting's message\.\]$/);
   });
 
   it('a withheld view is a header without a body', () => {

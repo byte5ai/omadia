@@ -33,13 +33,16 @@ export function readersOf(ids: readonly string[]): Readers {
  *   from, with the people who may know it;
  * - `source`: the system a capability result came from. `restricted` marks a
  *   system the operator declared restricted: its data reaches no integration
- *   whose readership does not accept it;
+ *   whose readership does not accept it. `viaTeam` marks a system the reading
+ *   agent did not hold itself: a member of its team read it for a person
+ *   (ADR-0387 item 9). What carries it is reused only while the agent still
+ *   reaches that system (`teamKnowledge.ts`);
  * - `classification`: classified data the model saw unmasked (today: personal
  *   fields a privacy-shield bypass let through).
  */
 export type DiscretionLabel =
   | { readonly kind: 'context'; readonly key: string; readonly readers: Readers }
-  | { readonly kind: 'source'; readonly system: string; readonly restricted: boolean }
+  | { readonly kind: 'source'; readonly system: string; readonly restricted: boolean; readonly viaTeam?: true }
   | { readonly kind: 'classification'; readonly class: string };
 
 /** Identity of a label in a set: two labels with the same id merge. */
@@ -80,7 +83,13 @@ function mergeLabel(a: DiscretionLabel, b: DiscretionLabel): DiscretionLabel {
     return { kind: 'context', key: a.key, readers: intersectReaders(a.readers, b.readers) };
   }
   if (a.kind === 'source' && b.kind === 'source') {
-    return { kind: 'source', system: a.system, restricted: a.restricted || b.restricted };
+    // Strictest wins: read through the team once, bound to the team.
+    return {
+      kind: 'source',
+      system: a.system,
+      restricted: a.restricted || b.restricted,
+      ...(a.viaTeam === true || b.viaTeam === true ? { viaTeam: true as const } : {}),
+    };
   }
   return a;
 }
@@ -151,7 +160,14 @@ function parseLabel(value: unknown): DiscretionLabel | undefined {
     return readers ? { kind: 'context', key: v['key'], readers } : undefined;
   }
   if (v['kind'] === 'source' && isText(v['system']) && typeof v['restricted'] === 'boolean') {
-    return { kind: 'source', system: v['system'], restricted: v['restricted'] };
+    // Anything but an absent or `true` marker is a damaged row: fail closed.
+    if (v['viaTeam'] !== undefined && v['viaTeam'] !== true) return undefined;
+    return {
+      kind: 'source',
+      system: v['system'],
+      restricted: v['restricted'],
+      ...(v['viaTeam'] === true ? { viaTeam: true as const } : {}),
+    };
   }
   if (v['kind'] === 'classification' && isText(v['class'])) {
     return { kind: 'classification', class: v['class'] };

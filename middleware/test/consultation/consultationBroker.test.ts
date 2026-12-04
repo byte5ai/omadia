@@ -849,6 +849,11 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
   const LEDGER = '@idaria/agent-odoo-accounting';
   const ledgerRead: DiscretionLabel = { kind: 'source', system: LEDGER, restricted: true };
   const WIRE = 'masked «PERSON_1» view';
+  const HR = '@idaria/agent-odoo-hr';
+  const MEMORY = '@idaria/memory-postgres';
+  const hrRead: DiscretionLabel = { kind: 'source', system: HR, restricted: true };
+  /** What a `memory` call of the lead leaves on its turn: the plugin behind the base module. */
+  const memoryRead: DiscretionLabel = { kind: 'source', system: MEMORY, restricted: false };
   const OFF = { consultable: false, mayConsult: false };
   type Sender = { readonly channelType: string; readonly principal?: string };
 
@@ -869,7 +874,8 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
   } = {}) {
     const seen: Seen[] = [];
     const asked: Array<[string, string]> = [];
-    const leadOf = new Map([['b', 'm'], ['c', 'b']]);
+    const leadOf = new Map([['b', 'm'], ['h', 'm'], ['c', 'b']]);
+    const audits: Array<{ target: string | undefined; allowed: boolean; violations: readonly string[] }> = [];
     const member = (id: string, slug: string) =>
       colleague({
         id,
@@ -885,6 +891,10 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
       ['management', colleague({ id: 'm', slug: 'management', name: 'Management', seen })],
       ['accounting', member('b', 'accounting')],
       ['clerk', member('c', 'clerk')],
+      [
+        'hr',
+        colleague({ id: 'h', slug: 'hr', name: 'hr', plugins: [HR], seen, labels: () => [hrRead], answer: () => '12 people work here.' }),
+      ],
     ]);
     const state = {
       grant: opts.grant ? grant(opts.grant) : undefined,
@@ -899,6 +909,8 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
         instanceDefaultSlug: () => opts.defaultSlug,
       }),
       isAvailableTo: opts.available ?? ((agentId, sender) => agentId === 'm' && sender.principal === PERSON.principal),
+      baseModuleSystems: () => new Set([MEMORY]),
+      audit: (entry) => audits.push({ target: entry.target, allowed: entry.allowed, violations: entry.violations ?? [] }),
       ...(opts.lookup === 'none'
         ? {}
         : {
@@ -909,6 +921,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
             },
             listLeadPairs: async () => [
               { lead: 'management', member: 'accounting' },
+              { lead: 'management', member: 'hr' },
               { lead: 'accounting', member: 'clerk' },
             ],
           }),
@@ -946,7 +959,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
       inContext(() => broker.consult(request({ fromAgentSlug: 'management', toAgentSlug: 'accounting', ...over })), ctx);
     const offered = (slug: string, ctx: Parameters<typeof inContext>[1] = {}) =>
       inContext(async () => broker.targetsFor(slug).map((t) => t.slug), ctx);
-    return { ask, offered, broker, seen, asked, calls, leadOf, state };
+    return { ask, offered, broker, seen, asked, calls, leadOf, state, audits };
   }
 
   const DIRECT = { origin: { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-anna' } } } as Partial<ConsultRequest>;
@@ -963,6 +976,11 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     assert.equal(out.contribution.text, '68 invoices are open.', 'the person gets the member\'s words');
     assert.deepEqual(out.modelView, { kind: 'readable', text: WIRE }, 'the lead\'s model gets the masked wording');
     assert.ok(hasLedgerLabel(out.labels), 'what the lead read joins its turn');
+    // ADR-0387 item 9 — marked as read through the team: the lead holds no ledger.
+    assert.deepEqual(
+      out.labels.labels.filter((l) => l.kind === 'source'),
+      [{ kind: 'source', system: LEDGER, restricted: true, viaTeam: true }],
+    );
     // The default terms: no memory, and the call is in the ledger of both agents.
     assert.equal(seen[0]!.memoryAccess, 'none');
     assert.equal(seen[0]!.input.userId, undefined);
@@ -1133,7 +1151,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
   it('`consult` is offered to a lead for its direct members, to a person who may use the lead', async () => {
     const { offered, broker } = team();
     await broker.refresh();
-    assert.deepEqual(await offered('management'), ['accounting']);
+    assert.deepEqual(await offered('management'), ['accounting', 'hr']);
     assert.deepEqual(await offered('accounting'), [], 'PERSON may not use accounting, so not its team either');
     assert.deepEqual(await offered('management', { sender: STRANGER }), []);
     assert.deepEqual(await offered('management', { sender: null }), [], 'no person: grants only');
@@ -1197,11 +1215,88 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     assert.deepEqual(seen.map((s) => s.allowed), [[LEDGER], []]);
   });
 
-  it('discretion is untouched: what the lead\'s turn holds reaches the member only when the member may receive it', async () => {
-    const { ask, seen } = team();
-    const hrSource: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
-    const out = await ask({ ...DIRECT, labels: unionLabels([salesLabel, hrSource]) });
-    assert.equal(refusedAs(out), 'discretion', 'accounting holds no HR system');
-    assert.equal(seen.length, 0);
+  // Live 2026-12-04 (idaria-dev): after one answered consultation the lead
+  // could ask nobody any more. Its `memory` call had left the memory plugin
+  // as a source on the turn (and on what it stored), which no member "held".
+  describe('the lead keeps asking its team in later turns', () => {
+    const PERSON_ASKS = 'How many people work here, and what follows for us?';
+    const LEAD_ASKS = 'Given the 68 open invoices: how many people work here?';
+    const heldBack = (t: ReturnType<typeof team>) => t.audits.filter((a) => !a.allowed).map((a) => [a.target, a.violations]);
+
+    it('turn 1 then turn 4: a turn that used `memory` and holds the member\'s own source still asks that member, in the lead\'s words', async () => {
+      const { ask, seen, audits } = team();
+      const first = await ask({ ...DIRECT, labels: unionLabels([salesLabel, memoryRead]), request: LEAD_ASKS, personMessage: PERSON_ASKS });
+      assert.ok(first.kind === 'answered', refusedAs(first));
+      // Turn 4: a new chat recalls what turn 1 read (the ledger, the memory plugin).
+      const again = await ask({ ...DIRECT, labels: first.labels, request: LEAD_ASKS, personMessage: PERSON_ASKS });
+      assert.ok(again.kind === 'answered', refusedAs(again));
+      assert.equal(again.contribution.status, 'delivered');
+      assert.deepEqual(audits.filter((a) => !a.allowed), [], 'nothing was held back');
+      assert.match(seen[1]!.input.userMessage, /Given the 68 open invoices/);
+      assert.ok(seen[1]!.initialLabels?.labels.some((l) => l.kind === 'source' && l.system === LEDGER));
+    });
+
+    it('turn 2: with another member\'s data on the turn, the member gets the person\'s own message and none of it', async () => {
+      const t = team();
+      const out = await t.ask({
+        ...DIRECT,
+        toAgentSlug: 'hr',
+        labels: unionLabels([salesLabel, ledgerRead, memoryRead]),
+        request: LEAD_ASKS,
+        personMessage: PERSON_ASKS,
+      });
+      assert.ok(out.kind === 'answered', refusedAs(out));
+      assert.equal(out.contribution.text, '12 people work here.');
+      const run = t.seen[0]!;
+      assert.match(run.input.userMessage, /The person's message:\nHow many people work here, and what follows for us\?$/);
+      assert.doesNotMatch(run.input.userMessage, /68 open invoices/, 'the lead\'s wording does not reach the member');
+      assert.deepEqual(run.initialLabels?.labels, [salesLabel], 'the member starts with the conversation only');
+      assert.deepEqual(run.allowed, [HR]);
+      assert.deepEqual(heldBack(t), [['hr', [`source:${LEDGER}:agent_lacks_grant`]]], 'audited as held back');
+      // The lead read both by now.
+      assert.ok(hasLedgerLabel(out.labels) && out.labels.labels.some((l) => l.kind === 'source' && l.system === HR));
+      assert.deepEqual(out.modelView, { kind: 'readable', text: WIRE });
+    });
+
+    it('turn 3: one member after the other in one turn, both answer', async () => {
+      const t = team();
+      const first = await t.ask({ ...DIRECT, request: 'How many invoices are open?', personMessage: PERSON_ASKS });
+      assert.ok(first.kind === 'answered', refusedAs(first));
+      const second = await t.ask({ ...DIRECT, toAgentSlug: 'hr', labels: first.labels, sequence: 2, callsThisTurn: 1, request: LEAD_ASKS, personMessage: PERSON_ASKS });
+      assert.ok(second.kind === 'answered', refusedAs(second));
+      assert.equal(second.contribution.text, '12 people work here.');
+      assert.match(t.seen[0]!.input.userMessage, /How many invoices are open\?$/, 'the first in the lead\'s words');
+      assert.match(t.seen[1]!.input.userMessage, /The person's message:/, 'the second with the person\'s');
+    });
+
+    it('without the person\'s message there is nothing clean to hand on: refused as before', async () => {
+      const t = team();
+      const out = await t.ask({ ...DIRECT, toAgentSlug: 'hr', labels: unionLabels([salesLabel, ledgerRead]), request: LEAD_ASKS });
+      assert.equal(refusedAs(out), 'discretion');
+      assert.equal(t.seen.length, 0);
+    });
+
+    it('knowledge from another conversation is not a missing system: refused, also inside the team', async () => {
+      const t = team();
+      const out = await t.ask({ ...DIRECT, toAgentSlug: 'hr', labels: unionLabels([salesLabel, hrMemory, ledgerRead]), personMessage: PERSON_ASKS });
+      assert.equal(refusedAs(out), 'discretion', 'the readers of that conversation do not cover this room');
+      assert.equal(t.seen.length, 0);
+    });
+
+    it('outside a team another system on the turn still refuses the consultation', async () => {
+      const t = team({ lookup: 'none', available: () => true, grant: {} });
+      t.state.switches = { m: { consultable: true, mayConsult: true }, b: OFF, c: OFF, h: { consultable: true, mayConsult: true } } as never;
+      const out = await t.ask({ ...DIRECT, toAgentSlug: 'hr', labels: unionLabels([salesLabel, ledgerRead]), personMessage: PERSON_ASKS });
+      assert.equal(refusedAs(out), 'discretion');
+      assert.equal(t.seen.length, 0);
+    });
+
+    it('outside a team, too, the base modules are no missing system', async () => {
+      const t = team({ lookup: 'none', available: () => true, grant: {} });
+      t.state.switches = { m: { consultable: true, mayConsult: true }, b: OFF, c: OFF, h: { consultable: true, mayConsult: true } } as never;
+      const out = await t.ask({ ...DIRECT, toAgentSlug: 'hr', labels: unionLabels([salesLabel, memoryRead]), request: LEAD_ASKS });
+      assert.ok(out.kind === 'answered', refusedAs(out));
+      assert.match(t.seen[0]!.input.userMessage, /Given the 68 open invoices/);
+    });
   });
 });

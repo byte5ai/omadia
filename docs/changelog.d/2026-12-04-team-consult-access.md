@@ -20,3 +20,78 @@ the only run-time reader of the relation. No migration.
 
 **Operators:** making an agent a member of a team gives everybody who may use the lead what the
 member delivers with its own rights. A lead no longer needs the systems of its team.
+
+### Team consultation: later turns were refused, and the lead stayed silent
+
+Seen live in `idaria-dev` on 2026-12-04 with the commit above. (1) After one answered
+consultation every later one was refused with `discretion`. `discretion_flow_audit` named the
+cause: `source:@idaria/memory-postgres:agent_lacks_grant`. The lead's `memory` call leaves the
+plugin behind that base module as a source on the turn and on what it stored; no agent holds it
+as a grant row, so the flow rule read it as a system the asked agent lacks. The broker now counts
+the plugins behind the base modules as held by both agents (`baseModuleSystems`), for every
+consultation. Towards a second member the turn also held the first member's source
+(`source:@idaria/agent-odoo-accounting:agent_lacks_grant`): inside a team the member is now asked
+with the person's own message of the turn instead of the lead's wording and starts with the
+conversation's labels only, so nothing the lead read reaches it; the audit records what was held
+back. Other violations, and every case outside a team, refuse as before. (2) The lead put its
+assessment into a memory note and answered `NO_REPLY`. The readable result now tells it to give
+the assessment the user asked for in its answer and to stay silent only when nothing beyond the
+member's message was asked. The identity judge also passes "could not ask a colleague" without
+what the colleague would have said. ADR-0387 items 7 and 8.
+
+### Team routes report what the broker would do; the silence check is logged
+
+`consultation` of `GET …/agents/:slug/team` and `PUT …/team/members/:member` said `ready: true,
+by: 'team'` for every member, also when the lead is the instance default agent, for which
+ADR-0387 gives no team consultation. Broker and routes now share one rule
+(`consultation/teamConsultationStanding.ts`): the routes answer `ready`, `by` (`team`, `grant`
+or `null`) and `reason` (`lead_is_default_agent`, `lead_not_active`, `member_not_active`,
+`archetype`, or `null`). The one-time check after a silent end of a lead's turn now logs
+`[consultation] silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
+
+### Remembered team figures live only as long as their basis (ADR-0387 item 9)
+
+A lead reads what its members answer and keeps conclusions. Until now those figures outlived
+the assignment: with the accountant removed from the team, or its ERP grant taken away,
+management could still quote the ledger from its memory, because the flow rule checks sources
+only towards agents and integrations, never towards people. Now the broker marks every source
+a member read for a lead that does not hold the system itself (`viaTeam` on the source label,
+`readThroughTeam`), and anything that keeps such a label (a stored turn, a memorable, a plan, a
+process, a memory note) is reused only while the agent reaches that system: it holds it itself,
+or a direct, active member holds it (`ConsultationPort.reachableSystemsFor`, read fresh, at most
+once per turn and only when a marked label is in play). The context assembler leaves such
+subjects out before rendering (new `leaveOut` on `assembleForBudget`, exclusion reason
+`withheld`), the session briefing is skipped in that turn, a memory note answers `view` and
+edits with an error that says why, and the model gets a notice so it says that it cannot ask
+anyone in its team right now instead of quoting from memory. The people egress holds the same
+rule as the net (`team_source_unreachable`) with its own withheld line. Nothing is deleted: the
+labels stay, and the knowledge is usable again when the member, its grant, or a grant of the
+lead's own returns. Who may read it is unchanged (the conversation label), sources an agent
+read itself carry no mark, and labels stored before this change are not covered. No migration:
+the mark is an optional field in the stored JSON, and a damaged one reads back as unreadable.
+Decided by the task coordinator under the owner's mandate of 2026-12-04, to be confirmed by
+the owner before `main`.
+
+### A lead's answer from remembered team knowledge was withheld by the identity guard
+
+Seen live in `idaria-dev` on 2026-12-04 with the commit above: with the basis back, discretion
+released the remembered figure, and the lead's answer was withheld three times
+(`identity_guard_blocked`, model layer, turns without a consultation). In such a turn no member
+writes, so the judge had nothing to compare with and applied the strict rule of ADR-0379 to
+"accounting reported …". A turn that reuses something that keeps a source read through the team
+(a memory note, recalled context) while its basis holds now hands that text to the judge as
+data (`IdentityJudgeRequest.teamKnowledge`, `AnswerRecordGate.noteTeamKnowledge`), with the rule
+that the lead may state what this part contains and say whose figure it is, and is blocked when
+it attributes to a colleague something the part does not contain or presents a memory as said
+right now. No reference, no change. `labelTurnWithSubjects` now returns the labels it added.
+ADR-0387 item 10.
+
+### Team consultation with several leads of one member: tests and ADR-0387 item 11
+
+Owner decision of 2026-12-04: an agent may have several leads (data model and routes change in
+the team branch, ADR-0384). The consultation broker already decides per edge lead → member, so
+no code changed here. `test/consultation/teamTwoLeads.test.ts` holds it: each lead is offered
+the member and asks it, the person must be allowed to use the lead that asks, budgets are per
+pair, removing one edge ends it for that lead only, and what a lead reaches for its remembered
+team figures rests on its own members. ADR-0387 item 11 states the consequence: whoever may use
+any one of a member's leads gets what the member delivers with its own rights.

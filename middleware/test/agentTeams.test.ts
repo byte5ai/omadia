@@ -218,6 +218,10 @@ describe('agent teams: who reads the relation', () => {
     const text = await readFile(join(MIDDLEWARE, 'src/consultation/consultationBroker.ts'), 'utf8');
     assert.ok(!TEAM_ACCESS.some((pattern) => pattern.test(text)), 'no store, table or edge in the broker');
     assert.equal(text.match(/deps\.leadsMember\(/g)?.length, 1, 'asked in one place');
-    assert.equal(text.match(/deps\.listLeadPairs\?\.\(/g)?.length, 1, 'listed in one place');
+    // Listed in two places: the offering snapshot (`refresh`), and what an
+    // agent reaches through its direct members (`reachableSystemsFor`,
+    // ADR-0387 item 9: remembered team figures live as long as their basis).
+    assert.equal(text.match(/deps\.listLeadPairs\?\.\(/g)?.length, 2, 'listed in two places');
+    assert.match(text, /async reachableSystemsFor\(agentSlug: string\)/);
   });
 });

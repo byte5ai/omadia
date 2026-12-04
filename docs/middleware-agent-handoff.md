@@ -184,9 +184,12 @@ src/
   `GET …/agents/:slug/graph` (`agent.team`) und `GET /api/v1/operator/agent-teams`
   (`{ teams: [{ lead, member }] }`). `GET …/agents` trägt je Agent außerdem `identity`
   (`display_name`, `short_description`, `accent_color`, `avatar { etag, url } | null`) für die
-  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, lead_may_consult,
-  member_consultable, granted }`; `ready` ist für jedes Mitglied wahr (`by: 'team'`), die drei
-  Flags nennen nur noch, was eine ausdrückliche Freigabe hält. Kein Weisungsrecht, keine
+  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, reason,
+  lead_may_consult, member_consultable, granted }`, abgeleitet aus derselben Regel wie der Broker
+  (`consultation/teamConsultationStanding.ts`): `by: 'team'`, `reason: null`, wenn die Zuordnung
+  genügt; sonst nennt `reason` den Grund (`lead_is_default_agent`, `lead_not_active`,
+  `member_not_active`, `archetype`), und nur beim Standardagenten als Leitung macht eine
+  ausdrückliche Freigabe mit beiden Schaltern es wieder `ready` (`by: 'grant'`). Kein Weisungsrecht, keine
   Delegation, kein System für die Leitung: Routing, Verfügbarkeit, Diskretion und Prompt lesen die
   Beziehung nicht; der Konsultations-Broker liest sie für genau zwei Fragen (nächster Punkt, Guard
   in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine Kanten.
@@ -204,10 +207,34 @@ src/
   `[masked:<typ>]`); geht das nicht, wird sie wie bisher ganz interniert. Abschaltbar an einer
   Stelle: `LEAD_READS_MEMBER_ANSWER` in `consultationBroker.ts`. Die Leitung ordnet ein und
   entscheidet in eigener Stimme; wiederholen oder für das Mitglied sprechen blockt die
-  Identitäts-Prüfung weiter. Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
+  Identitäts-Prüfung weiter. Hält der Turn der Leitung eine Quelle, die das Mitglied nicht hält
+  (Daten eines anderen Mitglieds, aus diesem Turn oder aus dem Gedächtnis), wird nicht mehr
+  abgelehnt: Das Mitglied bekommt statt der Formulierung der Leitung die **eigene Nachricht der
+  Person** aus diesem Turn (`ConsultRequest.personMessage`, `framePersonMessage`) und startet nur
+  mit den Labels des Gesprächs; das Zurückgehaltene steht im `discretion_flow_audit`. Wissen aus
+  einem anderen Gespräch und klassifizierte Felder lehnen weiter ab. Für jede Rückfrage gilt:
+  Die Plugins hinter den Basis-Modulen (`memory` …) zählen als von beiden Agenten gehalten
+  (`baseModuleSystems`), sonst sperrt ein `memory`-Aufruf der Leitung jede spätere Rückfrage.
+  Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
   eigene Nachricht des Mitglieds) wie unter „Rückfrage“. Turns ohne Menschen (Trigger, Routine,
   API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
-  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`).
+  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`). Log: `[consultation]
+  silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
+- **Gemerkte Team-Zahlen (ADR-0387 Punkt 9):** Was ein Mitglied für eine Leitung gelesen hat, die
+  das System selbst nicht hält, trägt am Quellen-Label das Merkmal `viaTeam` (setzt der Broker,
+  `readThroughTeam`). Alles, was so ein Label behält (Turn, Memorable, Plan, Prozess, Notiz des
+  Memory-Tools), wird nur wiederverwendet, solange der Agent das System erreicht: selbst oder über
+  ein direktes, aktives Mitglied (`ConsultationPort.reachableSystemsFor`, frisch gelesen, höchstens
+  einmal pro Turn). Beim Abruf lässt der Kontext-Assembler solche Einträge weg
+  (`AssembleForBudgetInput.leaveOut`), das Session-Briefing entfällt in dem Turn, eine Notiz
+  antwortet mit einem Fehler, und das Modell bekommt `TEAM_KNOWLEDGE_LEFT_OUT_NOTICE`. Als Netz
+  verweigert der Ausgang an Menschen (`team_source_unreachable`, eigene Zeile in
+  `answerWithheldText(locale, 'team')`). Kein Löschlauf: kommt die Grundlage zurück, gilt das
+  Wissen wieder. Code `discretion/teamKnowledge.ts`; Tests `test/discretion/teamKnowledge*.test.ts`.
+  Nicht abgedeckt: Labels von vor dieser Änderung und Verlauf, den ein Kanal selbst mitliefert.
+  Nennt die Leitung gemerktes Team-Wissen mit Herkunft („laut Buchhaltung …“), bekommt der
+  Identity-Judge den wiederverwendeten Text als Vergleich (`teamKnowledge`, Punkt 10): erlaubt ist,
+  was darin steht; geblockt, was dem Kollegen darüber hinaus zugeschrieben wird.
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: darf die einladende Person die

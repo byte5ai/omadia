@@ -30,6 +30,7 @@ import {
   fieldCapability,
   runAsRoutedSender,
   turnContext,
+  type ConsultRequest,
 } from '@idaria/orchestrator';
 
 import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/consultation/consultationBroker.js';
@@ -171,6 +172,15 @@ async function consultation(
     ...(opts.leadReads !== undefined ? { leadReadsMemberAnswer: opts.leadReads } : {}),
   });
   await broker.refresh();
+  const asked: ConsultRequest[] = [];
+  const recording = {
+    targetsFor: (slug: string) => broker.targetsFor(slug),
+    refresh: () => broker.refresh(),
+    consult: (request: ConsultRequest) => {
+      asked.push(request);
+      return broker.consult(request);
+    },
+  };
   const aRequests: string[] = [];
   const anna = new Orchestrator({
     provider: consultingProvider(aRequests),
@@ -182,10 +192,10 @@ async function consultation(
     agentId: 'anna',
     knowledgeGraph: opts.group ? knowledgeGraph : new InMemoryKnowledgeGraph(),
     audienceGrants: grants(opts.denied),
-    consultation: broker,
+    consultation: recording,
     privacyGuard: () => countingService().service,
   } as never);
-  return { anna, aRequests, bRequests };
+  return { anna, aRequests, bRequests, asked };
 }
 
 const GROUP_ORIGIN = {
@@ -254,12 +264,12 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
   describe('ADR-0387: a lead reads what a member of its team answered, masked', () => {
     const PERSON = { channelType: 'web', principal: 'user:u-anna' } as const;
     const ask = async (opts: { readonly team: boolean; readonly leadReads?: boolean }) => {
-      const { anna, aRequests, bRequests } = await consultation(opts);
+      const { anna, aRequests, bRequests, asked } = await consultation(opts);
       const result = await runAsRoutedSender(PERSON, () =>
         anna.runTurn({ userMessage: `Was wissen wir über ${RAW_EMAIL} heute`, sessionScope: 's-anna', userId: 'u-anna' }),
       );
       const [consultResult] = toolResultContents(JSON.parse(aRequests[1] ?? '{}') as LlmRequest);
-      return { result, aRequests, bRequests, consultResult: consultResult ?? '' };
+      return { result, aRequests, bRequests, asked, consultResult: consultResult ?? '' };
     };
 
     it('figures and statements are readable, protected values are placeholders, the person gets the real answer', async () => {
@@ -275,6 +285,13 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
       assert.ok(!SURROGATE_EMAIL.test(consultResult), 'no pseudonym of Ben\'s turn reaches the lead');
       assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
       assert.ok(bRequests.every((r) => !r.includes(RAW_EMAIL)), "the member's model neither");
+    });
+
+    it('the person\'s own message travels with the request, for a member the lead\'s wording may not reach', async () => {
+      const { asked } = await ask({ team: true });
+      assert.equal(asked.length, 1);
+      assert.equal(asked[0]!.personMessage, `Was wissen wir über ${RAW_EMAIL} heute`);
+      assert.notEqual(asked[0]!.request, asked[0]!.personMessage, 'next to what the lead\'s model wrote');
     });
 
     it('outside a team the contribution is interned whole, as before', async () => {

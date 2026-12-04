@@ -70,6 +70,7 @@ import type {
   ConsultationGrant,
   ConsultationStore,
 } from './consultationStore.js';
+import { teamConsultationBlock } from './teamConsultationStanding.js';
 import { COLLEAGUE_HIDDEN_MESSAGE, notConnectedMessage, type ColleagueIdentity, type ContributionDelivery } from './contributionDelivery.js';
 
 /** What the broker needs of a registry entry (structural, for tests). */
@@ -129,6 +130,12 @@ export interface ConsultationBrokerDeps {
   readonly leadsMember?: (leadAgentId: string, memberAgentId: string) => Promise<boolean>;
   /** ADR-0387 — every lead → member pair, by slug, for offering `consult`. */
   readonly listLeadPairs?: () => Promise<readonly { readonly lead: string; readonly member: string }[]>;
+  /**
+   * The plugins that own a base-module tool (`memory`, …). Every standard
+   * agent holds the base modules without a grant row (ADR-0366), so a source
+   * label of such a system is covered for every agent a consultation reaches.
+   */
+  readonly baseModuleSystems?: () => ReadonlySet<string>;
   /** Overrides {@link LEAD_READS_MEMBER_ANSWER} (tests). */
   readonly leadReadsMemberAnswer?: boolean;
   readonly audit?: (entry: DiscretionAuditEntry) => void;
@@ -206,6 +213,19 @@ function grantedSystems(entry: ConsultRegistryEntry): Set<string> {
   return new Set(entry.plugins.filter((p) => p.enabled).map((p) => p.pluginId));
 }
 
+/**
+ * ADR-0387 item 9 — a member's labels as they join its lead's turn: every
+ * source the lead does not hold itself is marked as read through the team, so
+ * what keeps it is reused only while a direct member still holds that system.
+ */
+export function readThroughTeam(labels: LabelSet, leadHolds: ReadonlySet<string>): LabelSet {
+  return {
+    labels: labels.labels.map((label) =>
+      label.kind === 'source' && !leadHolds.has(label.system) ? { ...label, viaTeam: true as const } : label,
+    ),
+  };
+}
+
 /** `grant.allowed_capabilities ∩ B's grants ∩ A's grants`. */
 export function consultationEnvelope(
   grant: Pick<ConsultationGrant, 'allowedCapabilities'>,
@@ -229,6 +249,23 @@ function frameRequest(from: AgentSpeaker, request: string): string {
     `${from.displayName}; do not introduce yourself as consulted.\n\n` +
     `${from.displayName}'s request:\n` +
     request
+  );
+}
+
+/**
+ * ADR-0387 — a member asked with the person's own message instead of the
+ * lead's wording: the lead's turn holds something the member may not receive,
+ * and the person's message holds none of it.
+ */
+function framePersonMessage(from: AgentSpeaker, message: string): string {
+  return (
+    `Your colleague ${from.displayName} brings you into a conversation with a person, for the part of the ` +
+    `person's message below that is yours to answer. Your answer is posted there as your own message under ` +
+    `your name and is read by that person, not by ${from.displayName}. Answer as yourself and address the ` +
+    `person, never ${from.displayName}; do not introduce yourself as consulted. Leave what is not yours to ` +
+    `answer to your colleagues.\n\n` +
+    `The person's message:\n` +
+    message
   );
 }
 
@@ -282,10 +319,12 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     scope: ConsultationRunScope,
     request: ConsultRequest,
     from: AgentSpeaker,
+    personMessage: string | undefined,
   ): Promise<SemanticAnswer> {
     const parent = turnContext.current();
     const turn: ChatTurnInput = {
-      userMessage: frameRequest(from, request.request),
+      userMessage:
+        personMessage !== undefined ? framePersonMessage(from, personMessage) : frameRequest(from, request.request),
       // B runs in A's conversation and for A's audience. No `sessionScope`:
       // nothing of the run is logged, ingested or promoted. The user id only
       // with `discreet` memory, where recall needs it.
@@ -344,6 +383,11 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         delivery: ContributionDelivery;
         /** ADR-0387 — A leads B directly and a person who may use A is asking. */
         inTeam: boolean;
+        /**
+         * ADR-0387 — set when B gets the person's own message instead of A's
+         * request, and starts with the conversation's labels only.
+         */
+        personMessage: string | undefined;
       }
   > {
     // Depth 1, enforced here as well as by the tool: no consultation starts
@@ -434,10 +478,21 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     const inbound = checkFlow(request.labels, {
       kind: 'agent',
       agentId: to.agent.id,
-      grantedSystems: grantedSystems(to),
+      grantedSystems: heldSystems(to),
       ...(request.contextKey !== undefined ? { contextKey: request.contextKey } : {}),
       readers: request.readers,
     });
+    // ADR-0387 — inside a team, sources the member does not hold do not end
+    // the consultation: the member is asked with the person's own message,
+    // which holds nothing the lead's turn read. Anything else (knowledge from
+    // another conversation, a classified field) refuses as before.
+    const personMessage =
+      !inbound.allowed &&
+      inTeam &&
+      request.personMessage?.trim() &&
+      inbound.violations.every((violation) => violation.reason === 'agent_lacks_grant')
+        ? request.personMessage
+        : undefined;
     if (!inbound.allowed) {
       deps.audit?.({
         turnId: request.fromTurnId,
@@ -448,6 +503,8 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         labels: labelSummary(request.labels),
         violations: violationSummary(inbound),
       });
+    }
+    if (!inbound.allowed && personMessage === undefined) {
       return {
         ok: false,
         outcome: refused(
@@ -456,7 +513,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         ),
       };
     }
-    return { ok: true, from, to, grant, channelType, identity: connection.identity, delivery, inTeam };
+    return { ok: true, from, to, grant, channelType, identity: connection.identity, delivery, inTeam, personMessage };
   }
 
   /**
@@ -467,9 +524,21 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
    * shared room everybody who reads along, must be allowed to use the lead.
    * Everything else keeps ADR-0018 and ADR-0382.
    */
-  function mayLeadForSender(registry: ConsultRegistry | undefined, from: ConsultRegistryEntry, sender: RoutedSender): boolean {
+  function mayLeadForSender(
+    registry: ConsultRegistry | undefined,
+    from: ConsultRegistryEntry,
+    sender: RoutedSender,
+    to?: ConsultRegistryEntry,
+  ): boolean {
     if (turnContext.current()?.mcpUnattended === true) return false;
-    if (registry?.instanceDefaultSlug?.() === from.agent.slug) return false;
+    // What the two agents themselves decide: the rule the operator routes
+    // report as `consultation.ready` (`teamConsultationBlock`).
+    const block = teamConsultationBlock({
+      lead: from.agent,
+      ...(to ? { member: to.agent } : {}),
+      instanceDefaultSlug: registry?.instanceDefaultSlug?.(),
+    });
+    if (block !== undefined) return false;
     return isAvailableTo(from.agent.id, sender);
   }
 
@@ -500,7 +569,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     sender: RoutedSender,
     request: ConsultRequest,
   ): Promise<boolean> {
-    if (!deps.leadsMember || !mayLeadForSender(registry, from, sender)) return false;
+    if (!deps.leadsMember || !mayLeadForSender(registry, from, sender, to)) return false;
     try {
       if (!(await deps.leadsMember(from.agent.id, to.agent.id))) return false;
       return await roomMayUseLead(from, sender, request);
@@ -509,6 +578,11 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       log(`[consultation] team lookup failed for ${from.agent.slug} → ${to.agent.slug}: ${String(err)}`);
       return false;
     }
+  }
+
+  /** What an agent holds for the flow rule: its grants and the base modules. */
+  function heldSystems(entry: ConsultRegistryEntry): Set<string> {
+    return new Set([...grantedSystems(entry), ...(deps.baseModuleSystems?.() ?? [])]);
   }
 
   return {
@@ -546,6 +620,26 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       return targets;
     },
 
+    async reachableSystemsFor(agentSlug: string): Promise<ReadonlySet<string>> {
+      const registry = deps.getRegistry();
+      const self = registry?.get(agentSlug);
+      if (!registry || !self) return new Set<string>();
+      const reachable = heldSystems(self);
+      try {
+        // Read fresh, like every call: leaving the team ends it at once.
+        for (const { lead, member } of (await deps.listLeadPairs?.()) ?? []) {
+          if (lead !== agentSlug) continue;
+          const entry = registry.get(member);
+          if (!entry || entry.agent.status === 'disabled') continue;
+          for (const system of grantedSystems(entry)) reachable.add(system);
+        }
+      } catch (err) {
+        // Fail closed: without the answer the agent reaches its own systems only.
+        log(`[consultation] team lookup failed for ${agentSlug}: ${String(err)}`);
+      }
+      return reachable;
+    },
+
     async refresh(): Promise<void> {
       try {
         pairs = await deps.store.listActivePairs();
@@ -564,7 +658,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         log(`[consultation] ${request.fromAgentSlug} → ${request.toAgentSlug} refused: ${checked.outcome.kind === 'refused' ? checked.outcome.reason : ''}`);
         return checked.outcome;
       }
-      const { from, to, grant, channelType, identity, delivery, inTeam } = checked;
+      const { from, to, grant, channelType, identity, delivery, inTeam, personMessage } = checked;
       const fromSpeaker = speakerOf(from);
       const toSpeaker = speakerOf(to);
       const locale = to.agent.identityLanguage ?? undefined;
@@ -588,7 +682,13 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       // ADR-0387 — inside a team the member's own systems count as covered
       // for the way back: the member reads for the person, and what the lead's
       // model gets of it is decided below (`modelView`).
-      const fromSystems = inTeam ? new Set([...grantedSystems(from), ...grantedSystems(to)]) : grantedSystems(from);
+      const fromSystems = inTeam ? new Set([...heldSystems(from), ...grantedSystems(to)]) : heldSystems(from);
+      // Asked with the person's message, B starts with what the conversation
+      // itself holds, not with what A's turn read.
+      const initialLabels: LabelSet =
+        personMessage === undefined
+          ? request.labels
+          : { ...request.labels, labels: request.labels.labels.filter((l) => l.kind === 'context' && l.key === request.contextKey) };
       const leadReads = deps.leadReadsMemberAnswer ?? LEAD_READS_MEMBER_ANSWER;
       const attempt = async (allowed: ReadonlySet<string>, memoryAccess: 'none' | 'discreet') => {
         const scope: ConsultationRunScope = {
@@ -599,11 +699,11 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
           callId,
           allowedPluginIds: allowed,
           memoryAccess,
-          initialLabels: request.labels,
+          initialLabels,
           readers: request.readers,
           result: {},
         };
-        const answer = await runColleague(to, scope, request, fromSpeaker);
+        const answer = await runColleague(to, scope, request, fromSpeaker, personMessage);
         // Fail closed: a run that reported no labels counts as unreadable.
         const labels: LabelSet =
           scope.result.labels ?? { labels: [{ kind: 'context', key: 'unreadable', readers: { kind: 'unknown' } }] };
@@ -693,7 +793,9 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         return {
           text,
           status: 'delivered',
-          labels: unionLabels(request.labels, run.labels),
+          // ADR-0387 item 9 — what the member read for a lead that does not
+          // hold the system itself stays bound to the team.
+          labels: unionLabels(request.labels, inTeam ? readThroughTeam(run.labels, heldSystems(from)) : run.labels),
           ...(readable !== undefined ? { modelView: { kind: 'readable', text: readable } as const } : {}),
           ledger,
         };

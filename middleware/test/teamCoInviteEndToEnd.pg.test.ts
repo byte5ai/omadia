@@ -298,6 +298,7 @@ describe('team co-invitation, end to end (pg, ADR-0384/0386)', { skip: !pgAvaila
       assert.deepEqual(body.consultation, {
         ready: true,
         by: 'team',
+        reason: null,
         lead_may_consult: false,
         member_consultable: false,
         granted: false,

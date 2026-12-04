@@ -14,6 +14,8 @@ Proposed
   [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) and makes the
   "masked model view" of ADR-0018 precise. Changes items 2c, 3 and 4 of
   [ADR-0384](0384-an-agent-may-lead-a-team-of-agents.md) (still Proposed, edited in place).
+  Adds one condition to the people egress of
+  [ADR-0019](0019-discretion-as-information-flow-control.md) (item 9).
 
 ## Context and Problem Statement
 
@@ -107,10 +109,114 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
    message, the lead learns only that it was delivered, and none of its labels join the lead's turn.
 6. **Building on it, not speaking for it** (adds to ADR-0379 item 8). The member's message stays
    the member's own, next to the lead's. The lead may assess, compare and decide in its own voice.
-   It may not repeat, quote or reword the message or say what the member said, thinks or
-   recommends: the identity judge passes "the agent's own assessment or decision that builds on a
-   colleague's message without restating it" and blocks the rest as before. This judge rule holds
-   for every answer, not only inside teams.
+   Seen live on 2026-12-04: a lead that computed revenue per head from the figures of two members
+   was blocked as "speaking in the name of another agent". The identity judge therefore gets what
+   the members wrote (the readable wording, masked like the answer, at most 4,000 characters each)
+   as data next to the answer, and for these colleagues the rule is: **pass** when the lead uses
+   facts and figures from their messages, says whose figure it uses, combines figures of several
+   members, calculates, compares, assesses, concludes or decides; **block** only when it
+   attributes to a member a statement, figure, opinion, recommendation or decision the message
+   does not contain, or reproduces a message largely word for word. Without a readable message
+   (every consultation outside a team) the judge keeps the rule of ADR-0379: any statement of
+   what a colleague said, thinks or recommends is blocked. For every answer the judge passes
+   "the agent's own assessment or decision that builds on a colleague's message without restating
+   it". When the lead's answer is withheld all the same, the notice adds that the colleagues'
+   messages stand on their own.
+
+7. **What the lead's turn holds does not lock its team out.** The request to a member carries
+   everything the lead's turn has read (ADR-0019), and a member may receive it only when its own
+   grants cover it. The lead reads its team now, keeps conclusions in its memory and recalls
+   them, so its turns soon hold the source of one member when it asks another. Seen live on
+   2026-12-04: after one answered consultation every later one was refused. Inside a team
+   consultation, when the only thing in the way is a **source the member does not hold**, the
+   member is asked with **the person's own message of this turn** instead of the lead's wording,
+   and starts with the labels of the conversation only. Nothing the lead read reaches the member,
+   so the flow rule holds; what was held back is audited. Knowledge from another conversation
+   whose readers do not cover the room, and a classified field, refuse the consultation as
+   before, and so does every case outside a team. Without a person's message there is nothing
+   clean to hand on: refused.
+8. **The lead answers; a note does not replace the answer.** The readable result tells the lead
+   to give the assessment, conclusion or decision the user asked for in its answer, to stay
+   silent only when the user asked for nothing beyond the member's message, and to store
+   conclusions of its own, never the member's words. The wording alone did not hold (live, the
+   same question was answered once and met with silence once), so a turn that ends with
+   `NO_REPLY` or without text after a readable contribution is asked **once** by the harness
+   whether the user's message asks for more than the members delivered; a second `NO_REPLY`
+   stands. A question for facts only stays silent, at the price of one more model call. What it stores keeps the labels of the turn
+   (ADR-0019, unchanged). The identity judge also passes "the agent saying that it could not ask
+   a colleague or that a colleague could not answer, without what the colleague would have said".
+
+9. **What the lead remembers of its team lives as long as its basis.** (Decided by the task
+   coordinator under the owner's mandate of 2026-12-04; to be confirmed by the owner before this
+   lands on `main`.) The lead reads its members' answers and keeps conclusions, so figures from a
+   system it does not hold would outlive the assignment that let it read them: remove the
+   accountant from the team, and management would still quote the ledger. Therefore:
+   - When a member's labels join the lead's turn, every **source the lead does not hold itself**
+     is marked as read through the team (`viaTeam` on the source label, set by the broker). The
+     mark travels with the label set like everything else: into the stored turn, a memorable, a
+     plan, a process, a note of the memory tool. Merging keeps it (strictest wins).
+   - Anything that keeps such a label is **reused only while the agent reaches that system**:
+     it holds it itself, or a direct, active member of its team holds it. Read fresh per turn
+     through the broker (`reachableSystemsFor`), and only when a marked label is in play.
+   - Checked **at reuse**: the context assembler leaves such turns, plans, memorables and
+     processes out before anything is rendered (`leaveOut`), the session briefing is skipped in
+     that turn, and a note of the memory tool cannot be read or edited (the tool returns an
+     error that says why). The model is told that something it remembered is not available
+     because it cannot ask anyone in its team right now, and to say so instead of quoting
+     figures from memory. No colleague and no system is named (ADR-0382).
+   - Checked **at the people egress** as the net: a turn that holds such a label all the same
+     (the knowledge-graph tool, process memory, a seeded trigger turn) is refused as a whole
+     (`team_source_unreachable`), with the line "I cannot answer that at the moment, because
+     right now I cannot ask anyone in my team about it".
+   - **Nothing is deleted or rewritten.** The labels stay; when the member returns, gets the
+     system back, or the lead comes to hold the system itself, the same knowledge is usable
+     again with the next turn.
+   - Unchanged: who may read it. The conversation label still decides, so another person does
+     not get the figures whether the basis exists or not.
+   - **Existing data.** Labels written before this change carry no mark and stay as they are:
+     no backfill, no migration. Notes and turns a lead kept from its team before the change are
+     not covered by the rule.
+   - **Deliberately not decided here:** the wide rule, under which *any* agent that loses a
+     system no longer gives out what it once read from it. A source an agent read itself
+     carries no mark, so an agent that loses a plugin keeps its old memories as before. The
+     wide rule would change the behaviour of every agent and is a follow-up question of its
+     own, with its own ADR.
+
+10. **The lead may say what its team reported, from its own memory.** Seen live on 2026-12-04
+    with item 9: once the basis was back, discretion let the remembered figure through and the
+    identity guard withheld the answer three times. In a later turn no member writes, so the
+    judge has no message to compare with (item 6) and falls back to ADR-0379: "accounting
+    reported 68 open invoices" is a statement of what a colleague said. The same held for every
+    later answer from remembered team knowledge, basis or not. Now, when a turn reuses something
+    that keeps a source read through the team (a note of the memory tool, recalled context) and
+    its basis holds, that text goes to the judge as data (`teamKnowledge`, masked, at most three
+    pieces of 8,000 characters). The rule for it: **pass** when the lead states facts and
+    figures this part contains and says which colleague they came from or that they come from
+    its memory, and when it combines, calculates, compares, assesses, concludes or decides;
+    **block** when it attributes to a colleague a statement, figure, opinion, recommendation or
+    decision this part does not contain, or presents what it remembers as something the
+    colleague says right now. Without such a reference (the basis is gone, or the agent has no
+    team knowledge) nothing changes. Not chosen: making the lead ask afresh whenever the basis
+    holds. It costs a member run for every follow-up, changes what the lead does instead of
+    what it may say, and the harness cannot make a model ask.
+
+11. **A member of several teams is reached through each of its leads.** (Owner decision of
+    2026-12-04: an agent may have several leads; ADR-0384 is changed accordingly.) Everything
+    above is decided **per edge** lead → member, read fresh per call: each lead of a member is
+    offered it and may ask it; the person must be allowed to use the lead that **asks**, not
+    just any lead of that member; budgets and the call ledger are kept per pair; removing one
+    edge ends it for that lead only. What a lead remembers (item 9) rests on **its own** direct
+    members: that another lead still has the member changes nothing for a lead that lost it.
+    The consequence, stated plainly: whoever may use **any one** of a member's leads gets what
+    the member delivers with its own rights. Each further lead widens the circle of people who
+    reach the member's systems, so the operator UI states it for every assignment, not only the
+    first.
+
+**Base modules are held by every agent** (a correction that holds for every consultation, not
+only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
+holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
+this as a system the asked agent lacks and refused. The broker now counts the plugins behind the
+base modules as held by both agents.
 
 **What does not change.**
 
@@ -134,6 +240,7 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
 
 **Readers of the relation.** The consultation broker is the one run-time reader, through two
 questions the bootstrap hands it: "does A lead B?" and "which lead → member pairs exist?".
+The second one also answers what an agent reaches through its direct members (item 9).
 `middleware/test/agentTeams.test.ts` holds both and still refuses any other reader.
 
 ### Consequences
@@ -146,6 +253,12 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   assignment is audited on both agents (`agent.team_change`). A prompt-injected or careless lead
   can make its member read and show data to the people in the room; the bound is the member's own
   grants and the audience floor.
+- 🔴 **Accepted risk — several leads add up.** With several leads a member's systems are open to
+  the union of everybody who may use one of them (item 11). Nothing shows that union in one
+  place today.
+- 🔴 **Accepted risk — the judge decides what "the message contains".** With the members'
+  messages in front of it, the judge model can still pass a wrong attribution or block a fair
+  one. A blocked answer costs the lead's text, never the members' messages.
 - 🔴 **Accepted risk — one more model reads the answer.** Figures and statements from the
   member's systems reach the lead's model. Values the member's shield masked do not; free text the
   member's model wrote itself is checked by detectors, which can miss a name when no name detector
@@ -154,11 +267,27 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   (Discord, Telegram), a lead that is available to named people only gets no team consultation.
 - 🔴 **Bad (accepted):** "empty `allowed_capabilities`" means "nothing" outside a team and is not
   read inside one. An operator who wants to narrow a member narrows the member's own grants.
-- 🔴 **Bad (accepted):** what the lead read joins its turn's labels. Asking a second member after
-  the first answered is refused when the second may not receive the first one's source (ADR-0019,
-  unchanged); calls made in one step are not affected.
-- ⚪ **Neutral:** `consultation.ready` of the team routes is true for every member and carries
-  `by: 'team'`; the three flags remain as facts about an explicit grant.
+- 🔴 **Bad (accepted):** a member asked with the person's own message does not get the lead's
+  framing. A follow-up that only makes sense with the earlier answer ("and what about HR?") reaches
+  it without that context, and it sees the whole message, also the parts meant for a colleague.
+  Letting the lead pass one member's data on to another member in its own words is a further
+  decision this ADR does not take.
+- 🔴 **Bad (accepted):** labels are per turn and per note, not per sentence. A note or turn that
+  holds one team figure is unavailable as a whole while the basis is gone, with everything else
+  in it; in the same conversation the lead loses those earlier turns from its context.
+- 🔴 **Accepted risk — what the people already saw stays seen.** The rule stops the lead from
+  using the figures again; the member's own earlier messages remain in the channel's history,
+  and a channel that hands its own thread history to the model is outside the labels.
+- 🔴 **Bad (accepted):** one more lookup of the team per turn that holds a marked label, and a
+  failed lookup makes such knowledge unavailable for that turn (fail closed).
+- 🔴 **Accepted risk — the judge compares with what the lead kept, not with what the member
+  said.** A lead that stored a wrong figure repeats it with the member's name and passes. The
+  reference is the recalled context as a whole when any part of it carries the mark, cut at the
+  bounds above: a figure beyond the cut is blocked although the memory holds it.
+- ⚪ **Neutral:** `consultation` of the team routes reports what the broker would do when a person
+  asks the lead, from the same rule (`teamConsultationBlock`): `ready`, `by` (`team`, `grant` or
+  `null`) and `reason` (why the assignment alone is not enough, e.g. `lead_is_default_agent`). It
+  cannot know the turn: the person, the room and an unattended run are decided per call.
 
 ## Pros and Cons of the Options
 
@@ -180,11 +309,15 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
 ## More Information
 
 - Code: `middleware/src/consultation/consultationBroker.ts` (`asksOwnTeam`, `roomMayUseLead`,
-  `TEAM_CONSULTATION_TERMS`, `LEAD_READS_MEMBER_ANSWER`),
+  `TEAM_CONSULTATION_TERMS`, `LEAD_READS_MEMBER_ANSWER`, `readThroughTeam`, `reachableSystemsFor`),
+  `middleware/packages/harness-orchestrator/src/discretion/{teamKnowledge,labels,flowRule,turnLabels,labelledMemoryStore,disclosure}.ts`,
+  `middleware/packages/harness-orchestrator-extras/src/contextRetriever.ts` (`leaveOut`),
   `middleware/packages/harness-orchestrator/src/consultation/{consultTool,readableContribution}.ts`,
   `…/orchestrator.ts` (the `consult` result in `dispatchTool`), `…/identityGuard/llmJudge.ts`,
   `middleware/src/routes/operatorAgentTeams.ts` (`ConsultationReadiness`), wiring in
   `middleware/src/index.ts`.
 - Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
+  `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts` (items 9 and 10),
+  `middleware/test/consultation/teamTwoLeads.test.ts` (item 11),
   `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
 - Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

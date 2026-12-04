@@ -20,7 +20,7 @@
 
 import { turnContext } from '../turnContext.js';
 import { checkFlow, violationSummary } from './flowRule.js';
-import { labelSummary, unionLabels, UNKNOWN_READERS, type DiscretionLabel, type LabelSet, type Readers } from './labels.js';
+import { EMPTY_LABEL_SET, labelSummary, unionLabels, UNKNOWN_READERS, type DiscretionLabel, type LabelSet, type Readers } from './labels.js';
 import type { DiscretionPort, LabelSubjectKind } from './port.js';
 import { addTurnLabels, currentDiscretion, resolvedTurnLabels } from './turnLabels.js';
 
@@ -183,19 +183,22 @@ export async function labelSubjectWithTurn(
  * processes) adds the labels they kept to the active turn. A lookup failure
  * fails closed: the turn gets a label nobody is known to be allowed to read,
  * so nothing of it can flow outside this conversation. Never throws.
+ * Returns the union of what was added (empty when nothing was, or on failure).
  */
 export async function labelTurnWithSubjects(
   port: DiscretionPort | undefined,
   kind: LabelSubjectKind,
   ids: readonly string[],
-): Promise<void> {
-  if (!port || ids.length === 0 || !currentDiscretion()) return;
+): Promise<LabelSet> {
+  if (!port || ids.length === 0 || !currentDiscretion()) return EMPTY_LABEL_SET;
   try {
     const found = await port.labelsOf(kind, ids);
     for (const labels of found.values()) addTurnLabels(labels);
+    return unionLabels(...found.values());
   } catch (err) {
     console.error(`[discretion] ${kind} label lookup failed — labelling the turn unreadable:`, err);
     addTurnLabels([{ kind: 'context', key: 'unreadable', readers: UNKNOWN_READERS }]);
+    return EMPTY_LABEL_SET;
   }
 }
 
