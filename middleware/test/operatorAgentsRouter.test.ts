@@ -1743,13 +1743,14 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal(await store.getAgentBySlug('standard'), undefined);
   });
 
-  it('E2 (#2054, ADR-0384): a lead with a broad-reach member becomes available to everyone only with confirmBroadReach', async () => {
+  it('E2 (#2054, ADR-0384): a lead with a member that holds something becomes available to everyone only with confirmBroadReach', async () => {
     const lead = await store.createAgent({ slug: 'management', name: 'Management' });
     const member = await store.createAgent({ slug: 'accounting', name: 'Accounting' });
     const systems = twoSystems();
     reachCatalog = systems.catalog;
     installedPlugins = systems.installed;
-    for (const pluginId of TWO_SYSTEMS) await store.upsertAgentPlugin(member.id, { pluginId });
+    // One system of two is enough: it is what everyone would reach.
+    await store.upsertAgentPlugin(member.id, { pluginId: TWO_SYSTEMS[0] });
     teamEdges = [{ leadAgentId: lead.id, memberAgentId: member.id, createdBy: 'op', createdAt: new Date(0) }];
     const put = (body: Record<string, unknown>): Promise<Response> =>
       fetch(`${baseUrl}/management/availability`, {
@@ -1771,6 +1772,30 @@ describe('createOperatorAgentsRouter', () => {
     assert.equal((await store.getAgentBySlug('management'))?.availableToEveryone, true);
     // Already for everyone: saving it again widens nothing and asks nobody.
     assert.equal((await put({ everyone: true, channels: ['teams'], principals: [] })).status, 200);
+
+    // A grant to a member afterwards asks too: assigning first and granting
+    // later is no way around the confirmation.
+    const late = await store.createAgent({ slug: 'hr', name: 'HR' });
+    teamEdges = [...teamEdges, { leadAgentId: lead.id, memberAgentId: late.id, createdBy: 'op', createdAt: new Date(1) }];
+    const grant = (payload: Record<string, unknown>): Promise<Response> =>
+      fetch(`${baseUrl}/hr/plugins`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    const one = [{ id: TWO_SYSTEMS[1], enabled: true }];
+    const asked = await grant({ plugins: one });
+    assert.equal(asked.status, 409);
+    const askedBody = (await asked.json()) as Record<string, unknown>;
+    assert.equal(askedBody['error'], 'broad_reach_confirmation_required');
+    assert.equal(askedBody['change'], 'member_grant');
+    assert.deepEqual(askedBody['leads'], ['management']);
+    assert.deepEqual(askedBody['exposed'], [
+      { member: 'hr', grants: [`plugin:${TWO_SYSTEMS[1]}`], systems: [{ key: `plugin:${TWO_SYSTEMS[1]}`, name: 'Web search' }] },
+    ]);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 0, 'nothing was written');
+    assert.equal((await grant({ plugins: one, confirmBroadReach: true })).status, 200);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 1);
     teamEdges = [];
   });
 

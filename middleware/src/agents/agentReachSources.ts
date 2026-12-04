@@ -28,6 +28,13 @@ export interface ReachSources {
         'listMcpServers' | 'listToolGrantsForAgent' | 'listPluginMcpGrantsForPlugins'
       >
     | undefined;
+  /**
+   * ADR-0384 — the slugs of the agent's leads that are available to
+   * everyone. With it, a grant to a team member of such a lead asks for the
+   * confirmation too: through the lead, everyone gets what the member holds.
+   * Absent: the agent's teams cannot be read, and nothing is asked for them.
+   */
+  readonly leadsForEveryone?: ((agentId: string) => Promise<readonly string[]>) | undefined;
 }
 
 /** One `agent_plugins` row, as far as reach needs it. */

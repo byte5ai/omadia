@@ -2271,7 +2271,21 @@ export function createOperatorAgentsRouter(
     catalog: options.getPluginCatalog?.(),
     installed: options.getInstalledRegistry?.(),
     graph: options.getAgentGraphStore?.(),
+    leadsForEveryone,
   });
+
+  /** ADR-0384 — the agent's leads that everyone may use, for the grant confirmation. */
+  const leadsForEveryone = async (agentId: string): Promise<string[]> => {
+    const store = options.getConfigStore();
+    if (!options.agentTeams || !store) return [];
+    const slugs: string[] = [];
+    for (const edge of await options.agentTeams.listEdges()) {
+      if (edge.memberAgentId !== agentId) continue;
+      const lead = await store.getAgentById(edge.leadAgentId);
+      if (lead?.availableToEveryone === true) slugs.push(lead.slug);
+    }
+    return slugs;
+  };
 
   /**
    * #2054 — spec 2042 §5.10: an agent is granted capability plugins (and an

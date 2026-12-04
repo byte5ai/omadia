@@ -785,7 +785,7 @@ export function createAgentBuilderRouter(
   ): Promise<AuditEntryInput | null | undefined> {
     if (added.length === 0) return null;
     const gate = await requireBroadReachConfirmation({
-      sources: { ...(options.getReachPluginSources?.() ?? {}), graph: l.graph },
+      sources: reachSourcesOf(l),
       agent,
       change: 'grant',
       currentPlugins: await l.config.listAgentPlugins(agent.id),
@@ -823,7 +823,7 @@ export function createAgentBuilderRouter(
     let refusal: unknown;
     for (const agent of holders) {
       const gate = await requireBroadReachConfirmation({
-        sources: { ...(options.getReachPluginSources?.() ?? {}), graph: l.graph },
+        sources: reachSourcesOf(l),
         agent,
         change: 'grant',
         currentPlugins: rows.filter((r) => r.agentId === agent.id),
@@ -881,6 +881,23 @@ export function createAgentBuilderRouter(
       return undefined;
     }
     return agent;
+  }
+
+  /** #2054 — what the grant confirmation reads, with the agent's leads that everyone may use (ADR-0384). */
+  function reachSourcesOf(l: Live): ReachSources {
+    return {
+      ...(options.getReachPluginSources?.() ?? {}),
+      graph: l.graph,
+      leadsForEveryone: async (agentId: string) => {
+        if (!options.agentTeams) return [];
+        const slugs: string[] = [];
+        for (const edge of await options.agentTeams.leadsOf(agentId)) {
+          const lead = await l.config.getAgentById(edge.leadAgentId);
+          if (lead?.availableToEveryone === true) slugs.push(lead.slug);
+        }
+        return slugs;
+      },
+    };
   }
 
   /** ADR-0384 — the agent's leads and members as slugs; grouping only. */

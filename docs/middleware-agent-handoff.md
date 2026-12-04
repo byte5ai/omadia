@@ -293,9 +293,10 @@ src/
   `GET …/team/invitations`. Ein Ende schließt auch wartende Zeilen (`needs_human`, `failed`);
   `brought_by_kernel` heißt „der Kernel hat dort einen Bot“ und fällt erst, wenn er draußen ist.
   Breite Reichweite (#2054): `PUT …/team/members/:member` und `PUT …/:slug/availability`
-  verlangen `confirmBroadReach: true`, wenn ein Mitglied mit Zugriff auf alle verbundenen
-  Systeme unter einer Leitung für alle steht (`requireTeamReachConfirmation`, Audit
-  `agent.broad_reach_team`). Das Löschen eines Agenten ruft
+  verlangen `confirmBroadReach: true`, wenn ein Mitglied mit mindestens einem Grant jenseits
+  der Basismodule unter einer Leitung für alle steht (`requireTeamReachConfirmation`); ebenso
+  ein späterer Grant an so ein Mitglied (`change: "member_grant"`, `ReachSources.leadsForEveryone`).
+  Der 409 nennt Mitglieder, Grants und Systeme (`exposed`); Audit `agent.broad_reach_team`. Das Löschen eines Agenten ruft
   denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)

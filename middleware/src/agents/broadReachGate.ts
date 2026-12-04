@@ -42,12 +42,20 @@ export const BROAD_REACH_CONFIRMATION_REQUIRED = 'broad_reach_confirmation_requi
 
 /**
  * `grant`: a grant change. `default_agent`: the agent becomes a default agent.
- * ADR-0384 — `team_member`: an agent with broad reach joins the team of a lead
- * that is available to everyone. `lead_available_to_everyone`: a lead with
- * such a member becomes available to everyone. Either way everyone then gets
- * what that member delivers with its own rights (ADR-0387).
+ * ADR-0384 — `team_member`: an agent that holds anything beyond the base
+ * modules joins the team of a lead that is available to everyone.
+ * `lead_available_to_everyone`: a lead with such a member becomes available
+ * to everyone. `member_grant`: a member of such a lead is granted something.
+ * In each case everyone then gets what the member delivers with its own
+ * rights (ADR-0387), whether or not that is every connected system.
  */
-export type BroadReachChange = 'grant' | 'default_agent' | 'team_member' | 'lead_available_to_everyone';
+export type BroadReachChange =
+  | 'grant'
+  | 'default_agent'
+  | 'team_member'
+  | 'lead_available_to_everyone'
+  /** A grant to an agent that is a team member of a lead everyone may use. */
+  | 'member_grant';
 
 /** What a grant change adds to the agent's current grants. */
 export interface ProposedGrants {
@@ -90,10 +98,24 @@ export interface BroadReachRefusalBody {
   readonly change: BroadReachChange;
   readonly slug: string;
   readonly reach: ReturnType<typeof reachDto>;
-  /** `team_member` / `lead_available_to_everyone`: the lead everyone may use. `slug` is then the member with the broad reach. */
+  /** `team_member` / `lead_available_to_everyone`: the lead everyone may use. `slug` is then the first member it exposes. */
   readonly lead?: string;
-  /** …and every member of it whose reach is broad. */
+  /** …and every member of it that holds something beyond the base modules. */
   readonly members?: readonly string[];
+  /** `member_grant`: the leads of `slug` that everyone may use. */
+  readonly leads?: readonly string[];
+  /**
+   * What everyone would reach through the lead: per member the grants beyond
+   * the base modules (`plugin:<id>`, `mcp:<server>/<tool>`; for
+   * `member_grant` the grants this change adds) and the systems they open.
+   */
+  readonly exposed?: readonly TeamExposure[];
+}
+
+export interface TeamExposure {
+  readonly member: string;
+  readonly grants: readonly string[];
+  readonly systems: readonly { readonly key: string; readonly name: string }[];
 }
 
 export type BroadReachConfirmation =
@@ -142,15 +164,48 @@ export async function requireBroadReachConfirmation(
   if (needed && !input.confirmed) {
     return { ok: false, status: 409, body: broadReachRefusal(input.agent.slug, after, input.change) };
   }
+  // ADR-0384 — a grant to a member of a lead everyone may use: everyone gets
+  // it through the lead. Asked for whatever the grant is, broad or not, so
+  // the confirmation of `team_member` cannot be avoided by granting later.
+  const added = input.change === 'grant' ? teamRelevantGrantsAddedBy(input.currentPlugins, input.proposed) : [];
+  const leads =
+    added.length > 0 && input.agent.id !== undefined
+      ? ((await input.sources.leadsForEveryone?.(input.agent.id)) ?? [])
+      : [];
+  if (leads.length > 0 && !input.confirmed) {
+    const systems = systemsOpenedBy(before, after);
+    return {
+      ok: false,
+      status: 409,
+      body: {
+        error: BROAD_REACH_CONFIRMATION_REQUIRED,
+        message: `agent "${input.agent.slug}" is in the team of ${leads.map((l) => `"${l}"`).join(', ')}, which everyone may use: everyone would get what this grant gives it (${added.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+        change: 'member_grant',
+        slug: input.agent.slug,
+        reach: reachDto(after),
+        leads,
+        exposed: [{ member: input.agent.slug, grants: added, systems }],
+      },
+    };
+  }
+  const throughLeads = leads.length > 0 ? { through_leads: leads, grants: added } : {};
   const audit: AuditEntryInput | undefined = needed
     ? {
         actor: input.actor,
         action: input.change === 'grant' ? 'agent.broad_reach_grant' : 'agent.broad_reach_default',
         target: `agent:${input.agent.id ?? input.agent.slug}`,
         before: broadReachAuditState(before),
-        after: { ...broadReachAuditState(after), slug: input.agent.slug, confirmed: true },
+        after: { ...broadReachAuditState(after), slug: input.agent.slug, confirmed: true, ...throughLeads },
       }
-    : undefined;
+    : leads.length > 0
+      ? {
+          actor: input.actor,
+          action: 'agent.broad_reach_team',
+          target: `agent:${input.agent.id ?? input.agent.slug}`,
+          before: null,
+          after: { member: input.agent.slug, leads, grants: added, change: 'member_grant', confirmed: true },
+        }
+      : undefined;
   return { ok: true, audit, before, after };
 }
 
@@ -172,8 +227,8 @@ export type TeamReachConfirmation =
 
 /**
  * ADR-0384 / ADR-0387 — the same confirmation for the team: a lead reaches
- * its members with the members' own rights, so a member with access to every
- * connected system under a lead that everyone may use is that access for
+ * its members with the members' own rights, so whatever a member holds beyond
+ * the base modules is, under a lead that everyone may use, reachable by
  * everyone. Asked BEFORE the write by `PUT …/team/members/:member` and by
  * `PUT …/availability` of a lead; passes with `confirmBroadReach: true` and
  * hands back the audit entry to record after the write.
@@ -181,30 +236,37 @@ export type TeamReachConfirmation =
 export async function requireTeamReachConfirmation(input: TeamReachConfirmationInput): Promise<TeamReachConfirmation> {
   if (!input.leadForEveryone || input.members.length === 0) return { ok: true, audit: undefined };
   const env = await loadReachEnvironment(input.sources);
-  const broad: { slug: string; reach: AgentReach }[] = [];
+  const exposed: TeamExposure[] = [];
+  let firstReach: AgentReach | undefined;
   for (const member of input.members) {
-    const reach = computeAgentReach(env, await loadReachGrants(input.sources, env, member.id, member.plugins));
-    if (reach.broad) broad.push({ slug: member.slug, reach });
+    const grants = await loadReachGrants(input.sources, env, member.id, member.plugins);
+    // Anything beyond the base modules: that is what the lead opens to everyone.
+    const held = grantsHeld(grants);
+    if (held.length === 0) continue;
+    const reach = computeAgentReach(env, grants);
+    firstReach ??= reach;
+    exposed.push({ member: member.slug, grants: held, systems: reach.systems.map((s) => ({ key: s.key, name: s.name })) });
   }
-  const first = broad[0];
-  if (!first) return { ok: true, audit: undefined };
-  const members = broad.map((member) => member.slug);
+  const first = exposed[0];
+  if (!first || !firstReach) return { ok: true, audit: undefined };
+  const members = exposed.map((entry) => entry.member);
   if (!input.confirmed) {
     const what =
       input.change === 'team_member'
-        ? `agent "${first.slug}" has access to every connected system, and everyone may use its lead "${input.lead.slug}"`
-        : `everyone could then use "${input.lead.slug}", whose team member "${first.slug}" has access to every connected system`;
+        ? `everyone may use "${input.lead.slug}", and would get what its new team member "${first.member}" delivers with its own rights`
+        : `everyone could then use "${input.lead.slug}", and would get what its team member "${first.member}" delivers with its own rights`;
     return {
       ok: false,
       status: 409,
       body: {
         error: BROAD_REACH_CONFIRMATION_REQUIRED,
-        message: `${what} (${String(first.reach.connectedSystems)}): everyone would get what the member delivers with its own rights; send { "confirmBroadReach": true } to confirm`,
+        message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
         change: input.change,
-        slug: first.slug,
-        reach: reachDto(first.reach),
+        slug: first.member,
+        reach: reachDto(firstReach),
         lead: input.lead.slug,
         members,
+        exposed,
       },
     };
   }
@@ -215,9 +277,30 @@ export async function requireTeamReachConfirmation(input: TeamReachConfirmationI
       action: 'agent.broad_reach_team',
       target: `agent:${input.lead.id}`,
       before: null,
-      after: { lead: input.lead.slug, members, change: input.change, confirmed: true },
+      after: {
+        lead: input.lead.slug,
+        members,
+        grants: Object.fromEntries(exposed.map((entry) => [entry.member, entry.grants])),
+        change: input.change,
+        confirmed: true,
+      },
     },
   };
+}
+
+/** The grants a change adds, including MCP servers granted to a plugin the agent holds. */
+function teamRelevantGrantsAddedBy(
+  currentPlugins: readonly ReachPluginRow[],
+  proposed: ProposedGrants | undefined,
+): string[] {
+  const viaPlugin = (proposed?.addPluginMcpGrants ?? []).map((g) => `plugin-mcp:${g.pluginId}/${g.mcpServerId}`);
+  return [...grantsAddedBy(currentPlugins, proposed), ...viaPlugin];
+}
+
+/** The systems `after` reaches and `before` did not. */
+function systemsOpenedBy(before: AgentReach, after: AgentReach): { key: string; name: string }[] {
+  const had = new Set(before.systems.map((s) => s.key));
+  return after.systems.filter((s) => !had.has(s.key)).map((s) => ({ key: s.key, name: s.name }));
 }
 
 /** `current` with one row set (added or replaced), for a single toggle. */

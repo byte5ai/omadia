@@ -389,10 +389,9 @@ describe('operator teams router (ADR-0384)', () => {
     assert.deepEqual(after['lead'], { slug: 'hr', name: 'HR' });
   });
 
-  it('E2: a member with every system joins a lead everyone may use only with confirmBroadReach', async () => {
+  it('E2: a member that holds anything joins a lead everyone may use only with confirmBroadReach', async () => {
     agents = agents.map((a) => (a.slug === 'management' ? { ...a, availableToEveryone: true } : a));
-    grantsOf.set('id-accounting', ['@acme/integration-odoo', '@acme/web-search']);
-    grantsOf.set('id-hr', ['@acme/integration-odoo']);
+    grantsOf.set('id-accounting', ['@acme/integration-odoo']);
     const refused = await put('management', 'accounting');
     assert.equal(refused.status, 409);
     const body = await json(refused);
@@ -400,18 +399,31 @@ describe('operator teams router (ADR-0384)', () => {
     assert.equal(body['change'], 'team_member');
     assert.equal(body['lead'], 'management');
     assert.deepEqual(body['members'], ['accounting']);
+    assert.deepEqual(body['exposed'], [
+      {
+        member: 'accounting',
+        grants: ['plugin:@acme/integration-odoo'],
+        systems: [{ key: 'plugin:@acme/integration-odoo', name: 'Odoo' }],
+      },
+    ]);
     assert.equal(teams.edges.length, 0, 'nothing was written');
     assert.equal(revisions.get('id-management:team'), undefined, 'a refused add moves no revision');
     assert.deepEqual(joined, []);
 
-    // A member short of everything needs no confirmation.
+    // A member that holds nothing beyond the base modules needs no confirmation.
     assert.equal((await put('management', 'hr')).status, 200);
     // Confirmed: written, and the confirmation is audited.
     audits = [];
     const ok = await put('management', 'accounting', { confirmBroadReach: true });
     assert.equal(ok.status, 200);
     assert.equal(audits[0]?.action, 'agent.broad_reach_team');
-    assert.deepEqual(audits[0]?.after, { lead: 'management', members: ['accounting'], change: 'team_member', confirmed: true });
+    assert.deepEqual(audits[0]?.after, {
+      lead: 'management',
+      members: ['accounting'],
+      grants: { accounting: ['plugin:@acme/integration-odoo'] },
+      change: 'team_member',
+      confirmed: true,
+    });
     // Under a lead for named people nobody is asked.
     assert.equal((await put('clerk', 'accounting')).status, 200);
     // Any other field is still refused.
