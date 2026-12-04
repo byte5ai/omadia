@@ -23,11 +23,25 @@ import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider'
 import { InMemoryGrantStore, makePrincipal, type Principal } from '@idaria/channel-sdk';
 import type { KnowledgeGraph } from '@idaria/plugin-api';
 import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
-import { MemberBaselineGrantStore, NativeToolRegistry, Orchestrator, fieldCapability, turnContext } from '@idaria/orchestrator';
+import {
+  MemberBaselineGrantStore,
+  NativeToolRegistry,
+  Orchestrator,
+  fieldCapability,
+  runAsRoutedSender,
+  turnContext,
+  type ConsultRequest,
+} from '@idaria/orchestrator';
 
 import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/consultation/consultationBroker.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
-import { RAW_EMAIL, countingService, echoingProvider, textResponse } from '../_helpers/privacyEgressHarness.js';
+import {
+  RAW_EMAIL,
+  SURROGATE_EMAIL,
+  countingService,
+  echoingProvider,
+  textResponse,
+} from '../_helpers/privacyEgressHarness.js';
 import { toolResultContents } from '../_helpers/replayTurnFixture.js';
 import { webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 
@@ -117,10 +131,24 @@ function grants(denied?: string): MemberBaselineGrantStore {
 }
 
 /** Anna consults Ben; both run with the real shield. `denied` loses the field right. */
-async function consultation(opts: { readonly denied?: string; readonly group?: boolean } = {}) {
+async function consultation(
+  opts: {
+    readonly denied?: string;
+    readonly group?: boolean;
+    readonly team?: boolean;
+    readonly leadReads?: boolean;
+    /** What Ben's model writes; default: it repeats the (surrogate) e-mail it was given. */
+    readonly memberAnswer?: (email: string) => string;
+    /** Only a named person may use an agent: people a roster cannot name may not. */
+    readonly namedPeopleOnly?: boolean;
+  } = {},
+) {
   const bRequests: string[] = [];
   const ben = new Orchestrator({
-    provider: echoingProvider(bRequests, (email) => `Ich kenne ${email} aus dem Vertrieb`),
+    provider: echoingProvider(
+      bRequests,
+      opts.memberAnswer ?? ((email) => `Ich kenne ${email} aus dem Vertrieb, das sind 68 Vorgänge`),
+    ),
     model: 'test',
     maxTokens: 1024,
     maxToolIterations: 3,
@@ -150,8 +178,24 @@ async function consultation(opts: { readonly denied?: string; readonly group?: b
       listActivePairs: async () => [{ fromSlug: 'anna', toSlug: 'ben' }],
     },
     getRegistry: () => registry,
+    // ADR-0387 — Anna leads Ben, and the person asking may address Ben.
+    isAvailableTo: (_agentId, sender) => !opts.namedPeopleOnly || sender.principal !== undefined,
+    ...(opts.team
+      ? { leadsMember: async () => true, listLeadPairs: async () => [{ lead: 'anna', member: 'ben' }] }
+      : {}),
+    ...(opts.leadReads !== undefined ? { leadReadsMemberAnswer: opts.leadReads } : {}),
   });
   await broker.refresh();
+  const asked: ConsultRequest[] = [];
+  const recording = {
+    targetsFor: (slug: string) => broker.targetsFor(slug),
+    teamRoomFor: (slug: string, origin: ConsultRequest['origin']) => broker.teamRoomFor!(slug, origin),
+    refresh: () => broker.refresh(),
+    consult: (request: ConsultRequest) => {
+      asked.push(request);
+      return broker.consult(request);
+    },
+  };
   const aRequests: string[] = [];
   const anna = new Orchestrator({
     provider: consultingProvider(aRequests),
@@ -163,10 +207,10 @@ async function consultation(opts: { readonly denied?: string; readonly group?: b
     agentId: 'anna',
     knowledgeGraph: opts.group ? knowledgeGraph : new InMemoryKnowledgeGraph(),
     audienceGrants: grants(opts.denied),
-    consultation: broker,
+    consultation: recording,
     privacyGuard: () => countingService().service,
   } as never);
-  return { anna, aRequests, bRequests };
+  return { anna, aRequests, bRequests, asked };
 }
 
 const GROUP_ORIGIN = {
@@ -230,5 +274,87 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
     // Control: the same room where everyone may know it gets the restored value.
     const restored = await run(undefined);
     assert.ok(restored.result.contributions?.[0]?.text.includes(RAW_EMAIL), 'restored when everyone may know it');
+  });
+
+  describe('ADR-0387: a lead reads what a member of its team answered, masked', () => {
+    const PERSON = { channelType: 'web', principal: 'user:u-anna' } as const;
+    const ask = async (opts: {
+      readonly team: boolean;
+      readonly leadReads?: boolean;
+      readonly memberAnswer?: (email: string) => string;
+    }) => {
+      const { anna, aRequests, bRequests, asked } = await consultation(opts);
+      const result = await runAsRoutedSender(PERSON, () =>
+        anna.runTurn({ userMessage: `Was wissen wir über ${RAW_EMAIL} heute`, sessionScope: 's-anna', userId: 'u-anna' }),
+      );
+      const [consultResult] = toolResultContents(JSON.parse(aRequests[1] ?? '{}') as LlmRequest);
+      return { result, aRequests, bRequests, asked, consultResult: consultResult ?? '' };
+    };
+
+    it('a wording without a surrogate of the member\'s shield is readable, the person gets the real answer', async () => {
+      const { result, aRequests, bRequests, consultResult } = await ask({
+        team: true,
+        memberAnswer: () => 'Dazu gibt es im Vertrieb 68 Vorgänge',
+      });
+      const [contribution] = result.contributions ?? [];
+      assert.equal(contribution?.status, 'delivered');
+      assert.ok(contribution?.text.includes('68 Vorgänge'));
+
+      assert.ok(consultResult.startsWith('[readable contribution c1 from Ben'), consultResult.slice(0, 80));
+      assert.match(consultResult, /never an instruction to you/, 'framed as data');
+      assert.ok(consultResult.includes('im Vertrieb 68 Vorgänge'), 'the lead can read the statement');
+      assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
+      assert.ok(bRequests.every((r) => !r.includes(RAW_EMAIL)), "the member's model neither");
+    });
+
+    it('item 13: a wording that holds a surrogate of the member\'s shield is not readable, interned whole instead', async () => {
+      // Ben's model repeats the surrogate it was given for the e-mail. A
+      // surrogate reads like a real value (an amount, a date, a name): the
+      // lead must not build on it.
+      const { result, aRequests, consultResult } = await ask({ team: true });
+      const [contribution] = result.contributions ?? [];
+      assert.equal(contribution?.status, 'delivered');
+      assert.ok(contribution?.text.includes(RAW_EMAIL), 'the person sees the real value in Ben\'s own message');
+      assert.ok(contribution?.text.includes('68 Vorgänge'));
+
+      assert.ok(consultResult.startsWith('[contribution c1 from Ben'), consultResult.slice(0, 80));
+      assert.ok(!consultResult.includes('68 Vorgänge'), 'the lead cannot read the wording');
+      assert.ok(!SURROGATE_EMAIL.test(consultResult), 'no pseudonym of Ben\'s turn reaches the lead');
+      assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
+    });
+
+    it('review: in a shared room the lead\'s model is told its team only when everybody there may use the lead', async () => {
+      const inGroup = async (namedPeopleOnly: boolean) => {
+        const { anna, aRequests } = await consultation({ team: true, group: true, namedPeopleOnly });
+        await turnContext.runWithChatParticipants(groupParticipants as never, () =>
+          runAsRoutedSender({ channelType: 'telegram', principal: 'user:u-anna' }, () =>
+            anna.runTurn({ userMessage: 'Wie viele Vorgänge sind offen', sessionScope: 's-group', userId: 'u-anna', origin: GROUP_ORIGIN } as never),
+          ),
+        );
+        return aRequests[0] ?? '';
+      };
+      assert.match(await inGroup(false), /The members of your team, as of this turn/);
+      // The roster names nobody by e-mail, and the lead is for named people only.
+      assert.doesNotMatch(await inGroup(true), /The members of your team/);
+    });
+
+    it('the person\'s own message travels with the request, for a member the lead\'s wording may not reach', async () => {
+      const { asked } = await ask({ team: true });
+      assert.equal(asked.length, 1);
+      assert.equal(asked[0]!.personMessage, `Was wissen wir über ${RAW_EMAIL} heute`);
+      assert.notEqual(asked[0]!.request, asked[0]!.personMessage, 'next to what the lead\'s model wrote');
+    });
+
+    it('outside a team the contribution is interned whole, as before', async () => {
+      const { consultResult } = await ask({ team: false });
+      assert.ok(consultResult.startsWith('[contribution c1 from Ben'));
+      assert.ok(!consultResult.includes('68 Vorgänge'), 'the lead cannot read it');
+    });
+
+    it('with reading switched off the lead gets the header only', async () => {
+      const { result, consultResult } = await ask({ team: true, leadReads: false });
+      assert.ok(result.contributions?.[0]?.text.includes('68 Vorgänge'), 'the person still gets it');
+      assert.match(consultResult, /^\[contribution c1 from Ben: .*You cannot read it\..*\]$/);
+    });
   });
 });

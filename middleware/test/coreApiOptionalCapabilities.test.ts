@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert';
 
 import type {
   ChatStreamEvent,
+  ConversationCoInviteProvider,
   ConversationRosterProvider,
   DefaultChannelKeyProvider,
   TargetedSendProvider,
@@ -98,5 +99,29 @@ describe('createCoreApi — the default bot of a channel without identity provid
     assert.throws(() => api.registerDefaultChannelKeyProvider?.('other-plugin', provider), /already owned/);
     defaultChannelKeys.unregisterChannel('@idaria/channel-teams');
     assert.equal(defaultChannelKeys.get('teams'), undefined);
+  });
+});
+
+describe('createCoreApi — co-invitation of a team (ADR-0386)', () => {
+  it('is absent without the registry (feature-detect holds)', () => {
+    assert.equal(createCoreApi(baseOptions()).registerCoInviteProvider, undefined);
+  });
+
+  it('registers the provider per channel type and drops it with its channel', async () => {
+    const coInvites = new ChannelProviderRegistry<ConversationCoInviteProvider>('coInvite');
+    const api = createCoreApi({ ...baseOptions(), coInvites });
+    const provider: ConversationCoInviteProvider = {
+      channelType: 'slack',
+      invite: async () => ({ status: 'invited' }),
+    };
+    api.registerCoInviteProvider?.('@idaria/channel-slack', provider);
+    assert.deepEqual(
+      await coInvites.get('slack')?.invite({ conversationId: 'C1', leadChannelKey: 'a', memberChannelKey: 'b' }),
+      { status: 'invited' },
+    );
+    // One owner per channel type: another plugin cannot take it over.
+    assert.throws(() => api.registerCoInviteProvider?.('other-plugin', provider), /already owned/);
+    coInvites.unregisterChannel('@idaria/channel-slack');
+    assert.equal(coInvites.get('slack'), undefined);
   });
 });

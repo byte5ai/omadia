@@ -171,6 +171,143 @@ src/
   `GET …/agents/:slug/graph` (`agent.area`). Nur Ordnung fürs Organigramm: weder Routing noch
   Rechte, Prompt, Verfügbarkeit oder Rebuild lesen ihn (Guard in `test/agentArea.test.ts`). Kein
   Team, keine Rolle, kein Vorgesetzter.
+- **Team eines Agenten (ADR-0384, Migrationen 0130 und 0132):** `agent_team_members (lead_agent_id,
+  member_agent_id)`, eine benannte Beziehung Leitung → Mitglied. Ein Agent darf mehrere Leitungen
+  haben (Owner-Entscheidung 2026-12-04; gerichteter azyklischer Graph, eindeutig ist das Paar),
+  Ketten erlaubt, Zyklen und Facilitators abgelehnt. Lesevertrag `team: { lead, leads, members }`
+  (`lead` = erste Leitung); `GET …/:slug/team` nennt je Leitung Status und Verfügbarkeit. In
+  einem Raum mit zwei Leitungen desselben Mitglieds bleibt dessen Bot, bis keine Kopplung mehr
+  besteht (ADR-0386 Punkt 9). Routen (`src/routes/operatorAgentTeams.ts`):
+  `GET /api/v1/operator/agents/:slug/team`, `PUT`/`DELETE …/team/members/:member`
+  (`{ expected_revision? }`, Revision `team` der Leitung nach ADR-0277, Audit `agent.team_change`
+  auf beiden Agenten). Lesen zusätzlich in `GET …/agents` (`team: { lead, members }`),
+  `GET …/agents/:slug/graph` (`agent.team`) und `GET /api/v1/operator/agent-teams`
+  (`{ teams: [{ lead, member }] }`). `GET …/agents` trägt je Agent außerdem `identity`
+  (`display_name`, `short_description`, `accent_color`, `avatar { etag, url } | null`) für die
+  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, reason,
+  lead_may_consult, member_consultable, granted }`, abgeleitet aus derselben Regel wie der Broker
+  (`consultation/teamConsultationStanding.ts`): `by: 'team'`, `reason: null`, wenn die Zuordnung
+  genügt; sonst nennt `reason` den Grund (`lead_is_default_agent`, `lead_not_active`,
+  `member_not_active`, `archetype`), und nur beim Standardagenten als Leitung macht eine
+  ausdrückliche Freigabe mit beiden Schaltern es wieder `ready` (`by: 'grant'`). Kein Weisungsrecht, keine
+  Delegation, kein System für die Leitung: Routing, Verfügbarkeit, Diskretion und Prompt lesen die
+  Beziehung nicht; der Konsultations-Broker liest sie für genau zwei Fragen (nächster Punkt, Guard
+  in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine Kanten.
+- **Rückfrage im Team (ADR-0387):** Fragt eine Leitung ein **direktes** Mitglied, während ein
+  Mensch fragt, der die Leitung nutzen darf (gerouteter Absender, nicht unbeaufsichtigt, Leitung
+  nicht der Instanz-Standardagent; im geteilten Raum müssen alle Personen des Rosters die Leitung
+  nutzen dürfen, sonst kein Team), ist die Zuordnung die Erlaubnis: kein Schalter, keine Zeile in
+  `agent_consultation_grants`, die eigene Verfügbarkeit des Mitglieds wird nicht geprüft. Ohne
+  Freigabe-Zeile gelten `TEAM_CONSULTATION_TERMS` (alle Kanäle, kein Gedächtnis, 2 pro Turn, 50
+  pro Tag); eine vorhandene Zeile setzt Kanäle, Gedächtnis, Offenlegung und Budgets, ihre
+  `allowed_capabilities` engen im Team nicht ein. Das Mitglied nutzt seine eigenen Grants (keine
+  Schnittmenge mit der Leitung, kein `agent_lacks_grant` auf dem Rückweg). Das Modell der Leitung
+  bekommt die Antwort in der Fassung, die das Modell des Mitglieds schrieb, zusätzlich durch den
+  Freitext-Redaktor des eigenen Shields (`consultation/readableContribution.ts`,
+  `[masked:<typ>]`); geht das nicht, wird sie wie bisher ganz interniert. Abschaltbar an einer
+  Stelle: `LEAD_READS_MEMBER_ANSWER` in `consultationBroker.ts`. Die Leitung ordnet ein und
+  entscheidet in eigener Stimme; wiederholen oder für das Mitglied sprechen blockt die
+  Identitäts-Prüfung weiter. Hält der Turn der Leitung eine Quelle, die das Mitglied nicht hält
+  (Daten eines anderen Mitglieds, aus diesem Turn oder aus dem Gedächtnis), wird nicht mehr
+  abgelehnt: Das Mitglied bekommt statt der Formulierung der Leitung die **eigene Nachricht der
+  Person** aus diesem Turn (`ConsultRequest.personMessage`, `framePersonMessage`) und startet nur
+  mit den Labels des Gesprächs; das Zurückgehaltene steht im `discretion_flow_audit`. Wissen aus
+  einem anderen Gespräch und klassifizierte Felder lehnen weiter ab. Für jede Rückfrage gilt:
+  Die Plugins hinter den Basis-Modulen (`memory` …) zählen als von beiden Agenten gehalten
+  (`baseModuleSystems`), sonst sperrt ein `memory`-Aufruf der Leitung jede spätere Rückfrage.
+  Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
+  eigene Nachricht des Mitglieds) wie unter „Rückfrage“. Turns ohne Menschen (Trigger, Routine,
+  API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
+  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`). Log: `[consultation]
+  silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
+- **Gemerkte Team-Zahlen (ADR-0387 Punkt 9):** Was ein Mitglied für eine Leitung gelesen hat, die
+  das System selbst nicht hält, trägt am Quellen-Label das Merkmal `viaTeam` (setzt der Broker,
+  `readThroughTeam`). Alles, was so ein Label behält (Turn, Memorable, Plan, Prozess, Notiz des
+  Memory-Tools), wird nur wiederverwendet, solange der Agent das System erreicht: selbst oder über
+  ein direktes, aktives Mitglied (`ConsultationPort.reachableSystemsFor`, frisch gelesen, höchstens
+  einmal pro Turn). Beim Abruf lässt der Kontext-Assembler solche Einträge weg
+  (`AssembleForBudgetInput.leaveOut`), das Session-Briefing entfällt in dem Turn, eine Notiz
+  antwortet mit einem Fehler, und das Modell bekommt `TEAM_KNOWLEDGE_LEFT_OUT_NOTICE`. Als Netz
+  verweigert der Ausgang an Menschen (`team_source_unreachable`, eigene Zeile in
+  `answerWithheldText(locale, 'team')`). Kein Löschlauf: kommt die Grundlage zurück, gilt das
+  Wissen wieder. Code `discretion/teamKnowledge.ts`; Tests `test/discretion/teamKnowledge*.test.ts`.
+  Nicht abgedeckt: Labels von vor dieser Änderung und Verlauf, den ein Kanal selbst mitliefert.
+  Nennt die Leitung gemerktes Team-Wissen mit Herkunft („laut Buchhaltung …“), bekommt der
+  Identity-Judge den wiederverwendeten Text als Vergleich (`teamKnowledge`, Punkt 10): erlaubt ist,
+  was darin steht; geblockt, was dem Kollegen darüber hinaus zugeschrieben wird.
+  Review-Härtung (Punkt 13): Die lesbare Fassung ist als Daten gerahmt (`asContributionData`
+  nimmt Kernel-Markern im Text die öffnende Klammer); sie entfällt, sobald der Shield des
+  Mitglieds nicht bestätigt, dass die Antwort keinen seiner Ersatzwerte enthält
+  (`ConsultationRunResult.wireSurrogateFree`, nur im Rückfrage-Lauf gesetzt; CLI-Läufe melden es
+  nicht) oder die Redaktion der Leitung `degraded` lief: dann wie außerhalb des Teams ganz
+  interniert. Ein Zug ohne `origin` ist nur in Web-Chat und API ein persönlicher Raum, sonst
+  kein Team. Im gemeinsamen Raum nennt `targetsFor` das Team nur, wenn alle dort die Leitung
+  nutzen dürfen: Der Orchestrator fragt einmal vor der Werkzeugliste
+  (`ConsultationPort.teamRoomFor` → `ConsultationTurnState.teamInRoom`). Der Identity-Judge
+  neutralisiert Trenner in seinen Datenteilen (`asJudgeData`).
+  Wer zum Team gehört, sagt der Kernel je Zug: Die `consult`-Beschreibung nennt zuerst die
+  Mitglieder des Teams dieses Zugs (`ConsultTarget.teamMember`), dann andere Kollegen; das
+  Mitglied erfährt in der Anfrage, dass seine Leitung fragt (Punkt 12). Team-Zugehörigkeit gehört
+  nicht in Anweisungstexte.
+- **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
+  (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
+  `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: darf die einladende Person die
+  **Leitung** nutzen (dieselbe Regel wie beim Routing; die eigene Verfügbarkeit des Mitglieds
+  zählt nicht, Owner-Entscheidung 2026-12-04), ist das Mitglied aktiv, eigener Bot auf dem Kanal, Kanal-Fähigkeit
+  `core.registerCoInviteProvider?.(channelId, provider)` (`ConversationCoInviteProvider`,
+  `packages/harness-channel-sdk/src/coInvite.ts`). Ergebnis je Mitglied in
+  `conversation_team_invites` (`invited`, `already_present`, `needs_human`, `no_own_bot`,
+  `not_available`, `unsupported`, `failed`), lesbar über
+  `GET /api/v1/operator/agents/:slug/team/invitations`; Audit `agent.team_invite` (Akteur
+  `system:team-invite`). Eine Ebene, kein Ersatz-Bot, kein Entfernen durch den Kernel. Für
+  Teams stellt der Kernel den Provider selbst (`src/agentTeams/teamsCoInviteProvider.ts`): Er
+  installiert die App des Mitglieds über denselben Store und Runner wie
+  `POST …/agents/:slug/teams` in das Team (`scopeId` des Ereignisses) oder den Chat, nur für Apps,
+  die schon im Tenant-Katalog liegen. Die einladende Person erkennt der Kernel bei Teams über
+  sein Entra-Verzeichnis (`directory_people`, ADR-0300); unbekannt heißt: nur für alle
+  verfügbare Leitungen bringen ihr Team mit, der Grund steht im Protokoll. Die übrigen
+  Kanal-Plugins liefern `botChannelKey` und einen Provider noch nicht (siehe §13).
+- **Operator-Installation als Einladung (ADR-0386):** `POST /operator/agents/:slug/teams` merkt
+  den Operator der Session als Einladenden (`agentTeams/operatorInstallIntents.ts`, im Speicher,
+  30 Minuten, einmal verwendbar). `TeamCoInvite` nimmt die Notiz nur, wenn der Kanal keine
+  identifizierbare Person nennt (Teams meldet bei einer Kernel-Installation die App); der
+  Operator wird wie jede Person gegen die Erreichbarkeit der Leitung geprüft.
+- **Gekoppelter Raum (ADR-0386 Punkt 8/9, Migration 0131):** In dem Raum, in den die Leitung
+  geholt wurde und in den das Mitglied mitkam (Protokollzeile `invited`/`already_present`; in
+  Teams das ganze Team, `scope_id`), darf ein Mensch das Mitglied direkt ansprechen, wenn er die
+  Leitung nutzen darf. Überall sonst gilt die eigene Verfügbarkeit des Mitglieds. Der Router
+  kennt kein Team: Ist der adressierte Agent für den Absender nicht verfügbar, stellt er eine
+  installierte Frage (`setTeamRoomAccess`, beantwortet aus `src/agentTeams/coupledRooms.ts`)
+  und prüft die genannten Leitungen wie jedes Routing-Ziel. Der Kanal nennt den Raum im
+  Routing-Kontext (`ChannelRouteContext.conversationId`/`scopeId`). Greift es nicht, bleibt es
+  beim `system`-Hinweis `agent_not_available`. Verlässt der Bot der Leitung den Raum
+  (`MembersRemovedEvent.removedBotChannelKeys`), werden die Zeilen `ended`, die Ausnahme endet,
+  und der Kernel nimmt die Bots wieder heraus, die er selbst geholt hat (`brought_by_kernel`,
+  `ConversationCoInviteProvider.remove`; Teams: wie `DELETE …/agents/:slug/teams/:teamId`).
+  Dieselbe Abwicklung (`TeamCoInvite.settleEnded`) lösen die Wege aus, die kein Kanal meldet:
+  `DELETE …/agents/:slug/teams/:teamId` (`agentLeftRoom`; Teams meldet ein Entfernen über Graph
+  nicht), `DELETE …/team/members/:member` (`memberLeftTeam`, in allen Räumen) und das Löschen
+  eines Agenten (`agentLeavesService`, vor dem Löschen, solange die Bots bekannt sind).
+  Deaktivieren beendet nichts: der Router setzt die Ausnahme aus, solange die Leitung aus ist.
+  Umgekehrt holt `PUT …/team/members/:member` ein neues Mitglied in die Räume nach, in denen
+  die Leitung selbst gekoppelt ist (`memberJoinedTeam`): einladende Person ist, wer die Leitung
+  dort hinzugefügt hat (`invited_by` im Protokoll) und sie weiter nutzen darf, sonst
+  `not_available` mit Grund. Die Räume eines Agenten hält `conversation_agent_presence`
+  (Migration 0133) fest, auch wenn er noch kein Mitglied hat; die Zeile endet, wenn der Bot den
+  Raum verlässt oder der Agent gelöscht wird. Einziger Leser ist dieses Nachholen: aus der
+  Zeile entsteht keine Ausnahme und keine Erreichbarkeit. Persönliche Chats sind kein Raum: keine
+  Anwesenheits-Zeile, und im Altbestand zählt nur ein Raum, in dem ein Mitglied tatsächlich war.
+  Ein Entfernen, das der Kanal nicht bestätigt, bleibt markiert (`removal_pending_since`,
+  Migration 0134); `TeamCoInvite.startRemovalSweep` fragt alle fünf Minuten erneut, auch nach
+  einem Neustart, bis zu einem Tag. Der Operator liest `removal_pending` in
+  `GET …/team/invitations`. Ein Ende schließt auch wartende Zeilen (`needs_human`, `failed`);
+  `brought_by_kernel` heißt „der Kernel hat dort einen Bot“ und fällt erst, wenn er draußen ist.
+  Breite Reichweite (#2054): `PUT …/team/members/:member` und `PUT …/:slug/availability`
+  verlangen `confirmBroadReach: true`, wenn ein Mitglied mit mindestens einem Grant jenseits
+  der Basismodule unter einer Leitung für alle steht (`requireTeamReachConfirmation`); ebenso
+  ein späterer Grant an so ein Mitglied (`change: "member_grant"`, `ReachSources.leadsForEveryone`).
+  Der 409 nennt Mitglieder, Grants und Systeme (`exposed`); Audit `agent.broad_reach_team`. Das Löschen eines Agenten ruft
+  denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 
@@ -7262,6 +7399,19 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
+- **Team und Mit-Einladung (ADR-0384, ADR-0386) — Reste:** Der Kernel steht (Beziehung,
+  Routen, `botChannelKey`, `registerCoInviteProvider`, Protokoll je Mitglied). Offen:
+  (1) Kanal-Plugins: `botChannelKey` im `bot_added`-Ereignis und ein
+  `ConversationCoInviteProvider` je Plugin — Teams braucht nur `botChannelKey` und `scopeId`
+  (Team-Id) im Ereignis, den Provider stellt der Kernel; Slack
+  (`conversations.join` als Mitglieds-App, sonst `conversations.invite`), Discord und Telegram
+  (`needs_human` mit Einladungslink); bis dahin lädt kein Kanal mit. (2) Operator-UI in
+  `idaria-admin`: Team-Kante im Organigramm, Mitglieder am Agenten pflegen, Protokoll der
+  Mit-Einladungen mit Link bei `needs_human`. (3) Kein vom Operator ausgelöster zweiter Versuch
+  für eine Unterhaltung, in der die Leitung schon ist; heute versucht es das nächste `bot_added`
+  der Leitung erneut. (4) Verfügbarkeit wird gegen die einladende Person geprüft, nicht gegen
+  alle Teilnehmer der Unterhaltung (bewusst, ADR-0386).
+
 - **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen
   (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des
   Instanz-Standards, 409 `default_agent_base_only`, Migration 0128). Offen: Admin-UI in
@@ -12042,6 +12192,10 @@ Leserkreis, Offenlegungsstufe).
     (dann begrenzt auf A's Leserkreis);
   - kein `sessionScope`: nichts wird geloggt, ingestiert oder promotet; der
     Fast Path läuft nicht;
+  - Audience-Floor = der des fragenden Turns (`audienceFloorFor`): B antwortet in A's
+    Raum, also begrenzen die Rechte der Menschen dort B's Tools und Feldrechte,
+    unabhängig von `memory_access`. Die User-Id reicht der Broker weiter nur bei
+    `discreet` durch (Recall braucht sie);
   - Deadline 120 s; Fehler/Timeout → Beitrag mit Status `failed`, nie verworfen.
     B's Lauf lässt sich nicht abbrechen: nach der Deadline bekommt er kein Tool mehr
     (`result.expired`), seine Antwort wird verworfen.

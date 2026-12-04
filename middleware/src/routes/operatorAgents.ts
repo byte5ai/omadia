@@ -7,6 +7,11 @@ import type { AgentTombstone } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { AgentAreaField } from '../agents/agentArea.js';
+import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
+import { isRemovalUnconfirmed, isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
+import { teamViewOf } from '../agentTeams/teamView.js';
+import { requestPrincipal } from './managementLayer.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
@@ -85,6 +90,7 @@ import {
 import type { AgentCredentialReach } from '../credentials/agentCredentialGrants.js';
 import {
   requireBroadReachConfirmation,
+  requireTeamReachConfirmation,
   withPluginRow,
   type BroadReachConfirmation,
 } from '../agents/broadReachGate.js';
@@ -396,6 +402,8 @@ const AvailabilitySchema = z.object({
   principals: z
     .array(z.string().regex(/^(user|role):.+/, 'principals are user:<id> or role:<key>').max(320))
     .max(500),
+  /** #2054 / ADR-0384 — a lead with a broad-reach member becomes available to everyone. */
+  confirmBroadReach: z.boolean().optional(),
 });
 
 /**
@@ -1474,7 +1482,7 @@ function startProvisioningRun(
   deps: OperatorTeamsIdentityDeps,
   agent: { readonly id: string; readonly slug: string },
   teamId: string,
-  opts?: { readonly republish?: boolean; readonly targetKind?: TeamsTargetKind },
+  opts?: { readonly republish?: boolean; readonly targetKind?: TeamsTargetKind; readonly onNotStarted?: () => void },
 ): void {
   void Promise.resolve(
     deps.runner.enqueue({
@@ -1490,6 +1498,7 @@ function startProvisioningRun(
     .then((result: unknown) => {
       const refused = rejectedRunDetail(result);
       if (refused === null) return;
+      opts?.onNotStarted?.();
       console.warn(
         `[operator-agents] teams provisioning for '${agent.slug}' was refused: ${refused}`,
       );
@@ -1498,6 +1507,7 @@ function startProvisioningRun(
         .catch((persistErr: unknown) => logEnqueueFailurePersistError(agent.slug, persistErr));
     })
     .catch((err: unknown) => {
+      opts?.onNotStarted?.();
       console.error(
         `[operator-agents] teams provisioning enqueue for '${agent.slug}' failed:`,
         err,
@@ -1590,6 +1600,8 @@ function deriveBotSlug(agentSlug: string): string {
 /** Structural subset of `AgentIdentityStore` — the router never learns `pg`. */
 export interface OperatorAgentIdentityStore {
   getByAgentId(agentId: string): Promise<AgentIdentityRecord | undefined>;
+  /** Every identity row (metadata, no avatar bytes), for the agent list. */
+  listAll?(): Promise<readonly AgentIdentityRecord[]>;
   save(
     agentId: string,
     input: AgentIdentitySaveInput,
@@ -1716,6 +1728,31 @@ function identityRuntimeView(
 /** ADR-0216 — the projected revision of an agent without an identity row. */
 export const NO_IDENTITY_REVISION = 0;
 
+/**
+ * What a card of the agent shows, in the agent list: the name it goes by, its
+ * short description, accent colour and avatar reference. The same values and
+ * shapes as `resolved` / `identity.avatar` of `GET /:slug/identity`, so a list
+ * view needs no request per agent.
+ */
+export function projectAgentCardIdentity(
+  agent: AgentIdentityProjectionAgent,
+  identity: AgentIdentityRecord | undefined,
+): Record<string, unknown> {
+  const resolved = resolveAgentIdentity(identity, { name: agent.name, description: agent.description });
+  return {
+    display_name: resolved.displayName,
+    short_description: resolved.shortDescription ?? null,
+    accent_color: resolved.accentColor ?? null,
+    avatar:
+      identity?.avatar == null
+        ? null
+        : {
+            etag: identity.avatar.etag,
+            url: `/api/v1/operator/agents/${encodeURIComponent(agent.slug)}/identity/avatar`,
+          },
+  };
+}
+
 export function projectAgentIdentity(
   agent: AgentIdentityProjectionAgent,
   identity: AgentIdentityRecord | undefined,
@@ -1808,6 +1845,36 @@ async function republishTeamsPackage(
 }
 
 export interface OperatorAgentsRouterOptions {
+  /**
+   * ADR-0384 — agent teams: listed per agent (`team`) for the org chart, and
+   * ended when an agent is deleted. Absent = no agent has a team.
+   */
+  agentTeams?: Pick<AgentTeamStore, 'listEdges' | 'removeAgent'> | undefined;
+  /**
+   * ADR-0386 — an operator asked for the agent's Teams app to be installed
+   * into `targetId` (a team's group id or a chat id). The co-invitation takes
+   * that operator as the person who invited the agent, since Teams reports
+   * the installing app instead. `operatorPrincipal` is the signed-in person
+   * as every routed web turn names them (`requestPrincipal`), not a scope.
+   */
+  onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorPrincipal: string) => void) | undefined;
+  /**
+   * ADR-0386 — that install did not happen (refused or failed to start) or
+   * was undone: the note of who asked for it is void, so nobody who adds the
+   * agent there later is taken for that operator.
+   */
+  onOperatorTeamsInstallVoid?: ((agentId: string, targetId: string) => void) | undefined;
+  /**
+   * ADR-0386 — the ends of a coupled room the platform does not report: the
+   * kernel took an agent's Teams app out of a room itself, or the agent is
+   * about to be deleted. Absent = no team is coupled to a room.
+   */
+  teamCoupling?: Pick<TeamCoInvite, 'agentLeftRoom' | 'agentLeavesService'> | undefined;
+  /**
+   * ADR-0384 — a deleted agent's team edges went with it. Same hook as the
+   * team routes': the consultation broker and the coupled rooms follow at once.
+   */
+  onTeamChanged?: (() => void | Promise<void>) | undefined;
   /**
    * #2319 / ADR-0290 — the credentials granted to an agent and their declared
    * hosts, listed in its reach as `credential_hosts`. Absent = an empty list.
@@ -2204,7 +2271,21 @@ export function createOperatorAgentsRouter(
     catalog: options.getPluginCatalog?.(),
     installed: options.getInstalledRegistry?.(),
     graph: options.getAgentGraphStore?.(),
+    leadsForEveryone,
   });
+
+  /** ADR-0384 — the agent's leads that everyone may use, for the grant confirmation. */
+  const leadsForEveryone = async (agentId: string): Promise<string[]> => {
+    const store = options.getConfigStore();
+    if (!options.agentTeams || !store) return [];
+    const slugs: string[] = [];
+    for (const edge of await options.agentTeams.listEdges()) {
+      if (edge.memberAgentId !== agentId) continue;
+      const lead = await store.getAgentById(edge.leadAgentId);
+      if (lead?.availableToEveryone === true) slugs.push(lead.slug);
+    }
+    return slugs;
+  };
 
   /**
    * #2054 — spec 2042 §5.10: an agent is granted capability plugins (and an
@@ -2380,6 +2461,61 @@ export function createOperatorAgentsRouter(
     resource: AgentConfigResource,
     expected: number | undefined,
   ): Promise<number> => store.claimConfigRevision(agentId, resource, expected);
+
+  /**
+   * ADR-0384 — drop the team edges of a deleted agent and audit each on the
+   * agent that stays. Never throws: the delete has happened.
+   */
+  const endTeamsOf = async (
+    agent: { id: string; slug: string },
+    actor: ReturnType<typeof auditActorFromRequest>,
+  ): Promise<void> => {
+    if (!options.agentTeams) return;
+    try {
+      const removed = await options.agentTeams.removeAgent(agent.id);
+      const store = svc()?.store;
+      for (const edge of removed) {
+        const otherId = edge.leadAgentId === agent.id ? edge.memberAgentId : edge.leadAgentId;
+        const other = await store?.getAgentById(otherId);
+        if (!other) continue;
+        const lead = edge.leadAgentId === agent.id ? agent.slug : other.slug;
+        const member = edge.leadAgentId === agent.id ? other.slug : agent.slug;
+        // The team of a lead that stays has changed: an editor opened before
+        // the delete must conflict (ADR-0277).
+        if (edge.leadAgentId === other.id) await store?.claimConfigRevision(other.id, 'team');
+        await recordAudit({
+          actor,
+          action: 'agent.team_change',
+          target: `agent:${other.slug}`,
+          before: { lead, member },
+          after: null,
+        });
+      }
+      if (removed.length > 0) await options.onTeamChanged?.();
+    } catch (err) {
+      console.error('[agent-teams] could not end the teams of a deleted agent:', err instanceof Error ? err.message : err);
+    }
+  };
+
+  /**
+   * ADR-0384 — the direct members of a lead with their grants, for the
+   * broad-reach confirmation. A read that fails asks for the confirmation
+   * of nobody rather than blocking the availability edit on the team store.
+   */
+  const teamMembersWithPlugins = async (
+    store: ConfigStore,
+    leadAgentId: string,
+  ): Promise<{ id: string; slug: string; plugins: { pluginId: string; enabled: boolean }[] }[]> => {
+    if (!options.agentTeams) return [];
+    const edges = (await options.agentTeams.listEdges()).filter((edge) => edge.leadAgentId === leadAgentId);
+    const members = [];
+    for (const edge of edges) {
+      const member = await store.getAgentById(edge.memberAgentId);
+      if (!member) continue;
+      members.push({ id: member.id, slug: member.slug, plugins: [...(await store.listAgentPlugins(member.id))] });
+    }
+    return members;
+  };
 
   /** #2315 — the current revision of one config resource, for a GET. */
   const revisionOf = async (
@@ -2676,12 +2812,23 @@ export function createOperatorAgentsRouter(
     const live = svc();
     if (!live) return unavailable(res);
     try {
-      const [allAgents, plugins, bindings, availabilityPrincipals, channelIdentities] = await Promise.all([
+      const [allAgents, plugins, bindings, availabilityPrincipals, channelIdentities, teamEdges, identities] = await Promise.all([
         live.store.listAgents(),
         live.store.listAllAgentPlugins(),
         live.store.listChannelBindings(),
         live.store.routing.listAvailabilityPrincipals(),
         ownChannelIdentities(live.store),
+        // Grouping only: a failing read must not take the directory down.
+        (options.agentTeams?.listEdges() ?? Promise.resolve([])).catch((err: unknown) => {
+          console.error('[agent-teams] could not list the teams:', err instanceof Error ? err.message : err);
+          return [];
+        }),
+        // What a card shows. Without the identity store, or when its read
+        // fails, the list still answers, with the registry name.
+        (options.getAgentIdentity?.()?.store.listAll?.() ?? Promise.resolve([])).catch((err: unknown) => {
+          console.error('[operator-agents] could not list the identities:', err instanceof Error ? err.message : err);
+          return [];
+        }),
       ]);
       // #2049 — the directory lists the operator's agents; a Plugin Builder
       // preview's draft agent belongs to the preview (Plugin Builder only).
@@ -2690,6 +2837,8 @@ export function createOperatorAgentsRouter(
       const bindingsByAgent = groupBy(bindings, (b) => b.agentId);
       const principalsByAgent = groupBy(availabilityPrincipals, (p) => p.agentId);
       const active = new Set(live.registry.list().map((a) => a.agent.id));
+      const slugById = new Map(agents.map((a) => [a.id, a.slug]));
+      const identityByAgent = new Map(identities.map((i) => [i.agentId, i]));
       // #2054 — the directory shows every agent's reach (spec 2042 §5.7).
       const reachByAgent = await directoryReach(
         agents.map((a) => ({ id: a.id, plugins: pluginsByAgent.get(a.id) ?? [] })),
@@ -2705,6 +2854,10 @@ export function createOperatorAgentsRouter(
           archetype: archetypeOf(a),
           // ADR-0377 — grouping only; `null` = no area.
           area: a.area ?? null,
+          // ADR-0384 — the lead and the members, for the org chart only.
+          team: teamViewOf(a.id, teamEdges, (id) => slugById.get(id)),
+          // The card: name, short description, accent colour, avatar.
+          identity: projectAgentCardIdentity(a, identityByAgent.get(a.id)),
           created_at: a.createdAt,
           updated_at: a.updatedAt,
           active: active.has(a.id),
@@ -2964,8 +3117,18 @@ export function createOperatorAgentsRouter(
       // every list and from routing. The hard delete is `POST
       // /deleted/:id/purge`.
       const actor = auditActorFromRequest(req);
+      // ADR-0386 — while its bots are still known: the rooms it led a team
+      // into, or came along into, end, and the bots the kernel brought go.
+      try {
+        await options.teamCoupling?.agentLeavesService(existing.id);
+      } catch (err) {
+        console.error('[agent-teams] could not end the coupled rooms of a deleted agent:', err instanceof Error ? err.message : err);
+      }
       const endOfService = await options.endOfService?.run(existing, 'agent_deleted', actor);
       const tombstone = await live.store.deleteAgent(existing.id, actor.email ?? actor.id);
+      // ADR-0384 — a deleted agent leads no team and belongs to none. Its
+      // edges go with it, so a member is free for another lead.
+      await endTeamsOf(existing, actor);
       await recordAudit({
         actor,
         action: 'agent.delete',
@@ -4895,7 +5058,12 @@ export function createOperatorAgentsRouter(
         agent,
         updated.displayName,
       );
-      startProvisioningRun(deps, agent, target.id, { targetKind: target.kind });
+      const operator = requestPrincipal(req);
+      if (operator) options.onOperatorTeamsInstall?.(agent.id, target.id, operator);
+      startProvisioningRun(deps, agent, target.id, {
+        targetKind: target.kind,
+        onNotStarted: () => options.onOperatorTeamsInstallVoid?.(agent.id, target.id),
+      });
       res.status(202).json({
         ok: true,
         agent: agent.slug,
@@ -5046,40 +5214,67 @@ export function createOperatorAgentsRouter(
       // live inside the branches so the compiler narrows the method itself
       // rather than trusting the boolean that was computed above.
       let result: { readonly outcome: UninstallFromTeamOutcome };
-      if (removingChat) {
-        const uninstall = provisioner?.uninstallFromChat;
-        if (uninstall === undefined) {
-          res.status(501).json({
-            error: 'teams_chat_uninstall_unsupported',
-            message: TEAMS_CHAT_UNINSTALL_UNSUPPORTED_REASON,
-            min_connector_version: TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION,
-            agent: agent.slug,
-            team_id: teamId,
-            target_kind: installedKind,
+      try {
+        if (removingChat) {
+          const uninstall = provisioner?.uninstallFromChat;
+          if (uninstall === undefined) {
+            res.status(501).json({
+              error: 'teams_chat_uninstall_unsupported',
+              message: TEAMS_CHAT_UNINSTALL_UNSUPPORTED_REASON,
+              min_connector_version: TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION,
+              agent: agent.slug,
+              team_id: teamId,
+              target_kind: installedKind,
+            });
+            return;
+          }
+          result = await uninstall.call(provisioner, {
+            chatId: installedTeamId,
+            teamsAppId: installedAppId,
           });
-          return;
-        }
-        result = await uninstall.call(provisioner, {
-          chatId: installedTeamId,
-          teamsAppId: installedAppId,
-        });
-      } else {
-        const uninstall = provisioner?.uninstallFromTeam;
-        if (uninstall === undefined) {
-          res.status(501).json({
-            error: 'teams_uninstall_unsupported',
-            message: TEAMS_UNINSTALL_UNSUPPORTED_REASON,
-            min_connector_version: TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION,
-            agent: agent.slug,
-            team_id: teamId,
-            target_kind: installedKind,
+        } else {
+          const uninstall = provisioner?.uninstallFromTeam;
+          if (uninstall === undefined) {
+            res.status(501).json({
+              error: 'teams_uninstall_unsupported',
+              message: TEAMS_UNINSTALL_UNSUPPORTED_REASON,
+              min_connector_version: TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION,
+              agent: agent.slug,
+              team_id: teamId,
+              target_kind: installedKind,
+            });
+            return;
+          }
+          result = await uninstall.call(provisioner, {
+            teamId: installedTeamId,
+            teamsAppId: installedAppId,
           });
-          return;
         }
-        result = await uninstall.call(provisioner, {
-          teamId: installedTeamId,
-          teamsAppId: installedAppId,
+      } catch (err) {
+        // The connector (>= 0.13.2) lists the app and could not delete it:
+        // nothing was removed, so the record stays.
+        if (!isRemovalUnconfirmed(err)) throw err;
+        res.status(409).json({
+          error: 'team_install_not_confirmed',
+          message: `Teams still lists the app of agent '${agent.slug}' in '${installedTeamId}' but did not remove it. The record is kept, try again in a few minutes.`,
+          agent: agent.slug,
+          team_id: installedTeamId,
         });
+        return;
+      }
+
+      // Graph lists a fresh install with a delay: `already-absent` moments
+      // after the install is not proof that it is gone. Dropping the binding
+      // then leaves an install nothing tracks (seen on 2026-12-04: the row
+      // went, Graph kept the app, the retry answered `team_install_not_found`).
+      if (result.outcome === 'already-absent' && isYoungInstall(binding?.installedAt, Date.now())) {
+        res.status(409).json({
+          error: 'team_install_not_confirmed',
+          message: `Teams does not list the install of agent '${agent.slug}' in '${installedTeamId}' yet; it was made moments ago. The record is kept, try again in a few minutes.`,
+          agent: agent.slug,
+          team_id: installedTeamId,
+        });
+        return;
       }
 
       // Drop THIS binding. The identity is only walked back to
@@ -5097,6 +5292,15 @@ export function createOperatorAgentsRouter(
       const updated = clearIdentity
         ? await clearTeamInstall.call(deps.store, agent.id)
         : row;
+      // ADR-0386 — Teams reports no leave for a removal over Graph, so the
+      // kernel says it itself: the coupling ends as it does when a person
+      // removes the bot. In the background; taking the members out asks Graph.
+      options.onOperatorTeamsInstallVoid?.(agent.id, installedTeamId);
+      void options.teamCoupling
+        ?.agentLeftRoom('teams', agent.id, [installedTeamId])
+        .catch((err: unknown) => {
+          console.error('[agent-teams] could not end the coupled room after an uninstall:', err instanceof Error ? err.message : err);
+        });
 
       res.json({
         ok: true,
@@ -5473,6 +5677,21 @@ export function createOperatorAgentsRouter(
         existing,
         (await live.store.routing.listAvailabilityPrincipals()).filter((p) => p.agentId === existing.id),
       );
+      // #2054 / ADR-0384 — a lead that becomes available to everyone opens
+      // what its members deliver with their own rights to everyone.
+      const teamGate = await requireTeamReachConfirmation({
+        sources: reachSources(),
+        lead: existing,
+        leadForEveryone: body.everyone && existing.availableToEveryone !== true,
+        members: await teamMembersWithPlugins(live.store, existing.id),
+        change: 'lead_available_to_everyone',
+        confirmed: body.confirmBroadReach === true,
+        actor: auditActorFromRequest(req),
+      });
+      if (!teamGate.ok) {
+        res.status(teamGate.status).json(teamGate.body);
+        return;
+      }
       const revision = await claimRevision(live.store, existing.id, 'availability', expected);
       await live.store.routing.setAvailability(existing.id, {
         everyone: body.everyone,
@@ -5485,6 +5704,7 @@ export function createOperatorAgentsRouter(
       );
       const updated = (await live.store.getAgentBySlug(slug)) ?? existing;
       const after = availabilityDto(updated, principals);
+      if (teamGate.audit) await recordAudit(teamGate.audit);
       await recordAudit({
         actor: auditActorFromRequest(req),
         action: 'agent.availability_change',

@@ -52,6 +52,11 @@ export type AuditAction =
   | 'agent.identity_change'
   | 'agent.fast_lane_change'
   | 'agent.area_change'
+  // ADR-0384 — a team member added or removed (once per agent of the edge).
+  | 'agent.team_change'
+  // ADR-0386 — a lead was added to a conversation and its team asked along;
+  // system actor `system:team-invite`, `target` `agent:<lead slug>`.
+  | 'agent.team_invite'
   | 'agent.peer_mode_change'
   | 'agent.channel_policy_change'
   | 'agent.plugin_change'
@@ -149,6 +154,9 @@ export type AuditAction =
   // credential.
   | 'agent.broad_reach_grant'
   | 'agent.broad_reach_default'
+  // ADR-0384 — the operator confirmed that a member with access to every
+  // connected system is reached by everyone through its lead.
+  | 'agent.broad_reach_team'
   // S3c — an invalid grant (an archetype plugin on an agent of another
   // archetype, from before #2088) removed with a replace of the agent's grants.
   | 'agent.plugin_grant_revoked'

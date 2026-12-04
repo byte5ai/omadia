@@ -48,6 +48,19 @@ export interface ChannelRouteContext {
   readonly explicitSlug?: string;
   /** Locale for the notice text (`de`, `en`). */
   readonly locale?: string;
+  /**
+   * ADR-0386 — the conversation the turn happens in. State it when
+   * `channelKey` is an agent's own bot: the kernel then knows the room, and a
+   * team member that came along with its lead can be addressed there by
+   * people who may use the lead.
+   */
+  readonly conversationId?: string;
+  /**
+   * ADR-0386 — the room when it is wider than the conversation: the same
+   * value the channel states as `scopeId` on its membership events (Teams:
+   * the group id of the team). The channel says what its room is.
+   */
+  readonly scopeId?: string;
 }
 
 /** What {@link ChannelBindingResolver.resolve} returns for a lookup. */

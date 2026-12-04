@@ -140,6 +140,8 @@ import {
   type BindingExistenceCheck,
   type OperatorSessionCheck,
 } from './publicMcpBindingsRouter.js';
+import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import { NO_TEAM, teamViewOf, type AgentTeamView } from '../agentTeams/teamView.js';
 import type { PublicMcpKeyBindingAdminStore } from '../mcp/publicMcpKeyBindingsAdmin.js';
 
 /** Fields a working-mode request could use to bring an identity along. */
@@ -156,6 +158,8 @@ const WORKING_MODE_IDENTITY_FIELDS = [
 ] as const;
 
 export interface AgentBuilderRouterOptions {
+  /** ADR-0384 — the agent's team in its graph (`agent.team`); absent = none. */
+  readonly agentTeams?: Pick<AgentTeamStore, 'membersOf' | 'leadsOf'>;
   /** #2082 — a schedule was created or deleted: arm or end its trigger now. */
   readonly onSchedulesChanged?: () => void;
   /** #2082 — re-enable a schedule with a fresh deadline (ADR-0020). */
@@ -781,7 +785,7 @@ export function createAgentBuilderRouter(
   ): Promise<AuditEntryInput | null | undefined> {
     if (added.length === 0) return null;
     const gate = await requireBroadReachConfirmation({
-      sources: { ...(options.getReachPluginSources?.() ?? {}), graph: l.graph },
+      sources: reachSourcesOf(l),
       agent,
       change: 'grant',
       currentPlugins: await l.config.listAgentPlugins(agent.id),
@@ -819,7 +823,7 @@ export function createAgentBuilderRouter(
     let refusal: unknown;
     for (const agent of holders) {
       const gate = await requireBroadReachConfirmation({
-        sources: { ...(options.getReachPluginSources?.() ?? {}), graph: l.graph },
+        sources: reachSourcesOf(l),
         agent,
         change: 'grant',
         currentPlugins: rows.filter((r) => r.agentId === agent.id),
@@ -879,6 +883,39 @@ export function createAgentBuilderRouter(
     return agent;
   }
 
+  /** #2054 — what the grant confirmation reads, with the agent's leads that everyone may use (ADR-0384). */
+  function reachSourcesOf(l: Live): ReachSources {
+    return {
+      ...(options.getReachPluginSources?.() ?? {}),
+      graph: l.graph,
+      leadsForEveryone: async (agentId: string) => {
+        if (!options.agentTeams) return [];
+        const slugs: string[] = [];
+        for (const edge of await options.agentTeams.leadsOf(agentId)) {
+          const lead = await l.config.getAgentById(edge.leadAgentId);
+          if (lead?.availableToEveryone === true) slugs.push(lead.slug);
+        }
+        return slugs;
+      },
+    };
+  }
+
+  /** ADR-0384 — the agent's leads and members as slugs; grouping only. */
+  async function teamOf(l: Live, agentId: string): Promise<AgentTeamView> {
+    if (!options.agentTeams) return NO_TEAM;
+    const [members, leads] = await Promise.all([
+      options.agentTeams.membersOf(agentId),
+      options.agentTeams.leadsOf(agentId),
+    ]);
+    const edges = [...members, ...leads];
+    const slugs = new Map<string, string>();
+    for (const id of new Set(edges.flatMap((edge) => [edge.leadAgentId, edge.memberAgentId]))) {
+      const other = await l.config.getAgentById(id);
+      if (other) slugs.set(id, other.slug);
+    }
+    return teamViewOf(agentId, edges, (id) => slugs.get(id));
+  }
+
   // ── GET graph ──────────────────────────────────────────────────────────
   router.get('/agents/:slug/graph', async (req: Request, res: Response) => {
     const l = live(res);
@@ -896,8 +933,7 @@ export function createAgentBuilderRouter(
           l.graph.listSchedulesForAgent(agent.id),
           l.graph.listPersonaSkills(agent.id),
         ]);
-      res.json(
-        assembleGraph(
+      const graph = assembleGraph(
           agent,
           bindings,
           subAgents,
@@ -916,8 +952,9 @@ export function createAgentBuilderRouter(
               reservedToolNames: reservedToolNamesFor(l, agent),
             },
           ),
-        ),
-      );
+        );
+      // ADR-0384 — the lead and the members, for the org chart only.
+      res.json({ ...graph, agent: { ...graph.agent, team: await teamOf(l, agent.id) } });
     } catch (err) {
       fail(res, err);
     }

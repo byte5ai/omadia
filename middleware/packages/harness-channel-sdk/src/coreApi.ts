@@ -9,6 +9,7 @@ import type { ConversationMembershipEvent } from './membershipEvent.js';
 import type { TargetedSendProvider } from './targetedSend.js';
 import type { ConversationSendProvider } from './conversationSend.js';
 import type { AgentIdentityProvider, DefaultChannelKeyProvider } from './agentIdentity.js';
+import type { ConversationCoInviteProvider } from './coInvite.js';
 import type { ConversationMessageEvent } from './conversationMessage.js';
 import type { AttachmentReadResult } from './outgoing.js';
 import type { ChannelIdentityLinks } from './channelIdentityLinks.js';
@@ -274,6 +275,14 @@ export interface CoreApi {
    * channel type. See {@link DefaultChannelKeyProvider}.
    */
   registerDefaultChannelKeyProvider?(channelId: string, provider: DefaultChannelKeyProvider): void;
+
+  /**
+   * ADR-0386 — the channel can bring an agent's bot into a conversation
+   * another of its bots is in (co-invitation of a team). Optional — same
+   * feature-detect + deactivate lifecycle as {@link registerRosterProvider};
+   * one provider per channel type. See {@link ConversationCoInviteProvider}.
+   */
+  registerCoInviteProvider?(channelId: string, provider: ConversationCoInviteProvider): void;
 
   /**
    * Emit an inbound conversation message (#2043): every human message, edit,

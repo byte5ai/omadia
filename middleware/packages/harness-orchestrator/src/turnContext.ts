@@ -410,7 +410,16 @@ export interface TurnContextValue {
    * values. Mutable holder for the same shallow-copy reason as
    * {@link memoryFileRead}.
    */
-  wireView?: { userMessage?: string; answer?: string };
+  wireView?: {
+    userMessage?: string;
+    answer?: string;
+    /**
+     * ADR-0387 item 13 — set in a consultation run only: true when the answer
+     * as the model wrote it holds no surrogate of this turn's shield. Absent
+     * or false: unknown, or it does.
+     */
+    answerSurrogateFree?: boolean;
+  };
   /**
    * ADR-0198 — storage keys of the files the user uploaded in THIS turn (the
    * adapter-stated `storedAttachments`, ADR-0178). A tool that reads one of them returns

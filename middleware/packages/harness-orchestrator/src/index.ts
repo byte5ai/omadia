@@ -92,6 +92,7 @@ export {
   ManagementRouter,
   defaultEntryFor,
   setRoleMembership,
+  setTeamRoomAccess,
 } from './routing/managementRouter.js';
 export type {
   RoleMembership,
@@ -125,6 +126,7 @@ export type { IdentityGuardResult, IdentityJudge } from './identityGuard/guard.j
 export { checkIdentityDeterministic } from './identityGuard/deterministic.js';
 export type { GuardDirectoryEntry } from './identityGuard/deterministic.js';
 export { maskRestoredValues, withIdentityGuard } from './identityGuard/guardedChatAgent.js';
+export { AnswerRecordGate, runWithAnswerRecordGate } from './identityGuard/answerRecordGate.js';
 // US8 — per-Agent memory scope.
 export { computeMemoryScope } from './registry/index.js';
 export {
@@ -1205,6 +1207,7 @@ export * from './discretion/disclosure.js';
 export * from './discretion/port.js';
 export * from './discretion/turnLabels.js';
 export * from './discretion/turnSetup.js';
+export * from './discretion/teamKnowledge.js';
 export * from './discretion/seededTurn.js';
 export * from './discretion/fieldRights.js';
 export * from './privacyAudience.js';

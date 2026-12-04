@@ -86,6 +86,27 @@ describe('where a colleague is connected (ADR-0379)', () => {
     });
   });
 
+  it('in a thread of a channel its bot is in (ADR-0386: a team that came along is there)', async () => {
+    const CHANNEL = '19:general@thread.tacv2';
+    const THREAD = `${CHANNEL};messageid=1796375021431`;
+    const inChannel = delivery({
+      botPresence: { botAppIdsIn: async (id) => (id === CHANNEL ? [BEN_APP] : []) },
+    });
+    assert.deepEqual(await connect(inChannel, group({ channelConversationId: THREAD })), {
+      connected: true,
+      identity: { kind: 'channel', channelType: 'teams', conversationId: THREAD, channelKey: `28:${BEN_APP}` },
+    });
+    // Another channel's thread, and a chat that only looks similar, stay closed.
+    assert.deepEqual(
+      await connect(inChannel, group({ channelConversationId: '19:other@thread.tacv2;messageid=1' })),
+      { connected: false, cause: 'not_in_conversation' },
+    );
+    assert.deepEqual(await connect(inChannel, group({ channelConversationId: ';messageid=1' })), {
+      connected: false,
+      cause: 'not_in_conversation',
+    });
+  });
+
   it('not where its bot is not a member, nor when the presence lookup fails', async () => {
     const elsewhere = group({ channelConversationId: '19:other@thread.v2' });
     assert.deepEqual(await connect(delivery(), elsewhere), { connected: false, cause: 'not_in_conversation' });

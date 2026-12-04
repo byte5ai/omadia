@@ -8,7 +8,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import type { CoreApi, DefaultChannelKeyProvider } from '@idaria/channel-sdk';
+import type { ConversationCoInviteProvider, CoreApi, DefaultChannelKeyProvider } from '@idaria/channel-sdk';
 
 import { ConversationEventHub } from '../src/channels/conversationEventHub.js';
 import { createCoreApi } from '../src/channels/coreApi.js';
@@ -36,6 +36,7 @@ describe('CoreApi scoped to one channel plugin', () => {
     events.subscribe((e) => void membership.push({ channelId: e.channelId, kind: e.kind, ...(e.channelType ? { channelType: e.channelType } : {}) }));
     const readiness = new ChannelProviderRegistry<never>('readiness');
     const defaultKeys = new ChannelProviderRegistry<DefaultChannelKeyProvider>('defaultChannelKey');
+    const coInvites = new ChannelProviderRegistry<ConversationCoInviteProvider>('coInvite');
     const sessionEvents: unknown[] = [];
     const core = createCoreApi({
       dispatcher: {} as never,
@@ -45,6 +46,7 @@ describe('CoreApi scoped to one channel plugin', () => {
       readinessProviders: readiness as never,
       meetingSources: new ChannelProviderRegistry<never>('meetingSource') as never,
       defaultChannelKeys: defaultKeys,
+      coInvites,
       sessionCapabilities: {
         emitSnapshot: (s) => void sessionEvents.push(['snapshot', s.channelType]),
         emitSessionEvent: (e) => void sessionEvents.push(['event', e.channelId, e.channelType]),
@@ -71,7 +73,7 @@ describe('CoreApi scoped to one channel plugin', () => {
       occurredAt: '2026-11-18T09:00:00Z',
     });
     membership.length = 0;
-    return { messages, membership, readiness, defaultKeys, sessionEvents, logs, claims, teams, rogue };
+    return { messages, membership, readiness, defaultKeys, coInvites, sessionEvents, logs, claims, teams, rogue };
   }
 
   it('another channel plugin cannot emit a message event for a channel type it does not serve', async () => {
@@ -171,6 +173,22 @@ describe('CoreApi scoped to one channel plugin', () => {
     assert.deepEqual(s.readiness.types(), ['teams']);
     s.readiness.unregisterChannel('@idaria/channel-teams');
     assert.deepEqual(s.readiness.types(), []);
+  });
+
+  it('only the plugin holding the channel type brings bots into its conversations (ADR-0386)', async () => {
+    const s = await setup();
+    const provider: ConversationCoInviteProvider = { channelType: 'teams', invite: async () => ({ status: 'invited' }) };
+    assert.throws(
+      () => s.rogue.registerCoInviteProvider!('@idaria/channel-teams', provider),
+      /cannot register a co-invite provider for 'teams'/,
+    );
+    assert.equal(s.coInvites.get('teams'), undefined);
+    s.teams.registerCoInviteProvider!('someone-else', provider);
+    // Owned by the real plugin id, so that plugin's deactivation drops it.
+    s.coInvites.unregisterChannel('someone-else');
+    assert.ok(s.coInvites.get('teams'));
+    s.coInvites.unregisterChannel('@idaria/channel-teams');
+    assert.equal(s.coInvites.get('teams'), undefined);
   });
 
   it('only the plugin holding the channel type names its default bot, under its own id', async () => {

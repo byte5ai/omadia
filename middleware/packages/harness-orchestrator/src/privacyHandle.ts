@@ -190,6 +190,15 @@ export interface PrivacyTurnHandle {
     options?: UnresolvedSurrogateCountOptions,
   ): Promise<number>;
   /**
+   * ADR-0387 item 13 — true only when the shield itself vouches that `text`
+   * holds none of its surrogates: restoring changes nothing and it counts no
+   * surrogate left, reserved shapes included. A provider that cannot restore
+   * or cannot count, or a count that is not a number, is no clear yes: false.
+   * Unlike {@link countUnresolvedSurrogates}, which reads a missing counter
+   * as `0`. Optional so hand-built handles need not have it (then: no).
+   */
+  surrogateFree?(text: string): Promise<boolean>;
+  /**
    * #361 — invert this turn's prompt-surrogate map over the final answer.
    * Identity when nothing was masked. Must run BEFORE `finalize` (which
    * drops the map).
@@ -393,6 +402,17 @@ export function createPrivacyTurnHandle(deps: {
 
     async countUnresolvedSurrogates(text, options) {
       return (await deps.service.countUnresolvedSurrogates?.(deps.turnId, text, options)) ?? 0;
+    },
+
+    async surrogateFree(text) {
+      const { service } = deps;
+      if (service.restorePromptPseudonyms === undefined || service.countUnresolvedSurrogates === undefined) return false;
+      if ((await service.restorePromptPseudonyms(deps.turnId, text)) !== text) return false;
+      const left: unknown = await service.countUnresolvedSurrogates(deps.turnId, text, {
+        unreadableLiterals: false,
+        reservedShapes: true,
+      });
+      return typeof left === 'number' && Number.isFinite(left) && left === 0;
     },
 
     async restorePromptPseudonyms(text) {

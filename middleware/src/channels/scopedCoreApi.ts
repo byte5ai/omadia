@@ -34,6 +34,7 @@ import type {
   ConversationMembershipEvent,
   ConversationMessageEvent,
   CoreApi,
+  ConversationCoInviteProvider,
   DefaultChannelKeyProvider,
   DirectorySource,
   IncomingTurn,
@@ -224,6 +225,9 @@ export function scopeCoreApiToChannel(
       'a default-key provider',
       core.registerDefaultChannelKeyProvider,
     ),
+    // ADR-0386 — bringing a bot into a conversation is the channel type
+    // holder's to do.
+    registerCoInviteProvider: claimed<ConversationCoInviteProvider>('a co-invite provider', core.registerCoInviteProvider),
   };
   for (const [name, fn] of Object.entries(withClaim)) {
     if (fn) (scoped as unknown as Record<string, unknown>)[name] = fn;
