@@ -1,4 +1,6 @@
 
 
-The planner's model call is recorded in the usage ledger (source `workforce-plan`), and
-`workforcePlanModel.ts` is listed as a delegate of the gated provider in the gateway guard test.
+Where the team relation lets an agent have several leads (`teams.multipleLeads` in the inventory
+wiring, `team_multiple_leads` in the response), a plan may put an agent under another lead: one
+team step per missing pair, and a membership an agent has is never removed. Without it a second
+lead stays the error `team_two_leads`.

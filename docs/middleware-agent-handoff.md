@@ -195,6 +195,9 @@ src/
   Ersetzen nur mit `agents[].replace_persona_notes` als eigener Vorschlag `persona_notes`.
   **Abhängigkeit eines Pakets:** `capabilities[].requires` nennt Eltern der `depends_on`-Kette,
   die nicht bereit sind (Warnung `capability_requires_system`). Gewährt wird nur das Paket selbst.
+  **Mehrere Leitungen:** Mit `teams: { …, multipleLeads: true }` im Inventar darf ein Plan einen
+  Agenten unter eine weitere Leitung hängen (ein Team-Schritt je fehlendem Paar, nichts wird
+  gelöst); ohne das bleibt `team_two_leads` ein Fehler.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

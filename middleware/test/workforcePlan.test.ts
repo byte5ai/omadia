@@ -63,6 +63,7 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
     consultations: [],
     teams: null,
     teamConsultation: false,
+    teamMultipleLeads: false,
     reservedSlugs: ['deleted', 'onboarding'],
     ...over,
   };
@@ -177,9 +178,42 @@ describe('workforce plan: check', () => {
     assert.ok(codes(raw, inv).includes('error:workforce.team_cycle'));
   });
 
-  it('refuses a second lead for a member', () => {
+  it('refuses a second lead for a member where the kernel holds one lead per agent', () => {
     const inv = inventory({ agents: [agent('a'), agent('b'), agent('c')], teams: [{ lead: 'a', member: 'c' }] });
     assert.ok(codes({ version: 1, teams: [{ lead: 'b', members: ['c'] }] }, inv).includes('error:workforce.team_two_leads'));
+  });
+
+  describe('where an agent may have several leads', () => {
+    const several = (teams: { lead: string; member: string }[]) =>
+      inventory({ agents: [agent('a'), agent('b'), agent('c')], teams, teamMultipleLeads: true });
+
+    it('adds a lead with exactly one step and leaves the lead it has alone', () => {
+      const inv = several([{ lead: 'a', member: 'c' }]);
+      const raw = { version: 1, teams: [{ lead: 'b', members: ['c'] }] };
+      assert.deepEqual(codes(raw, inv).filter((code) => code.startsWith('error:')), []);
+      const steps = compileWorkforcePlan(checked(raw, inv), inv, { teamRequest: teamMemberRequest });
+      assert.deepEqual(ids(steps), ['team.member:b:c']);
+      assert.equal(steps[0]?.request?.method, 'PUT');
+      // Naming both leads writes only the one that is missing.
+      const both = { version: 1, teams: [{ lead: 'a', members: ['c'] }, { lead: 'b', members: ['c'] }] };
+      assert.deepEqual(ids(compileWorkforcePlan(checked(both, inv), inv, { teamRequest: teamMemberRequest })), ['team.member:b:c']);
+    });
+
+    it('lets a plan give a new member two leads at once', () => {
+      const inv = several([]);
+      const raw = { version: 1, teams: [{ lead: 'a', members: ['c'] }, { lead: 'b', members: ['c'] }] };
+      assert.deepEqual(codes(raw, inv).filter((code) => code.startsWith('error:')), []);
+      assert.deepEqual(ids(compileWorkforcePlan(checked(raw, inv), inv, { teamRequest: teamMemberRequest })), [
+        'team.member:a:c',
+        'team.member:b:c',
+      ]);
+    });
+
+    it('still refuses a cycle through any of the leads, and a member of its own team', () => {
+      const inv = several([{ lead: 'a', member: 'b' }, { lead: 'c', member: 'b' }]);
+      assert.ok(codes({ version: 1, teams: [{ lead: 'b', members: ['c'] }] }, inv).includes('error:workforce.team_cycle'));
+      assert.ok(codes({ version: 1, teams: [{ lead: 'a', members: ['a'] }] }, inv).includes('error:workforce.team_self'));
+    });
   });
 
   it('says that team steps cannot run without a team relation, and what ADR-0382 means', () => {

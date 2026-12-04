@@ -65,7 +65,7 @@ Chosen option: **A**.
 5. **Check and compile** (`POST /api/v1/operator/workforce/plan/compile`, `{ plan }`, no model;
    also the second half of the model step). The check reads the plan strictly and against the
    instance: slugs, capabilities, the agents a relation may name, no self relation, one lead per
-   member, no team cycle, no grant for the instance default agent. An `error` blocks the plan,
+   member where the kernel holds one (point 16), no team cycle, no grant for the instance default agent. An `error` blocks the plan,
    a `warning` does not. The compile is a **diff**: what already holds yields no step. Both are
    pure functions of the plan and an inventory read once per request.
 6. **The steps** are calls of existing operator routes, in a fixed order: create every new agent;
@@ -150,6 +150,13 @@ Chosen option: **A**.
     The instance default agent is the exception (ADR-0366, ADR-0387): a team it leads lets it
     ask nobody, so such a pair is not covered, the plan warns (`team_lead_is_default_agent`), and
     the model is told not to make it a lead.
+16. **A member may have several leads where the team relation allows it.** The inventory says so
+    with `teamMultipleLeads` (wiring `teams.multipleLeads`; the response repeats it as
+    `team_multiple_leads`). There a team of the plan is one more membership: one step per pair
+    lead → member that does not hold yet, and no step ever takes an agent out of a team it is in.
+    Cycles through any lead and a member of its own team stay errors. On a kernel that holds one
+    lead per agent a second lead stays the error `team_two_leads`, because its step would be
+    refused. The model is told to give an agent one lead unless the request asks for more.
 
 ### Consequences
 

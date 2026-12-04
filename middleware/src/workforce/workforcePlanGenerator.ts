@@ -80,8 +80,13 @@ const TEAM_RULE_EXPLICIT = `- A team is a lead and its members ("teams"). A team
 /** ADR-0387 — the team is the permission; the member answers with its own capabilities. */
 const TEAM_RULE_BY_TEAM = `- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. The lead may ask every direct member of its team, and the member answers with its own capabilities: add NO consultation for lead → member, the team is enough. The agent marked "instanceDefault" is the exception: leading a team does not let it ask anybody, so never make it a lead unless the request names it as one. Capabilities belong to the agent that needs them: never grant the lead a capability because a member of its team holds it. People reach a member through its lead, so members need not be available to anybody themselves; say in the summary that the operator makes the lead available. Use "consultations" only for asking outside of a team edge (member → lead, between members, between agents of no common team), and only when the request asks for it.`;
 
-function systemPrompt(tag: string, teamConsultation: boolean): string {
-  const teamRule = teamConsultation ? TEAM_RULE_BY_TEAM : TEAM_RULE_EXPLICIT;
+/** Where the team relation lets an agent have several leads. */
+const TEAM_RULE_SEVERAL_LEADS = ` An agent may be a member of several teams. Give an agent one lead unless the request asks for more than one; when the request adds a lead to an agent that already has one ("also under …"), name only the new team, with that one member: the memberships it has stay as they are.`;
+const TEAM_RULE_ONE_LEAD = ` An agent is a member of one team at most: never put an agent that already has a lead under another one; say so in an open point of kind "unsupported" instead.`;
+
+function systemPrompt(tag: string, teamConsultation: boolean, teamMultipleLeads: boolean): string {
+  const teamRule =
+    (teamConsultation ? TEAM_RULE_BY_TEAM : TEAM_RULE_EXPLICIT) + (teamMultipleLeads ? TEAM_RULE_SEVERAL_LEADS : TEAM_RULE_ONE_LEAD);
   return `You are the workforce planner of an idaria instance: an admin tool that turns an operator's request into a workforce plan. You are not an agent and you talk to nobody. You answer with exactly one JSON object and nothing else: no prose, no markdown fence.
 
 The JSON object has this shape:
@@ -280,7 +285,7 @@ function correctionFor(check: WorkforcePlanCheck | undefined): string {
 
 export async function generateWorkforcePlan(input: WorkforceGenerationInput): Promise<WorkforceGenerationResult> {
   const tag = `workforce_data_${randomBytes(6).toString('hex')}`;
-  const system = systemPrompt(tag, input.inventory.teamConsultation);
+  const system = systemPrompt(tag, input.inventory.teamConsultation, input.inventory.teamMultipleLeads);
   let last: WorkforcePlanCheck | undefined;
   let correction: string | undefined;
 

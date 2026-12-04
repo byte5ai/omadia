@@ -112,6 +112,12 @@ export interface WorkforceInventory {
    * kernel whose team relation has no such effect.
    */
   readonly teamConsultation: boolean;
+  /**
+   * An agent may have several leads. `false` on a kernel whose team relation
+   * holds one lead per agent: there a second lead is an error of the plan,
+   * because its step would be refused.
+   */
+  readonly teamMultipleLeads: boolean;
   /** Slugs no agent may take (static routes of the agents router). */
   readonly reservedSlugs: readonly string[];
 }
@@ -121,6 +127,8 @@ export interface WorkforceTeamSource {
   list(): Promise<readonly InventoryTeamMembership[]>;
   /** The kernel's consultation broker treats a team edge as the permission (ADR-0387). */
   readonly consultationByTeam?: boolean;
+  /** The team relation lets an agent be a member of several teams. */
+  readonly multipleLeads?: boolean;
 }
 
 export interface WorkforceInventoryDeps {
@@ -318,6 +326,7 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
     consultations: [...pairs.values()],
     teams,
     teamConsultation: deps.teams?.consultationByTeam === true,
+    teamMultipleLeads: deps.teams?.multipleLeads === true,
     reservedSlugs: deps.reservedSlugs,
   };
 }

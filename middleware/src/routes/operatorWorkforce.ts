@@ -63,6 +63,8 @@ interface WorkforcePlanResponse {
   readonly steps: readonly WorkforceStep[];
   /** ADR-0387 — on this instance a team lets the lead ask its direct members; the preview explains a team with it. */
   readonly team_consultation: boolean;
+  /** An agent may be a member of several teams on this instance. */
+  readonly team_multiple_leads: boolean;
   /** What the plan would overwrite on agents that exist; only confirmed fields are in a step. */
   readonly proposals: readonly WorkforceIdentityProposal[];
   /** What the preview says about each capability the plan names. */
@@ -87,6 +89,7 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     issues,
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
     team_consultation: inventory.teamConsultation,
+    team_multiple_leads: inventory.teamMultipleLeads,
     proposals: plan ? identityProposals(plan, inventory) : [],
     capabilities: inventory.capabilities
       .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))

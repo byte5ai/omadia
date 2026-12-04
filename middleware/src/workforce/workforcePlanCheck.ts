@@ -125,18 +125,24 @@ function agentIssues(
   return issues;
 }
 
-/** The first agent that leads itself through the given memberships, if any. */
-function teamCycle(leadOf: ReadonlyMap<string, string>): string | undefined {
-  for (const start of leadOf.keys()) {
-    const seen = new Set<string>([start]);
-    let current = leadOf.get(start);
-    while (current !== undefined) {
-      if (seen.has(current)) return start;
+/**
+ * The first agent that leads itself through the given memberships, if any.
+ * An agent may have several leads, so this walks every lead of a member.
+ */
+function teamCycle(leadsOf: ReadonlyMap<string, ReadonlySet<string>>): string | undefined {
+  const above = (start: string): boolean => {
+    const seen = new Set<string>();
+    const queue = [...(leadsOf.get(start) ?? [])];
+    while (queue.length > 0) {
+      const current = queue.shift();
+      if (current === undefined || seen.has(current)) continue;
+      if (current === start) return true;
       seen.add(current);
-      current = leadOf.get(current);
+      queue.push(...(leadsOf.get(current) ?? []));
     }
-  }
-  return undefined;
+    return false;
+  };
+  return [...leadsOf.keys()].find(above);
 }
 
 function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inventory: WorkforceInventory): WorkforcePlanIssue[] {
@@ -144,9 +150,12 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
   if (plan.teams.length > 0 && inventory.teams === null) {
     issues.push(warning('team_relation_unavailable', 'teams', 'this instance has no team relation yet; the team steps are listed but cannot run'));
   }
-  // member → lead, the instance's memberships first, then the plan's.
-  const leadOf = new Map((inventory.teams ?? []).map((team) => [team.member, team.lead]));
-  const planned = new Map<string, string>();
+  // member → its leads, the instance's memberships first, then the plan's.
+  const leadsOf = new Map<string, Set<string>>();
+  const join = (member: string, lead: string): void => {
+    leadsOf.set(member, new Set([...(leadsOf.get(member) ?? []), lead]));
+  };
+  for (const team of inventory.teams ?? []) join(team.member, team.lead);
   plan.teams.forEach((team, t) => {
     const at = `teams.${String(t)}`;
     if (!known.has(team.lead)) issues.push(error('unknown_agent', `${at}.lead`, `"${team.lead}" is neither in the plan nor an agent of this instance`));
@@ -169,16 +178,19 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
         issues.push(error('team_self', path, `"${member}" cannot be a member of its own team`));
         return;
       }
-      const other = planned.get(member) ?? leadOf.get(member);
-      if (other !== undefined && other !== team.lead) {
+      // A kernel whose team relation holds one lead per agent refuses the
+      // second one, so the plan says so before a step fails. Where an agent
+      // may have several leads, another lead is simply one more membership:
+      // a plan adds and never takes an agent out of a team it is in.
+      const other = [...(leadsOf.get(member) ?? [])].find((lead) => lead !== team.lead);
+      if (other !== undefined && !inventory.teamMultipleLeads) {
         issues.push(error('team_two_leads', path, `"${member}" already is a member of the team of "${other}"`));
         return;
       }
-      planned.set(member, team.lead);
-      leadOf.set(member, team.lead);
+      join(member, team.lead);
     });
   });
-  const cycle = teamCycle(leadOf);
+  const cycle = teamCycle(leadsOf);
   if (cycle !== undefined) {
     issues.push(error('team_cycle', 'teams', `the teams form a cycle through "${cycle}": an agent cannot lead its own lead`));
   }
