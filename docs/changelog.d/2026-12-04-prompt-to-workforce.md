@@ -36,3 +36,6 @@ because a member holds it.
 Where the team relation is the permission to ask (`teams.consultationByTeam` in the inventory
 wiring, ADR 0387), a plan writes no consultation switches and no grant for a lead and its direct
 members; the team step is enough, and the lead gets none of its members' capabilities.
+
+A persona change to an existing agent is merged in the compile: only the sliders and notes the
+plan states change, the others stay, and the proposal lists just the changed sliders.

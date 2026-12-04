@@ -84,8 +84,43 @@ function plannedIdentity(agent: WorkforcePlanAgent, stored: InventoryIdentity): 
     ...(agent.description !== undefined ? { long_description: agent.description } : {}),
     ...(agent.instructions !== undefined ? { instructions: agent.instructions } : {}),
     ...(agent.language !== undefined ? { language: agent.language } : {}),
-    ...(agent.persona !== undefined ? { persona: agent.persona } : {}),
+    ...(agent.persona !== undefined ? { persona: mergedPersona(agent.persona, stored.persona) } : {}),
   };
+}
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/**
+ * A plan's persona over a stored one: the sliders and notes the plan states
+ * win, every other slider stays. A plan that says "more formal" must not
+ * cost an agent the rest of its character. A new agent has no stored persona
+ * and gets the plan's as it is.
+ */
+function mergedPersona(planned: Record<string, unknown>, stored: Record<string, unknown> | null): Record<string, unknown> {
+  if (stored === null) return planned;
+  const axes = {
+    ...(isPlainObject(stored['axes']) ? stored['axes'] : {}),
+    ...(isPlainObject(planned['axes']) ? planned['axes'] : {}),
+  };
+  return { ...stored, ...planned, ...(Object.keys(axes).length > 0 ? { axes } : {}) };
+}
+
+/** Only what differs between two personas: the changed sliders, and the notes when they change. */
+function personaChange(before: unknown, after: unknown): { before: unknown; after: unknown } {
+  if (!isPlainObject(before) || !isPlainObject(after)) return { before, after };
+  const beforeAxes = isPlainObject(before['axes']) ? before['axes'] : {};
+  const afterAxes = isPlainObject(after['axes']) ? after['axes'] : {};
+  const changed = Object.keys(afterAxes).filter((axis) => afterAxes[axis] !== beforeAxes[axis]);
+  const side = (persona: Record<string, unknown>, axes: Record<string, unknown>): Record<string, unknown> => ({
+    ...Object.fromEntries(
+      Object.keys(persona)
+        .filter((key) => key !== 'axes' && !isDeepStrictEqual(before[key], after[key]))
+        .map((key) => [key, persona[key]]),
+    ),
+    ...(changed.length > 0 ? { axes: Object.fromEntries(changed.filter((axis) => axis in axes).map((axis) => [axis, axes[axis]])) } : {}),
+  });
+  return { before: side(before, beforeAxes), after: side(after, afterAxes) };
 }
 
 /** A change a plan proposes to the identity of an agent that exists. */
@@ -123,8 +158,8 @@ export function identityProposals(plan: WorkforcePlan, inventory: WorkforceInven
     return overwrittenFields(planned, stored).map((field) => ({
       agent: agent.slug,
       field,
-      before: stored[field],
-      after: planned[field],
+      // A persona shows what changes in it, not the sliders that stay.
+      ...(field === 'persona' ? personaChange(stored.persona, planned.persona) : { before: stored[field], after: planned[field] }),
       confirmed: agent.confirmed_changes.includes(field),
     }));
   });

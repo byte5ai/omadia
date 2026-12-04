@@ -97,6 +97,9 @@ Chosen option: **A**.
     which is also how a run that stopped after "create agent" continues). The response lists
     every proposed overwrite with its stored and its planned value (`proposals`), so the client
     shows old and new before the operator ticks a field.
+    A persona is merged, not replaced: the sliders and notes a plan states go over the stored
+    persona, every other slider stays, and the proposal shows only the sliders that change. A
+    new agent gets the plan's persona as it is.
 11. **Team steps** depend on the team relation of the workforce (its own ADR). On an instance
    without it, a team step is listed with `request: null` and `unavailable: 'team_relation'`, and
    the check says so. A team in a plan writes no consultation grant by itself: the plan names the

@@ -713,3 +713,45 @@ describe('workforce plan: the team is the permission to ask (ADR-0387)', () => {
     assert.ok(ids(steps).includes('consultation.grant:geschaeftsfuehrung:buchhaltung'));
   });
 });
+
+describe('workforce plan: a persona change keeps the sliders it does not name', () => {
+  const stored = { axes: { formality: 75, humor: 5, warmth: 35 }, custom_notes: 'Tabellen statt Fließtext.' };
+  const inv = inventory({
+    agents: [
+      agent('buchhalter', {
+        identityRevision: 2,
+        identity: {
+          display_name: null, short_description: 'Buchhaltung', long_description: null, instructions: 'Alt',
+          accent_color: null, verbosity: null, language: null, persona: stored, quality: null,
+        },
+      }),
+    ],
+  });
+  const raw = (confirmed: string[]) => ({
+    version: 1,
+    agents: [{ slug: 'buchhalter', name: 'buchhalter', persona: { axes: { formality: 90, risk_tolerance: 10 } }, confirmed_changes: confirmed }],
+  });
+
+  it('shows only the sliders that change and writes the merged persona', () => {
+    assert.deepEqual(
+      identityProposals(checked(raw([]), inv), inv).map((p) => [p.field, p.before, p.after]),
+      [['persona', { axes: { formality: 75 } }, { axes: { formality: 90, risk_tolerance: 10 } }]],
+    );
+    const steps = compileWorkforcePlan(checked(raw(['persona']), inv), inv);
+    assert.deepEqual(steps[0]?.request?.body['persona'], {
+      axes: { formality: 90, humor: 5, warmth: 35, risk_tolerance: 10 },
+      custom_notes: 'Tabellen statt Fließtext.',
+    });
+  });
+
+  it('is no proposal when the plan repeats what is stored', () => {
+    const same = { version: 1, agents: [{ slug: 'buchhalter', name: 'buchhalter', persona: { axes: { formality: 75 } } }] };
+    assert.deepEqual(identityProposals(checked(same, inv), inv), []);
+  });
+
+  it('gives a new agent the persona of the plan as it is', () => {
+    const fresh = { version: 1, agents: [{ slug: 'neu', name: 'Neu', instructions: 'x', persona: { axes: { formality: 90 } } }] };
+    const steps = compileWorkforcePlan(checked(fresh, inv), inv);
+    assert.deepEqual(steps.find((step) => step.kind === 'agent.identity')?.request?.body['persona'], { axes: { formality: 90 } });
+  });
+});
