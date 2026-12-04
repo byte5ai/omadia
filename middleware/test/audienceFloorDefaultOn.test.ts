@@ -40,12 +40,17 @@ import {
 } from '../packages/harness-orchestrator/src/audienceFloorProvider.js';
 import type { ChatParticipant } from '../packages/harness-orchestrator/src/chatParticipants.js';
 import {
+  runAsConsultation,
+  type ConsultationRunScope,
+} from '../packages/harness-orchestrator/src/consultation/consultationScope.js';
+import {
   MEMBER_BASELINE_CAPABILITIES,
   MemberBaselineGrantStore,
 } from '../packages/harness-orchestrator/src/memberBaselineGrantStore.js';
 import { NativeToolRegistry } from '../packages/harness-orchestrator/src/nativeToolRegistry.js';
 import { Orchestrator } from '../packages/harness-orchestrator/src/orchestrator.js';
 import { turnContext } from '../packages/harness-orchestrator/src/turnContext.js';
+import { webAccountOrigin } from '../packages/harness-orchestrator/src/webAccountOrigin.js';
 import {
   REQUEST,
   drain,
@@ -315,6 +320,82 @@ describe('#2048 — the orchestrator installs the floor on both turn paths', () 
       toolResultContents(model.requests[1]).some((c) => c.includes('refused for this conversation')),
       'the model was told why',
     );
+  });
+
+  // Live 2026-12-04: a grant with `memoryAccess: 'none'` passes no user id to
+  // the consulted agent. Its own floor for a one-reader room then had no owner
+  // and refused every tool ("audience unknown (no_provider)").
+  describe('a consulted agent is bounded by the consulting turn\'s floor', () => {
+    const PLUGIN = 'plugin-hr';
+    function consulted(grants: InMemoryGrantStore) {
+      const registry = new NativeToolRegistry();
+      let runs = 0;
+      registry.register('hr_read_record', {
+        agentId: PLUGIN,
+        handler: async () => {
+          runs += 1;
+          return 'record';
+        },
+        spec: {
+          name: 'hr_read_record',
+          description: 'reads an HR record',
+          input_schema: { type: 'object' as const, properties: {}, required: [] },
+        } as never,
+      });
+      const model = scriptedModel([toolCalls(['hr_read_record', {}]), text('done')]);
+      const orchestrator = new Orchestrator({
+        provider: model.provider,
+        model: 'test',
+        maxTokens: 1024,
+        maxToolIterations: 3,
+        domainTools: [],
+        nativeToolRegistry: registry,
+        agentId: 'buchhalter',
+        knowledgeGraph: new InMemoryKnowledgeGraph(),
+        audienceGrants: new MemberBaselineGrantStore(grants),
+      });
+      const askersFloor = createAudienceFloorProvider({
+        participants: undefined,
+        resolvePrincipal: async () => undefined,
+        roles: new RoleSourceRegistry(),
+        grants: new MemberBaselineGrantStore(grants),
+        room: { kind: 'personal', owner: ANNA },
+      });
+      const scope: ConsultationRunScope = {
+        agentSlug: 'buchhalter',
+        fromAgentSlug: 'geschaeftsfuehrung',
+        fromTurnId: 'turn-a',
+        callId: 'call-1',
+        allowedPluginIds: new Set([PLUGIN]),
+        memoryAccess: 'none',
+        readers: { kind: 'unknown' },
+        result: {},
+      };
+      // As the broker runs B: A's origin, no user id, A's floor on the outer scope.
+      const run = () =>
+        turnContext.run({ turnId: '', turnDate: '2026-12-04', audienceFloor: askersFloor }, () =>
+          runAsConsultation(scope, () =>
+            orchestrator.runTurn({ userMessage: REQUEST.userMessage, origin: webAccountOrigin('anna') }),
+          ),
+        );
+      return { run, model, runs: () => runs };
+    }
+
+    it('uses its granted tool in a web chat without memory access', async () => {
+      const { run, runs } = consulted(new InMemoryGrantStore());
+      await run();
+      assert.equal(runs(), 1);
+    });
+
+    it('is still refused a tool the person in that chat is forbidden', async () => {
+      const { run, model, runs } = consulted(new InMemoryGrantStore().denyToPrincipal(ANNA, 'tool:hr_read_record'));
+      await run();
+      assert.equal(runs(), 0, 'the handler never ran');
+      assert.ok(
+        toolResultContents(model.requests[1]).some((c) => c.includes('refused for this conversation')),
+        'the model was told why',
+      );
+    });
   });
 
   // Live 2026-11-20: a facilitator is built without memory, so it had no

@@ -5987,6 +5987,14 @@ export class Orchestrator {
     parent: TurnContextValue | undefined,
     turnOwnerId: string | undefined,
   ): Pick<TurnContextValue, 'audienceFloor'> {
+    // A consultation run answers into the consulting turn's room, so it is
+    // bounded by that turn's floor (ADR-0018). Its own input names no sender
+    // unless the grant allows `discreet` memory; resolving the room from it
+    // closed every one-reader room (web chat, a 1:1) for a grant without
+    // memory, and the consulted agent got no tool at all.
+    if (isConsultationRunOf(this.agentId) && parent?.audienceFloor) {
+      return { audienceFloor: parent.audienceFloor };
+    }
     if (!this.audienceGrants) return {};
     const room = audienceRoomFor(input, turnOwnerId);
     if (!room) return {};
