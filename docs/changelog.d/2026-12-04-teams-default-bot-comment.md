@@ -1,0 +1,3 @@
+### Changed — the Teams default bot is the instance's bot, not `teams_bots[0]` (2026-12-04)
+
+`@idaria/channel-teams` 0.54.1 (idaria-channel-teams #99) makes the instance's own bot (`microsoft_app_id`) the channel's default bot whenever it is served: the fallback of the no-slug routes `/api/messages` and `/api/teams/messages`, unattributed proactive sends and the directory rows. Before, the default was `teams_bots[0]`, which became the first agent's bot once agents had Teams identities (idaria.byte5.net: Belegbert). The comment in `teamsBotsConfigSync.ts` that still named `teams_bots[0]` as the owner of the `/api/messages` aliases now says so. No kernel behaviour changes.
