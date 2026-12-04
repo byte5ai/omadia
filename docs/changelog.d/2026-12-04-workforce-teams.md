@@ -121,3 +121,7 @@ Four defects two reviews found, and one decision. A co-invitation that still wai
 
 Decision after the first version: the confirmation is not tied to "every connected system". It is asked whenever a member that holds anything beyond the base modules stands under a lead available to everyone: on `PUT …/team/members/:member`, on `PUT …/availability` of the lead, and now also on a grant to such a member (`change: "member_grant"`, `ReachSources.leadsForEveryone`). The 409 names the affected members, their grants and the systems they open (`exposed`).
 
+### Coupled room: a bot a person removed is no longer the kernel's
+
+When a person removed a member's bot the kernel had brought in, the record kept `brought_by_kernel`. A person who added the bot again then had it taken out by the kernel when the lead left, against ADR 0386 (the kernel takes out only what it brought in). The flag is cleared when the member's own bot leaves the room.
+
