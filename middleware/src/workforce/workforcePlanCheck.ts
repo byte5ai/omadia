@@ -73,6 +73,9 @@ function agentIssues(
   if (!existing && !agent.instructions) {
     issues.push(warning('no_instructions', `${at}.instructions`, `"${agent.slug}" has no instructions; it would answer without a role`));
   }
+  if (existing && agent.name !== (existing.identity?.display_name ?? existing.name)) {
+    issues.push(warning('rename_ignored', `${at}.name`, `"${agent.slug}" exists; a plan does not rename an agent`));
+  }
   if (agent.area !== undefined) {
     try {
       normalizeAgentArea(agent.area);
@@ -159,6 +162,11 @@ function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, stri
       .filter((agent) => !inventory.agents.some((existing) => existing.slug === agent.slug))
       .map((agent) => [agent.slug, agent.available_to_everyone] as const),
   ]);
+  const capabilitiesOf = (slug: string): Set<string> =>
+    new Set([
+      ...(inventory.agents.find((agent) => agent.slug === slug)?.capabilities ?? []),
+      ...(plan.agents.find((agent) => agent.slug === slug)?.capabilities ?? []),
+    ]);
   plan.consultations.forEach((pair, i) => {
     const at = `consultations.${String(i)}`;
     for (const side of ['from', 'to'] as const) {
@@ -167,6 +175,19 @@ function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, stri
       else if (known.get(slug) !== STANDARD_ARCHETYPE) issues.push(error('archetype', `${at}.${side}`, `"${slug}" is not a standard agent and neither consults nor is consulted`));
     }
     if (pair.from === pair.to) issues.push(error('consult_self', at, `"${pair.from}" cannot consult itself`));
+    if (known.has(pair.from) && known.has(pair.to) && pair.from !== pair.to) {
+      const held = capabilitiesOf(pair.from);
+      const shared = [...capabilitiesOf(pair.to)].filter((id) => held.has(id) && !id.startsWith('kernel:'));
+      // ADR-0018 — the consulted agent works with the intersection of both envelopes.
+      if (shared.length === 0) {
+        issues.push(
+          warning('consult_no_shared_capability', at, `"${pair.to}" answers "${pair.from}" without any connected system: a consulted agent uses only capabilities both hold`),
+        );
+      }
+      if (pair.disclosure === 'none') {
+        issues.push(warning('consult_discloses_nothing', `${at}.disclosure`, `the grant "${pair.from}" → "${pair.to}" discloses nothing until its disclosure level is raised`));
+      }
+    }
     // ADR-0382 — a colleague is only offered to people it is available to.
     if (known.has(pair.to) && everyone.get(pair.to) === false) {
       issues.push(

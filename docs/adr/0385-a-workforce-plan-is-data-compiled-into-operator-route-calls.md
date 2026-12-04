@@ -77,11 +77,24 @@ Chosen option: **A**.
 8. **Partial failure.** A failed step stops the run. Compiling the plan again lists what is still
    missing, so a run is continued, not repeated. Every step that ran is an ordinary setting the
    operator can see and undo.
-9. **Team steps** depend on the team relation of the workforce (its own ADR). On an instance
+9. **Only the operator widens.** Two fields decide who gets at what and are never taken from a
+   model: `available_to_everyone` of an agent and the `disclosure` level of a consultation
+   (default `none`). In a model's answer both are reset, except where the draft the client sent
+   already carried the operator's choice for the same agent or pair. A consultation step names
+   its grant in full: `allowedCapabilities` is what both agents hold after the plan (the envelope
+   of a consultation is the intersection, [ADR-0018](0018-consultation-instead-of-delegation.md)),
+   `disclosure.default` is the plan's level. The check warns when a pair shares no capability or
+   discloses nothing, so an inert grant is not mistaken for a working one.
+10. **Changes to existing agents are visible and guarded.** An identity step of an existing agent
+    lists the fields it changes (`changes`) and sends the identity revision the plan was compiled
+    at ([ADR-0216](0216-operator-config-writes-carry-an-expected-revision.md)); an identity edited
+    since is a 409. A plan does not rename an agent (warning). The answer lists, for every
+    capability the plan names, whether it writes in a connected system (`capabilities`).
+11. **Team steps** depend on the team relation of the workforce (its own ADR). On an instance
    without it, a team step is listed with `request: null` and `unavailable: 'team_relation'`, and
    the check says so. A team in a plan writes no consultation grant by itself: the plan names the
    consultations, and each is its own step.
-10. **The area** ([ADR-0377](0377-an-agent-may-carry-an-area-for-grouping-only.md)) is read by the
+12. **The area** ([ADR-0377](0377-an-agent-may-carry-an-area-for-grouping-only.md)) is read by the
     workforce plan's inventory, check, compile and model step, as operator tooling: the plan names
     an agent's area like the create form does. No turn reads it; the reader guard lists these four
     files.

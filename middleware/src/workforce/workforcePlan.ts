@@ -12,7 +12,7 @@
 
 import { z } from 'zod';
 
-import { AGENT_SLUG_RE } from '@idaria/orchestrator';
+import { AGENT_SLUG_RE, DISCLOSURE_LEVELS } from '@idaria/orchestrator';
 
 import { PersonaConfigSchema } from '../plugins/builder/agentSpec.js';
 
@@ -82,7 +82,20 @@ export const WorkforcePlanSchema = z
       .default([]),
     /** Directed consultation grants: `from` may consult `to` (ADR-0018). */
     consultations: z
-      .array(z.object({ from: slug, to: slug }).strict())
+      .array(
+        z
+          .object({
+            from: slug,
+            to: slug,
+            /**
+             * What `to` may pass on of what it reads, the grant's default
+             * disclosure level. Like availability, only the operator raises
+             * it: a plan a model wrote always carries `none`.
+             */
+            disclosure: z.enum(DISCLOSURE_LEVELS).default('none'),
+          })
+          .strict(),
+      )
       .max(MAX_PLAN_CONSULTATIONS)
       .default([]),
     /** What the instance cannot deliver or the operator still has to decide. */

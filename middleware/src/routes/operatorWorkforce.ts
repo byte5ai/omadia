@@ -59,6 +59,8 @@ interface WorkforcePlanResponse {
   readonly issues: readonly WorkforcePlanIssue[];
   /** Empty while an issue blocks the plan. */
   readonly steps: readonly WorkforceStep[];
+  /** What the preview says about each capability the plan names. */
+  readonly capabilities: readonly { id: string; name: string; kind: string; writes: boolean; unavailable: boolean }[];
 }
 
 export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOptions): Router {
@@ -72,6 +74,9 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     plan,
     issues,
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
+    capabilities: inventory.capabilities
+      .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))
+      .map(({ id, name, kind, writes, unavailable }) => ({ id, name, kind, writes, unavailable })),
   });
 
   function fail(res: Response, err: unknown): void {

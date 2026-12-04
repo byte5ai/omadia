@@ -82,7 +82,7 @@ Rules:
 - Agents are colleagues with a role, not tools. Give each agent a personality that fits its role through "persona": set only the axes that should differ clearly from a neutral assistant (${PERSONA_AXES}; 0 = not at all, 50 = neutral, 100 = very), and put what sliders cannot say into "custom_notes". Two agents with different roles get visibly different personas.
 - "capabilities" may hold only ids listed in inventory.capabilities. When the request needs a system that is not listed, grant nothing for it and add an open point of kind "capability_not_installed" naming the system. When a listed capability has "unavailable": true, you may grant it and add an open point of kind "capability_unavailable".
 - Grant a capability only to the agents the request names for it. Never grant more than asked.
-- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. When a lead should be able to ask a member something, say so with a consultation { "from": lead, "to": member }. Add consultations in the other direction only when the request asks for them.
+- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. When a lead should be able to ask a member something, say so with a consultation { "from": lead, "to": member }. A consulted agent can only use capabilities that BOTH agents hold; do not grant the lead a capability for that reason alone, but note it as an open point of kind "question" when the lead holds none of the member's capabilities. Add consultations in the other direction only when the request asks for them.
 - An agent in inventory.agents already exists. Name it by its slug to change it; state only the fields that change and only the capabilities to ADD. Do not repeat existing agents that do not change. A plan cannot remove or rename anything: put such a wish into an open point of kind "unsupported".
 - New slugs are short and derived from the role in the language of the request (for example "buchhaltung"), and differ from every slug in inventory.agents and inventory.reservedSlugs.
 - Write names, roles, descriptions, instructions and open points in the language of the request.
@@ -169,7 +169,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * availability is always off, and a capability the instance does not have
  * becomes an open point instead of a grant.
  */
-export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory): unknown {
+export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory, draft?: WorkforcePlan): unknown {
   if (!isRecord(raw)) return raw;
   const known = new Set(inventory.capabilities.map((capability) => capability.id));
   const invented: WorkforceOpenPoint[] = [];
@@ -190,15 +190,28 @@ export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory): 
         return {
           ...agent,
           capabilities: requested.filter((id) => typeof id !== 'string' || known.has(id)),
-          available_to_everyone: false,
+          // The operator's own choice in the draft stays; the model's never counts.
+          available_to_everyone: draft?.agents.find((entry) => entry.slug === slug)?.available_to_everyone ?? false,
         };
       })
     : raw['agents'];
+  const consultations = Array.isArray(raw['consultations'])
+    ? raw['consultations'].map((pair: unknown) =>
+        isRecord(pair)
+          ? {
+              ...pair,
+              disclosure:
+                draft?.consultations.find((entry) => entry.from === pair['from'] && entry.to === pair['to'])?.disclosure ?? 'none',
+            }
+          : pair,
+      )
+    : raw['consultations'];
   const openPoints = Array.isArray(raw['open_points']) ? raw['open_points'] : [];
   return {
     ...raw,
     version: WORKFORCE_PLAN_VERSION,
     ...(agents !== undefined ? { agents } : {}),
+    ...(consultations !== undefined ? { consultations } : {}),
     open_points: [...openPoints, ...invented],
   };
 }
@@ -229,7 +242,7 @@ export async function generateWorkforcePlan(input: WorkforceGenerationInput): Pr
       );
     }
     const raw = extractJsonObject(text);
-    const check = raw === undefined ? undefined : checkWorkforcePlan(sanitizeModelPlan(raw, input.inventory), input.inventory);
+    const check = raw === undefined ? undefined : checkWorkforcePlan(sanitizeModelPlan(raw, input.inventory, input.draft), input.inventory);
     if (check?.plan && !hasBlockingIssue(check.issues)) {
       return { plan: check.plan, issues: check.issues, modelId: input.model.modelId, attempts: attempt };
     }

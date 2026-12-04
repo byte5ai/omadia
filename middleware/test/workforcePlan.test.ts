@@ -48,6 +48,7 @@ function agent(slug: string, over: Partial<InventoryAgent> = {}): InventoryAgent
     consultable: false,
     capabilities: [],
     identity: null,
+    identityRevision: 0,
     ...over,
   };
 }
@@ -146,7 +147,7 @@ describe('workforce plan: check', () => {
   });
 
   it('refuses capabilities for the instance default agent (ADR-0366)', () => {
-    const raw = { version: 1, agents: [{ slug: 'assistent', name: 'Assistent', capabilities: [ODOO] }] };
+    const raw = { version: 1, agents: [{ slug: 'assistent', name: 'assistent', capabilities: [ODOO] }] };
     assert.deepEqual(codes(raw), ['error:workforce.default_agent_base_only']);
   });
 
@@ -184,6 +185,57 @@ describe('workforce plan: check', () => {
     const found = codes(EXAMPLE);
     assert.ok(found.includes('warning:workforce.team_relation_unavailable'));
     assert.equal(found.filter((code) => code === 'warning:workforce.consult_needs_availability').length, 2);
+  });
+});
+
+describe('workforce plan: consultation is explicit', () => {
+  const shared = {
+    ...EXAMPLE,
+    agents: EXAMPLE.agents.map((a) => (a.slug === 'geschaeftsfuehrung' ? { ...a, capabilities: [ODOO, 'kernel:routines'] } : a)),
+    consultations: [{ from: 'geschaeftsfuehrung', to: 'hr', disclosure: 'aggregate' }],
+  };
+
+  it('grants the capabilities both agents hold after the plan, at the level the plan names', () => {
+    const steps = compileWorkforcePlan(checked(shared), inventory());
+    assert.deepEqual(steps.find((step) => step.kind === 'consultation.grant')?.request?.body, {
+      allowedCapabilities: [ODOO],
+      disclosure: { default: 'aggregate' },
+    });
+  });
+
+  it('warns when a consultation shares no system or discloses nothing', () => {
+    const found = codes(EXAMPLE);
+    assert.equal(found.filter((code) => code === 'warning:workforce.consult_no_shared_capability').length, 2);
+    assert.equal(found.filter((code) => code === 'warning:workforce.consult_discloses_nothing').length, 2);
+    const fine = codes(shared);
+    assert.equal(fine.includes('warning:workforce.consult_no_shared_capability'), false);
+    assert.equal(fine.includes('warning:workforce.consult_discloses_nothing'), false);
+  });
+
+  it('never takes a disclosure level or availability from the model, but keeps the operator\'s from the draft', () => {
+    const answer = {
+      ...EXAMPLE,
+      agents: EXAMPLE.agents.map((a) => ({ ...a, available_to_everyone: true })),
+      consultations: [
+        { from: 'geschaeftsfuehrung', to: 'hr', disclosure: 'full' },
+        { from: 'geschaeftsfuehrung', to: 'buchhaltung', disclosure: 'full' },
+      ],
+    };
+    const draft = checked({
+      ...EXAMPLE,
+      agents: EXAMPLE.agents.map((a) => (a.slug === 'hr' ? { ...a, available_to_everyone: true } : a)),
+      consultations: [{ from: 'geschaeftsfuehrung', to: 'hr', disclosure: 'redacted' }],
+    });
+    const plan = checked(sanitizeModelPlan(answer, inventory(), draft));
+    assert.deepEqual(plan.agents.map((a) => [a.slug, a.available_to_everyone]), [
+      ['geschaeftsfuehrung', false], ['buchhaltung', false], ['hr', true],
+    ]);
+    assert.deepEqual(plan.consultations.map((c) => c.disclosure), ['redacted', 'none']);
+  });
+
+  it('says that a plan does not rename an existing agent', () => {
+    const inv = inventory({ agents: [agent('hr', { name: 'Hanna' })] });
+    assert.ok(codes({ version: 1, agents: [{ slug: 'hr', name: 'Heidi', instructions: 'x' }] }, inv).includes('warning:workforce.rename_ignored'));
   });
 });
 
@@ -235,10 +287,12 @@ describe('workforce plan: compile', () => {
     });
     assert.deepEqual(byId.get('consultation.switch:geschaeftsfuehrung')?.request?.body, { mayConsult: true });
     assert.deepEqual(byId.get('consultation.switch:hr')?.request?.body, { consultable: true });
-    assert.equal(
-      byId.get('consultation.grant:geschaeftsfuehrung:hr')?.request?.path,
-      '/api/v1/operator/agents/geschaeftsfuehrung/consultation/grants/hr',
-    );
+    // The lead holds no Odoo, so the grant allows none of it, and discloses nothing.
+    assert.deepEqual(byId.get('consultation.grant:geschaeftsfuehrung:hr')?.request, {
+      method: 'PUT',
+      path: '/api/v1/operator/agents/geschaeftsfuehrung/consultation/grants/hr',
+      body: { allowedCapabilities: [], disclosure: { default: 'none' } },
+    });
   });
 
   it('lists a team step as not runnable without a team relation, and runnable with one', () => {
@@ -291,6 +345,7 @@ describe('workforce plan: compile', () => {
         agent('buchhaltung', {
           area: 'Finanzen',
           capabilities: ['kernel:routines'],
+          identityRevision: 4,
           identity: {
             display_name: 'Berta', short_description: 'Buchhaltung', long_description: 'Lang',
             instructions: 'Alt', accent_color: '#112233', verbosity: 'brief', language: 'de',
@@ -306,7 +361,10 @@ describe('workforce plan: compile', () => {
       display_name: 'Berta', short_description: 'Buchhaltung', long_description: 'Lang',
       instructions: 'Neu', accent_color: '#112233', verbosity: 'brief', language: 'de',
       persona: { axes: { formality: 80 } }, quality: null,
+      // ADR-0216 — an identity edited since the plan was compiled is a 409.
+      expected_revision: 4,
     });
+    assert.deepEqual(steps[0]?.changes, ['instructions']);
   });
 
   it('makes an agent available last, only when the plan says so, keeping channels and people', () => {

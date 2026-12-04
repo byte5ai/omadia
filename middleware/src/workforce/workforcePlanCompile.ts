@@ -37,6 +37,8 @@ export interface WorkforceStep {
   /** `null`: this instance cannot run the step (see `unavailable`). */
   readonly request: WorkforceStepRequest | null;
   readonly unavailable?: 'team_relation';
+  /** An identity step of an existing agent: the fields it changes. */
+  readonly changes?: readonly string[];
 }
 
 /** How a team membership is written, when the kernel has the relation. */
@@ -89,13 +91,23 @@ function agentSteps(agent: WorkforcePlanAgent, existing: InventoryAgent | undefi
   const steps: WorkforceStep[] = [];
   const stored = existing?.identity ?? EMPTY_IDENTITY;
   const identity = plannedIdentity(agent, stored);
-  // The identity route replaces the whole document, so the step states it in full.
+  // The identity route replaces the whole document, so the step states it in
+  // full. For an existing agent it names the revision it was read at
+  // (ADR-0216): an identity someone edited since is a 409, not overwritten.
   if (!isDeepStrictEqual(identity, stored)) {
+    const changes = (Object.keys(identity) as (keyof InventoryIdentity)[]).filter(
+      (field) => !isDeepStrictEqual(identity[field], stored[field]),
+    );
     steps.push({
       id: `agent.identity:${agent.slug}`,
       kind: 'agent.identity',
       agent: agent.slug,
-      request: { method: 'PUT', path: agentPath(agent.slug, '/identity'), body: { ...identity } },
+      request: {
+        method: 'PUT',
+        path: agentPath(agent.slug, '/identity'),
+        body: { ...identity, ...(existing ? { expected_revision: existing.identityRevision } : {}) },
+      },
+      ...(existing ? { changes } : {}),
     });
   }
   if (existing && agent.area !== undefined && agent.area !== existing.area) {
@@ -160,8 +172,14 @@ function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): 
       },
     ];
   });
-  const grants = missing.map(
-    (pair): WorkforceStep => ({
+  // `to` works with what the grant allows AND both agents hold (ADR-0018), so
+  // the step names exactly that intersection, as it will be after the plan.
+  const planned = new Map(plan.agents.map((agent) => [agent.slug, agent.capabilities]));
+  const capabilitiesOf = (slug: string): Set<string> =>
+    new Set([...(existing.get(slug)?.capabilities ?? []), ...(planned.get(slug) ?? [])]);
+  const grants = missing.map((pair): WorkforceStep => {
+    const held = capabilitiesOf(pair.from);
+    return {
       id: `consultation.grant:${pair.from}:${pair.to}`,
       kind: 'consultation.grant',
       agent: pair.from,
@@ -169,10 +187,13 @@ function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): 
       request: {
         method: 'PUT',
         path: agentPath(pair.from, `/consultation/grants/${encodeURIComponent(pair.to)}`),
-        body: {},
+        body: {
+          allowedCapabilities: [...capabilitiesOf(pair.to)].filter((id) => held.has(id) && !id.startsWith('kernel:')),
+          disclosure: { default: pair.disclosure },
+        },
       },
-    }),
-  );
+    };
+  });
   return [...switches, ...grants];
 }
 

@@ -45,6 +45,8 @@ export interface InventoryAgent {
   /** Ids of the grants the agent holds, enabled ones only. */
   readonly capabilities: readonly string[];
   readonly identity: InventoryIdentity | null;
+  /** `agent_identities.revision`; 0 while the agent has no identity (ADR-0216). */
+  readonly identityRevision: number;
 }
 
 export interface InventoryCapability {
@@ -171,6 +173,7 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
           .filter((grant) => grant.agentId === agent.id && grant.enabled)
           .map((grant) => grant.pluginId),
         identity: identityOf(identityById.get(agent.id)),
+        identityRevision: identityById.get(agent.id)?.revision ?? 0,
       };
     }),
   );
