@@ -52,6 +52,7 @@ Datenbank-URL.
 | `idaria-dev down` | stoppt, Daten bleiben |
 | `idaria-dev reset [--kernel …]` | löscht beide Volumes, startet neu, verbindet Teams (falls konfiguriert) und spielt den Seed ein |
 | `idaria-dev seed [--skip-routine]` | Seed einspielen oder nachziehen (idempotent) |
+| `idaria-dev scenario [--skip-odoo]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
 | `idaria-dev ui <idaria-admin-worktree>` | Admin-UI per `next dev` gegen den lokalen Kernel |
 | `idaria-dev status` / `logs [middleware]` / `psql` | Zustand, Logs, SQL-Konsole zum Lesen |
 
@@ -101,6 +102,47 @@ Zwei Eigenheiten des Kernels, die der Seed berücksichtigt:
 Die Agenten-Routen antworten ohne LLM-Key mit 503. Ein Key, der erst nach dem ersten Start in
 `dev.env` landet, erreicht den Agenten-Laufzeit-Vault nicht von selbst; `seed` speichert ihn
 dann über die Admin-Einstellungen.
+
+## Szenario „Geschäftsführung mit Team“
+
+`scripts/dev-env/scenario.mjs` (`idaria-dev scenario`) legt drei Agenten über die Operator-API
+an und ist idempotent. Die Daten stehen oben in der Datei (`SCENARIO`).
+
+| Agent | Bereich | Persönlichkeit | Odoo |
+|---|---|---|---|
+| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | keins, fragt Buchhalter und HR |
+| Buchhalter (`buchhalter`) | Finanzen | genau, zahlenorientiert, nennt nichts ohne Beleg | `@idaria/agent-odoo-accounting` |
+| HR (`hr`) | Personal | zugewandt, diskret bei Personaldaten | `@idaria/agent-odoo-hr`, dazu der Privacy Guard |
+
+Rückfrage-Freigaben: Geschäftsführung → Buchhalter und Geschäftsführung → HR (`full`, drei
+Rückfragen pro Turn). Die Befragten antworten als sie selbst (ADR 0379). Alle drei sind für
+jeden erreichbar, weil eine Rückfrage nur an Kollegen geht, die für die fragende Person
+erreichbar sind (ADR 0382).
+
+Odoo: Das Skript installiert `@idaria/integration-odoo` und die beiden Tool-Pakete aus der
+Registry und trägt die Verbindung aus `IDARIA_DEV_ODOO_URL`, `_DB`, `_LOGIN`, `_API_KEY`
+(`dev.env`) ein. Alle drei Pakete lesen nur; das HR-Paket sperrt Gehälter und private Daten
+serverseitig. Ohne diese Werte, oder mit `--skip-odoo`, entstehen die Agenten ohne Odoo-Werkzeuge.
+
+Das Skript gibt jeden schreibenden Operator-Aufruf nummeriert aus (`[api] 01 POST …`). Die
+Reihenfolge ist: Plugins installieren, dann je Agent anlegen → Identität → Plugin-Freigaben →
+Erreichbarkeit → Rückfrage-Schalter, danach die Rückfrage-Freigaben. Eine Team-Beziehung
+schreibt es nur, wenn der Kernel sie kennt; sonst meldet es das.
+
+### Zweite Umgebung neben `idaria-dev`
+
+Eine weitere Umgebung bekommt ein eigenes Verzeichnis und in dessen `dev.env` einen eigenen
+Compose-Projektnamen und eigene Ports:
+
+~~~bash
+export IDARIA_DEV_HOME=~/.idaria-belegschaft
+idaria-dev up          # legt dev.env an; dort IDARIA_DEV_PROJECT=idaria-belegschaft und
+                       # IDARIA_DEV_KERNEL_PORT / _PG_PORT / _UI_PORT eintragen, dann erneut up
+idaria-dev scenario
+~~~
+
+Ohne `IDARIA_DEV_PROJECT` heißt das Projekt `idaria-dev`; zwei Verzeichnisse mit demselben
+Projektnamen teilen sich Container und Daten.
 
 ## Teams-Anbindung „idaria-dev“
 

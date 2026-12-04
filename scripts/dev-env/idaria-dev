@@ -7,6 +7,7 @@
 #   idaria-dev down                                         stop (data kept)
 #   idaria-dev reset [--kernel …]                           wipe data, start, (teams), seed
 #   idaria-dev seed [--skip-routine]                        create the demo workforce
+#   idaria-dev scenario [--skip-odoo]                       create the management team (lead, accounting, HR)
 #   idaria-dev ui <idaria-admin worktree>                   run the admin UI (next dev)
 #   idaria-dev tunnel [setup]                               public HTTPS tunnel (Teams paths only)
 #   idaria-dev azure-bot --resource-group <rg> [--yes]      create Entra app + Azure Bot (dry run first)
@@ -60,6 +61,11 @@ load_config() {
     value="${value%\"}"; value="${value#\"}"
     if [[ -z "${!key+x}" ]]; then export "${key}=${value}"; fi
   done < "${CONFIG_FILE}"
+  # A second, independent environment: its own IDARIA_DEV_HOME whose dev.env
+  # names another compose project and other ports.
+  export IDARIA_DEV_PROJECT="${IDARIA_DEV_PROJECT:-idaria-dev}"
+  [[ "${IDARIA_DEV_PROJECT}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
+    || die "IDARIA_DEV_PROJECT must be a compose project name (a-z, 0-9, - and _), got: ${IDARIA_DEV_PROJECT}"
   export IDARIA_DEV_KERNEL_PORT="${IDARIA_DEV_KERNEL_PORT:-8180}"
   export IDARIA_DEV_PG_PORT="${IDARIA_DEV_PG_PORT:-5442}"
   export IDARIA_DEV_UI_PORT="${IDARIA_DEV_UI_PORT:-3410}"
@@ -112,7 +118,7 @@ write_runtime_env() {
 compose() {
   # down/logs/status before the first `up` still need the env_file to exist.
   [[ -f "${RUNTIME_ENV}" ]] || (umask 077 && : > "${RUNTIME_ENV}")
-  IDARIA_DEV_RUNTIME_ENV="${RUNTIME_ENV}" docker compose -f "${COMPOSE_FILE}" "$@"
+  IDARIA_DEV_RUNTIME_ENV="${RUNTIME_ENV}" docker compose -p "${IDARIA_DEV_PROJECT}" -f "${COMPOSE_FILE}" "$@"
 }
 
 # --- kernel source ------------------------------------------------------------
@@ -160,7 +166,7 @@ wait_healthy() {
 check_port_free() {
   local port="$1" name="$2" setting="$3"
   lsof -nP -iTCP:"${port}" -sTCP:LISTEN >/dev/null 2>&1 || return 0
-  if docker ps --filter "label=com.docker.compose.project=idaria-dev" --format '{{.Ports}}' \
+  if docker ps --filter "label=com.docker.compose.project=${IDARIA_DEV_PROJECT}" --format '{{.Ports}}' \
     | grep -q ":${port}->"; then
     return 0
   fi
@@ -213,7 +219,7 @@ cmd_down() {
 
 cmd_reset() {
   load_config
-  log "removing the containers and volumes of compose project idaria-dev (kernel data + Postgres)"
+  log "removing the containers and volumes of compose project ${IDARIA_DEV_PROJECT} (kernel data + Postgres)"
   IDARIA_DEV_IMAGE="${IMAGE_REPO}:${DEFAULT_KERNEL}" compose down -v --remove-orphans
   cmd_up "$@"
   if [[ -n "${IDARIA_DEV_TEAMS_BOT_ID:-}" ]]; then cmd_teams; fi
@@ -243,6 +249,12 @@ cmd_seed() {
   load_config
   ensure_admin_login
   run_node "${SCRIPT_DIR}/seed.mjs" "$@"
+}
+
+cmd_scenario() {
+  load_config
+  ensure_admin_login
+  run_node "${SCRIPT_DIR}/scenario.mjs" "$@"
 }
 
 cmd_teams() {
@@ -381,6 +393,7 @@ main() {
     down) cmd_down ;;
     reset) cmd_reset "$@" ;;
     seed) cmd_seed "$@" ;;
+    scenario) cmd_scenario "$@" ;;
     teams) cmd_teams "$@" ;;
     ui) cmd_ui "$@" ;;
     tunnel) cmd_tunnel "$@" ;;
@@ -389,7 +402,7 @@ main() {
     logs) cmd_logs "$@" ;;
     psql) cmd_psql "$@" ;;
     env) cmd_env ;;
-    help|-h|--help) sed -n '2,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+    help|-h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
     *) die "unknown command: ${cmd} (idaria-dev help)" ;;
   esac
 }
