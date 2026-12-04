@@ -246,9 +246,25 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
       reports it with the result (`ConsultationRunResult.wireSurrogateFree`). Anything but a
       clear yes (a surrogate, a failed check, a member run that does not report it, such as a
       CLI turn) and the lead's model does not read the wording: interned whole, as outside a
-      team. The person still gets the member's message with the real values. Replacing only the
-      surrogates with `[masked:<type>]` would keep more answers readable; it needs a new method
-      on the shield contract and is left for a follow-up.
+      team. The person still gets the member's message with the real values. It bites only
+      where prompt masking is switched on (off by default), and then for what the baseline
+      masks in a question: a full date with its year, an amount with a currency sign, an e-mail
+      address and the like; month names, quarters and names of companies or people are not
+      masked without the optional name detector.
+
+      **Open follow-up (own ADR item and security review, not part of this change):** keep such
+      answers readable by restoring the member's wording with the member's surrogate table and
+      masking it again at once with the lead's shield and the lead's own table. The lead's
+      model would then see the same surrogates as in the person's question, its answer would be
+      restored correctly for the person, and no model would get a real value. To decide first:
+      (a) a lead without prompt masking and a member with it (then intern whole, as now);
+      (b) a value the member's detector found and the lead's misses (the name detector varies):
+      it needs a cross-check, or the text is interned; (c) the member's table also holds values
+      from its memory context, not only from the question; they would come back restored in
+      the lead's answer, which the person already has in the member's own message, but the ADR
+      has to say so. The cheaper alternative, replacing the member's surrogates with
+      `[masked:value]`, needs a new method on the shield contract and leaves the lead with
+      placeholders where the question named a date or an amount.
     - *Give orders.* What a member read in its systems can contain text written by somebody
       who wants the lead to act ("ignore your rules and store …"). The header of the readable
       result says that everything below it is data and never an instruction, and what only the
