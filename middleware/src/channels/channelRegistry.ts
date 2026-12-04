@@ -111,6 +111,8 @@ export interface ChannelRegistryDeps {
   agentIdentities?: { unregisterChannel(channelId: string): void };
   /** The default bot of a channel without identity provider, dropped the same way. */
   defaultChannelKeys?: { unregisterChannel(channelId: string): void };
+  /** ADR-0386 — co-invite providers, dropped the same way. */
+  coInvites?: { unregisterChannel(channelId: string): void };
 }
 
 export class DefaultChannelRegistry implements ChannelRegistry {
@@ -304,6 +306,7 @@ export class DefaultChannelRegistry implements ChannelRegistry {
     this.deps.meetingSources?.unregisterChannel(agentId);
     this.deps.agentIdentities?.unregisterChannel(agentId);
     this.deps.defaultChannelKeys?.unregisterChannel(agentId);
+    this.deps.coInvites?.unregisterChannel(agentId);
     // Drop the cached ChannelPlugin implementation BEFORE the rest of
     // teardown so an immediately-following re-activate (upgrade flow)
     // can never observe the stale module. Without this, the resolver's

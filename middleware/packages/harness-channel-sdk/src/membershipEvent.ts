@@ -28,6 +28,14 @@ interface ConversationEventBase {
 export interface BotAddedEvent extends ConversationEventBase {
   kind: 'bot_added';
   addedBy?: ChannelUserRef;
+  /**
+   * ADR-0386 — WHICH of the channel's bots was added: its routing key, the
+   * same string as `asChannelKey` on sends (Teams `28:<appId>`, Telegram
+   * `tg:<botId>`). The kernel resolves the agent from it and brings that
+   * agent's team along. Absent = the adapter cannot say; nobody is
+   * co-invited then.
+   */
+  botChannelKey?: string;
 }
 
 export interface MembersAddedEvent extends ConversationEventBase {

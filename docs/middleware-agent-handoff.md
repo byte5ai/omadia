@@ -171,6 +171,32 @@ src/
   `GET …/agents/:slug/graph` (`agent.area`). Nur Ordnung fürs Organigramm: weder Routing noch
   Rechte, Prompt, Verfügbarkeit oder Rebuild lesen ihn (Guard in `test/agentArea.test.ts`). Kein
   Team, keine Rolle, kein Vorgesetzter.
+- **Team eines Agenten (ADR-0384, Migration 0130):** `agent_team_members (lead_agent_id,
+  member_agent_id)`, eine benannte Beziehung Leitung → Mitglied. Höchstens eine Leitung pro Agent,
+  Ketten erlaubt, Zyklen und Facilitators abgelehnt. Routen (`src/routes/operatorAgentTeams.ts`):
+  `GET /api/v1/operator/agents/:slug/team`, `PUT`/`DELETE …/team/members/:member`
+  (`{ expected_revision? }`, Revision `team` der Leitung nach ADR-0277, Audit `agent.team_change`
+  auf beiden Agenten). Lesen zusätzlich in `GET …/agents` (`team: { lead, members }`),
+  `GET …/agents/:slug/graph` (`agent.team`) und `GET /api/v1/operator/agent-teams`
+  (`{ teams: [{ lead, member }] }`). `GET …/agents` trägt je Agent außerdem `identity`
+  (`display_name`, `short_description`, `accent_color`, `avatar { etag, url } | null`) für die
+  Karten des Organigramms. Die Antworten nennen, was einer Konsultation
+  Leitung → Mitglied fehlt (`consultation: { ready, lead_may_consult, member_consultable, granted }`);
+  geschrieben wird das nur über die Konsultations-Routen. Kein Weisungsrecht, keine Delegation,
+  kein Grant: Routing, Verfügbarkeit, Konsultations-Broker, Diskretion und Prompt lesen die
+  Beziehung nicht (Guard in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine
+  Kanten.
+- **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
+  (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
+  `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person
+  (dieselbe Regel wie beim Routing), eigener Bot auf dem Kanal, Kanal-Fähigkeit
+  `core.registerCoInviteProvider?.(channelId, provider)` (`ConversationCoInviteProvider`,
+  `packages/harness-channel-sdk/src/coInvite.ts`). Ergebnis je Mitglied in
+  `conversation_team_invites` (`invited`, `already_present`, `needs_human`, `no_own_bot`,
+  `not_available`, `unsupported`, `failed`), lesbar über
+  `GET /api/v1/operator/agents/:slug/team/invitations`; Audit `agent.team_invite` (Akteur
+  `system:team-invite`). Eine Ebene, kein Ersatz-Bot, kein Entfernen durch den Kernel. Die
+  Kanal-Plugins liefern `botChannelKey` und den Provider noch nicht (siehe §13).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 
@@ -7261,6 +7287,18 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 ---
 
 ## 13. Offene Roadmap
+
+- **Team und Mit-Einladung (ADR-0384, ADR-0386) — Reste:** Der Kernel steht (Beziehung,
+  Routen, `botChannelKey`, `registerCoInviteProvider`, Protokoll je Mitglied). Offen:
+  (1) Kanal-Plugins: `botChannelKey` im `bot_added`-Ereignis und ein
+  `ConversationCoInviteProvider` je Plugin — Teams (Graph `installedApps` für Chat/Team), Slack
+  (`conversations.join` als Mitglieds-App, sonst `conversations.invite`), Discord und Telegram
+  (`needs_human` mit Einladungslink); bis dahin lädt kein Kanal mit. (2) Operator-UI in
+  `idaria-admin`: Team-Kante im Organigramm, Mitglieder am Agenten pflegen, Protokoll der
+  Mit-Einladungen mit Link bei `needs_human`. (3) Kein vom Operator ausgelöster zweiter Versuch
+  für eine Unterhaltung, in der die Leitung schon ist; heute versucht es das nächste `bot_added`
+  der Leitung erneut. (4) Verfügbarkeit wird gegen die einladende Person geprüft, nicht gegen
+  alle Teilnehmer der Unterhaltung (bewusst, ADR-0386).
 
 - **Standard-Ansprechpartner nur mit Basis-Modulen (ADR-0366) — Reste:** Kernel und API stehen
   (Basis-Liste und `kernel:<capability>`-Grants in `kernelCapabilities.ts`, Live-Prüfung des

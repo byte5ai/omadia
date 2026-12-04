@@ -746,6 +746,7 @@ import type { AggregateHolderLookup, ChannelRegistry, ChannelBindingResolver } f
 import type {
   AgentIdentityProvider,
   ChannelReadinessProvider,
+  ConversationCoInviteProvider,
   DefaultChannelKeyProvider,
   MeetingSourceProvider,
 } from '@idaria/channel-sdk';
@@ -759,6 +760,9 @@ import { backfillGraph } from '@idaria/orchestrator-extras';
 import { currentDispatchCaller, looksUnauthorized, turnContext } from '@idaria/orchestrator';
 import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
+import { AgentTeamStore } from './agentTeams/agentTeamStore.js';
+import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
+import { createOperatorAgentTeamsRouter } from './routes/operatorAgentTeams.js';
 import { createConsultationBroker } from './consultation/consultationBroker.js';
 import { createContributionDelivery, type ContributionDelivery } from './consultation/contributionDelivery.js';
 import { DiscretionStore } from './discretion/discretionStore.js';
@@ -1096,6 +1100,8 @@ async function main(): Promise<void> {
     'defaultChannelKey',
     registryLog,
   );
+  // ADR-0386 — what a channel can do to bring a team member's bot along.
+  const coInviteProviderRegistry = new ChannelProviderRegistry<ConversationCoInviteProvider>('coInvite', registryLog);
   // #330 C2a — kernel-side invite index: subscribes directly at the hub (before
   // any plugin) and is the scope guard for plugin auto-binds. A plugin can only
   // bind conversations the transport actually reported a group bot_added for.
@@ -1805,26 +1811,53 @@ async function main(): Promise<void> {
   // ADR-0379 — bound further down with the own-identity sends; until then no
   // colleague counts as connected, so nothing is consulted.
   const contributionDeliveryRef: { current?: ContributionDelivery } = {};
+  // Availability routing (spec 2042 §5.3), asked outside a routed turn too.
+  const isAgentAvailableTo = (agentId: string, sender: { channelType: string; principal?: string }): boolean => {
+    const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
+    const agent = view?.agentById(agentId);
+    return (
+      view !== undefined &&
+      agent !== undefined &&
+      !agent.deleted &&
+      agent.status === ADDRESSABLE_STATUS &&
+      new ManagementRouter({ view }).isAvailable(agent, sender)
+    );
+  };
   const consultationBroker = createConsultationBroker({
     store: consultationStore,
     getDelivery: () => contributionDeliveryRef.current,
     // The same availability routing applies (spec 2042 §5.3).
-    isAvailableTo: (agentId, sender) => {
-      const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
-      const agent = view?.agentById(agentId);
-      return (
-        view !== undefined &&
-        agent !== undefined &&
-        !agent.deleted &&
-        agent.status === ADDRESSABLE_STATUS &&
-        new ManagementRouter({ view }).isAvailable(agent, sender)
-      );
-    },
+    isAvailableTo: isAgentAvailableTo,
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
     log: (m) => console.log(m),
   });
   serviceRegistry.provide('discretion', discretionStore);
+  // ADR-0384 / ADR-0386 — agent teams, and the co-invitation of a team when
+  // its lead's own bot is added to a conversation. The team is read here and
+  // by the operator routes, and by nothing that decides about a turn.
+  const agentTeamStore = new AgentTeamStore(() => serviceRegistry.get<Pool>('graphPool'));
+  new TeamCoInvite({
+    store: agentTeamStore,
+    identityOwnerFor: (channelType, channelKey) =>
+      serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.identityOwnerFor(channelType, channelKey),
+    agentById: (agentId) => {
+      const agent = serviceRegistry
+        .get<MultiOrchestratorRegistry>('orchestratorRegistry')
+        ?.routingView()
+        .agentById(agentId);
+      return agent && !agent.deleted ? { id: agent.id, slug: agent.slug } : undefined;
+    },
+    ownChannelKey: (slug, channelType) =>
+      serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.channelIdentityFor(slug, channelType)
+        ?.channelKey,
+    isAvailableTo: isAgentAvailableTo,
+    providerFor: (channelType) => coInviteProviderRegistry.get(channelType),
+    audit: async (entry) => {
+      await adminAudit?.record(entry);
+    },
+    log: (m) => console.log(m),
+  }).attach(conversationEventHub);
   // #2194 — a stored process keeps the labels of the turns that wrote it and
   // hands them to every turn that reads it (process tools, plan-runner reuse,
   // context recall), whoever provides `processMemory`.
@@ -5186,6 +5219,8 @@ async function main(): Promise<void> {
       getFacilitationEngineState: () => serviceRegistry.get<unknown>('facilitationEngine'),
       getPluginCatalog: () => pluginCatalog,
       getInstalledRegistry: () => installedRegistry,
+      // ADR-0384 — the team per agent, and its end when an agent is deleted.
+      agentTeams: agentTeamStore,
       // #1942 — an assigned plugin whose package is gone shows as such.
       hasPackage: (id: string) => hasPackage(id, packageSources),
       // #2088 — end of service before a disable or a delete; the audit of both.
@@ -5364,6 +5399,19 @@ async function main(): Promise<void> {
       consultationStore,
       discretionStore,
       refreshBroker: () => consultationBroker.refresh(),
+      recordAudit: async (entry) => {
+        await adminAudit?.record(entry);
+      },
+    }),
+  );
+  // ADR-0384 — agent teams. Same auth gate, a router of its own.
+  app.use(
+    '/api/v1/operator',
+    requireAuth,
+    createOperatorAgentTeamsRouter({
+      getConfigStore: () => serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
+      teamStore: agentTeamStore,
+      consultationStore,
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },
@@ -5659,6 +5707,8 @@ async function main(): Promise<void> {
     '/api/v1/operator',
     requireAuth,
     createAgentBuilderRouter({
+      // ADR-0384 — `agent.team` in the graph.
+      agentTeams: agentTeamStore,
       // #2082 — a schedule change arms or ends its trigger right away.
       onSchedulesChanged: () => {
         void scheduleTriggerScheduler?.sync().catch((err: unknown) => {
@@ -8674,6 +8724,7 @@ async function main(): Promise<void> {
     meetingSources: meetingSourceRegistry,
     agentIdentities: agentIdentityProviderRegistry,
     defaultChannelKeys: defaultChannelKeyRegistry,
+    coInvites: coInviteProviderRegistry,
     sessionCapabilities: sessionCapabilityHub,
     // #1086 — the channel-agnostic producer of the routines principal, for
     // every channel that drives its turn through `handleTurnStream` (in-tree:
@@ -8757,6 +8808,7 @@ async function main(): Promise<void> {
     meetingSources: meetingSourceRegistry,
     agentIdentities: agentIdentityProviderRegistry,
     defaultChannelKeys: defaultChannelKeyRegistry,
+    coInvites: coInviteProviderRegistry,
   });
   channelPluginIdsRef.current = () => channelRegistry.activeIds();
   channelRegistryRef = channelRegistry;

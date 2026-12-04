@@ -681,7 +681,10 @@ jobs:
           # one-time instance migration of ADR-0362 (rebrand/migrateInstance.pg
           # 8 tests, rebrand/migrateInstanceOldSchema.pg 2 tests); measured on
           # a fresh database and again on the same one: tests 904, pass 904.
-          PG_TEST_FLOOR: '906'
+          # 906 → 926: agent teams (ADR-0384/0386), agentTeams.pg 9 tests and
+          # teamCoInviteEndToEnd.pg 6 tests; measured on a fresh database:
+          # tests 926, pass 926.
+          PG_TEST_FLOOR: '926'
         run: |
           set -euo pipefail
           shopt -s nullglob

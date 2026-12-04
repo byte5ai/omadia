@@ -7,6 +7,8 @@ import type { AgentTombstone } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { AgentAreaField } from '../agents/agentArea.js';
+import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import { teamViewOf } from '../agentTeams/teamView.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
@@ -1590,6 +1592,8 @@ function deriveBotSlug(agentSlug: string): string {
 /** Structural subset of `AgentIdentityStore` — the router never learns `pg`. */
 export interface OperatorAgentIdentityStore {
   getByAgentId(agentId: string): Promise<AgentIdentityRecord | undefined>;
+  /** Every identity row (metadata, no avatar bytes), for the agent list. */
+  listAll?(): Promise<readonly AgentIdentityRecord[]>;
   save(
     agentId: string,
     input: AgentIdentitySaveInput,
@@ -1716,6 +1720,31 @@ function identityRuntimeView(
 /** ADR-0216 — the projected revision of an agent without an identity row. */
 export const NO_IDENTITY_REVISION = 0;
 
+/**
+ * What a card of the agent shows, in the agent list: the name it goes by, its
+ * short description, accent colour and avatar reference. The same values and
+ * shapes as `resolved` / `identity.avatar` of `GET /:slug/identity`, so a list
+ * view needs no request per agent.
+ */
+export function projectAgentCardIdentity(
+  agent: AgentIdentityProjectionAgent,
+  identity: AgentIdentityRecord | undefined,
+): Record<string, unknown> {
+  const resolved = resolveAgentIdentity(identity, { name: agent.name, description: agent.description });
+  return {
+    display_name: resolved.displayName,
+    short_description: resolved.shortDescription ?? null,
+    accent_color: resolved.accentColor ?? null,
+    avatar:
+      identity?.avatar == null
+        ? null
+        : {
+            etag: identity.avatar.etag,
+            url: `/api/v1/operator/agents/${encodeURIComponent(agent.slug)}/identity/avatar`,
+          },
+  };
+}
+
 export function projectAgentIdentity(
   agent: AgentIdentityProjectionAgent,
   identity: AgentIdentityRecord | undefined,
@@ -1808,6 +1837,11 @@ async function republishTeamsPackage(
 }
 
 export interface OperatorAgentsRouterOptions {
+  /**
+   * ADR-0384 — agent teams: listed per agent (`team`) for the org chart, and
+   * ended when an agent is deleted. Absent = no agent has a team.
+   */
+  agentTeams?: Pick<AgentTeamStore, 'listEdges' | 'removeAgent'> | undefined;
   /**
    * #2319 / ADR-0290 — the credentials granted to an agent and their declared
    * hosts, listed in its reach as `credential_hosts`. Absent = an empty list.
@@ -2381,6 +2415,40 @@ export function createOperatorAgentsRouter(
     expected: number | undefined,
   ): Promise<number> => store.claimConfigRevision(agentId, resource, expected);
 
+  /**
+   * ADR-0384 — drop the team edges of a deleted agent and audit each on the
+   * agent that stays. Never throws: the delete has happened.
+   */
+  const endTeamsOf = async (
+    agent: { id: string; slug: string },
+    actor: ReturnType<typeof auditActorFromRequest>,
+  ): Promise<void> => {
+    if (!options.agentTeams) return;
+    try {
+      const removed = await options.agentTeams.removeAgent(agent.id);
+      const store = svc()?.store;
+      for (const edge of removed) {
+        const otherId = edge.leadAgentId === agent.id ? edge.memberAgentId : edge.leadAgentId;
+        const other = await store?.getAgentById(otherId);
+        if (!other) continue;
+        const lead = edge.leadAgentId === agent.id ? agent.slug : other.slug;
+        const member = edge.leadAgentId === agent.id ? other.slug : agent.slug;
+        // The team of a lead that stays has changed: an editor opened before
+        // the delete must conflict (ADR-0277).
+        if (edge.leadAgentId === other.id) await store?.claimConfigRevision(other.id, 'team');
+        await recordAudit({
+          actor,
+          action: 'agent.team_change',
+          target: `agent:${other.slug}`,
+          before: { lead, member },
+          after: null,
+        });
+      }
+    } catch (err) {
+      console.error('[agent-teams] could not end the teams of a deleted agent:', err instanceof Error ? err.message : err);
+    }
+  };
+
   /** #2315 — the current revision of one config resource, for a GET. */
   const revisionOf = async (
     store: ConfigStore,
@@ -2676,12 +2744,23 @@ export function createOperatorAgentsRouter(
     const live = svc();
     if (!live) return unavailable(res);
     try {
-      const [allAgents, plugins, bindings, availabilityPrincipals, channelIdentities] = await Promise.all([
+      const [allAgents, plugins, bindings, availabilityPrincipals, channelIdentities, teamEdges, identities] = await Promise.all([
         live.store.listAgents(),
         live.store.listAllAgentPlugins(),
         live.store.listChannelBindings(),
         live.store.routing.listAvailabilityPrincipals(),
         ownChannelIdentities(live.store),
+        // Grouping only: a failing read must not take the directory down.
+        (options.agentTeams?.listEdges() ?? Promise.resolve([])).catch((err: unknown) => {
+          console.error('[agent-teams] could not list the teams:', err instanceof Error ? err.message : err);
+          return [];
+        }),
+        // What a card shows. Without the identity store, or when its read
+        // fails, the list still answers, with the registry name.
+        (options.getAgentIdentity?.()?.store.listAll?.() ?? Promise.resolve([])).catch((err: unknown) => {
+          console.error('[operator-agents] could not list the identities:', err instanceof Error ? err.message : err);
+          return [];
+        }),
       ]);
       // #2049 — the directory lists the operator's agents; a Plugin Builder
       // preview's draft agent belongs to the preview (Plugin Builder only).
@@ -2690,6 +2769,8 @@ export function createOperatorAgentsRouter(
       const bindingsByAgent = groupBy(bindings, (b) => b.agentId);
       const principalsByAgent = groupBy(availabilityPrincipals, (p) => p.agentId);
       const active = new Set(live.registry.list().map((a) => a.agent.id));
+      const slugById = new Map(agents.map((a) => [a.id, a.slug]));
+      const identityByAgent = new Map(identities.map((i) => [i.agentId, i]));
       // #2054 — the directory shows every agent's reach (spec 2042 §5.7).
       const reachByAgent = await directoryReach(
         agents.map((a) => ({ id: a.id, plugins: pluginsByAgent.get(a.id) ?? [] })),
@@ -2705,6 +2786,10 @@ export function createOperatorAgentsRouter(
           archetype: archetypeOf(a),
           // ADR-0377 — grouping only; `null` = no area.
           area: a.area ?? null,
+          // ADR-0384 — the lead and the members, for the org chart only.
+          team: teamViewOf(a.id, teamEdges, (id) => slugById.get(id)),
+          // The card: name, short description, accent colour, avatar.
+          identity: projectAgentCardIdentity(a, identityByAgent.get(a.id)),
           created_at: a.createdAt,
           updated_at: a.updatedAt,
           active: active.has(a.id),
@@ -2966,6 +3051,9 @@ export function createOperatorAgentsRouter(
       const actor = auditActorFromRequest(req);
       const endOfService = await options.endOfService?.run(existing, 'agent_deleted', actor);
       const tombstone = await live.store.deleteAgent(existing.id, actor.email ?? actor.id);
+      // ADR-0384 — a deleted agent leads no team and belongs to none. Its
+      // edges go with it, so a member is free for another lead.
+      await endTeamsOf(existing, actor);
       await recordAudit({
         actor,
         action: 'agent.delete',

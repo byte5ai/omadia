@@ -1,0 +1,37 @@
+### Added — agents can lead a team, and the team comes along into a conversation (2026-12-04)
+
+Operators think of their agents as a workforce: a management agent with an accountant and an HR
+agent around it. Until now the only thing between two agents was a consultation grant, which
+says "A may ask B" and nothing about who belongs together.
+
+**Team (ADR-0384).** Migration `0130_agent_teams.sql` adds `agent_team_members`: a named
+relation lead → member. An agent has at most one lead; a member may lead a team of its own;
+cycles and facilitators are refused. `PUT`/`DELETE
+/api/v1/operator/agents/:slug/team/members/:member` write it with a revision of its own (`team`
+on the lead, ADR-0277) and audit `agent.team_change` on both agents; `GET …/agents/:slug/team`
+reads it. `GET /api/v1/operator/agents` lists `team: { lead, members }` per agent, the agent
+graph carries `agent.team`, and `GET /api/v1/operator/agent-teams` lists every edge, for the org
+chart. The relation is no reporting line, no delegation
+and no grant: routing, availability, the consultation broker, discretion and the prompt do not
+read it (source guard in `test/agentTeams.test.ts`). The answers name what a consultation
+lead → member still lacks; the switches and the grant are written through the consultation
+routes as before. Deleting an agent ends its team edges.
+
+**Co-invitation (ADR-0386).** When a channel reports `bot_added` with the new optional
+`botChannelKey` and that bot belongs to a lead, the kernel asks for each direct member: it must
+be available to the person who invited, have a bot of its own on that channel, and the channel
+must offer the new optional capability `core.registerCoInviteProvider?.()`
+(`ConversationCoInviteProvider`, channel-sdk 0.3.25). The outcome per member (`invited`,
+`already_present`, `needs_human`, `no_own_bot`, `not_available`, `unsupported`, `failed`) is
+kept in `conversation_team_invites`, read through `GET …/agents/:slug/team/invitations`, and
+audited as `agent.team_invite`. A member never speaks through another bot, and the kernel
+removes no bot.
+
+**Agent cards in the list.** `GET /api/v1/operator/agents` now carries `identity: {
+display_name, short_description, accent_color, avatar: { etag, url } | null }` per agent, the
+same values as `GET …/:slug/identity` resolves, so the org chart draws its cards without one
+request per agent. The single-agent route is unchanged.
+
+No channel plugin states `botChannelKey` or registers a provider yet, so nothing is co-invited
+until the plugins follow (roadmap in `docs/middleware-agent-handoff.md` §13). No new ENV
+variable.

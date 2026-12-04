@@ -52,6 +52,11 @@ export type AuditAction =
   | 'agent.identity_change'
   | 'agent.fast_lane_change'
   | 'agent.area_change'
+  // ADR-0384 — a team member added or removed (once per agent of the edge).
+  | 'agent.team_change'
+  // ADR-0386 — a lead was added to a conversation and its team asked along;
+  // system actor `system:team-invite`, `target` `agent:<lead slug>`.
+  | 'agent.team_invite'
   | 'agent.peer_mode_change'
   | 'agent.channel_policy_change'
   | 'agent.plugin_change'

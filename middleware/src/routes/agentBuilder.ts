@@ -140,6 +140,8 @@ import {
   type BindingExistenceCheck,
   type OperatorSessionCheck,
 } from './publicMcpBindingsRouter.js';
+import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import { NO_TEAM, teamViewOf, type AgentTeamView } from '../agentTeams/teamView.js';
 import type { PublicMcpKeyBindingAdminStore } from '../mcp/publicMcpKeyBindingsAdmin.js';
 
 /** Fields a working-mode request could use to bring an identity along. */
@@ -156,6 +158,8 @@ const WORKING_MODE_IDENTITY_FIELDS = [
 ] as const;
 
 export interface AgentBuilderRouterOptions {
+  /** ADR-0384 — the agent's team in its graph (`agent.team`); absent = none. */
+  readonly agentTeams?: Pick<AgentTeamStore, 'membersOf' | 'leadOf'>;
   /** #2082 — a schedule was created or deleted: arm or end its trigger now. */
   readonly onSchedulesChanged?: () => void;
   /** #2082 — re-enable a schedule with a fresh deadline (ADR-0020). */
@@ -879,6 +883,22 @@ export function createAgentBuilderRouter(
     return agent;
   }
 
+  /** ADR-0384 — the agent's lead and members as slugs; grouping only. */
+  async function teamOf(l: Live, agentId: string): Promise<AgentTeamView> {
+    if (!options.agentTeams) return NO_TEAM;
+    const [members, leadEdge] = await Promise.all([
+      options.agentTeams.membersOf(agentId),
+      options.agentTeams.leadOf(agentId),
+    ]);
+    const edges = [...members, ...(leadEdge ? [leadEdge] : [])];
+    const slugs = new Map<string, string>();
+    for (const id of new Set(edges.flatMap((edge) => [edge.leadAgentId, edge.memberAgentId]))) {
+      const other = await l.config.getAgentById(id);
+      if (other) slugs.set(id, other.slug);
+    }
+    return teamViewOf(agentId, edges, (id) => slugs.get(id));
+  }
+
   // ── GET graph ──────────────────────────────────────────────────────────
   router.get('/agents/:slug/graph', async (req: Request, res: Response) => {
     const l = live(res);
@@ -896,8 +916,7 @@ export function createAgentBuilderRouter(
           l.graph.listSchedulesForAgent(agent.id),
           l.graph.listPersonaSkills(agent.id),
         ]);
-      res.json(
-        assembleGraph(
+      const graph = assembleGraph(
           agent,
           bindings,
           subAgents,
@@ -916,8 +935,9 @@ export function createAgentBuilderRouter(
               reservedToolNames: reservedToolNamesFor(l, agent),
             },
           ),
-        ),
-      );
+        );
+      // ADR-0384 — the lead and the members, for the org chart only.
+      res.json({ ...graph, agent: { ...graph.agent, team: await teamOf(l, agent.id) } });
     } catch (err) {
       fail(res, err);
     }

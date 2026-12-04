@@ -142,6 +142,7 @@ export const ROUTES: Readonly<Record<string, Classification>> = {
   'src/index.ts USE /api/v1/install/registry createRegistryInstallRouter': none('registry install'),
   'src/index.ts USE /api/v1/operator createAgentBuilderRouter': none('agent builder'),
   'src/index.ts USE /api/v1/operator createOperatorConsultationRouter': none('consultation and discretion settings'),
+  'src/index.ts USE /api/v1/operator createOperatorAgentTeamsRouter': none('ADR-0384 — agent teams (lead and members) and the co-invitation record; no memory'),
   'src/index.ts USE /api/v1/operator credentialBroker.operatorRouter': none('#2319 — per-agent credential grants (agent × credential id); no memory'),
   'src/index.ts USE /api/v1/operator/agents createOperatorAgentArchetypeSettingsRouter': none('archetype settings per agent'),
   'src/index.ts USE /api/v1/operator/agents createOperatorAgentChannelIdentitiesRouter': none('channel identities of agents'),

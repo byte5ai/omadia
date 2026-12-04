@@ -65,7 +65,9 @@ import {
   teamsAssignmentCapabilities,
   type OperatorTeamsIdentityRecord,
   type OperatorTeamsInstallRecord,
+  projectAgentCardIdentity,
 } from '../src/routes/operatorAgents.js';
+import type { TeamEdge } from '../src/agentTeams/agentTeamStore.js';
 import type { TeamsProvisionerAccessor } from '../src/platform/teamsProvisionerService.js';
 import type { BotPresenceStore } from '../src/conductor/botPresenceStore.js';
 import type { ChannelDirectoryRegistry } from '../src/channels/channelDirectoryRegistry.js';
@@ -349,6 +351,9 @@ class FakeConfigStore {
   deleteAgent(id: string): Promise<void> {
     this.agents.delete(id);
     return Promise.resolve();
+  }
+  getAgentById(id: string): Promise<AgentMem | undefined> {
+    return Promise.resolve(this.agents.get(id));
   }
   upsertAgentPlugin(
     agentId: string,
@@ -763,6 +768,8 @@ describe('createOperatorAgentsRouter', () => {
   /** #1018 — the presence directory the peer-chat picker reads. `undefined`
    *  models no DATABASE_URL: the list then carries no candidates. */
   let peerChats: BotPresenceStore | undefined;
+  /** ADR-0384 — the team edges the router sees; per test. */
+  let teamEdges: TeamEdge[] = [];
   /** Chat names: what the channel directory lists, and what the live roster
    *  answers per `channelType|conversationId`. `undefined` = source absent. */
   let chatDirectory: Array<{ channelType: string; key: string; label: string; members?: string[] }> | undefined;
@@ -785,6 +792,14 @@ describe('createOperatorAgentsRouter', () => {
       '/api/v1/operator/agents',
       createOperatorAgentsRouter({
         getConfigStore: () => store as unknown as ConfigStore,
+        agentTeams: {
+          listEdges: async () => teamEdges,
+          removeAgent: async (agentId: string) => {
+            const removed = teamEdges.filter((e) => e.leadAgentId === agentId || e.memberAgentId === agentId);
+            teamEdges = teamEdges.filter((e) => !removed.includes(e));
+            return removed;
+          },
+        },
         getRegistry: () => registry as unknown as OrchestratorRegistry,
         getChatSessionStore: () => sessionStore as unknown as ChatSessionStore,
         getAgentGraphStore: () => graph as unknown as AgentGraphStore,
@@ -842,6 +857,7 @@ describe('createOperatorAgentsRouter', () => {
     registry.owners = new Map();
     registry.instanceDefault = undefined;
     peerChats = undefined;
+    teamEdges = [];
     chatDirectory = undefined;
     chatRosters = undefined;
     rosterRequests = [];
@@ -1088,6 +1104,60 @@ describe('createOperatorAgentsRouter', () => {
       assert.equal(all.revisions['bindings'], 1);
       assert.equal(all.revisions['availability'], 1);
       assert.equal(all.revisions['model_policy'], 0);
+    });
+
+    it('ADR-0384: the list names the lead and the members of every agent; deleting an agent ends its teams', async () => {
+      const create = async (slug: string): Promise<string> => {
+        const res = await fetch(`${baseUrl}/`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ slug, name: slug }),
+        });
+        assert.equal(res.status, 201);
+        return (await store.getAgentBySlug(slug))?.id ?? '';
+      };
+      const [management, hr, accounting] = [await create('management'), await create('hr'), await create('accounting')];
+      const at = new Date(0);
+      teamEdges = [
+        { leadAgentId: management, memberAgentId: hr, createdBy: 'op', createdAt: at },
+        { leadAgentId: management, memberAgentId: accounting, createdBy: 'op', createdAt: at },
+      ];
+      const teams = async (): Promise<Record<string, unknown>> => {
+        const list = (await (await fetch(`${baseUrl}/`)).json()) as { agents: Array<{ slug: string; team: unknown }> };
+        return Object.fromEntries(list.agents.map((a) => [a.slug, a.team]));
+      };
+      // The card of each agent comes with the list (no request per agent).
+      const listed = (await (await fetch(`${baseUrl}/`)).json()) as { agents: Array<{ slug: string; identity: unknown }> };
+      assert.deepEqual(listed.agents.find((a) => a.slug === 'hr')?.identity, {
+        display_name: 'hr',
+        short_description: null,
+        accent_color: null,
+        avatar: null,
+      });
+      assert.deepEqual(
+        projectAgentCardIdentity({ slug: 'hr', name: 'hr', description: null }, {
+          agentId: 'x',
+          displayName: 'Hanna',
+          shortDescription: 'HR-Mitarbeiterin',
+          accentColor: '#336699',
+          avatar: { etag: 'abc' },
+        } as never),
+        {
+          display_name: 'Hanna',
+          short_description: 'HR-Mitarbeiterin',
+          accent_color: '#336699',
+          avatar: { etag: 'abc', url: '/api/v1/operator/agents/hr/identity/avatar' },
+        },
+      );
+      const before = await teams();
+      assert.deepEqual(before['management'], { lead: null, members: ['accounting', 'hr'] });
+      assert.deepEqual(before['hr'], { lead: 'management', members: [] });
+
+      assert.equal((await fetch(`${baseUrl}/management`, { method: 'DELETE' })).status, 200);
+      assert.deepEqual(teamEdges, [], 'the edges of the deleted lead are gone');
+      const afterDelete = await teams();
+      assert.deepEqual(afterDelete['hr'], { lead: null, members: [] });
+      assert.equal(afterDelete['management'], undefined);
     });
 
     it('ADR-0377: PUT /:slug/area sets, clears and checks the area revision; the list and create carry it', async () => {
