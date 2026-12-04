@@ -5,8 +5,9 @@
  * Two CLI generations, one flow (OM-73, #995; #1084):
  *
  *   1. Spawn `claude auth login --claudeai`. The CLI prints an OAuth URL
- *      ("… visit: https://claude.com/cai/oauth/authorize?…"). We capture it and
- *      hand it to the browser (leg OUT).
+ *      ("… visit: https://claude.com/cai/oauth/authorize?…", from 2.1.336 on
+ *      `https://claude.ai/oauth/authorize?…`). We capture it and hand it to
+ *      the browser (leg OUT).
  *   2a. The CLI bundled in the image (v2.1.187) prints "Opening browser…" and
  *       "If the browser didn't open, visit: …" and then waits at a "Paste code
  *       here if prompted" stdin prompt: its URL carries `code=true` and the
@@ -311,7 +312,7 @@ export async function startCliLogin(cliId: string): Promise<StartLoginResult> {
     if (active === session && session.status !== 'authorized') disposeActive();
   });
 
-  const url = await waitFor(() => extractUrl(session.buffer), URL_WAIT_MS);
+  const url = await waitFor(() => extractLoginUrl(session.buffer), URL_WAIT_MS);
   if (!url) {
     // The process may have completed a cached/instant login and exited 0 before
     // ever printing a URL — that is a success, not a start failure.
@@ -518,8 +519,19 @@ export async function cliLogout(cliId: string): Promise<{ ok: boolean }> {
   return { ok: true };
 }
 
-function extractUrl(buf: string): string | undefined {
-  return buf.match(/https:\/\/claude\.com\/\S+/)?.[0];
+/**
+ * The sign-in URL in the CLI's output, or undefined while none was printed.
+ *
+ * The host changed between CLI generations: 2.1.187 and 2.1.259 print
+ * `https://claude.com/cai/oauth/authorize?…`, 2.1.336 prints
+ * `https://claude.ai/oauth/authorize?…` (on a line of its own after "visit:").
+ * A matcher that knew only `claude.com` found nothing, waited out
+ * `URL_WAIT_MS` and failed the start with a 400 although the CLI was waiting
+ * for its code. Both hosts are matched; nothing else is, because this URL is
+ * handed to the operator's browser as the place to sign in.
+ */
+export function extractLoginUrl(buf: string): string | undefined {
+  return buf.match(/https:\/\/claude\.(?:com|ai)\/\S+/)?.[0];
 }
 
 function delay(ms: number): Promise<void> {
