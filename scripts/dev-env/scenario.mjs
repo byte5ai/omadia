@@ -2,15 +2,15 @@
 // Builds the "management team" scenario in a local kernel, through the operator
 // API only (never SQL). Idempotent. Called by `idaria-dev scenario`.
 //
-//   Geschäftsführung ──may consult──▶ Buchhalter   (Odoo accounting, read-only)
-//                    ──may consult──▶ HR           (Odoo HR, read-only)
+//   Geschäftsführung ──leads──▶ Buchhalter   (Odoo accounting, read-only)
+//                    ──leads──▶ HR           (Odoo HR, read-only)
 //
-// The lead asks its colleagues (ADR 0018), and each of them answers as itself
-// (ADR 0379). A consulted colleague works inside `grant.allowedCapabilities ∩
-// its own grants ∩ the asker's grants`: a consultation never widens what the
-// asker may reach. So the lead holds both Odoo tool packages as well, and each
-// grant names the package it opens; without that the colleague answers "no
-// access to Odoo". Its instructions keep the lead from searching itself.
+// The team assignment is what lets the lead ask its members (ADR 0387): no
+// consultation switches and no grants are written for the two edges, and the
+// lead holds none of its team's systems. A member answers as itself (ADR 0379)
+// with its own rights. People reach the team through the lead: only the lead
+// is available to everyone, the members to no one directly. On a kernel
+// without the team relation the lead therefore cannot ask anyone.
 // The Odoo plugins come from the plugin
 // registry and only read; the connection is taken from IDARIA_DEV_ODOO_* in
 // dev.env. `--skip-odoo` builds the agents without them. Each agent gets a
@@ -37,7 +37,10 @@ const ODOO_INTEGRATION = '@idaria/integration-odoo';
 const ODOO_ACCOUNTING = '@idaria/agent-odoo-accounting';
 const ODOO_HR = '@idaria/agent-odoo-hr';
 const PRIVACY_GUARD = '@idaria/plugin-privacy-guard';
-const CONSULT_CALLS_PER_TURN = 3;
+
+const EVERYONE = { everyone: true, channels: null, principals: [] };
+// Reached through the lead only.
+const NO_ONE = { everyone: false, channels: null, principals: [] };
 
 const SCENARIO = {
   odooPlugins: [ODOO_INTEGRATION, ODOO_ACCOUNTING, ODOO_HR],
@@ -51,17 +54,17 @@ const SCENARIO = {
         short_description: 'Leitung: knapp, entscheidungsorientiert, fragt ihr Team.',
         instructions:
           'Du bist die Geschäftsführung. Du antwortest knapp und entscheidungsorientiert: zuerst die Aussage, dann höchstens drei Punkte Begründung, am Ende die Entscheidung oder der nächste Schritt.\n\n' +
-          'Du suchst nie selbst in Odoo und benutzt die Odoo-Werkzeuge nicht. Für Zahlen aus der Buchhaltung (Rechnungen, offene Posten, Zahlungen, Kostenstellen) fragst du den Buchhalter, für Personalthemen (Mitarbeitende, Abteilungen, Abwesenheiten, Verträge) fragst du HR. ' +
-          'Betrifft eine Frage beide, fragst du beide. Du gibst nie eine Zahl aus dem Kopf wieder und nennst, von wem eine Auskunft stammt.',
+          'Du hast selbst keinen Zugriff auf Odoo. Für Zahlen aus der Buchhaltung (Rechnungen, offene Posten, Zahlungen, Kostenstellen) fragst du den Buchhalter, für Personalthemen (Mitarbeitende, Abteilungen, Abwesenheiten, Verträge) fragst du HR. ' +
+          'Betrifft eine Frage beide, fragst du beide. Du gibst nie eine Zahl aus dem Kopf wieder und nennst, von wem eine Auskunft stammt. ' +
+          'Die Auskunft deines Teams wiederholst du nicht: du ordnest sie in eigenen Worten ein und sagst, was daraus folgt.',
         persona: {
           axes: { formality: 65, directness: 90, warmth: 40, humor: 10, conciseness: 90, proactivity: 70, autonomy: 70 },
           custom_notes: 'Spricht in Entscheidungen, nicht in Möglichkeiten. Keine Aufzählung von Details, die das Team liefern kann.',
         },
         accent_color: '#1F3A5F',
       },
-      plugins: [ODOO_ACCOUNTING, ODOO_HR],
-      availability: { everyone: true, channels: null, principals: [] },
-      consultation: { consultable: false, mayConsult: true },
+      plugins: [],
+      availability: EVERYONE,
     },
     {
       slug: 'buchhalter',
@@ -81,8 +84,7 @@ const SCENARIO = {
         accent_color: '#2E6F40',
       },
       plugins: [ODOO_ACCOUNTING],
-      availability: { everyone: true, channels: null, principals: [] },
-      consultation: { consultable: true, mayConsult: false },
+      availability: NO_ONE,
     },
     {
       slug: 'hr',
@@ -103,14 +105,8 @@ const SCENARIO = {
         accent_color: '#8A4F7D',
       },
       plugins: [ODOO_HR, PRIVACY_GUARD],
-      availability: { everyone: true, channels: null, principals: [] },
-      consultation: { consultable: true, mayConsult: false },
+      availability: NO_ONE,
     },
-  ],
-  // from → to (ADR 0018: directed, visible, revocable).
-  consultationGrants: [
-    { from: 'geschaeftsfuehrung', to: 'buchhalter', grant: { allowedCapabilities: [ODOO_ACCOUNTING], disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
-    { from: 'geschaeftsfuehrung', to: 'hr', grant: { allowedCapabilities: [ODOO_HR], disclosure: { default: 'full' }, memoryAccess: 'none', maxCallsPerTurn: CONSULT_CALLS_PER_TURN } },
   ],
   // lead → members. Written only when the kernel has the team relation.
   team: { lead: 'geschaeftsfuehrung', members: ['buchhalter', 'hr'] },
@@ -130,7 +126,7 @@ function recording(k) {
     console.log(`[api] ${String(step).padStart(2, '0')} ${method === 'postRaw' ? 'POST' : method.toUpperCase()} ${path}`);
     return result;
   };
-  return { get: (path, opts) => k.get(path, opts), post: call('post'), put: call('put'), patch: call('patch'), postRaw: call('postRaw') };
+  return { get: (path, opts) => k.get(path, opts), post: call('post'), put: call('put'), patch: call('patch'), delete: call('delete'), postRaw: call('postRaw') };
 }
 
 function odooSettings() {
@@ -216,9 +212,23 @@ async function grantPlugins(k, agent, grantable) {
 }
 
 // The team relation (lead → member) exists only in kernels that carry it; an
-// older kernel answers 404 on the read route, and the scenario stops at the
-// consultation grants and says so. The kernel writes no grants itself: the
-// answer names what lead → member still lacks.
+// older kernel answers 404 on the read route and the scenario says so.
+// Earlier versions of this scenario wrote consultation switches and grants for
+// the team edges. They are taken back, so that what answers is the team edge.
+async function removeExplicitConsultation(k, raw, team) {
+  for (const slug of [team.lead, ...team.members]) {
+    const current = await raw.get(agentPath(slug, '/consultation'));
+    if (current.consultable || current.mayConsult) {
+      await k.put(agentPath(slug, '/consultation'), { consultable: false, mayConsult: false });
+    }
+    for (const grant of current.consults ?? []) {
+      if (grant.from !== team.lead || !team.members.includes(grant.to)) continue;
+      await k.delete(agentPath(grant.from, `/consultation/grants/${enc(grant.to)}`));
+      log(`explicit consultation grant ${grant.from} → ${grant.to} removed`);
+    }
+  }
+}
+
 async function ensureTeam(k, raw, team) {
   const path = agentPath(team.lead, '/team');
   try {
@@ -231,8 +241,7 @@ async function ensureTeam(k, raw, team) {
     throw err;
   }
   for (const member of team.members) {
-    const { consultation } = await k.put(`${path}/members/${enc(member)}`, {});
-    if (consultation && !consultation.ready) warn(`team ${team.lead} → ${member}: consultation is not ready (${JSON.stringify(consultation)})`);
+    await k.put(`${path}/members/${enc(member)}`, {});
     log(`team ${team.lead} → ${member}`);
   }
   return true;
@@ -288,17 +297,12 @@ async function main() {
     const availability = onlyFor.get(agent.slug) ?? agent.availability;
     await k.put(agentPath(agent.slug, '/availability'), availability);
     if (onlyFor.has(agent.slug)) log(`agent ${agent.slug} is available to ${availability.principals[0]} only`);
-    await k.put(agentPath(agent.slug, '/consultation'), agent.consultation);
   }
-  for (const { from, to, grant } of SCENARIO.consultationGrants) {
-    const allowedCapabilities = grant.allowedCapabilities.filter((id) => grantable.has(id));
-    await k.put(agentPath(from, `/consultation/grants/${enc(to)}`), { ...grant, allowedCapabilities });
-    log(`consultation ${from} → ${to}`);
-  }
+  await removeExplicitConsultation(k, raw, SCENARIO.team);
   const hasTeam = await ensureTeam(k, raw, SCENARIO.team);
   if (withTeams) await startTeamsIdentities(k);
 
-  log(`done: ${SCENARIO.agents.length} agents, ${SCENARIO.consultationGrants.length} consultation grants, team relation ${hasTeam ? 'written' : 'not available'}`);
+  log(`done: ${SCENARIO.agents.length} agents, team relation ${hasTeam ? 'written' : 'not available: the lead cannot ask its members'}`);
 }
 
 main().catch((err) => {

@@ -110,14 +110,17 @@ an und ist idempotent. Die Daten stehen oben in der Datei (`SCENARIO`).
 
 | Agent | Bereich | Persönlichkeit | Odoo |
 |---|---|---|---|
-| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | beide Tool-Pakete (siehe unten), sucht laut Anweisung nicht selbst |
+| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | keins |
 | Buchhalter (`buchhalter`) | Finanzen | genau, zahlenorientiert, nennt nichts ohne Beleg | `@idaria/agent-odoo-accounting` |
 | HR (`hr`) | Personal | zugewandt, diskret bei Personaldaten | `@idaria/agent-odoo-hr`, dazu der Privacy Guard |
 
-Rückfrage-Freigaben: Geschäftsführung → Buchhalter und Geschäftsführung → HR (`full`, drei
-Rückfragen pro Turn). Die Befragten antworten als sie selbst (ADR 0379). Alle drei sind für
-jeden erreichbar, weil eine Rückfrage nur an Kollegen geht, die für die fragende Person
-erreichbar sind (ADR 0382).
+Die Geschäftsführung leitet das Team Buchhalter und HR (ADR 0384). Die Team-Zuordnung ist die
+Rückfrage-Freigabe (ADR 0387): Das Skript setzt für die beiden Kanten weder Schalter noch
+Freigaben und nimmt solche aus früheren Läufen zurück. Ein Mitglied antwortet als es selbst
+(ADR 0379) mit seinen eigenen Rechten; die Leitung hält keine Systeme ihres Teams. Erreichbar
+ist nur die Geschäftsführung (für alle), Buchhalter und HR sind es für niemanden direkt: Man
+erreicht das Team über die Leitung. Auf einem Kernel ohne Team-Beziehung kann die Leitung
+deshalb niemanden fragen.
 
 Profilbilder: `scripts/dev-env/avatars.mjs` zeichnet je Agent eine schlichte Büste (PNG, ohne
 Abhängigkeiten, keine Fotos, kein externer Dienst). Das Skript lädt sie als rohen Body nach
@@ -125,23 +128,10 @@ Abhängigkeiten, keine Fotos, kein externer Dienst). Das Skript lädt sie als ro
 das 192-px-Icon ab). Hat ein Agent schon ein Bild, bleibt es; `--refresh-avatars` lädt neu.
 
 Schalter für Prüfungen: `--only-for hr=user:<e-mail>` macht einen Szenario-Agenten nur für
-diese eine Person erreichbar (ein Lauf ohne Schalter stellt „für alle“ wieder her). `--teams`
+diese eine Person erreichbar (ein Lauf ohne Schalter stellt den Standard wieder her). `--teams`
 startet für alle drei die Teams-Identität im Team `IDARIA_DEV_TEAMS_TEAM_ID`
 (`POST …/agents/<slug>/teams-identity`); das legt Entra-Apps und Bots im Tenant an und gehört
 deshalb nie zum Standardlauf. Voraussetzungen: `docs/teams-multi-agent-identities.md` §2.
-
-Zwei Eigenheiten der Rückfrage, die das Szenario berücksichtigt:
-
-- **Schnittmenge (ADR 0018):** Ein befragter Kollege arbeitet in `allowedCapabilities` der
-  Freigabe ∩ seinen Plugin-Freigaben ∩ denen des Fragenden. Hält die Geschäftsführung das
-  Odoo-Paket nicht selbst, oder nennt die Freigabe es nicht, antwortet der Buchhalter „kein
-  Zugriff auf Odoo“. Deshalb hält die Geschäftsführung beide Tool-Pakete, und jede Freigabe
-  nennt ihr Paket.
-- **Leserschaft des Befragten:** Bis einschließlich 0.259.x gab der Kernel dem Turn des
-  Befragten die fragende Person nur bei `memoryAccess: 'discreet'` mit; mit `none` lehnte er im
-  Web-Chat jedes Werkzeug ab (`[audience-floor] … audience unknown (no_provider)`). Mit dem Fix
-  `fix/consult-in-teams` übernimmt der Befragte die Leserschaft des fragenden Turns; das
-  Szenario setzt `none`. Auf einem älteren Kernel liefert die Rückfrage deshalb keine Odoo-Daten.
 
 Odoo: Das Skript installiert `@idaria/integration-odoo` und die beiden Tool-Pakete aus der
 Registry und trägt die Verbindung aus `IDARIA_DEV_ODOO_URL`, `_DB`, `_LOGIN`, `_API_KEY`
@@ -152,9 +142,9 @@ Sind die Werte später da, zieht ein erneuter Lauf Installation und Freigaben na
 
 Das Skript gibt jeden schreibenden Operator-Aufruf nummeriert aus (`[api] 01 POST …`). Die
 Reihenfolge ist: Plugins installieren, dann je Agent anlegen → Identität → Plugin-Freigaben →
-Erreichbarkeit → Rückfrage-Schalter, danach die Rückfrage-Freigaben. Die Team-Beziehung
-Geschäftsführung → Buchhalter, HR (`PUT …/agents/<leitung>/team/members/<mitglied>`) schreibt
-es nur, wenn der Kernel sie kennt; sonst meldet es das. Die Seed-Agenten fasst es nicht an.
+Erreichbarkeit, danach die Team-Beziehung Geschäftsführung → Buchhalter, HR
+(`PUT …/agents/<leitung>/team/members/<mitglied>`), sofern der Kernel sie kennt; sonst meldet
+es das. Die Seed-Agenten fasst es nicht an.
 
 ### Zweite Umgebung neben `idaria-dev`
 
