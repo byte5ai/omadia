@@ -12038,13 +12038,20 @@ Leserkreis, Offenlegungsstufe).
     B's Lauf lässt sich nicht abbrechen: nach der Deadline bekommt er kein Tool mehr
     (`result.expired`), seine Antwort wird verworfen.
 - **Zwei Sichten:** Nutzer-Sicht = B's Antwort (restauriert), als
-  `ChatTurnResult.contributions[]` / `SemanticAnswer.contributions` (Kontrakt aus S1,
-  `@idaria/plugin-api` `Contribution`); Modell-Sicht = derselbe Text als Tool-Ergebnis,
+  eigene Nachricht von B (nächster Punkt); Modell-Sicht = derselbe Text als Tool-Ergebnis,
   das A's Privacy Shield wie jede Sub-Agent-Erzählung interniert (maskiert). A
   referenziert den Beitrag nur per ID.
+- **Nur mit eigener Identität (ADR-0379):** `src/consultation/contributionDelivery.ts`
+  entscheidet vor B's Lauf, ob B im Gespräch verbunden ist: Web-Chat eines angemeldeten
+  Kontos (Persona) oder Gruppengespräch mit B's **eigenem** Bot (`channelIdentityFor`, nie der
+  Default-Bot; Teams: `teams_conversation_refs`, sonst Roster als B's Bot). Sonst Ablehnung
+  `not_connected` mit Grund und Ausweg für den Menschen. Im Messenger postet der Kernel B's
+  Antwort sofort über B's Bot; `SemanticAnswer.contributions` trägt nur noch Web-Beiträge
+  (die UI zeigt sie als B's eigene Nachricht; `routes/chatSessions.ts` speichert sie mit) und
+  Fehlschläge. Ledger-Ergebnis `undelivered` = B's Post kam nicht an.
 - **Diskretion des Beitrags:** Flussregel `agent` gegen A's Grants und Leserkreis,
   dann Offenlegungsstufe für das, was A nicht selbst wissen konnte. `existence` →
-  Kernel-Text „X kann dazu etwas beitragen, aber nicht hier“; `none` → B wird ohne
+  Kernel-Text „Ich kann dazu etwas beitragen, aber nicht hier“ (als B's eigene Nachricht); `none` → B wird ohne
   Memory und ohne Tools erneut gefragt (kein Schreibzugriff läuft doppelt), damit
   „zurückgehalten“ und „nicht vorhanden“ gleich aussehen. `redacted` liefert die
   maskierte Sicht nur, wenn B's Lauf einen Shield hatte; sonst `existence`.

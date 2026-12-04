@@ -8,6 +8,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { spawn as nodeSpawn } from 'node:child_process';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { Contribution } from '@idaria/plugin-api';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -54,6 +55,7 @@ import {
   type TurnClock,
   type TurnContextValue,
 } from './turnContext.js';
+import { failedContributionsField } from './consultation/consultTool.js';
 import { createDiscretionTurnState } from './discretion/turnLabels.js';
 import { UNKNOWN_READERS, unionLabels } from './discretion/labels.js';
 import type { PrivacyTurnHandle } from './privacyHandle.js';
@@ -1128,7 +1130,7 @@ export interface CliChatAgentDeps {
    */
   readonly discretionTurnFields?: (
     input: ChatTurnInput,
-  ) => Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor'>>;
+  ) => Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor' | 'consultation'>>;
   /**
    * #1960 (ADR-0178) — bind one adapter-stated upload to the conversation of
    * the turn context it runs in (`AttachmentReader.bindToCurrentConversation`).
@@ -1404,6 +1406,14 @@ function drainTurnMcpConnects(
   return out;
 }
 
+/** ADR-0379 — colleagues' contributions that travel with the answer, as `Orchestrator.contributionsField`. */
+function turnContributions(
+  turnContext: Pick<CapturedTurnContext, 'scope'>,
+): { readonly contributions?: readonly Contribution[] } {
+  const contributions = turnContext.scope.value?.consultation?.contributions;
+  return contributions !== undefined && contributions.length > 0 ? { contributions: [...contributions] } : {};
+}
+
 /** The stream of a refused turn: one `done`, after clearing any card state a
  *  previous turn left behind (as `streamTurn` does). */
 async function* refusedTurnStream(
@@ -1507,7 +1517,7 @@ export class CliChatAgent implements ChatAgent {
   ): Promise<void> {
     const build = this.deps.discretionTurnFields;
     if (build === undefined) return;
-    let fields: Pick<TurnContextValue, 'discretion' | 'audienceFloor'>;
+    let fields: Pick<TurnContextValue, 'discretion' | 'audienceFloor' | 'consultation'>;
     try {
       fields = await turnContext.runInTurnContext(() => build(input));
     } catch (error) {
@@ -1713,6 +1723,9 @@ export class CliChatAgent implements ChatAgent {
         return {
           text: disclosed.answer,
           ...(disclosed.aiDisclosure ? { aiDisclosure: disclosed.aiDisclosure } : {}),
+          ...(releasedWithheld
+            ? failedContributionsField(turnContributions(turnContext).contributions)
+            : turnContributions(turnContext)),
           ...(attachments ? { attachments } : {}),
           ...(mcpConnectRequired ? { mcpConnectRequired } : {}),
         };
@@ -2813,6 +2826,7 @@ export class CliChatAgent implements ChatAgent {
             iterations: terminalDone.iterations,
             model: this.deps.model ?? DEFAULT_MODEL,
             ...(record.turnId !== undefined ? { turnId: record.turnId } : {}),
+            ...failedContributionsField(turnContributions(turnContext).contributions),
             ...receipt,
           };
           this.withheldDones.add(withheld);
@@ -2834,6 +2848,7 @@ export class CliChatAgent implements ChatAgent {
           ...(released.answerIsError === true ? { answerIsError: true } : {}),
           ...(released.maskedValues !== undefined ? { maskedValues: released.maskedValues } : {}),
           ...outputs,
+          ...turnContributions(turnContext),
           ...receipt,
         };
       }

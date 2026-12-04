@@ -168,6 +168,8 @@ import {
   buildSystemNotice,
   ChannelResolver as ManagementChannelResolver,
   KernelAgentSelectionService,
+  ADDRESSABLE_STATUS,
+  ManagementRouter,
   emitterOf,
   setRoleMembership,
   speakerFor,
@@ -758,6 +760,7 @@ import { currentDispatchCaller, looksUnauthorized, turnContext } from '@idaria/o
 import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
 import { createConsultationBroker } from './consultation/consultationBroker.js';
+import { createContributionDelivery, type ContributionDelivery } from './consultation/contributionDelivery.js';
 import { DiscretionStore } from './discretion/discretionStore.js';
 import { createOperatorConsultationRouter } from './routes/operatorConsultation.js';
 import type {
@@ -1799,8 +1802,24 @@ async function main(): Promise<void> {
     (system) => pluginCatalog.get(system)?.plugin.tool_side_effects,
   );
   const consultationStore = new ConsultationStore(() => serviceRegistry.get<Pool>('graphPool'));
+  // ADR-0379 — bound further down with the own-identity sends; until then no
+  // colleague counts as connected, so nothing is consulted.
+  const contributionDeliveryRef: { current?: ContributionDelivery } = {};
   const consultationBroker = createConsultationBroker({
     store: consultationStore,
+    getDelivery: () => contributionDeliveryRef.current,
+    // The same availability routing applies (spec 2042 §5.3).
+    isAvailableTo: (agentId, sender) => {
+      const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
+      const agent = view?.agentById(agentId);
+      return (
+        view !== undefined &&
+        agent !== undefined &&
+        !agent.deleted &&
+        agent.status === ADDRESSABLE_STATUS &&
+        new ManagementRouter({ view }).isAvailable(agent, sender)
+      );
+    },
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
     log: (m) => console.log(m),
@@ -8550,6 +8569,16 @@ async function main(): Promise<void> {
       seen: new InMemoryDisclosureSeenStore(),
     },
   };
+  // ADR-0379 — a consulted colleague speaks through its own bot, or (web chat)
+  // as its own persona; nowhere else is it consulted.
+  contributionDeliveryRef.current = createContributionDelivery({
+    providers: conversationSendRegistry,
+    identityFor: ownIdentitySend.identityFor,
+    ...(graphPool ? { botPresence: createBotPresenceStore(graphPool, (m) => console.log(m)) } : {}),
+    getRoster: ownIdentitySend.getRoster,
+    disclosure: ownIdentitySend.disclosure,
+    log: (m) => console.log(m),
+  });
   // #2043 — 'agentTurn@2': the engine runs a turn as a facilitator, as an
   // authorized action under an execution scope, and gets the text back unposted.
   publishAgentTurnService({

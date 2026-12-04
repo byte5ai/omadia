@@ -142,13 +142,14 @@ export function decideDisclosure(input: DisclosureInput): DisclosureOutcome {
 
 /**
  * The text a person sees for an `existence` outcome: that a colleague knows
- * something and can be asked directly, without revealing what. Kernel-authored.
+ * something and can be asked directly, without revealing what. Kernel-authored,
+ * in the first person: it goes out as the colleague's own message (ADR-0379).
  */
-export function existenceText(colleague: string, locale: string | undefined): string {
+export function existenceText(locale: string | undefined): string {
   if (locale?.toLowerCase().startsWith('de')) {
-    return `${colleague} kann dazu etwas beitragen, aber nicht hier. Frag ${colleague} am besten direkt.`;
+    return 'Ich kann dazu etwas beitragen, aber nicht hier. Frag mich am besten direkt.';
   }
-  return `${colleague} can help with this, but not here. Best ask ${colleague} directly.`;
+  return 'I can help with this, but not here. Best ask me directly.';
 }
 
 /**

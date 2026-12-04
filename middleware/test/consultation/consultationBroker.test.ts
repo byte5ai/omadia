@@ -16,6 +16,7 @@ import {
   consultationAllowsTool,
   currentConsultation,
   readersOf,
+  runAsRoutedSender,
   turnContext,
   unionLabels,
   type ConsultRequest,
@@ -29,6 +30,7 @@ import {
   type ConsultRegistryEntry,
   type ConsultationBrokerStore,
 } from '../../src/consultation/consultationBroker.js';
+import { ownBotDelivery, webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
 
 const SALES_CHAT = 'teams:19:sales@thread.v2';
@@ -55,6 +57,8 @@ function colleague(opts: {
   answer?: (attempt: number) => string;
   fail?: boolean;
   seen?: Seen[];
+  /** Fields of B's answer besides its text (a guard's notice). */
+  extra?: Partial<SemanticAnswer>;
   /** Whether B's turn ran with a privacy shield (default true). */
   shielded?: boolean;
 }): ConsultRegistryEntry {
@@ -86,7 +90,7 @@ function colleague(opts: {
             scope.result.labels = unionLabels([salesLabel], opts.labels?.(attempt, scope.memoryAccess) ?? []);
             scope.result.wireAnswer = 'masked «PERSON_1» view';
             scope.result.shielded = opts.shielded ?? true;
-            return { text: opts.answer?.(attempt) ?? `answer ${String(attempt)}` } as SemanticAnswer;
+            return { text: opts.answer?.(attempt) ?? `answer ${String(attempt)}`, ...opts.extra } as SemanticAnswer;
           },
         },
       },
@@ -173,7 +177,7 @@ describe('consultation broker', () => {
       ['anna', A()],
       ['ben', colleague({ id: 'b', slug: 'ben' })],
     ]);
-    const broker = createConsultationBroker({ store, getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store, getRegistry: () => registry });
 
     const noGrant = await inTurn(() => broker.consult(request()));
     assert.equal(noGrant.kind === 'refused' && noGrant.reason, 'no_grant');
@@ -210,7 +214,7 @@ describe('consultation broker', () => {
       ['ben', colleague({ id: 'b', slug: 'ben' })],
       ['fac', colleague({ id: 'f', slug: 'fac', archetype: 'facilitator' })],
     ]);
-    const broker = createConsultationBroker({ store, getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store, getRegistry: () => registry });
     const r1 = await inTurn(() => broker.consult(request()));
     assert.equal(r1.kind === 'refused' && r1.reason, 'may_not_consult');
     switches.a.mayConsult = true;
@@ -222,6 +226,7 @@ describe('consultation broker', () => {
     assert.equal(r3.kind === 'refused' && r3.reason, 'archetype');
 
     const scoped = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ channelScope: ['slack'] }) }).store,
       getRegistry: () => registry,
     });
@@ -237,7 +242,7 @@ describe('consultation broker', () => {
     ]);
     const g = grant({ allowedCapabilities: ['@idaria/odoo-hr', '@idaria/crm'] });
     assert.deepEqual([...consultationEnvelope(g, registry.get('anna')!, registry.get('ben')!)], ['@idaria/crm']);
-    const broker = createConsultationBroker({ store: fakeStore({ grant: g }).store, getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store: fakeStore({ grant: g }).store, getRegistry: () => registry });
     const out = await inTurn(() => broker.consult(request({ userId: 'u-sales-1' })));
     assert.equal(out.kind, 'answered');
     assert.deepEqual(seen[0]!.allowed, ['@idaria/crm']);
@@ -285,7 +290,7 @@ describe('consultation broker', () => {
       ['ben', colleague({ id: 'b', slug: 'ben', name: 'Ben' })],
       ['bad', colleague({ id: 'x', slug: 'bad', name: 'Bad', fail: true })],
     ]);
-    const broker = createConsultationBroker({ store, getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store, getRegistry: () => registry });
     const first = await inTurn(() => broker.consult(request()));
     const second = await inTurn(() => broker.consult(request({ callsThisTurn: 1, sequence: 2 })));
     assert.ok(first.kind === 'answered' && second.kind === 'answered');
@@ -306,6 +311,7 @@ describe('consultation broker', () => {
       built: { bundle: { agent: { chat: () => new Promise<SemanticAnswer>(() => undefined) } } },
     };
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () => new Map([['anna', A()], ['ben', slow]]),
       timeoutMs: 20,
@@ -335,6 +341,7 @@ describe('consultation broker', () => {
       ]);
     // Default disclosure: `none` → regenerated without memory; nothing of it.
     const none = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet' }) }).store,
       getRegistry: registry,
     });
@@ -347,18 +354,20 @@ describe('consultation broker', () => {
     assert.ok(!quiet.labels.labels.some((l) => l.kind === 'context' && l.key === hrMemory.key));
 
     const existence = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet', disclosure: { context: 'existence' } }) }).store,
       getRegistry: registry,
     });
     const hint = await inTurn(() => existence.consult(request()));
     assert.ok(hint.kind === 'answered');
-    assert.equal(hint.contribution.text, 'Ben can help with this, but not here. Best ask Ben directly.');
+    assert.equal(hint.contribution.text, 'I can help with this, but not here. Best ask me directly.');
     assert.ok(!hint.labels.labels.some((l) => l.kind === 'context' && l.key === hrMemory.key));
   });
 
   it('criterion 38: withheld at `none` and non-existent look the same', async () => {
     const neutral = 'I have nothing on that.';
     const withheld = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet' }) }).store,
       getRegistry: () =>
         new Map([
@@ -375,6 +384,7 @@ describe('consultation broker', () => {
         ]),
     });
     const absent = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet' }) }).store,
       getRegistry: () =>
         new Map([
@@ -398,6 +408,7 @@ describe('consultation broker', () => {
       ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm'], labels: () => [crm], answer: () => 'Real Name' })],
     ]);
     const full = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) }).store,
       getRegistry: () => registry,
     });
@@ -409,6 +420,7 @@ describe('consultation broker', () => {
 
     const memoryKnowledge: DiscretionLabel = { kind: 'context', key: 'members:abc', readers: salesReaders };
     const redacted = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet', disclosure: { context: 'redacted' } }) }).store,
       getRegistry: () =>
         new Map([
@@ -427,6 +439,7 @@ describe('consultation broker', () => {
     const seen: Seen[] = [];
     const audits: string[][] = [];
     const without = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () =>
         new Map([
@@ -441,6 +454,7 @@ describe('consultation broker', () => {
     assert.deepEqual(audits[0], ['source:@idaria/odoo-hr:agent_lacks_grant']);
 
     const withGrant = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () =>
         new Map([
@@ -460,6 +474,7 @@ describe('consultation broker', () => {
   it('depth 1: no consultation starts inside a consultation run', async () => {
     const { runAsConsultation } = await import('@idaria/orchestrator');
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant() }).store,
       getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben' })]]),
     });
@@ -493,6 +508,7 @@ describe('consultation broker', () => {
       },
     };
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) }).store,
       getRegistry: () => new Map([['anna', A(['@idaria/crm'])], ['ben', { ...slow, plugins: [{ pluginId: '@idaria/crm', enabled: true }] }]]),
       timeoutMs: 20,
@@ -514,6 +530,7 @@ describe('consultation broker', () => {
   it('`none` regenerates without memory and without tools, so no write runs twice', async () => {
     const seen: Seen[] = [];
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet', allowedCapabilities: ['@idaria/crm'] }) }).store,
       getRegistry: () =>
         new Map([
@@ -540,6 +557,7 @@ describe('consultation broker', () => {
   it('`redacted` without a shielded run is only existence, never the full text', async () => {
     const memoryKnowledge: DiscretionLabel = { kind: 'context', key: 'members:abc', readers: salesReaders };
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ memoryAccess: 'discreet', disclosure: { context: 'redacted' } }) }).store,
       getRegistry: () =>
         new Map([
@@ -559,11 +577,176 @@ describe('consultation broker', () => {
     });
     const out = await inTurn(() => broker.consult(request()));
     assert.ok(out.kind === 'answered');
-    assert.equal(out.contribution.text, 'Ben can help with this, but not here. Best ask Ben directly.');
+    assert.equal(out.contribution.text, 'I can help with this, but not here. Best ask me directly.');
+  });
+
+  it('ADR-0379: a colleague that is not connected is refused before it runs, with the reason', async () => {
+    const asked: unknown[] = [];
+    const { store, calls } = fakeStore({ grant: grant() });
+    const seen: Seen[] = [];
+    const registry = new Map([
+      ['anna', A()],
+      ['ben', colleague({ id: 'b', slug: 'ben', name: 'Ben', seen })],
+    ]);
+    const broker = createConsultationBroker({
+      getDelivery: () => ({
+        ...webPersonaDelivery(),
+        connect: async () => ({ connected: false, cause: 'direct_conversation' }),
+      }),
+      isAvailableTo: (agentId, sender) => {
+        asked.push([agentId, sender]);
+        return sender.principal === 'user:anna@example.com';
+      },
+      store,
+      getRegistry: () => registry,
+    });
+    const out = await inTurn(() =>
+      runAsRoutedSender({ channelType: 'teams', principal: 'user:anna@example.com' }, () => broker.consult(request())),
+    );
+    assert.ok(out.kind === 'refused');
+    assert.equal(out.reason, 'not_connected');
+    assert.match(out.message, /Ben is not connected to this conversation: this is a one-to-one chat/);
+    assert.deepEqual(asked, [['b', { channelType: 'teams', principal: 'user:anna@example.com' }]]);
+
+    // Not available to the person, or nobody known to ask: no name, no way out.
+    const hidden = [
+      await inTurn(() =>
+        runAsRoutedSender({ channelType: 'teams', principal: 'user:other@example.com' }, () => broker.consult(request())),
+      ),
+      await inTurn(() => broker.consult(request())),
+    ];
+    for (const refusal of hidden) {
+      assert.ok(refusal.kind === 'refused');
+      assert.equal(refusal.reason, 'not_connected');
+      assert.doesNotMatch(refusal.message, /ben|one-to-one|group|directly/i);
+      assert.match(refusal.message, /Ich kann hier keinen Kollegen dazu fragen\./);
+    }
+    assert.equal(seen.length, 0, 'the colleague never ran');
+    assert.equal(calls.length, 0, 'and no call was counted');
+
+    // Not wired (boot): nowhere connected.
+    const unwired = createConsultationBroker({ getDelivery: () => undefined, store, getRegistry: () => registry });
+    const early = await inTurn(() => unwired.consult(request()));
+    assert.equal(early.kind === 'refused' && early.reason, 'not_connected');
+  });
+
+  it('ADR-0379: every refusal about B\'s configuration names B only to a person B is available to', async () => {
+    const registry = new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben' })]]);
+    const cases = [
+      ['not_consultable', fakeStore({ grant: grant(), switches: { b: { consultable: false, mayConsult: false } } })],
+      ['no_grant', fakeStore({ grant: undefined })],
+      ['channel_not_granted', fakeStore({ grant: grant({ channelScope: ['slack'] }) })],
+    ] as const;
+    for (const [reason, { store }] of cases) {
+      const broker = createConsultationBroker({
+        getDelivery: webPersonaDelivery,
+        store,
+        getRegistry: () => registry,
+        isAvailableTo: (_id, sender) => sender.principal === 'user:anna@example.com',
+      });
+      const ask = (principal: string) =>
+        inTurn(() => runAsRoutedSender({ channelType: 'teams', principal }, () => broker.consult(request())));
+      const told = await ask('user:anna@example.com');
+      const hidden = await ask('user:other@example.com');
+      assert.ok(told.kind === 'refused' && hidden.kind === 'refused');
+      assert.deepEqual([told.reason, hidden.reason], [reason, reason]);
+      assert.match(told.message, /\bben\b/);
+      assert.doesNotMatch(hidden.message, /\bben\b/i);
+    }
+  });
+
+  it('ADR-0379: with its own bot the colleague posts its answer itself', async () => {
+    const { store, calls } = fakeStore({ grant: grant() });
+    const { delivery, posted } = ownBotDelivery();
+    const broker = createConsultationBroker({
+      getDelivery: () => delivery,
+      store,
+      getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben', answer: () => 'Yes.' })]]),
+    });
+    const out = await inTurn(() => broker.consult(request()));
+    assert.ok(out.kind === 'answered');
+    assert.equal(out.via, 'own_message');
+    assert.deepEqual(posted, [{ slug: 'ben', channelKey: '28:ben', conversationId: '19:sales@thread.v2', text: 'Yes.' }]);
+    assert.deepEqual(calls.map((c) => c.status), ['delivered']);
+  });
+
+  it('ADR-0379: a post that does not arrive gives A neither the words nor their labels', async () => {
+    const crm: DiscretionLabel = { kind: 'source', system: '@idaria/crm', restricted: false };
+    const { store, calls } = fakeStore({ grant: grant({ allowedCapabilities: ['@idaria/crm'] }) });
+    const broker = createConsultationBroker({
+      getDelivery: () => ownBotDelivery({ outcome: 'failed' }).delivery,
+      store,
+      getRegistry: () =>
+        new Map([
+          ['anna', A(['@idaria/crm'])],
+          ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm'], labels: () => [crm], answer: () => 'Real Name' })],
+        ]),
+    });
+    const out = await inTurn(() => broker.consult(request()));
+    assert.ok(out.kind === 'answered');
+    assert.equal(out.via, 'answer', 'the person sees the failure with A\'s answer');
+    assert.deepEqual([out.contribution.status, out.contribution.text], ['failed', 'ben could not answer right now.']);
+    assert.ok(!out.labels.labels.some((l) => l.kind === 'source'));
+    assert.deepEqual(calls.map((c) => [c.status, c.outcome]), [['failed', 'undelivered']]);
+  });
+
+  it('ADR-0379: a post that arrives only in part is named as such, and A gets no words', async () => {
+    const { store, calls } = fakeStore({ grant: grant() });
+    const broker = createConsultationBroker({
+      getDelivery: () => ownBotDelivery({ outcome: 'partial' }).delivery,
+      store,
+      getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben', answer: () => 'long' })]]),
+    });
+    const out = await inTurn(() => broker.consult(request()));
+    assert.ok(out.kind === 'answered');
+    assert.deepEqual(
+      [out.via, out.contribution.status, out.contribution.text],
+      ['answer', 'failed', 'The answer of ben arrived only in part.'],
+    );
+    assert.deepEqual(calls.map((c) => c.outcome), ['undelivered_part']);
+  });
+
+  it('ADR-0379: what B\'s guard or verifier refused is never posted as B\'s words', async () => {
+    const memoryKnowledge: DiscretionLabel = { kind: 'context', key: 'members:abc', readers: salesReaders };
+    const refusals: Partial<SemanticAnswer>[] = [
+      { speaker: { kind: 'system' } },
+      { answerSource: 'verifier-blocked', answerIsError: true },
+    ];
+    for (const extra of refusals) {
+      for (const level of ['full', 'redacted'] as const) {
+        const { delivery, posted } = ownBotDelivery();
+        const broker = createConsultationBroker({
+          getDelivery: () => delivery,
+          store: fakeStore({ grant: grant({ memoryAccess: 'discreet', disclosure: { context: level } }) }).store,
+          getRegistry: () =>
+            new Map([
+              ['anna', A()],
+              ['ben', colleague({ id: 'b', slug: 'ben', labels: () => [memoryKnowledge], answer: () => 'notice', extra })],
+            ]),
+        });
+        const out = await inTurn(() => broker.consult(request()));
+        assert.equal(out.kind === 'answered' && out.contribution.status, 'failed');
+        assert.deepEqual(posted.map((p) => p.text), ['I could not answer right now.'], level);
+      }
+    }
+  });
+
+  it('ADR-0379: a colleague that fails says so through its own bot', async () => {
+    const { delivery, posted } = ownBotDelivery();
+    const broker = createConsultationBroker({
+      getDelivery: () => delivery,
+      store: fakeStore({ grant: grant() }).store,
+      getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben', fail: true })]]),
+    });
+    const out = await inTurn(() => broker.consult(request()));
+    assert.ok(out.kind === 'answered');
+    assert.equal(out.contribution.status, 'failed');
+    assert.deepEqual(posted.map((p) => p.text), ['I could not answer right now.']);
   });
 
   it('criterion 4: the day budget is taken atomically with the ledger entry', async () => {
     const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
       store: fakeStore({ grant: grant({ maxCallsPerDay: 3 }), today: 3 }).store,
       getRegistry: () => new Map([['anna', A()], ['ben', colleague({ id: 'b', slug: 'ben' })]]),
     });
@@ -576,7 +759,7 @@ describe('consultation broker', () => {
       ['anna', A()],
       ['ben', colleague({ id: 'b', slug: 'ben', name: 'Ben' })],
     ]);
-    const broker = createConsultationBroker({ store: fakeStore({ grant: grant() }).store, getRegistry: () => registry });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store: fakeStore({ grant: grant() }).store, getRegistry: () => registry });
     assert.deepEqual(broker.targetsFor('anna'), []);
     await broker.refresh();
     assert.deepEqual(broker.targetsFor('anna'), [{ slug: 'ben', displayName: 'Ben' }]);

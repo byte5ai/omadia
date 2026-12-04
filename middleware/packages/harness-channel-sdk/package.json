@@ -1,6 +1,6 @@
 {
   "name": "@idaria/channel-sdk",
-  "version": "0.3.23",
+  "version": "0.3.24",
   "private": true,
   "type": "module",
   "main": "dist/index.js",

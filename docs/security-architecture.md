@@ -1245,8 +1245,14 @@ Agent A may ask agent B through the harness tool `consult`. The boundary:
   subscription CLI's only question). B's run has no session scope: nothing is
   logged, ingested or promoted. Past its deadline B gets no tool at all (the run
   cannot be aborted) and its answer is discarded.
-- **What comes back:** the user view (B's restored answer) is delivered as B's
-  contribution; A's model gets the same text through A's privacy shield (masked).
+- **Connected colleagues only (ADR-0379):** B is consulted only where it speaks under
+  an identity of its own: its own bot is in the group conversation, or the turn is the
+  web chat of a signed-in account. The shared bot, one-to-one messenger chats, API and
+  unattended turns are refused (`not_connected`) before B runs. Unknown counts as no.
+- **What comes back:** the user view (B's restored answer) goes out as B's own message,
+  in a messenger through B's bot, posted by the kernel after the agent egress rule
+  passed for the room's readers. If the post fails, A gets neither text nor labels. A's
+  model gets the same text through A's privacy shield (masked).
   The discretion rule and the grant's disclosure levels decide what may reach A at
   all (below). A discussion between agents needs grants in both directions on top
   of the #1018 switches.

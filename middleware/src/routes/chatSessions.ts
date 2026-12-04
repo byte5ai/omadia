@@ -103,6 +103,20 @@ const VerifierSummarySchema = z.object({
   mode: z.enum(['shadow', 'enforce']),
 });
 
+const AgentSpeakerSchema = z.object({
+  kind: z.literal('agent'),
+  agentId: z.string().min(1).max(100),
+  slug: z.string().min(1).max(100),
+  displayName: z.string().min(1).max(200),
+  // Only the kernel's own same-origin avatar path: the client stores
+  // this, so it must not become a way to show any URL as an avatar.
+  avatarUrl: z
+    .string()
+    .max(500)
+    .regex(/^\/api\/v1\/operator\/agents\/[A-Za-z0-9_-]+\/identity\/avatar(?:\?v=[A-Za-z0-9._~%-]*)?$/)
+    .optional(),
+});
+
 const MessageSchema = z.object({
   id: z.string().min(1),
   role: z.enum(['user', 'assistant']),
@@ -150,21 +164,23 @@ const MessageSchema = z.object({
   // malformed value is dropped, never trusted for anything but display.
   speaker: z
     .discriminatedUnion('kind', [
-      z.object({
-        kind: z.literal('agent'),
-        agentId: z.string().min(1).max(100),
-        slug: z.string().min(1).max(100),
-        displayName: z.string().min(1).max(200),
-        // Only the kernel's own same-origin avatar path: the client stores
-        // this, so it must not become a way to show any URL as an avatar.
-        avatarUrl: z
-          .string()
-          .max(500)
-          .regex(/^\/api\/v1\/operator\/agents\/[A-Za-z0-9_-]+\/identity\/avatar(?:\?v=[A-Za-z0-9._~%-]*)?$/)
-          .optional(),
-      }),
+      AgentSpeakerSchema,
       z.object({ kind: z.literal('system') }),
     ])
+    .optional()
+    .catch(undefined),
+  // ADR-0379 — what consulted colleagues answered in this turn; the chat shows
+  // each as that agent's own message. Malformed ⇒ dropped, display only.
+  contributions: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(32),
+        speaker: AgentSpeakerSchema,
+        text: z.string().max(100_000),
+        status: z.enum(['delivered', 'failed']),
+      }),
+    )
+    .max(20)
     .optional()
     .catch(undefined),
   systemNotice: z

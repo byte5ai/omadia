@@ -7,7 +7,8 @@
  *
  *  - the speaker shows through the channel's own identity, or as a plain name
  *    line only where it would otherwise be unclear ({@link speakerLine});
- *  - a colleague's contribution appears as a plain attribution ("Mira: …");
+ *  - a colleague's words are never part of this message: the colleague posts
+ *    them itself (ADR-0379). Only that it could not answer shows here;
  *  - a `system` notice is its own text, never under an agent's name;
  *  - a card the channel cannot show degrades to numbered plain text;
  *  - no verifier badge, data chip, consulted footer or length buttons.
@@ -59,8 +60,9 @@ function choiceText(card: OutgoingChoiceCard): string {
   return [card.question, numbered(card.options.map((o) => o.label))].join('\n');
 }
 
+/** The harness's failure line; a delivered contribution is the colleague's own message. */
 function contributionText(contribution: Contribution): string {
-  return `${contribution.speaker.displayName}: ${contribution.text}`;
+  return contribution.status === 'failed' ? contribution.text : '';
 }
 
 /**

@@ -11,10 +11,15 @@
  *
  * Streaming: {@link SentenceGate} releases complete sentences only, each one
  * checked together with all text of the answer so far, so a claim split
- * across chunks is caught before any of it is visible.
+ * across chunks is caught before any of it is visible. Once released text gave
+ * the model layer something to look at (a colleague is mentioned), everything
+ * after it goes to the judge with the whole answer too: "Paul hat geantwortet.
+ * Er empfiehlt, zu warten." attributes words in a sentence without a name.
  */
 
 import type { AgentSpeaker } from '@idaria/plugin-api';
+
+import { NO_REPLY_SENTINEL } from '@idaria/channel-sdk';
 
 import {
   IdentityGuardPatterns,
@@ -114,11 +119,14 @@ export class IdentityGuard {
 
   /**
    * Checks the whole text an agent wants to publish (or has so far).
-   * `segment` is the part of `text` not checked before (streaming): when the
-   * segment alone gives the model layer nothing to look at, the earlier
-   * verdict on the rest stands and no model call is made for it again.
+   * `segment` is the part of `text` not checked before (streaming). An empty
+   * one adds nothing, so the earlier verdict stands without a model call. Any
+   * other one is judged with the whole text, also when it names nobody: a
+   * pronoun may refer to a colleague mentioned before.
+   * `consulted`: colleagues the agent asked in this turn (ADR-0379). Then every
+   * text is judged, named or not, and the judge is told their names.
    */
-  async check(text: string, segment?: string): Promise<IdentityGuardResult> {
+  async check(text: string, segment?: string, consulted: readonly string[] = []): Promise<IdentityGuardResult> {
     const started = this.now();
     const deterministic = this.patterns.check(text);
     if (deterministic.verdict === 'block') {
@@ -130,7 +138,10 @@ export class IdentityGuard {
         latencyMs: this.now() - started,
       };
     }
-    if (!deterministic.suspicious || (segment !== undefined && this.segmentIsPlain(segment))) {
+    const isPlain = !deterministic.suspicious && consulted.length === 0;
+    // Nothing said, or the agent's deliberate silence: nothing to attribute.
+    const isSilent = (segment ?? text).trim().length === 0 || text.trim() === NO_REPLY_SENTINEL;
+    if (isPlain || isSilent) {
       return { outcome: 'pass', latencyMs: this.now() - started, modelLayer: false };
     }
     const judge = this.options.judge;
@@ -144,7 +155,9 @@ export class IdentityGuard {
         {
           text: masked,
           speakerName: this.options.speaker.displayName,
-          colleagues: deterministic.mentions,
+          // From the whole text and the turn, so a name outside the judge's
+          // excerpt still reaches it.
+          colleagues: [...new Set([...deterministic.mentions, ...consulted])],
         },
         signal,
       );
@@ -164,9 +177,10 @@ export class IdentityGuard {
     return { outcome: 'pass', latencyMs, modelLayer: true };
   }
 
-  private segmentIsPlain(segment: string): boolean {
-    const verdict = this.patterns.check(segment);
-    return verdict.verdict === 'pass' && !verdict.suspicious;
+  /** Whether the model layer looks at `text` (deterministic, no model call). */
+  isSuspicious(text: string): boolean {
+    const verdict = this.patterns.check(text);
+    return verdict.verdict === 'block' || verdict.suspicious;
   }
 }
 
@@ -198,18 +212,32 @@ export type GateStep =
   | { readonly kind: 'blocked'; readonly result: Exclude<IdentityGuardResult, { outcome: 'pass' }> };
 
 /**
+ * After released text went to the judge, what follows is judged in portions of
+ * at least this size (and at the end), not sentence by sentence: every judge
+ * call holds the stream for a model round trip.
+ */
+export const JUDGED_PORTION_CHARS = 1_500;
+
+/**
  * Sentence-wise release for a streamed answer. Feed deltas with
  * {@link push}; call {@link finish} at the end of the stream. Once a check
- * fails, nothing more is released.
+ * fails, nothing more is released. Once released text is suspicious (see the
+ * module comment) the rest is released in judged portions.
  */
 export class SentenceGate {
   private buffer = '';
   private released = '';
   private stopped = false;
   private judged = false;
+  /** Released text the model layer looks at: the rest needs the judge too. */
+  private releasedSuspicious = false;
   private readonly latencies: number[] = [];
 
-  constructor(private readonly guard: IdentityGuard) {}
+  /** `consulted`: the colleagues the turn has asked so far, read per check. */
+  constructor(
+    private readonly guard: IdentityGuard,
+    private readonly consulted: () => readonly string[] = () => [],
+  ) {}
 
   /** Text released so far. */
   get releasedText(): string {
@@ -226,6 +254,8 @@ export class SentenceGate {
     this.buffer += delta;
     const complete = completeSentencePrefix(this.buffer);
     if (complete.length === 0) return { kind: 'hold' };
+    const needsJudge = this.releasedSuspicious || this.consulted().length > 0;
+    if (needsJudge && complete.length < JUDGED_PORTION_CHARS) return { kind: 'hold' };
     return this.release(complete);
   }
 
@@ -238,7 +268,10 @@ export class SentenceGate {
     const fromBuffer = Math.min(chars, this.buffer.length);
     this.buffer = this.buffer.slice(0, this.buffer.length - fromBuffer);
     const fromReleased = Math.min(chars - fromBuffer, this.released.length);
-    this.released = this.released.slice(0, this.released.length - fromReleased);
+    if (fromReleased > 0) {
+      this.released = this.released.slice(0, this.released.length - fromReleased);
+      this.releasedSuspicious = this.guard.isSuspicious(this.released);
+    }
     return fromReleased;
   }
 
@@ -262,6 +295,7 @@ export class SentenceGate {
     const result = await this.guard.check(
       this.released + chunk,
       this.released.length > 0 ? chunk : undefined,
+      this.consulted(),
     );
     this.latencies.push(result.latencyMs);
     if (usedModelLayer(result)) this.judged = true;
@@ -271,6 +305,7 @@ export class SentenceGate {
       return { kind: 'blocked', result };
     }
     this.released += chunk;
+    this.releasedSuspicious ||= this.guard.isSuspicious(this.released);
     this.buffer = this.buffer.slice(chunk.length);
     return { kind: 'release', text: chunk };
   }

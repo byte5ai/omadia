@@ -22,6 +22,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 
 import type { TurnIdentityGuardVerdict } from '@idaria/plugin-api';
 
+import { runGeneratorInStore } from '../generatorInStore.js';
 import type { SessionLogEntry } from '../sessionLogger.js';
 
 /** What the guard decided about the turn's answer. */
@@ -37,7 +38,21 @@ export type RecordedRowAmend = (verdict: AnswerVerdict) => Promise<void>;
 export class AnswerRecordGate {
   readonly #rows: RecordedRowAmend[] = [];
   readonly #held: Array<() => void> = [];
+  readonly #consulted = new Set<string>();
   #verdict: AnswerVerdict | undefined;
+
+  /**
+   * ADR-0379 — the agent asked this colleague in the turn. Its answer may talk
+   * about the colleague without naming it, so the guard judges all of it.
+   */
+  noteConsulted(displayName: string): void {
+    this.#consulted.add(displayName);
+  }
+
+  /** The colleagues asked so far, by display name. */
+  get consulted(): readonly string[] {
+    return [...this.#consulted];
+  }
 
   /** A row of this turn was written; it is amended once the guard decides. */
   recorded(amend: RecordedRowAmend): void {
@@ -96,26 +111,9 @@ export function runWithAnswerRecordGate<T>(gate: AnswerRecordGate, fn: () => Pro
 /** The generator twin of {@link runWithAnswerRecordGate}: every step of the
  *  inner stream runs with `gate` (an async generator resumes in its caller's
  *  context otherwise). */
-export async function* runGeneratorWithAnswerRecordGate<T>(
+export function runGeneratorWithAnswerRecordGate<T>(
   gate: AnswerRecordGate,
   make: () => AsyncIterable<T>,
 ): AsyncGenerator<T> {
-  const inner = storage.run(gate, () => make()[Symbol.asyncIterator]());
-  let exhausted = false;
-  try {
-    for (;;) {
-      const step = await storage.run(gate, () => inner.next());
-      if (step.done) {
-        exhausted = true;
-        return;
-      }
-      yield step.value;
-    }
-  } finally {
-    if (!exhausted && inner.return) {
-      await storage.run(gate, async () => {
-        await inner.return?.(undefined);
-      });
-    }
-  }
+  return runGeneratorInStore(storage, gate, make);
 }

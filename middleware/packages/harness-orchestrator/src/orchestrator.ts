@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_AGENT_IDENTITY, withIdentityRules } from './management/agentIdentityPrompt.js';
+import type { Contribution } from '@idaria/plugin-api';
 import type { Pool } from 'pg';
 import {
   mcpDomainForServer,
@@ -299,6 +300,7 @@ import { TurnRecordWriter, type TurnFacts, type TurnRow } from './turnRecordWrit
 import {
   CONSULT_TOOL_NAME,
   createConsultTool,
+  failedContributionsField,
   createConsultationTurnState,
   splitContributionModelText,
   type ConsultationPort,
@@ -3422,6 +3424,11 @@ export class Orchestrator {
   private readonly disclosureSeen: DisclosureSeenStore;
   /** #2085 — one side-channel collector per verifier-bound request. */
   private readonly requestDataCollectors = new WeakMap<ToolReplayLedger, TurnDataCollector>();
+  /**
+   * ADR-0379 — a verifier re-entry replays `consult` without running it, so
+   * the contributions belong to the request, not to one pass of it.
+   */
+  private readonly requestContributions = new WeakMap<ToolReplayLedger, Contribution[]>();
   /** #2087 — `per_conversation` marker state; process-local, a restart marks again. */
   private readonly disclosureMarkers: DisclosureMarkerStore;
   /** #579 — org security posture setup (undefined → shipping default `auto`). */
@@ -4575,7 +4582,7 @@ export class Orchestrator {
    */
   public async cliDiscretionTurnFields(
     input: ChatTurnInput,
-  ): Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor'>> {
+  ): Promise<Pick<TurnContextValue, 'discretion' | 'audienceFloor' | 'consultation'>> {
     const parent = turnContext.current();
     const turnOwner = await resolveTurnOwnerIdentity(this.identityGraph, input, this.identityDirectory?.());
     const runTraceUserId = await resolveRunTraceOwner(
@@ -4585,8 +4592,12 @@ export class Orchestrator {
       turnOwner.originClusterUserId,
     );
     const floorFields = this.audienceFloorFor(input, parent, runTraceUserId);
-    const { discretion } = this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor);
-    return { ...floorFields, discretion };
+    // ADR-0379 — the consultation state too: without the turn's origin no
+    // colleague counts as connected.
+    return {
+      ...floorFields,
+      ...this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor),
+    };
   }
 
   /**
@@ -6346,7 +6357,7 @@ export class Orchestrator {
           ? { canvasSentinelSink: parent.canvasSentinelSink }
           : {}),
         toolReplayLedger,
-        ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor),
+        ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor, boundLedger),
       },
       () => this.closePassOnThrow(undeliveredPass, async () => {
         // W2-1 (#544) — forced replay of the parked MCP tool call, before the
@@ -8319,7 +8330,7 @@ export class Orchestrator {
         ? { canvasSentinelSink: parent.canvasSentinelSink }
         : {}),
       toolReplayLedger,
-      ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor),
+      ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor, boundLedger),
     };
     // `input` is re-bound above (envelope normalisation); capture the final
     // value so the body cannot observe the pre-normalisation message.
@@ -11931,6 +11942,8 @@ export class Orchestrator {
     ownerId: string | undefined,
     /** The turn's audience floor: whose field rights bound the answer (criterion 18). */
     audienceFloor: AudienceFloorProvider | undefined,
+    /** The ledger a verifier bound to the turn's request, if one did. */
+    boundLedger?: ToolReplayLedger,
   ): Pick<TurnContextValue, 'discretion' | 'consultation'> {
     // A turn without origin (web chat, API) is the owner's private context:
     // what it read must not resurface in a room with other readers.
@@ -11964,10 +11977,20 @@ export class Orchestrator {
         resolveFieldClasses: () => fieldClassesForTurn(audienceFloor, seed),
       }),
       consultation: createConsultationTurnState({
+        contributions: this.contributionsOfRequest(boundLedger),
         ...(input.origin ? { origin: input.origin } : {}),
         ...(input.userId ? { userId: input.userId } : {}),
       }),
     };
+  }
+
+  /** One list per request a verifier bound a ledger to; a fresh one for any other turn. */
+  private contributionsOfRequest(boundLedger: ToolReplayLedger | undefined): Contribution[] {
+    const known = boundLedger ? this.requestContributions.get(boundLedger) : undefined;
+    if (known) return known;
+    const contributions: Contribution[] = [];
+    if (boundLedger) this.requestContributions.set(boundLedger, contributions);
+    return contributions;
   }
 
   /** Spec 2042 §5.4 — the turn's delivered contributions onto its result. */
@@ -12023,8 +12046,8 @@ export class Orchestrator {
     turnContext.current()?.dataSideChannel?.withhold();
     console.warn(`[discretion] answer of ${this.agentId} withheld: ${violationSummary(decision).join(', ')}`);
     // Refused as a whole: the result is rebuilt from bookkeeping fields only,
-    // so no attachment, file, card, surface, recall or contribution derived
-    // from the withheld answer goes out with it.
+    // so no attachment, file, card, surface, recall or contribution goes out
+    // with it; only that a colleague could not answer stays (no content).
     return {
       answer: answerWithheldText(locale),
       toolCalls: result.toolCalls,
@@ -12032,6 +12055,7 @@ export class Orchestrator {
       ...(result.turnId !== undefined ? { turnId: result.turnId } : {}),
       ...(result.privacyReceipt !== undefined ? { privacyReceipt: result.privacyReceipt } : {}),
       ...(result.answerSource !== undefined ? { answerSource: result.answerSource } : {}),
+      ...failedContributionsField(result.contributions),
     };
   }
 
@@ -12080,6 +12104,7 @@ export class Orchestrator {
       ...(done.turnId !== undefined ? { turnId: done.turnId } : {}),
       ...(done.privacyReceipt !== undefined ? { privacyReceipt: done.privacyReceipt } : {}),
       ...(done.receiptId !== undefined ? { receiptId: done.receiptId } : {}),
+      ...failedContributionsField(done.contributions),
     };
     return { done: refused, withheld: true };
   }

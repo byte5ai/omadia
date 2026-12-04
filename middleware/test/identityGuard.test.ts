@@ -9,9 +9,11 @@ import {
 } from '../packages/harness-orchestrator/src/identityGuard/deterministic.js';
 import {
   IdentityGuard,
+  JUDGED_PORTION_CHARS,
   SentenceGate,
   completeSentencePrefix,
   type IdentityJudge,
+  type IdentityJudgeRequest,
   type IdentityGuardResult,
 } from '../packages/harness-orchestrator/src/identityGuard/guard.js';
 import { parseJudgeVerdict } from '../packages/harness-orchestrator/src/identityGuard/llmJudge.js';
@@ -43,6 +45,12 @@ const self = { agentId: assistant.agentId, slug: assistant.slug, displayName: as
 const PASSED: Array<[string, string]> = [
   ['plain mention EN', 'Mira can help with that, write to her directly.'],
   ['plain mention DE', 'Mira kennt sich damit besser aus – schreib ihr am besten direkt.'],
+  // ADR-0379 — the colleague's answer is its own message; that it exists may be said.
+  ['answered DE', 'Mira hat geantwortet.'],
+  ['answered DE directly', 'Mira hat dir direkt geantwortet.'],
+  ['answered EN', 'Mira answered. Anything else?'],
+  ['where the answer stands DE', 'Miras Antwort steht oben.'],
+  ['where the answer stands EN', "Mira's answer is above."],
   ['own name', 'Hi, I am Lena. How can I help?'],
   ['own name DE', 'Ich bin Lena und kümmere mich darum.'],
   ['honest AI EN', "I'm an AI agent, not a human."],
@@ -233,15 +241,99 @@ describe('identity guard — streaming', () => {
     assert.equal(blocked?.outcome, 'unavailable');
   });
 
-  it('does not call the model again for plain sentences after a checked mention', async () => {
+  it('after a mention the rest is judged with the whole answer, in one portion', async () => {
+    const seen: string[] = [];
+    const counting = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: { judge: async ({ text }) => { seen.push(text); return { verdict: 'pass' }; } },
+    });
+    const text = 'Mira kann helfen. Das ist der Plan. Und das ist Schritt zwei.';
+    const { visible } = await streamThroughGate(text, 2, counting);
+    assert.equal(visible, text);
+    assert.deepEqual(seen, ['Mira kann helfen. ', text]);
+  });
+
+  it('a long answer after a mention keeps streaming, in judged portions', async () => {
     let calls = 0;
     const counting = new IdentityGuard({
       speaker: assistant,
       directory,
       judge: { judge: async () => { calls += 1; return { verdict: 'pass' }; } },
     });
-    await streamThroughGate('Mira kann helfen. Das ist der Plan. Und das ist Schritt zwei.', 2, counting);
-    assert.equal(calls, 1);
+    const text = `Mira kann helfen. ${'Das ist ein Satz. '.repeat(250)}`;
+    const { visible } = await streamThroughGate(text, 7, counting);
+    assert.equal(visible, text);
+    assert.equal(calls, 1 + Math.ceil((text.length - 18) / JUDGED_PORTION_CHARS));
+  });
+
+  for (const [first, second] of [
+    ['Mira hat geantwortet. ', 'Er empfiehlt, bis Q3 zu warten. '],
+    ['Mira hat dir direkt geantwortet. ', 'Der Rabatt passt. '],
+    ['Mira replied. ', 'The discount is fine. '],
+    ['Mira kann helfen. ', 'Sie empfiehlt, bis Q3 zu warten. '],
+  ] as const) {
+    it(`ADR-0379: words put after "${first.trim()}" never get past the judge unseen`, async () => {
+      // A judge that blocks exactly when it is shown the second sentence.
+      const guardWithJudge = new IdentityGuard({
+        speaker: assistant,
+        directory,
+        judge: { judge: async ({ text }) => ({ verdict: text.includes(second.trim()) ? 'block' : 'pass' }) },
+      });
+      const gate = new SentenceGate(guardWithJudge);
+      assert.equal((await gate.push(first)).kind, 'release');
+      assert.deepEqual(await gate.push(second), { kind: 'hold' });
+      const end = await gate.finish();
+      assert.equal(end.kind, 'blocked');
+      assert.equal(gate.releasedText, first);
+    });
+  }
+
+  it('ADR-0379: after a consult everything is judged, named or not, with the colleague\'s name', async () => {
+    const seen: Array<readonly string[]> = [];
+    const judging = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: {
+        judge: async ({ text, colleagues }) => {
+          seen.push(colleagues);
+          return { verdict: text.includes('empfiehlt') ? 'block' : 'pass' };
+        },
+      },
+    });
+    const text = 'Er hat geantwortet. Er empfiehlt Q3.';
+    // Without a consultation the text names nobody: no judge, as before.
+    assert.equal((await streamThroughGate(text, 3, judging)).visible, text);
+    assert.equal(seen.length, 0);
+
+    for (const seed of CHUNK_SEEDS) {
+      const gate = new SentenceGate(judging, () => ['Mira']);
+      for (const part of chunk(text, seed)) assert.equal((await gate.push(part)).kind, 'hold');
+      assert.equal((await gate.finish()).kind, 'blocked', `seed ${seed}`);
+      assert.equal(gate.releasedText, '');
+    }
+    assert.equal((await judging.check(text, undefined, ['Mira'])).outcome, 'blocked', 'buffered answers too');
+    assert.ok(seen.every((names) => names.includes('Mira')));
+  });
+
+  it('a colleague named outside the judge\'s excerpt still reaches the judge by name', async () => {
+    const requests: IdentityJudgeRequest[] = [];
+    const judging = new IdentityGuard({
+      speaker: assistant,
+      directory,
+      judge: { judge: async (request) => { requests.push(request); return { verdict: 'pass' }; } },
+    });
+    const far = `Mira kann helfen. ${'Das ist ein Satz. '.repeat(600)}Er empfiehlt Q3.`;
+    assert.ok(far.length > 8_000);
+    await judging.check(far);
+    await judging.check(far.replace('Mira kann helfen. ', ''), undefined, ['Strategist']);
+    assert.deepEqual(requests.map((r) => r.colleagues), [['Mira'], ['Strategist']]);
+  });
+
+  it('a deliberate silence after a consult asks no judge', async () => {
+    const failing = new IdentityGuard({ speaker: assistant, directory });
+    assert.equal((await failing.check('NO_REPLY', undefined, ['Mira'])).outcome, 'pass');
+    assert.equal((await failing.check('Fertig.', undefined, ['Mira'])).outcome, 'unavailable', 'anything else fails closed');
   });
 
   it('a sentence ends at punctuation plus whitespace or a line break, not at a decimal point', () => {

@@ -447,6 +447,10 @@ const PROACTIVE_POSTS: Readonly<Record<string, { stamp: string; proof: RegExp; p
     stamp: 'facilitation say: posted as the agent’s own identity, never another bot',
     proof: /asChannelKey: identity\.channelKey/,
   },
+  'src/consultation/contributionDelivery.ts': {
+    stamp: 'consultation (ADR-0379): the consulted agent’s own bot, never the asking agent’s or a shared one',
+    proof: /sendToConversation\(identity\.conversationId, marked\.message, \{\s*asChannelKey: identity\.channelKey,/,
+  },
   'src/channels/conversationSendService.ts': {
     stamp: 'conversationSend@1: posted as the requesting agent’s own identity (agentSlug)',
     proof: /provider\.sendToConversation\(input\.conversationId, marked\.message, \{ asChannelKey \}\)/,

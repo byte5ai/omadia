@@ -120,7 +120,7 @@ export {
   identityRules,
   withIdentityRules,
 } from './management/agentIdentityPrompt.js';
-export { IdentityGuard, SentenceGate, IDENTITY_GUARD_JUDGE_TIMEOUT_MS } from './identityGuard/guard.js';
+export { IdentityGuard, JUDGED_PORTION_CHARS, SentenceGate, IDENTITY_GUARD_JUDGE_TIMEOUT_MS } from './identityGuard/guard.js';
 export type { IdentityGuardResult, IdentityJudge } from './identityGuard/guard.js';
 export { checkIdentityDeterministic } from './identityGuard/deterministic.js';
 export type { GuardDirectoryEntry } from './identityGuard/deterministic.js';
@@ -1209,6 +1209,7 @@ export * from './discretion/seededTurn.js';
 export * from './discretion/fieldRights.js';
 export * from './privacyAudience.js';
 // Spec 2042 §5.4 (#2047) — consultation instead of delegation.
+export * from './routing/routedSender.js';
 export * from './consultation/consultationScope.js';
 export * from './consultation/consultTool.js';
 export * from './discretion/toolFlow.js';

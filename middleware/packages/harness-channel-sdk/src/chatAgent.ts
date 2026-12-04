@@ -813,10 +813,10 @@ export interface ChatTurnInput {
  */
 export interface ChatTurnResult {
   /**
-   * #2047 (spec 2042 §5.4) — colleagues' delivered contributions, in order:
-   * each consulted agent's own block, delivered by the harness from its
-   * output, never reworded by the speaking agent. `toSemanticAnswer` forwards
-   * it to `SemanticAnswer.contributions`.
+   * #2047 / ADR-0379 — colleagues' contributions that travel with this answer
+   * (web personas, failures), in order, taken by the harness from their own
+   * output. `toSemanticAnswer` forwards it to `SemanticAnswer.contributions`;
+   * see there for how a channel shows them.
    */
   contributions?: readonly Contribution[];
   answer: string;
@@ -1425,7 +1425,7 @@ export type ChatStreamEvent =
        */
       agentsConsulted?: AgentConsultation[];
       /**
-       * #2047 — colleagues' delivered contributions of this turn; the
+       * #2047 — colleagues' contributions that travel with this answer; the
        * streaming twin of {@link ChatTurnResult.contributions}.
        */
       contributions?: readonly Contribution[];

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — superseded in part by [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) (delivery: a consulted agent answers through its own identity, or is not consulted)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77
