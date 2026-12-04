@@ -12,6 +12,12 @@ export interface RoutedSender {
   readonly channelType: string;
   /** Absent: the channel named nobody. */
   readonly principal?: string;
+  /**
+   * ADR-0389 — the room the turn was routed in, as the router read it
+   * (`routeRoomOf`). Room access counts only here. Absent = no room known:
+   * nobody has room access in this turn.
+   */
+  readonly room?: { readonly conversationId?: string; readonly scopeId?: string };
 }
 
 const routedSenders = processWideStore<RoutedSender>('idaria.routing.sender');

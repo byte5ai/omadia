@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0389](0389-inviting-an-agent-into-a-room-lets-the-people-in-that-room-use-it-there.md) (items 8 and 9: a person who has the lead through a room counts as a person who may use it there)
 
 - **Date:** 2026-12-04
 - **Deciders:** Marcel Wege (owner), kernel maintainers

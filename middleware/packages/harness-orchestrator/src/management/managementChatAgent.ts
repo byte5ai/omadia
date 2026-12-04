@@ -29,6 +29,8 @@ export interface ManagementTurnContext {
   readonly principal?: string;
   readonly locale?: string;
   readonly selection?: AgentSelectionService;
+  /** ADR-0389 — the room the router read for this turn; carried to the routed sender. */
+  readonly room?: RoutedSender['room'];
   /**
    * Spec 2042 §5.3 — the turn arrived through this agent's OWN bot. Routing
    * gives that bot to its agent before any selection, so `/agent` here would
@@ -90,6 +92,7 @@ export function managementChatAgent(
   const sender: RoutedSender = {
     channelType: context.channelType,
     ...(context.principal !== undefined ? { principal: context.principal } : {}),
+    ...(context.room !== undefined ? { room: context.room } : {}),
   };
   // The sender's language reaches the agent's own notices (identity guard).
   const withLocale = <I extends { locale?: string }>(input: I): I =>

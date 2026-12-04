@@ -123,6 +123,14 @@ export interface ConsultationBrokerDeps {
    */
   readonly isAvailableTo?: (agentId: string, sender: RoutedSender) => boolean;
   /**
+   * ADR-0389 item 6 — was the agent given to this sender in the room the
+   * turn was routed in (`sender.room`), by a giver who may still use it?
+   * Asked only with a room; counts wherever the broker asks whether a person
+   * may use an agent: the sender, and every person on a shared room's
+   * roster. Absent = nobody has room access.
+   */
+  readonly hasRoomAccess?: (agentId: string, sender: RoutedSender) => boolean;
+  /**
    * ADR-0387 — does `leadAgentId` lead `memberAgentId` directly (one edge of
    * the org chart, this direction)? Read fresh on every call. Absent, `false`
    * or a failed lookup = no team: ADR-0018 and ADR-0382 apply unchanged.
@@ -314,8 +322,11 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     message,
   });
 
+  // ADR-0389 — in the room the turn was routed in, room access counts like
+  // availability; outside it (no room) nothing changes.
   const isAvailableTo = (agentId: string, sender: RoutedSender): boolean =>
-    deps.isAvailableTo?.(agentId, sender) === true;
+    deps.isAvailableTo?.(agentId, sender) === true ||
+    (sender.room !== undefined && deps.hasRoomAccess?.(agentId, sender) === true);
 
   async function finishCall(callId: string, { status, outcome, toTurnId }: Said['ledger']): Promise<void> {
     await deps.store
@@ -579,6 +590,8 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       return isAvailableTo(from.agent.id, {
         channelType: sender.channelType,
         ...(address ? { principal: `user:${address.trim().toLowerCase()}` } : {}),
+        // ADR-0389 — a person the lead was given to in this room counts.
+        ...(sender.room !== undefined ? { room: sender.room } : {}),
       });
     });
   }

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — superseded in part by [ADR-0386](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md) (item 4: inside a lead's coupled room a member may be addressed without its own availability) and by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (item 4: a member asked by its lead is not checked against its own availability)
+Accepted — superseded in part by [ADR-0386](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md) (item 4: inside a lead's coupled room a member may be addressed without its own availability) and by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (item 4: a member asked by its lead is not checked against its own availability) and by [ADR-0389](0389-inviting-an-agent-into-a-room-lets-the-people-in-that-room-use-it-there.md) (item 4: in a room an agent was invited into, the people the inviter gave it to may use it there)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77
