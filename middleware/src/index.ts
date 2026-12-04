@@ -175,6 +175,7 @@ import {
   BASE_MODULE_TOOL_NAMES,
   emitterOf,
   setRoleMembership,
+  setRoomAccess,
   setTeamRoomAccess,
   speakerFor,
   speakerOf,
@@ -774,6 +775,10 @@ import { CoupledRooms } from './agentTeams/coupledRooms.js';
 import { teamPairsOf } from './agentTeams/teamView.js';
 import { OperatorInstallIntents } from './agentTeams/operatorInstallIntents.js';
 import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
+import { RoomAccess } from './agentTeams/roomAccess.js';
+import { RoomAccessIndex } from './agentTeams/roomAccessIndex.js';
+import { RoomAccessStore } from './agentTeams/roomAccessStore.js';
+import { createOperatorAgentRoomAccessRouter } from './routes/operatorAgentRoomAccess.js';
 import {
   KERNEL_TEAMS_CO_INVITE_OWNER,
   TEAMS_CHANNEL_TYPE,
@@ -1840,6 +1845,24 @@ async function main(): Promise<void> {
       new ManagementRouter({ view }).isAvailable(agent, sender)
     );
   };
+  // ADR-0389 — room access: may this sender use the agent in the room the
+  // turn was routed in because a person who may use it gave it to them
+  // there? Asked by the consultation broker; the router asks the same
+  // installed question itself. Never asked for who may GIVE an agent.
+  const hasRoomAccessTo = (
+    agentId: string,
+    sender: { channelType: string; principal?: string; room?: { conversationId?: string; scopeId?: string } },
+  ): boolean => {
+    const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
+    const agent = view?.agentById(agentId);
+    return (
+      view !== undefined &&
+      agent !== undefined &&
+      !agent.deleted &&
+      agent.status === ADDRESSABLE_STATUS &&
+      new ManagementRouter({ view }).hasRoomAccess(agent, sender)
+    );
+  };
   // ADR-0384 / ADR-0386 / ADR-0387 — agent teams: read by the operator
   // routes, by the co-invitation, and by the consultation broker for two
   // questions: does the asking agent lead the asked one, and which pairs is
@@ -1857,6 +1880,7 @@ async function main(): Promise<void> {
     getDelivery: () => contributionDeliveryRef.current,
     // The same availability routing applies (spec 2042 §5.3).
     isAvailableTo: isAgentAvailableTo,
+    hasRoomAccess: hasRoomAccessTo,
     leadsMember: (lead, member) => agentTeamStore.isLeadOf(lead, member),
     listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),
     // The plugins behind the base modules (`memory`, …), which every agent holds.
@@ -1877,6 +1901,44 @@ async function main(): Promise<void> {
   const coupledRooms = new CoupledRooms({ store: agentTeamStore, log: (m) => console.log(m) });
   coupledRooms.start();
   setTeamRoomAccess((agentId, channelType, room) => coupledRooms.leadsOf(channelType, room, agentId));
+  // ADR-0389 — room access: one in-memory index routing reads (installed
+  // question, like the coupled rooms), and the grant/reconcile/end logic the
+  // co-invitation hands every invitation and membership change to.
+  const roomAccessStore = new RoomAccessStore(() => serviceRegistry.get<Pool>('graphPool'));
+  const roomAccessIndex = new RoomAccessIndex({ store: roomAccessStore, log: (m) => console.log(m) });
+  roomAccessIndex.start();
+  setRoomAccess((agentId, channelType, room, principal) => roomAccessIndex.giversOf(agentId, channelType, room, principal));
+  const roomAccess = new RoomAccess({
+    store: roomAccessStore,
+    // The presence row takes what an invitation came to; it gives nobody anything.
+    presence: {
+      note: (channelType, conversationId, agentId, result) =>
+        agentTeamStore.noteRoomAccess(channelType, conversationId, agentId, result),
+      noteUncovered: (channelType, rooms, agentId, people) =>
+        agentTeamStore.noteRoomAccessUncovered(channelType, rooms, agentId, people),
+      presentIn: (channelType, rooms) => agentTeamStore.presentIn(channelType, rooms),
+    },
+    getRoster: (channelType, conversationId, opts) => conversationRosterRegistry.getRoster(channelType, conversationId, opts),
+    agentById: (agentId) => {
+      const agent = serviceRegistry
+        .get<MultiOrchestratorRegistry>('orchestratorRegistry')
+        ?.routingView()
+        .agentById(agentId);
+      return agent && !agent.deleted ? { id: agent.id, slug: agent.slug } : undefined;
+    },
+    ownChannelKey: (slug, channelType) =>
+      serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.channelIdentityFor(slug, channelType)
+        ?.channelKey,
+    identityOwnerFor: (channelType, channelKey) =>
+      serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.identityOwnerFor(channelType, channelKey),
+    // Own availability only: what was handed on cannot be handed on again.
+    mayGive: (agentId, sender) => isAgentAvailableTo(agentId, sender),
+    onChanged: () => roomAccessIndex.refresh(),
+    audit: async (entry) => {
+      await adminAudit?.record(entry);
+    },
+    log: (m) => console.log(m),
+  });
   // ADR-0386 — the co-invitation of a team when its lead's own bot is added
   // to a conversation.
   // ADR-0386 — an install the kernel does for an operator has that operator
@@ -1922,6 +1984,7 @@ async function main(): Promise<void> {
       return agent !== undefined && !agent.deleted && agent.status === ADDRESSABLE_STATUS;
     },
     onRoomsChanged: () => coupledRooms.refresh(),
+    roomAccess,
     providerFor: (channelType) => coInviteProviderRegistry.get(channelType),
     // ADR-0300 — a Teams person is known by the Entra directory the Teams
     // plugin feeds; the kernel asks nobody else who an object id is.
@@ -5527,6 +5590,17 @@ async function main(): Promise<void> {
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },
+    }),
+  );
+  // ADR-0389 — room access. Same auth gate, a router of its own.
+  app.use(
+    '/api/v1/operator',
+    requireAuth,
+    createOperatorAgentRoomAccessRouter({
+      getConfigStore: () => serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
+      roomAccess,
+      roomsOf: (agentId) => agentTeamStore.roomAccessOf(agentId),
+      openOf: (agentId) => roomAccessStore.openOfAgent(agentId),
     }),
   );
   // ADR-0384 — agent teams. Same auth gate, a router of its own.
