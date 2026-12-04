@@ -15,8 +15,8 @@
 // `manage_routine` tool. The seed therefore asks the default agent in a web
 // chat to create it, which needs a working LLM key. `--skip-routine` leaves it out.
 import { connect, KernelError } from './kernel-client.mjs';
+import { ensureLlm } from './kernel-ops.mjs';
 
-const LLM_WAIT_MS = 60_000;
 const ROUTINE_TURN_TIMEOUT_MS = 240_000;
 const SEED_CHAT_SESSION = 'idaria-dev-seed';
 
@@ -103,34 +103,7 @@ const WORKFORCE = {
 
 const log = (msg) => console.log(`[seed] ${msg}`);
 const warn = (msg) => console.warn(`[seed] ⚠ ${msg}`);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const enc = encodeURIComponent;
-
-async function ensureLlm(k) {
-  try {
-    await k.get('/api/v1/operator/agents');
-    return;
-  } catch (err) {
-    if (!(err instanceof KernelError) || err.status !== 503) throw err;
-  }
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!key) {
-    throw new Error('the agent routes need an LLM provider: set ANTHROPIC_API_KEY in dev.env (or connect one under Admin → LLM access) and run seed again');
-  }
-  log('agent runtime has no LLM key yet; saving ANTHROPIC_API_KEY from dev.env through admin settings');
-  await k.patch('/api/v1/admin/settings', { changes: [{ key: 'ANTHROPIC_API_KEY', value: key }] });
-  const deadline = Date.now() + LLM_WAIT_MS;
-  while (Date.now() < deadline) {
-    await sleep(2000);
-    try {
-      await k.get('/api/v1/operator/agents');
-      return;
-    } catch (err) {
-      if (!(err instanceof KernelError) || err.status !== 503) throw err;
-    }
-  }
-  throw new Error('agent runtime still unavailable after saving the key; check `idaria-dev logs middleware`');
-}
 
 async function ensureAgent(k, agent) {
   const body = {
@@ -243,7 +216,7 @@ async function ensureRoutine(k, routine) {
 async function main() {
   const skipRoutine = process.argv.includes('--skip-routine');
   const k = await connect();
-  await ensureLlm(k);
+  await ensureLlm(k, log);
 
   const catalog = await k.get('/api/v1/operator/agents/plugin-catalog');
   const grantable = new Set(catalog.items.filter((i) => i.capability).map((i) => i.id));

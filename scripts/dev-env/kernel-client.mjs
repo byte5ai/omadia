@@ -72,6 +72,19 @@ class KernelClient {
     return parsed;
   }
 
+  /** Sends `bytes` as the raw request body (the avatar upload takes no JSON). */
+  async postRaw(path, bytes, contentType, { timeoutMs = 60_000 } = {}) {
+    const res = await fetch(`${this.baseUrl}${path}`, {
+      method: 'POST',
+      headers: { cookie: this.cookie, accept: 'application/json', 'content-type': contentType },
+      body: bytes,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const parsed = res.status === 204 ? null : await readBody(res);
+    if (!res.ok) throw new KernelError('POST', path, res.status, parsed);
+    return parsed;
+  }
+
   get(path, opts) { return this.request('GET', path, undefined, opts); }
   post(path, body, opts) { return this.request('POST', path, body, opts); }
   put(path, body, opts) { return this.request('PUT', path, body, opts); }

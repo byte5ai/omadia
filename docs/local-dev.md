@@ -52,6 +52,7 @@ Datenbank-URL.
 | `idaria-dev down` | stoppt, Daten bleiben |
 | `idaria-dev reset [--kernel …]` | löscht beide Volumes, startet neu, verbindet Teams (falls konfiguriert) und spielt den Seed ein |
 | `idaria-dev seed [--skip-routine]` | Seed einspielen oder nachziehen (idempotent) |
+| `idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--lead-for-everyone] [--teams]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
 | `idaria-dev ui <idaria-admin-worktree>` | Admin-UI per `next dev` gegen den lokalen Kernel |
 | `idaria-dev status` / `logs [middleware]` / `psql` | Zustand, Logs, SQL-Konsole zum Lesen |
 
@@ -101,6 +102,68 @@ Zwei Eigenheiten des Kernels, die der Seed berücksichtigt:
 Die Agenten-Routen antworten ohne LLM-Key mit 503. Ein Key, der erst nach dem ersten Start in
 `dev.env` landet, erreicht den Agenten-Laufzeit-Vault nicht von selbst; `seed` speichert ihn
 dann über die Admin-Einstellungen.
+
+## Szenario „Geschäftsführung mit Team“
+
+`scripts/dev-env/scenario.mjs` (`idaria-dev scenario`) legt drei Agenten über die Operator-API
+an und ist idempotent. Die Daten stehen oben in der Datei (`SCENARIO`).
+
+| Agent | Bereich | Persönlichkeit | Odoo |
+|---|---|---|---|
+| Geschäftsführung (`geschaeftsfuehrung`) | Geschäftsführung | knapp, entscheidungsorientiert, fragt ihr Team | keins |
+| Buchhalter (`buchhalter`) | Finanzen | genau, zahlenorientiert, nennt nichts ohne Beleg | `@idaria/agent-odoo-accounting` |
+| HR (`hr`) | Personal | zugewandt, diskret bei Personaldaten | `@idaria/agent-odoo-hr`, dazu der Privacy Guard |
+
+Die Geschäftsführung leitet das Team Buchhalter und HR (ADR 0384). Die Team-Zuordnung ist die
+Rückfrage-Freigabe (ADR 0387): Das Skript setzt für die beiden Kanten weder Schalter noch
+Freigaben und nimmt solche aus früheren Läufen zurück. Ein Mitglied antwortet als es selbst
+(ADR 0379) mit seinen eigenen Rechten; die Leitung hält keine Systeme ihres Teams. Die
+Geschäftsführung ist kein Erstkontakt: Erreichbar ist sie nur für benannte Personen (der lokale
+Admin, dazu die E-Mail-Adressen aus `IDARIA_DEV_SCENARIO_LEAD_PEOPLE` in `dev.env`) und nur in
+Teams und im Web-Chat. „Für alle, alle Kanäle“ gibt es nur mit dem Schalter
+`--lead-for-everyone`. Buchhalter und HR sind für niemanden direkt erreichbar: Man erreicht
+das Team über die Leitung. Auf einem Kernel ohne Team-Beziehung kann die Leitung
+deshalb niemanden fragen.
+
+Profilbilder: `scripts/dev-env/avatars.mjs` zeichnet je Agent eine schlichte Büste (PNG, ohne
+Abhängigkeiten, keine Fotos, kein externer Dienst). Das Skript lädt sie als rohen Body nach
+`POST …/agents/<slug>/identity/avatar` (PNG, JPEG oder WebP, höchstens 2 MB; der Kernel leitet
+das 192-px-Icon ab). Hat ein Agent schon ein Bild, bleibt es; `--refresh-avatars` lädt neu.
+
+Schalter für Prüfungen: `--only-for hr=user:<e-mail>` macht einen Szenario-Agenten nur für
+diese eine Person erreichbar (ein Lauf ohne Schalter stellt den Standard wieder her). `--teams`
+startet für alle drei die Teams-Identität im Team `IDARIA_DEV_TEAMS_TEAM_ID`
+(`POST …/agents/<slug>/teams-identity`); das legt Entra-Apps und Bots im Tenant an und gehört
+deshalb nie zum Standardlauf. Voraussetzungen: `docs/teams-multi-agent-identities.md` §2.
+
+Odoo: Das Skript installiert `@idaria/integration-odoo` und die beiden Tool-Pakete aus der
+Registry und trägt die Verbindung aus `IDARIA_DEV_ODOO_URL`, `_DB`, `_LOGIN`, `_API_KEY`
+(`dev.env`) ein. Alle drei Pakete lesen nur; das HR-Paket sperrt Gehälter und private Daten
+serverseitig. Ohne diese Werte, oder mit `--skip-odoo`, entstehen die Agenten ohne Odoo-Werkzeuge:
+Der Connector lässt sich ohne Verbindung nicht installieren, und die Tool-Pakete hängen an ihm.
+Sind die Werte später da, zieht ein erneuter Lauf Installation und Freigaben nach.
+
+Das Skript gibt jeden schreibenden Operator-Aufruf nummeriert aus (`[api] 01 POST …`). Die
+Reihenfolge ist: Plugins installieren, dann je Agent anlegen → Identität → Plugin-Freigaben →
+Erreichbarkeit, danach die Team-Beziehung Geschäftsführung → Buchhalter, HR
+(`PUT …/agents/<leitung>/team/members/<mitglied>`), sofern der Kernel sie kennt; sonst meldet
+es das. Die Seed-Agenten fasst es nicht an.
+
+### Zweite Umgebung neben `idaria-dev`
+
+Selten nötig. Eine weitere Umgebung bekommt ein eigenes Verzeichnis und in dessen `dev.env`
+einen eigenen Compose-Projektnamen und eigene Ports:
+
+~~~bash
+export IDARIA_DEV_HOME=~/.idaria-zwei
+idaria-dev up          # legt dev.env an und bricht ab, solange IDARIA_DEV_PROJECT fehlt;
+                       # dort IDARIA_DEV_PROJECT=idaria-zwei und IDARIA_DEV_KERNEL_PORT /
+                       # _PG_PORT / _UI_PORT eintragen, dann erneut up
+~~~
+
+Ein anderes Verzeichnis als `~/.idaria-dev` ohne `IDARIA_DEV_PROJECT` lehnt das Skript ab: Es
+würde sonst die geteilte Instanz `idaria-dev` neu aufbauen (`up`) oder löschen (`reset`). Zwei
+Verzeichnisse mit demselben Projektnamen teilen sich Container und Daten.
 
 ## Teams-Anbindung „idaria-dev“
 
@@ -208,6 +271,7 @@ läuft.
 | ngrok: `ERR_NGROK_121` (agent too old) | `brew upgrade --cask ngrok` |
 | Teams: `401` / `Invalid AppId passed on token` | Bot-ID/Secret im Connector passen nicht zur Azure-Bot-Ressource, oder `MICROSOFT_APP_TYPE` nicht SingleTenant: `idaria-dev up && idaria-dev teams` |
 | Teams: App-Upload abgelehnt | Sideloading im Tenant aus, oder Version nicht erhöht (`IDARIA_DEV_APP_REVISION`) |
+| Teams: Rückfrage endet mit `not_connected`, Tab-Dialog zeigt `public_path.not_granted`, Log „declares `permissions.sql` but the operator has not granted it“ | dem Plugin `@idaria/channel-teams` fehlen die Freigaben für Datenbank und `/p/channel-teams`. Eine Installation oder ein Paket-Upload erteilt sie nicht: `idaria-dev teams` holt sie nach (`ensureDeclaredGrants`), sonst Store → Plugin → Permissions. Nach jedem Plugin-Upload prüfen: `GET /api/v1/admin/runtime/installed/<id>/grants`, Feld `missing` |
 | Teams: Bot antwortet „nicht verfügbar“ | Standard-Agent für `teams` fehlt oder ist nicht für dich verfügbar: `idaria-dev seed` |
 | `next dev` startet mit falscher Node-Version | Node 22 per nvm installieren (`nvm install 22`); das Skript nimmt die neueste 22.x |
 
