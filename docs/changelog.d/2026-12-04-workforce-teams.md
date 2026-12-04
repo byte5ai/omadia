@@ -32,6 +32,10 @@ display_name, short_description, accent_color, avatar: { etag, url } | null }` p
 same values as `GET …/:slug/identity` resolves, so the org chart draws its cards without one
 request per agent. The single-agent route is unchanged.
 
+A person Teams names only by Entra object id is identified through the kernel's Entra directory
+(ADR-0300); someone it does not know is matched by nothing but "everyone", and the record says
+so.
+
 For Microsoft Teams the kernel provides the capability itself, because it provisions the
 agents' Teams apps: a member's app is installed into the team (`scopeId` of the event) or the
 chat through the same store and runner as `POST …/agents/:slug/teams`, only when the app is

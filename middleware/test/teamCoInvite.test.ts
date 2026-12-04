@@ -27,6 +27,8 @@ interface World {
   /** agents only this principal may address */
   readonly onlyFor?: Readonly<Record<string, string>>;
   readonly provider?: ((request: CoInviteRequest) => Promise<CoInviteOutcome>) | null;
+  /** what the kernel knows about people: channel user id → e-mail */
+  readonly directory?: Readonly<Record<string, string>> | 'down';
 }
 
 function setup(world: World) {
@@ -80,6 +82,10 @@ function setup(world: World) {
       return only === undefined || only === sender.principal;
     },
     providerFor: (type) => (type === CHANNEL ? provider : undefined),
+    emailOfChannelUser: async (_type, user) => {
+      if (world.directory === 'down') throw new Error('directory down');
+      return world.directory?.[user.id];
+    },
     audit: async (entry) => {
       audits.push(entry);
     },
@@ -185,6 +191,36 @@ describe('team co-invitation', () => {
     assert.equal(t.statusOf('management', 'accounting'), 'invited', 'available to everyone');
     assert.equal(t.statusOf('management', 'hr'), 'not_available', 'named people only, and nobody is named');
     assert.equal(t.records.get('management>accounting')?.invitedBy, null);
+  });
+
+  it('knows a person the channel named without an e-mail from the kernel\'s own directory', async () => {
+    const t = setup({
+      ...TEAM,
+      onlyFor: { hr: 'user:marta@example.org' },
+      directory: { 'oid-marta': 'Marta@Example.org' },
+    });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: { kind: 'teams-aad', id: 'oid-marta' } }));
+    assert.equal(t.statusOf('management', 'hr'), 'invited');
+    assert.equal(t.records.get('management>hr')?.invitedBy, 'user:marta@example.org');
+  });
+
+  it('fails closed for a person nobody can identify, and tells the operator why', async () => {
+    for (const directory of [{}, 'down'] as const) {
+      const t = setup({ ...TEAM, onlyFor: { hr: 'user:marta@example.org' }, directory });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { addedBy: { kind: 'teams-aad', id: 'oid-marta' } }));
+      assert.equal(t.statusOf('management', 'accounting'), 'invited', 'available to everyone');
+      const hr = t.records.get('management>hr');
+      assert.equal(hr?.status, 'not_available');
+      assert.match(hr?.detail ?? '', /not known to this instance by e-mail/);
+      assert.equal(hr?.invitedBy, 'user:teams-aad:oid-marta');
+      assert.deepEqual(t.requests.map((r) => r.memberChannelKey), ['bot:acc']);
+    }
+  });
+
+  it('gives no reason beyond the rule when the person is known and simply may not address the member', async () => {
+    const t = setup({ ...TEAM, onlyFor: { hr: 'user:someone-else@example.org' } });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    assert.equal(t.records.get('management>hr')?.detail, null);
   });
 
   it('never replaces a member that has no bot of its own', async () => {

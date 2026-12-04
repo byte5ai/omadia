@@ -66,6 +66,13 @@ Chosen option: **A**.
      The person is `addedBy` of the event as a routing principal. When the channel names no
      inviter, only a member available to everyone passes. Otherwise: `not_available`, and the
      channel is not asked.
+   - **Who the person is.** A channel that verified the person's e-mail states it, and the
+     principal is `user:<e-mail>` as for a routed turn. Teams names the inviter by Entra
+     object id only. The kernel then asks what it already knows about people, the Entra
+     directory of ADR-0300 (an active, enabled person with that object id), and no plugin.
+     A person it cannot identify keeps the channel's own id (`user:teams-aad:<oid>`), which a
+     named availability rarely holds: fail closed. The record then says in `detail` that the
+     person is not known by e-mail, so the operator reads why a member stayed out.
    - **Own bot.** The member needs a bot of its own on that channel type that the registry
      serves. Otherwise: `no_own_bot`.
    - **Capability.** The channel type needs a `ConversationCoInviteProvider`. Otherwise:
@@ -153,13 +160,14 @@ hand-maintained list. So the kernel registers the `teams` provider itself:
 - The run is awaited within the kernel's bound. A run that takes longer is recorded `failed`
   and becomes `invited` when the member's `bot_added` arrives (item 4).
 
-**The Teams plugin's own auto-invite.** `idaria-channel-teams` (0.44.1) already installs agent
-apps when its bot is added to a team: every app listed in its `teams_agent_apps` setting, for
-whoever added the bot, whatever the agents' availability (`TeamsAgentInstaller`, #860 W2). That
-predates the team relation and is configured in the plugin, not derived from the workforce.
-This record does not change it. Once the plugin offers the capability above, the two overlap,
-and the plugin setting should give way to the team; that is a decision for the plugin's
-change, noted in the roadmap.
+**The Teams plugin's own auto-invite is removed.** Up to 0.52.0 `idaria-channel-teams`
+installed every agent app listed in its `teams_agent_apps` setting when its bot was added to a
+team, for whoever added the bot, whatever the agents' team or availability (#860 W2). Two rules
+for the same moment would bring agents the team rule leaves out, so the plugin drops the
+setting, its installer and its result card (0.53.0); the team is the only rule. Owner decision
+of 2026-12-04, on the owner's statement that `teams_agent_apps` is configured on no instance;
+that was not verified against the instances. An instance that did rely on it gets the same
+effect by putting those agents into the team of the agent that is invited.
 
 ### Consequences
 

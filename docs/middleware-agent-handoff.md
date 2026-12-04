@@ -199,7 +199,9 @@ src/
   Teams stellt der Kernel den Provider selbst (`src/agentTeams/teamsCoInviteProvider.ts`): Er
   installiert die App des Mitglieds über denselben Store und Runner wie
   `POST …/agents/:slug/teams` in das Team (`scopeId` des Ereignisses) oder den Chat, nur für Apps,
-  die schon im Tenant-Katalog liegen. Die übrigen Kanal-Plugins liefern `botChannelKey` und
+  die schon im Tenant-Katalog liegen. Die einladende Person erkennt der Kernel bei Teams über
+  sein Entra-Verzeichnis (`directory_people`, ADR-0300); unbekannt heißt: nur für alle
+  verfügbare Mitglieder kommen mit, der Grund steht im Protokoll. Die übrigen Kanal-Plugins liefern `botChannelKey` und
   einen Provider noch nicht (siehe §13).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)

@@ -15,6 +15,7 @@ import {
   channelUserPrincipal,
   normalizeAgentIdentityKey,
   type BotAddedEvent,
+  type ChannelUserRef,
   type CoInviteOutcome,
   type ConversationCoInviteProvider,
   type ConversationMembershipEvent,
@@ -57,10 +58,24 @@ export interface TeamCoInviteDeps {
   /** Availability routing (ADR-0012 item 4): enabled, the channel, then the person. */
   readonly isAvailableTo: (agentId: string, sender: { channelType: string; principal?: string }) => boolean;
   readonly providerFor: (channelType: string) => ConversationCoInviteProvider | undefined;
+  /**
+   * The verified e-mail of a person the channel named without one, from what
+   * the kernel already knows about people (the Entra directory, ADR-0300).
+   * `undefined` = not known; the person is then matched by the channel's own
+   * id only, which a named availability rarely holds. Never a guess.
+   */
+  readonly emailOfChannelUser?: (channelType: string, user: ChannelUserRef) => Promise<string | undefined>;
   readonly audit?: (entry: AuditEntryInput) => Promise<void>;
   readonly log?: (message: string) => void;
   readonly inviteTimeoutMs?: number;
   readonly now?: () => number;
+}
+
+/** Who added the lead, as far as the kernel can tell. */
+interface Inviter {
+  readonly principal?: string;
+  /** Why the person could not be identified by e-mail; `null` when they were. */
+  readonly unidentified: string | null;
 }
 
 export interface TeamCoInviteOutcome {
@@ -137,7 +152,8 @@ export class TeamCoInvite {
     if (!lead) return [];
 
     const existing = await this.deps.store.invitesIn(channelType, conversationId);
-    const principal = event.addedBy ? channelUserPrincipal(event.addedBy) : undefined;
+    const inviter = await this.inviterOf(channelType, event.addedBy);
+    const principal = inviter.principal;
     const invitedBy = principal ?? null;
 
     // The bot that just arrived may itself be a member the kernel (or, after
@@ -179,7 +195,7 @@ export class TeamCoInvite {
       const flight = this.key(channelType, conversationId, member.id);
       this.inFlight.add(flight);
       try {
-        const result = await this.inviteMember(event, lead, leadChannelKey, member, principal);
+        const result = await this.inviteMember(event, lead, leadChannelKey, member, inviter);
         const record = await this.deps.store.recordInvite({
           channelType,
           conversationId,
@@ -204,14 +220,17 @@ export class TeamCoInvite {
     lead: CoInviteAgent,
     leadChannelKey: string,
     member: CoInviteAgent,
-    principal: string | undefined,
+    inviter: Inviter,
   ): Promise<{ status: TeamInviteStatus; detail: string | null; inviteUrl: string | null }> {
     const channelType = event.channelType ?? '';
     const none = { detail: null, inviteUrl: null };
+    const principal = inviter.principal;
     // Availability decides first: who may not address the member does not get
     // it brought into their conversation (ADR-0012 item 4, ADR-0382).
     if (!this.deps.isAvailableTo(member.id, { channelType, ...(principal !== undefined ? { principal } : {}) })) {
-      return { status: 'not_available', ...none };
+      // The operator reads why: a person the kernel could not identify is
+      // matched by nothing but "everyone".
+      return { status: 'not_available', detail: inviter.unidentified, inviteUrl: null };
     }
     const memberChannelKey = this.deps.ownChannelKey(member.slug, channelType);
     if (memberChannelKey === undefined) return { status: 'no_own_bot', ...none };
@@ -247,6 +266,29 @@ export class TeamCoInvite {
       );
       return { status: 'failed', detail: clip(err instanceof Error ? err.message : String(err)), inviteUrl: null };
     }
+  }
+
+  /**
+   * The routing principal of the person who added the lead. A channel that
+   * verified an e-mail states it; otherwise the kernel's own knowledge of
+   * people is asked. Fails closed: an unknown person keeps the channel's id.
+   */
+  private async inviterOf(channelType: string, addedBy: ChannelUserRef | undefined): Promise<Inviter> {
+    if (!addedBy) return { unidentified: 'the channel did not say who added the agent' };
+    if (addedBy.email?.includes('@')) return { principal: channelUserPrincipal(addedBy), unidentified: null };
+    let email: string | undefined;
+    try {
+      email = await this.deps.emailOfChannelUser?.(channelType, addedBy);
+    } catch (err) {
+      this.deps.log?.(
+        `[team-invite] could not look up who added an agent on ${channelType}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+    if (email?.includes('@')) return { principal: channelUserPrincipal({ ...addedBy, email }), unidentified: null };
+    return {
+      principal: channelUserPrincipal(addedBy),
+      unidentified: 'the person who added the agent is not known to this instance by e-mail; only agents available to everyone come along',
+    };
   }
 
   private async auditOutcomes(

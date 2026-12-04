@@ -1859,6 +1859,14 @@ async function main(): Promise<void> {
         ?.channelKey,
     isAvailableTo: isAgentAvailableTo,
     providerFor: (channelType) => coInviteProviderRegistry.get(channelType),
+    // ADR-0300 — a Teams person is known by the Entra directory the Teams
+    // plugin feeds; the kernel asks nobody else who an object id is.
+    emailOfChannelUser: async (_channelType, user) => {
+      if (user.kind !== 'teams-aad') return undefined;
+      const person = await directoryStore?.findActiveByObjectId(user.id.toLowerCase());
+      if (!person || !person.accountEnabled) return undefined;
+      return person.mail ?? person.upn ?? undefined;
+    },
     audit: async (entry) => {
       await adminAudit?.record(entry);
     },
