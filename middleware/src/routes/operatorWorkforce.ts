@@ -61,6 +61,8 @@ interface WorkforcePlanResponse {
   readonly issues: readonly WorkforcePlanIssue[];
   /** Empty while an issue blocks the plan. */
   readonly steps: readonly WorkforceStep[];
+  /** ADR-0387 — on this instance a team lets the lead ask its direct members; the preview explains a team with it. */
+  readonly team_consultation: boolean;
   /** What the plan would overwrite on agents that exist; only confirmed fields are in a step. */
   readonly proposals: readonly WorkforceIdentityProposal[];
   /** What the preview says about each capability the plan names. */
@@ -84,6 +86,7 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     plan,
     issues,
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
+    team_consultation: inventory.teamConsultation,
     proposals: plan ? identityProposals(plan, inventory) : [],
     capabilities: inventory.capabilities
       .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))
