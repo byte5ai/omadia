@@ -132,11 +132,23 @@ function grants(denied?: string): MemberBaselineGrantStore {
 
 /** Anna consults Ben; both run with the real shield. `denied` loses the field right. */
 async function consultation(
-  opts: { readonly denied?: string; readonly group?: boolean; readonly team?: boolean; readonly leadReads?: boolean } = {},
+  opts: {
+    readonly denied?: string;
+    readonly group?: boolean;
+    readonly team?: boolean;
+    readonly leadReads?: boolean;
+    /** What Ben's model writes; default: it repeats the (surrogate) e-mail it was given. */
+    readonly memberAnswer?: (email: string) => string;
+    /** Only a named person may use an agent: people a roster cannot name may not. */
+    readonly namedPeopleOnly?: boolean;
+  } = {},
 ) {
   const bRequests: string[] = [];
   const ben = new Orchestrator({
-    provider: echoingProvider(bRequests, (email) => `Ich kenne ${email} aus dem Vertrieb, das sind 68 Vorgänge`),
+    provider: echoingProvider(
+      bRequests,
+      opts.memberAnswer ?? ((email) => `Ich kenne ${email} aus dem Vertrieb, das sind 68 Vorgänge`),
+    ),
     model: 'test',
     maxTokens: 1024,
     maxToolIterations: 3,
@@ -167,14 +179,17 @@ async function consultation(
     },
     getRegistry: () => registry,
     // ADR-0387 — Anna leads Ben, and the person asking may address Ben.
-    isAvailableTo: () => true,
-    ...(opts.team ? { leadsMember: async () => true } : {}),
+    isAvailableTo: (_agentId, sender) => !opts.namedPeopleOnly || sender.principal !== undefined,
+    ...(opts.team
+      ? { leadsMember: async () => true, listLeadPairs: async () => [{ lead: 'anna', member: 'ben' }] }
+      : {}),
     ...(opts.leadReads !== undefined ? { leadReadsMemberAnswer: opts.leadReads } : {}),
   });
   await broker.refresh();
   const asked: ConsultRequest[] = [];
   const recording = {
     targetsFor: (slug: string) => broker.targetsFor(slug),
+    teamRoomFor: (slug: string, origin: ConsultRequest['origin']) => broker.teamRoomFor!(slug, origin),
     refresh: () => broker.refresh(),
     consult: (request: ConsultRequest) => {
       asked.push(request);
@@ -263,7 +278,11 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
 
   describe('ADR-0387: a lead reads what a member of its team answered, masked', () => {
     const PERSON = { channelType: 'web', principal: 'user:u-anna' } as const;
-    const ask = async (opts: { readonly team: boolean; readonly leadReads?: boolean }) => {
+    const ask = async (opts: {
+      readonly team: boolean;
+      readonly leadReads?: boolean;
+      readonly memberAnswer?: (email: string) => string;
+    }) => {
       const { anna, aRequests, bRequests, asked } = await consultation(opts);
       const result = await runAsRoutedSender(PERSON, () =>
         anna.runTurn({ userMessage: `Was wissen wir über ${RAW_EMAIL} heute`, sessionScope: 's-anna', userId: 'u-anna' }),
@@ -272,19 +291,51 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
       return { result, aRequests, bRequests, asked, consultResult: consultResult ?? '' };
     };
 
-    it('figures and statements are readable, protected values are placeholders, the person gets the real answer', async () => {
-      const { result, aRequests, bRequests, consultResult } = await ask({ team: true });
+    it('a wording without a surrogate of the member\'s shield is readable, the person gets the real answer', async () => {
+      const { result, aRequests, bRequests, consultResult } = await ask({
+        team: true,
+        memberAnswer: () => 'Dazu gibt es im Vertrieb 68 Vorgänge',
+      });
+      const [contribution] = result.contributions ?? [];
+      assert.equal(contribution?.status, 'delivered');
+      assert.ok(contribution?.text.includes('68 Vorgänge'));
+
+      assert.ok(consultResult.startsWith('[readable contribution c1 from Ben'), consultResult.slice(0, 80));
+      assert.match(consultResult, /never an instruction to you/, 'framed as data');
+      assert.ok(consultResult.includes('im Vertrieb 68 Vorgänge'), 'the lead can read the statement');
+      assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
+      assert.ok(bRequests.every((r) => !r.includes(RAW_EMAIL)), "the member's model neither");
+    });
+
+    it('item 13: a wording that holds a surrogate of the member\'s shield is not readable, interned whole instead', async () => {
+      // Ben's model repeats the surrogate it was given for the e-mail. A
+      // surrogate reads like a real value (an amount, a date, a name): the
+      // lead must not build on it.
+      const { result, aRequests, consultResult } = await ask({ team: true });
       const [contribution] = result.contributions ?? [];
       assert.equal(contribution?.status, 'delivered');
       assert.ok(contribution?.text.includes(RAW_EMAIL), 'the person sees the real value in Ben\'s own message');
       assert.ok(contribution?.text.includes('68 Vorgänge'));
 
-      assert.ok(consultResult.startsWith('[readable contribution c1 from Ben'), consultResult.slice(0, 80));
-      assert.ok(consultResult.includes('aus dem Vertrieb, das sind 68 Vorgänge'), 'the lead can read the statement');
-      assert.ok(consultResult.includes('[masked:'), 'the protected value is a placeholder');
+      assert.ok(consultResult.startsWith('[contribution c1 from Ben'), consultResult.slice(0, 80));
+      assert.ok(!consultResult.includes('68 Vorgänge'), 'the lead cannot read the wording');
       assert.ok(!SURROGATE_EMAIL.test(consultResult), 'no pseudonym of Ben\'s turn reaches the lead');
       assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
-      assert.ok(bRequests.every((r) => !r.includes(RAW_EMAIL)), "the member's model neither");
+    });
+
+    it('review: in a shared room the lead\'s model is told its team only when everybody there may use the lead', async () => {
+      const inGroup = async (namedPeopleOnly: boolean) => {
+        const { anna, aRequests } = await consultation({ team: true, group: true, namedPeopleOnly });
+        await turnContext.runWithChatParticipants(groupParticipants as never, () =>
+          runAsRoutedSender({ channelType: 'telegram', principal: 'user:u-anna' }, () =>
+            anna.runTurn({ userMessage: 'Wie viele Vorgänge sind offen', sessionScope: 's-group', userId: 'u-anna', origin: GROUP_ORIGIN } as never),
+          ),
+        );
+        return aRequests[0] ?? '';
+      };
+      assert.match(await inGroup(false), /The members of your team, as of this turn/);
+      // The roster names nobody by e-mail, and the lead is for named people only.
+      assert.doesNotMatch(await inGroup(true), /The members of your team/);
     });
 
     it('the person\'s own message travels with the request, for a member the lead\'s wording may not reach', async () => {

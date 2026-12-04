@@ -43,6 +43,8 @@ const BOARD = { channelType: 'teams', principal: 'user:board@example.com' } as c
 /** May use finance only. */
 const CONTROLLER = { channelType: 'teams', principal: 'user:controller@example.com' } as const;
 
+const PERSONAL = { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-board' } } as ConsultRequest['origin'];
+
 /** management (m) and finance (f) both lead accounting (b); only accounting holds the ledger. */
 function twoLeads() {
   const edges = new Set(['m>b', 'f>b']);
@@ -64,6 +66,7 @@ function twoLeads() {
             ran.push(`${scope.fromAgentSlug}>${scope.agentSlug}`);
             scope.result.labels = unionLabels([chatLabel, { kind: 'source', system: LEDGER, restricted: true }]);
             scope.result.wireAnswer = '68 invoices are open.';
+            scope.result.wireSurrogateFree = true;
             scope.result.shielded = true;
             return { text: '68 invoices are open.' } as SemanticAnswer;
           },
@@ -111,7 +114,13 @@ function twoLeads() {
   });
   const inTurn = <T,>(sender: typeof BOARD | typeof CONTROLLER, fn: () => Promise<T>): Promise<T> =>
     turnContext.run(
-      { turnId: 'turn-1', turnDate: '2026-12-04', audienceFloor: async () => ({ capabilities: new Set<string>() }) as never },
+      {
+        turnId: 'turn-1',
+        turnDate: '2026-12-04',
+        audienceFloor: async () => ({ capabilities: new Set<string>() }) as never,
+        // The person's own chat: the room that is told the team.
+        consultation: { origin: PERSONAL, readableFrom: [], contributions: [], calls: 0, sequence: 0 } as never,
+      },
       () => runAsRoutedSender(sender, fn),
     );
   const ask = (lead: 'management' | 'finance', sender: typeof BOARD | typeof CONTROLLER, toAgentSlug = 'accounting') =>
@@ -123,7 +132,7 @@ function twoLeads() {
         request: 'How many invoices are open?',
         callsThisTurn: 0,
         sequence: 1,
-        origin: { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-board' } },
+        origin: PERSONAL,
         labels: unionLabels([chatLabel]),
         contextKey: CHAT,
         readers,

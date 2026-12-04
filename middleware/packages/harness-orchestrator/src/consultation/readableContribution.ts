@@ -11,8 +11,8 @@
  * real value.
  *
  * Fail closed: `undefined` whenever the shield cannot vouch for the text (too
- * long to check, a provider without the redactor, a failed or malformed
- * answer). The caller then interns the text whole, as for any contribution.
+ * long to check, a provider without the redactor, a check that ran degraded,
+ * a failed or malformed answer). The caller then interns the text whole, as for any contribution.
  */
 
 import type { PrivacyTurnHandle } from '../privacyHandle.js';
@@ -34,6 +34,8 @@ export async function redactReadableContribution(
   try {
     const redacted = await privacy.redactToolErrorText({ toolName, text });
     if (redacted?.outcome !== 'redacted') return undefined;
+    // A check that ran without one of its detectors vouches for nothing.
+    if (redacted.degraded !== false) return undefined;
     const body = (redacted as { readonly text: unknown }).text;
     return typeof body === 'string' && body.trim() !== '' ? body : undefined;
   } catch (err) {

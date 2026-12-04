@@ -36,7 +36,7 @@
 import { randomUUID } from 'node:crypto';
 
 import type { AgentSpeaker, Contribution } from '@idaria/plugin-api';
-import { withoutFoldedAiDisclosure, type ChatTurnInput, type SemanticAnswer } from '@idaria/channel-sdk';
+import { withoutFoldedAiDisclosure, type ChatTurnInput, type SemanticAnswer, type TurnOrigin } from '@idaria/channel-sdk';
 import {
   archetypeOmits,
   audienceRoomFor,
@@ -175,6 +175,8 @@ const DEFAULT_TIMEOUT_MS = 120_000;
 const SNAPSHOT_TTL_MS = 30_000;
 /** Channel type of a turn that names none (web chat, API without origin). */
 const NO_ORIGIN_CHANNEL = 'web';
+/** Channels on which a turn without an origin has exactly one reader. */
+const ONE_READER_CHANNELS: ReadonlySet<string> = new Set([NO_ORIGIN_CHANNEL, 'api']);
 
 class ConsultTimeoutError extends Error {}
 
@@ -551,13 +553,24 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
   }
 
   /**
+   * The room of a turn, for the team rule. A turn without an origin is one
+   * person's own only where the channel has no rooms (web chat, API); from
+   * any other channel a missing origin says nothing about who reads along,
+   * so there is no team (fail closed).
+   */
+  function teamRoomKind(sender: RoutedSender, origin: TurnOrigin | undefined): 'personal' | 'shared' | 'unknown' {
+    if (origin === undefined) return ONE_READER_CHANNELS.has(sender.channelType) ? 'personal' : 'unknown';
+    return audienceRoomFor({ origin }, 'reader')?.kind === 'shared' ? 'shared' : 'personal';
+  }
+
+  /**
    * A shared room: every person on its roster may use the lead. A roster the
    * channel cannot give, an empty one, or a person it names without an e-mail
    * while the lead is not available to everyone: no team (fail closed).
    */
-  async function roomMayUseLead(from: ConsultRegistryEntry, sender: RoutedSender, request: ConsultRequest): Promise<boolean> {
-    const room = audienceRoomFor({ ...(request.origin ? { origin: request.origin } : {}) }, 'reader');
-    if (room?.kind !== 'shared') return true;
+  async function roomMayUseLead(from: ConsultRegistryEntry, sender: RoutedSender, origin: TurnOrigin | undefined): Promise<boolean> {
+    const room = teamRoomKind(sender, origin);
+    if (room !== 'shared') return room === 'personal';
     const roster = await turnContext.current()?.chatParticipants?.();
     const people = (roster ?? []).filter((participant) => participant.kind !== 'agent');
     if (people.length === 0) return false;
@@ -580,7 +593,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     if (!deps.leadsMember || !mayLeadForSender(registry, from, sender, to)) return false;
     try {
       if (!(await deps.leadsMember(from.agent.id, to.agent.id))) return false;
-      return await roomMayUseLead(from, sender, request);
+      return await roomMayUseLead(from, sender, request.origin);
     } catch (err) {
       // Fail closed: without the answer there is no team.
       log(`[consultation] team lookup failed for ${from.agent.slug} → ${to.agent.slug}: ${String(err)}`);
@@ -610,7 +623,16 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
       // ADR-0387 — a lead is offered its own team when a person who may use
       // it asks, whatever the member's own availability and switches.
       const self = registry?.get(agentSlug);
-      const leads = self !== undefined && sender !== undefined && mayLeadForSender(registry, self, sender);
+      // In a shared room only when everybody there may use the lead: who is
+      // in the team is told to nobody else (item 12). The roster was asked
+      // before the turn listed its tools (`teamRoomFor`); no answer, no team.
+      const turn = turnContext.current()?.consultation;
+      const room = sender !== undefined ? teamRoomKind(sender, turn?.origin) : 'unknown';
+      const leads =
+        self !== undefined &&
+        sender !== undefined &&
+        mayLeadForSender(registry, self, sender) &&
+        (room === 'personal' || (room === 'shared' && turn?.teamInRoom === true));
       const members = new Set(leads ? leadPairs.filter((pair) => pair.fromSlug === agentSlug).map((pair) => pair.toSlug) : []);
       const granted = pairs.filter((pair) => pair.fromSlug === agentSlug && !members.has(pair.toSlug)).map((pair) => pair.toSlug);
       const targets: ConsultTarget[] = [];
@@ -627,6 +649,21 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         });
       }
       return targets;
+    },
+
+    async teamRoomFor(agentSlug: string, origin: TurnOrigin | undefined): Promise<boolean> {
+      const self = deps.getRegistry()?.get(agentSlug);
+      const sender = currentRoutedSender();
+      if (!self || !sender) return false;
+      // Nothing to tell, nothing to ask the channel for.
+      if (!leadPairs.some((pair) => pair.fromSlug === agentSlug)) return false;
+      try {
+        return await roomMayUseLead(self, sender, origin);
+      } catch (err) {
+        // Fail closed: without the roster the room is not told the team.
+        log(`[consultation] roster lookup failed for ${agentSlug}: ${String(err)}`);
+        return false;
+      }
     },
 
     async reachableSystemsFor(agentSlug: string): Promise<ReadonlySet<string>> {
@@ -746,6 +783,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
           outcome,
           // The masked view exists only when B's shield masked the answer.
           wireAnswer: scope.result.shielded === true ? scope.result.wireAnswer : undefined,
+          wireSurrogateFree: scope.result.shielded === true && scope.result.wireSurrogateFree === true,
           toTurnId: typeof turnId === 'string' ? turnId : undefined,
         };
       };
@@ -798,7 +836,10 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
         // The readable view is B's answer as B's own model wrote it: it never
         // held a value B's shield kept from that model. Without a shield there
         // is no such wording, and A's shield interns the text whole as before.
-        const readable = inTeam && run.wireAnswer?.trim() ? run.wireAnswer : undefined;
+        // The same when the wording holds a surrogate of B's shield (item 13):
+        // a surrogate amount or date reads like a real figure, and the lead
+        // would calculate with it.
+        const readable = inTeam && run.wireSurrogateFree && run.wireAnswer?.trim() ? run.wireAnswer : undefined;
         return {
           text,
           status: 'delivered',

@@ -62,6 +62,8 @@ function colleague(opts: {
   extra?: Partial<SemanticAnswer>;
   /** Whether B's turn ran with a privacy shield (default true). */
   shielded?: boolean;
+  /** Whether B's shield vouched that its wording holds no surrogate (default true). */
+  surrogateFree?: boolean;
 }): ConsultRegistryEntry {
   let attempt = 0;
   return {
@@ -90,6 +92,7 @@ function colleague(opts: {
             if (opts.fail) throw new Error('model down');
             scope.result.labels = unionLabels([salesLabel], opts.labels?.(attempt, scope.memoryAccess) ?? []);
             scope.result.wireAnswer = 'masked «PERSON_1» view';
+            scope.result.wireSurrogateFree = opts.surrogateFree ?? true;
             scope.result.shielded = opts.shielded ?? true;
             return { text: opts.answer?.(attempt) ?? `answer ${String(attempt)}`, ...opts.extra } as SemanticAnswer;
           },
@@ -845,6 +848,7 @@ describe('ADR-0382: a consultation offers and asks only colleagues available to 
 
 describe('ADR-0387: the team assignment is the permission, and the member answers with its own rights', () => {
   const PERSON = { channelType: 'teams', principal: 'user:anna@example.com' } as const;
+  const PERSONAL_ORIGIN = { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-anna' } } as ConsultRequest['origin'];
   const STRANGER = { channelType: 'teams', principal: 'user:other@example.com' } as const;
   const LEDGER = '@idaria/agent-odoo-accounting';
   const ledgerRead: DiscretionLabel = { kind: 'source', system: LEDGER, restricted: true };
@@ -867,6 +871,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     grant?: Partial<ConsultationGrant>;
     leadReads?: boolean;
     shielded?: boolean;
+    surrogateFree?: boolean;
     lookup?: 'fails' | 'none';
     defaultSlug?: string;
     /** Who may use which agent. Default: PERSON the lead, nobody a member. */
@@ -886,6 +891,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
         labels: () => [ledgerRead],
         answer: () => '68 invoices are open.',
         ...(opts.shielded !== undefined ? { shielded: opts.shielded } : {}),
+        ...(opts.surrogateFree !== undefined ? { surrogateFree: opts.surrogateFree } : {}),
       });
     const entries = new Map([
       ['management', colleague({ id: 'm', slug: 'management', name: 'Management', seen })],
@@ -929,7 +935,15 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     });
     const inContext = <T,>(
       fn: () => Promise<T>,
-      ctx: { sender?: Sender | null; unattended?: boolean; roster?: ReadonlyArray<{ email?: string; kind?: 'agent' }> } = {},
+      ctx: {
+        sender?: Sender | null;
+        unattended?: boolean;
+        roster?: ReadonlyArray<{ email?: string; kind?: 'agent' }>;
+        /** The origin of the turn that lists its tools; default: the person's own chat. null = none. */
+        origin?: ConsultRequest['origin'] | null;
+        /** What `teamRoomFor` answered before the turn listed its tools. */
+        teamInRoom?: boolean;
+      } = {},
     ): Promise<T> => {
       const sender = ctx.sender === undefined ? PERSON : ctx.sender;
       return turnContext.run(
@@ -938,6 +952,14 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
           turnDate: '2026-12-04',
           audienceFloor: async () => ({ capabilities: new Set<string>() }) as never,
           ...(ctx.unattended ? { mcpUnattended: true } : {}),
+          consultation: {
+            ...(ctx.origin === null ? {} : { origin: ctx.origin ?? PERSONAL_ORIGIN }),
+            ...(ctx.teamInRoom !== undefined ? { teamInRoom: ctx.teamInRoom } : {}),
+            readableFrom: [],
+            contributions: [],
+            calls: 0,
+            sequence: 0,
+          } as never,
           ...(ctx.roster
             ? {
                 chatParticipants: (async () =>
@@ -959,10 +981,12 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
       inContext(() => broker.consult(request({ fromAgentSlug: 'management', toAgentSlug: 'accounting', ...over })), ctx);
     const offered = (slug: string, ctx: Parameters<typeof inContext>[1] = {}) =>
       inContext(async () => broker.targetsFor(slug).map((t) => t.slug), ctx);
-    return { ask, offered, broker, seen, asked, calls, leadOf, state, audits };
+    const teamRoom = (slug: string, origin: ConsultRequest['origin'], ctx: Parameters<typeof inContext>[1] = {}) =>
+      inContext(() => broker.teamRoomFor!(slug, origin), ctx);
+    return { ask, offered, teamRoom, broker, seen, asked, calls, leadOf, state, audits };
   }
 
-  const DIRECT = { origin: { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-anna' } } } as Partial<ConsultRequest>;
+  const DIRECT = { origin: PERSONAL_ORIGIN } as Partial<ConsultRequest>;
   const hasLedgerLabel = (labels: LabelSet) => labels.labels.some((l) => l.kind === 'source' && l.system === LEDGER);
   const refusedAs = (out: Awaited<ReturnType<ReturnType<typeof team>['ask']>>) => (out.kind === 'refused' ? out.reason : out.kind);
 
@@ -1033,6 +1057,50 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     const open = team({ available: (agentId) => agentId === 'm' });
     const out = await open.ask({}, { roster: [{ email: 'anna@example.com' }, {}] });
     assert.equal(out.kind, 'answered');
+  });
+
+  it('review B6: a turn without an origin is one person\'s own on web and API only; from any other channel there is no team', async () => {
+    const WEB_PERSON = { channelType: 'web', principal: PERSON.principal } as const;
+    const API_PERSON = { channelType: 'api', principal: PERSON.principal } as const;
+    const { ask, offered, seen } = team();
+    // A Teams turn that lost its origin: nobody knows who reads along.
+    assert.equal(refusedAs(await ask({ origin: undefined })), 'not_available');
+    assert.equal(seen.length, 0);
+    assert.deepEqual(await offered('management', { origin: null }), []);
+    // Web chat and API have no rooms: one reader.
+    assert.equal((await ask({ origin: undefined }, { sender: WEB_PERSON })).kind, 'answered');
+    assert.equal((await ask({ origin: undefined }, { sender: API_PERSON })).kind, 'answered');
+    assert.deepEqual(await offered('management', { origin: null, sender: WEB_PERSON }), ['accounting', 'hr']);
+  });
+
+  it('review: in a shared room the team is listed only when everybody there may use the lead', async () => {
+    const SHARED = request().origin;
+    const everyone = [{ email: 'anna@example.com' }, { email: 'bob@example.com' }, { kind: 'agent' as const }];
+    const mixed = team();
+    await mixed.broker.refresh();
+    // What the orchestrator asks before the turn lists its tools.
+    assert.equal(await mixed.teamRoom('management', SHARED, { roster: everyone }), false, 'bob may not use management');
+    assert.equal(await mixed.teamRoom('management', SHARED), false, 'no roster');
+    assert.equal(await mixed.teamRoom('management', PERSONAL_ORIGIN), true);
+    assert.equal(await mixed.teamRoom('hr', SHARED, { roster: everyone }), false, 'leads nobody: the channel is not asked');
+    // No answer, or a no: the room is told no member, by name or description.
+    assert.deepEqual(await mixed.offered('management', { origin: SHARED }), []);
+    assert.deepEqual(await mixed.offered('management', { origin: SHARED, teamInRoom: false }), []);
+    assert.deepEqual(await mixed.offered('management', { origin: SHARED, teamInRoom: true }), ['accounting', 'hr']);
+
+    const both = team({
+      available: (agentId, sender) => agentId === 'm' && ['user:anna@example.com', 'user:bob@example.com'].includes(sender.principal ?? ''),
+    });
+    await both.broker.refresh();
+    assert.equal(await both.teamRoom('management', SHARED, { roster: everyone }), true);
+  });
+
+  it('review B5: a wording that holds a surrogate of the member\'s shield is not handed to the lead\'s model as readable', async () => {
+    const { ask } = team({ surrogateFree: false });
+    const out = await ask(DIRECT);
+    assert.ok(out.kind === 'answered', refusedAs(out));
+    assert.equal(out.modelView, undefined, 'interned whole by the lead\'s shield, as outside a team');
+    assert.equal(out.contribution.status, 'delivered', 'the person still gets the member\'s message');
   });
 
   it('leaving the team ends it with the next call', async () => {

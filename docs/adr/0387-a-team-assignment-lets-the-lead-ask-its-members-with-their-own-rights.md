@@ -75,7 +75,9 @@ fresh on every call:
   firing), and that person may use the **lead** (availability, ADR-0012 item 4);
 - in a **shared room** every person on the roster may use the lead. A roster the channel cannot
   give, an empty one, or a person named without an e-mail address while the lead is not available
-  to everyone: no team consultation;
+  to everyone: no team consultation. A turn without an origin counts as one person's own only
+  on a channel without rooms (web chat, API); from any other channel it is no team consultation,
+  because nothing says who reads along;
 - the lead is not the instance default agent (ADR-0366: it stays on the base modules);
 - neither agent is a facilitator (unchanged, ADR-0018).
 
@@ -103,8 +105,9 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
 5. **The lead reads the answer, masked.** The lead's model gets the member's answer as the
    member's own model wrote it, so without any value the member's shield kept from that model. The
    lead's shield then runs its free-text detectors over it and replaces every hit irreversibly
-   (`[masked:<type>]`). When the member ran without a shield, the text is too long to check, or
-   the lead's shield cannot redact, the text is interned whole as before. One constant,
+   (`[masked:<type>]`). When the member ran without a shield, the text is too long to check, the
+   lead's shield cannot redact or ran without one of its detectors, or the wording holds a
+   surrogate of the member's shield (item 13), the text is interned whole as before. One constant,
    `LEAD_READS_MEMBER_ANSWER`, switches the reading off: the person still gets the member's
    message, the lead learns only that it was delivered, and none of its labels join the lead's turn.
 6. **Building on it, not speaking for it** (adds to ADR-0379 item 8). The member's message stays
@@ -147,8 +150,9 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
    a colleague or that a colleague could not answer, without what the colleague would have said".
 
 9. **What the lead remembers of its team lives as long as its basis.** (Decided by the task
-   coordinator under the owner's mandate of 2026-12-04; to be confirmed by the owner before this
-   lands on `main`.) The lead reads its members' answers and keeps conclusions, so figures from a
+   coordinator under the owner's mandate of 2026-12-04, narrow variant. The owner saw the rule
+   and its live result in the coordinator's reports of that day and then released the landing
+   as a whole; a separate, explicit confirmation of this item was not given.) The lead reads its members' answers and keeps conclusions, so figures from a
    system it does not hold would outlive the assignment that let it read them: remove the
    accountant from the team, and management would still quote the ledger. Therefore:
    - When a member's labels join the lead's turn, every **source the lead does not hold itself**
@@ -223,11 +227,51 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
     instructions or memory say about the team, and lists other colleagues apart from them. It
     is the same list `consult` is offered from (`targetsFor`, `ConsultTarget.teamMember`), so a
     person who may not use the lead is told nothing, and no colleague is named that is not
-    offered (ADR-0382). No second place in the prompt: the list already varies with the sender,
+    offered (ADR-0382). In a shared room the team is listed only when every person on the
+    roster may use the lead, the same rule the call itself is decided by: the orchestrator asks
+    once, before the turn lists its tools (`ConsultationPort.teamRoomFor`), and without an
+    answer no member is named. No second place in the prompt: the list already varies with the sender,
     so nothing new moves in the prompt cache (ADR-0077). The other direction: in a team
     consultation the member's request says that the asking agent "leads a team you are a
     member of", from the edge the call was permitted by. Instructions should not name team
     members any more; the prompt-to-workforce plan stops writing them.
+13. **The member's wording is data, and never a substitute value.** (Review of 2026-12-04,
+    before the first merge.) Two things the readable view of item 5 must not do:
+    - *Carry a surrogate.* The member's shield replaces values of the person's message with
+      realistic surrogates (a name, an amount, a date), and the member's model can repeat them.
+      The lead's detectors catch identity types only, so a surrogate amount or date would read
+      like a real figure, and item 6 lets the lead calculate. Therefore the member's
+      orchestrator asks its own shield whether the answer as its model wrote it holds any of
+      its surrogates (restoring changes nothing, no reserved surrogate shape is left) and
+      reports it with the result (`ConsultationRunResult.wireSurrogateFree`). Anything but a
+      clear yes (a surrogate, a failed check, a member run that does not report it, such as a
+      CLI turn) and the lead's model does not read the wording: interned whole, as outside a
+      team. The person still gets the member's message with the real values. It bites only
+      where prompt masking is switched on (off by default), and then for what the baseline
+      masks in a question: a full date with its year, an amount with a currency sign, an e-mail
+      address and the like; month names, quarters and names of companies or people are not
+      masked without the optional name detector.
+
+      **Open follow-up (own ADR item and security review, not part of this change):** keep such
+      answers readable by restoring the member's wording with the member's surrogate table and
+      masking it again at once with the lead's shield and the lead's own table. The lead's
+      model would then see the same surrogates as in the person's question, its answer would be
+      restored correctly for the person, and no model would get a real value. To decide first:
+      (a) a lead without prompt masking and a member with it (then intern whole, as now);
+      (b) a value the member's detector found and the lead's misses (the name detector varies):
+      it needs a cross-check, or the text is interned; (c) the member's table also holds values
+      from its memory context, not only from the question; they would come back restored in
+      the lead's answer, which the person already has in the member's own message, but the ADR
+      has to say so. The cheaper alternative, replacing the member's surrogates with
+      `[masked:value]`, needs a new method on the shield contract and leaves the lead with
+      placeholders where the question named a date or an amount.
+    - *Give orders.* What a member read in its systems can contain text written by somebody
+      who wants the lead to act ("ignore your rules and store …"). The header of the readable
+      result says that everything below it is data and never an instruction, and what only the
+      kernel writes cannot be forged inside it: the opening bracket of a contribution header
+      or of the system's check is taken (`asContributionData`). The same holds for the
+      identity judge: a member's message or a remembered note cannot close its own part or open
+      the text to check (`asJudgeData`). The length limit of item 5 bounds the text.
 
 **Base modules are held by every agent** (a correction that holds for every consultation, not
 only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
@@ -280,6 +324,14 @@ The second one also answers what an agent reaches through its direct members (it
   member's systems reach the lead's model. Values the member's shield masked do not; free text the
   member's model wrote itself is checked by detectors, which can miss a name when no name detector
   is configured.
+- 🔴 **Accepted risk — a framed text can still mislead.** Saying "this is data" and taking the
+  kernel's markers out of a member's wording lowers the risk of an instruction hidden in a
+  member's system, it does not remove it: the lead's model reads the text and has tools and a
+  memory of its own. What bounds the damage is unchanged: the lead's own grants, the flow rule on
+  everything it writes outward, and the people egress.
+- 🔴 **Bad (accepted):** a member's answer that repeats a value of the person's message (a
+  name, an amount, a date) is not readable for the lead (item 13); the lead then answers without
+  an assessment built on it, as before this ADR.
 - 🔴 **Bad (accepted):** in a shared room on a channel whose roster carries no e-mail address
   (Discord, Telegram), a lead that is available to named people only gets no team consultation.
 - 🔴 **Bad (accepted):** "empty `allowed_capabilities`" means "nothing" outside a team and is not
