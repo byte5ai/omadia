@@ -8065,6 +8065,27 @@ agent is available to nobody. A purge of a deleted agent is refused while a
 default-agent entry still names it (`ON DELETE RESTRICT`); users' selections
 of it go with the purge.
 
+**Room access (ADR-0389).** One deliberate widening of availability: a person
+who may use an agent by its own availability and adds the agent's own bot to a
+room gives the agent to the people on that room's complete roster, in that
+room only (`conversation_room_access`, migration 0135). It fails closed: an
+inviter the kernel cannot identify by e-mail, a roster that is partial,
+unknown, missing or slower than the kernel's bound, a person without an
+e-mail, a person's own chat, `bot_present` and member bots the kernel brought
+in give nobody anything. There is no size limit (owner decision); the audit
+`agent.room_access` and the operator list carry the counts. Every row names
+its giver, and the router counts it only while the giver may still use the
+agent by its **own** availability, read on every turn; room access is never
+read to decide who may give, so it cannot be handed on. It counts only for a
+turn routed in that room and only for the matches a person chooses (own bot,
+explicit address, selection), never for a binding or a default entry. People
+added later are covered only when the channel names an entitled adder
+(`MembersAddedEvent.addedBy`); until then they keep the lead from asking its
+team in that room (ADR-0387). Accepted residual: an invitation reaches
+everything the agent's team reaches, HR data included, for everyone in the
+room, guests too, without the broad-reach confirmation; no per-agent switch
+yet.
+
 `chatAgent@1` is not a way around routing either: with a registry it answers
 every non-canvas turn with the `no_agent` notice, so a channel that falls back
 to it after a refusal (the shipped Teams plugin does) never reaches the

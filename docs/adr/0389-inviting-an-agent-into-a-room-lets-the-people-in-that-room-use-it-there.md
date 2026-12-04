@@ -218,11 +218,19 @@ given away by invitation: "später" (follow-up below).
 ## More Information
 
 - Code: `middleware/src/agentTeams/roomAccess.ts` (grant, reconcile, end),
+  `middleware/src/agentTeams/roomAccessStore.ts` (the record),
   `middleware/src/agentTeams/roomAccessIndex.ts` (the index routing reads),
+  `middleware/src/agentTeams/teamCoInvite.ts` (the inviter, item 2, and the membership events),
   `middleware/packages/harness-orchestrator/src/routing/managementRouter.ts`
-  (`setRoomAccess`), `middleware/src/consultation/consultationBroker.ts` (`roomMayUseLead`),
+  (`setRoomAccess`, `hasRoomAccess`, `routeRoomOf`),
+  `middleware/packages/harness-orchestrator/src/routing/routedSender.ts` (`RoutedSender.room`),
+  `middleware/src/consultation/consultationBroker.ts` (`hasRoomAccess`, `roomMayUseLead`),
   `middleware/src/routes/operatorAgentRoomAccess.ts`, migration
   `middleware/migrations/0135_conversation_room_access.sql`.
+- Tests: `middleware/test/roomAccess.test.ts`, `middleware/test/roomAccessRouting.test.ts`,
+  `middleware/test/roomAccess.pg.test.ts`, `middleware/test/operatorAgentRoomAccessRouter.test.ts`,
+  `middleware/test/consultation/consultationBroker.test.ts` (ADR-0389 block),
+  `middleware/test/agentTeams.test.ts` (source guard).
 - Teams attribution: the line "… hat hinzugefügt" is rendered by Teams. The Teams plugin
   (0.54.0, `teamsBot.ts`) passes `conversationUpdate.from` on as `addedBy` unchanged. The giver
   is the person the kernel identifies (item 2); a person it cannot identify, or one who may not
