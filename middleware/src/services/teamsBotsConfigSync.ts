@@ -18,10 +18,13 @@
  * WRITE RULES (each one is a test in `test/teamsBotsConfigSync.test.ts`):
  *
  *   - IDEMPOTENT BY `botSlug`. A re-run REPLACES its own entry in place and
- *     never appends a second one. Position is preserved, so `teams_bots[0]` —
- *     the default bot of channel-teams' legacy scalar shim, which owns the
- *     `/api/messages` aliases — never changes identity because some other bot
- *     was re-provisioned.
+ *     never appends a second one. Position is preserved, so the operator's
+ *     list keeps its order across re-provisioning. Position does NOT decide
+ *     the channel's default bot: channel-teams >= 0.54.1 makes the instance's
+ *     own bot (`microsoft_app_id`) the default (the fallback of the no-slug
+ *     `/api/messages` + `/api/teams/messages` aliases) whenever it is served,
+ *     wherever it sits; before that, `teams_bots[0]` (the first agent's bot)
+ *     was taken as the default.
  *   - EVERY FOREIGN ENTRY IS PRESERVED VERBATIM. Entries are read as RAW
  *     objects and written back untouched; only the entry whose `botSlug`
  *     matches this identity is replaced. Nothing is normalized, re-ordered or
