@@ -275,6 +275,11 @@ src/
   nicht), `DELETE …/team/members/:member` (`memberLeftTeam`, in allen Räumen) und das Löschen
   eines Agenten (`agentLeavesService`, vor dem Löschen, solange die Bots bekannt sind).
   Deaktivieren beendet nichts: der Router setzt die Ausnahme aus, solange die Leitung aus ist.
+  Umgekehrt holt `PUT …/team/members/:member` ein neues Mitglied in die Räume nach, in denen
+  die Leitung selbst gekoppelt ist (`memberJoinedTeam`): einladende Person ist, wer die Leitung
+  dort hinzugefügt hat (`invited_by` im Protokoll) und sie weiter nutzen darf, sonst
+  `not_available` mit Grund. Grenze: eine Leitung, die ohne jedes Mitglied in einen Raum kam,
+  hat dort keine Protokollzeile; ihr erstes Mitglied kommt nicht nach.
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 

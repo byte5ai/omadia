@@ -54,9 +54,10 @@ export interface OperatorAgentTeamsRouterOptions {
   readonly onTeamChanged?: () => void | Promise<void>;
   /**
    * ADR-0386 — a member taken out of a team is no longer there for its lead
-   * in any room; the bots the kernel brought in go.
+   * in any room; the bots the kernel brought in go. A member added to a team
+   * follows its lead into the rooms the lead is coupled to.
    */
-  readonly teamCoupling?: Pick<TeamCoInvite, 'memberLeftTeam'> | undefined;
+  readonly teamCoupling?: Pick<TeamCoInvite, 'memberLeftTeam' | 'memberJoinedTeam'> | undefined;
   /**
    * ADR-0387 — who an agent's leads are available to, for the operator: every
    * lead reaches the member with the member's rights, so whoever may use one
@@ -356,6 +357,10 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       const added = await options.teamStore.addMember(lead.id, member.id, actor.email ?? actor.id ?? 'operator');
       if (added.created) {
         await teamChanged();
+        // In the background; bringing a bot into a room asks the platform.
+        void options.teamCoupling?.memberJoinedTeam(lead.id, member.id).catch((err: unknown) => {
+          console.error('[operator-agent-teams] could not bring a new member into the rooms of its lead:', err instanceof Error ? err.message : err);
+        });
         // Audited on both agents, like a consultation grant.
         for (const slug of [lead.slug, member.slug]) {
           await recordAudit({

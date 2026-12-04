@@ -101,3 +101,7 @@ Owner decision 2026-12-04. Migration `0132_agent_teams_many_leads.sql` drops the
 
 `5f6afc9d4` built the operator's principal by hand with an object literal `{ kind: 'operator', … }`, which the guard `routineOperatorScope.test.ts` (#1025) rightly counts as an operator scope outside the operator router. The install route now passes `requestPrincipal(req)`, the principal every routed web turn of that person carries.
 
+### Coupled room: a new member follows its lead
+
+An agent added to a team did not come into the rooms its lead was already in. `PUT …/team/members/:member` now calls `TeamCoInvite.memberJoinedTeam` after answering: the member is brought into every room the lead's own bot was added to, with the outcomes of the first co-invitation. The inviting person is whoever added the lead there (`invited_by` of the record) and must still be allowed to use the lead; otherwise the record says `not_available` and why. Rooms the lead only came along into do not count. Audit `agent.team_invite` with `reason: "joined the team"` (ADR 0386 item 9).
+

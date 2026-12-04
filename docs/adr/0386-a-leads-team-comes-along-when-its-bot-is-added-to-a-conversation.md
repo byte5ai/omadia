@@ -196,6 +196,25 @@ Chosen option: **A**.
      room the member may be addressed by people who may use **one** of the leads present
      (item 8 already asks every lead of the record).
    - **The lead comes back:** `ended` is not settled, so its team is asked for again.
+   - **An agent joins a team whose lead is already in a room** (owner decision 2026-12-04:
+     agent teams hang on human teams through the lead). `PUT …/team/members/:member` makes
+     the new member follow its lead (`TeamCoInvite.memberJoinedTeam`, after the route
+     answered): into every room the lead is coupled to, by the rules of item 2 and with the
+     same outcomes (`invited`, `already_present`, `no_own_bot`, `needs_human`, `unsupported`,
+     `failed`, `not_available`), `brought_by_kernel` as there. Audit `agent.team_invite` with
+     `reason: "joined the team"`.
+     - *Which rooms:* the rooms the lead's **own bot was added to**, read from the lead's
+       co-invitation records, unless they ended because the lead left or was deleted. A room
+       the lead merely came along into as another lead's member does not count (one level).
+     - *Who invited:* the person who added the lead to that room, as recorded
+       (`invited_by`), and only if that person may still use the lead. Otherwise nobody is
+       brought in and the record says why (`not_available`). The operator who edited the
+       team is not the inviter.
+     - *Several leads:* once per lead and room; a member that is there already is
+       `already_present`.
+     - *Known limit:* a lead that was added to a room while it had no member at all left no
+       record of that room, so its first member does not follow it there. The lead has to be
+       added again.
    - **Ends the platform does not report.** The end of a coupling does not depend on how it
      came about; `TeamCoInvite` settles each of these like a reported leave (records `ended`
      with the reason, exception gone at once, bots the kernel brought in taken out with the

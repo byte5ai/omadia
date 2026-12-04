@@ -59,6 +59,8 @@ function setup(world: World) {
         .filter(([lead]) => lead === leadAgentId)
         .map(([lead, member]) => ({ leadAgentId: lead, memberAgentId: member, createdBy: 'op', createdAt: new Date(0) })),
     invitesIn: async () => [...records.values()],
+    invitesOfLead: async (leadAgentId) =>
+      [...records.values()].filter((record) => record.leadAgentId === leadAgentId).reverse(),
     endInRoom: async (_type, rooms, agentId, asLead, asMember) => {
       const ended: TeamInviteRecord[] = [];
       for (const [key, record] of records) {
@@ -823,6 +825,107 @@ describe('team co-invitation', () => {
       await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
       assert.equal(t.statusOf('management', 'hr'), 'invited');
       assert.equal(t.requests.length, 4);
+    });
+  });
+
+  describe('an agent that joins a team whose lead is already in a room', () => {
+    /** management leads accounting; hr joins later. */
+    const start = async (extra: Partial<World> = {}) => {
+      const teams: [string, string][] = [['management', 'accounting']];
+      const t = setup({ ...TEAM, teams, ...extra });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      assert.equal(t.statusOf('management', 'hr'), undefined);
+      teams.push(['management', 'hr']);
+      return t;
+    };
+
+    it('follows its lead into the room, as the person who added the lead', async () => {
+      const t = await start();
+      const outcomes = await t.coInvite.memberJoinedTeam('management', 'hr');
+      assert.deepEqual(outcomes.map((o) => [o.member.slug, o.record.status]), [['hr', 'invited']]);
+      const hr = t.records.get('management>hr');
+      assert.equal(hr?.invitedBy, 'user:marta@example.org', 'whoever coupled the room, not the operator');
+      assert.equal(hr?.broughtByKernel, true);
+      assert.equal(hr?.scopeId, 'team-1');
+      assert.equal(hr?.conversationId, CONVERSATION);
+      assert.deepEqual(t.requests.at(-1) && [t.requests.at(-1)?.memberChannelKey, t.requests.at(-1)?.leadChannelKey], ['bot:hr', 'bot:mgmt']);
+      const audit = t.audits.at(-1);
+      assert.equal(audit?.target, 'agent:management');
+      assert.equal((audit?.after as { reason: unknown }).reason, 'joined the team');
+      // Asked again for a member that is settled there: nothing happens.
+      const asked = t.requests.length;
+      assert.deepEqual(await t.coInvite.memberJoinedTeam('management', 'hr'), []);
+      assert.equal(t.requests.length, asked);
+    });
+
+    it('records the same outcomes as the first co-invitation', async () => {
+      const present = await start({ provider: async (r) => (r.memberChannelKey === 'bot:hr' ? { status: 'already_present' } : { status: 'invited' }) });
+      await present.coInvite.memberJoinedTeam('management', 'hr');
+      assert.equal(present.statusOf('management', 'hr'), 'already_present');
+      assert.equal(present.records.get('management>hr')?.broughtByKernel, false);
+      const noBot = await start({ bots: { management: 'bot:mgmt', accounting: 'bot:acc' } });
+      await noBot.coInvite.memberJoinedTeam('management', 'hr');
+      assert.equal(noBot.statusOf('management', 'hr'), 'no_own_bot');
+    });
+
+    it('does nothing when the person who coupled the room may no longer use the lead, and says why', async () => {
+      const onlyFor: Record<string, string> = {};
+      const t = await start({ onlyFor });
+      onlyFor['management'] = 'user:someone-else@example.org';
+      const asked = t.requests.length;
+      await t.coInvite.memberJoinedTeam('management', 'hr');
+      assert.equal(t.statusOf('management', 'hr'), 'not_available');
+      assert.match(t.records.get('management>hr')?.detail ?? '', /may not use it/);
+      assert.equal(t.requests.length, asked, 'the channel is not asked');
+    });
+
+    it('does not follow a lead that left the room, or one that only came along there', async () => {
+      const gone = await start({ remove: async () => ({ status: 'removed' }) });
+      await gone.coInvite.onMembersRemoved({
+        kind: 'members_removed',
+        channelId: 'test.channel',
+        channelType: CHANNEL,
+        conversationId: CONVERSATION,
+        members: [],
+        occurredAt: new Date(0).toISOString(),
+        removedBotChannelKeys: ['bot:mgmt'],
+        scopeId: 'team-1',
+      });
+      assert.deepEqual(await gone.coInvite.memberJoinedTeam('management', 'hr'), []);
+      assert.equal(gone.statusOf('management', 'hr'), undefined);
+
+      // accounting came along with management; clerk joins accounting's team.
+      const teams: [string, string][] = [['management', 'accounting']];
+      const chain = setup({ teams, bots: { management: 'bot:mgmt', accounting: 'bot:acc', clerk: 'bot:clerk' } });
+      await chain.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      teams.push(['accounting', 'clerk']);
+      assert.deepEqual(await chain.coInvite.memberJoinedTeam('accounting', 'clerk'), []);
+      assert.equal(chain.statusOf('accounting', 'clerk'), undefined, 'one level only');
+    });
+
+    it('comes back after it had left the team', async () => {
+      const t = await start({ remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.memberLeftTeam('management', 'accounting');
+      assert.equal(t.statusOf('management', 'accounting'), 'ended');
+      await t.coInvite.memberJoinedTeam('management', 'accounting');
+      assert.equal(t.statusOf('management', 'accounting'), 'invited', 'the room is still the lead\'s, though its only record had ended');
+    });
+
+    it('with several leads: once per lead and room', async () => {
+      const teams: [string, string][] = [['management', 'hr'], ['finance', 'hr']];
+      let asked = 0;
+      const t = setup({
+        teams,
+        bots: { management: 'bot:mgmt', finance: 'bot:fin', hr: 'bot:hr', accounting: 'bot:acc' },
+        provider: async (r) => (r.memberChannelKey === 'bot:acc' && (asked += 1) > 1 ? { status: 'already_present' } : { status: 'invited' }),
+      });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
+      teams.push(['management', 'accounting'], ['finance', 'accounting']);
+      await t.coInvite.memberJoinedTeam('management', 'accounting');
+      await t.coInvite.memberJoinedTeam('finance', 'accounting');
+      assert.equal(t.statusOf('management', 'accounting'), 'invited');
+      assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
     });
   });
 

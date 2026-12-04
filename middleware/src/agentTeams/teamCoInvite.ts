@@ -47,6 +47,7 @@ const MEMBER_LEFT = 'the member left the room';
 const MEMBER_LEFT_TEAM = 'the member left the team';
 const LEAD_DELETED = 'the lead was deleted';
 const MEMBER_DELETED = 'the member was deleted';
+const JOINED_TEAM = 'joined the team';
 const DEFAULT_REMOVE_RETRY_DELAYS_MS: readonly number[] = [60_000, 300_000];
 /**
  * How long after the kernel asked for a member its `bot_added` still counts
@@ -65,7 +66,15 @@ export interface CoInviteAgent {
 export interface TeamCoInviteDeps {
   readonly store: Pick<
     AgentTeamStore,
-    'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'endOfAgent' | 'endOfPair' | 'noteOnInvite' | 'settledOfMember'
+    | 'membersOf'
+    | 'invitesIn'
+    | 'invitesOfLead'
+    | 'recordInvite'
+    | 'endInRoom'
+    | 'endOfAgent'
+    | 'endOfPair'
+    | 'noteOnInvite'
+    | 'settledOfMember'
   >;
   /** The agent that owns a bot key, whatever its state; undefined = nobody's bot. */
   readonly identityOwnerFor: (channelType: string, channelKey: string) => string | undefined;
@@ -238,41 +247,109 @@ export class TeamCoInvite {
       const before = existing.find(
         (record) => record.leadAgentId === lead.id && record.memberAgentId === member.id,
       );
-      // A settled row is not proof that the bot is still there: a channel may
-      // never report that a bot left. The channel is asked every time; a bot
-      // that is there answers `already_present`.
-      const wasBroughtByKernel = before !== undefined && TEAM_INVITE_SETTLED.includes(before.status) && before.broughtByKernel;
-      // Held until the outcome is stored, so the member's own `bot_added`
-      // always finds either the running call or its record.
-      const flight = this.key(channelType, conversationId, member.id);
-      this.inFlight.add(flight);
-      try {
-        const result = await this.inviteMember(event, lead, leadChannelKey, member, inviter);
-        const record = await this.deps.store.recordInvite({
-          channelType,
-          conversationId,
-          scopeId: event.scopeId ?? null,
-          leadAgentId: lead.id,
-          memberAgentId: member.id,
-          status: result.status,
-          detail: result.detail,
-          inviteUrl: result.inviteUrl,
-          invitedBy,
-          // `invited` is the provider's answer to the kernel's own request;
-          // a bot the kernel brought in earlier and that is still there stays its own.
-          broughtByKernel: result.status === 'invited' || (result.status === 'already_present' && wasBroughtByKernel),
-        });
-        if (!before || before.status !== record.status || before.broughtByKernel !== record.broughtByKernel) {
-          changed = true;
-        }
-        outcomes.push({ member, record });
-      } finally {
-        this.inFlight.delete(flight);
-      }
+      const brought = await this.bringIn(event, lead, leadChannelKey, member, inviter, before);
+      if (brought.changed) changed = true;
+      outcomes.push(brought.outcome);
     }
     if (outcomes.length > 0) await this.deps.onRoomsChanged?.();
     if (changed) await this.auditOutcomes(event, lead, invitedBy, outcomes);
     return outcomes;
+  }
+
+  /**
+   * One member of a lead that is in a room: ask the channel, store the
+   * outcome. `before` is the pair's record in this conversation, if any.
+   */
+  private async bringIn(
+    event: BotAddedEvent,
+    lead: CoInviteAgent,
+    leadChannelKey: string,
+    member: CoInviteAgent,
+    inviter: Inviter,
+    before: TeamInviteRecord | undefined,
+  ): Promise<{ readonly outcome: TeamCoInviteOutcome; readonly changed: boolean }> {
+    const channelType = event.channelType ?? '';
+    // A settled row is not proof that the bot is still there: a channel may
+    // never report that a bot left. The channel is asked every time; a bot
+    // that is there answers `already_present`.
+    const wasBroughtByKernel = before !== undefined && TEAM_INVITE_SETTLED.includes(before.status) && before.broughtByKernel;
+    // Held until the outcome is stored, so the member's own `bot_added`
+    // always finds either the running call or its record.
+    const flight = this.key(channelType, event.conversationId, member.id);
+    this.inFlight.add(flight);
+    try {
+      const result = await this.inviteMember(event, lead, leadChannelKey, member, inviter);
+      const record = await this.deps.store.recordInvite({
+        channelType,
+        conversationId: event.conversationId,
+        scopeId: event.scopeId ?? null,
+        leadAgentId: lead.id,
+        memberAgentId: member.id,
+        status: result.status,
+        detail: result.detail,
+        inviteUrl: result.inviteUrl,
+        invitedBy: inviter.principal ?? null,
+        // `invited` is the provider's answer to the kernel's own request;
+        // a bot the kernel brought in earlier and that is still there stays its own.
+        broughtByKernel: result.status === 'invited' || (result.status === 'already_present' && wasBroughtByKernel),
+      });
+      const changed = !before || before.status !== record.status || before.broughtByKernel !== record.broughtByKernel;
+      return { outcome: { member, record }, changed };
+    } finally {
+      this.inFlight.delete(flight);
+    }
+  }
+
+  /**
+   * An agent was added to the team of a lead. It follows that lead into the
+   * rooms the lead is coupled to: the rooms the lead's own bot was added to
+   * (its co-invitation records), not rooms the lead merely came along into as
+   * somebody's member. The inviting person is whoever added the lead to that
+   * room, as recorded, and has to be allowed to use the lead still; the
+   * operator who edited the team is not that person.
+   */
+  async memberJoinedTeam(leadAgentId: string, memberAgentId: string): Promise<readonly TeamCoInviteOutcome[]> {
+    const lead = this.deps.agentById(leadAgentId);
+    const member = this.deps.agentById(memberAgentId);
+    if (!lead || !member) return [];
+    const rooms = new Map<string, TeamInviteRecord[]>();
+    // Newest first, so the first record of a room is its latest word.
+    for (const record of await this.deps.store.invitesOfLead(lead.id)) {
+      const key = `${record.channelType}\u0000${record.scopeId ?? record.conversationId}`;
+      rooms.set(key, [...(rooms.get(key) ?? []), record]);
+    }
+    const all: TeamCoInviteOutcome[] = [];
+    for (const records of rooms.values()) {
+      // The lead is still there unless its records ended because it left.
+      const leadGone = (record: TeamInviteRecord): boolean =>
+        record.status === 'ended' && [LEAD_LEFT, LEAD_DELETED].some((why) => (record.detail ?? '').startsWith(why));
+      const anchor = records.find((record) => !leadGone(record));
+      if (!anchor || records.every(leadGone)) continue;
+      const before = records.find((record) => record.memberAgentId === member.id);
+      if (before && TEAM_INVITE_SETTLED.includes(before.status)) continue;
+      const leadKey = this.deps.ownChannelKey(lead.slug, anchor.channelType);
+      if (leadKey === undefined) continue;
+      const invitedBy = records.find((record) => !leadGone(record) && record.invitedBy !== null)?.invitedBy ?? undefined;
+      const inviter: Inviter =
+        invitedBy !== undefined
+          ? { principal: invitedBy, unidentified: null }
+          : { unidentified: 'the record of this room does not say who added the lead' };
+      const event: BotAddedEvent = {
+        kind: 'bot_added',
+        channelId: TEAM_INVITE_ACTOR,
+        channelType: anchor.channelType,
+        conversationId: (before ?? anchor).conversationId,
+        ...(anchor.scopeId ? { scopeId: anchor.scopeId } : {}),
+        members: [],
+        occurredAt: new Date((this.deps.now ?? Date.now)()).toISOString(),
+        botChannelKey: leadKey,
+      };
+      const brought = await this.bringIn(event, lead, normalizeAgentIdentityKey(leadKey), member, inviter, before);
+      all.push(brought.outcome);
+      await this.deps.onRoomsChanged?.();
+      await this.auditOutcomes(event, lead, inviter.principal ?? null, [brought.outcome], JOINED_TEAM);
+    }
+    return all;
   }
 
   /**
@@ -564,6 +641,7 @@ export class TeamCoInvite {
     lead: CoInviteAgent,
     invitedBy: string | null,
     outcomes: readonly TeamCoInviteOutcome[],
+    reason?: string,
   ): Promise<void> {
     const entry: AuditEntryInput = {
       actor: systemAuditActor(TEAM_INVITE_ACTOR),
@@ -574,6 +652,7 @@ export class TeamCoInvite {
         channel_type: event.channelType ?? null,
         conversation_id: event.conversationId,
         invited_by: invitedBy,
+        ...(reason !== undefined ? { reason } : {}),
         members: outcomes.map((outcome) => ({ member: outcome.member.slug, status: outcome.record.status })),
       },
     };

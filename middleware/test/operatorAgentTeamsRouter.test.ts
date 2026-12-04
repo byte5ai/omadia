@@ -76,6 +76,8 @@ describe('operator teams router (ADR-0384)', () => {
   let audits: AuditEntryInput[];
   /** ADR-0386 — the pairs the route reported as ended. */
   let left: string[] = [];
+  /** …and the pairs it reported as new. */
+  let joined: string[] = [];
   let switches: Map<string, { consultable: boolean; mayConsult: boolean }>;
   let grants: Set<string>;
   let consultationWrites: number;
@@ -130,6 +132,10 @@ describe('operator teams router (ADR-0384)', () => {
           left.push(`${leadId}>${memberId}`);
           return [];
         },
+        memberJoinedTeam: async (leadId, memberId) => {
+          joined.push(`${leadId}>${memberId}`);
+          return [];
+        },
       },
       instanceDefaultSlug: () => defaultSlug,
     };
@@ -156,6 +162,7 @@ describe('operator teams router (ADR-0384)', () => {
     revisions = new Map();
     audits = [];
     left = [];
+    joined = [];
     switches = new Map();
     grants = new Set();
     consultationWrites = 0;
@@ -343,6 +350,9 @@ describe('operator teams router (ADR-0384)', () => {
     audits = [];
     const res = await put('hr', 'accounting');
     assert.equal(res.status, 200, 'a second lead does not replace the first');
+    assert.deepEqual(joined, ['id-management>id-accounting', 'id-hr>id-accounting'], 'a new member follows its lead');
+    assert.equal((await put('hr', 'accounting')).status, 200);
+    assert.equal(joined.length, 2, 'an existing member is not brought in again');
     const body = await json(res);
     assert.equal(body['created'], true);
     assert.equal(body['revision'], 1);
