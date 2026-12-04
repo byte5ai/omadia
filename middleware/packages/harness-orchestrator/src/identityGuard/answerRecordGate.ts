@@ -35,10 +35,17 @@ export interface AnswerVerdict {
 /** Rewrites one recorded row with the verdict. Expected not to throw. */
 export type RecordedRowAmend = (verdict: AnswerVerdict) => Promise<void>;
 
+/** What a colleague wrote in the turn, in the wording its own model produced (masked). */
+export interface ColleagueMessage {
+  readonly name: string;
+  readonly text: string;
+}
+
 export class AnswerRecordGate {
   readonly #rows: RecordedRowAmend[] = [];
   readonly #held: Array<() => void> = [];
   readonly #consulted = new Set<string>();
+  readonly #messages: ColleagueMessage[] = [];
   #verdict: AnswerVerdict | undefined;
 
   /**
@@ -47,6 +54,19 @@ export class AnswerRecordGate {
    */
   noteConsulted(displayName: string): void {
     this.#consulted.add(displayName);
+  }
+
+  /**
+   * ADR-0387 — a colleague's message the agent could read and may build on
+   * (a member of its team). The guard judges the answer against it.
+   */
+  noteColleagueMessage(displayName: string, text: string): void {
+    this.#messages.push({ name: displayName, text });
+  }
+
+  /** The readable messages of colleagues in this turn, in order. */
+  get colleagueMessages(): readonly ColleagueMessage[] {
+    return [...this.#messages];
   }
 
   /** The colleagues asked so far, by display name. */

@@ -17,6 +17,7 @@
  * Er empfiehlt, zu warten." attributes words in a sentence without a name.
  */
 
+import type { ColleagueMessage } from './answerRecordGate.js';
 import type { AgentSpeaker } from '@idaria/plugin-api';
 
 import { NO_REPLY_SENTINEL } from '@idaria/channel-sdk';
@@ -26,6 +27,9 @@ import {
   type GuardDirectoryEntry,
   type IdentityGuardRule,
 } from './deterministic.js';
+
+/** How much of one colleague's message the judge gets as reference (ADR-0387). */
+export const MAX_COLLEAGUE_MESSAGE_CHARS = 4_000;
 
 /** The model layer may take this long before the guard fails closed. */
 export const IDENTITY_GUARD_JUDGE_TIMEOUT_MS = 8_000;
@@ -37,6 +41,12 @@ export interface IdentityJudgeRequest {
   readonly speakerName: string;
   /** Colleagues the text mentions. */
   readonly colleagues: readonly string[];
+  /**
+   * ADR-0387 — what colleagues wrote to the user in this turn and the agent
+   * could read (members of its team), masked like `text`. With them the judge
+   * can tell building on a message from speaking for its author.
+   */
+  readonly colleagueMessages?: readonly ColleagueMessage[];
   /**
    * Where in `text` the part not judged before starts (streaming, ADR-0383):
    * the judge may leave out what lies further back than its context needs.
@@ -132,7 +142,12 @@ export class IdentityGuard {
    * `consulted`: colleagues the agent asked in this turn (ADR-0379). Then every
    * text is judged, named or not, and the judge is told their names.
    */
-  async check(text: string, segment?: string, consulted: readonly string[] = []): Promise<IdentityGuardResult> {
+  async check(
+    text: string,
+    segment?: string,
+    consulted: readonly string[] = [],
+    colleagueMessages: readonly ColleagueMessage[] = [],
+  ): Promise<IdentityGuardResult> {
     const started = this.now();
     const deterministic = this.patterns.check(text);
     if (deterministic.verdict === 'block') {
@@ -158,6 +173,12 @@ export class IdentityGuard {
     const judged = await withTimeout(async (signal) => {
       const masked = await this.masked(text);
       const checkFrom = await this.maskedCheckFrom(text, masked, segment);
+      const messages = await Promise.all(
+        colleagueMessages.map(async ({ name, text: message }) => ({
+          name,
+          text: (await this.masked(message)).slice(0, MAX_COLLEAGUE_MESSAGE_CHARS),
+        })),
+      );
       return judge.judge(
         {
           text: masked,
@@ -165,6 +186,7 @@ export class IdentityGuard {
           // From the whole text and the turn, so a name outside the judge's
           // excerpts still reaches it.
           colleagues: [...new Set([...deterministic.mentions, ...consulted])],
+          ...(messages.length > 0 ? { colleagueMessages: messages } : {}),
           ...(checkFrom > 0 ? { checkFrom } : {}),
         },
         signal,
@@ -256,10 +278,14 @@ export class SentenceGate {
   private releasedSuspicious = false;
   private readonly latencies: number[] = [];
 
-  /** `consulted`: the colleagues the turn has asked so far, read per check. */
+  /**
+   * `consulted`: the colleagues the turn has asked so far, read per check.
+   * `colleagueMessages`: what they wrote that the agent could read (ADR-0387).
+   */
   constructor(
     private readonly guard: IdentityGuard,
     private readonly consulted: () => readonly string[] = () => [],
+    private readonly colleagueMessages: () => readonly ColleagueMessage[] = () => [],
   ) {}
 
   /** Text released so far. */
@@ -319,6 +345,7 @@ export class SentenceGate {
       this.released + chunk,
       this.released.length > 0 ? chunk : undefined,
       this.consulted(),
+      this.colleagueMessages(),
     );
     this.latencies.push(result.latencyMs);
     if (usedModelLayer(result)) this.judged = true;

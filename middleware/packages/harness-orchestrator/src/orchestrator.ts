@@ -303,6 +303,7 @@ import {
   failedContributionsField,
   createConsultationTurnState,
   splitContributionModelText,
+  silenceRecheck,
   type ConsultationPort,
 } from './consultation/consultTool.js';
 import type { DiscretionPort } from './discretion/port.js';
@@ -336,6 +337,7 @@ import { conversationContextKey, once, ownerContextKey, readersFromAudience } fr
 import { withReplayedAnswerNote } from './replayedAnswerNote.js';
 import { announcesFileBuild } from './fileAnnouncement.js';
 import { redactReadableContribution } from './consultation/readableContribution.js';
+import { isDeliberateSilence } from './verifierDelivery.js';
 import {
   consultationAllowsTool,
   consultationToolRefusal,
@@ -7047,6 +7049,17 @@ export class Orchestrator {
   }
 
   /** #332 Layer 3 — synthetic reminder pushed when an obligation is unmet. */
+  /**
+   * ADR-0387 — the question the model gets once when it ends a turn silently
+   * (`NO_REPLY` or nothing) after it could read a team member's contribution.
+   * Undefined for any other turn end.
+   */
+  private silenceRecheckFor(answer: string): string | undefined {
+    if (answer.trim() !== '' && !isDeliberateSilence(answer)) return undefined;
+    const readableFrom = turnContext.current()?.consultation?.readableFrom ?? [];
+    return readableFrom.length > 0 ? silenceRecheck(readableFrom) : undefined;
+  }
+
   private obligationReminder(toolName: string): string {
     return (
       `Du hast den Turn beendet, ohne den erwarteten Spezialisten ` +
@@ -7438,6 +7451,7 @@ export class Orchestrator {
     const answerText = new AnswerTextAccumulator();
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
+    let silenceRechecked = false;
 
     const traceCollector = input.sessionScope
       ? new RunTraceCollector({
@@ -7677,6 +7691,18 @@ export class Orchestrator {
             console.error(
               '[orchestrator] file announced but not built — forcing one retry to call create_xlsx/create_docx',
             );
+            continue;
+          }
+          // ADR-0387 — a silent end after reading a team member's message is
+          // asked about once: the model decides again whether the user asked
+          // for more than the member delivered.
+          const silenceCheck =
+            !finalizeThisIter && !silenceRechecked && !responseHasToolUse ? this.silenceRecheckFor(answer) : undefined;
+          if (silenceCheck !== undefined) {
+            silenceRechecked = true;
+            messages.push({ role: 'user', content: silenceCheck });
+            answerText.reset();
+            console.error('[orchestrator] silent end after a readable contribution — asking once whether more was asked for');
             continue;
           }
           const iterations = iteration + 1;
@@ -8841,6 +8867,7 @@ export class Orchestrator {
     const answerText = new AnswerTextAccumulator();
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
+    let silenceRechecked = false;
     // Issue #506 — generic, tool-agnostic record of which tool(s) already
     // committed a successful side effect THIS turn (a `tool_result` yielded
     // with `isError` falsy). If a LATER exception (a subsequent model call,
@@ -9207,6 +9234,18 @@ export class Orchestrator {
             console.error(
               '[orchestrator] file announced but not built — forcing one retry to call create_xlsx/create_docx',
             );
+            continue;
+          }
+          // ADR-0387 — a silent end after reading a team member's message is
+          // asked about once: the model decides again whether the user asked
+          // for more than the member delivered.
+          const silenceCheck =
+            !finalizeThisIter && !silenceRechecked && !responseHasToolUse ? this.silenceRecheckFor(answer) : undefined;
+          if (silenceCheck !== undefined) {
+            silenceRechecked = true;
+            messages.push({ role: 'user', content: silenceCheck });
+            answerText.reset();
+            console.error('[orchestrator] silent end after a readable contribution — asking once whether more was asked for');
             continue;
           }
           const iterations = iteration + 1;

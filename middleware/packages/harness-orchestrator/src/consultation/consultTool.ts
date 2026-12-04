@@ -121,6 +121,8 @@ export interface ConsultationTurnState {
   readonly userId?: string;
   /** The person's message of this turn (ADR-0387). */
   readonly userMessage?: string;
+  /** ADR-0387 — colleagues whose contribution A's model could read in this turn. */
+  readonly readableFrom: string[];
   /** What still has to travel with A's answer; never what B already posted. */
   readonly contributions: Contribution[];
   /** Calls that ran or are running (the per-turn budget); a refusal gives its slot back. */
@@ -140,6 +142,7 @@ export function createConsultationTurnState(opts: {
     ...(opts.origin ? { origin: opts.origin } : {}),
     ...(opts.userId ? { userId: opts.userId } : {}),
     ...(opts.userMessage ? { userMessage: opts.userMessage } : {}),
+    readableFrom: [],
     contributions: opts.contributions ?? [],
     calls: 0,
     sequence: 0,
@@ -223,6 +226,23 @@ export function contributionModelText(contribution: Contribution, view?: Contrib
 
 /** Opens the header of a contribution A's model may read (kernel-written). */
 const READABLE_MARK = 'readable ';
+/**
+ * ADR-0387 — what A's model is asked once when it ends a turn silently after
+ * reading a team member's contribution: live, a lead put its assessment into
+ * a memory note and answered `NO_REPLY`, or said nothing at all. The model
+ * decides again; a question that asked for facts only stays silent.
+ */
+export function silenceRecheck(names: readonly string[]): string {
+  const from = [...new Set(names)].join(', ');
+  return (
+    '[Check by the system, not a message of the user.] You ended this turn without an answer of your own. ' +
+    `Read the user's message of this turn again. If it asks you for anything beyond the facts ${from} delivered ` +
+    '(an assessment, a comparison, a calculation, a conclusion, a decision, a next step), write that now, in your ' +
+    'own voice and built on their messages, without repeating them. If it asks for nothing beyond what they ' +
+    'delivered, answer exactly NO_REPLY again.'
+  );
+}
+
 const CONTRIBUTION_HEADER = /^(\[(readable )?contribution c\d+ from [^\n]*\])(?:\n\n|$)/;
 
 /**
@@ -326,6 +346,13 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
         return refusalText(outcome.message);
       }
       if (outcome.via === 'answer') state?.contributions.push(outcome.contribution);
+      if (outcome.modelView?.kind === 'readable') {
+        // ADR-0387 — A may build on this message: the guard judges A's answer
+        // against it, and a silent end of the turn is asked about once.
+        const name = outcome.contribution.speaker.displayName;
+        state?.readableFrom.push(name);
+        currentAnswerRecordGate()?.noteColleagueMessage(name, outcome.modelView.text);
+      }
       // A now knows what B contributed: its labels join A's turn.
       addTurnLabels(outcome.labels);
       return contributionModelText(outcome.contribution, outcome.modelView);

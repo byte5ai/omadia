@@ -107,10 +107,19 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
    message, the lead learns only that it was delivered, and none of its labels join the lead's turn.
 6. **Building on it, not speaking for it** (adds to ADR-0379 item 8). The member's message stays
    the member's own, next to the lead's. The lead may assess, compare and decide in its own voice.
-   It may not repeat, quote or reword the message or say what the member said, thinks or
-   recommends: the identity judge passes "the agent's own assessment or decision that builds on a
-   colleague's message without restating it" and blocks the rest as before. This judge rule holds
-   for every answer, not only inside teams.
+   Seen live on 2026-12-04: a lead that computed revenue per head from the figures of two members
+   was blocked as "speaking in the name of another agent". The identity judge therefore gets what
+   the members wrote (the readable wording, masked like the answer, at most 4,000 characters each)
+   as data next to the answer, and for these colleagues the rule is: **pass** when the lead uses
+   facts and figures from their messages, says whose figure it uses, combines figures of several
+   members, calculates, compares, assesses, concludes or decides; **block** only when it
+   attributes to a member a statement, figure, opinion, recommendation or decision the message
+   does not contain, or reproduces a message largely word for word. Without a readable message
+   (every consultation outside a team) the judge keeps the rule of ADR-0379: any statement of
+   what a colleague said, thinks or recommends is blocked. For every answer the judge passes
+   "the agent's own assessment or decision that builds on a colleague's message without restating
+   it". When the lead's answer is withheld all the same, the notice adds that the colleagues'
+   messages stand on their own.
 
 7. **What the lead's turn holds does not lock its team out.** The request to a member carries
    everything the lead's turn has read (ADR-0019), and a member may receive it only when its own
@@ -127,7 +136,11 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
 8. **The lead answers; a note does not replace the answer.** The readable result tells the lead
    to give the assessment, conclusion or decision the user asked for in its answer, to stay
    silent only when the user asked for nothing beyond the member's message, and to store
-   conclusions of its own, never the member's words. What it stores keeps the labels of the turn
+   conclusions of its own, never the member's words. The wording alone did not hold (live, the
+   same question was answered once and met with silence once), so a turn that ends with
+   `NO_REPLY` or without text after a readable contribution is asked **once** by the harness
+   whether the user's message asks for more than the members delivered; a second `NO_REPLY`
+   stands. A question for facts only stays silent, at the price of one more model call. What it stores keeps the labels of the turn
    (ADR-0019, unchanged). The identity judge also passes "the agent saying that it could not ask
    a colleague or that a colleague could not answer, without what the colleague would have said".
 
@@ -171,6 +184,9 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   assignment is audited on both agents (`agent.team_change`). A prompt-injected or careless lead
   can make its member read and show data to the people in the room; the bound is the member's own
   grants and the audience floor.
+- 🔴 **Accepted risk — the judge decides what "the message contains".** With the members'
+  messages in front of it, the judge model can still pass a wrong attribution or block a fair
+  one. A blocked answer costs the lead's text, never the members' messages.
 - 🔴 **Accepted risk — one more model reads the answer.** Figures and statements from the
   member's systems reach the lead's model. Values the member's shield masked do not; free text the
   member's model wrote itself is checked by detectors, which can miss a name when no name detector

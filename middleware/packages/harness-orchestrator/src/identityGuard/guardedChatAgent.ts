@@ -94,6 +94,25 @@ export function recordedGuardVerdict(
   return { outcome: 'unavailable', layer, latencyMs, reason: result.cause };
 }
 
+/**
+ * ADR-0387 — a lead's own text was withheld, its team's messages were not:
+ * the notice says so, so nobody takes the turn for empty. Only when a
+ * colleague's message did reach the user in this turn.
+ */
+export function withColleaguesNote(
+  notice: SystemNotice,
+  recordGate: Pick<AnswerRecordGate, 'colleagueMessages'>,
+  contributions: readonly { readonly status: string }[] | undefined,
+): SystemNotice {
+  const delivered =
+    recordGate.colleagueMessages.length > 0 || (contributions ?? []).some((c) => c.status === 'delivered');
+  if (!delivered || notice.code !== 'identity_guard_blocked') return notice;
+  const note = notice.locale.toLowerCase().startsWith('de')
+    ? 'Die Beiträge der Kolleginnen und Kollegen in dieser Unterhaltung stehen für sich und sind davon nicht betroffen.'
+    : 'The messages of the colleagues in this conversation stand on their own and are not affected.';
+  return { ...notice, text: `${notice.text} ${note}` };
+}
+
 function withheld(passed: string, notice: SystemNotice): { answer: string; system: boolean } {
   const kept = passed.trimEnd();
   return kept.length === 0
@@ -112,7 +131,9 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
       return answer;
     }
     const text = proseToCheck(answer);
-    const result = await emitter.guardFor(answer.maskedValues).check(text, undefined, recordGate.consulted);
+    const result = await emitter
+      .guardFor(answer.maskedValues)
+      .check(text, undefined, recordGate.consulted, recordGate.colleagueMessages);
     const outcome = await emitter.emit(
       {
         type: 'prose',
@@ -134,10 +155,11 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
         })
       : outcome.replacement.notice;
     void recordGate.resolve({ kept: false, guard: recordedGuardVerdict(result) });
+    const told = withColleaguesNote(notice, recordGate, answer.contributions);
     return {
-      text: notice.text,
+      text: told.text,
       speaker: SYSTEM_SPEAKER,
-      systemNotice: notice,
+      systemNotice: told,
       ...(answer.aiDisclosure ? { aiDisclosure: answer.aiDisclosure } : {}),
       // INV-5: colleagues' delivered blocks are theirs, not A's prose; A
       // being withheld must not suppress them.
@@ -150,7 +172,11 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
     observer?: Parameters<ChatAgent['chatStream']>[1],
   ): AsyncGenerator<ChatStreamEvent> {
     const recordGate = new AnswerRecordGate();
-    const gate = new SentenceGate(emitter.guardFor(), () => recordGate.consulted);
+    const gate = new SentenceGate(
+      emitter.guardFor(),
+      () => recordGate.consulted,
+      () => recordGate.colleagueMessages,
+    );
     let failure: Exclude<IdentityGuardResult, { outcome: 'pass' }> | undefined;
     let judged = false;
     let doneLatency = 0;
@@ -201,6 +227,7 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
           checked,
           segment !== undefined && released.length > 0 ? segment : undefined,
           recordGate.consulted,
+          recordGate.colleagueMessages,
         );
         emitter.reportGuardResult(result);
         doneLatency = result.latencyMs;
@@ -219,7 +246,11 @@ export function withIdentityGuard<A extends ChatAgent>(inner: A, emitter: AgentA
         yield event;
         continue;
       }
-      const notice = guardNotice(failure, speaker, input.locale ?? emitter.noticeLocale());
+      const notice = withColleaguesNote(
+        guardNotice(failure, speaker, input.locale ?? emitter.noticeLocale()),
+        recordGate,
+        event.contributions,
+      );
       const { answer, system } = withheld(gate.releasedText, notice);
       void recordGate.resolve({ kept: false, guard: recordedGuardVerdict(failure, latency()) });
       yield {
