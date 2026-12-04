@@ -2,6 +2,7 @@ import type {
   CaptureDisclosure,
   MemoryStore,
   TurnAmend,
+  TurnColleagueContribution,
   TurnIdentityGuardVerdict,
   TurnIngest,
 } from '@idaria/plugin-api';
@@ -95,6 +96,12 @@ export interface SessionLogEntry {
    * the user-visible web-chat mirror keeps the notice instead.
    */
   transcriptAnswer?: string;
+  /**
+   * ADR-0390 — see `TurnIngest.colleagueContributions`. Handed to the graph
+   * only: the markdown transcript and the chat mirror keep what the agent
+   * itself said.
+   */
+  colleagueContributions?: readonly TurnColleagueContribution[];
 }
 
 const USER_MSG_MAX = 1_500;
@@ -333,6 +340,9 @@ function turnIngestOf(entry: SessionLogEntry, gScope: string, iso: string, entit
     ...(entry.maskedView !== undefined ? { maskedView: entry.maskedView } : {}),
     ...(entry.unprotected !== undefined ? { unprotected: entry.unprotected } : {}),
     ...(entry.identityGuard !== undefined ? { identityGuard: entry.identityGuard } : {}),
+    ...(entry.colleagueContributions !== undefined && entry.colleagueContributions.length > 0
+      ? { colleagueContributions: entry.colleagueContributions }
+      : {}),
   };
 }
 

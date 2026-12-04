@@ -125,7 +125,7 @@ import type {
   DatasetSummary,
 } from '@idaria/plugin-api';
 
-import type { CaptureFilter, CaptureFilterDecision } from './captureFilter.js';
+import { stripPrivacy, type CaptureFilter, type CaptureFilterDecision } from './captureFilter.js';
 
 export interface CaptureFilteringKnowledgeGraphOptions {
   inner: KnowledgeGraph;
@@ -222,7 +222,18 @@ export class CaptureFilteringKnowledgeGraph implements KnowledgeGraph {
   async ingestTurn(ingest: TurnIngest): Promise<TurnIngestResult> {
     // The masked view is the scorer's input only: the inner graph stores the
     // turn without it.
-    const { maskedView, ...turn } = ingest;
+    const { maskedView, ...kept } = ingest;
+    // ADR-0390 — a colleague's wording kept with the turn loses its
+    // `<private>` blocks like the two messages do.
+    const turn: Omit<TurnIngest, 'maskedView'> =
+      kept.colleagueContributions === undefined
+        ? kept
+        : {
+            ...kept,
+            colleagueContributions: kept.colleagueContributions.map((c) =>
+              c.text === undefined ? c : { ...c, text: stripPrivacy(c.text).cleaned },
+            ),
+          };
     const decision = await this.filter.classify({
       userMessage: turn.userMessage,
       assistantAnswer: turn.assistantAnswer,

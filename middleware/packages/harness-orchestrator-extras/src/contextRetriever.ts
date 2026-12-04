@@ -22,8 +22,14 @@ import {
   isEvidencedPlanStepDone,
   MEMORY_CORRECTED_AT_PROP,
   sessionNodeId,
+  type TurnColleagueContribution,
 } from '@idaria/plugin-api';
 import { parseRecordingTranscript, renderUserLine } from './recordingTranscriptRender.js';
+import {
+  parseColleagueContributions,
+  renderColleagueContributions,
+  shownColleagueContributions,
+} from './colleagueContributionRender.js';
 
 import type {
   RecallCandidate,
@@ -360,6 +366,14 @@ export interface AssembleForBudgetInput {
    * left out.
    */
   leaveOut?: (subjects: RecallSubjects) => Promise<RecallSubjectsLeftOut>;
+  /**
+   * ADR-0390 — asked with the tail turns that keep a colleague's
+   * contribution (and were not left out): those of them whose contributions
+   * may be shown under the turn. The caller answers from the labels the turn
+   * kept; a turn it does not name is rendered without them. Absent = no
+   * contribution is ever shown.
+   */
+  colleagueContributionsOf?: (turnIds: readonly string[]) => Promise<ReadonlySet<string>>;
 }
 
 /** What one assembly would reuse, by the ids discretion labels are kept under. */
@@ -405,6 +419,8 @@ export interface AssembledHit {
    *  when the distinction has to hold (e.g. the Fresh-Check gate, which must
    *  not treat a boosted tail turn as recall). */
   origin: AssembledHitOrigin;
+  /** ADR-0390 — the colleagues' contributions the chunk shows, as shown (cut to the chunk's bound); absent = none. */
+  colleagueContributions?: readonly TurnColleagueContribution[];
 }
 
 export interface AssembledExclusion {
@@ -459,6 +475,8 @@ interface CandidateHit {
   manuallyAuthored: boolean;
   /** Incremental boost via `agent_priorities.action='boost'`. */
   agentBoosted: boolean;
+  /** ADR-0390 — tail turns only; cleared unless the caller lets them be shown. */
+  colleagueContributions?: readonly TurnColleagueContribution[];
 }
 
 const DEFAULTS: Required<
@@ -804,6 +822,7 @@ export class ContextRetriever {
           // so it doesn't show up as "manual-boost" reason in the audit.
           manuallyAuthored: false,
           agentBoosted: false,
+          ...(t.colleagueContributions.length > 0 ? { colleagueContributions: t.colleagueContributions } : {}),
         });
       }
     }
@@ -889,6 +908,24 @@ export class ContextRetriever {
         c.rawScore = c.rawScore * (Number.isFinite(pri.weight) ? pri.weight : 1);
       }
       filtered.push(c);
+    }
+
+    // ADR-0390 — a colleague's contribution is shown only under a turn the
+    // caller vouches for; a failed lookup shows none (fail closed).
+    const withContributions = filtered.filter((c) => c.colleagueContributions !== undefined);
+    if (withContributions.length > 0) {
+      let shown: ReadonlySet<string> = new Set<string>();
+      try {
+        shown = (await input.colleagueContributionsOf?.(withContributions.map((c) => c.turnId))) ?? shown;
+      } catch (err) {
+        console.error(
+          '[context] colleague contributions not shown (lookup failed):',
+          err instanceof Error ? err.message : err,
+        );
+      }
+      for (const c of withContributions) {
+        if (!shown.has(c.turnId)) delete c.colleagueContributions;
+      }
     }
 
     // Apply manual_authored boost AFTER agent boost (independent multiplier).
@@ -1070,6 +1107,9 @@ export class ContextRetriever {
         chars: chunkChars,
         reason: pickReason(c),
         origin: c.origin,
+        ...(c.colleagueContributions !== undefined
+          ? { colleagueContributions: shownColleagueContributions(c.colleagueContributions, compactMode) }
+          : {}),
       });
       // Defensive: budget check on chars too (rounding can edge out the
       // token estimate by 1-2 tokens; chars cap is the hard ceiling).
@@ -1206,7 +1246,14 @@ export class ContextRetriever {
 
   private async loadTail(
     input: ContextBuildInput,
-  ): Promise<Array<{ time: string; userMessage: string; assistantAnswer: string }>> {
+  ): Promise<
+    Array<{
+      time: string;
+      userMessage: string;
+      assistantAnswer: string;
+      colleagueContributions: TurnColleagueContribution[];
+    }>
+  > {
     if (!input.sessionScope) return [];
     // Member-scoped memory: the tail too — a member who just joined does not
     // get the turns from before they were there.
@@ -1220,6 +1267,7 @@ export class ContextRetriever {
         time: String(t.turn.props['time'] ?? ''),
         userMessage: String(t.turn.props['userMessage'] ?? ''),
         assistantAnswer: String(t.turn.props['assistantAnswer'] ?? ''),
+        colleagueContributions: parseColleagueContributions(t.turn.props['colleagueContributions']),
       }))
       .filter(
         (t) =>
@@ -1977,9 +2025,9 @@ function renderHitChunk(hit: CandidateHit, compactMode: boolean): string {
         ? truncate(hit.userMessage, COMPACT_USER_CHARS)
         : `(Aufnahme) ${truncate(recording.text, COMPACT_USER_CHARS)}`;
     const a = truncate(hit.assistantAnswer, COMPACT_ASSISTANT_CHARS);
-    return `- [${time}] ${u} … ${a}`;
+    return `- [${time}] ${u} … ${a}${renderColleagueContributions(hit.colleagueContributions, true)}`;
   }
-  return `- [${time}]\n  ${renderUserLine(hit.userMessage, 600, 'Nutzer')}\n  Assistent: ${truncate(hit.assistantAnswer, 1200)}`;
+  return `- [${time}]\n  ${renderUserLine(hit.userMessage, 600, 'Nutzer')}\n  Assistent: ${truncate(hit.assistantAnswer, 1200)}${renderColleagueContributions(hit.colleagueContributions, false)}`;
 }
 
 

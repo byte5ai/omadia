@@ -1841,6 +1841,10 @@ readonly layer: 'deterministic' | 'model';
 readonly latencyMs: number;
 readonly reason?: string;
 }
+export interface TurnColleagueContribution {
+readonly speaker: string;
+readonly text?: string;
+}
 export interface TurnIngest {
 scope: string;
 time: string;
@@ -1859,6 +1863,7 @@ unprotected?: boolean;
 identityGuard?: TurnIdentityGuardVerdict;
 owners?: readonly string[];
 maskedView?: TurnMaskedView;
+colleagueContributions?: readonly TurnColleagueContribution[];
 }
 export interface TurnMaskedView {
 readonly userMessage: string;

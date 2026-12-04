@@ -8,6 +8,18 @@ Versioning is SemVer over the **exported type surface**. Removing or narrowing
 an exported type, or adding a required member to an interface a plugin
 implements, is a major.
 
+## 1.116.0 — 2026-12-04
+
+Additive (ADR-0390).
+
+- `TurnIngest.colleagueContributions?` and `TurnColleagueContribution` (`{ speaker, text? }`): what
+  colleagues contributed to a turn as messages of their own, as the turn's model received it
+  (masked wording, or only the fact). Set by the kernel; a graph backend stores it as a Turn
+  property when present and leaves the stored value alone when absent. A plugin never sets it.
+  Only the kernel's context tail of the same conversation reads it back; `knowledgeGraph@1` reads
+  (`getSession`, `getNeighbors`) return a Turn without it. A backend that ignores the field
+  stays correct: the agent then sees its own answers only, as before.
+
 ## 1.115.0 — 2026-12-03
 
 No type changes; the meaning of `Contribution` on an answer changes (ADR-0379, channel-sdk 0.3.24).

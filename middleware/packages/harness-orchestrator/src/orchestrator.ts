@@ -340,6 +340,7 @@ import { conversationContextKey, once, ownerContextKey, readersFromAudience } fr
 import { withReplayedAnswerNote } from './replayedAnswerNote.js';
 import { announcesFileBuild } from './fileAnnouncement.js';
 import { redactReadableContribution } from './consultation/readableContribution.js';
+import { noteReceivedContribution, shownContributionsReference } from './consultation/receivedContributions.js';
 import { isDeliberateSilence } from './verifierDelivery.js';
 import {
   consultationAllowsTool,
@@ -5072,6 +5073,11 @@ export class Orchestrator {
         // ADR-0387 item 9 — what a member of this agent's team read for it is
         // not reused once nobody in the team holds that system.
         ...(this.discretion ? { leaveOut: (subjects: RecallSubjects) => this.recallWithoutTeamBasis(subjects) } : {}),
+        // ADR-0390 — a colleague's contribution is shown again only under a
+        // turn whose labels are known: they join this turn below.
+        ...(this.discretion
+          ? { colleagueContributionsOf: (turnIds: readonly string[]) => this.turnsWithKnownLabels(turnIds) }
+          : {}),
       });
       // Spec 2042 §5.11 — reusing a written turn adds the labels it kept.
       const reused = unionLabels(
@@ -5096,6 +5102,11 @@ export class Orchestrator {
       // ADR-0387 item 10 — what the agent recalled of its team's earlier
       // reports is the identity judge's reference for this turn's answer.
       if (hasTeamSource(reused)) currentAnswerRecordGate()?.noteTeamKnowledge(result.text);
+      // ADR-0390 — and so are the colleagues' earlier messages the tail
+      // shows, as one piece of their own: only the wordings, never the rest
+      // of the context, and the newest first (the judge cuts at its bound).
+      const shown = shownContributionsReference(result.included);
+      if (shown !== undefined) currentAnswerRecordGate()?.noteTeamKnowledge(shown);
       console.error(
         `[context] assembled scope=${input.sessionScope ?? '-'} user=${input.userId ?? '-'} pool=${String(result.stats.candidatePool)} included=${String(result.included.length)} excluded=${String(result.excluded.length)} compact=${String(result.stats.compactMode)} tokens=${String(result.stats.tokensUsed)} rendered=${String(result.text.length)}B`,
       );
@@ -6765,6 +6776,11 @@ export class Orchestrator {
     if (name === BOOK_MEETING_TOOL_NAME && this.bookMeetingTool) return 'write';
     if (this.domainToolsByName.has(name)) return 'write';
     return 'read-only';
+  }
+
+  /** By provenance: the kernel's own `consult` tool, never a tool that merely carries the name. */
+  private isKernelConsult(name: string): boolean {
+    return this.consultTool !== undefined && this.domainToolsByName.get(name) === this.consultTool;
   }
 
   /**
@@ -10567,6 +10583,12 @@ export class Orchestrator {
     // the user must connect; channels without tool output (Teams) render it
     // from `ChatTurnResult.mcpConnectRequired`.
     notePendingMcpConnect(mcpAuthPromptMint, result);
+    // ADR-0390 — the turn keeps that a colleague answered, whatever the
+    // shield then does with the wording (before any early return below).
+    if (this.isKernelConsult(name)) {
+      const delivered = splitContributionModelText(result);
+      if (delivered) noteReceivedContribution(turnContext.current()?.consultation?.received, delivered.header, undefined);
+    }
     // Recorded only now, after the late-result firewall: a re-entry must get
     // exactly what this pass used, never a result the first run discarded.
     if (tracked && replay === undefined) {
@@ -10580,7 +10602,10 @@ export class Orchestrator {
           sentinelMint: mcpInputSentinelMint,
           authPromptMint: mcpAuthPromptMint,
           recorder,
-          ...(name === MEMORY_TOOL_NAME ? { labels: currentTurnLabels() } : {}),
+          // … and so does a replayed `consult`: the colleague's labels joined
+          // the turn inside the handler (ADR-0390: the row a re-entry writes
+          // keeps what the colleague's message rests on).
+          ...(name === MEMORY_TOOL_NAME || this.isKernelConsult(name) ? { labels: currentTurnLabels() } : {}),
         }),
       );
       if (isUnknownOutcomeToolErrorNotice(result)) tracked.noteUnknownOutcome(name, input);
@@ -10845,15 +10870,20 @@ export class Orchestrator {
         // stays readable for A's model; only B's words pass the shield. By
         // provenance: only the kernel's own consult tool, never a tool that
         // merely carries the name.
-        const isKernelConsult = this.consultTool !== undefined && this.domainToolsByName.get(name) === this.consultTool;
-        const contribution = isKernelConsult ? splitContributionModelText(result) : undefined;
+        const contribution = this.isKernelConsult(name) ? splitContributionModelText(result) : undefined;
+        // ADR-0390 — the wording is kept with the turn only where A's model
+        // reads it (below); that the colleague answered was noted above.
+        const received = turnContext.current()?.consultation?.received;
         // ADR-0387 — a contribution A's model does not get, and one it may
         // read: redacted by this turn's shield, or interned whole below when
         // the shield cannot vouch for the text.
         if (contribution?.body.trim() === '') return contribution.header;
         if (contribution?.readable === true) {
           const readable = await redactReadableContribution(privacy, name, contribution.body);
-          if (readable !== undefined) return `${contribution.header}\n\n${readable}`;
+          if (readable !== undefined) {
+            noteReceivedContribution(received, contribution.header, readable);
+            return `${contribution.header}\n\n${readable}`;
+          }
         }
         const v4 = await privacy.internToolResultV4({
           toolName: name,
@@ -10877,6 +10907,13 @@ export class Orchestrator {
           ? 'Error: the privacy boundary could not intern this dataset page — its rows were withheld. Retry; if it persists, tell the user the dataset is temporarily unavailable.'
           : internFailedNotice(name);
       }
+    }
+    // ADR-0390 — without a shield A's model reads the result as it is: a
+    // team member's readable wording is kept with the turn, any other
+    // delivered contribution only as the fact that the colleague answered.
+    const unshielded = this.isKernelConsult(name) ? splitContributionModelText(result) : undefined;
+    if (unshielded?.readable === true) {
+      noteReceivedContribution(turnContext.current()?.consultation?.received, unshielded.header, unshielded.body);
     }
     // #1920 — no privacy guard: nothing else bounds the result (ADR-0207).
     this.markUnmaskedMcpResult(name, meta);
@@ -12306,6 +12343,17 @@ export class Orchestrator {
       console.warn(`[discretion] recall of ${this.agentId} left out ${String(count)} subject(s): team basis gone`);
     }
     return { turnIds, memorableIds, processIds };
+  }
+
+  /**
+   * ADR-0390 — the turns among `turnIds` that kept a label set. Only under
+   * those does the tail show what a colleague contributed: the labels decide
+   * whether the contribution may be reused (ADR-0387 item 9) and who may read
+   * what this turn then says (ADR-0019). A lookup failure names none.
+   */
+  private async turnsWithKnownLabels(turnIds: readonly string[]): Promise<ReadonlySet<string>> {
+    if (!this.discretion || turnIds.length === 0) return new Set<string>();
+    return new Set((await this.discretion.labelsOf('turn', turnIds)).keys());
   }
 
   /**
