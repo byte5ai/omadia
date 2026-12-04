@@ -52,7 +52,7 @@ Datenbank-URL.
 | `idaria-dev down` | stoppt, Daten bleiben |
 | `idaria-dev reset [--kernel …]` | löscht beide Volumes, startet neu, verbindet Teams (falls konfiguriert) und spielt den Seed ein |
 | `idaria-dev seed [--skip-routine]` | Seed einspielen oder nachziehen (idempotent) |
-| `idaria-dev scenario [--skip-odoo] [--refresh-avatars]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
+| `idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--teams]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
 | `idaria-dev ui <idaria-admin-worktree>` | Admin-UI per `next dev` gegen den lokalen Kernel |
 | `idaria-dev status` / `logs [middleware]` / `psql` | Zustand, Logs, SQL-Konsole zum Lesen |
 
@@ -123,6 +123,12 @@ Profilbilder: `scripts/dev-env/avatars.mjs` zeichnet je Agent eine schlichte Bü
 Abhängigkeiten, keine Fotos, kein externer Dienst). Das Skript lädt sie als rohen Body nach
 `POST …/agents/<slug>/identity/avatar` (PNG, JPEG oder WebP, höchstens 2 MB; der Kernel leitet
 das 192-px-Icon ab). Hat ein Agent schon ein Bild, bleibt es; `--refresh-avatars` lädt neu.
+
+Schalter für Prüfungen: `--only-for hr=user:<e-mail>` macht einen Szenario-Agenten nur für
+diese eine Person erreichbar (ein Lauf ohne Schalter stellt „für alle“ wieder her). `--teams`
+startet für alle drei die Teams-Identität im Team `IDARIA_DEV_TEAMS_TEAM_ID`
+(`POST …/agents/<slug>/teams-identity`); das legt Entra-Apps und Bots im Tenant an und gehört
+deshalb nie zum Standardlauf. Voraussetzungen: `docs/teams-multi-agent-identities.md` §2.
 
 Zwei Eigenheiten der Rückfrage, die das Szenario berücksichtigt:
 

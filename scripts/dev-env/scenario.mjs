@@ -17,6 +17,16 @@
 // profile picture drawn by avatars.mjs, once; `--refresh-avatars` uploads it
 // again.
 //
+// Two switches change what a plain run leaves alone or resets:
+//   --only-for <slug>=<principal>   that agent is available to this principal
+//                                   only (e.g. hr=user:someone@example.com); a
+//                                   run without the switch makes it available
+//                                   to everyone again
+//   --teams                         start the Teams identity of each agent in
+//                                   the team IDARIA_DEV_TEAMS_TEAM_ID (creates
+//                                   Entra apps and bots in the tenant; never
+//                                   part of a plain run)
+//
 // Every operator-API call is printed in order: the list is the blueprint for
 // creating a team from a prompt.
 import { avatarPng } from './avatars.mjs';
@@ -228,8 +238,37 @@ async function ensureTeam(k, raw, team) {
   return true;
 }
 
+// `--only-for hr=user:someone@example.com`, repeatable.
+function availabilityOverrides(argv) {
+  const overrides = new Map();
+  argv.forEach((arg, index) => {
+    if (arg !== '--only-for') return;
+    const [slug, principal] = (argv[index + 1] ?? '').split('=');
+    const known = SCENARIO.agents.some((agent) => agent.slug === slug);
+    if (!known || !principal) throw new Error('--only-for needs <scenario agent slug>=<principal>, e.g. hr=user:someone@example.com');
+    overrides.set(slug, { everyone: false, channels: null, principals: [principal] });
+  });
+  return overrides;
+}
+
+// Provisioning is asynchronous: the route answers 202 and a job creates the
+// Entra app, the bot and the Teams app package (name and picture from the
+// agent's identity). The state is read back, not waited for.
+async function startTeamsIdentities(k) {
+  const teamId = process.env.IDARIA_DEV_TEAMS_TEAM_ID?.trim();
+  if (!teamId) throw new Error('--teams needs IDARIA_DEV_TEAMS_TEAM_ID (the Graph id of the target team) in dev.env');
+  for (const agent of SCENARIO.agents) {
+    const path = agentPath(agent.slug, '/teams-identity');
+    const started = await k.post(path, { team_id: teamId, display_name: agent.name });
+    log(`teams identity ${agent.slug}: ${started.state}${started.running ? ' (running)' : ''}`);
+  }
+  log('provisioning runs in the background; state per agent: GET /api/v1/operator/agents/<slug>/teams-identity');
+}
+
 async function main() {
   const skipOdoo = process.argv.includes('--skip-odoo');
+  const withTeams = process.argv.includes('--teams');
+  const onlyFor = availabilityOverrides(process.argv);
   const refreshAvatars = process.argv.includes('--refresh-avatars');
   const raw = await connect();
   const k = recording(raw);
@@ -246,7 +285,9 @@ async function main() {
     await setIdentity(k, raw, agent);
     await ensureAvatar(k, raw, agent, refreshAvatars);
     await grantPlugins(k, agent, grantable);
-    await k.put(agentPath(agent.slug, '/availability'), agent.availability);
+    const availability = onlyFor.get(agent.slug) ?? agent.availability;
+    await k.put(agentPath(agent.slug, '/availability'), availability);
+    if (onlyFor.has(agent.slug)) log(`agent ${agent.slug} is available to ${availability.principals[0]} only`);
     await k.put(agentPath(agent.slug, '/consultation'), agent.consultation);
   }
   for (const { from, to, grant } of SCENARIO.consultationGrants) {
@@ -255,6 +296,7 @@ async function main() {
     log(`consultation ${from} → ${to}`);
   }
   const hasTeam = await ensureTeam(k, raw, SCENARIO.team);
+  if (withTeams) await startTeamsIdentities(k);
 
   log(`done: ${SCENARIO.agents.length} agents, ${SCENARIO.consultationGrants.length} consultation grants, team relation ${hasTeam ? 'written' : 'not available'}`);
 }

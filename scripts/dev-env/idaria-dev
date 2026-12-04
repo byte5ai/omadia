@@ -7,7 +7,8 @@
 #   idaria-dev down                                         stop (data kept)
 #   idaria-dev reset [--kernel …]                           wipe data, start, (teams), seed
 #   idaria-dev seed [--skip-routine]                        create the demo workforce
-#   idaria-dev scenario [--skip-odoo] [--refresh-avatars]   create the management team (lead, accounting, HR)
+#   idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--teams]
+#                                                           create the management team (lead, accounting, HR)
 #   idaria-dev ui <idaria-admin worktree>                   run the admin UI (next dev)
 #   idaria-dev tunnel [setup]                               public HTTPS tunnel (Teams paths only)
 #   idaria-dev azure-bot --resource-group <rg> [--yes]      create Entra app + Azure Bot (dry run first)
@@ -402,7 +403,7 @@ main() {
     logs) cmd_logs "$@" ;;
     psql) cmd_psql "$@" ;;
     env) cmd_env ;;
-    help|-h|--help) sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
+    help|-h|--help) sed -n '2,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' ;;
     *) die "unknown command: ${cmd} (idaria-dev help)" ;;
   esac
 }
