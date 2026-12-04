@@ -107,9 +107,6 @@ export const WORKFORCE_OPEN_POINT_KINDS = [
   'question',
 ] as const;
 
-/** One per step that can ask: a grant, a membership, an availability. */
-const MAX_CONFIRMED_REACH = 400;
-
 export const WorkforcePlanSchema = z
   .object({
     version: z.literal(WORKFORCE_PLAN_VERSION),
@@ -121,15 +118,6 @@ export const WorkforcePlanSchema = z
       .array(z.object({ lead: slug, members: z.array(slug).min(1).max(MAX_TEAM_MEMBERS) }).strict())
       .max(MAX_PLAN_AGENTS)
       .default([]),
-    /**
-     * The steps the operator confirmed to open a member's capabilities to
-     * everyone through its lead, each as the token of what it saw
-     * (`steps[].confirmation.token`: the step and a digest of the change, the
-     * leads and the exposed members with their capabilities). Only a step
-     * whose present token is here carries `confirmBroadReach`. A plan a model
-     * wrote keeps the draft's tokens and adds none (`sanitizeModelPlan`).
-     */
-    confirmed_reach: z.array(text(400)).max(MAX_CONFIRMED_REACH).default([]),
     /** Directed consultation grants: `from` may consult `to` (ADR-0018). */
     consultations: z
       .array(

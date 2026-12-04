@@ -6,7 +6,7 @@
 
 import { isDeepStrictEqual } from 'node:util';
 
-import { isReachConfirmed, reachConfirmations, type WorkforceReachNeed } from './workforcePlanReach.js';
+import { reachConfirmations, type WorkforceReachNeed } from './workforcePlanReach.js';
 import { confirmationToken } from './workforcePlanTokens.js';
 import { teamConsultationPairs, type InventoryAgent, type InventoryIdentity, type WorkforceInventory } from './workforceInventory.js';
 import {
@@ -49,11 +49,12 @@ export interface WorkforceStep {
   /** An identity step of an existing agent: the fields it changes. */
   readonly changes?: readonly string[];
   /**
-   * The kernel will refuse this step until the operator confirmed what it
-   * opens to everyone through a team. `confirmed`: the plan carries the
-   * confirmation and the request says `confirmBroadReach`.
+   * A preview: the kernel is expected to refuse this step until the operator
+   * confirmed what it opens to everyone through a team. The request never
+   * carries the confirmation. The route's refusal names what is confirmed,
+   * which can be more than this (it also counts MCP grants).
    */
-  readonly confirmation?: Omit<WorkforceReachNeed, 'step'> & { readonly confirmed: boolean };
+  readonly confirmation?: Omit<WorkforceReachNeed, 'step'>;
 }
 
 /** How a team membership is written, when the kernel has the relation. */
@@ -464,9 +465,10 @@ export function compileWorkforcePlan(
 }
 
 /**
- * Marks the steps the kernel will ask a confirmation for. The request says
- * `confirmBroadReach` only where the operator confirmed that step in the
- * plan: a compile never confirms on its own.
+ * Marks the steps the kernel is expected to ask a confirmation for. Only a
+ * mark: no request of a compile carries `confirmBroadReach`, whatever the
+ * plan says. The operator confirms at the route, against the list the
+ * route names (ADR-0388).
  */
 function withReachConfirmations(
   steps: readonly WorkforceStep[],
@@ -478,11 +480,6 @@ function withReachConfirmations(
     const need = needs.get(step.id);
     if (!need || step.request === null) return step;
     const { step: _id, ...what } = need;
-    const confirmed = isReachConfirmed(plan, need);
-    return {
-      ...step,
-      confirmation: { ...what, confirmed },
-      ...(confirmed ? { request: { ...step.request, body: { ...step.request.body, confirmBroadReach: true } } } : {}),
-    };
+    return { ...step, confirmation: what };
   });
 }

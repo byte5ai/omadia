@@ -7,7 +7,7 @@ import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import { normalizeAgentArea } from '../agents/agentArea.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
-import { isReachConfirmed, reachConfirmations } from './workforcePlanReach.js';
+import { reachConfirmations } from './workforcePlanReach.js';
 import { instanceDefaultSlug, teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
 import {
   schemaIssues,
@@ -279,13 +279,12 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
 
 /**
  * ADR-0384 item 5 — what a step would open to everyone through a team, said
- * before the kernel refuses it. A warning, not an error: the operator
- * confirms the step in the preview, and until then it stops when it runs.
+ * before the kernel refuses it. A warning, not an error, and always there:
+ * a plan cannot confirm it. The step stops when it runs and the route asks,
+ * naming everything it would open.
  */
 function reachIssues(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforcePlanIssue[] {
-  return reachConfirmations(plan, inventory)
-    .filter((need) => !isReachConfirmed(plan, need))
-    .map((need) => {
+  return reachConfirmations(plan, inventory).map((need) => {
       const what = need.exposed.map((entry) => `"${entry.member}" (${entry.capabilities.join(', ')})`).join('; ');
       const leads = need.leads.map((lead) => `"${lead}"`).join(', ');
       const path =
