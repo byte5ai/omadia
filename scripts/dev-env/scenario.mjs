@@ -20,11 +20,12 @@
 // profile picture drawn by avatars.mjs, once; `--refresh-avatars` uploads it
 // again.
 //
-// Two switches change what a plain run leaves alone or resets:
+// Three switches change what a plain run leaves alone or resets:
 //   --only-for <slug>=<principal>   that agent is available to this principal
 //                                   only (e.g. hr=user:someone@example.com); a
-//                                   run without the switch makes it available
-//                                   to everyone again
+//                                   run without the switch restores the
+//                                   scenario's default (members for no one,
+//                                   the lead for the named people)
 //   --lead-for-everyone             the lead is available to everyone in all
 //                                   channels (a shortcut for a check, never
 //                                   the standing state)

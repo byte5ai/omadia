@@ -156,12 +156,14 @@ einen eigenen Compose-Projektnamen und eigene Ports:
 
 ~~~bash
 export IDARIA_DEV_HOME=~/.idaria-zwei
-idaria-dev up          # legt dev.env an; dort IDARIA_DEV_PROJECT=idaria-zwei und
-                       # IDARIA_DEV_KERNEL_PORT / _PG_PORT / _UI_PORT eintragen, dann erneut up
+idaria-dev up          # legt dev.env an und bricht ab, solange IDARIA_DEV_PROJECT fehlt;
+                       # dort IDARIA_DEV_PROJECT=idaria-zwei und IDARIA_DEV_KERNEL_PORT /
+                       # _PG_PORT / _UI_PORT eintragen, dann erneut up
 ~~~
 
-Ohne `IDARIA_DEV_PROJECT` heißt das Projekt `idaria-dev`; zwei Verzeichnisse mit demselben
-Projektnamen teilen sich Container und Daten.
+Ein anderes Verzeichnis als `~/.idaria-dev` ohne `IDARIA_DEV_PROJECT` lehnt das Skript ab: Es
+würde sonst die geteilte Instanz `idaria-dev` neu aufbauen (`up`) oder löschen (`reset`). Zwei
+Verzeichnisse mit demselben Projektnamen teilen sich Container und Daten.
 
 ## Teams-Anbindung „idaria-dev“
 

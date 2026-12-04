@@ -63,7 +63,13 @@ load_config() {
     if [[ -z "${!key+x}" ]]; then export "${key}=${value}"; fi
   done < "${CONFIG_FILE}"
   # A second, independent environment: its own IDARIA_DEV_HOME whose dev.env
-  # names another compose project and other ports.
+  # names another compose project and other ports. Without a project name
+  # such a home would act on the shared idaria-dev containers and volumes
+  # (an `up` rebuilds them with this home's settings, a `reset` wipes them),
+  # so a home other than the default must name its project.
+  if [[ -z "${IDARIA_DEV_PROJECT:-}" && "${DEV_HOME}" != "${HOME}/.idaria-dev" ]]; then
+    die "${DEV_HOME} is not the default home: set IDARIA_DEV_PROJECT and IDARIA_DEV_KERNEL_PORT / _PG_PORT / _UI_PORT in ${CONFIG_FILE}, then run again (without them it would act on the shared idaria-dev instance)"
+  fi
   export IDARIA_DEV_PROJECT="${IDARIA_DEV_PROJECT:-idaria-dev}"
   [[ "${IDARIA_DEV_PROJECT}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
     || die "IDARIA_DEV_PROJECT must be a compose project name (a-z, 0-9, - and _), got: ${IDARIA_DEV_PROJECT}"
