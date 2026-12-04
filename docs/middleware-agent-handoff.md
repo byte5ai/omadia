@@ -239,7 +239,11 @@ src/
   (`MembersRemovedEvent.removedBotChannelKeys`), werden die Zeilen `ended`, die Ausnahme endet,
   und der Kernel nimmt die Bots wieder heraus, die er selbst geholt hat (`brought_by_kernel`,
   `ConversationCoInviteProvider.remove`; Teams: wie `DELETE …/agents/:slug/teams/:teamId`).
-  Ein Mitglied aus dem Team zu nehmen beendet die Ausnahme sofort, entfernt aber keinen Bot.
+  Dieselbe Abwicklung (`TeamCoInvite.settleEnded`) lösen die Wege aus, die kein Kanal meldet:
+  `DELETE …/agents/:slug/teams/:teamId` (`agentLeftRoom`; Teams meldet ein Entfernen über Graph
+  nicht), `DELETE …/team/members/:member` (`memberLeftTeam`, in allen Räumen) und das Löschen
+  eines Agenten (`agentLeavesService`, vor dem Löschen, solange die Bots bekannt sind).
+  Deaktivieren beendet nichts: der Router setzt die Ausnahme aus, solange die Leitung aus ist.
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 

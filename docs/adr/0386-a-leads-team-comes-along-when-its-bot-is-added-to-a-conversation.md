@@ -186,8 +186,24 @@ Chosen option: **A**.
      as "not confirmed" and asks again.
    - **A member leaves:** its own record becomes `ended`. Nothing else changes.
    - **The lead comes back:** `ended` is not settled, so its team is asked for again.
-   - Removing a team edge takes no bot out of any room. It ends the exception; the bots stay
-     until a person removes them.
+   - **Ends the platform does not report.** The end of a coupling does not depend on how it
+     came about; `TeamCoInvite` settles each of these like a reported leave (records `ended`
+     with the reason, exception gone at once, bots the kernel brought in taken out with the
+     same retries, audit):
+     - *The kernel removes a bot itself* (`DELETE /operator/agents/:slug/teams/:teamId`):
+       Teams sends no leave for a removal over Graph, so the route says it
+       (`agentLeftRoom`). A lead's removal takes its kernel-brought members out; a member's
+       removal ends that member's record only.
+     - *A member is taken out of the team* (`DELETE …/team/members/:member`): its records
+       with that lead end in every room (`memberLeftTeam`), and a bot the kernel brought in
+       for that lead goes. A bot that was there before, or that a person added, stays.
+     - *An agent is deleted:* before the delete, while its bots are still known, everything
+       it led or came along in ends (`agentLeavesService`); the kernel-brought bots of a
+       team that no longer exists go. The deleted agent's own bot is not touched here; that
+       is the business of its end of service and purge.
+     - *An agent is disabled:* nothing ends and no bot is removed. Disabling is reversible
+       and the bot is still in the room; the exception is suspended by the router for as long
+       as the lead is disabled (item 8), and a disabled member answers nobody.
    - The rows stay as history and go with the agent's purge. Audit: `agent.team_invite`.
 10. **Nothing else reads it.** Being co-invited gives a member no binding, no selection, no
     grant and no right outside the room. A message to its bot is routed like any other

@@ -746,6 +746,8 @@ describe('createOperatorAgentsRouter', () => {
   let registry: FakeRegistry;
   let graph: FakeGraphStore;
   let sessionStore: { list: () => Promise<unknown[]> };
+  /** ADR-0386 — what the routes told the coupling, and whether the agent still existed then. */
+  let couplingCalls: string[] = [];
   let teamsStore: FakeTeamsIdentityStore;
   let teamsRunner: FakeTeamsRunner;
   let provisionerInstalled: boolean;
@@ -781,6 +783,7 @@ describe('createOperatorAgentsRouter', () => {
     registry = new FakeRegistry();
     graph = new FakeGraphStore();
     sessionStore = { list: () => Promise.resolve([]) };
+    couplingCalls = [];
     teamsStore = new FakeTeamsIdentityStore();
     teamsRunner = new FakeTeamsRunner();
     provisionerInstalled = true;
@@ -792,6 +795,17 @@ describe('createOperatorAgentsRouter', () => {
       '/api/v1/operator/agents',
       createOperatorAgentsRouter({
         getConfigStore: () => store as unknown as ConfigStore,
+        teamCoupling: {
+          agentLeftRoom: async (channelType: string, agentId: string, rooms: readonly string[]) => {
+            couplingCalls.push(`left:${channelType}:${agentId}:${rooms.join(',')}`);
+            return [];
+          },
+          agentLeavesService: async (agentId: string) => {
+            const alive = (await store.getAgentById(agentId)) !== undefined;
+            couplingCalls.push(`service:${agentId}:${alive ? 'before' : 'after'} the delete`);
+            return [];
+          },
+        },
         agentTeams: {
           listEdges: async () => teamEdges,
           removeAgent: async (agentId: string) => {
@@ -850,6 +864,7 @@ describe('createOperatorAgentsRouter', () => {
   });
 
   afterEach(() => {
+    couplingCalls = [];
     store = new FakeConfigStore();
     graph = new FakeGraphStore();
     registry.reloadCalls = 0;
@@ -1713,6 +1728,13 @@ describe('createOperatorAgentsRouter', () => {
     const res = await fetch(`${baseUrl}/standard`, { method: 'DELETE' });
     assert.equal(res.status, 200);
     assert.equal(await store.getAgentBySlug('standard'), undefined);
+  });
+
+  it('ADR-0386: DELETE /:slug ends the coupled rooms of the agent while its bots are still known', async () => {
+    const agent = await store.createAgent({ slug: 'management', name: 'Management' });
+    const res = await fetch(`${baseUrl}/management`, { method: 'DELETE' });
+    assert.equal(res.status, 200);
+    assert.deepEqual(couplingCalls, [`service:${agent.id}:before the delete`]);
   });
 
   it('PUT /:slug/plugins replaces the plugin set', async () => {
@@ -3632,6 +3654,8 @@ describe('createOperatorAgentsRouter', () => {
       teamsInstalls?.rows.map((row) => row.teamId),
       ['bbbbbbbb-0000-4000-8000-000000000002'],
     );
+    // ADR-0386 — Teams reports no leave for this, so the route says it.
+    assert.deepEqual(couplingCalls, [`left:teams:${agent.id}:aaaaaaaa-0000-4000-8000-000000000001`]);
   });
 
   it('DELETE /:slug/teams/:teamId → 404 for a team this agent is not bound to', async () => {
@@ -3645,6 +3669,7 @@ describe('createOperatorAgentsRouter', () => {
       'team_install_not_found',
     );
     assert.deepEqual(teamsInstalls?.removeCalls, []);
+    assert.deepEqual(couplingCalls, [], 'nothing was removed, nothing ended');
   });
 
   it('POST /:slug/teams: 400 without team_id, 404 unknown agent, 503 without the provisioner', async () => {

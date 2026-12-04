@@ -368,6 +368,38 @@ export class AgentTeamStore {
     return rows.map(mapInvite);
   }
 
+  /**
+   * An agent leaves service: every settled co-invitation it led, or came
+   * along with, ends, in every room. Returns the rows that ended.
+   */
+  async endOfAgent(agentId: string, detailAsLead: string, detailAsMember: string): Promise<readonly TeamInviteRecord[]> {
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `UPDATE conversation_team_invites
+          SET status = 'ended',
+              detail = CASE WHEN lead_agent_id = $1 THEN $2 ELSE $3 END,
+              invite_url = NULL,
+              updated_at = now()
+        WHERE (lead_agent_id = $1 OR member_agent_id = $1)
+          AND status IN ('invited', 'already_present')
+        RETURNING ${INVITE_COLUMNS}`,
+      [agentId, detailAsLead, detailAsMember],
+    );
+    return rows.map(mapInvite);
+  }
+
+  /** A member left its lead's team: their settled co-invitations end, in every room. */
+  async endOfPair(leadAgentId: string, memberAgentId: string, detail: string): Promise<readonly TeamInviteRecord[]> {
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `UPDATE conversation_team_invites
+          SET status = 'ended', detail = $3, invite_url = NULL, updated_at = now()
+        WHERE lead_agent_id = $1 AND member_agent_id = $2
+          AND status IN ('invited', 'already_present')
+        RETURNING ${INVITE_COLUMNS}`,
+      [leadAgentId, memberAgentId, detail],
+    );
+    return rows.map(mapInvite);
+  }
+
   /** The co-invitations a lead caused, newest first (bounded). */
   async invitesOfLead(leadAgentId: string): Promise<readonly TeamInviteRecord[]> {
     const { rows } = await this.pool.query<InviteDbRow>(

@@ -71,6 +71,25 @@ function setup(world: World) {
       }
       return ended;
     },
+    endOfAgent: async (agentId, asLead, asMember) => {
+      const ended: TeamInviteRecord[] = [];
+      for (const [key, record] of records) {
+        const settled = record.status === 'invited' || record.status === 'already_present';
+        if (!settled || (record.leadAgentId !== agentId && record.memberAgentId !== agentId)) continue;
+        const next = { ...record, status: 'ended' as const, detail: record.leadAgentId === agentId ? asLead : asMember };
+        records.set(key, next);
+        ended.push(next);
+      }
+      return ended;
+    },
+    endOfPair: async (leadAgentId, memberAgentId, detail) => {
+      const key = `${leadAgentId}>${memberAgentId}`;
+      const record = records.get(key);
+      if (!record || (record.status !== 'invited' && record.status !== 'already_present')) return [];
+      const next = { ...record, status: 'ended' as const, detail };
+      records.set(key, next);
+      return [next];
+    },
     noteOnInvite: async (record, detail) => {
       const key = keyOf(record);
       const current = records.get(key);
@@ -574,6 +593,70 @@ describe('team co-invitation', () => {
         { member: 'accounting', status: 'ended' },
         { member: 'hr', status: 'ended' },
       ]);
+    });
+
+    it('an uninstall the kernel did itself ends the room like a reported leave', async () => {
+      const t = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      const before = t.roomChanges();
+      // The operator's uninstall names the team; the platform reports nothing.
+      const ended = await t.coInvite.agentLeftRoom(CHANNEL, 'management', ['team-1']);
+      assert.equal(ended.length, 2);
+      assert.equal(t.statusOf('management', 'accounting'), 'ended');
+      assert.equal(t.statusOf('management', 'hr'), 'ended');
+      assert.equal(t.roomChanges(), before + 1, 'the room exception goes at once');
+      assert.deepEqual(t.removals.map((r) => [r.memberChannelKey, r.scopeId]), [['bot:acc', 'team-1']]);
+      assert.match(t.records.get('management>accounting')?.detail ?? '', /the lead left the room; the member was taken out/);
+      assert.equal(t.audits.at(-1)?.target, 'agent:management');
+      // Another room, or an agent that is in no coupled room: nothing happens.
+      assert.deepEqual(await t.coInvite.agentLeftRoom(CHANNEL, 'management', ['team-1']), []);
+      const other = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await other.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      assert.deepEqual(await other.coInvite.agentLeftRoom(CHANNEL, 'management', ['team-2']), []);
+      assert.equal(other.statusOf('management', 'hr'), 'already_present');
+    });
+
+    it('an uninstall of a member ends that member only, and takes nobody out', async () => {
+      const t = setup({ ...TEAM, remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      await t.coInvite.agentLeftRoom(CHANNEL, 'hr', ['team-1']);
+      assert.equal(t.statusOf('management', 'hr'), 'ended');
+      assert.equal(t.records.get('management>hr')?.detail, 'the member left the room');
+      assert.equal(t.statusOf('management', 'accounting'), 'invited');
+      assert.deepEqual(t.removals, []);
+    });
+
+    it('a member taken out of the team leaves the rooms it came along into', async () => {
+      const t = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      await t.coInvite.memberLeftTeam('management', 'accounting');
+      assert.equal(t.statusOf('management', 'accounting'), 'ended');
+      assert.match(t.records.get('management>accounting')?.detail ?? '', /the member left the team; the member was taken out/);
+      assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
+      assert.equal(t.statusOf('management', 'hr'), 'already_present', 'the rest of the team stays');
+      // A bot that was there before the lead came is not the kernel's to remove.
+      await t.coInvite.memberLeftTeam('management', 'hr');
+      assert.equal(t.statusOf('management', 'hr'), 'ended');
+      assert.equal(t.records.get('management>hr')?.detail, 'the member left the team');
+      assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
+    });
+
+    it('a deleted lead ends its rooms and the kernel takes its members out; a deleted member goes itself', async () => {
+      const lead = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await lead.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      const ended = await lead.coInvite.agentLeavesService('management');
+      assert.equal(ended.length, 2);
+      assert.match(lead.records.get('management>accounting')?.detail ?? '', /the lead was deleted; the member was taken out/);
+      assert.equal(lead.records.get('management>hr')?.detail, 'the lead was deleted');
+      assert.deepEqual(lead.removals.map((r) => r.memberChannelKey), ['bot:acc']);
+      assert.equal((lead.audits.at(-1)?.after as { reason: unknown }).reason, 'the lead was deleted');
+
+      const member = setup({ ...MIXED, remove: async () => ({ status: 'removed' }) });
+      await member.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      await member.coInvite.agentLeavesService('accounting');
+      assert.equal(member.statusOf('management', 'accounting'), 'ended');
+      assert.match(member.records.get('management>accounting')?.detail ?? '', /the member was deleted; the member was taken out/);
+      assert.equal(member.statusOf('management', 'hr'), 'already_present');
     });
 
     it('says so when the channel cannot take a member out, or fails to', async () => {

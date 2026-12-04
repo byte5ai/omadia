@@ -20,6 +20,7 @@ import {
   type BotAddedEvent,
   type ChannelUserRef,
   type CoInviteOutcome,
+  type CoInviteRequest,
   type ConversationCoInviteProvider,
   type ConversationMembershipEvent,
   type MembersRemovedEvent,
@@ -42,6 +43,10 @@ export const TEAM_INVITE_ACTOR = 'system:team-invite' as const;
 const DEFAULT_INVITE_TIMEOUT_MS = 30_000;
 const MAX_DETAIL_LENGTH = 500;
 const LEAD_LEFT = 'the lead left the room';
+const MEMBER_LEFT = 'the member left the room';
+const MEMBER_LEFT_TEAM = 'the member left the team';
+const LEAD_DELETED = 'the lead was deleted';
+const MEMBER_DELETED = 'the member was deleted';
 const DEFAULT_REMOVE_RETRY_DELAYS_MS: readonly number[] = [60_000, 300_000];
 /**
  * How long after the kernel asked for a member its `bot_added` still counts
@@ -58,7 +63,10 @@ export interface CoInviteAgent {
 }
 
 export interface TeamCoInviteDeps {
-  readonly store: Pick<AgentTeamStore, 'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'noteOnInvite'>;
+  readonly store: Pick<
+    AgentTeamStore,
+    'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'endOfAgent' | 'endOfPair' | 'noteOnInvite'
+  >;
   /** The agent that owns a bot key, whatever its state; undefined = nobody's bot. */
   readonly identityOwnerFor: (channelType: string, channelKey: string) => string | undefined;
   /** A live agent by id; undefined for a deleted or unknown one. */
@@ -283,38 +291,80 @@ export class TeamCoInvite {
     for (const rawKey of event.removedBotChannelKeys) {
       const agentId = this.deps.identityOwnerFor(channelType, normalizeAgentIdentityKey(rawKey));
       if (agentId === undefined) continue;
-      ended.push(
-        ...(await this.deps.store.endInRoom(
-          channelType,
-          rooms,
-          agentId,
-          LEAD_LEFT,
-          'the member left the room',
-        )),
-      );
+      ended.push(...(await this.deps.store.endInRoom(channelType, rooms, agentId, LEAD_LEFT, MEMBER_LEFT)));
     }
+    return this.settleEnded(ended, (record) => record.detail === LEAD_LEFT, event.conversationType);
+  }
+
+  /**
+   * The kernel took an agent's bot out of a room itself (the operator's
+   * uninstall). The platform reports no leave for that, so the route says it:
+   * the same end as a reported leave. `rooms` are the ids the install named.
+   */
+  async agentLeftRoom(channelType: string, agentId: string, rooms: readonly string[]): Promise<readonly TeamInviteRecord[]> {
+    const ended = await this.deps.store.endInRoom(channelType, rooms, agentId, LEAD_LEFT, MEMBER_LEFT);
+    return this.settleEnded(ended, (record) => record.detail === LEAD_LEFT);
+  }
+
+  /**
+   * A member was taken out of its lead's team: it is no longer there for that
+   * lead in any room, and a bot the kernel brought in goes.
+   */
+  async memberLeftTeam(leadAgentId: string, memberAgentId: string): Promise<readonly TeamInviteRecord[]> {
+    const ended = await this.deps.store.endOfPair(leadAgentId, memberAgentId, MEMBER_LEFT_TEAM);
+    return this.settleEnded(ended, () => true);
+  }
+
+  /**
+   * The agent is about to be deleted. Call BEFORE the delete: the bots are
+   * still known then. Everything it led or came along in ends, and the bots
+   * the kernel brought in for a team that no longer exists go.
+   */
+  async agentLeavesService(agentId: string): Promise<readonly TeamInviteRecord[]> {
+    const ended = await this.deps.store.endOfAgent(agentId, LEAD_DELETED, MEMBER_DELETED);
+    return this.settleEnded(ended, () => true);
+  }
+
+  /**
+   * What follows every end, however it came about: the room exception goes
+   * at once, the bots the kernel brought in are taken out where `takeOutWhen`
+   * says so, and each lead's audit says what ended where.
+   */
+  private async settleEnded(
+    ended: readonly TeamInviteRecord[],
+    takeOutWhen: (record: TeamInviteRecord) => boolean,
+    conversationType?: MembersRemovedEvent['conversationType'],
+  ): Promise<readonly TeamInviteRecord[]> {
     if (ended.length === 0) return [];
     await this.deps.onRoomsChanged?.();
+    // Resolved before anything else: after a delete the bots are unknown.
+    const removals = ended
+      .filter((record) => record.broughtByKernel && takeOutWhen(record))
+      .map((record) => ({ record, request: this.removalRequest(record, conversationType) }));
+    for (const { record, request } of removals) await this.takeOut(record, request);
+    const groups = new Map<string, TeamInviteRecord[]>();
     for (const record of ended) {
-      if (record.detail === LEAD_LEFT && record.broughtByKernel) await this.takeOut(event, record);
+      const key = `${record.leadAgentId}\u0000${record.channelType}\u0000${record.conversationId}`;
+      groups.set(key, [...(groups.get(key) ?? []), record]);
     }
-    for (const leadAgentId of new Set(ended.map((record) => record.leadAgentId))) {
-      const lead = this.deps.agentById(leadAgentId);
+    for (const records of groups.values()) {
+      const first = records[0];
+      if (!first) continue;
+      const lead = this.deps.agentById(first.leadAgentId);
       await this.audit({
         actor: systemAuditActor(TEAM_INVITE_ACTOR),
         action: 'agent.team_invite',
-        target: `agent:${lead?.slug ?? leadAgentId}`,
+        target: `agent:${lead?.slug ?? first.leadAgentId}`,
         before: null,
         after: {
-          channel_type: channelType,
-          conversation_id: event.conversationId,
-          scope_id: event.scopeId ?? null,
-          members: ended
-            .filter((record) => record.leadAgentId === leadAgentId)
-            .map((record) => ({
-              member: this.deps.agentById(record.memberAgentId)?.slug ?? record.memberAgentId,
-              status: record.status,
-            })),
+          channel_type: first.channelType,
+          conversation_id: first.conversationId,
+          scope_id: first.scopeId ?? null,
+          reason: first.detail,
+          members: records.map((record) => ({
+            member: this.deps.agentById(record.memberAgentId)?.slug ?? record.memberAgentId,
+            status: record.status,
+          })),
         },
       });
     }
@@ -382,42 +432,49 @@ export class TeamCoInvite {
     }
   }
 
-  /**
-   * The lead left: take a member bot the kernel brought in out of the room
-   * again. A removal the channel could not confirm (Teams answers "not there"
-   * while the team's membership is changing) is asked again later; the record
-   * says what became of the member after each attempt.
-   */
-  private async takeOut(event: MembersRemovedEvent, record: TeamInviteRecord, attempt = 0): Promise<void> {
+  /** What the channel is asked to take out; `undefined` when a bot is no longer known. */
+  private removalRequest(
+    record: TeamInviteRecord,
+    conversationType?: MembersRemovedEvent['conversationType'],
+  ): CoInviteRequest | undefined {
     const lead = this.deps.agentById(record.leadAgentId);
     const member = this.deps.agentById(record.memberAgentId);
     const leadKey = lead && this.deps.ownChannelKey(lead.slug, record.channelType);
     const memberKey = member && this.deps.ownChannelKey(member.slug, record.channelType);
+    if (!leadKey || !memberKey) return undefined;
+    return {
+      conversationId: record.conversationId,
+      ...(conversationType ? { conversationType } : {}),
+      ...(record.scopeId ? { scopeId: record.scopeId } : {}),
+      leadChannelKey: normalizeAgentIdentityKey(leadKey),
+      memberChannelKey: normalizeAgentIdentityKey(memberKey),
+    };
+  }
+
+  /**
+   * Take a member bot the kernel brought in out of the room again. A removal
+   * the channel could not confirm (Teams answers "not there" while the team's
+   * membership is changing) is asked again later; the record says what became
+   * of the member after each attempt. `record.detail` is why the end came.
+   */
+  private async takeOut(record: TeamInviteRecord, request: CoInviteRequest | undefined, attempt = 0): Promise<void> {
+    const why = record.detail ?? LEAD_LEFT;
     const provider = this.deps.providerFor(record.channelType);
     let detail: string;
     let retry = false;
-    if (!provider?.remove || !leadKey || !memberKey) {
-      detail = `${LEAD_LEFT}; this channel cannot take the member out, it stays until a person removes it`;
+    if (!provider?.remove || !request) {
+      detail = `${why}; this channel cannot take the member out, it stays until a person removes it`;
     } else {
       try {
-        const outcome = await withTimeout(
-          provider.remove({
-            conversationId: record.conversationId,
-            ...(event.conversationType ? { conversationType: event.conversationType } : {}),
-            ...(record.scopeId ? { scopeId: record.scopeId } : {}),
-            leadChannelKey: normalizeAgentIdentityKey(leadKey),
-            memberChannelKey: normalizeAgentIdentityKey(memberKey),
-          }),
-          this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS,
-        );
+        const outcome = await withTimeout(provider.remove(request), this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS);
         if (outcome.status === 'failed') {
           retry = outcome.retryable === true;
-          detail = `${LEAD_LEFT}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`;
+          detail = `${why}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`;
         } else {
-          detail = `${LEAD_LEFT}; the member was taken out with it`;
+          detail = `${why}; the member was taken out with it`;
         }
       } catch (err) {
-        detail = `${LEAD_LEFT}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
+        detail = `${why}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
       }
     }
     await this.deps.store.noteOnInvite(record, detail);
@@ -425,19 +482,19 @@ export class TeamCoInvite {
     const delay = delays[attempt];
     if (!retry || delay === undefined) return;
     const timer = setTimeout(() => {
-      void this.retryTakeOut(event, record, attempt + 1);
+      void this.retryTakeOut(record, request, attempt + 1);
     }, delay);
     timer.unref?.();
   }
 
-  /** A later attempt, unless the lead came back to the room in the meantime. */
-  private async retryTakeOut(event: MembersRemovedEvent, record: TeamInviteRecord, attempt: number): Promise<void> {
+  /** A later attempt, unless the member is there for its lead again in the meantime. */
+  private async retryTakeOut(record: TeamInviteRecord, request: CoInviteRequest | undefined, attempt: number): Promise<void> {
     try {
       const now = (await this.deps.store.invitesIn(record.channelType, record.conversationId)).find(
         (row) => row.leadAgentId === record.leadAgentId && row.memberAgentId === record.memberAgentId,
       );
       if (!now || now.status !== 'ended') return;
-      await this.takeOut(event, record, attempt);
+      await this.takeOut(record, request, attempt);
     } catch (err) {
       this.deps.log?.(`[team-invite] retry of a removal failed: ${err instanceof Error ? err.message : String(err)}`);
     }

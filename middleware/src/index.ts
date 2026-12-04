@@ -1872,7 +1872,7 @@ async function main(): Promise<void> {
     const operator = channelUserPrincipal({ kind: 'operator', id: agentId, email: operatorEmail });
     operatorInstallIntents.note(agentId, 'teams', targetId, operator);
   };
-  new TeamCoInvite({
+  const teamCoInvite = new TeamCoInvite({
     store: agentTeamStore,
     operatorWhoInstalled: (agentId, channelType, rooms) => operatorInstallIntents.take(agentId, channelType, rooms),
     identityOwnerFor: (channelType, channelKey) =>
@@ -1909,7 +1909,8 @@ async function main(): Promise<void> {
       await adminAudit?.record(entry);
     },
     log: (m) => console.log(m),
-  }).attach(conversationEventHub);
+  });
+  teamCoInvite.attach(conversationEventHub);
   // ADR-0386 — Teams apps are provisioned by the kernel (ADR-0134), so the
   // kernel brings a member's app along itself, through the same store and
   // runner as the operator's "install into a team". Resolved per call: the
@@ -5310,6 +5311,7 @@ async function main(): Promise<void> {
       // ADR-0384 — the team per agent, and its end when an agent is deleted.
       agentTeams: agentTeamStore,
       onOperatorTeamsInstall: noteOperatorTeamsInstall,
+      teamCoupling: teamCoInvite,
       // #1942 — an assigned plugin whose package is gone shows as such.
       hasPackage: (id: string) => hasPackage(id, packageSources),
       // #2088 — end of service before a disable or a delete; the audit of both.
@@ -5506,6 +5508,7 @@ async function main(): Promise<void> {
       onTeamChanged: async () => {
         await Promise.all([consultationBroker.refresh(), coupledRooms.refresh()]);
       },
+      teamCoupling: teamCoInvite,
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

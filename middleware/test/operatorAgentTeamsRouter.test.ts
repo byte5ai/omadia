@@ -77,6 +77,8 @@ describe('operator teams router (ADR-0384)', () => {
   let teams: FakeTeams;
   let revisions: Map<string, number>;
   let audits: AuditEntryInput[];
+  /** ADR-0386 — the pairs the route reported as ended. */
+  let left: string[] = [];
   let switches: Map<string, { consultable: boolean; mayConsult: boolean }>;
   let grants: Set<string>;
   let consultationWrites: number;
@@ -121,6 +123,12 @@ describe('operator teams router (ADR-0384)', () => {
       recordAudit: async (entry) => {
         audits.push(entry);
       },
+      teamCoupling: {
+        memberLeftTeam: async (leadId, memberId) => {
+          left.push(`${leadId}>${memberId}`);
+          return [];
+        },
+      },
     };
     app.use('/api/v1/operator', createOperatorAgentTeamsRouter(options));
     server = await new Promise<Server>((resolve) => {
@@ -144,6 +152,7 @@ describe('operator teams router (ADR-0384)', () => {
     teams = new FakeTeams();
     revisions = new Map();
     audits = [];
+    left = [];
     switches = new Map();
     grants = new Set();
     consultationWrites = 0;
@@ -216,6 +225,8 @@ describe('operator teams router (ADR-0384)', () => {
     );
     audits = [];
     assert.equal((await del('management', 'accounting')).status, 200);
+    // ADR-0386 — the member is no longer there for its lead in any room.
+    assert.deepEqual(left, ['id-management>id-accounting']);
     assert.deepEqual(
       audits.map((a) => [a.target, a.before, a.after]),
       [
@@ -316,6 +327,7 @@ describe('operator teams router (ADR-0384)', () => {
     const staleDelete = await del('management', 'hr', { expected_revision: 1 });
     assert.equal(staleDelete.status, 409);
     assert.equal(teams.edges.length, 2);
+    assert.deepEqual(left, [], 'a refused removal ends nothing');
   });
 
   it('answers 404 for an unknown agent and for a member that is not in the team', async () => {

@@ -88,3 +88,7 @@ again later.
 ### Co-invitation: an operator install has the operator as its inviter
 
 Installing a lead into a team through `POST /operator/agents/:slug/teams` made Teams report the installing app as the inviter, so a lead that is available to named people only brought nobody. The route now notes the operator of the session (`OperatorInstallIntents`, in memory, 30 minutes, used once) and `TeamCoInvite` takes that note when the channel named no identifiable person. The operator is checked against the lead's availability like any person (ADR 0386).
+
+### Coupled room: every end is settled the same way
+
+Removing a lead through `DELETE /operator/agents/:slug/teams/:teamId` left its members installed and their records `invited`: Teams reports no leave for a removal over Graph, and only a reported leave ended a coupling. The uninstall route, the removal of a member from a team and the deletion of an agent now call the same settlement as `members_removed` (`TeamCoInvite.agentLeftRoom`, `memberLeftTeam`, `agentLeavesService`): records `ended` with the reason, the direct-address exception gone at once, kernel-brought member bots taken out with the existing retries, audit `agent.team_invite`. Disabling an agent ends nothing; the router suspends the exception while the lead is disabled (ADR 0386 item 9).

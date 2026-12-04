@@ -27,6 +27,7 @@ import {
 } from '@idaria/orchestrator';
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
+import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
 import { teamPairsOf } from '../agentTeams/teamView.js';
 import { TeamMembershipError, type AgentTeamStore, type TeamInviteRecord } from '../agentTeams/agentTeamStore.js';
 import type { ConsultationStore } from '../consultation/consultationStore.js';
@@ -48,6 +49,11 @@ export interface OperatorAgentTeamsRouterOptions {
    * ADR-0386: the room exception follows the team at once.
    */
   readonly onTeamChanged?: () => void | Promise<void>;
+  /**
+   * ADR-0386 — a member taken out of a team is no longer there for its lead
+   * in any room; the bots the kernel brought in go.
+   */
+  readonly teamCoupling?: Pick<TeamCoInvite, 'memberLeftTeam'> | undefined;
 }
 
 /**
@@ -371,6 +377,10 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       const removed = await options.teamStore.removeMember(lead.id, member.id);
       if (removed) {
         await teamChanged();
+        // In the background; taking a bot out of a room asks the platform.
+        void options.teamCoupling?.memberLeftTeam(lead.id, member.id).catch((err: unknown) => {
+          console.error('[operator-agent-teams] could not end the coupled rooms of a member:', err instanceof Error ? err.message : err);
+        });
         const actor = auditActorFromRequest(req);
         for (const slug of [lead.slug, member.slug]) {
           await recordAudit({

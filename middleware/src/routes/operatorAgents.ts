@@ -8,6 +8,7 @@ import type { AgentTombstone } from '@idaria/orchestrator';
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { AgentAreaField } from '../agents/agentArea.js';
 import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
 import { isRemovalUnconfirmed, isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
 import { teamViewOf } from '../agentTeams/teamView.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
@@ -1851,6 +1852,12 @@ export interface OperatorAgentsRouterOptions {
    */
   onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorEmail: string) => void) | undefined;
   /**
+   * ADR-0386 — the ends of a coupled room the platform does not report: the
+   * kernel took an agent's Teams app out of a room itself, or the agent is
+   * about to be deleted. Absent = no team is coupled to a room.
+   */
+  teamCoupling?: Pick<TeamCoInvite, 'agentLeftRoom' | 'agentLeavesService'> | undefined;
+  /**
    * #2319 / ADR-0290 — the credentials granted to an agent and their declared
    * hosts, listed in its reach as `credential_hosts`. Absent = an empty list.
    */
@@ -3057,6 +3064,13 @@ export function createOperatorAgentsRouter(
       // every list and from routing. The hard delete is `POST
       // /deleted/:id/purge`.
       const actor = auditActorFromRequest(req);
+      // ADR-0386 — while its bots are still known: the rooms it led a team
+      // into, or came along into, end, and the bots the kernel brought go.
+      try {
+        await options.teamCoupling?.agentLeavesService(existing.id);
+      } catch (err) {
+        console.error('[agent-teams] could not end the coupled rooms of a deleted agent:', err instanceof Error ? err.message : err);
+      }
       const endOfService = await options.endOfService?.run(existing, 'agent_deleted', actor);
       const tombstone = await live.store.deleteAgent(existing.id, actor.email ?? actor.id);
       // ADR-0384 — a deleted agent leads no team and belongs to none. Its
@@ -5222,6 +5236,14 @@ export function createOperatorAgentsRouter(
       const updated = clearIdentity
         ? await clearTeamInstall.call(deps.store, agent.id)
         : row;
+      // ADR-0386 — Teams reports no leave for a removal over Graph, so the
+      // kernel says it itself: the coupling ends as it does when a person
+      // removes the bot. In the background; taking the members out asks Graph.
+      void options.teamCoupling
+        ?.agentLeftRoom('teams', agent.id, [installedTeamId])
+        .catch((err: unknown) => {
+          console.error('[agent-teams] could not end the coupled room after an uninstall:', err instanceof Error ? err.message : err);
+        });
 
       res.json({
         ok: true,

@@ -296,5 +296,19 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       assert.equal(after?.detail, 'lead; the member was taken out with it');
       assert.equal(after?.status, 'ended');
     });
+
+    it('a member that leaves the team, and an agent that leaves service, end in every room', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await teams.addMember(id('management'), id('accounting'), 'op');
+      await invite('hr');
+      await invite('accounting');
+      const pair = await teams.endOfPair(id('management'), id('hr'), 'left the team');
+      assert.deepEqual(pair.map((r) => [r.memberAgentId, r.status, r.detail]), [[id('hr'), 'ended', 'left the team']]);
+      assert.deepEqual(await teams.endOfPair(id('management'), id('hr'), 'again'), [], 'an ended row stays as it is');
+      assert.deepEqual(await teams.endOfAgent(id('hr'), 'lead', 'member'), []);
+      const rest = await teams.endOfAgent(id('management'), 'lead', 'member');
+      assert.deepEqual(rest.map((r) => [r.memberAgentId, r.status, r.detail]), [[id('accounting'), 'ended', 'lead']]);
+      assert.deepEqual(await teams.listCoupledRooms(), []);
+    });
   });
 });
