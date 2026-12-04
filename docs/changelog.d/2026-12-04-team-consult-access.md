@@ -107,3 +107,26 @@ lists other colleagues apart (`ConsultTarget.teamMember`, from the same snapshot
 offered from, so nothing is told that is not offered). A member asked by its lead is told that
 the asking agent leads a team it is a member of. The branch now includes the team branch with
 several leads per agent (`8c55f4814`).
+
+### Team consultation: five findings of the review before the first merge (ADR-0387 item 13)
+
+Two reviews of the team branch (contracts, security) on 2026-12-04; nothing of this was live.
+(1) The member's wording reached the lead's model without saying that it is data: the header of
+the readable result now says so, and a line inside it cannot pose as a contribution header or as
+the system's check (`asContributionData`). (2) A member's answer that repeats a surrogate of its
+own shield (a name, an amount or a date of the person's message) could be read by the lead as a
+real figure and calculated with: the member's turn now reports whether its shield vouches that
+the wording holds none (`ConsultationRunResult.wireSurrogateFree`, set in a consultation run
+only), and anything but a clear yes is interned whole, as outside a team; a redaction that ran
+degraded no longer counts as redacted. (3) A turn without an origin was read as a person's own
+room on every channel: now only on web chat and API, otherwise no team. (4) In the identity
+judge's user message a colleague's text or a remembered note could contain the divider `ANSWER
+TO CHECK` or open a part of its own: both are neutralised in the data parts (`asJudgeData`).
+(5) `consult` listed the team (name, short description) in a shared room without asking whether
+everybody there may use the lead; the call itself was refused. The orchestrator now asks once
+before the turn lists its tools (`ConsultationPort.teamRoomFor`,
+`ConsultationTurnState.teamInRoom`), and without a yes no member is named. ADR-0387 item 9 now
+states how it was decided (coordinator under the owner's mandate, landing released as a whole).
+
+**Operators:** a lead no longer builds on a member's answer that repeats a name, an amount or a
+date from the person's question; the person still gets the member's full answer.

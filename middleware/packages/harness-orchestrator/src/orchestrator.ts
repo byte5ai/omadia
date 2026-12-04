@@ -1961,8 +1961,31 @@ async function restoreTurnAnswer(
   answer: string,
 ): Promise<string> {
   const box = turnContext.current()?.wireView;
-  if (box) box.answer = answer;
+  if (box) {
+    box.answer = answer;
+    // Only a consultation run needs it: the broker decides with it whether
+    // the consulting agent's model may read this wording.
+    if (currentConsultation() !== undefined) box.answerSurrogateFree = await holdsNoSurrogate(privacy, answer);
+  }
   return restorePromptForPersistence(privacy, answer);
+}
+
+/**
+ * ADR-0387 item 13 — true only when the shield vouches that `answer` holds
+ * none of its surrogates: restoring changes nothing and no reserved surrogate
+ * shape is left. A surrogate amount or date reads like a real figure, so a
+ * lead must never calculate with one. Fail closed on any doubt.
+ */
+async function holdsNoSurrogate(privacy: PrivacyTurnHandle | undefined, answer: string): Promise<boolean> {
+  if (privacy === undefined) return false;
+  try {
+    if ((await privacy.restorePromptPseudonyms(answer)) !== answer) return false;
+    const left = await privacy.countUnresolvedSurrogates?.(answer, { unreadableLiterals: false, reservedShapes: true });
+    return (left ?? 0) === 0;
+  } catch (err) {
+    console.warn(`[orchestrator] surrogate check of a consultation answer failed (${errorClassForLog(err)}) — treated as holding surrogates`);
+    return false;
+  }
 }
 
 /** The wire view this turn recorded — both halves, or nothing to verify. */
@@ -4602,7 +4625,7 @@ export class Orchestrator {
     // colleague counts as connected.
     return {
       ...floorFields,
-      ...this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor),
+      ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, turnOwner.idariaUserId, floorFields.audienceFloor), input)),
     };
   }
 
@@ -6392,7 +6415,7 @@ export class Orchestrator {
           ? { canvasSentinelSink: parent.canvasSentinelSink }
           : {}),
         toolReplayLedger,
-        ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor, boundLedger),
+        ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, resolvedIdariaUserId, floorFields.audienceFloor, boundLedger), input)),
       },
       () => this.closePassOnThrow(undeliveredPass, async () => {
         // W2-1 (#544) — forced replay of the parked MCP tool call, before the
@@ -8395,7 +8418,7 @@ export class Orchestrator {
         ? { canvasSentinelSink: parent.canvasSentinelSink }
         : {}),
       toolReplayLedger,
-      ...this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor, boundLedger),
+      ...(await this.withTeamRoom(this.discretionTurnFields(input, parent, resolvedIdariaUserId, streamFloorFields.audienceFloor, boundLedger), input)),
     };
     // `input` is re-bound above (envelope normalisation); capture the final
     // value so the body cannot observe the pre-normalisation message.
@@ -12022,6 +12045,22 @@ export class Orchestrator {
   }
 
   /**
+   * ADR-0387 item 12 — asks once, before the turn lists its tools, whether
+   * its room may be told this agent's team. Not for a consultation run, which
+   * consults nobody (depth 1). No answer leaves the field unset: no team.
+   */
+  private async withTeamRoom<T extends Pick<TurnContextValue, 'consultation'>>(fields: T, input: ChatTurnInput): Promise<T> {
+    const state = fields.consultation;
+    if (!state || !this.consultation?.teamRoomFor || isConsultationRunOf(this.agentId)) return fields;
+    try {
+      state.teamInRoom = await this.consultation.teamRoomFor(this.agentId, input.origin);
+    } catch (err) {
+      console.warn(`[orchestrator] team room lookup failed (${errorClassForLog(err)}) — the turn is told no team`);
+    }
+    return fields;
+  }
+
+  /**
    * Spec 2042 §5.4 / §5.11 — the per-turn discretion and consultation state,
    * spread into both turn scopes (`runTurnCore`, `chatStream`). The room is
    * resolved lazily and once: only a turn that consults, writes outward or
@@ -12112,6 +12151,7 @@ export class Orchestrator {
     scope.result.shielded = ctx?.privacyHandle !== undefined;
     const wire = ctx?.wireView?.answer;
     if (wire !== undefined) scope.result.wireAnswer = wire;
+    scope.result.wireSurrogateFree = ctx?.wireView?.answerSurrogateFree === true;
   }
 
   /**

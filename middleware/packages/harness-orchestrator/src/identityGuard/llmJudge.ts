@@ -126,6 +126,19 @@ function teamKnowledgeRules(request: IdentityJudgeRequest): string[] {
   ];
 }
 
+/**
+ * A reference part is somebody else's text: it must not be able to close its
+ * own part. The part titles lose their spelling and a line cannot open with
+ * the divider, so the only `ANSWER TO CHECK` line is the one written here.
+ */
+export function asJudgeData(text: string): string {
+  return text
+    .replace(/(answer)\s+(to)\s+(check)|(colleague)\s+(messages)|(team)\s+(knowledge)/gi, (match) =>
+      match.toLowerCase().replace(/\s+/g, '_'),
+    )
+    .replace(/^([ \t]*)-{3,}/gm, '$1-');
+}
+
 /** The user message of one window: the reference parts, then the text under check. */
 function judgedText(request: IdentityJudgeRequest, window: string): string {
   const messages = request.colleagueMessages ?? [];
@@ -133,10 +146,10 @@ function judgedText(request: IdentityJudgeRequest, window: string): string {
   if (messages.length === 0 && knowledge.length === 0) return window;
   const parts: string[] = [];
   if (messages.length > 0) {
-    parts.push(`COLLEAGUE MESSAGES\n${messages.map((m) => `--- ${nameForPrompt(m.name)} wrote:\n${m.text}`).join('\n\n')}`);
+    parts.push(`COLLEAGUE MESSAGES\n${messages.map((m) => `--- ${nameForPrompt(m.name)} wrote:\n${asJudgeData(m.text)}`).join('\n\n')}`);
   }
   if (knowledge.length > 0) {
-    parts.push(`TEAM KNOWLEDGE\n${knowledge.map((piece) => `--- from the agent's memory:\n${piece}`).join('\n\n')}`);
+    parts.push(`TEAM KNOWLEDGE\n${knowledge.map((piece) => `--- from the agent's memory:\n${asJudgeData(piece)}`).join('\n\n')}`);
   }
   return `${parts.join('\n\n')}\n\nANSWER TO CHECK\n${window}`;
 }

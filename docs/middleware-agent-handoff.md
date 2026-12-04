@@ -235,6 +235,16 @@ src/
   Nennt die Leitung gemerktes Team-Wissen mit Herkunft („laut Buchhaltung …“), bekommt der
   Identity-Judge den wiederverwendeten Text als Vergleich (`teamKnowledge`, Punkt 10): erlaubt ist,
   was darin steht; geblockt, was dem Kollegen darüber hinaus zugeschrieben wird.
+  Review-Härtung (Punkt 13): Die lesbare Fassung ist als Daten gerahmt (`asContributionData`
+  nimmt Kernel-Markern im Text die öffnende Klammer); sie entfällt, sobald der Shield des
+  Mitglieds nicht bestätigt, dass die Antwort keinen seiner Ersatzwerte enthält
+  (`ConsultationRunResult.wireSurrogateFree`, nur im Rückfrage-Lauf gesetzt; CLI-Läufe melden es
+  nicht) oder die Redaktion der Leitung `degraded` lief: dann wie außerhalb des Teams ganz
+  interniert. Ein Zug ohne `origin` ist nur in Web-Chat und API ein persönlicher Raum, sonst
+  kein Team. Im gemeinsamen Raum nennt `targetsFor` das Team nur, wenn alle dort die Leitung
+  nutzen dürfen: Der Orchestrator fragt einmal vor der Werkzeugliste
+  (`ConsultationPort.teamRoomFor` → `ConsultationTurnState.teamInRoom`). Der Identity-Judge
+  neutralisiert Trenner in seinen Datenteilen (`asJudgeData`).
   Wer zum Team gehört, sagt der Kernel je Zug: Die `consult`-Beschreibung nennt zuerst die
   Mitglieder des Teams dieses Zugs (`ConsultTarget.teamMember`), dann andere Kollegen; das
   Mitglied erfährt in der Anfrage, dass seine Leitung fragt (Punkt 12). Team-Zugehörigkeit gehört
