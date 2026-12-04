@@ -1811,7 +1811,19 @@ describe('createOperatorAgentsRouter', () => {
     assert.deepEqual(twiceBody.changes[1]?.leads, ['management']);
     assert.deepEqual(twiceBody.changes[1]?.exposed?.[0]?.grants, [`plugin:${TWO_SYSTEMS[0]}`]);
     assert.equal((await store.listAgentPlugins(late.id)).length, 1, 'nothing was written');
-    assert.equal((await grant({ plugins: all, confirmBroadReach: true })).status, 200);
+    // ADR-0388 — the token of the EARLIER refusal (one check) does not confirm
+    // this one (two checks): held again, nothing written.
+    const earlier = askedBody['confirmToken'] as string;
+    const current = (twiceBody as unknown as { confirmToken: string }).confirmToken;
+    assert.notEqual(earlier, current);
+    const stale = await grant({ plugins: all, confirmBroadReach: true, confirmToken: earlier });
+    assert.equal(stale.status, 409);
+    const staleBody = (await stale.json()) as { staleConfirmation: boolean; confirmToken: string; changes: unknown[] };
+    assert.equal(staleBody.staleConfirmation, true);
+    assert.equal(staleBody.confirmToken, current);
+    assert.equal(staleBody.changes.length, 2);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 1, 'nothing was written');
+    assert.equal((await grant({ plugins: all, confirmBroadReach: true, confirmToken: current })).status, 200);
     assert.equal((await store.listAgentPlugins(late.id)).length, 2);
     teamEdges = [];
   });

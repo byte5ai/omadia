@@ -105,7 +105,9 @@ export interface ConsultationReadiness {
 
 const EmptyBodySchema = z.object({}).strict();
 /** `PUT …/team/members/:member`: the broad-reach confirmation of #2054, nothing else. */
-const AddMemberBodySchema = z.object({ confirmBroadReach: z.boolean().optional() }).strict();
+const AddMemberBodySchema = z
+  .object({ confirmBroadReach: z.boolean().optional(), confirmToken: z.string().max(200).optional() })
+  .strict();
 /** Bound of the pre-check's walk up a chain of teams; the store has no bound. */
 const MAX_TEAM_AGENTS_WALKED = 1024;
 
@@ -387,6 +389,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
         members: [{ id: member.id, slug: member.slug, plugins: (await store.listAgentPlugins?.(member.id)) ?? [] }],
         change: 'team_member',
         confirmed: body.confirmBroadReach === true,
+        confirmToken: body.confirmToken,
         actor,
       });
       if (!gate.ok) {

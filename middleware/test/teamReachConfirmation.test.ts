@@ -11,6 +11,7 @@ import { describe, it } from 'node:test';
 
 import {
   BROAD_REACH_CONFIRMATION_REQUIRED,
+  confirmTokenOf,
   requireBroadReachConfirmation,
   requireTeamReachConfirmation,
   type BroadReachRefusalBody,
@@ -225,9 +226,97 @@ describe('one confirmation never covers a check the operator was not shown', () 
       if (gate.ok) continue;
       const body = gate.body as BroadReachRefusalBody;
       assert.deepEqual(body.changes.map((check) => check.change), [expected]);
-      const { error: _error, changes: _changes, ...flat } = body;
+      const { error: _error, changes: _changes, confirmToken: _token, ...flat } = body;
       assert.deepEqual(body.changes[0], flat, 'the flat fields are the first entry');
     }
+  });
+});
+
+describe('ADR-0388: a confirmation is tied to the checks that were shown', () => {
+  const grant = (input: { confirmed: boolean; confirmToken?: string; leads: string[]; plugins: string[] }) =>
+    requireBroadReachConfirmation({
+      sources: { ...twoSystems(), leadsForEveryone: async () => input.leads },
+      agent: { id: 'id-hr', slug: 'hr' },
+      change: 'grant',
+      currentPlugins: holds(),
+      proposed: { plugins: holds(...input.plugins) },
+      confirmed: input.confirmed,
+      ...(input.confirmToken !== undefined ? { confirmToken: input.confirmToken } : {}),
+      actor,
+    });
+  const tokenOf = async (leads: string[], plugins: string[]): Promise<string> => {
+    const gate = await grant({ confirmed: false, leads, plugins });
+    assert.equal(gate.ok, false);
+    return gate.ok ? '' : (gate.body as BroadReachRefusalBody).confirmToken;
+  };
+
+  it('passes when the token is for what applies now', async () => {
+    const token = await tokenOf(['management'], [ODOO]);
+    assert.match(token, /^brc1:[0-9a-f]{64}$/);
+    const gate = await grant({ confirmed: true, confirmToken: token, leads: ['management'], plugins: [ODOO] });
+    assert.equal(gate.ok, true);
+  });
+
+  it('holds the request again when something changed since the refusal was shown', async () => {
+    const token = await tokenOf(['management'], [ODOO]);
+    // Since then the agent got a second lead everyone may use.
+    const more = await grant({ confirmed: true, confirmToken: token, leads: ['management', 'finance'], plugins: [ODOO] });
+    assert.equal(more.ok, false);
+    if (more.ok) return;
+    const body = more.body as BroadReachRefusalBody;
+    assert.equal(body.staleConfirmation, true);
+    assert.deepEqual(body.changes[0]?.leads, ['management', 'finance']);
+    assert.notEqual(body.confirmToken, token, 'the new checks have a token of their own');
+    // …or the same request now also makes the agent's reach broad.
+    const second = await grant({ confirmed: true, confirmToken: token, leads: ['management'], plugins: [ODOO, SEARCH] });
+    assert.equal(second.ok, false);
+    if (second.ok) return;
+    assert.deepEqual((second.body as BroadReachRefusalBody).changes.map((c) => c.change), ['grant', 'member_grant']);
+    // The new token confirms the new state.
+    const again = await grant({ confirmed: true, confirmToken: body.confirmToken, leads: ['management', 'finance'], plugins: [ODOO] });
+    assert.equal(again.ok, true);
+  });
+
+  it('is the same for the same checks whatever their order, and leaves the prose out', async () => {
+    const a = await tokenOf(['management', 'finance'], [ODOO, SEARCH]);
+    const b = await tokenOf(['finance', 'management'], [SEARCH, ODOO]);
+    assert.equal(a, b);
+    const gate = await grant({ confirmed: false, leads: ['management'], plugins: [ODOO] });
+    if (gate.ok) return;
+    const body = gate.body as BroadReachRefusalBody;
+    const reworded = body.changes.map((check) => ({ ...check, message: 'something else' }));
+    assert.equal(confirmTokenOf(reworded), body.confirmToken);
+    assert.equal(confirmTokenOf([...body.changes].reverse()), body.confirmToken);
+  });
+
+  it('without a token an older client confirms what applies now; with nothing left to confirm a token is no obstacle', async () => {
+    assert.equal((await grant({ confirmed: true, leads: ['management'], plugins: [ODOO] })).ok, true);
+    const token = await tokenOf(['management'], [ODOO]);
+    assert.equal((await grant({ confirmed: true, confirmToken: token, leads: [], plugins: [ODOO] })).ok, true);
+  });
+
+  it('holds at the team gate too', async () => {
+    const ask = (confirmed: boolean, members: (typeof some)[], confirmToken?: string) =>
+      requireTeamReachConfirmation({
+        sources: twoSystems(),
+        lead,
+        leadForEveryone: true,
+        members,
+        change: 'lead_available_to_everyone',
+        confirmed,
+        ...(confirmToken !== undefined ? { confirmToken } : {}),
+        actor,
+      });
+    const shown = await ask(false, [some]);
+    assert.equal(shown.ok, false);
+    if (shown.ok) return;
+    assert.equal((await ask(true, [some], shown.body.confirmToken)).ok, true);
+    // A second member joined the team before the operator confirmed.
+    const changed = await ask(true, [some, everything], shown.body.confirmToken);
+    assert.equal(changed.ok, false);
+    if (changed.ok) return;
+    assert.equal(changed.body.staleConfirmation, true);
+    assert.deepEqual(changed.body.members, ['hr', 'accounting']);
   });
 });
 
