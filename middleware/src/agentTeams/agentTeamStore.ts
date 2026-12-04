@@ -1,6 +1,6 @@
 /**
  * ADR-0384 / ADR-0386 — agent teams (`agent_team_members`) and the record of
- * co-invitations (`conversation_team_invites`), migrations 0130–0133. Postgres
+ * co-invitations (`conversation_team_invites`), migrations 0130–0134. Postgres
  * only. An agent may have several leads; the relation is acyclic.
  *
  * A team is a named, directed relation lead → member. It is read by the
@@ -50,6 +50,8 @@ export interface TeamInviteRecord {
   readonly invitedBy: string | null;
   /** The kernel's own request put the member's bot into the room (it may take it out again). */
   readonly broughtByKernel: boolean;
+  /** The kernel still has to take the member's bot out: the channel could not confirm it yet (migration 0134). */
+  readonly removalPending?: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }
@@ -64,7 +66,7 @@ export interface AgentRoomPresence {
   readonly addedBy: string | null;
 }
 
-export type TeamInviteInput = Omit<TeamInviteRecord, 'createdAt' | 'updatedAt'>;
+export type TeamInviteInput = Omit<TeamInviteRecord, 'createdAt' | 'updatedAt' | 'removalPending'>;
 
 /** Why a member could not be added. Mapped to a 409 by the route. */
 export class TeamMembershipError extends Error {
@@ -95,13 +97,14 @@ interface InviteDbRow {
   invite_url: string | null;
   invited_by: string | null;
   brought_by_kernel: boolean;
+  removal_pending_since: Date | null;
   created_at: Date;
   updated_at: Date;
 }
 
 const EDGE_COLUMNS = 'e.lead_agent_id, e.member_agent_id, e.created_by, e.created_at';
 const INVITE_COLUMNS =
-  'channel_type, conversation_id, scope_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by, brought_by_kernel, created_at, updated_at';
+  'channel_type, conversation_id, scope_id, lead_agent_id, member_agent_id, status, detail, invite_url, invited_by, brought_by_kernel, removal_pending_since, created_at, updated_at';
 /** Both ends of an edge are live agents (a tombstone has no team). */
 const LIVE_EDGE = `EXISTS (SELECT 1 FROM agents l WHERE l.id = e.lead_agent_id AND ${liveAgentRow('l')})
   AND EXISTS (SELECT 1 FROM agents m WHERE m.id = e.member_agent_id AND ${liveAgentRow('m')})`;
@@ -133,6 +136,7 @@ function mapInvite(row: InviteDbRow): TeamInviteRecord {
     inviteUrl: row.invite_url,
     invitedBy: row.invited_by,
     broughtByKernel: row.brought_by_kernel === true,
+    removalPending: row.removal_pending_since !== null && row.removal_pending_since !== undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -303,7 +307,7 @@ export class AgentTeamStore {
        ON CONFLICT (channel_type, conversation_id, lead_agent_id, member_agent_id) DO UPDATE
          SET status = EXCLUDED.status, detail = EXCLUDED.detail, invite_url = EXCLUDED.invite_url,
              invited_by = EXCLUDED.invited_by, scope_id = EXCLUDED.scope_id,
-             brought_by_kernel = EXCLUDED.brought_by_kernel, updated_at = now()
+             brought_by_kernel = EXCLUDED.brought_by_kernel, removal_pending_since = NULL, updated_at = now()
        RETURNING ${INVITE_COLUMNS}`,
       [
         input.channelType,
@@ -323,13 +327,37 @@ export class AgentTeamStore {
     return mapInvite(row);
   }
 
-  /** Note on one row what became of the member's bot after the room ended. */
-  async noteOnInvite(record: Pick<TeamInviteRecord, 'channelType' | 'conversationId' | 'leadAgentId' | 'memberAgentId'>, detail: string): Promise<void> {
+  /**
+   * Note on one row what became of the member's bot after the room ended.
+   * `removalPending`: the channel could not confirm the removal and may be
+   * asked again; the mark keeps the time of the first such attempt.
+   */
+  async noteOnInvite(
+    record: Pick<TeamInviteRecord, 'channelType' | 'conversationId' | 'leadAgentId' | 'memberAgentId'>,
+    detail: string,
+    removalPending = false,
+  ): Promise<void> {
     await this.pool.query(
-      `UPDATE conversation_team_invites SET detail = $5, updated_at = now()
+      `UPDATE conversation_team_invites
+          SET detail = $5,
+              removal_pending_since = CASE WHEN $6 THEN COALESCE(removal_pending_since, now()) ELSE NULL END,
+              updated_at = now()
         WHERE channel_type = $1 AND conversation_id = $2 AND lead_agent_id = $3 AND member_agent_id = $4`,
-      [record.channelType, record.conversationId, record.leadAgentId, record.memberAgentId, detail],
+      [record.channelType, record.conversationId, record.leadAgentId, record.memberAgentId, detail, removalPending],
     );
+  }
+
+  /** Ended rows whose member the kernel still has to take out, marked within `maxAgeMs`. */
+  async pendingRemovals(maxAgeMs: number): Promise<readonly TeamInviteRecord[]> {
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `SELECT ${INVITE_COLUMNS} FROM conversation_team_invites
+        WHERE status = 'ended' AND removal_pending_since IS NOT NULL
+          AND removal_pending_since > now() - ($1::double precision * interval '1 millisecond')
+        ORDER BY removal_pending_since
+        LIMIT ${MAX_INVITES_LISTED}`,
+      [maxAgeMs],
+    );
+    return rows.map(mapInvite);
   }
 
   /** The co-invitations of one conversation, whoever led them. */

@@ -1918,6 +1918,8 @@ async function main(): Promise<void> {
     log: (m) => console.log(m),
   });
   teamCoInvite.attach(conversationEventHub);
+  // Removals a platform could not confirm are asked for again, also after a restart.
+  teamCoInvite.startRemovalSweep();
   // ADR-0386 — Teams apps are provisioned by the kernel (ADR-0134), so the
   // kernel brings a member's app along itself, through the same store and
   // runner as the operator's "install into a team". Resolved per call: the

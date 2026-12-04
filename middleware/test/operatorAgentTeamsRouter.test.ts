@@ -493,6 +493,7 @@ describe('operator teams router (ADR-0384)', () => {
         scope_id: null,
         status: 'needs_human',
         detail: 'private channel',
+        removal_pending: false,
         invite_url: 'https://example.org/add',
         invited_by: 'user:marta@example.org',
         created_at: '1970-01-01T00:00:00.000Z',

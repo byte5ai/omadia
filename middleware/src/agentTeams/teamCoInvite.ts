@@ -48,7 +48,12 @@ const MEMBER_LEFT_TEAM = 'the member left the team';
 const LEAD_DELETED = 'the lead was deleted';
 const MEMBER_DELETED = 'the member was deleted';
 const JOINED_TEAM = 'joined the team';
+/** Statuses that prove a member was in the room with its lead at some point. */
+const COUPLED_ONCE: readonly TeamInviteStatus[] = ['invited', 'already_present', 'ended'];
 const DEFAULT_REMOVE_RETRY_DELAYS_MS: readonly number[] = [60_000, 300_000];
+/** How often rows with a removal still pending are asked for again, and for how long. */
+const REMOVAL_SWEEP_MS = 5 * 60_000;
+const REMOVAL_PENDING_MAX_AGE_MS = 24 * 60 * 60_000;
 /**
  * How long after the kernel asked for a member its `bot_added` still counts
  * as the kernel's doing. Platforms report a join within seconds; a call that
@@ -78,6 +83,7 @@ export interface TeamCoInviteDeps {
     | 'notePresence'
     | 'presenceOf'
     | 'endPresence'
+    | 'pendingRemovals'
   >;
   /** The agent that owns a bot key, whatever its state; undefined = nobody's bot. */
   readonly identityOwnerFor: (channelType: string, channelKey: string) => string | undefined;
@@ -180,6 +186,9 @@ export class TeamCoInvite {
       });
     });
   }
+
+  /** Removals in progress, so a timer and the sweep never ask twice at once. */
+  private readonly removing = new Set<string>();
 
   private key(channelType: string, conversationId: string, agentId: string): string {
     return `${channelType}::${conversationId}::${agentId}`;
@@ -358,6 +367,10 @@ export class TeamCoInvite {
       if (leadRooms.has(key)) continue;
       const anchor = records.find((record) => !leadGone(record));
       if (!anchor) continue;
+      // Only a room in which a member was in fact brought along: a row that
+      // merely failed (a person's own chat, before the kernel skipped those)
+      // is no room, and nobody is brought into it now.
+      if (!records.some((record) => COUPLED_ONCE.includes(record.status))) continue;
       leadRooms.set(key, {
         channelType: anchor.channelType,
         conversationId: anchor.conversationId,
@@ -603,26 +616,37 @@ export class TeamCoInvite {
    * of the member after each attempt. `record.detail` is why the end came.
    */
   private async takeOut(record: TeamInviteRecord, request: CoInviteRequest | undefined, attempt = 0): Promise<void> {
-    const why = record.detail ?? LEAD_LEFT;
-    const provider = this.deps.providerFor(record.channelType);
-    let detail: string;
+    const flight = `${this.key(record.channelType, record.conversationId, record.memberAgentId)}::${record.leadAgentId}`;
+    if (this.removing.has(flight)) return;
+    this.removing.add(flight);
     let retry = false;
-    if (!provider?.remove || !request) {
-      detail = `${why}; this channel cannot take the member out, it stays until a person removes it`;
-    } else {
-      try {
-        const outcome = await withTimeout(provider.remove(request), this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS);
-        if (outcome.status === 'failed') {
-          retry = outcome.retryable === true;
-          detail = `${why}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`;
-        } else {
-          detail = `${why}; the member was taken out with it`;
+    try {
+      // The first clause of the detail is why the end came; what follows is
+      // what an earlier attempt said.
+      const why = (record.detail ?? LEAD_LEFT).split(';')[0] ?? LEAD_LEFT;
+      const provider = this.deps.providerFor(record.channelType);
+      let detail: string;
+      if (!provider?.remove || !request) {
+        detail = `${why}; this channel cannot take the member out, it stays until a person removes it`;
+      } else {
+        try {
+          const outcome = await withTimeout(provider.remove(request), this.deps.inviteTimeoutMs ?? DEFAULT_INVITE_TIMEOUT_MS);
+          if (outcome.status === 'failed') {
+            retry = outcome.retryable === true;
+            detail = `${why}; the member could not be taken out: ${clip(outcome.detail) ?? 'no reason given'}`;
+          } else {
+            detail = `${why}; the member was taken out with it`;
+          }
+        } catch (err) {
+          detail = `${why}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
         }
-      } catch (err) {
-        detail = `${why}; the member could not be taken out: ${clip(err instanceof Error ? err.message : String(err)) ?? 'error'}`;
       }
+      // A retryable failure stays marked: the timers below ask again soon,
+      // the sweep later and after a restart.
+      await this.deps.store.noteOnInvite(record, detail, retry);
+    } finally {
+      this.removing.delete(flight);
     }
-    await this.deps.store.noteOnInvite(record, detail);
     const delays = this.deps.removeRetryDelaysMs ?? DEFAULT_REMOVE_RETRY_DELAYS_MS;
     const delay = delays[attempt];
     if (!retry || delay === undefined) return;
@@ -630,6 +654,40 @@ export class TeamCoInvite {
       void this.retryTakeOut(record, request, attempt + 1);
     }, delay);
     timer.unref?.();
+  }
+
+  /**
+   * Ask again for every removal the channel has not confirmed: what the
+   * timers gave up on, and what a restart forgot. A row is asked for up to a
+   * day after its first attempt; after that it keeps its note and a person
+   * removes the bot.
+   */
+  async retryPendingRemovals(): Promise<number> {
+    const pending = await this.deps.store.pendingRemovals(REMOVAL_PENDING_MAX_AGE_MS);
+    const noTimers = (this.deps.removeRetryDelaysMs ?? DEFAULT_REMOVE_RETRY_DELAYS_MS).length;
+    for (const record of pending) {
+      const holder = await this.heldByAnotherLead(record);
+      if (holder) {
+        // Another lead brought the member into this room in the meantime.
+        const by = this.deps.agentById(holder.leadAgentId)?.slug ?? 'another lead';
+        const why = (record.detail ?? LEAD_LEFT).split(';')[0] ?? LEAD_LEFT;
+        await this.deps.store.noteOnInvite(record, `${why}; the member stays, ${by} still holds it in this room`);
+        continue;
+      }
+      await this.takeOut(record, this.removalRequest(record), noTimers);
+    }
+    return pending.length;
+  }
+
+  /** Run {@link retryPendingRemovals} on a timer. Returns the stop function. */
+  startRemovalSweep(intervalMs: number = REMOVAL_SWEEP_MS): () => void {
+    const timer = setInterval(() => {
+      void this.retryPendingRemovals().catch((err: unknown) => {
+        this.deps.log?.(`[team-invite] sweep of pending removals failed: ${err instanceof Error ? err.message : String(err)}`);
+      });
+    }, intervalMs);
+    timer.unref?.();
+    return () => clearInterval(timer);
   }
 
   /** A later attempt, unless the member is there for its lead again in the meantime. */

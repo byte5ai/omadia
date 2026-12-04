@@ -184,6 +184,19 @@ Chosen option: **A**.
      The Microsoft 365 connector (0.13.2) no longer reports such a removal as done: it confirms
      absence against the full list of the team and otherwise throws, which the kernel records
      as "not confirmed" and asks again.
+   - **A removal that stays unconfirmed.** The two timers live in memory. A row whose
+     removal the channel called retryable is therefore marked
+     (`removal_pending_since`, migration 0134), and a sweep asks again every five minutes,
+     also after a restart, for up to a day after the first attempt. The mark goes when the
+     bot is out, when the channel gives a final answer, when another lead holds the member
+     in the room by then, or when the member is brought in again. The operator reads it as
+     `removal_pending` in the lead's invitation list, with the last answer in `detail`.
+     *What the kernel cannot repair:* a platform that reports an install as absent while it
+     exists. With Teams the connector confirms absence against the full list of the team
+     and the kernel does not believe "absent" for an install younger than ten minutes; if
+     Graph still does not list an older install, the kernel takes its word, drops its
+     record, and the app stays in the team until a person removes it (seen: the list lagged
+     for minutes after a catalog update of the app, within the ten minutes).
    - **A member leaves:** its own record becomes `ended` (with several leads in the room:
      every record of it there). Nothing else changes.
    - **A member with several leads** (ADR-0384). It comes along with whichever of its leads
@@ -211,7 +224,9 @@ Chosen option: **A**.
        agent is deleted, and is reopened when the bot is added again. A bot that merely came
        along with its lead gets no row (one level), nor does a person's own chat. For a room
        coupled before 0133 the lead's co-invitation records say it, unless they ended
-       because the lead left or was deleted.
+       because the lead left or was deleted, and only where a member was in fact in the
+       room once (`invited`, `already_present` or `ended`): a row that merely failed, such
+       as a person's own chat recorded before the kernel skipped those, is no room.
        **The row gives nobody anything:** its one reader is this catch-up. The room
        exception of item 8 still needs a member's settled co-invitation, and no routing,
        availability or consultation code reads the table (source guard in

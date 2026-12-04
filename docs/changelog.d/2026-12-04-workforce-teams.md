@@ -109,3 +109,7 @@ An agent added to a team did not come into the rooms its lead was already in. `P
 
 A lead that was added to a room while it had no member left no record of that room, so its first member did not follow it there. Migration `0133_agent_room_presence.sql` adds `conversation_agent_presence`: the rooms an agent's own bot was added to and by whom, ended when the bot leaves or the agent is deleted. Its only reader is `TeamCoInvite.memberJoinedTeam`; it creates no coupled-room exception and no availability. Deleting an agent whose team edges go now calls the same `onTeamChanged` hook as the team routes. `test/teamCoInvite.test.ts` no longer narrows `removals` to an empty tuple (test typecheck ratchet).
 
+### Coupled room: unconfirmed removals survive a restart; personal chats are no room
+
+Migration `0134_team_invite_removal_pending.sql` adds `removal_pending_since` to `conversation_team_invites`. A removal the channel could only answer with a retryable failure stays marked after the two in-memory timers; `TeamCoInvite.startRemovalSweep` asks again every five minutes for up to a day, and `GET …/team/invitations` shows `removal_pending`. The catch-up of a new member no longer treats a failed row of a person's own chat (recorded before those were skipped) as a room of the lead, which produced a `failed` record and an audit entry on every join.
+

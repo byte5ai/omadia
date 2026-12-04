@@ -97,6 +97,8 @@ function inviteView(record: TeamInviteRecord, slugs: ReadonlyMap<string, string>
     scope_id: record.scopeId,
     status: record.status,
     detail: record.detail,
+    // The kernel is still trying to take this member's bot out of the room.
+    removal_pending: record.removalPending === true,
     invite_url: record.inviteUrl,
     invited_by: record.invitedBy,
     created_at: record.createdAt.toISOString(),

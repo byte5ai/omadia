@@ -285,7 +285,12 @@ src/
   `not_available` mit Grund. Die Räume eines Agenten hält `conversation_agent_presence`
   (Migration 0133) fest, auch wenn er noch kein Mitglied hat; die Zeile endet, wenn der Bot den
   Raum verlässt oder der Agent gelöscht wird. Einziger Leser ist dieses Nachholen: aus der
-  Zeile entsteht keine Ausnahme und keine Erreichbarkeit. Das Löschen eines Agenten ruft
+  Zeile entsteht keine Ausnahme und keine Erreichbarkeit. Persönliche Chats sind kein Raum: keine
+  Anwesenheits-Zeile, und im Altbestand zählt nur ein Raum, in dem ein Mitglied tatsächlich war.
+  Ein Entfernen, das der Kanal nicht bestätigt, bleibt markiert (`removal_pending_since`,
+  Migration 0134); `TeamCoInvite.startRemovalSweep` fragt alle fünf Minuten erneut, auch nach
+  einem Neustart, bis zu einem Tag. Der Operator liest `removal_pending` in
+  `GET …/team/invitations`. Das Löschen eines Agenten ruft
   denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)

@@ -108,11 +108,13 @@ function setup(world: World) {
       [...records.values()].filter(
         (record) => record.memberAgentId === memberAgentId && (record.status === 'invited' || record.status === 'already_present'),
       ),
-    noteOnInvite: async (record, detail) => {
+    noteOnInvite: async (record, detail, removalPending = false) => {
       const key = keyOf(record);
       const current = records.get(key);
-      if (current) records.set(key, { ...current, detail });
+      if (current) records.set(key, { ...current, detail, removalPending });
     },
+    pendingRemovals: async () =>
+      [...records.values()].filter((record) => record.status === 'ended' && record.removalPending === true),
     recordInvite: async (input: TeamInviteInput): Promise<TeamInviteRecord> => {
       const record: TeamInviteRecord = {
         channelType: input.channelType,
@@ -795,6 +797,60 @@ describe('team co-invitation', () => {
       }
     });
 
+    it('keeps a removal the timers gave up on, and the sweep finishes it', async () => {
+      let listed = false;
+      const t = setup({
+        teams: [['management', 'accounting']],
+        bots: { management: 'bot:mgmt', accounting: 'bot:acc' },
+        // The platform does not list the install for longer than the timers wait.
+        remove: async () => (listed ? { status: 'removed' } : { status: 'failed', detail: 'not listed yet', retryable: true }),
+      });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await t.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const stuck = t.records.get('management>accounting');
+      assert.equal(t.removals.length, 3, 'the first attempt and both timers');
+      assert.equal(stuck?.removalPending, true, 'the operator sees that it is still open');
+      assert.match(stuck?.detail ?? '', /^the lead left the room; the member could not be taken out: not listed yet$/);
+      // A sweep (also the first one after a restart) asks again.
+      assert.equal(await t.coInvite.retryPendingRemovals(), 1);
+      assert.equal(t.records.get('management>accounting')?.removalPending, true);
+      listed = true;
+      await t.coInvite.retryPendingRemovals();
+      const done = t.records.get('management>accounting');
+      assert.equal(done?.removalPending, false);
+      assert.equal(done?.detail, 'the lead left the room; the member was taken out with it');
+      assert.equal(await t.coInvite.retryPendingRemovals(), 0, 'nothing is left to ask for');
+    });
+
+    it('the sweep leaves a member another lead brought in since, and a plain failure is not pending', async () => {
+      const teams: [string, string][] = [['management', 'accounting'], ['finance', 'accounting']];
+      const t = setup({
+        teams,
+        bots: { management: 'bot:mgmt', finance: 'bot:fin', accounting: 'bot:acc' },
+        provider: async () => ({ status: 'already_present' }),
+        remove: async () => ({ status: 'failed', detail: 'not listed yet', retryable: true }),
+      });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      // The kernel brought it in for management.
+      const mine = t.records.get('management>accounting');
+      t.records.set('management>accounting', { ...mine!, status: 'invited', broughtByKernel: true });
+      await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+      assert.equal(t.records.get('management>accounting')?.removalPending, true);
+      await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
+      const asked = t.removals.length;
+      await t.coInvite.retryPendingRemovals();
+      assert.equal(t.removals.length, asked, 'not asked for again');
+      assert.equal(t.records.get('management>accounting')?.removalPending, false);
+      assert.match(t.records.get('management>accounting')?.detail ?? '', /the member stays, finance still holds it/);
+
+      const plain = setup({ ...TEAM, remove: async () => ({ status: 'failed', detail: 'consent missing' }) });
+      await plain.coInvite.onBotAdded(botAdded('bot:mgmt'));
+      await plain.coInvite.onMembersRemoved(removed(['bot:mgmt']));
+      assert.equal(plain.records.get('management>hr')?.removalPending, false);
+      assert.equal(await plain.coInvite.retryPendingRemovals(), 0);
+    });
+
     it('stops asking when the lead came back, and never retries a plain failure', async () => {
       const back = setup({ ...TEAM, remove: async () => ({ status: 'failed', detail: 'x', retryable: true }) });
       await back.coInvite.onBotAdded(botAdded('bot:mgmt'));
@@ -976,6 +1032,25 @@ describe('team co-invitation', () => {
       // A personal chat is no room either.
       await t.coInvite.onBotAdded(botAdded('bot:clerk', { conversationType: 'direct', conversationId: 'dm' }));
       assert.deepEqual([...t.presences.values()].map((p) => p.agentId), ['management']);
+    });
+
+    it('brings nobody into a person\'s own chat, however it got on record', async () => {
+      const teams: [string, string][] = [['management', 'accounting']];
+      const t = setup({ ...TEAM, teams });
+      // Now: the chat is skipped when the lead is added there, and holds no room.
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { conversationType: 'direct', conversationId: 'a:dm' }));
+      assert.equal(t.presences.size, 0);
+      // Before: a kernel that did not skip it left a row that failed.
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      const real = t.records.get('management>accounting')!;
+      t.records.set('legacy', { ...real, conversationId: 'a:dm', scopeId: null, status: 'failed', detail: 'neither a team nor a chat', broughtByKernel: false });
+      t.presences.clear(); // as on an instance coupled before the presence table
+      teams.push(['management', 'hr']);
+      const audits = t.audits.length;
+      const outcomes = await t.coInvite.memberJoinedTeam('management', 'hr');
+      assert.deepEqual(outcomes.map((o) => [o.record.conversationId, o.record.status]), [[CONVERSATION, 'invited']], 'the team, not the chat');
+      assert.equal(t.audits.length, audits + 1, 'one audit, for the room');
+      assert.deepEqual(t.requests.map((r) => r.conversationId).filter((id) => id === 'a:dm'), []);
     });
 
     it('comes back after it had left the team', async () => {

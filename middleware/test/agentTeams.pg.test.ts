@@ -33,6 +33,7 @@ const MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrat
 const ROOMS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0131_team_invite_rooms.sql');
 const MANY_LEADS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0132_agent_teams_many_leads.sql');
 const PRESENCE_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0133_agent_room_presence.sql');
+const PENDING_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0134_team_invite_removal_pending.sql');
 const SCHEMA = `agentteams_${String(process.pid)}`;
 
 describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
@@ -54,7 +55,7 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
         deleted_at timestamptz,
         config_revisions jsonb NOT NULL DEFAULT '{}'::jsonb
       )`);
-    for (const file of [MIGRATION, ROOMS_MIGRATION, MANY_LEADS_MIGRATION, PRESENCE_MIGRATION]) {
+    for (const file of [MIGRATION, ROOMS_MIGRATION, MANY_LEADS_MIGRATION, PRESENCE_MIGRATION, PENDING_MIGRATION]) {
       const sql = await readFile(file, 'utf8');
       await pool.query(sql);
       await pool.query(sql);
@@ -343,6 +344,29 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       assert.equal((await teams.presenceOf(id('management'))).find((p) => p.channelType === 'teams')?.addedBy, 'user:olga@example.org');
       await teams.endPresence(id('management'));
       assert.deepEqual(await teams.presenceOf(id('management')), []);
+    });
+
+    it('keeps a removal that is still pending, for the sweep and the operator (migration 0134)', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await invite('hr');
+      const [ended] = await teams.endInRoom('teams', ['team-1'], id('management'), 'lead', 'member');
+      assert.equal(ended?.removalPending, false);
+      assert.deepEqual(await teams.pendingRemovals(60_000), []);
+      await teams.noteOnInvite(ended!, 'lead; could not be taken out: not listed yet', true);
+      const [pending] = await teams.pendingRemovals(60_000);
+      assert.equal(pending?.memberAgentId, id('hr'));
+      assert.equal(pending?.removalPending, true);
+      // The first attempt's time stays; an old mark is no longer swept.
+      await pool.query(`UPDATE conversation_team_invites SET removal_pending_since = now() - interval '2 days'`);
+      await teams.noteOnInvite(ended!, 'lead; could not be taken out: still not listed', true);
+      assert.deepEqual(await teams.pendingRemovals(24 * 60 * 60_000), []);
+      assert.equal((await teams.invitesOfLead(id('management')))[0]?.removalPending, true, 'still shown');
+      // Taken out, or brought in again: the mark goes.
+      await teams.noteOnInvite(ended!, 'lead; the member was taken out with it');
+      assert.equal((await teams.invitesOfLead(id('management')))[0]?.removalPending, false);
+      await teams.noteOnInvite(ended!, 'x', true);
+      await invite('hr');
+      assert.equal((await teams.invitesOfLead(id('management')))[0]?.removalPending, false);
     });
 
     it('says which leads hold a member in a room', async () => {
