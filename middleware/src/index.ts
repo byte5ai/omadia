@@ -5474,6 +5474,8 @@ async function main(): Promise<void> {
       teamStore: agentTeamStore,
       consultationStore,
       onTeamChanged: () => consultationBroker.refresh(),
+      instanceDefaultSlug: () =>
+        serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.instanceDefaultSlug(),
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

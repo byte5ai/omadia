@@ -180,9 +180,12 @@ src/
   `GET …/agents/:slug/graph` (`agent.team`) und `GET /api/v1/operator/agent-teams`
   (`{ teams: [{ lead, member }] }`). `GET …/agents` trägt je Agent außerdem `identity`
   (`display_name`, `short_description`, `accent_color`, `avatar { etag, url } | null`) für die
-  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, lead_may_consult,
-  member_consultable, granted }`; `ready` ist für jedes Mitglied wahr (`by: 'team'`), die drei
-  Flags nennen nur noch, was eine ausdrückliche Freigabe hält. Kein Weisungsrecht, keine
+  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, reason,
+  lead_may_consult, member_consultable, granted }`, abgeleitet aus derselben Regel wie der Broker
+  (`consultation/teamConsultationStanding.ts`): `by: 'team'`, `reason: null`, wenn die Zuordnung
+  genügt; sonst nennt `reason` den Grund (`lead_is_default_agent`, `lead_not_active`,
+  `member_not_active`, `archetype`), und nur beim Standardagenten als Leitung macht eine
+  ausdrückliche Freigabe mit beiden Schaltern es wieder `ready` (`by: 'grant'`). Kein Weisungsrecht, keine
   Delegation, kein System für die Leitung: Routing, Verfügbarkeit, Diskretion und Prompt lesen die
   Beziehung nicht; der Konsultations-Broker liest sie für genau zwei Fragen (nächster Punkt, Guard
   in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine Kanten.
@@ -211,7 +214,8 @@ src/
   Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
   eigene Nachricht des Mitglieds) wie unter „Rückfrage“. Turns ohne Menschen (Trigger, Routine,
   API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
-  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`).
+  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`). Log: `[consultation]
+  silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person

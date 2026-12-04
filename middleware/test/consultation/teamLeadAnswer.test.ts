@@ -129,9 +129,12 @@ describe('ADR-0387: the judge reads a lead\'s answer next to its team\'s message
 });
 
 describe('ADR-0387: a lead that ends its turn silently after reading its team is asked once', () => {
+  let logged: string[] = [];
+  const rechecks = () => logged.filter((line) => line.includes('silence-recheck')).map((line) => line.split(' ').slice(0, 3).join(' '));
   beforeEach(() => {
+    logged = [];
     mock.method(console, 'warn', () => undefined);
-    mock.method(console, 'log', () => undefined);
+    mock.method(console, 'log', (line: unknown) => void logged.push(String(line)));
     mock.method(console, 'error', () => undefined);
   });
   afterEach(() => mock.restoreAll());
@@ -183,6 +186,8 @@ describe('ADR-0387: a lead that ends its turn silently after reading its team is
     assert.ok(lastUserText(model.requests[2]).includes('You ended this turn without an answer of your own'));
     assert.ok(lastUserText(model.requests[2]).includes('beyond the facts Accounting delivered'));
     assert.equal(result.answer, MERGED);
+    assert.deepEqual(rechecks(), ['[consultation] silence-recheck asked', '[consultation] silence-recheck answered']);
+    assert.match(logged.find((line) => line.includes('silence-recheck asked')) ?? '', /agent=management turn=\S+$/);
     // The guard will judge that answer against what the member wrote.
     assert.deepEqual(gate.colleagueMessages, [{ name: 'Accounting', text: REVENUE }]);
   });
@@ -192,6 +197,7 @@ describe('ADR-0387: a lead that ends its turn silently after reading its team is
     const result = await run();
     assert.equal(model.requests.length, 3, 'asked once, not again');
     assert.equal(result.answer.trim(), 'NO_REPLY');
+    assert.deepEqual(rechecks(), ['[consultation] silence-recheck asked', '[consultation] silence-recheck kept-silent']);
   });
 
   it('a contribution the lead could not read changes nothing: NO_REPLY ends the turn', async () => {
@@ -200,6 +206,7 @@ describe('ADR-0387: a lead that ends its turn silently after reading its team is
     assert.equal(model.requests.length, 2);
     assert.equal(result.answer.trim(), 'NO_REPLY');
     assert.deepEqual(gate.colleagueMessages, []);
+    assert.deepEqual(rechecks(), [], 'nothing logged when the check does not apply');
   });
 
   it('an answer of its own is never asked about', async () => {

@@ -200,8 +200,10 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   it without that context, and it sees the whole message, also the parts meant for a colleague.
   Letting the lead pass one member's data on to another member in its own words is a further
   decision this ADR does not take.
-- ⚪ **Neutral:** `consultation.ready` of the team routes is true for every member and carries
-  `by: 'team'`; the three flags remain as facts about an explicit grant.
+- ⚪ **Neutral:** `consultation` of the team routes reports what the broker would do when a person
+  asks the lead, from the same rule (`teamConsultationBlock`): `ready`, `by` (`team`, `grant` or
+  `null`) and `reason` (why the assignment alone is not enough, e.g. `lead_is_default_agent`). It
+  cannot know the turn: the person, the room and an unattended run are decided per call.
 
 ## Pros and Cons of the Options
 

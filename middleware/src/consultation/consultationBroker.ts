@@ -70,6 +70,7 @@ import type {
   ConsultationGrant,
   ConsultationStore,
 } from './consultationStore.js';
+import { teamConsultationBlock } from './teamConsultationStanding.js';
 import { COLLEAGUE_HIDDEN_MESSAGE, notConnectedMessage, type ColleagueIdentity, type ContributionDelivery } from './contributionDelivery.js';
 
 /** What the broker needs of a registry entry (structural, for tests). */
@@ -510,9 +511,21 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
    * shared room everybody who reads along, must be allowed to use the lead.
    * Everything else keeps ADR-0018 and ADR-0382.
    */
-  function mayLeadForSender(registry: ConsultRegistry | undefined, from: ConsultRegistryEntry, sender: RoutedSender): boolean {
+  function mayLeadForSender(
+    registry: ConsultRegistry | undefined,
+    from: ConsultRegistryEntry,
+    sender: RoutedSender,
+    to?: ConsultRegistryEntry,
+  ): boolean {
     if (turnContext.current()?.mcpUnattended === true) return false;
-    if (registry?.instanceDefaultSlug?.() === from.agent.slug) return false;
+    // What the two agents themselves decide: the rule the operator routes
+    // report as `consultation.ready` (`teamConsultationBlock`).
+    const block = teamConsultationBlock({
+      lead: from.agent,
+      ...(to ? { member: to.agent } : {}),
+      instanceDefaultSlug: registry?.instanceDefaultSlug?.(),
+    });
+    if (block !== undefined) return false;
     return isAvailableTo(from.agent.id, sender);
   }
 
@@ -543,7 +556,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     sender: RoutedSender,
     request: ConsultRequest,
   ): Promise<boolean> {
-    if (!deps.leadsMember || !mayLeadForSender(registry, from, sender)) return false;
+    if (!deps.leadsMember || !mayLeadForSender(registry, from, sender, to)) return false;
     try {
       if (!(await deps.leadsMember(from.agent.id, to.agent.id))) return false;
       return await roomMayUseLead(from, sender, request);

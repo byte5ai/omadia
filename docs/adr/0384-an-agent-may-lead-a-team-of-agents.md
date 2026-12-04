@@ -82,9 +82,12 @@ Chosen option: **A**.
      ([ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)).
      The kernel writes no switch and no grant for it: the permission is derived from the edge
      and ends with it. Adding a member, and `GET /agents/:slug/team`, answer `consultation:
-     { ready, by, lead_may_consult, member_consultable, granted }` for lead → member; `ready` is
-     true and `by` is `team` for every member, the three flags state what an explicit grant
-     (ADR-0018) holds for turns the team rule does not cover.
+     { ready, by, reason, lead_may_consult, member_consultable, granted }` for lead → member, by
+     the rule the consultation broker uses (`teamConsultationBlock`): `by` is `team` and `reason`
+     is `null` when the assignment is enough; otherwise `reason` says why not
+     (`lead_is_default_agent`, `lead_not_active`, `member_not_active`, `archetype`), and only for
+     the default agent as lead does an explicit grant with both switches still make it `ready`
+     (`by: 'grant'`). The three flags state that grant.
 3. **What the relation is not.**
    - **Not a reporting line.** The lead cannot instruct a member, start a turn of a member,
      read a member's memory or conversations, or see more than any other agent.

@@ -80,6 +80,7 @@ describe('operator teams router (ADR-0384)', () => {
   let switches: Map<string, { consultable: boolean; mayConsult: boolean }>;
   let grants: Set<string>;
   let consultationWrites: number;
+  let defaultSlug: string | undefined;
 
   before(async () => {
     const app = express();
@@ -121,6 +122,7 @@ describe('operator teams router (ADR-0384)', () => {
       recordAudit: async (entry) => {
         audits.push(entry);
       },
+      instanceDefaultSlug: () => defaultSlug,
     };
     app.use('/api/v1/operator', createOperatorAgentTeamsRouter(options));
     server = await new Promise<Server>((resolve) => {
@@ -147,6 +149,65 @@ describe('operator teams router (ADR-0384)', () => {
     switches = new Map();
     grants = new Set();
     consultationWrites = 0;
+    defaultSlug = undefined;
+  });
+
+  describe('ADR-0387: `consultation` says what the broker would do when a person asks the lead', () => {
+    const consultationOf = async (lead: string, index = 0) =>
+      ((await json(await fetch(`${base}/${lead}/team`)))['members'] as Array<Record<string, unknown>>)[index]?.['consultation'];
+
+    it('the instance default agent as lead gets no team consultation: not ready, with the reason', async () => {
+      defaultSlug = 'management';
+      const added = await json(await put('management', 'accounting'));
+      assert.deepEqual(added['consultation'], {
+        ready: false,
+        by: null,
+        reason: 'lead_is_default_agent',
+        lead_may_consult: false,
+        member_consultable: false,
+        granted: false,
+      });
+      // Its members' own teams are not affected.
+      await put('accounting', 'clerk');
+      assert.deepEqual(await consultationOf('accounting'), {
+        ready: true,
+        by: 'team',
+        reason: null,
+        lead_may_consult: false,
+        member_consultable: false,
+        granted: false,
+      });
+    });
+
+    it('for the default agent an explicit grant with both switches still lets it ask, and says so', async () => {
+      defaultSlug = 'management';
+      await put('management', 'accounting');
+      switches.set('id-management', { consultable: false, mayConsult: true });
+      switches.set('id-accounting', { consultable: true, mayConsult: false });
+      assert.equal(((await consultationOf('management')) as { ready: boolean }).ready, false, 'no grant yet');
+      grants.add('id-management>id-accounting');
+      assert.deepEqual(await consultationOf('management'), {
+        ready: true,
+        by: 'grant',
+        reason: 'lead_is_default_agent',
+        lead_may_consult: true,
+        member_consultable: true,
+        granted: true,
+      });
+    });
+
+    it('a disabled member or lead is not asked, grant or not', async () => {
+      await put('management', 'accounting');
+      switches.set('id-management', { consultable: false, mayConsult: true });
+      switches.set('id-accounting', { consultable: true, mayConsult: false });
+      grants.add('id-management>id-accounting');
+      agents = agents.map((a) => (a.slug === 'accounting' ? { ...a, status: 'disabled' } : a));
+      const member = (await consultationOf('management')) as Record<string, unknown>;
+      assert.deepEqual([member['ready'], member['by'], member['reason']], [false, null, 'member_not_active']);
+      agents = agents.map((a) => ({ ...a, status: a.slug === 'management' ? 'disabled' : 'enabled' }));
+      const lead = (await consultationOf('management')) as Record<string, unknown>;
+      assert.deepEqual([lead['ready'], lead['by'], lead['reason']], [false, null, 'lead_not_active']);
+    });
   });
 
   const put = (lead: string, member: string, body?: unknown): Promise<Response> =>
@@ -173,7 +234,7 @@ describe('operator teams router (ADR-0384)', () => {
       member: 'accounting',
       created: true,
       revision: 1,
-      consultation: { ready: true, by: 'team', lead_may_consult: false, member_consultable: false, granted: false },
+      consultation: { ready: true, by: 'team', reason: null, lead_may_consult: false, member_consultable: false, granted: false },
     });
     assert.equal((await put('management', 'hr')).status, 200);
 
@@ -244,6 +305,7 @@ describe('operator teams router (ADR-0384)', () => {
     assert.deepEqual(partly['consultation'], {
       ready: true,
       by: 'team',
+      reason: null,
       lead_may_consult: true,
       member_consultable: false,
       granted: false,
@@ -254,6 +316,7 @@ describe('operator teams router (ADR-0384)', () => {
     assert.deepEqual((team['members'] as Array<Record<string, unknown>>)[0]?.['consultation'], {
       ready: true,
       by: 'team',
+      reason: null,
       lead_may_consult: true,
       member_consultable: true,
       granted: true,

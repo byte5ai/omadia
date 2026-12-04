@@ -7702,8 +7702,14 @@ export class Orchestrator {
             silenceRechecked = true;
             messages.push({ role: 'user', content: silenceCheck });
             answerText.reset();
-            console.error('[orchestrator] silent end after a readable contribution — asking once whether more was asked for');
+            console.log(`[consultation] silence-recheck asked agent=${this.agentId} turn=${turnId}`);
             continue;
+          }
+          if (silenceRechecked) {
+            const stayedSilent = answer.trim() === '' || isDeliberateSilence(answer);
+            console.log(
+              `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
+            );
           }
           const iterations = iteration + 1;
           const runTrace = traceCollector?.finish({
@@ -9245,8 +9251,14 @@ export class Orchestrator {
             silenceRechecked = true;
             messages.push({ role: 'user', content: silenceCheck });
             answerText.reset();
-            console.error('[orchestrator] silent end after a readable contribution — asking once whether more was asked for');
+            console.log(`[consultation] silence-recheck asked agent=${this.agentId} turn=${turnId}`);
             continue;
+          }
+          if (silenceRechecked) {
+            const stayedSilent = answer.trim() === '' || isDeliberateSilence(answer);
+            console.log(
+              `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
+            );
           }
           const iterations = iteration + 1;
           const attachments =

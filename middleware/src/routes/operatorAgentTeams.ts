@@ -28,6 +28,7 @@ import {
 
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { teamPairsOf } from '../agentTeams/teamView.js';
+import { teamConsultationBlock, type TeamConsultationBlock } from '../consultation/teamConsultationStanding.js';
 import { TeamMembershipError, type AgentTeamStore, type TeamInviteRecord } from '../agentTeams/agentTeamStore.js';
 import type { ConsultationStore } from '../consultation/consultationStore.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
@@ -43,20 +44,25 @@ export interface OperatorAgentTeamsRouterOptions {
   >;
   readonly consultationStore: Pick<ConsultationStore, 'getSwitches' | 'getGrant'>;
   readonly recordAudit?: (entry: AuditEntryInput) => Promise<void>;
+  /** ADR-0366 — the instance default agent, for which a team consultation does not apply. */
+  readonly instanceDefaultSlug?: () => string | undefined;
   /** ADR-0387 — a team changed: the consultation broker re-reads whom it offers. */
   readonly onTeamChanged?: () => void | Promise<void>;
 }
 
 /**
- * Whether the lead can ask this member. ADR-0387: the team assignment is the
- * permission, so `ready` is true for every member; the three flags below state
- * what an explicit consultation grant (ADR-0018) would add outside the team
- * rule (a turn nobody started), and no longer decide `ready`. Read-only.
+ * Whether the lead can ask this member when a person asks the lead, as the
+ * consultation broker decides it (`teamConsultationBlock`, the same rule).
+ * ADR-0387: the team assignment is the permission unless `reason` names why
+ * it is not; then only an explicit consultation grant with both switches
+ * (ADR-0018) lets the lead ask. The three flags state that grant. Read-only.
  */
 export interface ConsultationReadiness {
   readonly ready: boolean;
-  /** `team`: by the assignment itself. */
-  readonly by: 'team';
+  /** What makes it ready: the assignment itself, an explicit grant, or nothing. */
+  readonly by: 'team' | 'grant' | null;
+  /** Why the assignment alone does not permit it; `null` when it does. */
+  readonly reason: TeamConsultationBlock | null;
   readonly lead_may_consult: boolean;
   readonly member_consultable: boolean;
   readonly granted: boolean;
@@ -155,6 +161,14 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
     return agent;
   }
 
+  function standing(lead: AgentRow, member: AgentRow, byGrant: boolean): Pick<ConsultationReadiness, 'ready' | 'by' | 'reason'> {
+    const reason = teamConsultationBlock({ lead, member, instanceDefaultSlug: options.instanceDefaultSlug?.() }) ?? null;
+    if (reason === null) return { ready: true, by: 'team', reason };
+    // Neither agent is asked while it is disabled or a facilitator, grant or not.
+    const grantWorks = byGrant && reason === 'lead_is_default_agent';
+    return { ready: grantWorks, by: grantWorks ? 'grant' : null, reason };
+  }
+
   async function readiness(lead: AgentRow, member: AgentRow): Promise<ConsultationReadiness> {
     const [leadSwitches, memberSwitches, grant] = await Promise.all([
       options.consultationStore.getSwitches(lead.id),
@@ -165,8 +179,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
     const memberConsultable = memberSwitches?.consultable ?? false;
     const granted = grant !== undefined;
     return {
-      ready: true,
-      by: 'team',
+      ...standing(lead, member, leadMayConsult && memberConsultable && granted),
       lead_may_consult: leadMayConsult,
       member_consultable: memberConsultable,
       granted,

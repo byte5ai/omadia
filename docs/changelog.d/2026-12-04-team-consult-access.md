@@ -38,3 +38,13 @@ assessment into a memory note and answered `NO_REPLY`. The readable result now t
 the assessment the user asked for in its answer and to stay silent only when nothing beyond the
 member's message was asked. The identity judge also passes "could not ask a colleague" without
 what the colleague would have said. ADR-0387 items 7 and 8.
+
+### Team routes report what the broker would do; the silence check is logged
+
+`consultation` of `GET …/agents/:slug/team` and `PUT …/team/members/:member` said `ready: true,
+by: 'team'` for every member, also when the lead is the instance default agent, for which
+ADR-0387 gives no team consultation. Broker and routes now share one rule
+(`consultation/teamConsultationStanding.ts`): the routes answer `ready`, `by` (`team`, `grant`
+or `null`) and `reason` (`lead_is_default_agent`, `lead_not_active`, `member_not_active`,
+`archetype`, or `null`). The one-time check after a silent end of a lead's turn now logs
+`[consultation] silence-recheck asked|answered|kept-silent agent=<slug> turn=<id>`.
