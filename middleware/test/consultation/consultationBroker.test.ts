@@ -881,7 +881,11 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
   /** What a `memory` call of the lead leaves on its turn: the plugin behind the base module. */
   const memoryRead: DiscretionLabel = { kind: 'source', system: MEMORY, restricted: false };
   const OFF = { consultable: false, mayConsult: false };
-  type Sender = { readonly channelType: string; readonly principal?: string };
+  type Sender = {
+    readonly channelType: string;
+    readonly principal?: string;
+    readonly room?: { readonly conversationId?: string; readonly scopeId?: string };
+  };
 
   /**
    * management (m) leads accounting (b), accounting leads the clerk (c).
@@ -898,6 +902,8 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     defaultSlug?: string;
     /** Who may use which agent. Default: PERSON the lead, nobody a member. */
     available?: (agentId: string, sender: Sender) => boolean;
+    /** ADR-0389 — who was given which agent in which room. Default: nobody. */
+    roomAccess?: (agentId: string, sender: Sender) => boolean;
   } = {}) {
     const seen: Seen[] = [];
     const asked: Array<[string, string]> = [];
@@ -937,6 +943,7 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
         instanceDefaultSlug: () => opts.defaultSlug,
       }),
       isAvailableTo: opts.available ?? ((agentId, sender) => agentId === 'm' && sender.principal === PERSON.principal),
+      ...(opts.roomAccess ? { hasRoomAccess: opts.roomAccess } : {}),
       baseModuleSystems: () => new Set([MEMORY]),
       audit: (entry) => audits.push({ target: entry.target, allowed: entry.allowed, violations: entry.violations ?? [] }),
       ...(opts.lookup === 'none'
@@ -1115,6 +1122,43 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
     });
     await both.broker.refresh();
     assert.equal(await both.teamRoom('management', SHARED, { roster: everyone }), true);
+  });
+
+  describe('ADR-0389 — room access counts in the room the turn was routed in', () => {
+    const ROOM = { conversationId: 'room-1' } as const;
+    const everyone = [{ email: 'anna@example.com' }, { email: 'bob@example.com' }, { kind: 'agent' as const }];
+    /** Anna gave management to bob in room-1 (and to nobody anywhere else). */
+    const givenInRoom1 = (agentId: string, sender: Sender): boolean =>
+      agentId === 'm' && sender.room?.conversationId === ROOM.conversationId && sender.principal === 'user:bob@example.com';
+
+    it('the lead asks its team when everybody on the roster is covered', async () => {
+      const t = team({ roomAccess: givenInRoom1 });
+      const out = await t.ask({}, { roster: everyone, sender: { ...PERSON, room: ROOM } });
+      assert.equal(out.kind, 'answered', refusedAs(out));
+      await t.broker.refresh();
+      assert.equal(await t.teamRoom('management', request().origin, { roster: everyone, sender: { ...PERSON, room: ROOM } }), true);
+    });
+
+    it('a covered person may ask the lead, and its team is asked for them', async () => {
+      const t = team({ roomAccess: givenInRoom1 });
+      const bob = { channelType: 'teams', principal: 'user:bob@example.com', room: ROOM } as const;
+      const out = await t.ask({}, { roster: everyone, sender: bob });
+      assert.equal(out.kind, 'answered', refusedAs(out));
+    });
+
+    it('nothing counts outside the room: another room, or a turn without one', async () => {
+      const t = team({ roomAccess: givenInRoom1 });
+      assert.equal(refusedAs(await t.ask({}, { roster: everyone, sender: { ...PERSON, room: { conversationId: 'room-2' } } })), 'not_available');
+      assert.equal(refusedAs(await t.ask({}, { roster: everyone, sender: PERSON })), 'not_available');
+      assert.equal(t.seen.length, 0);
+    });
+
+    it('a person who joined later and is not covered keeps the team out of the room', async () => {
+      const t = team({ roomAccess: givenInRoom1 });
+      const withNewcomer = [...everyone, { email: 'carl@example.com' }];
+      assert.equal(refusedAs(await t.ask({}, { roster: withNewcomer, sender: { ...PERSON, room: ROOM } })), 'not_available');
+      assert.equal(t.seen.length, 0);
+    });
   });
 
   it('review B5: a wording that holds a surrogate of the member\'s shield is not handed to the lead\'s model as readable', async () => {
