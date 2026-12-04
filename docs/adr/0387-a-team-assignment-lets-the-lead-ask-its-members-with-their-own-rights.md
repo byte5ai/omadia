@@ -200,6 +200,18 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
     holds. It costs a member run for every follow-up, changes what the lead does instead of
     what it may say, and the harness cannot make a model ask.
 
+11. **A member of several teams is reached through each of its leads.** (Owner decision of
+    2026-12-04: an agent may have several leads; ADR-0384 is changed accordingly.) Everything
+    above is decided **per edge** lead → member, read fresh per call: each lead of a member is
+    offered it and may ask it; the person must be allowed to use the lead that **asks**, not
+    just any lead of that member; budgets and the call ledger are kept per pair; removing one
+    edge ends it for that lead only. What a lead remembers (item 9) rests on **its own** direct
+    members: that another lead still has the member changes nothing for a lead that lost it.
+    The consequence, stated plainly: whoever may use **any one** of a member's leads gets what
+    the member delivers with its own rights. Each further lead widens the circle of people who
+    reach the member's systems, so the operator UI states it for every assignment, not only the
+    first.
+
 **Base modules are held by every agent** (a correction that holds for every consultation, not
 only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
 holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
@@ -241,6 +253,9 @@ The second one also answers what an agent reaches through its direct members (it
   assignment is audited on both agents (`agent.team_change`). A prompt-injected or careless lead
   can make its member read and show data to the people in the room; the bound is the member's own
   grants and the audience floor.
+- 🔴 **Accepted risk — several leads add up.** With several leads a member's systems are open to
+  the union of everybody who may use one of them (item 11). Nothing shows that union in one
+  place today.
 - 🔴 **Accepted risk — the judge decides what "the message contains".** With the members'
   messages in front of it, the judge model can still pass a wrong attribution or block a fair
   one. A blocked answer costs the lead's text, never the members' messages.
@@ -303,5 +318,6 @@ The second one also answers what an agent reaches through its direct members (it
   `middleware/src/index.ts`.
 - Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
   `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts` (items 9 and 10),
+  `middleware/test/consultation/teamTwoLeads.test.ts` (item 11),
   `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
 - Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

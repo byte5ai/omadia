@@ -85,3 +85,13 @@ that the lead may state what this part contains and say whose figure it is, and 
 it attributes to a colleague something the part does not contain or presents a memory as said
 right now. No reference, no change. `labelTurnWithSubjects` now returns the labels it added.
 ADR-0387 item 10.
+
+### Team consultation with several leads of one member: tests and ADR-0387 item 11
+
+Owner decision of 2026-12-04: an agent may have several leads (data model and routes change in
+the team branch, ADR-0384). The consultation broker already decides per edge lead → member, so
+no code changed here. `test/consultation/teamTwoLeads.test.ts` holds it: each lead is offered
+the member and asks it, the person must be allowed to use the lead that asks, budgets are per
+pair, removing one edge ends it for that lead only, and what a lead reaches for its remembered
+team figures rests on its own members. ADR-0387 item 11 states the consequence: whoever may use
+any one of a member's leads gets what the member delivers with its own rights.
