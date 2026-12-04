@@ -45,6 +45,8 @@ interface Seen {
   input: ChatTurnInput;
   initialLabels: LabelSet | undefined;
   readers: Readers | undefined;
+  /** The audience floor B's run sees (the asking turn's, carried by the broker). */
+  audienceFloor: unknown;
 }
 
 /** A colleague whose run reports `labels` (per attempt) and answers `text`. */
@@ -86,6 +88,7 @@ function colleague(opts: {
               input,
               initialLabels: scope.initialLabels,
               readers: scope.readers,
+              audienceFloor: turnContext.current()?.audienceFloor,
             });
             if (opts.fail) throw new Error('model down');
             scope.result.labels = unionLabels([salesLabel], opts.labels?.(attempt, scope.memoryAccess) ?? []);
@@ -235,6 +238,25 @@ describe('consultation broker', () => {
     });
     const r4 = await inTurn(() => scoped.consult(request()));
     assert.equal(r4.kind === 'refused' && r4.reason, 'channel_not_granted');
+  });
+
+  it('the colleague runs under the asking turn\'s audience floor, also without memory access', async () => {
+    const seen: Seen[] = [];
+    const registry = new Map([
+      ['anna', A(['@idaria/crm'])],
+      ['ben', colleague({ id: 'b', slug: 'ben', plugins: ['@idaria/crm'], seen })],
+    ]);
+    const g = grant({ allowedCapabilities: ['@idaria/crm'], memoryAccess: 'none' });
+    const broker = createConsultationBroker({ getDelivery: webPersonaDelivery, store: fakeStore({ grant: g }).store, getRegistry: () => registry });
+    const askersFloor = async () => ({ capabilities: new Set<string>() }) as never;
+    const out = await turnContext.run({ turnId: 'turn-1', turnDate: '2026-11-20', audienceFloor: askersFloor }, () =>
+      broker.consult(request({ userId: 'u-sales-1' })),
+    );
+    assert.equal(out.kind, 'answered');
+    // The orchestrator bounds a consultation run by exactly this provider
+    // (`audienceFloorFor`); without it B's one-reader room had no owner.
+    assert.equal(seen[0]!.audienceFloor, askersFloor);
+    assert.equal(seen[0]!.input.userId, undefined);
   });
 
   it('criterion 13: the colleague runs with grant ∩ its grants ∩ the asker\'s grants, no session, no memory', async () => {
