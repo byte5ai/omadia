@@ -39,6 +39,7 @@ export interface OperatorWorkforceRouterOptions {
   readonly readInventory: () => Promise<WorkforceInventory | undefined>;
   /** `undefined`: the instance has no usable model access. */
   readonly resolveModel: () => Promise<WorkforcePlanModel | undefined>;
+  /** `teamRequest: teamMemberRequest` once the inventory lists teams. */
   readonly compile?: WorkforceCompileOptions;
   readonly recordAudit?: (entry: AuditEntryInput) => Promise<void>;
 }

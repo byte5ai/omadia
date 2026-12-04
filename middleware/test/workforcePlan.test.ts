@@ -21,7 +21,7 @@ import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createOperatorWorkforceRouter } from '../src/routes/operatorWorkforce.js';
 import type { InventoryAgent, WorkforceInventory } from '../src/workforce/workforceInventory.js';
 import { checkWorkforcePlan, hasBlockingIssue } from '../src/workforce/workforcePlanCheck.js';
-import { compileWorkforcePlan, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
+import { compileWorkforcePlan, teamMemberRequest, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
 import {
   extractJsonObject,
   generateWorkforcePlan,
@@ -248,10 +248,12 @@ describe('workforce plan: compile', () => {
       [null, 'team_relation'],
       [null, 'team_relation'],
     ]);
-    const teamRequest = (lead: string, member: string) =>
-      ({ method: 'PUT', path: `/api/v1/operator/agents/${lead}/team/${member}`, body: {} }) as const;
-    const withRelation = compileWorkforcePlan(plan, inventory({ teams: [] }), { teamRequest });
-    assert.equal(withRelation.find((step) => step.kind === 'team.member')?.request?.path, '/api/v1/operator/agents/geschaeftsfuehrung/team/buchhaltung');
+    const withRelation = compileWorkforcePlan(plan, inventory({ teams: [] }), { teamRequest: teamMemberRequest });
+    assert.deepEqual(withRelation.find((step) => step.kind === 'team.member')?.request, {
+      method: 'PUT',
+      path: '/api/v1/operator/agents/geschaeftsfuehrung/team/members/buchhaltung',
+      body: {},
+    });
   });
 
   it('is a diff: what already holds yields no step', () => {

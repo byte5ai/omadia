@@ -49,6 +49,18 @@ export interface WorkforceCompileOptions {
 const AGENTS = '/api/v1/operator/agents';
 const agentPath = (slug: string, rest = ''): string => `${AGENTS}/${encodeURIComponent(slug)}${rest}`;
 
+/**
+ * The team route of the workforce's team relation (its own ADR):
+ * `PUT /api/v1/operator/agents/:lead/team/members/:member`, idempotent.
+ * Passed as `teamRequest` once the kernel has the relation.
+ */
+export const teamMemberRequest: WorkforceTeamRequest = (lead, member) => ({
+  method: 'PUT',
+  path: agentPath(lead, `/team/members/${encodeURIComponent(member)}`),
+  body: {},
+});
+
+
 const EMPTY_IDENTITY: InventoryIdentity = {
   display_name: null,
   short_description: null,

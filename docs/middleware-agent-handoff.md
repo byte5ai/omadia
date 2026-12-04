@@ -172,7 +172,7 @@ src/
   Kernel wendet nichts an: die Oberfläche ruft die Schritte nach Bestätigung einzeln auf; erneutes
   Übersetzen nach Teilfehler liefert den Rest. Das Modell kann keine Verfügbarkeit setzen und
   nichts gewähren, was nicht installiert ist (`sanitizeModelPlan`). Team-Schritte brauchen die
-  Team-Beziehung (`teamRequest` in `createOperatorWorkforceRouter`, `teams` im Inventar); ohne sie
+  Team-Beziehung (`teams` im Inventar und `compile: { teamRequest: teamMemberRequest }` in `createOperatorWorkforceRouter`, Route `PUT /agents/:lead/team/members/:member`); ohne sie
   stehen sie mit `request: null` in der Liste. Audit: `workforce.plan_generate`.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;

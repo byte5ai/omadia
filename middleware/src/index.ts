@@ -5393,6 +5393,8 @@ async function main(): Promise<void> {
           installedStatus: (pluginId) => installedRegistry.get(pluginId)?.status,
           instanceDefaultSlug: () => registry.instanceDefaultSlug(),
           reservedSlugs: [...RESERVED_AGENT_SLUGS],
+          // The team relation is not in this kernel yet: with it, pass `teams`
+          // here and `compile: { teamRequest: teamMemberRequest }` below.
         });
       },
       resolveModel: () =>
