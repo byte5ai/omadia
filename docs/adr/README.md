@@ -78,14 +78,14 @@ that date.
 | 0009 | [Default TTL for MCP tool-list caching](0009-default-ttl-for-mcp-tool-list-caching.md) | Accepted | 2026-08-15 |
 | 0010 | [Adopting the Lume icon + state-as-glyph specs into core](0010-lume-icon-and-state-glyph-adoption.md) | Accepted | 2026-08-17 |
 | 0011 | [The root README is a landing page; detail lives in `docs/`](0011-readme-as-landing-page.md) | Accepted | 2026-10-09 |
-| 0012 | [Agents are virtual employees; no orchestrator agent](0012-agents-are-virtual-employees.md) | Accepted | 2026-11-19 |
+| 0012 | [Agents are virtual employees; no orchestrator agent](0012-agents-are-virtual-employees.md) | Accepted; Superseded in part by 0386, 0387 | 2026-11-19 |
 | 0013 | [Speaker stamping, one typed emitter and a fail-closed identity guard](0013-speaker-stamping-and-identity-guard.md) | Accepted | 2026-11-19 |
 | 0014 | [Plugins are only the delivery form; one manifest kind per plugin](0014-plugins-are-only-the-delivery-form.md) | Accepted | 2026-11-19 |
 | 0015 | [Agent archetypes, delivered by archetype plugins](0015-agent-archetypes-and-archetype-plugins.md) | Accepted; Superseded in part by 0166 | 2026-11-19 |
 | 0016 | [Least privilege by default; everything inside one agent's envelope](0016-least-privilege-and-the-agent-envelope.md) | Accepted; Superseded in part by 0366 | 2026-11-19 |
 | 0017 | [Model gateway, execution contexts and the plugin sandbox](0017-model-gateway-and-execution-contexts.md) | Accepted; Superseded in part by 0165 | 2026-11-19 |
 | 0018 | [Consultation instead of delegation between agents](0018-consultation-instead-of-delegation.md) | Accepted; Superseded in part by 0379, 0387 | 2026-11-19 |
-| 0019 | [Discretion as information flow control](0019-discretion-as-information-flow-control.md) | Accepted | 2026-11-19 |
+| 0019 | [Discretion as information flow control](0019-discretion-as-information-flow-control.md) | Accepted; Amended by 0387 | 2026-11-19 |
 | 0020 | [Proactive agents through bounded triggers, no heartbeats](0020-proactive-agents-with-bounded-triggers.md) | Accepted | 2026-11-19 |
 | 0021 | [Deterministic first, side channels for data, natural chat answers](0021-deterministic-first-side-channels-and-uncluttered-answers.md) | Accepted | 2026-11-19 |
 | 0022 | [Native facilitators: an archetype delivered by an archetype plugin](0022-native-facilitators-as-an-archetype-plugin.md) | Accepted | 2026-11-19 |
@@ -363,7 +363,7 @@ that date.
 | 0376 | [A running turn names its origin and the turn that asked](0376-a-running-turn-names-its-origin-and-the-turn-that-asked.md) | Accepted | 2026-12-03 |
 | 0377 | [An agent may carry an area, for grouping the workforce only](0377-an-agent-may-carry-an-area-for-grouping-only.md) | Accepted | 2026-12-03 |
 | 0378 | [The Teams target directory answers a stale list while it renews, and searches ids only for id-like text](0378-the-teams-target-directory-answers-a-stale-list-while-it-renews.md) | Accepted | 2026-12-03 |
-| 0379 | [A consulted agent answers as itself, or is not consulted](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) | Accepted; Superseded in part by 0382, 0383 | 2026-12-03 |
+| 0379 | [A consulted agent answers as itself, or is not consulted](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) | Accepted; Superseded in part by 0382, 0383; Amended by 0387 | 2026-12-03 |
 | 0380 | [Changelog entries are fragments, folded into the changelog by hand](0380-changelog-entries-are-fragments-folded-by-hand.md) | Proposed | 2026-12-03 |
 | 0381 | [`main` lands through a merge queue](0381-main-lands-through-a-merge-queue.md) | Proposed; activation deferred until measurement | 2026-12-03 |
 | 0382 | [`consult` offers only colleagues available to the asker](0382-consult-offers-only-colleagues-available-to-the-asker.md) | Proposed; Superseded in part by 0387 | 2026-12-04 |

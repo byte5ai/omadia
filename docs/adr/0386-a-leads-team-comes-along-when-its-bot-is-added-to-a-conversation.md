@@ -6,7 +6,7 @@ Proposed
 
 - **Date:** 2026-12-04
 - **Deciders:** Marcel Wege (owner), kernel maintainers
-- **Supersedes:** —
+- **Supersedes:** [ADR-0012](0012-agents-are-virtual-employees.md) item 4 in part (availability inside a lead's coupled room, item 8 below)
 
 ## Context and Problem Statement
 

@@ -459,6 +459,8 @@ describe('operator teams router (ADR-0384)', () => {
     for (const [lead, member] of [
       ['builder-preview-d1', 'hr'],
       ['management', 'builder-preview-d1'],
+      // An encoded segment is the same slug once Express decodes it.
+      ['management', '%62uilder-preview-d1'],
     ] as const) {
       const res = await put(lead, member);
       assert.equal(res.status, 409);

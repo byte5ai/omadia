@@ -12,8 +12,9 @@
  * `expected_revision` answers 409 `config_revision_conflict`. Every change is
  * audited on both agents (`agent.team_change`).
  *
- * A team grants nothing. The answers name what a consultation lead → member
- * still lacks (ADR-0018); writing it stays with the consultation routes.
+ * A team is the consultation permission lead → direct member (ADR-0387): who
+ * may use the lead reaches what the member answers with its own rights.
+ * Several leads per member (migration 0132).
  */
 
 import { Router, type Request, type Response } from 'express';
@@ -33,6 +34,15 @@ import { teamConsultationBlock, type TeamConsultationBlock } from '../consultati
 import { TeamMembershipError, type AgentTeamStore, type TeamInviteRecord } from '../agentTeams/agentTeamStore.js';
 import type { ConsultationStore } from '../consultation/consultationStore.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
+
+/** A path segment as Express decodes it into `req.params`; a malformed one stays as is. */
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
 import { splitExpectedRevision } from './operatorAgents.js';
 
 export interface OperatorAgentTeamsRouterOptions {
@@ -222,7 +232,9 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
   // #2049 — the draft agent of a Plugin Builder preview is read and deleted,
   // never configured: it neither leads nor joins a team.
   router.use('/agents/:slug/team', (req: Request, res: Response, next) => {
-    const slugs = [req.params['slug'], ...(req.path.match(/^\/members\/([^/]+)/)?.slice(1) ?? [])];
+    // `req.path` is not decoded; the handlers read decoded params, so the
+    // guard decodes too (`%62uilder-preview-…` is `builder-preview-…`).
+    const slugs = [req.params['slug'], ...(req.path.match(/^\/members\/([^/]+)/)?.slice(1) ?? []).map(decodeSegment)];
     const preview = slugs.find((s) => typeof s === 'string' && isPreviewDraftAgentSlug(s));
     if (preview && !['GET', 'HEAD', 'DELETE'].includes(req.method)) {
       res.status(409).json({

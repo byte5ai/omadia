@@ -681,11 +681,11 @@ jobs:
           # one-time instance migration of ADR-0362 (rebrand/migrateInstance.pg
           # 8 tests, rebrand/migrateInstanceOldSchema.pg 2 tests); measured on
           # a fresh database and again on the same one: tests 904, pass 904.
-          # 906 → 926: agent teams (ADR-0384/0386), agentTeams.pg 9 tests and
-          # teamCoInviteEndToEnd.pg 6 tests; measured on a fresh database:
-          # tests 926, pass 926.
-          # 926 → 931: coupled rooms (ADR-0386, migration 0131), agentTeams.pg
-          # +3 and teamCoInviteEndToEnd.pg +2.
+          # 906 → 935: agent teams, co-invitation, coupled rooms, several
+          # leads, removal pending and team consultation (ADR-0384/0386/0387,
+          # migrations 0130–0134; agentTeams.pg, teamCoInviteEndToEnd.pg and
+          # the team consultation pg tests); measured on a fresh database:
+          # tests 935, pass 935.
           PG_TEST_FLOOR: '935'
         run: |
           set -euo pipefail

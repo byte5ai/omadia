@@ -7072,7 +7072,6 @@ export class Orchestrator {
     };
   }
 
-  /** #332 Layer 3 — synthetic reminder pushed when an obligation is unmet. */
   /**
    * ADR-0387 — the question the model gets once when it ends a turn silently
    * (`NO_REPLY` or nothing) after it could read a team member's contribution.
@@ -7084,6 +7083,7 @@ export class Orchestrator {
     return readableFrom.length > 0 ? silenceRecheck(readableFrom) : undefined;
   }
 
+  /** #332 Layer 3 — synthetic reminder pushed when an obligation is unmet. */
   private obligationReminder(toolName: string): string {
     return (
       `Du hast den Turn beendet, ohne den erwarteten Spezialisten ` +

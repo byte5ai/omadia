@@ -1,4 +1,7 @@
 -- ── ADR-0384 / ADR-0386 — agent teams and co-invitation ──────────────
+-- Later files change what this header says: 0132 allows several leads per
+-- member, and ADR-0387 makes the team the consultation permission lead →
+-- direct member. The text below is the state of this file alone.
 -- 1. `agent_team_members` — a named, directed relation between two agents:
 --    `lead_agent_id` leads the team `member_agent_id` belongs to.
 --    - An agent has at most one lead (`UNIQUE (member_agent_id)`), so the org

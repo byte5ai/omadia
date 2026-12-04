@@ -116,10 +116,12 @@ Chosen option: **A**.
    - routing only for the room of (b): the router asks one installed question about a room
      and is given leads to check; it holds no team and reads no table (ADR-0386 item 8),
    - not the default-agent table, grants or reach,
-   - the consultation broker only for (c): whether the asking agent leads the asked one, and
-     which pairs `consult` is offered for,
-   - not discretion or the privacy shield,
-   - not the prompt or identity,
+   - the consultation broker only for (c) and ADR-0387: whether the asking agent leads the asked
+     one, which pairs `consult` is offered for, and which systems the team reaches,
+   - discretion only as ADR-0387 item 9 says (`viaTeam`: what the lead remembers of its team
+     lives as long as its basis),
+   - the prompt and identity only as ADR-0387 items 10 and 12 say (the lead is told its team per
+     turn; the identity judge reads the members' messages),
    - not triggers, execution scopes or the model gateway.
 
    A change rebuilds no agent and reloads no registry. `middleware/test/agentTeams.test.ts`
