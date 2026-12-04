@@ -7,7 +7,7 @@ import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import { normalizeAgentArea } from '../agents/agentArea.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
-import { reachConfirmations } from './workforcePlanReach.js';
+import { isReachConfirmed, reachConfirmations } from './workforcePlanReach.js';
 import { instanceDefaultSlug, teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
 import {
   schemaIssues,
@@ -156,6 +156,20 @@ function agentIssues(
       error('default_agent_base_only', `${at}.capabilities`, `"${agent.slug}" is the instance's default agent and holds only the base modules (ADR-0366)`),
     );
   }
+  // A grant to an agent everyone may use opens that system to everyone,
+  // with or without a team. Said here, because a confirmation the kernel
+  // asks for a team (ADR-0384) does not cover this case.
+  const forEveryone = agent.available_to_everyone || existing?.availableToEveryone === true;
+  // The instance default agent is refused any grant above; no second word on it.
+  if (forEveryone && adds.length > 0 && !existing?.isInstanceDefault) {
+    issues.push(
+      warning(
+        'grant_to_agent_for_everyone',
+        `${at}.capabilities`,
+        `everyone may use "${agent.slug}"${existing?.availableToEveryone === true ? '' : ' once this plan is applied'}, and would reach what it is granted here (${adds.join(', ')})`,
+      ),
+    );
+  }
   agent.capabilities.forEach((id, i) => {
     const capability = inventory.capabilities.find((entry) => entry.id === id);
     if (!capability) {
@@ -270,7 +284,7 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
  */
 function reachIssues(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforcePlanIssue[] {
   return reachConfirmations(plan, inventory)
-    .filter((need) => !plan.confirmed_reach.includes(need.step))
+    .filter((need) => !isReachConfirmed(plan, need))
     .map((need) => {
       const what = need.exposed.map((entry) => `"${entry.member}" (${entry.capabilities.join(', ')})`).join('; ');
       const leads = need.leads.map((lead) => `"${lead}"`).join(', ');

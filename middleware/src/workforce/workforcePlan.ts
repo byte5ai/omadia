@@ -45,6 +45,11 @@ export type WorkforceIdentityField = (typeof WORKFORCE_IDENTITY_FIELDS)[number];
 export const WORKFORCE_CONFIRMABLE_CHANGES = [...WORKFORCE_IDENTITY_FIELDS, 'persona_notes'] as const;
 export type WorkforceConfirmableChange = (typeof WORKFORCE_CONFIRMABLE_CHANGES)[number];
 
+/** `<name>#<digest>`, see `workforcePlanTokens.ts`. */
+const MAX_CONFIRMATION_TOKEN_CHARS = 400;
+/** A few per confirmable change: tokens of values that no longer apply are harmless. */
+const MAX_CONFIRMED_CHANGES = 32;
+
 export const WorkforcePlanAgentSchema = z
   .object({
     /** The agent's key. A slug the instance already has makes this entry a change. */
@@ -68,12 +73,14 @@ export const WorkforcePlanAgentSchema = z
      */
     template: z.object({ capability: text(214), id: text(120) }).strict().optional(),
     /**
-     * For an agent that exists: the identity fields the operator confirmed to
-     * overwrite. A plan proposes changes to an existing identity; only the
-     * confirmed ones become a step. A plan a model wrote confirms none
-     * (`sanitizeModelPlan`). Without meaning for a new agent.
+     * For an agent that exists: the changes to its identity the operator
+     * confirmed, each as the token of the proposal it saw
+     * (`proposals[].token`: the field and a digest of the value). Only a
+     * confirmed change becomes a step, and a value the operator did not see
+     * has another token. A plan a model wrote keeps the draft's tokens and
+     * adds none (`sanitizeModelPlan`). Without meaning for a new agent.
      */
-    confirmed_changes: z.array(z.enum(WORKFORCE_CONFIRMABLE_CHANGES)).max(WORKFORCE_CONFIRMABLE_CHANGES.length).default([]),
+    confirmed_changes: z.array(text(MAX_CONFIRMATION_TOKEN_CHARS)).max(MAX_CONFIRMED_CHANGES).default([]),
     /**
      * For an agent that exists: the request asks to replace or drop the free
      * note of its persona. Without it a plan's note is added to the stored
@@ -115,10 +122,12 @@ export const WorkforcePlanSchema = z
       .max(MAX_PLAN_AGENTS)
       .default([]),
     /**
-     * The ids of the steps the operator confirmed to open a member's
-     * capabilities to everyone through its lead (`steps[].confirmation`).
-     * Only such a step carries `confirmBroadReach`. A plan a model wrote
-     * confirms none (`sanitizeModelPlan`).
+     * The steps the operator confirmed to open a member's capabilities to
+     * everyone through its lead, each as the token of what it saw
+     * (`steps[].confirmation.token`: the step and a digest of the change, the
+     * leads and the exposed members with their capabilities). Only a step
+     * whose present token is here carries `confirmBroadReach`. A plan a model
+     * wrote keeps the draft's tokens and adds none (`sanitizeModelPlan`).
      */
     confirmed_reach: z.array(text(400)).max(MAX_CONFIRMED_REACH).default([]),
     /** Directed consultation grants: `from` may consult `to` (ADR-0018). */

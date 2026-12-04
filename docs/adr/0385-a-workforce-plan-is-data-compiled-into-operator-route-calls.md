@@ -172,9 +172,26 @@ Chosen option: **A**.
     plan and the inventory: a member with a grant joins a lead everyone may use, a lead with
     such a member becomes available to everyone, or a member of such a lead is granted
     something. The check warns (`reach_needs_confirmation`). The compile never confirms on its
-    own: the request carries `confirmBroadReach` only for a step id the operator put into
-    `confirmed_reach`, and a model's answer confirms none. The prediction is a courtesy, the
-    route decides: it does not see MCP grants, and a client must handle the 409 of any step.
+    own: the request carries `confirmBroadReach` only for a step the operator confirmed in
+    `confirmed_reach` (point 19), and a model's answer confirms none. The prediction is a
+    courtesy, the route decides: it does not see MCP grants, and a client must handle the 409 of
+    any step.
+19. **A confirmation covers what the operator saw and nothing more.** A follow-up prompt keeps
+    the operator's confirmations of the draft, so a confirmation is never a bare name. It is a
+    token: the thing confirmed and a digest of its content (`workforcePlanTokens.ts`).
+    `proposals[].token` binds a change to an identity field to the value that would be written,
+    `steps[].confirmation.token` binds a team step to its `change`, `leads` and `exposed`
+    (members and capabilities). `agents[].confirmed_changes` and `confirmed_reach` hold tokens;
+    content the model changed has another token and is unconfirmed again. A bare field name or
+    step id confirms nothing.
+    A grant to a member of a lead for everyone (`member_grant`) has no token and is never
+    confirmed ahead: the grant routes also ask whether the agent then reaches every connected
+    system (#2054), one flag answers both, and a plan sees only the team side. The client sends
+    such a step without the flag and shows what the route names.
+    The operator's other choices follow the same rule: `available_to_everyone` and a
+    consultation's `disclosure` survive a follow-up only while the capabilities of the agents
+    concerned stay the same; otherwise they are off again and an open point says so. A grant to
+    an agent everyone may use is a warning of the check (`grant_to_agent_for_everyone`).
 
 ### Consequences
 
@@ -196,6 +213,12 @@ Chosen option: **A**.
   turn. That holds for every model call outside a turn (the kernel's `identity-guard` rows are
   the same), so it is not solved here; who generated a plan is in the audit entry
   `workforce.plan_generate`.
+- 🔴 **Bad (accepted risk):** Names, descriptions and template texts of packages are written by
+  third parties and reach the planning model. They are cut to fixed lengths and the model is told
+  they are data, which lowers the chance of an injected instruction and does not remove it. What
+  such a text could achieve is a proposal: new agents' instructions and grants are shown to the
+  operator before a step runs, the model cannot make an agent available, and changes to existing
+  agents wait for a confirmation bound to their content (point 19).
 - ⚪ **Neutral:** Removing and renaming through a plan, other archetypes and channel bots are not
   part of version 1.
 

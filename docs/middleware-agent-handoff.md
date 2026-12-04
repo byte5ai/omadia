@@ -204,6 +204,10 @@ src/
   markiert der Übersetzer die Schritte, die der Kernel mit 409 anhält (`steps[].confirmation`,
   Warnung `reach_needs_confirmation`); `confirmBroadReach` trägt ein Schritt nur, wenn seine Id in
   `confirmed_reach` des Plans steht.
+  **Bestätigungen sind an den Inhalt gebunden:** `confirmed_changes` und `confirmed_reach` tragen
+  Token (`proposals[].token`, `steps[].confirmation.token`: Name plus Digest des Gezeigten,
+  `workforcePlanTokens.ts`). Geänderter Inhalt ist wieder unbestätigt; ein bloßer Feldname oder
+  eine Schritt-Id bestätigt nichts. `member_grant` hat kein Token und wird nie vorab bestätigt.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
