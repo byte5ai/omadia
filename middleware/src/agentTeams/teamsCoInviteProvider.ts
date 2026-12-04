@@ -42,6 +42,7 @@ export interface TeamsCoInviteIdentity {
 }
 
 export interface TeamsCoInviteDeps {
+  readonly now?: () => number;
   /** The agent that owns a Teams bot key (`28:<appId>`); undefined = nobody's. */
   readonly agentIdForBotKey: (channelKey: string) => string | undefined;
   /** Undefined while the Teams identity store or the runner is not there. */
@@ -74,6 +75,7 @@ export interface TeamsCoInviteDeps {
               readonly teamId: string;
               readonly teamsAppId?: string | null;
               readonly targetKind?: TeamsTargetKind;
+              readonly installedAt?: Date;
             }[]
           >;
           remove(agentId: string, teamId: string): Promise<boolean>;
@@ -89,6 +91,17 @@ export interface TeamsCoInviteDeps {
         readonly supportsChatInstall: () => boolean;
       }
     | undefined;
+}
+
+/**
+ * How long after an install Graph may still fail to list it. Within this
+ * window an `already-absent` answer is not believed.
+ */
+export const TEAMS_INSTALL_SETTLE_MS = 10 * 60 * 1000;
+
+/** Was the install recorded so recently that Graph may not list it yet? Unknown age = no. */
+export function isYoungInstall(installedAt: Date | undefined | null, now: number): boolean {
+  return installedAt instanceof Date && now - installedAt.getTime() < TEAMS_INSTALL_SETTLE_MS;
 }
 
 function failed(detail: string): CoInviteOutcome {
@@ -198,6 +211,15 @@ export function createTeamsCoInviteProvider(deps: TeamsCoInviteDeps): Conversati
         : await uninstall.fromTeam?.({ teamId: target.id, teamsAppId: binding.teamsAppId });
       if (!result) {
         return { status: 'failed', detail: 'the Microsoft 365 connector on this instance cannot remove an app; remove the agent there by hand' };
+      }
+      // Graph lists a fresh install with a delay. "Not there" moments after
+      // the kernel installed it is not proof: dropping the binding now would
+      // leave an install nobody tracks.
+      if (result.outcome === 'already-absent' && isYoungInstall(binding.installedAt, (deps.now ?? Date.now)())) {
+        return {
+          status: 'failed',
+          detail: 'Teams does not list the install yet (it was made moments ago); it is still recorded, remove it again in a few minutes',
+        };
       }
       await provisioning.installs.remove(agentId, target.id);
       if ((await provisioning.installs.listForAgent(agentId)).length === 0) {

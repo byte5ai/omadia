@@ -25,7 +25,7 @@ import {
   type MembersRemovedEvent,
 } from '@idaria/channel-sdk';
 
-import type { AuditEntryInput } from '../auth/adminAuditLog.js';
+import { systemAuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import {
   TEAM_INVITE_SETTLED,
   type AgentTeamStore,
@@ -33,8 +33,12 @@ import {
   type TeamInviteStatus,
 } from './agentTeamStore.js';
 
-/** The system actor of every co-invitation audit entry. */
-export const TEAM_INVITE_ACTOR = 'system:team-invite';
+/**
+ * The system actor of every co-invitation audit entry. Written through
+ * `systemAuditActor`: `admin_audit.actor_id` is a uuid column, a label there
+ * makes the insert fail and the entry is lost.
+ */
+export const TEAM_INVITE_ACTOR = 'system:team-invite' as const;
 const DEFAULT_INVITE_TIMEOUT_MS = 30_000;
 const MAX_DETAIL_LENGTH = 500;
 const LEAD_LEFT = 'the lead left the room';
@@ -277,7 +281,7 @@ export class TeamCoInvite {
     for (const leadAgentId of new Set(ended.map((record) => record.leadAgentId))) {
       const lead = this.deps.agentById(leadAgentId);
       await this.audit({
-        actor: { id: TEAM_INVITE_ACTOR },
+        actor: systemAuditActor(TEAM_INVITE_ACTOR),
         action: 'agent.team_invite',
         target: `agent:${lead?.slug ?? leadAgentId}`,
         before: null,
@@ -422,7 +426,7 @@ export class TeamCoInvite {
     outcomes: readonly TeamCoInviteOutcome[],
   ): Promise<void> {
     const entry: AuditEntryInput = {
-      actor: { id: TEAM_INVITE_ACTOR },
+      actor: systemAuditActor(TEAM_INVITE_ACTOR),
       action: 'agent.team_invite',
       target: `agent:${lead.slug}`,
       before: null,

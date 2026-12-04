@@ -329,7 +329,7 @@ describe('team co-invitation, end to end (pg, ADR-0384/0386)', { skip: !pgAvaila
     );
     const audit = audits.filter((a) => a.action === 'agent.team_invite').at(-1);
     assert.equal(audit?.target, 'agent:management');
-    assert.deepEqual(audit?.actor, { id: 'system:team-invite' });
+    assert.deepEqual(audit?.actor, { email: 'system:team-invite' });
   });
 
   it('in that team, who may use management may address HR directly; nobody else, and nowhere else', async () => {

@@ -29,7 +29,7 @@ interface World {
   run?: unknown;
   noProvisioning?: boolean;
   /** the installs as recorded, for removals */
-  bindings?: { teamId: string; teamsAppId?: string | null; targetKind?: 'team' | 'group-chat' }[];
+  bindings?: { teamId: string; teamsAppId?: string | null; targetKind?: 'team' | 'group-chat'; installedAt?: Date }[];
   noUninstall?: boolean;
   uninstallOutcome?: string;
 }
@@ -234,6 +234,24 @@ describe('Teams co-invite provider (kernel)', () => {
       const absent = setup({ installedIn: [TEAM], uninstallOutcome: 'already-absent' });
       assert.deepEqual(await absent.remove(), { status: 'already_absent' });
       assert.deepEqual(absent.bindings(), [], 'the binding is dropped either way');
+    });
+
+    it('does not believe "not there" moments after the install: the binding stays', async () => {
+      const young = setup({
+        bindings: [{ teamId: TEAM, teamsAppId: 'app-hr', installedAt: new Date(Date.now() - 30_000) }],
+        uninstallOutcome: 'already-absent',
+      });
+      const outcome = await young.remove();
+      assert.equal(outcome.status, 'failed');
+      assert.match(outcome.status === 'failed' ? outcome.detail : '', /does not list the install yet/);
+      assert.equal(young.bindings().length, 1, 'still tracked');
+      assert.deepEqual(young.cleared, []);
+      const old = setup({
+        bindings: [{ teamId: TEAM, teamsAppId: 'app-hr', installedAt: new Date(Date.now() - 60 * 60 * 1000) }],
+        uninstallOutcome: 'already-absent',
+      });
+      assert.deepEqual(await old.remove(), { status: 'already_absent' });
+      assert.deepEqual(old.bindings(), []);
     });
 
     it('fails, and keeps the binding, when the connector cannot remove or the record cannot name the app', async () => {

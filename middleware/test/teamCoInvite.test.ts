@@ -189,7 +189,8 @@ describe('team co-invitation', () => {
     const [entry] = t.audits;
     assert.equal(entry?.action, 'agent.team_invite');
     assert.equal(entry?.target, 'agent:management');
-    assert.deepEqual(entry?.actor, { id: TEAM_INVITE_ACTOR });
+    // Never an id: `admin_audit.actor_id` is a uuid column and a label there loses the entry.
+    assert.deepEqual(entry?.actor, { email: TEAM_INVITE_ACTOR });
     assert.deepEqual(entry?.after, {
       channel_type: CHANNEL,
       conversation_id: CONVERSATION,

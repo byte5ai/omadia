@@ -8,6 +8,7 @@ import type { AgentTombstone } from '@idaria/orchestrator';
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { AgentAreaField } from '../agents/agentArea.js';
 import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
+import { isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
 import { teamViewOf } from '../agentTeams/teamView.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
@@ -5168,6 +5169,20 @@ export function createOperatorAgentsRouter(
           teamId: installedTeamId,
           teamsAppId: installedAppId,
         });
+      }
+
+      // Graph lists a fresh install with a delay: `already-absent` moments
+      // after the install is not proof that it is gone. Dropping the binding
+      // then leaves an install nothing tracks (seen on 2026-12-04: the row
+      // went, Graph kept the app, the retry answered `team_install_not_found`).
+      if (result.outcome === 'already-absent' && isYoungInstall(binding?.installedAt, Date.now())) {
+        res.status(409).json({
+          error: 'team_install_not_confirmed',
+          message: `Teams does not list the install of agent '${agent.slug}' in '${installedTeamId}' yet; it was made moments ago. The record is kept, try again in a few minutes.`,
+          agent: agent.slug,
+          team_id: installedTeamId,
+        });
+        return;
       }
 
       // Drop THIS binding. The identity is only walked back to

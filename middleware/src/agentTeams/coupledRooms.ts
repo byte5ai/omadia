@@ -18,18 +18,22 @@ export interface RoomRef {
 }
 
 const DEFAULT_REFRESH_MS = 30_000;
+/** Until the first successful load (the database comes up after the kernel's bootstrap). */
+const BOOT_RETRY_MS = 2_000;
 
 export class CoupledRooms {
   /** `channelType::room::memberAgentId` → the leads the member came along with there. */
   private byMember = new Map<string, ReadonlySet<string>>();
   private timer: ReturnType<typeof setInterval> | undefined;
   private lastError: string | undefined;
+  private loaded = false;
 
   constructor(
     private readonly deps: {
       readonly store: Pick<AgentTeamStore, 'listCoupledRooms'>;
       readonly log?: (message: string) => void;
       readonly refreshMs?: number;
+      readonly bootRetryMs?: number;
     },
   ) {}
 
@@ -52,6 +56,8 @@ export class CoupledRooms {
       }
       this.byMember = next;
       this.lastError = undefined;
+      if (!this.loaded) this.deps.log?.(`[team-rooms] loaded ${String(next.size)} coupled room entr${next.size === 1 ? 'y' : 'ies'}`);
+      this.loaded = true;
     } catch (err) {
       this.byMember = new Map();
       const message = err instanceof Error ? err.message : String(err);
@@ -61,12 +67,27 @@ export class CoupledRooms {
     }
   }
 
-  /** Reload now and then on a timer. Returns the stop function. */
+  /**
+   * Reload now and then on a timer. Until the first load succeeds it retries
+   * every two seconds, so a restart leaves the rooms closed for moments, not
+   * for a whole interval. Returns the stop function.
+   */
   start(): () => void {
-    void this.refresh();
-    this.timer = setInterval(() => void this.refresh(), this.deps.refreshMs ?? DEFAULT_REFRESH_MS);
-    this.timer.unref?.();
+    let stopped = false;
+    const boot = async (): Promise<void> => {
+      await this.refresh();
+      if (stopped) return;
+      if (!this.loaded) {
+        const retry = setTimeout(() => void boot(), this.deps.bootRetryMs ?? BOOT_RETRY_MS);
+        retry.unref?.();
+        return;
+      }
+      this.timer = setInterval(() => void this.refresh(), this.deps.refreshMs ?? DEFAULT_REFRESH_MS);
+      this.timer.unref?.();
+    };
+    void boot();
     return () => {
+      stopped = true;
       if (this.timer) clearInterval(this.timer);
       this.timer = undefined;
     };

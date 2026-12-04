@@ -226,6 +226,29 @@ describe('the index of coupled rooms', () => {
     await rooms.refresh();
     await rooms.refresh();
     assert.deepEqual(rooms.leadsOf('teams', { scopeId: TEAM }, 'id-hr'), []);
-    assert.equal(logs.length, 1);
+    assert.equal(logs.filter((line) => line.includes('could not load')).length, 1);
+  });
+
+  it('after a start without a database it retries at once until the first load, then keeps the interval', async () => {
+    let attempts = 0;
+    const rooms = new CoupledRooms({
+      store: {
+        listCoupledRooms: async () => {
+          attempts += 1;
+          if (attempts < 3) throw new Error('agent team store: no database');
+          return [record({})];
+        },
+      },
+      bootRetryMs: 5,
+      refreshMs: 60_000,
+    });
+    const stop = rooms.start();
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      assert.equal(attempts, 3, 'two failures, one load, then the long interval');
+      assert.equal(rooms.leadsOf('teams', { scopeId: TEAM }, 'id-hr').length, 1);
+    } finally {
+      stop();
+    }
   });
 });

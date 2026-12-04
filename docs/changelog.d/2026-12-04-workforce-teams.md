@@ -54,3 +54,16 @@ already in the tenant catalog. The Teams plugin has to state `botChannelKey` and
 other channel plugins state neither and register no provider yet, so nothing is co-invited
 there until they follow (roadmap in `docs/middleware-agent-handoff.md` §13). No new ENV
 variable.
+
+**Found in the first run against Microsoft Teams (2026-12-04).** (1) The audit entry
+`agent.team_invite` was never written: its system actor was passed as an id, and
+`admin_audit.actor_id` is a uuid column. It is now written through `systemAuditActor`. (2)
+Removing an agent's Teams app moments after installing it could leave an install nothing tracks:
+Graph did not list the fresh install yet, the connector answered `already-absent`, and the
+kernel dropped its record. Within ten minutes of an install that answer is no longer believed:
+`DELETE /operator/agents/:slug/teams/:teamId` answers 409 `team_install_not_confirmed` and keeps
+the record, and the automatic removal of a co-invited member records that it could not be
+confirmed. (3) After a restart the index of coupled rooms stayed empty for up to 30 seconds,
+because the first read ran before the database was there. It now retries every two seconds
+until the first load.
+
