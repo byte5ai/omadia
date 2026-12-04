@@ -180,12 +180,30 @@ src/
   `GET …/agents/:slug/graph` (`agent.team`) und `GET /api/v1/operator/agent-teams`
   (`{ teams: [{ lead, member }] }`). `GET …/agents` trägt je Agent außerdem `identity`
   (`display_name`, `short_description`, `accent_color`, `avatar { etag, url } | null`) für die
-  Karten des Organigramms. Die Antworten nennen, was einer Konsultation
-  Leitung → Mitglied fehlt (`consultation: { ready, lead_may_consult, member_consultable, granted }`);
-  geschrieben wird das nur über die Konsultations-Routen. Kein Weisungsrecht, keine Delegation,
-  kein Grant: Routing, Verfügbarkeit, Konsultations-Broker, Diskretion und Prompt lesen die
-  Beziehung nicht (Guard in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine
-  Kanten.
+  Karten des Organigramms. Die Antworten tragen `consultation: { ready, by, lead_may_consult,
+  member_consultable, granted }`; `ready` ist für jedes Mitglied wahr (`by: 'team'`), die drei
+  Flags nennen nur noch, was eine ausdrückliche Freigabe hält. Kein Weisungsrecht, keine
+  Delegation, kein System für die Leitung: Routing, Verfügbarkeit, Diskretion und Prompt lesen die
+  Beziehung nicht; der Konsultations-Broker liest sie für genau zwei Fragen (nächster Punkt, Guard
+  in `test/agentTeams.test.ts`). Beim Löschen eines Agenten enden seine Kanten.
+- **Rückfrage im Team (ADR-0387):** Fragt eine Leitung ein **direktes** Mitglied, während ein
+  Mensch fragt, der die Leitung nutzen darf (gerouteter Absender, nicht unbeaufsichtigt, Leitung
+  nicht der Instanz-Standardagent; im geteilten Raum müssen alle Personen des Rosters die Leitung
+  nutzen dürfen, sonst kein Team), ist die Zuordnung die Erlaubnis: kein Schalter, keine Zeile in
+  `agent_consultation_grants`, die eigene Verfügbarkeit des Mitglieds wird nicht geprüft. Ohne
+  Freigabe-Zeile gelten `TEAM_CONSULTATION_TERMS` (alle Kanäle, kein Gedächtnis, 2 pro Turn, 50
+  pro Tag); eine vorhandene Zeile setzt Kanäle, Gedächtnis, Offenlegung und Budgets, ihre
+  `allowed_capabilities` engen im Team nicht ein. Das Mitglied nutzt seine eigenen Grants (keine
+  Schnittmenge mit der Leitung, kein `agent_lacks_grant` auf dem Rückweg). Das Modell der Leitung
+  bekommt die Antwort in der Fassung, die das Modell des Mitglieds schrieb, zusätzlich durch den
+  Freitext-Redaktor des eigenen Shields (`consultation/readableContribution.ts`,
+  `[masked:<typ>]`); geht das nicht, wird sie wie bisher ganz interniert. Abschaltbar an einer
+  Stelle: `LEAD_READS_MEMBER_ANSWER` in `consultationBroker.ts`. Die Leitung ordnet ein und
+  entscheidet in eigener Stimme; wiederholen oder für das Mitglied sprechen blockt die
+  Identitäts-Prüfung weiter. Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
+  eigene Nachricht des Mitglieds) wie unter „Rückfrage“. Turns ohne Menschen (Trigger, Routine,
+  API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
+  jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`).
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: verfügbar für die einladende Person

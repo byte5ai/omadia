@@ -7,6 +7,10 @@ Proposed
 - **Date:** 2026-12-04
 - **Deciders:** Marcel Wege (owner), kernel maintainers
 - **Supersedes:** —
+- **Changed before acceptance (2026-12-04, owner decision):** items 2c, 3 and 4 and the
+  consequences now say that the lead may ask its direct members by the assignment itself;
+  [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)
+  holds the rule and its bounds.
 
 ## Context and Problem Statement
 
@@ -33,9 +37,10 @@ around one of them, without that agent gaining anything over the others?
 
 - The team is something an operator names and sees, and that a person benefits from when
   inviting an agent. It is not a way to hand out work or rights.
-- No new rights layer next to availability, grants, reach, consultation grants and discretion.
-- Consultation stays the only way two agents work together, and stays explicit: off by
-  default, per pair, visible, revocable (ADR-0018).
+- No new rights layer next to availability, grants, reach, consultation grants and discretion:
+  a member keeps its own rights, a lead gains none of them.
+- Consultation stays the only way two agents work together. Inside a team the assignment
+  permits it (ADR-0387); everywhere else it stays explicit, per pair, off by default (ADR-0018).
 - The org chart must be readable: one place per agent.
 - Written like every other agent config: explicit, audited, with an expected revision
   (ADR-0238, ADR-0277).
@@ -64,7 +69,7 @@ Chosen option: **A**.
    - **Standard agents only.** An agent whose archetype omits consultation (a facilitator,
      ADR-0022) neither leads nor joins a team: it is neutral towards the agents in the room.
    - **The instance default agent** (ADR-0366) may lead or be a member like any other agent.
-     The relation gives it no module and no grant, so ADR-0366 holds.
+     As a lead it gets no team consultation (ADR-0387), so ADR-0366 holds.
 2. **The effects are these, and no others.**
    - **(a) The org chart.** `GET /api/v1/operator/agents` lists `team: { lead, members }` per
      agent (slugs); the agent detail `GET /api/v1/operator/agents/:slug/graph` carries the same
@@ -72,25 +77,31 @@ Chosen option: **A**.
      `{ teams: [{ lead, member }] }`.
    - **(b) Co-invitation.** When a person adds the lead's own bot to a conversation, the direct
      members are brought along where the platform allows it (ADR-0386).
-   - **(c) A reading of what consultation lacks.** Adding a member, and `GET
-     /agents/:slug/team`, answer `consultation: { ready, lead_may_consult, member_consultable,
-     granted }` for lead → member. The kernel **writes none of it**. The switches and the grant
-     are created through the consultation routes, by the operator or by a tool that shows them
-     for confirmation first, and stay ordinary grants: visible on both agents, revocable on
-     their own, unaffected when the team edge goes.
+   - **(c) The lead may ask its direct members** when a person who may use the lead asks, and
+     the member answers with its own rights
+     ([ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)).
+     The kernel writes no switch and no grant for it: the permission is derived from the edge
+     and ends with it. Adding a member, and `GET /agents/:slug/team`, answer `consultation:
+     { ready, by, lead_may_consult, member_consultable, granted }` for lead → member; `ready` is
+     true and `by` is `team` for every member, the three flags state what an explicit grant
+     (ADR-0018) holds for turns the team rule does not cover.
 3. **What the relation is not.**
    - **Not a reporting line.** The lead cannot instruct a member, start a turn of a member,
      read a member's memory or conversations, or see more than any other agent.
    - **Not delegation.** A member does not act for the lead and the lead does not answer for a
      member. What a member says reaches people as that member (ADR-0013, ADR-0379).
-   - **Not a grant.** Being in a team does not let anyone ask anyone. Without a consultation
-     grant the lead cannot consult its own member.
-   - **Not availability.** Who may address the lead says nothing about who may address a
-     member; each agent keeps its own availability (ADR-0012 item 4).
-4. **No effect at run time** beyond (b). Nothing that decides about a turn reads the relation:
+   - **Not a grant of systems.** The lead gains no tool and no module of a member. It may ask
+     its direct members (2c); a member cannot ask its lead, members cannot ask each other, and
+     a lead does not reach the members of a member, unless a consultation grant says so.
+   - **Not availability for addressing.** Who may address the lead may not address a member:
+     each agent keeps its own availability (ADR-0012 item 4). What a member answers when its
+     lead asks does reach the people who may use the lead (ADR-0387).
+4. **No effect at run time** beyond (b) and (c). Nothing else that decides about a turn reads
+   the relation:
    - not routing or the default-agent table,
    - not availability, grants or reach,
-   - not the consultation broker (neither the list of colleagues nor the call),
+   - the consultation broker only for (c): whether the asking agent leads the asked one, and
+     which pairs `consult` is offered for,
    - not discretion or the privacy shield,
    - not the prompt or identity,
    - not triggers, execution scopes or the model gateway.
@@ -98,7 +109,8 @@ Chosen option: **A**.
    A change rebuilds no agent and reloads no registry. `middleware/test/agentTeams.test.ts`
    holds this with a source guard: only the store, the co-invitation, the operator routes and
    the bootstrap that wires them touch the tables or the store, and the bootstrap hands the
-   store to those three and nobody else. Extending that list needs a new ADR.
+   store to those three and the broker's two questions to the broker. Extending that list
+   needs a new ADR.
 5. **Writes.**
    - `PUT /api/v1/operator/agents/:slug/team/members/:member` adds a member to the team of
      `:slug`; `DELETE` on the same path removes it. Adding an existing member changes nothing, moves no
@@ -124,13 +136,9 @@ an area and a team; neither reads the other.
 ### Consequences
 
 - 🟢 **Good:** an operator states the team once; the org chart and the co-invitation follow.
-- 🟢 **Good:** no agent gains access through the relation. Removing every team edge changes
-  no answer any agent gives.
-- 🟢 **Good:** consultation keeps its one authorization model; a team cannot become a second
-  way to ask a colleague.
-- 🔴 **Bad (accepted):** a team is set up in two steps (the edge, then the consultation
-  switches and grant) and can be half done. The readiness in the answers shows what is
-  missing.
+- 🟢 **Good:** a team is set up in one step; no agent gains a system through the relation.
+- 🔴 **Bad (accepted):** the edge carries access: people who may use the lead get what a
+  member delivers with its own rights. ADR-0387 names the bounds and the residual risk.
 - 🔴 **Bad (accepted):** an agent that serves two teams (one accountant for two departments)
   has one lead. The other team reaches it through a consultation grant, which needs no team.
 - 🔴 **Bad (accepted):** the word "lead" invites the expectation of authority. The UI and the

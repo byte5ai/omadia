@@ -257,9 +257,11 @@ describe('team co-invitation, end to end (pg, ADR-0384/0386)', { skip: !pgAvaila
       assert.equal(res.status, 200);
       const body = (await res.json()) as { created: boolean; consultation: { ready: boolean; granted: boolean } };
       assert.equal(body.created, true);
-      // The team wrote no consultation switch and no grant.
+      // The team wrote no consultation switch and no grant; the assignment
+      // itself lets the lead ask (ADR-0387).
       assert.deepEqual(body.consultation, {
-        ready: false,
+        ready: true,
+        by: 'team',
         lead_may_consult: false,
         member_consultable: false,
         granted: false,

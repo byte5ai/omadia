@@ -43,11 +43,20 @@ export interface OperatorAgentTeamsRouterOptions {
   >;
   readonly consultationStore: Pick<ConsultationStore, 'getSwitches' | 'getGrant'>;
   readonly recordAudit?: (entry: AuditEntryInput) => Promise<void>;
+  /** ADR-0387 — a team changed: the consultation broker re-reads whom it offers. */
+  readonly onTeamChanged?: () => void | Promise<void>;
 }
 
-/** What a consultation lead → member still lacks (ADR-0018). Read-only. */
+/**
+ * Whether the lead can ask this member. ADR-0387: the team assignment is the
+ * permission, so `ready` is true for every member; the three flags below state
+ * what an explicit consultation grant (ADR-0018) would add outside the team
+ * rule (a turn nobody started), and no longer decide `ready`. Read-only.
+ */
 export interface ConsultationReadiness {
   readonly ready: boolean;
+  /** `team`: by the assignment itself. */
+  readonly by: 'team';
   readonly lead_may_consult: boolean;
   readonly member_consultable: boolean;
   readonly granted: boolean;
@@ -75,6 +84,14 @@ function inviteView(record: TeamInviteRecord, slugs: ReadonlyMap<string, string>
 export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouterOptions): Router {
   const router = Router();
 
+  const teamChanged = async (): Promise<void> => {
+    try {
+      await options.onTeamChanged?.();
+    } catch (err) {
+      // The broker re-reads on its own within its snapshot age; every call checks fresh.
+      console.error('[operator-agent-teams] onTeamChanged failed:', err instanceof Error ? err.message : err);
+    }
+  };
   const recordAudit = async (entry: AuditEntryInput): Promise<void> => {
     try {
       if (options.recordAudit) await options.recordAudit(entry);
@@ -148,7 +165,8 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
     const memberConsultable = memberSwitches?.consultable ?? false;
     const granted = grant !== undefined;
     return {
-      ready: leadMayConsult && memberConsultable && granted,
+      ready: true,
+      by: 'team',
       lead_may_consult: leadMayConsult,
       member_consultable: memberConsultable,
       granted,
@@ -302,6 +320,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
         throw err;
       }
       if (added.created) {
+        await teamChanged();
         // Audited on both agents, like a consultation grant.
         for (const slug of [lead.slug, member.slug]) {
           await recordAudit({
@@ -347,6 +366,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       const revision = await store.claimConfigRevision(lead.id, 'team', expected);
       const removed = await options.teamStore.removeMember(lead.id, member.id);
       if (removed) {
+        await teamChanged();
         const actor = auditActorFromRequest(req);
         for (const slug of [lead.slug, member.slug]) {
           await recordAudit({

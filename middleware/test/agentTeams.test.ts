@@ -70,7 +70,7 @@ describe('agent teams: the relation', () => {
   });
 });
 
-describe('agent teams: no runtime effect', () => {
+describe('agent teams: who reads the relation', () => {
   /** Ways code reaches the relation: the tables, the store, its edges. */
   const TEAM_ACCESS: readonly RegExp[] = [
     /\bagent_team_members\b/,
@@ -117,10 +117,12 @@ describe('agent teams: no runtime effect', () => {
   }
 
   it('only the store, the co-invitation, the operator routes and the wiring touch it', async () => {
-    // A reader anywhere else (routing, availability, grants, the consultation
-    // broker, discretion, the prompt, the turn envelope) would give the team
-    // a run-time meaning ADR-0384 rules out. Extending this list is a
-    // decision for a new ADR, not a fix.
+    // A reader anywhere else (routing, availability, grants, discretion, the
+    // prompt, the turn envelope) would give the team a run-time meaning
+    // ADR-0384 rules out. The one run-time reader is the consultation broker
+    // (ADR-0387), and it does not touch the relation itself: the bootstrap
+    // hands it two questions (next test). Extending this list is
+    // a decision for a new ADR, not a fix.
     const allowed = new Set([
       'src/agentTeams/agentTeamStore.ts',
       'src/agentTeams/teamCoInvite.ts',
@@ -145,7 +147,7 @@ describe('agent teams: no runtime effect', () => {
     assert.ok(readers.includes('src/routes/operatorAgentTeams.ts'), 'the guard sees the known reader');
   });
 
-  it('the bootstrap hands the store to the operator routes and the co-invitation only', async () => {
+  it('the bootstrap hands the store to the operator routes and the co-invitation, and the broker two questions', async () => {
     // `src/index.ts` is allowed above because it wires; this holds what it
     // wires to. A new consumer of the store shows up here.
     const text = await readFile(join(MIDDLEWARE, 'src/index.ts'), 'utf8');
@@ -159,10 +161,22 @@ describe('agent teams: no runtime effect', () => {
       'agentTeams: agentTeamStore,',
       'agentTeams: agentTeamStore,',
       "const agentTeamStore = new AgentTeamStore(() => serviceRegistry.get<Pool>('graphPool'));",
+      // ADR-0387 — the consultation broker: does the asking agent lead the
+      // asked one directly, and which lead → member pairs is `consult` offered
+      // for? Nothing else of the relation reaches a turn.
+      'leadsMember: async (lead, member) => (await agentTeamStore.leadOf(member))?.leadAgentId === lead,',
+      'listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),',
       // the co-invitation
       'store: agentTeamStore,',
       // the operator teams router
       'teamStore: agentTeamStore,',
     ]);
+  });
+
+  it('the broker reads the team only through those questions', async () => {
+    const text = await readFile(join(MIDDLEWARE, 'src/consultation/consultationBroker.ts'), 'utf8');
+    assert.ok(!TEAM_ACCESS.some((pattern) => pattern.test(text)), 'no store, table or edge in the broker');
+    assert.equal(text.match(/deps\.leadsMember\(/g)?.length, 1, 'asked in one place');
+    assert.equal(text.match(/deps\.listLeadPairs\?\.\(/g)?.length, 1, 'listed in one place');
   });
 });

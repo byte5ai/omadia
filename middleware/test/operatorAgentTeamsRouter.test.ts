@@ -173,7 +173,7 @@ describe('operator teams router (ADR-0384)', () => {
       member: 'accounting',
       created: true,
       revision: 1,
-      consultation: { ready: false, lead_may_consult: false, member_consultable: false, granted: false },
+      consultation: { ready: true, by: 'team', lead_may_consult: false, member_consultable: false, granted: false },
     });
     assert.equal((await put('management', 'hr')).status, 200);
 
@@ -239,8 +239,11 @@ describe('operator teams router (ADR-0384)', () => {
   it('names what a consultation lead → member lacks and writes none of it', async () => {
     switches.set('id-management', { consultable: false, mayConsult: true });
     const partly = await json(await put('management', 'accounting'));
+    // ADR-0387 — the assignment itself is the permission; the flags state
+    // what an explicit grant would add for turns nobody started.
     assert.deepEqual(partly['consultation'], {
-      ready: false,
+      ready: true,
+      by: 'team',
       lead_may_consult: true,
       member_consultable: false,
       granted: false,
@@ -250,6 +253,7 @@ describe('operator teams router (ADR-0384)', () => {
     const team = await json(await fetch(`${base}/management/team`));
     assert.deepEqual((team['members'] as Array<Record<string, unknown>>)[0]?.['consultation'], {
       ready: true,
+      by: 'team',
       lead_may_consult: true,
       member_consultable: true,
       granted: true,

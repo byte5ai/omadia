@@ -842,3 +842,366 @@ describe('ADR-0382: a consultation offers and asks only colleagues available to 
     }
   });
 });
+
+describe('ADR-0387: the team assignment is the permission, and the member answers with its own rights', () => {
+  const PERSON = { channelType: 'teams', principal: 'user:anna@example.com' } as const;
+  const STRANGER = { channelType: 'teams', principal: 'user:other@example.com' } as const;
+  const LEDGER = '@idaria/agent-odoo-accounting';
+  const ledgerRead: DiscretionLabel = { kind: 'source', system: LEDGER, restricted: true };
+  const WIRE = 'masked «PERSON_1» view';
+  const OFF = { consultable: false, mayConsult: false };
+  type Sender = { readonly channelType: string; readonly principal?: string };
+
+  /**
+   * management (m) leads accounting (b), accounting leads the clerk (c).
+   * Only accounting and the clerk hold the ledger; the lead holds nothing.
+   * No switch is on and no grant row exists unless a test sets one. PERSON
+   * may use management only; nobody may address accounting or the clerk.
+   */
+  function team(opts: {
+    grant?: Partial<ConsultationGrant>;
+    leadReads?: boolean;
+    shielded?: boolean;
+    lookup?: 'fails' | 'none';
+    defaultSlug?: string;
+    /** Who may use which agent. Default: PERSON the lead, nobody a member. */
+    available?: (agentId: string, sender: Sender) => boolean;
+  } = {}) {
+    const seen: Seen[] = [];
+    const asked: Array<[string, string]> = [];
+    const leadOf = new Map([['b', 'm'], ['c', 'b']]);
+    const member = (id: string, slug: string) =>
+      colleague({
+        id,
+        slug,
+        name: slug,
+        plugins: [LEDGER],
+        seen,
+        labels: () => [ledgerRead],
+        answer: () => '68 invoices are open.',
+        ...(opts.shielded !== undefined ? { shielded: opts.shielded } : {}),
+      });
+    const entries = new Map([
+      ['management', colleague({ id: 'm', slug: 'management', name: 'Management', seen })],
+      ['accounting', member('b', 'accounting')],
+      ['clerk', member('c', 'clerk')],
+    ]);
+    const state = {
+      grant: opts.grant ? grant(opts.grant) : undefined,
+      switches: { m: OFF, b: OFF, c: OFF },
+    };
+    const { store, calls } = fakeStore(state);
+    const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
+      store: { ...store, listActivePairs: async () => [] },
+      getRegistry: () => ({
+        get: (slug: string) => entries.get(slug),
+        instanceDefaultSlug: () => opts.defaultSlug,
+      }),
+      isAvailableTo: opts.available ?? ((agentId, sender) => agentId === 'm' && sender.principal === PERSON.principal),
+      ...(opts.lookup === 'none'
+        ? {}
+        : {
+            leadsMember: async (lead: string, memberId: string) => {
+              asked.push([lead, memberId]);
+              if (opts.lookup === 'fails') throw new Error('db down');
+              return leadOf.get(memberId) === lead;
+            },
+            listLeadPairs: async () => [
+              { lead: 'management', member: 'accounting' },
+              { lead: 'accounting', member: 'clerk' },
+            ],
+          }),
+      ...(opts.leadReads !== undefined ? { leadReadsMemberAnswer: opts.leadReads } : {}),
+    });
+    const inContext = <T,>(
+      fn: () => Promise<T>,
+      ctx: { sender?: Sender | null; unattended?: boolean; roster?: ReadonlyArray<{ email?: string; kind?: 'agent' }> } = {},
+    ): Promise<T> => {
+      const sender = ctx.sender === undefined ? PERSON : ctx.sender;
+      return turnContext.run(
+        {
+          turnId: 'turn-1',
+          turnDate: '2026-12-04',
+          audienceFloor: async () => ({ capabilities: new Set<string>() }) as never,
+          ...(ctx.unattended ? { mcpUnattended: true } : {}),
+          ...(ctx.roster
+            ? {
+                chatParticipants: (async () =>
+                  ctx.roster!.map((p, i) => ({
+                    channelUserId: `u${String(i)}`,
+                    aadObjectId: null,
+                    displayName: `u${String(i)}`,
+                    email: p.email ?? null,
+                    userPrincipalName: null,
+                    ...(p.kind ? { kind: p.kind } : {}),
+                  }))) as never,
+              }
+            : {}),
+        },
+        () => (sender ? runAsRoutedSender(sender, fn) : fn()),
+      );
+    };
+    const ask = (over: Partial<ConsultRequest> = {}, ctx: Parameters<typeof inContext>[1] = {}) =>
+      inContext(() => broker.consult(request({ fromAgentSlug: 'management', toAgentSlug: 'accounting', ...over })), ctx);
+    const offered = (slug: string, ctx: Parameters<typeof inContext>[1] = {}) =>
+      inContext(async () => broker.targetsFor(slug).map((t) => t.slug), ctx);
+    return { ask, offered, broker, seen, asked, calls, leadOf, state };
+  }
+
+  const DIRECT = { origin: { channelType: 'teams', scope: { kind: 'personal', userId: 'aad-anna' } } } as Partial<ConsultRequest>;
+  const hasLedgerLabel = (labels: LabelSet) => labels.labels.some((l) => l.kind === 'source' && l.system === LEDGER);
+  const refusedAs = (out: Awaited<ReturnType<ReturnType<typeof team>['ask']>>) => (out.kind === 'refused' ? out.reason : out.kind);
+
+  it('a lead asks its member without a switch, without a grant row and without holding the system', async () => {
+    const { ask, seen, asked, calls } = team();
+    const out = await ask(DIRECT);
+    assert.ok(out.kind === 'answered', refusedAs(out));
+    assert.deepEqual(asked, [['m', 'b']]);
+    assert.deepEqual(seen[0]!.allowed, [LEDGER], 'the member\'s own grants');
+    assert.equal(out.contribution.status, 'delivered');
+    assert.equal(out.contribution.text, '68 invoices are open.', 'the person gets the member\'s words');
+    assert.deepEqual(out.modelView, { kind: 'readable', text: WIRE }, 'the lead\'s model gets the masked wording');
+    assert.ok(hasLedgerLabel(out.labels), 'what the lead read joins its turn');
+    // The default terms: no memory, and the call is in the ledger of both agents.
+    assert.equal(seen[0]!.memoryAccess, 'none');
+    assert.equal(seen[0]!.input.userId, undefined);
+    assert.deepEqual(calls.map((c) => [c.status, c.outcome]), [['delivered', 'full']]);
+  });
+
+  it('the person reaches the member through the lead, although it may not address the member', async () => {
+    const { ask } = team();
+    const out = await ask(DIRECT);
+    assert.equal(out.kind, 'answered', 'nobody is available for accounting, the lead\'s availability decides');
+  });
+
+  it('a person who may not use the lead gets no team: the member\'s own availability decides again', async () => {
+    const hidden = team();
+    const out = await hidden.ask(DIRECT, { sender: STRANGER });
+    assert.ok(out.kind === 'refused');
+    assert.equal(out.reason, 'not_available');
+    assert.equal(out.message, COLLEAGUE_HIDDEN_MESSAGE);
+    assert.deepEqual(hidden.asked, [], 'the team is not even looked up');
+    assert.equal(hidden.seen.length, 0, 'the member never ran');
+
+    // Even a stranger the member is available to needs switches and a grant.
+    const open = team({ available: (agentId) => agentId === 'b' });
+    assert.equal(refusedAs(await open.ask(DIRECT, { sender: STRANGER })), 'may_not_consult');
+    assert.equal(open.seen.length, 0);
+  });
+
+  it('in a shared room everybody who reads along must be allowed to use the lead', async () => {
+    const everyone = [{ email: 'Anna@Example.com' }, { email: 'bob@example.com' }, { kind: 'agent' as const }];
+    const mixed = team();
+    const refused = await mixed.ask({}, { roster: everyone });
+    assert.equal(refusedAs(refused), 'not_available', 'bob may not use management');
+    assert.equal(mixed.seen.length, 0);
+
+    const both = team({
+      available: (agentId, sender) => agentId === 'm' && ['user:anna@example.com', 'user:bob@example.com'].includes(sender.principal ?? ''),
+    });
+    const ok = await both.ask({}, { roster: everyone });
+    assert.equal(ok.kind, 'answered', 'bots on the roster do not count');
+    assert.deepEqual(both.seen[0]!.allowed, [LEDGER]);
+  });
+
+  it('a shared room without a roster, or with a person it cannot name, is no team unless the lead is open to everyone', async () => {
+    const closed = team();
+    assert.equal(refusedAs(await closed.ask()), 'not_available', 'no roster');
+    assert.equal(refusedAs(await closed.ask({}, { roster: [] })), 'not_available', 'empty roster');
+    assert.equal(refusedAs(await closed.ask({}, { roster: [{ email: 'anna@example.com' }, {}] })), 'not_available');
+    assert.equal(closed.seen.length, 0);
+
+    const open = team({ available: (agentId) => agentId === 'm' });
+    const out = await open.ask({}, { roster: [{ email: 'anna@example.com' }, {}] });
+    assert.equal(out.kind, 'answered');
+  });
+
+  it('leaving the team ends it with the next call', async () => {
+    const { ask, seen, leadOf } = team();
+    assert.equal((await ask(DIRECT)).kind, 'answered');
+    leadOf.delete('b');
+    const after = await ask(DIRECT);
+    assert.equal(refusedAs(after), 'not_available');
+    assert.equal(seen.length, 1, 'the member did not run again');
+  });
+
+  it('without the team the rules of ADR-0018 hold: switches, a grant row, the intersection', async () => {
+    const all = () => true;
+    const none = team({ lookup: 'none', available: all });
+    assert.equal(refusedAs(await none.ask(DIRECT)), 'may_not_consult');
+
+    const granted = team({ lookup: 'none', available: all, grant: {} });
+    granted.state.switches = { m: { consultable: true, mayConsult: true }, b: { consultable: true, mayConsult: true }, c: OFF };
+    const out = await granted.ask(DIRECT);
+    assert.ok(out.kind === 'answered');
+    assert.deepEqual(granted.seen[0]!.allowed, [], 'no tool: the asker holds no system');
+    assert.equal(out.contribution.status, 'failed', 'and nothing of the ledger is delivered');
+    assert.equal(out.modelView, undefined);
+    assert.ok(!hasLedgerLabel(out.labels));
+  });
+
+  it('the wrong direction is no team: a member asking its lead needs the grant', async () => {
+    const { ask, seen, asked } = team({ available: () => true });
+    const out = await ask({ ...DIRECT, fromAgentSlug: 'accounting', toAgentSlug: 'management' });
+    assert.deepEqual(asked, [['b', 'm']]);
+    assert.equal(refusedAs(out), 'may_not_consult');
+    assert.equal(seen.length, 0);
+  });
+
+  it('a chain is no team: the lead of a lead does not reach the sub-team, nor do two members each other', async () => {
+    const { ask, seen, asked } = team();
+    const skip = await ask({ ...DIRECT, toAgentSlug: 'clerk' });
+    assert.deepEqual(asked, [['m', 'c']]);
+    assert.equal(refusedAs(skip), 'not_available', 'management does not lead the clerk');
+    assert.equal(seen.length, 0);
+  });
+
+  it('a turn nobody started (trigger, routine, API) keeps the old rule and does not look the team up', async () => {
+    const { ask, seen, asked } = team();
+    const out = await ask(DIRECT, { sender: null });
+    assert.deepEqual(asked, []);
+    assert.equal(refusedAs(out), 'may_not_consult');
+    assert.equal(seen.length, 0);
+  });
+
+  it('an unattended run keeps the old rule, also when it names a sender', async () => {
+    const { ask, seen, asked } = team();
+    const out = await ask(DIRECT, { unattended: true });
+    assert.deepEqual(asked, []);
+    assert.equal(refusedAs(out), 'not_available');
+    assert.equal(seen.length, 0);
+  });
+
+  it('the instance default agent as lead stays on the base modules', async () => {
+    const { ask, seen, asked } = team({ defaultSlug: 'management' });
+    const out = await ask(DIRECT);
+    assert.deepEqual(asked, []);
+    assert.equal(refusedAs(out), 'not_available');
+    assert.equal(seen.length, 0);
+  });
+
+  it('a team lookup that fails is no team', async () => {
+    const { ask, seen } = team({ lookup: 'fails' });
+    assert.equal(refusedAs(await ask(DIRECT)), 'not_available');
+    assert.equal(seen.length, 0);
+  });
+
+  it('a facilitator is never asked, team or not', async () => {
+    const { store } = fakeStore({ grant: undefined });
+    const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
+      store,
+      getRegistry: () =>
+        new Map([
+          ['management', colleague({ id: 'm', slug: 'management' })],
+          ['accounting', colleague({ id: 'b', slug: 'accounting', archetype: 'facilitator' })],
+        ]),
+      isAvailableTo: () => true,
+      leadsMember: async () => true,
+    });
+    const out = await inTurn(() =>
+      runAsRoutedSender(PERSON, () => broker.consult(request({ ...DIRECT, fromAgentSlug: 'management', toAgentSlug: 'accounting' }))),
+    );
+    assert.equal(out.kind === 'refused' && out.reason, 'archetype');
+  });
+
+  it('budgets hold: the default terms allow two calls a turn, the day budget is the ledger\'s', async () => {
+    const { ask, seen } = team();
+    assert.equal((await ask({ ...DIRECT, callsThisTurn: 1 })).kind, 'answered');
+    assert.equal(refusedAs(await ask({ ...DIRECT, callsThisTurn: 2 })), 'turn_budget');
+    assert.equal(seen.length, 1);
+
+    const spent = team();
+    (spent.state as { today?: number }).today = 50;
+    assert.equal(refusedAs(await spent.ask(DIRECT)), 'day_budget');
+  });
+
+  it('a grant row of the operator\'s still sets the terms inside the team', async () => {
+    const scoped = team({ grant: { channelScope: ['web'] } });
+    assert.equal(refusedAs(await scoped.ask(DIRECT)), 'channel_not_granted');
+    assert.equal(scoped.seen.length, 0);
+
+    const tight = team({ grant: { maxCallsPerTurn: 1, memoryAccess: 'discreet' } });
+    assert.equal(refusedAs(await tight.ask({ ...DIRECT, callsThisTurn: 1 })), 'turn_budget');
+    const out = await tight.ask({ ...DIRECT, userId: 'u-sales-1' });
+    assert.equal(out.kind, 'answered');
+    assert.equal(tight.seen[0]!.memoryAccess, 'discreet');
+    assert.deepEqual(tight.seen[0]!.allowed, [LEDGER], 'its capability list does not narrow the member\'s own rights');
+  });
+
+  it('`consult` is offered to a lead for its direct members, to a person who may use the lead', async () => {
+    const { offered, broker } = team();
+    await broker.refresh();
+    assert.deepEqual(await offered('management'), ['accounting']);
+    assert.deepEqual(await offered('accounting'), [], 'PERSON may not use accounting, so not its team either');
+    assert.deepEqual(await offered('management', { sender: STRANGER }), []);
+    assert.deepEqual(await offered('management', { sender: null }), [], 'no person: grants only');
+    assert.deepEqual(await offered('management', { unattended: true }), []);
+    const byDefault = team({ defaultSlug: 'management' });
+    await byDefault.broker.refresh();
+    assert.deepEqual(await byDefault.offered('management'), []);
+  });
+
+  it('with reading switched off the person still gets the answer, the lead only that it was delivered', async () => {
+    const { ask, seen } = team({ leadReads: false });
+    const out = await ask(DIRECT);
+    assert.ok(out.kind === 'answered');
+    assert.deepEqual(seen[0]!.allowed, [LEDGER]);
+    assert.equal(out.contribution.text, '68 invoices are open.');
+    assert.deepEqual(out.modelView, { kind: 'withheld' });
+    assert.ok(!hasLedgerLabel(out.labels), 'nothing the lead did not read joins its turn');
+  });
+
+  it('a member that ran without a shield has no masked wording: the lead\'s shield interns the text whole', async () => {
+    const { ask } = team({ shielded: false });
+    const out = await ask(DIRECT);
+    assert.ok(out.kind === 'answered');
+    assert.equal(out.contribution.text, '68 invoices are open.');
+    assert.equal(out.modelView, undefined);
+  });
+
+  it('discretion is untouched: knowledge from the member\'s memory still follows the disclosure levels', async () => {
+    // The team covers the member's systems, not what it remembers from
+    // another conversation: the default level `none` regenerates without it.
+    const seen: Seen[] = [];
+    const { store } = fakeStore({ grant: grant({ memoryAccess: 'discreet' }) });
+    const entries = new Map([
+      ['management', colleague({ id: 'm', slug: 'management' })],
+      [
+        'accounting',
+        colleague({
+          id: 'b',
+          slug: 'accounting',
+          plugins: [LEDGER],
+          seen,
+          labels: (_attempt, memoryAccess) => (memoryAccess === 'discreet' ? [hrMemory] : []),
+          answer: (attempt) => (attempt === 1 ? 'from memory' : 'without memory'),
+        }),
+      ],
+    ]);
+    const broker = createConsultationBroker({
+      getDelivery: webPersonaDelivery,
+      store,
+      getRegistry: () => entries,
+      isAvailableTo: () => true,
+      leadsMember: async () => true,
+    });
+    const out = await inTurn(() =>
+      runAsRoutedSender(PERSON, () =>
+        broker.consult(request({ ...DIRECT, fromAgentSlug: 'management', toAgentSlug: 'accounting', userId: 'u-sales-1' })),
+      ),
+    );
+    assert.ok(out.kind === 'answered');
+    assert.equal(out.contribution.text, 'without memory');
+    assert.deepEqual(seen.map((s) => s.allowed), [[LEDGER], []]);
+  });
+
+  it('discretion is untouched: what the lead\'s turn holds reaches the member only when the member may receive it', async () => {
+    const { ask, seen } = team();
+    const hrSource: DiscretionLabel = { kind: 'source', system: '@idaria/odoo-hr', restricted: true };
+    const out = await ask({ ...DIRECT, labels: unionLabels([salesLabel, hrSource]) });
+    assert.equal(refusedAs(out), 'discretion', 'accounting holds no HR system');
+    assert.equal(seen.length, 0);
+  });
+});

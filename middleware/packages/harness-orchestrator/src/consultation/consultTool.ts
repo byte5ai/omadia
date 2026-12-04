@@ -73,6 +73,16 @@ export type ConsultRefusalReason =
   | 'discretion'
   | 'unavailable';
 
+/**
+ * ADR-0387 — what A's model gets of a delivered contribution when it is not
+ * the user view itself. `readable`: B's answer as B's own model wrote it
+ * (masked by B's shield); A's shield redacts it once more instead of interning
+ * it whole. `withheld`: only that it was delivered.
+ */
+export type ContributionModelView =
+  | { readonly kind: 'readable'; readonly text: string }
+  | { readonly kind: 'withheld' };
+
 export type ConsultOutcome =
   | { readonly kind: 'refused'; readonly reason: ConsultRefusalReason; readonly message: string }
   | {
@@ -81,6 +91,8 @@ export type ConsultOutcome =
       readonly contribution: Contribution;
       /** Labels of B's contribution; they join A's turn label set. */
       readonly labels: LabelSet;
+      /** Absent: A's model gets the contribution's text, interned whole by its shield. */
+      readonly modelView?: ContributionModelView;
       /**
        * `own_message`: B's bot already posted it. `answer`: it travels on A's
        * structured answer (web persona, or a failure B could not post itself).
@@ -141,8 +153,12 @@ function describe(targets: readonly ConsultTarget[]): string {
     'user. Add only what the user still needs from you; only when nothing ' +
     'the user asked for is left for you to add, answer exactly NO_REPLY. It works only where the ' +
     'colleague has an identity of its own in this conversation; otherwise the ' +
-    'call is refused with the reason, which you explain to the user. The ' +
-    'colleague gets no access you do not have yourself. Colleagues you may consult:\n' +
+    'call is refused with the reason, which you explain to the user. When the ' +
+    'result says the contribution is readable, build on it in your own voice ' +
+    '(assess, compare, decide) without repeating it and without saying what ' +
+    'the colleague said, thinks or recommends. A member of a team you lead ' +
+    'answers with its own access when a person asks you; any other colleague ' +
+    'gets no access you do not have yourself. Colleagues you may consult:\n' +
     list
   );
 }
@@ -162,34 +178,52 @@ export function failedContributionsField(contributions: readonly Contribution[] 
   return failed.length > 0 ? { contributions: failed } : {};
 }
 
-/** The text A's model gets for a delivered contribution (A's shield masks it). */
-export function contributionModelText(contribution: Contribution): string {
+/**
+ * The text A's model gets for a contribution. Without a `view` A's shield
+ * interns the body whole; a `readable` body is redacted instead, a `withheld`
+ * one is not handed over at all (ADR-0387).
+ */
+export function contributionModelText(contribution: Contribution, view?: ContributionModelView): string {
   // The header reaches A's model outside the privacy digest: keep the
   // operator-set name on one line and free of the closing bracket.
   const name = contribution.speaker.displayName.replace(/[\r\n\]]+/g, ' ').trim();
-  const header =
-    contribution.status === 'delivered'
-      ? `[contribution ${contribution.id} from ${name}: the user has it as ${name}'s own message. ` +
-        'Do not announce, repeat or reword it. Only when nothing the user asked for is left for you to add, answer exactly NO_REPLY.]'
-      : `[contribution ${contribution.id} from ${name}: FAILED, the user sees that ${name} could not answer.]`;
-  return `${header}\n\n${contribution.text}`;
+  if (contribution.status !== 'delivered') {
+    return `[contribution ${contribution.id} from ${name}: FAILED, the user sees that ${name} could not answer.]\n\n${contribution.text}`;
+  }
+  const delivered = `contribution ${contribution.id} from ${name}: the user has it as ${name}'s own message. `;
+  const silent = 'Only when nothing the user asked for is left for you to add, answer exactly NO_REPLY.]';
+  if (view?.kind === 'withheld') {
+    return `[${delivered}You cannot read it. Do not announce it or guess what it says. ${silent}`;
+  }
+  if (view?.kind === 'readable') {
+    return (
+      `[${READABLE_MARK}${delivered}You can read it below; protected values are placeholders. ` +
+      'Build on it in your own voice: assess, compare, decide. Do not repeat, quote or reword it, ' +
+      `and do not say what ${name} said, thinks or recommends. ${silent}\n\n${view.text}`
+    );
+  }
+  return `[${delivered}Do not announce, repeat or reword it. ${silent}\n\n${contribution.text}`;
 }
 
-const CONTRIBUTION_HEADER = /^(\[contribution c\d+ from [^\n]*\])\n\n/;
+/** Opens the header of a contribution A's model may read (kernel-written). */
+const READABLE_MARK = 'readable ';
+const CONTRIBUTION_HEADER = /^(\[(readable )?contribution c\d+ from [^\n]*\])(?:\n\n|$)/;
 
 /**
  * Spec §5.4 step 4 (owner decision 2026-11-23): A refers to a contribution by
  * its id, so the header — contribution id, colleague name, status: metadata
  * without personal data — reaches A's model outside the privacy digest. Only
  * the body (B's words) passes the shield. Undefined for any other text, which
- * is then interned whole as before.
+ * is then interned whole as before. `readable`: the body is B's masked wording
+ * and is redacted, not interned (ADR-0387). An empty body is a contribution
+ * A's model does not get.
  */
 export function splitContributionModelText(
   text: string,
-): { readonly header: string; readonly body: string } | undefined {
+): { readonly header: string; readonly body: string; readonly readable: boolean } | undefined {
   const match = CONTRIBUTION_HEADER.exec(text);
   if (!match?.[1]) return undefined;
-  return { header: match[1], body: text.slice(match[0].length) };
+  return { header: match[1], body: text.slice(match[0].length), readable: match[2] !== undefined };
 }
 
 /**
@@ -277,7 +311,7 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
       if (outcome.via === 'answer') state?.contributions.push(outcome.contribution);
       // A now knows what B contributed: its labels join A's turn.
       addTurnLabels(outcome.labels);
-      return contributionModelText(outcome.contribution);
+      return contributionModelText(outcome.contribution, outcome.modelView);
     },
   };
 }

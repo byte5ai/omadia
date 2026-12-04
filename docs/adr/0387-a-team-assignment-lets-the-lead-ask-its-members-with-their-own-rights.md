@@ -1,0 +1,190 @@
+# 0387 — A team assignment lets the lead ask its members, who answer with their own rights
+
+## Status
+
+Proposed
+
+- **Date:** 2026-12-04
+- **Deciders:** Marcel Wege (owner), kernel maintainers
+- **Supersedes, for the edge lead → direct member only:**
+  [ADR-0018](0018-consultation-instead-of-delegation.md) in "directed grants", in both switches and
+  in "A's grants" of the intersection;
+  [ADR-0382](0382-consult-offers-only-colleagues-available-to-the-asker.md) items 1 and 2 (the
+  member's own availability). Adds to item 8 of
+  [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) and makes the
+  "masked model view" of ADR-0018 precise. Changes items 2c, 3 and 4 of
+  [ADR-0384](0384-an-agent-may-lead-a-team-of-agents.md) (still Proposed, edited in place).
+
+## Context and Problem Statement
+
+An operator builds "management" with an accountant and an HR agent as its team
+([ADR-0384](0384-an-agent-may-lead-a-team-of-agents.md)). Only the two members hold the ERP;
+management asks them. Under ADR-0018 this did not work as meant:
+
+- A consulted agent may use only what the grant names **and** the asker holds itself. So
+  management had to hold both ERP packages to ask about them, which is the access the operator
+  wanted management not to have. A second rule held the answer back from an asker without the
+  system (`agent_lacks_grant`).
+- A team needed three more settings per member (two switches, one grant) and could be half done.
+- Management's model got the member's answer as one masked field. It wrote "the accountant's
+  answer is not readable for me" and could not assess or decide on it.
+
+Owner decisions of 2026-12-04:
+
+1. "Warum muss der Parent Agent Zugriff auf Odoo haben, wenn er die Berechtigung durch die
+   Verbindung mit dem Buchhalter und HR Agenten hat? Das macht ja keinen Sinn. Die Rechte sollten
+   immer an dem Agenten sein, der sie auch braucht. Durch die Zuordnung der Agenten erfolgt dann
+   implizit der Zugriff durch die Anordnung."
+2. "Ja bitte, die Entscheidung macht ja schon Sinn. Die Freigabe gegenüber den Kollegen erfolgt
+   dann über das Assignment des Hauptagenten, welcher dann die konsultierten Agenten hat. Das wäre
+   so meine Vorstellung."
+3. Asked "Wenn eine Person die Geschäftsführung nutzen darf, den Buchhalter aber NICHT direkt:
+   Soll sie über die Geschäftsführung trotzdem Antworten des Buchhalters bekommen?", the owner
+   chose "Ja, über die Leitung", against "Nein, nur wer beide darf" and against "Ja, aber
+   abschaltbar je Mitglied".
+
+What exactly does a team assignment permit, and what keeps it from becoming a data back door?
+
+## Decision Drivers
+
+- Rights sit on the agent that needs them. A lead holds none of its team's systems.
+- One act of the operator, the assignment, makes a team work.
+- "Management decides on the basis of its team": the lead reads what its member answered.
+- Every other rule of consultation, discretion and the privacy shield keeps holding.
+- What the assignment opens must be stated where the operator makes it.
+
+## Considered Options
+
+- **A — Keep ADR-0018: the lead holds its team's systems**
+- **B — A field on the consultation grant: "the member reads for the person" for named
+  capabilities**
+- **C — The team assignment is the permission** (owner decision)
+
+## Decision Outcome
+
+Chosen option: **C**, in this form.
+
+**When the rule applies.** A consultation is a *team consultation* when all of these hold, read
+fresh on every call:
+
+- the asked agent is a **direct member** of the asking agent's team (one edge of
+  `agent_team_members`, this direction);
+- a **person** started the turn (a routed sender), the turn is not unattended (routine, trigger
+  firing), and that person may use the **lead** (availability, ADR-0012 item 4);
+- in a **shared room** every person on the roster may use the lead. A roster the channel cannot
+  give, an empty one, or a person named without an e-mail address while the lead is not available
+  to everyone: no team consultation;
+- the lead is not the instance default agent (ADR-0366: it stays on the base modules);
+- neither agent is a facilitator (unchanged, ADR-0018).
+
+Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unchanged.
+
+**What a team consultation changes.**
+
+1. **The assignment is the permission.** No `may_consult`, no `consultable` and no row in
+   `agent_consultation_grants` is needed. Nothing is written: the permission is derived per call
+   from the team edge, so removing the member ends it with the next call. `consult` is offered to
+   the lead for its direct members under the same conditions.
+2. **Terms.** Without a grant row: every channel, no memory, two calls per turn, fifty per day
+   (`TEAM_CONSULTATION_TERMS`, the column defaults of migration 0097). A grant row lead → member of
+   the operator's still sets the terms (channel scope, `memory_access`, `disclosure`, budgets); its
+   `allowed_capabilities` do not narrow a team consultation.
+3. **The member uses its own rights.** Its tools come from its own grants; the lead's grants are
+   not intersected. The answer's way back treats the member's systems as covered, so it is not
+   held back because the lead lacks them. The lead gets no tool: it cannot query the member's
+   systems, it can only ask.
+4. **The member's own availability is not asked.** Who may use the lead reaches its team through
+   it. Addressing the member directly (its own bot, a mention, a selection) still needs the
+   member's own availability, except in a room the member came into with its lead
+   ([ADR-0386](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md), owner
+   decision 2026-12-04, built there). This ADR adds no reader of the team to routing.
+5. **The lead reads the answer, masked.** The lead's model gets the member's answer as the
+   member's own model wrote it, so without any value the member's shield kept from that model. The
+   lead's shield then runs its free-text detectors over it and replaces every hit irreversibly
+   (`[masked:<type>]`). When the member ran without a shield, the text is too long to check, or
+   the lead's shield cannot redact, the text is interned whole as before. One constant,
+   `LEAD_READS_MEMBER_ANSWER`, switches the reading off: the person still gets the member's
+   message, the lead learns only that it was delivered, and none of its labels join the lead's turn.
+6. **Building on it, not speaking for it** (adds to ADR-0379 item 8). The member's message stays
+   the member's own, next to the lead's. The lead may assess, compare and decide in its own voice.
+   It may not repeat, quote or reword the message or say what the member said, thinks or
+   recommends: the identity judge passes "the agent's own assessment or decision that builds on a
+   colleague's message without restating it" and blocks the rest as before. This judge rule holds
+   for every answer, not only inside teams.
+
+**What does not change.**
+
+- Depth 1: a member asked by its lead cannot ask its own team. A person reaches a sub-team only
+  by using its lead.
+- Direction: a member asking its lead, two members asking each other, and a lead asking a member
+  of a member are ordinary consultations.
+- Budgets, the timeout, the call ledger and the audit on both agents; the audience floor of the
+  asking turn (the rights of the people in the room bound the member's tools and field rights);
+  delivery as the member's own message (ADR-0379).
+- Discretion (ADR-0019) and the privacy shield: the request reaches the member only when the
+  member may receive what the lead's turn holds; the member's labels, its masking and the
+  disclosure levels for knowledge from its memory apply as before. No discretion rule read the
+  member's availability, so none was loosened.
+- Outside a team, existence is not told (ADR-0382 item 3), and explicit grants work as they did.
+- Conductor discussions and relays need mutual grants as before (ADR-0018 "one authorization").
+  A team edge is one direction and does not count there.
+- Turns nobody started (trigger, routine, API): the old rule. There is nobody whose right to use
+  the lead could be checked, and a routine would turn "may use the lead once" into a standing
+  read of the member's systems.
+
+**Readers of the relation.** The consultation broker is the one run-time reader, through two
+questions the bootstrap hands it: "does A lead B?" and "which lead → member pairs exist?".
+`middleware/test/agentTeams.test.ts` holds both and still refuses any other reader.
+
+### Consequences
+
+- 🟢 **Good:** a team works after one step, and only the members hold the systems.
+- 🟢 **Good:** the lead can decide on what its team reports; the person still sees who said what.
+- 🔴 **Accepted risk — the assignment opens access.** Making an agent a member of a team gives
+  everybody who may use the lead what the member delivers with its own rights, although they may
+  not address the member. The operator UI must say so where the assignment is made, and the
+  assignment is audited on both agents (`agent.team_change`). A prompt-injected or careless lead
+  can make its member read and show data to the people in the room; the bound is the member's own
+  grants and the audience floor.
+- 🔴 **Accepted risk — one more model reads the answer.** Figures and statements from the
+  member's systems reach the lead's model. Values the member's shield masked do not; free text the
+  member's model wrote itself is checked by detectors, which can miss a name when no name detector
+  is configured.
+- 🔴 **Bad (accepted):** in a shared room on a channel whose roster carries no e-mail address
+  (Discord, Telegram), a lead that is available to named people only gets no team consultation.
+- 🔴 **Bad (accepted):** "empty `allowed_capabilities`" means "nothing" outside a team and is not
+  read inside one. An operator who wants to narrow a member narrows the member's own grants.
+- 🔴 **Bad (accepted):** what the lead read joins its turn's labels. Asking a second member after
+  the first answered is refused when the second may not receive the first one's source (ADR-0019,
+  unchanged); calls made in one step are not affected.
+- ⚪ **Neutral:** `consultation.ready` of the team routes is true for every member and carries
+  `by: 'team'`; the three flags remain as facts about an explicit grant.
+
+## Pros and Cons of the Options
+
+### A — Keep ADR-0018
+
+- 🟢 No agent reaches data through a colleague.
+- 🔴 The lead holds, and can query, exactly what the operator wanted it not to hold.
+
+### B — A field on the grant
+
+- 🟢 The widening is per pair and per capability, and lives where grants live.
+- 🔴 A fourth setting per member; the owner asked for the assignment to be enough.
+
+### C — The team assignment is the permission
+
+- 🟢 Matches how the operator thinks: rights at the member, access through the arrangement.
+- 🔴 An org-chart edge carries access; kept bounded by the conditions above and said in the UI.
+
+## More Information
+
+- Code: `middleware/src/consultation/consultationBroker.ts` (`asksOwnTeam`, `roomMayUseLead`,
+  `TEAM_CONSULTATION_TERMS`, `LEAD_READS_MEMBER_ANSWER`),
+  `middleware/packages/harness-orchestrator/src/consultation/{consultTool,readableContribution}.ts`,
+  `…/orchestrator.ts` (the `consult` result in `dispatchTool`), `…/identityGuard/llmJudge.ts`,
+  `middleware/src/routes/operatorAgentTeams.ts` (`ConsultationReadiness`), wiring in
+  `middleware/src/index.ts`.
+- Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
+  `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
+- Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

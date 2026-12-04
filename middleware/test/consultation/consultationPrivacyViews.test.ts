@@ -23,11 +23,24 @@ import type { LlmProvider, LlmRequest, LlmResponse } from '@idaria/llm-provider'
 import { InMemoryGrantStore, makePrincipal, type Principal } from '@idaria/channel-sdk';
 import type { KnowledgeGraph } from '@idaria/plugin-api';
 import { InMemoryKnowledgeGraph } from '@idaria/knowledge-graph-inmemory';
-import { MemberBaselineGrantStore, NativeToolRegistry, Orchestrator, fieldCapability, turnContext } from '@idaria/orchestrator';
+import {
+  MemberBaselineGrantStore,
+  NativeToolRegistry,
+  Orchestrator,
+  fieldCapability,
+  runAsRoutedSender,
+  turnContext,
+} from '@idaria/orchestrator';
 
 import { createConsultationBroker, type ConsultRegistryEntry } from '../../src/consultation/consultationBroker.js';
 import type { ConsultationGrant } from '../../src/consultation/consultationStore.js';
-import { RAW_EMAIL, countingService, echoingProvider, textResponse } from '../_helpers/privacyEgressHarness.js';
+import {
+  RAW_EMAIL,
+  SURROGATE_EMAIL,
+  countingService,
+  echoingProvider,
+  textResponse,
+} from '../_helpers/privacyEgressHarness.js';
 import { toolResultContents } from '../_helpers/replayTurnFixture.js';
 import { webPersonaDelivery } from '../_helpers/contributionDelivery.js';
 
@@ -117,10 +130,12 @@ function grants(denied?: string): MemberBaselineGrantStore {
 }
 
 /** Anna consults Ben; both run with the real shield. `denied` loses the field right. */
-async function consultation(opts: { readonly denied?: string; readonly group?: boolean } = {}) {
+async function consultation(
+  opts: { readonly denied?: string; readonly group?: boolean; readonly team?: boolean; readonly leadReads?: boolean } = {},
+) {
   const bRequests: string[] = [];
   const ben = new Orchestrator({
-    provider: echoingProvider(bRequests, (email) => `Ich kenne ${email} aus dem Vertrieb`),
+    provider: echoingProvider(bRequests, (email) => `Ich kenne ${email} aus dem Vertrieb, das sind 68 Vorgänge`),
     model: 'test',
     maxTokens: 1024,
     maxToolIterations: 3,
@@ -150,6 +165,10 @@ async function consultation(opts: { readonly denied?: string; readonly group?: b
       listActivePairs: async () => [{ fromSlug: 'anna', toSlug: 'ben' }],
     },
     getRegistry: () => registry,
+    // ADR-0387 — Anna leads Ben, and the person asking may address Ben.
+    isAvailableTo: () => true,
+    ...(opts.team ? { leadsMember: async () => true } : {}),
+    ...(opts.leadReads !== undefined ? { leadReadsMemberAnswer: opts.leadReads } : {}),
   });
   await broker.refresh();
   const aRequests: string[] = [];
@@ -230,5 +249,44 @@ describe('consultation views with the privacy shield active (criterion 3)', () =
     // Control: the same room where everyone may know it gets the restored value.
     const restored = await run(undefined);
     assert.ok(restored.result.contributions?.[0]?.text.includes(RAW_EMAIL), 'restored when everyone may know it');
+  });
+
+  describe('ADR-0387: a lead reads what a member of its team answered, masked', () => {
+    const PERSON = { channelType: 'web', principal: 'user:u-anna' } as const;
+    const ask = async (opts: { readonly team: boolean; readonly leadReads?: boolean }) => {
+      const { anna, aRequests, bRequests } = await consultation(opts);
+      const result = await runAsRoutedSender(PERSON, () =>
+        anna.runTurn({ userMessage: `Was wissen wir über ${RAW_EMAIL} heute`, sessionScope: 's-anna', userId: 'u-anna' }),
+      );
+      const [consultResult] = toolResultContents(JSON.parse(aRequests[1] ?? '{}') as LlmRequest);
+      return { result, aRequests, bRequests, consultResult: consultResult ?? '' };
+    };
+
+    it('figures and statements are readable, protected values are placeholders, the person gets the real answer', async () => {
+      const { result, aRequests, bRequests, consultResult } = await ask({ team: true });
+      const [contribution] = result.contributions ?? [];
+      assert.equal(contribution?.status, 'delivered');
+      assert.ok(contribution?.text.includes(RAW_EMAIL), 'the person sees the real value in Ben\'s own message');
+      assert.ok(contribution?.text.includes('68 Vorgänge'));
+
+      assert.ok(consultResult.startsWith('[readable contribution c1 from Ben'), consultResult.slice(0, 80));
+      assert.ok(consultResult.includes('aus dem Vertrieb, das sind 68 Vorgänge'), 'the lead can read the statement');
+      assert.ok(consultResult.includes('[masked:'), 'the protected value is a placeholder');
+      assert.ok(!SURROGATE_EMAIL.test(consultResult), 'no pseudonym of Ben\'s turn reaches the lead');
+      assert.ok(aRequests.every((r) => !r.includes(RAW_EMAIL)), "the lead's model never gets the real value");
+      assert.ok(bRequests.every((r) => !r.includes(RAW_EMAIL)), "the member's model neither");
+    });
+
+    it('outside a team the contribution is interned whole, as before', async () => {
+      const { consultResult } = await ask({ team: false });
+      assert.ok(consultResult.startsWith('[contribution c1 from Ben'));
+      assert.ok(!consultResult.includes('68 Vorgänge'), 'the lead cannot read it');
+    });
+
+    it('with reading switched off the lead gets the header only', async () => {
+      const { result, consultResult } = await ask({ team: true, leadReads: false });
+      assert.ok(result.contributions?.[0]?.text.includes('68 Vorgänge'), 'the person still gets it');
+      assert.match(consultResult, /^\[contribution c1 from Ben: .*You cannot read it\..*\]$/);
+    });
   });
 });

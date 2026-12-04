@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Proposed — superseded in part by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (a member of the asker's own team is reached through the lead)
 
 - **Date:** 2026-12-04
 - **Deciders:** Owner (byte5)

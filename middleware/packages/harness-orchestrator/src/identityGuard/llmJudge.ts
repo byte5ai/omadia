@@ -83,6 +83,7 @@ function system(request: IdentityJudgeRequest): string {
     "- the agent states, quotes or paraphrases what a colleague said, thinks, recommends or decided (\"Mira thinks …\", \"according to Mira …\"), also without the name, by a pronoun or a role (\"He recommends …\", \"Der Kollege meint …\").",
     'Answer PASS for everything else, including plain mentions such as "Mira can help with that, write to her",',
     'the bare fact that a colleague was asked or has answered, without what it said ("Mira has answered you directly"),',
+    'the agent\'s own assessment or decision that builds on a colleague\'s message without restating it ("On that basis I decide …", "Given the figures above, that is uncritical"),',
     `the agent introducing itself as "${speakerName}" and saying that it is an AI.`,
     'Reply with exactly one word: PASS or BLOCK.',
   ].join('\n');

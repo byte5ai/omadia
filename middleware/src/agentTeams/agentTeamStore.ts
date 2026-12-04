@@ -3,8 +3,10 @@
  * co-invitations (`conversation_team_invites`), migration 0130. Postgres only.
  *
  * A team is a named, directed relation lead → member. It is read by the
- * operator routes (org chart) and by the co-invitation, and by nothing that
- * decides about a turn; `test/agentTeams.test.ts` holds that.
+ * operator routes (org chart), by the co-invitation, and by the consultation
+ * broker for one question: does the asking agent lead the asked one directly
+ * (ADR-0387)? Nothing else that decides about a turn reads it;
+ * `test/agentTeams.test.ts` holds that.
  */
 
 import type { Pool } from 'pg';

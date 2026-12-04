@@ -762,6 +762,7 @@ import { currentDispatchCaller, looksUnauthorized, turnContext } from '@idaria/o
 import { mcpReadToolInvoker } from './triggers/mcpReadTool.js';
 import { ConsultationStore } from './consultation/consultationStore.js';
 import { AgentTeamStore } from './agentTeams/agentTeamStore.js';
+import { teamPairsOf } from './agentTeams/teamView.js';
 import { TeamCoInvite } from './agentTeams/teamCoInvite.js';
 import {
   KERNEL_TEAMS_CO_INVITE_OWNER,
@@ -1829,20 +1830,32 @@ async function main(): Promise<void> {
       new ManagementRouter({ view }).isAvailable(agent, sender)
     );
   };
+  // ADR-0384 / ADR-0386 / ADR-0387 — agent teams: read by the operator
+  // routes, by the co-invitation, and by the consultation broker for two
+  // questions: does the asking agent lead the asked one, and which pairs is
+  // `consult` offered for.
+  const agentTeamStore = new AgentTeamStore(() => serviceRegistry.get<Pool>('graphPool'));
+  const leadPairsBySlug = (edges: Parameters<typeof teamPairsOf>[0]): ReturnType<typeof teamPairsOf> => {
+    const view = serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry')?.routingView();
+    return teamPairsOf(edges, (id) => {
+      const agent = view?.agentById(id);
+      return agent && !agent.deleted ? agent.slug : undefined;
+    });
+  };
   const consultationBroker = createConsultationBroker({
     store: consultationStore,
     getDelivery: () => contributionDeliveryRef.current,
     // The same availability routing applies (spec 2042 §5.3).
     isAvailableTo: isAgentAvailableTo,
+    leadsMember: async (lead, member) => (await agentTeamStore.leadOf(member))?.leadAgentId === lead,
+    listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
     log: (m) => console.log(m),
   });
   serviceRegistry.provide('discretion', discretionStore);
-  // ADR-0384 / ADR-0386 — agent teams, and the co-invitation of a team when
-  // its lead's own bot is added to a conversation. The team is read here and
-  // by the operator routes, and by nothing that decides about a turn.
-  const agentTeamStore = new AgentTeamStore(() => serviceRegistry.get<Pool>('graphPool'));
+  // ADR-0386 — the co-invitation of a team when its lead's own bot is added
+  // to a conversation.
   new TeamCoInvite({
     store: agentTeamStore,
     identityOwnerFor: (channelType, channelKey) =>
@@ -5452,6 +5465,7 @@ async function main(): Promise<void> {
       getConfigStore: () => serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
       teamStore: agentTeamStore,
       consultationStore,
+      onTeamChanged: () => consultationBroker.refresh(),
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

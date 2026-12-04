@@ -257,6 +257,18 @@ describe('management router — availability (criterion 40)', () => {
     assert.equal(outcome.kind === 'notice' && outcome.agent?.slug, 'a');
   });
 
+  it('ADR-0387: outside a room it came into with its lead, a member addressed directly needs its own availability', () => {
+    // The team consultation adds no reader of the team to routing: `a` may be
+    // a member of a lead Ben can use, Ben still cannot address `a` here. The
+    // room a member was co-invited into is ADR-0386's exception, not meant here.
+    for (const how of [{ explicitSlug: 'a' }, { explicitAgentId: a.id }] as const) {
+      const outcome = route(snap, { channelType: 'teams', channelKey: 'c', principal: ben, ...how });
+      assert.equal(noticeOf(outcome), 'agent_not_available', JSON.stringify(how));
+    }
+    const own = route(snap, { channelType: 'teams', channelKey: 'c', explicitSlug: 'a' });
+    assert.equal(noticeOf(own), 'agent_not_available');
+  });
+
   it('criterion 40: Anna addressing A in Slack gets the notice naming A, no other agent answers', () => {
     const outcome = route(snap, { channelType: 'slack', channelKey: 'c', principal: anna, explicitSlug: 'a' });
     assert.equal(noticeOf(outcome), 'agent_not_available');

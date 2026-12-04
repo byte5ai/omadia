@@ -335,6 +335,7 @@ import {
 import { conversationContextKey, once, ownerContextKey, readersFromAudience } from './discretion/turnSetup.js';
 import { withReplayedAnswerNote } from './replayedAnswerNote.js';
 import { announcesFileBuild } from './fileAnnouncement.js';
+import { redactReadableContribution } from './consultation/readableContribution.js';
 import {
   consultationAllowsTool,
   consultationToolRefusal,
@@ -10750,6 +10751,14 @@ export class Orchestrator {
         // merely carries the name.
         const isKernelConsult = this.consultTool !== undefined && this.domainToolsByName.get(name) === this.consultTool;
         const contribution = isKernelConsult ? splitContributionModelText(result) : undefined;
+        // ADR-0387 — a contribution A's model does not get, and one it may
+        // read: redacted by this turn's shield, or interned whole below when
+        // the shield cannot vouch for the text.
+        if (contribution?.body.trim() === '') return contribution.header;
+        if (contribution?.readable === true) {
+          const readable = await redactReadableContribution(privacy, name, contribution.body);
+          if (readable !== undefined) return `${contribution.header}\n\n${readable}`;
+        }
         const v4 = await privacy.internToolResultV4({
           toolName: name,
           rawResult: contribution?.body ?? result,

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — superseded in part by [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) (delivery: a consulted agent answers through its own identity, or is not consulted)
+Accepted — superseded in part by [ADR-0379](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) (delivery: a consulted agent answers through its own identity, or is not consulted) and by [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) (a lead asking a direct member of its team: no grant, the member's own rights)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77
