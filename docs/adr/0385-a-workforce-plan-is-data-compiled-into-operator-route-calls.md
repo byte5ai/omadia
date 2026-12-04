@@ -165,6 +165,12 @@ Chosen option: **A**.
   plan ran is not warned, as with agent creation and templates today.
 - 🔴 **Bad:** The step list is a contract between kernel and client: a route that changes its body
   must change the compile with it (`middleware/test/workforcePlan.test.ts` pins the bodies).
+- 🔴 **Bad (open point):** The usage ledger records a plan's model call by its source
+  (`workforce-plan`), model and tokens, but not the operator job or the operator who started it:
+  `token_usage` has no column for either, and `session_id` and `turn_id` are empty outside a
+  turn. That holds for every model call outside a turn (the kernel's `identity-guard` rows are
+  the same), so it is not solved here; who generated a plan is in the audit entry
+  `workforce.plan_generate`.
 - ⚪ **Neutral:** Removing and renaming through a plan, other archetypes and channel bots are not
   part of version 1.
 
