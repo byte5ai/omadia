@@ -76,3 +76,11 @@ chat, and Teams reported the lead's removal, which ended the room. Two changes c
 person's own chat with the lead brings nobody along (it used to record two failures), and a
 removal Teams could not confirm is asked again after one and five minutes instead of being left
 to the operator.
+
+**After the check (2026-12-04).** A colleague whose bot is in a Teams channel counts as present
+in every thread of that channel, so a lead can ask its team in a thread right after the team
+came along; it used to answer that the colleague is not in the chat until somebody had addressed
+that colleague there. And when the Microsoft 365 connector (0.13.2) says that Teams lists an app
+but did not remove it, the kernel keeps its record: `DELETE /operator/agents/:slug/teams/:teamId`
+answers 409 `team_install_not_confirmed`, the automatic removal of a co-invited member asks
+again later.

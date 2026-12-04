@@ -122,6 +122,13 @@ Chosen option: **A**.
    the conversation. It does not speak through the lead's bot.
    - The lead can still **ask** a member of its team (ADR-0387). ADR-0379 applies unchanged:
      the member answers through its own bot, or, where it has none there, is not consulted.
+   - A member that came along is there for that question at once. In Teams a bot that is in a
+     channel counts as present in every thread of that channel
+     (`contributionDelivery.ts`): Teams gives a bot its reference for the channel when the app
+     is added to the team, and the plugin posts into a thread from it. Before, a member could
+     be asked in a thread only after somebody had addressed it there. Other channels of the
+     team have no reference until the bot is addressed in them; there the lead still answers
+     that the colleague is not in the conversation.
    - So on a platform without the capability the operator reads `unsupported` or
      `needs_human` and adds the bots, and until then the team is not there. That is said, not
      papered over.
@@ -166,6 +173,9 @@ Chosen option: **A**.
      five minutes, unless the lead came back. Seen with Teams on 2026-12-04: Graph answered
      "not installed" for a member while the lead's removal from the same team was in progress,
      and removed it a minute later.
+     The Microsoft 365 connector (0.13.2) no longer reports such a removal as done: it confirms
+     absence against the full list of the team and otherwise throws, which the kernel records
+     as "not confirmed" and asks again.
    - **A member leaves:** its own record becomes `ended`. Nothing else changes.
    - **The lead comes back:** `ended` is not settled, so its team is asked for again.
    - Removing a team edge takes no bot out of any room. It ends the exception; the bots stay
