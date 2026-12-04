@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted — amended by [ADR-0391](0391-a-blocked-draft-gets-one-rewrite-before-the-notice.md) (a blocked draft is written once more before the notice goes out)
 
 - **Date:** 2026-11-19
 - **Deciders:** Owner (byte5); spec author iret77

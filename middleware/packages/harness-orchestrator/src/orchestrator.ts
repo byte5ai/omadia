@@ -327,6 +327,7 @@ import { FIELD_WITHHELD_NOTICE, renderedAnswerForAudience } from './privacyAudie
 import { answerWithheldText, withheldCauseOf } from './discretion/disclosure.js';
 import { ToolOutputHold } from './toolOutputHold.js';
 import { currentAnswerRecordGate, withoutAnswer } from './identityGuard/answerRecordGate.js';
+import { IDENTITY_REWRITE_MAX_TURN_MS, identityRewriteInstruction } from './identityGuard/identityRewrite.js';
 import { labelSummary } from './discretion/labels.js';
 import {
   addTurnLabels,
@@ -7104,6 +7105,22 @@ export class Orchestrator {
     return readableFrom.length > 0 ? silenceRecheck(readableFrom) : undefined;
   }
 
+  /**
+   * ADR-0391 — the message the model gets once when the identity guard would
+   * block its draft, or undefined: the draft stands (also when it is silent,
+   * when no guard wraps this turn, when the turn's one rewrite is used, or
+   * when the turn already ran {@link IDENTITY_REWRITE_MAX_TURN_MS}).
+   */
+  private async identityRewriteFor(answer: string, turnStartedAt: number): Promise<string | undefined> {
+    if (answer.trim() === '' || isDeliberateSilence(answer)) return undefined;
+    if (Date.now() - turnStartedAt >= IDENTITY_REWRITE_MAX_TURN_MS || this.turnBudgetExceeded(turnStartedAt)) {
+      return undefined;
+    }
+    const cause = await currentAnswerRecordGate()?.identityRewrite(answer);
+    if (!cause) return undefined;
+    return identityRewriteInstruction(cause, this.offeredToolNames().has(CONSULT_TOOL_NAME));
+  }
+
   /** #332 Layer 3 — synthetic reminder pushed when an obligation is unmet. */
   private obligationReminder(toolName: string): string {
     return (
@@ -7497,6 +7514,8 @@ export class Orchestrator {
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
     let silenceRechecked = false;
+    // ADR-0391 — one rewrite of a draft the identity guard would block.
+    let identityRewritten = false;
 
     const traceCollector = input.sessionScope
       ? new RunTraceCollector({
@@ -7755,6 +7774,19 @@ export class Orchestrator {
             console.log(
               `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
             );
+          }
+          // ADR-0391 — a draft the identity guard would block is written
+          // again, once, with the reason and without the draft's content.
+          const identityRewrite =
+            !finalizeThisIter && !identityRewritten && !responseHasToolUse
+              ? await this.identityRewriteFor(answer, turnStartedAt)
+              : undefined;
+          if (identityRewrite !== undefined) {
+            identityRewritten = true;
+            messages.push({ role: 'user', content: identityRewrite });
+            answerText.reset();
+            console.log(`[identity-guard] rewrite requested agent=${this.agentId} turn=${turnId}`);
+            continue;
           }
           const iterations = iteration + 1;
           const runTrace = traceCollector?.finish({
@@ -8919,6 +8951,10 @@ export class Orchestrator {
     // One forced file-build retry per turn (see fileAnnouncedButNotBuilt).
     let fileForceRetried = false;
     let silenceRechecked = false;
+    // ADR-0391 — one rewrite of a draft the identity guard would block.
+    let identityRewritten = false;
+    /** Net preview characters of the turn's answer so far (ADR-0391 retract). */
+    let previewChars = 0;
     // Issue #506 — generic, tool-agnostic record of which tool(s) already
     // committed a successful side effect THIS turn (a `tool_result` yielded
     // with `isError` falsy). If a LATER exception (a subsequent model call,
@@ -9188,6 +9224,7 @@ export class Orchestrator {
         })) {
           if (ev.type === 'text_delta') {
             streamedChars += ev.text.length;
+            previewChars += ev.text.length;
             yield { type: 'text_delta', text: ev.text };
           } else if (ev.type === 'fallback') {
             // The hop happened before any output: the rest of this turn —
@@ -9224,6 +9261,7 @@ export class Orchestrator {
         // it back now. `done.answer` restores it if nothing follows.
         if (heldBack && streamedChars > 0) {
           yield { type: 'text_retract', chars: streamedChars };
+          previewChars = Math.max(0, previewChars - streamedChars);
         }
 
         if (finalMessage.stop_reason !== 'tool_use') {
@@ -9304,6 +9342,21 @@ export class Orchestrator {
             console.log(
               `[consultation] silence-recheck ${stayedSilent ? 'kept-silent' : 'answered'} agent=${this.agentId} turn=${turnId}`,
             );
+          }
+          // ADR-0391 — see the non-streaming path. The draft leaves the
+          // preview before the rewrite streams.
+          const identityRewrite =
+            !finalizeThisIter && !identityRewritten && !responseHasToolUse
+              ? await this.identityRewriteFor(answer, turnStartedAt)
+              : undefined;
+          if (identityRewrite !== undefined) {
+            identityRewritten = true;
+            messages.push({ role: 'user', content: identityRewrite });
+            answerText.reset();
+            if (previewChars > 0) yield { type: 'text_retract', chars: previewChars };
+            previewChars = 0;
+            console.log(`[identity-guard] rewrite requested agent=${this.agentId} turn=${turnId}`);
+            continue;
           }
           const iterations = iteration + 1;
           const attachments =

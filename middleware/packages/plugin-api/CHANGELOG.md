@@ -8,6 +8,15 @@ Versioning is SemVer over the **exported type surface**. Removing or narrowing
 an exported type, or adding a required member to an interface a plugin
 implements, is a major.
 
+## 1.116.0 — 2026-12-04
+
+Additive (ADR-0391; the lander renumbers if another minor lands first).
+
+- `TurnIdentityGuardVerdict.firstDraft?` — the turn's answer is the agent's one rewrite after the
+  identity guard blocked its first draft: `outcome: 'blocked'`, the `layer`, its `latencyMs` and the
+  deterministic rule as `reason`. The draft's text is kept nowhere. The verdict's own fields then
+  describe the rewrite. Set by the kernel only; a graph backend stores the verdict as before.
+
 ## 1.115.0 — 2026-12-03
 
 No type changes; the meaning of `Contribution` on an answer changes (ADR-0379, channel-sdk 0.3.24).

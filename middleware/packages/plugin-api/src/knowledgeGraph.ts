@@ -1980,6 +1980,17 @@ export interface TurnIdentityGuardVerdict {
   readonly latencyMs: number;
   /** blocked: the deterministic rule, if one; unavailable: timeout | error | no_judge. */
   readonly reason?: string;
+  /**
+   * ADR-0391 — the answer is the agent's one rewrite: the guard blocked its
+   * first draft (layer and rule only; the draft itself is kept nowhere).
+   * `outcome` and `latencyMs` above then describe the rewrite.
+   */
+  readonly firstDraft?: {
+    readonly outcome: 'blocked';
+    readonly layer: 'deterministic' | 'model';
+    readonly latencyMs: number;
+    readonly reason?: string;
+  };
 }
 
 export interface TurnIngest {
