@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-04
 - **Deciders:** Owner (Marcel Wege), Core
