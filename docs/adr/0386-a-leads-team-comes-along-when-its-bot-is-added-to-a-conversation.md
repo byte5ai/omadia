@@ -104,8 +104,11 @@ Chosen option: **A**.
    no message content and no credential.
    - `GET /api/v1/operator/agents/:slug/team/invitations` lists what a lead caused, newest
      first.
-   - A member that is `invited` or `already_present` is not asked for again in that
-     conversation. Any other outcome is tried again on the next `bot_added` of the lead.
+   - A settled row is no proof that the bot is still there: a channel may never report that a
+     bot left (seen with Teams apps removed through Graph, 2026-12-04). So every `bot_added` of
+     the lead asks the channel again for every member; a bot that is there answers
+     `already_present`, and keeps `brought_by_kernel` when the kernel brought it in. A repeated
+     report that changes nothing is not audited.
    - When the bot of a member that was waiting (`needs_human`, `failed`) is added, its row
      becomes `invited`. A member the kernel refused (`not_available`, `no_own_bot`,
      `unsupported`) keeps its row: the channel was never asked for it.

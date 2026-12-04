@@ -65,5 +65,7 @@ kernel dropped its record. Within ten minutes of an install that answer is no lo
 the record, and the automatic removal of a co-invited member records that it could not be
 confirmed. (3) After a restart the index of coupled rooms stayed empty for up to 30 seconds,
 because the first read ran before the database was there. It now retries every two seconds
-until the first load.
-
+until the first load. (4) A member recorded as
+present was never asked for again, although nothing had told the kernel that its bot had been
+removed: Teams reported no removal for apps taken out through Graph. Every `bot_added` of the
+lead now asks the channel again for every member.

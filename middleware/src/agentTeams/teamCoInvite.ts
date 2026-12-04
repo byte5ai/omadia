@@ -209,13 +209,18 @@ export class TeamCoInvite {
     if (members.length === 0) return [];
 
     const outcomes: TeamCoInviteOutcome[] = [];
+    // A platform may report one join more than once: audited when something changed.
+    let changed = false;
     for (const edge of members) {
       const member = this.deps.agentById(edge.memberAgentId);
       if (!member) continue;
       const before = existing.find(
         (record) => record.leadAgentId === lead.id && record.memberAgentId === member.id,
       );
-      if (before && TEAM_INVITE_SETTLED.includes(before.status)) continue;
+      // A settled row is not proof that the bot is still there: a channel may
+      // never report that a bot left. The channel is asked every time; a bot
+      // that is there answers `already_present`.
+      const wasBroughtByKernel = before !== undefined && TEAM_INVITE_SETTLED.includes(before.status) && before.broughtByKernel;
       // Held until the outcome is stored, so the member's own `bot_added`
       // always finds either the running call or its record.
       const flight = this.key(channelType, conversationId, member.id);
@@ -232,18 +237,20 @@ export class TeamCoInvite {
           detail: result.detail,
           inviteUrl: result.inviteUrl,
           invitedBy,
-          // `invited` is the provider's answer to the kernel's own request.
-          broughtByKernel: result.status === 'invited',
+          // `invited` is the provider's answer to the kernel's own request;
+          // a bot the kernel brought in earlier and that is still there stays its own.
+          broughtByKernel: result.status === 'invited' || (result.status === 'already_present' && wasBroughtByKernel),
         });
+        if (!before || before.status !== record.status || before.broughtByKernel !== record.broughtByKernel) {
+          changed = true;
+        }
         outcomes.push({ member, record });
       } finally {
         this.inFlight.delete(flight);
       }
     }
-    if (outcomes.length > 0) {
-      await this.deps.onRoomsChanged?.();
-      await this.auditOutcomes(event, lead, invitedBy, outcomes);
-    }
+    if (outcomes.length > 0) await this.deps.onRoomsChanged?.();
+    if (changed) await this.auditOutcomes(event, lead, invitedBy, outcomes);
     return outcomes;
   }
 

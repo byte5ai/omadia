@@ -461,12 +461,31 @@ describe('team co-invitation', () => {
     assert.equal(t.records.get('management>hr')?.broughtByKernel, false);
   });
 
-  it('does not ask again for a member that is in the conversation', async () => {
-    const t = setup(TEAM);
+  it('asks the channel again when the lead is reported again, and audits only a change', async () => {
+    // Teams reports one join more than once, and a channel may never report
+    // that a bot left: a settled row is no proof the bot is still there.
+    let inRoom = new Set<string>();
+    const t = setup({
+      ...TEAM,
+      provider: async (request) => {
+        if (inRoom.has(request.memberChannelKey)) return { status: 'already_present' };
+        inRoom.add(request.memberChannelKey);
+        return { status: 'invited' };
+      },
+    });
     await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
-    assert.deepEqual(await t.coInvite.onBotAdded(botAdded('bot:mgmt')), []);
-    assert.equal(t.requests.length, 2);
-    assert.equal(t.audits.length, 1);
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    assert.equal(t.requests.length, 4, 'asked both times');
+    assert.equal(t.statusOf('management', 'hr'), 'already_present');
+    assert.equal(t.records.get('management>hr')?.broughtByKernel, true, 'still the bot the kernel brought in');
+    assert.equal(t.audits.length, 2, 'invited, then already present');
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    assert.equal(t.audits.length, 2, 'nothing changed, nothing audited');
+    // The members were taken out behind the kernel's back; the lead is added again.
+    inRoom = new Set();
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt'));
+    assert.equal(t.statusOf('management', 'hr'), 'invited');
+    assert.equal(t.audits.length, 3);
   });
 
   describe('when a bot leaves the room', () => {
