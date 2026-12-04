@@ -76,3 +76,8 @@ bare field name confirms nothing. `available_to_everyone` and a consultation's d
 again when a follow-up changes the capabilities concerned, a grant to an agent everyone may use is
 a warning (`grant_to_agent_for_everyone`), and package texts reach the model cut and marked as
 data.
+
+An empty optional text in a model's answer (`role`, `description`, `instructions`, `area`,
+`language`) states nothing and is dropped; before, an agent without a role made the model copy an
+empty role and the whole answer failed as `workforce.malformed`. The model no longer sees an
+empty `role` in the inventory.
