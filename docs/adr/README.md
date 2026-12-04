@@ -368,9 +368,9 @@ that date.
 | 0381 | [`main` lands through a merge queue](0381-main-lands-through-a-merge-queue.md) | Proposed; activation deferred until measurement | 2026-12-03 |
 | 0382 | [`consult` offers only colleagues available to the asker](0382-consult-offers-only-colleagues-available-to-the-asker.md) | Proposed; Superseded in part by 0387 | 2026-12-04 |
 | 0383 | [The identity judge reads long answers in overlapping windows](0383-the-identity-judge-reads-long-answers-in-overlapping-windows.md) | Proposed | 2026-12-04 |
-| 0384 | [An agent may lead a team of agents, as a named relation without authority](0384-an-agent-may-lead-a-team-of-agents.md) | Proposed | 2026-12-04 |
-| 0386 | [A lead's team comes along when its bot is added to a conversation](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md) | Proposed | 2026-12-04 |
-| 0387 | [A team assignment lets the lead ask its members, who answer with their own rights](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) | Proposed | 2026-12-04 |
+| 0384 | [An agent may lead a team of agents, as a named relation without authority](0384-an-agent-may-lead-a-team-of-agents.md) | Accepted | 2026-12-04 |
+| 0386 | [A lead's team comes along when its bot is added to a conversation](0386-a-leads-team-comes-along-when-its-bot-is-added-to-a-conversation.md) | Accepted | 2026-12-04 |
+| 0387 | [A team assignment lets the lead ask its members, who answer with their own rights](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) | Accepted | 2026-12-04 |
 
 ### The agent model (0012–0022)
 

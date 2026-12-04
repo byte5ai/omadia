@@ -69,8 +69,8 @@ labels stay, and the knowledge is usable again when the member, its grant, or a 
 lead's own returns. Who may read it is unchanged (the conversation label), sources an agent
 read itself carry no mark, and labels stored before this change are not covered. No migration:
 the mark is an optional field in the stored JSON, and a damaged one reads back as unreadable.
-Decided by the task coordinator under the owner's mandate of 2026-12-04, to be confirmed by
-the owner before `main`.
+Decided by the task coordinator under the owner's mandate of 2026-12-04; the owner released
+the landing as a whole after seeing the rule and its live result (ADR-0387 item 9).
 
 ### A lead's answer from remembered team knowledge was withheld by the identity guard
 
