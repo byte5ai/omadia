@@ -137,6 +137,9 @@ Chosen option: **A**.
     member's availability do not apply to that pair (`consult_covered_by_team` says why no step
     exists). A model's answer loses such a pair. Asking outside a team edge keeps points 6 and 9.
     Members stay available to nobody by default; the operator makes the lead available.
+    The instance default agent is the exception (ADR-0366, ADR-0387): a team it leads lets it
+    ask nobody, so such a pair is not covered, the plan warns (`team_lead_is_default_agent`), and
+    the model is told not to make it a lead.
 
 ### Consequences
 

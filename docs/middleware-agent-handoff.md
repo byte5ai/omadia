@@ -189,7 +189,8 @@ src/
   aus `agents[].confirmed_changes` (setzt nur der Operator, `sanitizeModelPlan` leert sie).
   **Team als Erlaubnis (ADR 0387):** Mit `teams: { list, consultationByTeam: true }` im Inventar
   erzeugt der Plan für Leitung → direktes Mitglied keine `consultation.*`-Schritte und keine
-  Warnungen dazu (`consult_covered_by_team`); außerhalb einer Team-Kante gelten die alten Regeln.
+  Warnungen dazu (`consult_covered_by_team`); außerhalb einer Team-Kante gelten die alten Regeln. Leitet der
+  Instanz-Standardagent ein Team, gilt das nicht (ADR 0366): Warnung `team_lead_is_default_agent`.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

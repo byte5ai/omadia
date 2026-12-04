@@ -39,3 +39,6 @@ members; the team step is enough, and the lead gets none of its members' capabil
 
 A persona change to an existing agent is merged in the compile: only the sliders and notes the
 plan states change, the others stay, and the proposal lists just the changed sliders.
+
+A team led by the instance default agent does not let it ask its members (ADR 0366): the plan
+warns (`team_lead_is_default_agent`) instead of counting the pair as covered by the team.

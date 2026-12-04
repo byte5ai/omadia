@@ -7,7 +7,7 @@ import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import { normalizeAgentArea } from '../agents/agentArea.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
-import { teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
+import { instanceDefaultSlug, teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
 import {
   schemaIssues,
   WorkforcePlanSchema,
@@ -140,6 +140,13 @@ function teamIssues(plan: WorkforcePlan, known: ReadonlyMap<string, string>, inv
     const at = `teams.${String(t)}`;
     if (!known.has(team.lead)) issues.push(error('unknown_agent', `${at}.lead`, `"${team.lead}" is neither in the plan nor an agent of this instance`));
     else if (known.get(team.lead) !== STANDARD_ARCHETYPE) issues.push(error('archetype', `${at}.lead`, `"${team.lead}" is not a standard agent`));
+    // ADR-0387, ADR-0366 — the instance default agent stays on the base modules:
+    // the team is recorded, but it does not let this lead ask its members.
+    if (inventory.teamConsultation && team.lead === instanceDefaultSlug(inventory) && team.members.length > 0) {
+      issues.push(
+        warning('team_lead_is_default_agent', `${at}.lead`, `"${team.lead}" is the instance default agent: leading a team does not let it ask its members`),
+      );
+    }
     team.members.forEach((member, m) => {
       const path = `${at}.members.${String(m)}`;
       if (!known.has(member)) {

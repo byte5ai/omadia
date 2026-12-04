@@ -693,6 +693,20 @@ describe('workforce plan: the team is the permission to ask (ADR-0387)', () => {
     assert.ok(codes(outside, inv).includes('warning:workforce.consult_needs_availability'));
   });
 
+  it('does not count the instance default agent as a lead that may ask (ADR-0366)', () => {
+    const led = {
+      version: 1,
+      agents: [{ slug: 'neu', name: 'Neu', description: 'Neu', instructions: 'Antworte.' }],
+      teams: [{ lead: 'assistent', members: ['neu'] }],
+      consultations: [{ from: 'assistent', to: 'neu' }],
+    };
+    const found = codes(led, inv);
+    assert.ok(found.includes('warning:workforce.team_lead_is_default_agent'));
+    assert.equal(found.includes('warning:workforce.consult_covered_by_team'), false);
+    // Without the team rule of the kernel the warning has nothing to say.
+    assert.equal(codes(led, inventory({ teams: [] })).includes('warning:workforce.team_lead_is_default_agent'), false);
+  });
+
   it('drops lead → member from a model answer and tells the model the rule', async () => {
     let system = '';
     const model: WorkforcePlanModel = {

@@ -275,19 +275,29 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
 
 const pairKey = (from: string, to: string): string => `${from}\u0000${to}`;
 
+/** The slug of the instance default agent, or null when the instance names none. */
+export function instanceDefaultSlug(inventory: WorkforceInventory): string | null {
+  return inventory.agents.find((agent) => agent.isInstanceDefault)?.slug ?? null;
+}
+
 /**
  * The pairs lead → direct member, of the instance and of a plan, for which the
- * team is the permission to ask (ADR-0387). Empty on a kernel without it.
+ * team is the permission to ask (ADR-0387). Empty on a kernel without it. The
+ * instance default agent stays on the base modules (ADR-0366) and asks nobody
+ * through a team it leads, so its pairs are not in the set.
  */
 export function teamConsultationPairs(
   inventory: WorkforceInventory,
   planTeams: readonly { readonly lead: string; readonly members: readonly string[] }[],
 ): { has(from: string, to: string): boolean } {
+  const defaultLead = instanceDefaultSlug(inventory);
   const keys = new Set<string>(
     inventory.teamConsultation
       ? [
-          ...(inventory.teams ?? []).map((team) => pairKey(team.lead, team.member)),
-          ...planTeams.flatMap((team) => team.members.map((member) => pairKey(team.lead, member))),
+          ...(inventory.teams ?? []).filter((team) => team.lead !== defaultLead).map((team) => pairKey(team.lead, team.member)),
+          ...planTeams
+            .filter((team) => team.lead !== defaultLead)
+            .flatMap((team) => team.members.map((member) => pairKey(team.lead, member))),
         ]
       : [],
   );
