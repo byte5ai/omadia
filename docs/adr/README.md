@@ -365,7 +365,7 @@ that date.
 | 0378 | [The Teams target directory answers a stale list while it renews, and searches ids only for id-like text](0378-the-teams-target-directory-answers-a-stale-list-while-it-renews.md) | Accepted | 2026-12-03 |
 | 0379 | [A consulted agent answers as itself, or is not consulted](0379-a-consulted-agent-answers-as-itself-or-is-not-consulted.md) | Accepted | 2026-12-03 |
 | 0380 | [Changelog entries are fragments, folded into the changelog by hand](0380-changelog-entries-are-fragments-folded-by-hand.md) | Proposed | 2026-12-03 |
-| 0381 | [`main` lands through a merge queue](0381-main-lands-through-a-merge-queue.md) | Proposed | 2026-12-03 |
+| 0381 | [`main` lands through a merge queue](0381-main-lands-through-a-merge-queue.md) | Proposed; activation deferred until measurement | 2026-12-03 |
 
 ### The agent model (0012–0022)
 
