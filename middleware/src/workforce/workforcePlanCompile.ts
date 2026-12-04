@@ -7,7 +7,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import type { InventoryAgent, InventoryIdentity, WorkforceInventory } from './workforceInventory.js';
-import type { WorkforcePlan, WorkforcePlanAgent } from './workforcePlan.js';
+import { WORKFORCE_IDENTITY_FIELDS, type WorkforceIdentityField, type WorkforcePlan, type WorkforcePlanAgent } from './workforcePlan.js';
 
 export type WorkforceStepKind =
   | 'agent.create'
@@ -88,6 +88,48 @@ function plannedIdentity(agent: WorkforcePlanAgent, stored: InventoryIdentity): 
   };
 }
 
+/** A change a plan proposes to the identity of an agent that exists. */
+export interface WorkforceIdentityProposal {
+  readonly agent: string;
+  readonly field: WorkforceIdentityField;
+  readonly before: unknown;
+  readonly after: unknown;
+  /** The operator confirmed it; only then it is part of a step. */
+  readonly confirmed: boolean;
+}
+
+const proposedFields = (planned: InventoryIdentity, stored: InventoryIdentity): WorkforceIdentityField[] =>
+  WORKFORCE_IDENTITY_FIELDS.filter((field) => !isDeepStrictEqual(planned[field], stored[field]));
+
+/**
+ * The proposed fields that hold a value today. Filling an empty field
+ * overwrites nothing and needs no confirmation: that is also how a run that
+ * stopped after "create agent" continues.
+ */
+const overwrittenFields = (planned: InventoryIdentity, stored: InventoryIdentity): WorkforceIdentityField[] =>
+  proposedFields(planned, stored).filter((field) => stored[field] !== null);
+
+/**
+ * What a plan would overwrite on agents that exist, field by field. A field
+ * the plan states with the stored value is no proposal. Nothing here is
+ * written until the operator confirmed the field (`confirmed_changes`).
+ */
+export function identityProposals(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforceIdentityProposal[] {
+  return plan.agents.flatMap((agent) => {
+    const existing = inventory.agents.find((entry) => entry.slug === agent.slug);
+    if (!existing) return [];
+    const stored = existing.identity ?? EMPTY_IDENTITY;
+    const planned = plannedIdentity(agent, stored);
+    return overwrittenFields(planned, stored).map((field) => ({
+      agent: agent.slug,
+      field,
+      before: stored[field],
+      after: planned[field],
+      confirmed: agent.confirmed_changes.includes(field),
+    }));
+  });
+}
+
 function agentSteps(
   agent: WorkforcePlanAgent,
   existing: InventoryAgent | undefined,
@@ -95,14 +137,21 @@ function agentSteps(
 ): WorkforceStep[] {
   const steps: WorkforceStep[] = [];
   const stored = existing?.identity ?? EMPTY_IDENTITY;
-  const identity = plannedIdentity(agent, stored);
+  const planned = plannedIdentity(agent, stored);
+  // A new agent gets everything the plan states. An agent that exists keeps
+  // every stored value the operator did not confirm to overwrite: a plan
+  // never replaces an identity on its own, whatever a model wrote into it.
+  const changes = existing
+    ? proposedFields(planned, stored).filter((field) => stored[field] === null || agent.confirmed_changes.includes(field))
+    : (Object.keys(planned) as (keyof InventoryIdentity)[]).filter((field) => !isDeepStrictEqual(planned[field], stored[field]));
   // The identity route replaces the whole document, so the step states it in
   // full. For an existing agent it names the revision it was read at
   // (ADR-0216): an identity someone edited since is a 409, not overwritten.
-  if (!isDeepStrictEqual(identity, stored)) {
-    const changes = (Object.keys(identity) as (keyof InventoryIdentity)[]).filter(
-      (field) => !isDeepStrictEqual(identity[field], stored[field]),
-    );
+  if (changes.length > 0) {
+    const identity: InventoryIdentity = {
+      ...stored,
+      ...Object.fromEntries(changes.map((field) => [field, planned[field]])),
+    };
     steps.push({
       id: `agent.identity:${agent.slug}`,
       kind: 'agent.identity',

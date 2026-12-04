@@ -21,7 +21,7 @@ import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import { createOperatorWorkforceRouter } from '../src/routes/operatorWorkforce.js';
 import type { InventoryAgent, WorkforceInventory } from '../src/workforce/workforceInventory.js';
 import { checkWorkforcePlan, hasBlockingIssue } from '../src/workforce/workforcePlanCheck.js';
-import { compileWorkforcePlan, teamMemberRequest, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
+import { compileWorkforcePlan, identityProposals, teamMemberRequest, type WorkforceStep } from '../src/workforce/workforcePlanCompile.js';
 import {
   extractJsonObject,
   generateWorkforcePlan,
@@ -354,7 +354,19 @@ describe('workforce plan: compile', () => {
         }),
       ],
     });
-    const plan = checked({ version: 1, agents: [{ slug: 'buchhaltung', name: 'Berta', instructions: 'Neu', capabilities: [ODOO] }] }, inv);
+    const raw = { slug: 'buchhaltung', name: 'Berta', instructions: 'Neu', persona: { axes: { formality: 20 } }, capabilities: [ODOO] };
+    // Nothing of an existing identity is overwritten until the operator confirmed the field.
+    const proposed = checked({ version: 1, agents: [raw] }, inv);
+    assert.deepEqual(ids(compileWorkforcePlan(proposed, inv)), [`agent.capability:buchhaltung:${ODOO}`]);
+    assert.deepEqual(
+      identityProposals(proposed, inv).map((p) => [p.field, p.before, p.after, p.confirmed]),
+      [
+        ['instructions', 'Alt', 'Neu', false],
+        ['persona', { axes: { formality: 80 } }, { axes: { formality: 20 } }, false],
+      ],
+    );
+    // A confirmed field is written; the unconfirmed one keeps its stored value.
+    const plan = checked({ version: 1, agents: [{ ...raw, confirmed_changes: ['instructions'] }] }, inv);
     const steps = compileWorkforcePlan(plan, inv);
     assert.deepEqual(ids(steps), ['agent.identity:buchhaltung', `agent.capability:buchhaltung:${ODOO}`]);
     assert.deepEqual(steps[0]?.request?.body, {
@@ -638,5 +650,16 @@ describe('workforce plan: agent templates of a capability', () => {
     assert.deepEqual(codes(planned({ capability: ODOO, id: 'nope' }), withTemplate), ['warning:workforce.unknown_template']);
     // A template of a capability the agent does not get is no starting point either.
     assert.deepEqual(codes(planned({ capability: ODOO, id: 'accountant' }, []), withTemplate), ['warning:workforce.unknown_template']);
+  });
+});
+
+describe('workforce plan: a model never overwrites an existing identity', () => {
+  it('confirms no change in a model answer and keeps what the operator confirmed in the draft', () => {
+    const answer = { version: 1, agents: [{ slug: 'hr', name: 'HR', instructions: 'Neu', confirmed_changes: ['instructions', 'persona'] }] };
+    const fresh = sanitizeModelPlan(answer, inventory()) as { agents: { confirmed_changes: string[] }[] };
+    assert.deepEqual(fresh.agents[0]?.confirmed_changes, []);
+    const draft = checked({ version: 1, agents: [{ slug: 'hr', name: 'HR', instructions: 'Neu', confirmed_changes: ['instructions'] }] });
+    const followUp = sanitizeModelPlan(answer, inventory(), draft) as { agents: { confirmed_changes: string[] }[] };
+    assert.deepEqual(followUp.agents[0]?.confirmed_changes, ['instructions']);
   });
 });

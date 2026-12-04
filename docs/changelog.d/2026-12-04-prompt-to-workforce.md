@@ -25,3 +25,10 @@ An agent of a plan may start from an agent template its capability plugin ships
 (`agents[].template`, `{ capability, id }`): the model takes the template's persona and
 instructions as a base and adapts them; the plan names the template so the operator sees where
 the personality comes from. The steps write the plan's own fields only.
+
+A plan does not overwrite the identity of an agent that exists on its own. What it would replace
+comes back as `proposals` (field, stored value, planned value); only fields the operator
+confirmed (`agents[].confirmed_changes`) become part of an identity step, and a model's answer
+confirms none. The model is told to leave fields of existing agents alone unless the request
+means them, and to grant a capability only to the agent that needs it, never to a team's lead
+because a member holds it.

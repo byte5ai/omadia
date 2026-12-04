@@ -34,6 +34,10 @@ const slug = z
   .max(64)
   .regex(AGENT_SLUG_RE, 'lowercase letters, digits and hyphens; no hyphen at the start or end');
 
+/** The identity fields a plan can state, in the identity route's names. */
+export const WORKFORCE_IDENTITY_FIELDS = ['short_description', 'long_description', 'instructions', 'language', 'persona'] as const;
+export type WorkforceIdentityField = (typeof WORKFORCE_IDENTITY_FIELDS)[number];
+
 export const WorkforcePlanAgentSchema = z
   .object({
     /** The agent's key. A slug the instance already has makes this entry a change. */
@@ -56,6 +60,13 @@ export const WorkforcePlanAgentSchema = z
      * from; the plan's own fields are what gets written.
      */
     template: z.object({ capability: text(214), id: text(120) }).strict().optional(),
+    /**
+     * For an agent that exists: the identity fields the operator confirmed to
+     * overwrite. A plan proposes changes to an existing identity; only the
+     * confirmed ones become a step. A plan a model wrote confirms none
+     * (`sanitizeModelPlan`). Without meaning for a new agent.
+     */
+    confirmed_changes: z.array(z.enum(WORKFORCE_IDENTITY_FIELDS)).max(WORKFORCE_IDENTITY_FIELDS.length).default([]),
     /**
      * Only the operator turns this on, in the preview. A plan a model wrote
      * always carries `false` (`sanitizeModelPlan`).

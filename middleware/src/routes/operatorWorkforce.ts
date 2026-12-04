@@ -21,7 +21,9 @@ import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditL
 import { checkWorkforcePlan, hasBlockingIssue } from '../workforce/workforcePlanCheck.js';
 import {
   compileWorkforcePlan,
+  identityProposals,
   type WorkforceCompileOptions,
+  type WorkforceIdentityProposal,
   type WorkforceStep,
 } from '../workforce/workforcePlanCompile.js';
 import {
@@ -59,6 +61,8 @@ interface WorkforcePlanResponse {
   readonly issues: readonly WorkforcePlanIssue[];
   /** Empty while an issue blocks the plan. */
   readonly steps: readonly WorkforceStep[];
+  /** What the plan would overwrite on agents that exist; only confirmed fields are in a step. */
+  readonly proposals: readonly WorkforceIdentityProposal[];
   /** What the preview says about each capability the plan names. */
   readonly capabilities: readonly WorkforcePlanCapability[];
 }
@@ -80,6 +84,7 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     plan,
     issues,
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
+    proposals: plan ? identityProposals(plan, inventory) : [],
     capabilities: inventory.capabilities
       .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))
       .map(({ id, name, kind, writes, unavailable, state, templates }) => ({

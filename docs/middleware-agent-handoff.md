@@ -184,6 +184,9 @@ src/
   **Vorlagen:** Bringt ein Fähigkeits-Plugin Agenten-Vorlagen mit (`agent_templates`), stehen sie
   im Inventar; das Modell darf einen Agenten von einer Vorlage einer ihm gewährten Fähigkeit aus
   starten und nennt sie in `agents[].template`. Geschrieben werden nur die Felder des Plans.
+  **Bestehende Agenten:** Ein Plan überschreibt keinen gespeicherten Identitätswert von sich aus.
+  Vorschläge stehen als `proposals` (Feld, alt, neu) in der Antwort; geschrieben werden nur Felder
+  aus `agents[].confirmed_changes` (setzt nur der Operator, `sanitizeModelPlan` leert sie).
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
