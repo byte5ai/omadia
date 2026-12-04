@@ -99,6 +99,7 @@ describe('agent teams: who reads the relation', () => {
   const TEAM_ACCESS: readonly RegExp[] = [
     /\bagent_team_members\b/,
     /\bconversation_team_invites\b/,
+    /\bconversation_agent_presence\b/,
     /\bAgentTeamStore\b/,
     /\bagentTeamStore\b/,
     /\bagentTeams\b/,

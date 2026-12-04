@@ -1,6 +1,6 @@
 /**
  * ADR-0384 / ADR-0386 — agent teams (`agent_team_members`) and the record of
- * co-invitations (`conversation_team_invites`), migrations 0130–0132. Postgres
+ * co-invitations (`conversation_team_invites`), migrations 0130–0133. Postgres
  * only. An agent may have several leads; the relation is acyclic.
  *
  * A team is a named, directed relation lead → member. It is read by the
@@ -52,6 +52,16 @@ export interface TeamInviteRecord {
   readonly broughtByKernel: boolean;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+}
+
+/** A room an agent's own bot was added to (migration 0133). Read by the co-invitation only. */
+export interface AgentRoomPresence {
+  readonly channelType: string;
+  readonly conversationId: string;
+  readonly scopeId: string | null;
+  readonly agentId: string;
+  /** The routing principal of the person who added the bot; `null` = the channel did not say. */
+  readonly addedBy: string | null;
 }
 
 export type TeamInviteInput = Omit<TeamInviteRecord, 'createdAt' | 'updatedAt'>;
@@ -423,6 +433,56 @@ export class AgentTeamStore {
       [leadAgentId, memberAgentId, detail],
     );
     return rows.map(mapInvite);
+  }
+
+  // ── the rooms an agent's own bot is in (ADR-0386, migration 0133) ─────
+
+  /** The agent's own bot was added to a room; a row that had ended is reopened. */
+  async notePresence(presence: AgentRoomPresence): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO conversation_agent_presence (channel_type, conversation_id, scope_id, agent_id, added_by)
+       VALUES ($1, $2, $3, $4, $5)
+       ON CONFLICT (channel_type, conversation_id, agent_id) DO UPDATE
+         SET scope_id = EXCLUDED.scope_id, added_by = EXCLUDED.added_by, updated_at = now(), ended_at = NULL`,
+      [presence.channelType, presence.conversationId, presence.scopeId, presence.agentId, presence.addedBy],
+    );
+  }
+
+  /** The rooms the agent's own bot is in, newest first (bounded). */
+  async presenceOf(agentId: string): Promise<readonly AgentRoomPresence[]> {
+    const { rows } = await this.pool.query<{
+      channel_type: string;
+      conversation_id: string;
+      scope_id: string | null;
+      agent_id: string;
+      added_by: string | null;
+    }>(
+      `SELECT channel_type, conversation_id, scope_id, agent_id, added_by
+         FROM conversation_agent_presence
+        WHERE agent_id = $1 AND ended_at IS NULL
+        ORDER BY updated_at DESC
+        LIMIT ${MAX_INVITES_LISTED}`,
+      [agentId],
+    );
+    return rows.map((row) => ({
+      channelType: row.channel_type,
+      conversationId: row.conversation_id,
+      scopeId: row.scope_id,
+      agentId: row.agent_id,
+      addedBy: row.added_by,
+    }));
+  }
+
+  /** The agent's bot left: in these rooms, or (no rooms given) everywhere. */
+  async endPresence(agentId: string, room?: { readonly channelType: string; readonly rooms: readonly string[] }): Promise<void> {
+    if (room && room.rooms.length === 0) return;
+    await this.pool.query(
+      `UPDATE conversation_agent_presence
+          SET ended_at = now(), updated_at = now()
+        WHERE agent_id = $1 AND ended_at IS NULL
+          AND ($2::text IS NULL OR (channel_type = $2 AND (scope_id = ANY($3::text[]) OR conversation_id = ANY($3::text[]))))`,
+      [agentId, room?.channelType ?? null, room?.rooms ?? []],
+    );
   }
 
   /** The co-invitations a lead caused, newest first (bounded). */

@@ -18,7 +18,7 @@ import type {
 } from '@idaria/channel-sdk';
 
 import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
-import type { TeamEdge, TeamInviteInput, TeamInviteRecord } from '../src/agentTeams/agentTeamStore.js';
+import type { AgentRoomPresence, TeamEdge, TeamInviteInput, TeamInviteRecord } from '../src/agentTeams/agentTeamStore.js';
 import { TEAM_INVITE_ACTOR, TeamCoInvite, type TeamCoInviteDeps } from '../src/agentTeams/teamCoInvite.js';
 
 const CHANNEL = 'testchat';
@@ -46,6 +46,7 @@ interface World {
 
 function setup(world: World) {
   const records = new Map<string, TeamInviteRecord>();
+  const presences = new Map<string, AgentRoomPresence>();
   const clock = { now: 1_000_000 };
   const requests: CoInviteRequest[] = [];
   const removals: CoInviteRequest[] = [];
@@ -58,6 +59,17 @@ function setup(world: World) {
       world.teams
         .filter(([lead]) => lead === leadAgentId)
         .map(([lead, member]) => ({ leadAgentId: lead, memberAgentId: member, createdBy: 'op', createdAt: new Date(0) })),
+    notePresence: async (presence) => {
+      presences.set(`${presence.conversationId}>${presence.agentId}`, presence);
+    },
+    presenceOf: async (agentId) => [...presences.values()].filter((p) => p.agentId === agentId),
+    endPresence: async (agentId, room) => {
+      for (const [key, p] of presences) {
+        if (p.agentId !== agentId) continue;
+        if (room && !(room.rooms.includes(p.conversationId) || (p.scopeId !== null && room.rooms.includes(p.scopeId)))) continue;
+        presences.delete(key);
+      }
+    },
     invitesIn: async () => [...records.values()],
     invitesOfLead: async (leadAgentId) =>
       [...records.values()].filter((record) => record.leadAgentId === leadAgentId).reverse(),
@@ -175,7 +187,7 @@ function setup(world: World) {
   });
   const statusOf = (lead: string, member: string): string | undefined =>
     records.get(`${lead}>${member}`)?.status;
-  return { coInvite, records, requests, removals, audits, statusOf, clock, roomChanges: () => roomChanges };
+  return { coInvite, records, presences, requests, removals, audits, statusOf, clock, roomChanges: () => roomChanges };
 }
 
 function botAdded(botChannelKey: string | undefined, overrides: Partial<BotAddedEvent> = {}): BotAddedEvent {
@@ -704,7 +716,7 @@ describe('team co-invitation', () => {
         // The lead whose request brought the bot in leaves first.
         await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
         assert.equal(t.statusOf('management', 'accounting'), 'ended');
-        assert.deepEqual(t.removals, [], 'the member is still there for finance');
+        assert.equal(t.removals.length, 0, 'the member is still there for finance');
         assert.match(t.records.get('management>accounting')?.detail ?? '', /the member stays, finance still holds it/);
         assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
         assert.equal(t.records.get('finance>accounting')?.broughtByKernel, true, 'the duty to take it out moved on');
@@ -718,7 +730,7 @@ describe('team co-invitation', () => {
         const t = await bothIn();
         await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
         assert.equal(t.statusOf('finance', 'accounting'), 'ended');
-        assert.deepEqual(t.removals, []);
+        assert.equal(t.removals.length, 0);
         assert.equal(t.records.get('management>accounting')?.broughtByKernel, true);
         await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
         assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
@@ -728,7 +740,7 @@ describe('team co-invitation', () => {
         const t = await bothIn();
         await t.coInvite.memberLeftTeam('management', 'accounting');
         assert.equal(t.statusOf('management', 'accounting'), 'ended');
-        assert.deepEqual(t.removals, []);
+        assert.equal(t.removals.length, 0);
         assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
         await t.coInvite.memberLeftTeam('finance', 'accounting');
         assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
@@ -749,7 +761,7 @@ describe('team co-invitation', () => {
         await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
         await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
         await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
-        assert.deepEqual(t.removals, []);
+        assert.equal(t.removals.length, 0);
       });
     });
 
@@ -901,6 +913,69 @@ describe('team co-invitation', () => {
       teams.push(['accounting', 'clerk']);
       assert.deepEqual(await chain.coInvite.memberJoinedTeam('accounting', 'clerk'), []);
       assert.equal(chain.statusOf('accounting', 'clerk'), undefined, 'one level only');
+    });
+
+    it('follows a lead that had no member at all when it was added to the room', async () => {
+      const teams: [string, string][] = [];
+      const t = setup({ ...TEAM, teams });
+      assert.deepEqual(await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' })), []);
+      assert.equal(t.records.size, 0, 'no member, no co-invitation record');
+      assert.deepEqual([...t.presences.values()], [
+        { channelType: CHANNEL, conversationId: CONVERSATION, scopeId: 'team-1', agentId: 'management', addedBy: 'user:marta@example.org' },
+      ]);
+      teams.push(['management', 'hr']);
+      await t.coInvite.memberJoinedTeam('management', 'hr');
+      const hr = t.records.get('management>hr');
+      assert.equal(hr?.status, 'invited');
+      assert.equal(hr?.invitedBy, 'user:marta@example.org');
+      assert.equal(hr?.scopeId, 'team-1');
+      assert.equal(hr?.broughtByKernel, true);
+    });
+
+    it('a lead without members: the person must still be allowed to use it, and a lead that left is followed nowhere', async () => {
+      const onlyFor: Record<string, string> = {};
+      const teams: [string, string][] = [];
+      const refused = setup({ ...TEAM, teams, onlyFor });
+      await refused.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      onlyFor['management'] = 'user:someone-else@example.org';
+      teams.push(['management', 'hr']);
+      await refused.coInvite.memberJoinedTeam('management', 'hr');
+      assert.equal(refused.statusOf('management', 'hr'), 'not_available');
+      assert.deepEqual(refused.requests, []);
+
+      for (const leave of ['event', 'uninstall', 'delete'] as const) {
+        const gone: [string, string][] = [];
+        const t = setup({ ...TEAM, teams: gone });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        if (leave === 'event') {
+          await t.coInvite.onMembersRemoved({
+            kind: 'members_removed',
+            channelId: 'test.channel',
+            channelType: CHANNEL,
+            conversationId: 'another-channel',
+            members: [],
+            occurredAt: new Date(0).toISOString(),
+            removedBotChannelKeys: ['bot:mgmt'],
+            scopeId: 'team-1',
+          });
+        } else if (leave === 'uninstall') await t.coInvite.agentLeftRoom(CHANNEL, 'management', ['team-1']);
+        else await t.coInvite.agentLeavesService('management');
+        assert.equal(t.presences.size, 0, leave);
+        gone.push(['management', 'hr']);
+        assert.deepEqual(await t.coInvite.memberJoinedTeam('management', 'hr'), [], leave);
+      }
+    });
+
+    it('a bot that came along with its lead holds no room of its own', async () => {
+      const teams: [string, string][] = [['management', 'accounting']];
+      const t = setup({ teams, bots: { management: 'bot:mgmt', accounting: 'bot:acc', clerk: 'bot:clerk' } });
+      await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+      // The platform reports the member's bot the kernel just brought in.
+      await t.coInvite.onBotAdded(botAdded('bot:acc', { scopeId: 'team-1', addedBy: undefined }));
+      assert.deepEqual([...t.presences.values()].map((p) => p.agentId), ['management']);
+      // A personal chat is no room either.
+      await t.coInvite.onBotAdded(botAdded('bot:clerk', { conversationType: 'direct', conversationId: 'dm' }));
+      assert.deepEqual([...t.presences.values()].map((p) => p.agentId), ['management']);
     });
 
     it('comes back after it had left the team', async () => {

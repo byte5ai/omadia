@@ -32,6 +32,7 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
 const MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0130_agent_teams.sql');
 const ROOMS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0131_team_invite_rooms.sql');
 const MANY_LEADS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0132_agent_teams_many_leads.sql');
+const PRESENCE_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0133_agent_room_presence.sql');
 const SCHEMA = `agentteams_${String(process.pid)}`;
 
 describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
@@ -53,7 +54,7 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
         deleted_at timestamptz,
         config_revisions jsonb NOT NULL DEFAULT '{}'::jsonb
       )`);
-    for (const file of [MIGRATION, ROOMS_MIGRATION, MANY_LEADS_MIGRATION]) {
+    for (const file of [MIGRATION, ROOMS_MIGRATION, MANY_LEADS_MIGRATION, PRESENCE_MIGRATION]) {
       const sql = await readFile(file, 'utf8');
       await pool.query(sql);
       await pool.query(sql);
@@ -320,6 +321,28 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       const after = (await teams.invitesOfLead(id('management'))).find((r) => r.memberAgentId === id('hr'));
       assert.equal(after?.detail, 'lead; the member was taken out with it');
       assert.equal(after?.status, 'ended');
+    });
+
+    it('keeps the rooms an agent\'s own bot is in, until it leaves or is deleted (migration 0133)', async () => {
+      const room = { channelType: 'teams', conversationId: '19:general@thread.tacv2', scopeId: 'team-1', agentId: id('management') };
+      await teams.notePresence({ ...room, addedBy: 'user:marta@example.org' });
+      await teams.notePresence({ ...room, conversationId: 'C1', scopeId: null, channelType: 'slack', addedBy: null });
+      assert.deepEqual(
+        (await teams.presenceOf(id('management'))).map((p) => [p.channelType, p.scopeId, p.addedBy]).sort(),
+        [['slack', null, null], ['teams', 'team-1', 'user:marta@example.org']].sort(),
+      );
+      // Nothing about it makes a coupled room: that needs a member's settled co-invitation.
+      assert.deepEqual(await teams.listCoupledRooms(), []);
+      await teams.endPresence(id('management'), { channelType: 'teams', rooms: ['another-team'] });
+      await teams.endPresence(id('management'), { channelType: 'slack', rooms: ['team-1'] });
+      assert.equal((await teams.presenceOf(id('management'))).length, 2);
+      await teams.endPresence(id('management'), { channelType: 'teams', rooms: ['team-1'] });
+      assert.deepEqual((await teams.presenceOf(id('management'))).map((p) => p.channelType), ['slack']);
+      // Added again by somebody else: the row is reopened with the new person.
+      await teams.notePresence({ ...room, addedBy: 'user:olga@example.org' });
+      assert.equal((await teams.presenceOf(id('management'))).find((p) => p.channelType === 'teams')?.addedBy, 'user:olga@example.org');
+      await teams.endPresence(id('management'));
+      assert.deepEqual(await teams.presenceOf(id('management')), []);
     });
 
     it('says which leads hold a member in a room', async () => {

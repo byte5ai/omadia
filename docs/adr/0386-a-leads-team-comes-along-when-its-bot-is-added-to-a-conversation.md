@@ -203,18 +203,25 @@ Chosen option: **A**.
      same outcomes (`invited`, `already_present`, `no_own_bot`, `needs_human`, `unsupported`,
      `failed`, `not_available`), `brought_by_kernel` as there. Audit `agent.team_invite` with
      `reason: "joined the team"`.
-     - *Which rooms:* the rooms the lead's **own bot was added to**, read from the lead's
-       co-invitation records, unless they ended because the lead left or was deleted. A room
-       the lead merely came along into as another lead's member does not count (one level).
+     - *Which rooms:* the rooms the lead's **own bot was added to**. The kernel records that
+       when it happens, with or without a team (`conversation_agent_presence`, migration
+       0133: conversation, room, agent, the person who added the bot): a room is coupled to
+       an agent from the moment a person brings its bot in, also while it has no member yet.
+       The row ends when the bot leaves the room (reported, or removed by the kernel) or the
+       agent is deleted, and is reopened when the bot is added again. A bot that merely came
+       along with its lead gets no row (one level), nor does a person's own chat. For a room
+       coupled before 0133 the lead's co-invitation records say it, unless they ended
+       because the lead left or was deleted.
+       **The row gives nobody anything:** its one reader is this catch-up. The room
+       exception of item 8 still needs a member's settled co-invitation, and no routing,
+       availability or consultation code reads the table (source guard in
+       `agentTeams.test.ts`).
      - *Who invited:* the person who added the lead to that room, as recorded
        (`invited_by`), and only if that person may still use the lead. Otherwise nobody is
        brought in and the record says why (`not_available`). The operator who edited the
        team is not the inviter.
      - *Several leads:* once per lead and room; a member that is there already is
        `already_present`.
-     - *Known limit:* a lead that was added to a room while it had no member at all left no
-       record of that room, so its first member does not follow it there. The lead has to be
-       added again.
    - **Ends the platform does not report.** The end of a coupling does not depend on how it
      came about; `TeamCoInvite` settles each of these like a reported leave (records `ended`
      with the reason, exception gone at once, bots the kernel brought in taken out with the

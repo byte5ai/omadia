@@ -282,8 +282,11 @@ src/
   Umgekehrt holt `PUT …/team/members/:member` ein neues Mitglied in die Räume nach, in denen
   die Leitung selbst gekoppelt ist (`memberJoinedTeam`): einladende Person ist, wer die Leitung
   dort hinzugefügt hat (`invited_by` im Protokoll) und sie weiter nutzen darf, sonst
-  `not_available` mit Grund. Grenze: eine Leitung, die ohne jedes Mitglied in einen Raum kam,
-  hat dort keine Protokollzeile; ihr erstes Mitglied kommt nicht nach.
+  `not_available` mit Grund. Die Räume eines Agenten hält `conversation_agent_presence`
+  (Migration 0133) fest, auch wenn er noch kein Mitglied hat; die Zeile endet, wenn der Bot den
+  Raum verlässt oder der Agent gelöscht wird. Einziger Leser ist dieses Nachholen: aus der
+  Zeile entsteht keine Ausnahme und keine Erreichbarkeit. Das Löschen eines Agenten ruft
+  denselben `onTeamChanged`-Haken wie die Team-Routen (Broker und Raum-Index folgen sofort).
 
 ### Eigener Bot pro Agent auf jedem Kanal (Spec 2042 §5.3, §8 Punkt 20, S7)
 

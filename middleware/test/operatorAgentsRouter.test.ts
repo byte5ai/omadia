@@ -795,6 +795,9 @@ describe('createOperatorAgentsRouter', () => {
       '/api/v1/operator/agents',
       createOperatorAgentsRouter({
         getConfigStore: () => store as unknown as ConfigStore,
+        onTeamChanged: () => {
+          couplingCalls.push('team changed');
+        },
         teamCoupling: {
           agentLeftRoom: async (channelType: string, agentId: string, rooms: readonly string[]) => {
             couplingCalls.push(`left:${channelType}:${agentId}:${rooms.join(',')}`);
@@ -1170,6 +1173,7 @@ describe('createOperatorAgentsRouter', () => {
 
       assert.equal((await fetch(`${baseUrl}/management`, { method: 'DELETE' })).status, 200);
       assert.deepEqual(teamEdges, [], 'the edges of the deleted lead are gone');
+      assert.equal(couplingCalls.filter((c) => c === 'team changed').length, 1, 'the broker and the rooms are told');
       const afterDelete = await teams();
       assert.deepEqual(afterDelete['hr'], { lead: null, leads: [], members: [] });
       assert.equal(afterDelete['management'], undefined);
@@ -1734,6 +1738,7 @@ describe('createOperatorAgentsRouter', () => {
     const agent = await store.createAgent({ slug: 'management', name: 'Management' });
     const res = await fetch(`${baseUrl}/management`, { method: 'DELETE' });
     assert.equal(res.status, 200);
+    // No team edge went with it, so nobody is told that a team changed.
     assert.deepEqual(couplingCalls, [`service:${agent.id}:before the delete`]);
   });
 

@@ -105,3 +105,7 @@ Owner decision 2026-12-04. Migration `0132_agent_teams_many_leads.sql` drops the
 
 An agent added to a team did not come into the rooms its lead was already in. `PUT …/team/members/:member` now calls `TeamCoInvite.memberJoinedTeam` after answering: the member is brought into every room the lead's own bot was added to, with the outcomes of the first co-invitation. The inviting person is whoever added the lead there (`invited_by` of the record) and must still be allowed to use the lead; otherwise the record says `not_available` and why. Rooms the lead only came along into do not count. Audit `agent.team_invite` with `reason: "joined the team"` (ADR 0386 item 9).
 
+### Coupled room: a lead's rooms are recorded without a team
+
+A lead that was added to a room while it had no member left no record of that room, so its first member did not follow it there. Migration `0133_agent_room_presence.sql` adds `conversation_agent_presence`: the rooms an agent's own bot was added to and by whom, ended when the bot leaves or the agent is deleted. Its only reader is `TeamCoInvite.memberJoinedTeam`; it creates no coupled-room exception and no availability. Deleting an agent whose team edges go now calls the same `onTeamChanged` hook as the team routes. `test/teamCoInvite.test.ts` no longer narrows `removals` to an empty tuple (test typecheck ratchet).
+

@@ -5319,6 +5319,11 @@ async function main(): Promise<void> {
       agentTeams: agentTeamStore,
       onOperatorTeamsInstall: noteOperatorTeamsInstall,
       teamCoupling: teamCoInvite,
+      // A deleted agent's team edges are gone: whom a lead may ask and who is
+      // reached through it in a room follow at once, as after a team edit.
+      onTeamChanged: async () => {
+        await Promise.all([consultationBroker.refresh(), coupledRooms.refresh()]);
+      },
       // #1942 — an assigned plugin whose package is gone shows as such.
       hasPackage: (id: string) => hasPackage(id, packageSources),
       // #2088 — end of service before a disable or a delete; the audit of both.

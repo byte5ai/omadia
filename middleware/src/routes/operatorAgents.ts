@@ -1860,6 +1860,11 @@ export interface OperatorAgentsRouterOptions {
    */
   teamCoupling?: Pick<TeamCoInvite, 'agentLeftRoom' | 'agentLeavesService'> | undefined;
   /**
+   * ADR-0384 — a deleted agent's team edges went with it. Same hook as the
+   * team routes': the consultation broker and the coupled rooms follow at once.
+   */
+  onTeamChanged?: (() => void | Promise<void>) | undefined;
+  /**
    * #2319 / ADR-0290 — the credentials granted to an agent and their declared
    * hosts, listed in its reach as `credential_hosts`. Absent = an empty list.
    */
@@ -2461,6 +2466,7 @@ export function createOperatorAgentsRouter(
           after: null,
         });
       }
+      if (removed.length > 0) await options.onTeamChanged?.();
     } catch (err) {
       console.error('[agent-teams] could not end the teams of a deleted agent:', err instanceof Error ? err.message : err);
     }
