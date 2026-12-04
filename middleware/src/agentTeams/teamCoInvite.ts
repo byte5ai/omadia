@@ -107,9 +107,10 @@ export interface TeamCoInviteDeps {
   readonly emailOfChannelUser?: (channelType: string, user: ChannelUserRef) => Promise<string | undefined>;
   /**
    * The operator who asked the kernel to install this agent into one of these
-   * rooms, as a routing principal, once. Asked only when the channel named no
-   * person the kernel can identify: the platform reports an app, or nobody,
-   * for an install the kernel did itself.
+   * rooms, as a routing principal, once. Asked for every `bot_added` of the
+   * agent's own bot: while the kernel's own install there is running or
+   * recorded, the operator is the inviter even when the channel names a
+   * person (ADR-0389 item 2; Teams may name somebody for an app-only install).
    */
   readonly operatorWhoInstalled?: (
     agentId: string,
@@ -788,10 +789,11 @@ export class TeamCoInvite {
 
   /**
    * An install the kernel did for an operator has that operator as its
-   * inviter. A person the channel identified stays the inviter.
+   * inviter, whatever person the channel names (ADR-0389 item 2): Teams may
+   * name somebody for an app-only install through Graph. Without such an
+   * install the person the channel named stays the inviter.
    */
   private async operatorBehind(leadId: string, event: BotAddedEvent, named: Inviter): Promise<Inviter> {
-    if (named.unidentified === null) return named;
     const rooms = [event.scopeId, event.conversationId].filter((room): room is string => Boolean(room));
     const operator = await this.deps.operatorWhoInstalled?.(leadId, event.channelType ?? '', rooms);
     return operator === undefined ? named : { principal: operator, unidentified: null };

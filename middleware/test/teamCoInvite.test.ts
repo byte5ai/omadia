@@ -368,13 +368,30 @@ describe('team co-invitation', () => {
     assert.equal(elsewhere.statusOf('management', 'hr'), 'not_available');
   });
 
-  it('a person the channel identified stays the inviter, whatever an operator asked for', async () => {
-    const installs = { 'management>team-1': 'user:olga@example.org' };
+  it('an install the kernel did is the operator\'s, whatever person the channel names (ADR-0389 item 2)', async () => {
+    // Teams may name a person for an app-only install through Graph.
+    const installs: Record<string, string> = { 'management>team-1': 'user:olga@example.org' };
     const t = setup({ ...TEAM, onlyFor: { management: 'user:olga@example.org' }, operatorInstalls: installs });
+    await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+    assert.equal(t.statusOf('management', 'hr'), 'invited');
+    assert.equal(t.records.get('management>hr')?.invitedBy, 'user:olga@example.org');
+    assert.equal(t.presences.get('room-1>management')?.addedBy, 'user:olga@example.org');
+    assert.equal(installs['management>team-1'], undefined, 'the note is used up');
+  });
+
+  it('without an install of the kernel the person the channel named is the inviter', async () => {
+    const t = setup({ ...TEAM, onlyFor: { management: 'user:olga@example.org' } });
     await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
     assert.equal(t.statusOf('management', 'hr'), 'not_available');
     assert.equal(t.records.get('management>hr')?.invitedBy, 'user:marta@example.org');
-    assert.equal(installs['management>team-1'], 'user:olga@example.org', 'the note is not used up');
+    // A note for another room is not this install.
+    const elsewhere = setup({
+      ...TEAM,
+      onlyFor: { management: 'user:olga@example.org' },
+      operatorInstalls: { 'management>team-2': 'user:olga@example.org' },
+    });
+    await elsewhere.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+    assert.equal(elsewhere.records.get('management>hr')?.invitedBy, 'user:marta@example.org');
   });
 
   it('never replaces a member that has no bot of its own', async () => {
