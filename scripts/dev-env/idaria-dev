@@ -7,7 +7,7 @@
 #   idaria-dev down                                         stop (data kept)
 #   idaria-dev reset [--kernel …]                           wipe data, start, (teams), seed
 #   idaria-dev seed [--skip-routine]                        create the demo workforce
-#   idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--teams]
+#   idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--lead-for-everyone] [--teams]
 #                                                           create the management team (lead, accounting, HR)
 #   idaria-dev ui <idaria-admin worktree>                   run the admin UI (next dev)
 #   idaria-dev tunnel [setup]                               public HTTPS tunnel (Teams paths only)

@@ -52,7 +52,7 @@ Datenbank-URL.
 | `idaria-dev down` | stoppt, Daten bleiben |
 | `idaria-dev reset [--kernel …]` | löscht beide Volumes, startet neu, verbindet Teams (falls konfiguriert) und spielt den Seed ein |
 | `idaria-dev seed [--skip-routine]` | Seed einspielen oder nachziehen (idempotent) |
-| `idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--teams]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
+| `idaria-dev scenario [--skip-odoo] [--refresh-avatars] [--only-for <slug>=<principal>] [--lead-for-everyone] [--teams]` | Szenario „Geschäftsführung mit Team“ anlegen (idempotent), siehe unten |
 | `idaria-dev ui <idaria-admin-worktree>` | Admin-UI per `next dev` gegen den lokalen Kernel |
 | `idaria-dev status` / `logs [middleware]` / `psql` | Zustand, Logs, SQL-Konsole zum Lesen |
 
@@ -117,9 +117,12 @@ an und ist idempotent. Die Daten stehen oben in der Datei (`SCENARIO`).
 Die Geschäftsführung leitet das Team Buchhalter und HR (ADR 0384). Die Team-Zuordnung ist die
 Rückfrage-Freigabe (ADR 0387): Das Skript setzt für die beiden Kanten weder Schalter noch
 Freigaben und nimmt solche aus früheren Läufen zurück. Ein Mitglied antwortet als es selbst
-(ADR 0379) mit seinen eigenen Rechten; die Leitung hält keine Systeme ihres Teams. Erreichbar
-ist nur die Geschäftsführung (für alle), Buchhalter und HR sind es für niemanden direkt: Man
-erreicht das Team über die Leitung. Auf einem Kernel ohne Team-Beziehung kann die Leitung
+(ADR 0379) mit seinen eigenen Rechten; die Leitung hält keine Systeme ihres Teams. Die
+Geschäftsführung ist kein Erstkontakt: Erreichbar ist sie nur für benannte Personen (der lokale
+Admin, dazu die E-Mail-Adressen aus `IDARIA_DEV_SCENARIO_LEAD_PEOPLE` in `dev.env`) und nur in
+Teams und im Web-Chat. „Für alle, alle Kanäle“ gibt es nur mit dem Schalter
+`--lead-for-everyone`. Buchhalter und HR sind für niemanden direkt erreichbar: Man erreicht
+das Team über die Leitung. Auf einem Kernel ohne Team-Beziehung kann die Leitung
 deshalb niemanden fragen.
 
 Profilbilder: `scripts/dev-env/avatars.mjs` zeichnet je Agent eine schlichte Büste (PNG, ohne

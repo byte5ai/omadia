@@ -8,9 +8,12 @@
 // The team assignment is what lets the lead ask its members (ADR 0387): no
 // consultation switches and no grants are written for the two edges, and the
 // lead holds none of its team's systems. A member answers as itself (ADR 0379)
-// with its own rights. People reach the team through the lead: only the lead
-// is available to everyone, the members to no one directly. On a kernel
-// without the team relation the lead therefore cannot ask anyone.
+// with its own rights. People reach the team through the lead, and the lead is
+// no first responder: it is available to named people only (the local admin
+// for web chat checks, plus IDARIA_DEV_SCENARIO_LEAD_PEOPLE, a comma-separated
+// list of e-mail addresses) and only in Teams and the web chat. The members
+// are available to no one directly. On a kernel without the team relation the
+// lead therefore cannot ask anyone.
 // The Odoo plugins come from the plugin
 // registry and only read; the connection is taken from IDARIA_DEV_ODOO_* in
 // dev.env. `--skip-odoo` builds the agents without them. Each agent gets a
@@ -22,6 +25,9 @@
 //                                   only (e.g. hr=user:someone@example.com); a
 //                                   run without the switch makes it available
 //                                   to everyone again
+//   --lead-for-everyone             the lead is available to everyone in all
+//                                   channels (a shortcut for a check, never
+//                                   the standing state)
 //   --teams                         start the Teams identity of each agent in
 //                                   the team IDARIA_DEV_TEAMS_TEAM_ID (creates
 //                                   Entra apps and bots in the tenant; never
@@ -39,6 +45,7 @@ const ODOO_HR = '@idaria/agent-odoo-hr';
 const PRIVACY_GUARD = '@idaria/plugin-privacy-guard';
 
 const EVERYONE = { everyone: true, channels: null, principals: [] };
+const LEAD_CHANNELS = ['teams', 'web'];
 // Reached through the lead only.
 const NO_ONE = { everyone: false, channels: null, principals: [] };
 
@@ -64,7 +71,7 @@ const SCENARIO = {
         accent_color: '#1F3A5F',
       },
       plugins: [],
-      availability: EVERYONE,
+      availability: 'lead',
     },
     {
       slug: 'buchhalter',
@@ -247,6 +254,14 @@ async function ensureTeam(k, raw, team) {
   return true;
 }
 
+// Who may address the lead: the local admin and the people named in dev.env.
+function leadAvailability(forEveryone) {
+  if (forEveryone) return EVERYONE;
+  const named = (process.env.IDARIA_DEV_SCENARIO_LEAD_PEOPLE ?? '').split(',');
+  const people = [process.env.IDARIA_DEV_ADMIN_EMAIL ?? '', ...named].map((mail) => mail.trim().toLowerCase()).filter(Boolean);
+  return { everyone: false, channels: LEAD_CHANNELS, principals: [...new Set(people)].map((mail) => `user:${mail}`) };
+}
+
 // `--only-for hr=user:someone@example.com`, repeatable.
 function availabilityOverrides(argv) {
   const overrides = new Map();
@@ -277,6 +292,7 @@ async function startTeamsIdentities(k) {
 async function main() {
   const skipOdoo = process.argv.includes('--skip-odoo');
   const withTeams = process.argv.includes('--teams');
+  const leadForEveryone = process.argv.includes('--lead-for-everyone');
   const onlyFor = availabilityOverrides(process.argv);
   const refreshAvatars = process.argv.includes('--refresh-avatars');
   const raw = await connect();
@@ -294,9 +310,13 @@ async function main() {
     await setIdentity(k, raw, agent);
     await ensureAvatar(k, raw, agent, refreshAvatars);
     await grantPlugins(k, agent, grantable);
-    const availability = onlyFor.get(agent.slug) ?? agent.availability;
+    const standing = agent.availability === 'lead' ? leadAvailability(leadForEveryone) : agent.availability;
+    const availability = onlyFor.get(agent.slug) ?? standing;
     await k.put(agentPath(agent.slug, '/availability'), availability);
     if (onlyFor.has(agent.slug)) log(`agent ${agent.slug} is available to ${availability.principals[0]} only`);
+    else if (agent.availability === 'lead') {
+      log(`agent ${agent.slug} is available to ${availability.everyone ? 'everyone, all channels' : `${availability.principals.length} named people in ${availability.channels.join(', ')}`}`);
+    }
   }
   await removeExplicitConsultation(k, raw, SCENARIO.team);
   const hasTeam = await ensureTeam(k, raw, SCENARIO.team);
