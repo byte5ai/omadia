@@ -5603,6 +5603,8 @@ async function main(): Promise<void> {
       roomAccess,
       roomsOf: (agentId) => agentTeamStore.roomAccessOf(agentId),
       openOf: (agentId) => roomAccessStore.openOfAgent(agentId),
+      // ADR-0389 item 7 — own availability only, as the router checks a giver.
+      giverHolds: (agentId, channelType, principal) => isAgentAvailableTo(agentId, { channelType, principal }),
     }),
   );
   // ADR-0384 — agent teams. Same auth gate, a router of its own.

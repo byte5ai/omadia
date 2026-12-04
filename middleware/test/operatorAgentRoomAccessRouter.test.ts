@@ -17,6 +17,7 @@ import type { RoomAccessResult, RoomAccessRoomView, RoomAccessRow } from '../src
 import { createOperatorAgentRoomAccessRouter } from '../src/routes/operatorAgentRoomAccess.js';
 
 const CHAT = '19:chat@thread.v2';
+const BOUND_CHAT = '19:bound@thread.v2';
 const NOW = new Date('2026-12-04T10:00:00Z');
 
 const management = { id: 'id-management', slug: 'management' } as AgentRow;
@@ -55,6 +56,7 @@ describe('operator room access routes (ADR-0389 item 10)', () => {
   let base: string;
   const revoked: RoomAccessPlaceRef[] = [];
   const refreshed: Array<{ place: RoomAccessPlaceRef; operator: string }> = [];
+  const redrawn: RoomAccessPlaceRef[] = [];
   let refreshResult: RoomAccessResult = { outcome: 'granted', detail: null, covered: 3, notCovered: 0, uncovered: [] };
 
   before(async () => {
@@ -76,12 +78,20 @@ describe('operator room access routes (ADR-0389 item 10)', () => {
             refreshed.push({ place, operator });
             return refreshResult;
           },
+          onBound: async (place) => {
+            redrawn.push(place);
+            return { status: 'granted', covered: 4, notCovered: 0 };
+          },
         },
         roomsOf: async () => [ROOM],
         openOf: async () => [
           row('user:bob@example.org', 'invited', 'user:marta@example.org'),
           row('user:carl@example.org', 'operator', 'user:olga@example.org'),
+          // The same person through the binding of another room the bot is not in.
+          { ...row('user:bob@example.org', 'bound', 'user:peter@example.org'), conversationId: BOUND_CHAT },
         ],
+        // Peter drew the binding and has lost the agent since: that access rests.
+        giverHolds: (_agentId, _type, principal) => principal !== 'user:peter@example.org',
       }),
     );
     server = await new Promise<Server>((resolve) => {
@@ -104,6 +114,8 @@ describe('operator room access routes (ADR-0389 item 10)', () => {
       channel_type: 'teams',
       conversation_id: CHAT,
       scope_id: null,
+      bot_present: true,
+      sources: ['invitation'],
       added_by: 'user:marta@example.org',
       last_invitation: {
         outcome: 'granted',
@@ -113,11 +125,61 @@ describe('operator room access routes (ADR-0389 item 10)', () => {
         not_covered: [{ principal: null, name: 'dora', reason: 'no_email' }],
         at: NOW.toISOString(),
       },
+      covered_count: 2,
       covered: [
-        { principal: 'user:bob@example.org', given_by: 'user:marta@example.org', operator: null, how: 'invited', since: NOW.toISOString() },
-        { principal: 'user:carl@example.org', given_by: null, operator: 'user:olga@example.org', how: 'operator', since: NOW.toISOString() },
+        {
+          principal: 'user:bob@example.org',
+          given_by: 'user:marta@example.org',
+          operator: null,
+          how: 'invited',
+          source: 'invitation',
+          giver_holds: true,
+          since: NOW.toISOString(),
+        },
+        {
+          principal: 'user:carl@example.org',
+          given_by: null,
+          operator: 'user:olga@example.org',
+          how: 'operator',
+          source: 'invitation',
+          giver_holds: true,
+          since: NOW.toISOString(),
+        },
       ],
     });
+    // A room the agent has only through a binding is listed too.
+    assert.deepEqual(body.rooms[1], {
+      channel_type: 'teams',
+      conversation_id: BOUND_CHAT,
+      scope_id: null,
+      bot_present: false,
+      sources: ['binding'],
+      added_by: null,
+      last_invitation: null,
+      covered_count: 1,
+      covered: [
+        {
+          principal: 'user:bob@example.org',
+          given_by: 'user:peter@example.org',
+          operator: null,
+          how: 'bound',
+          source: 'binding',
+          giver_holds: false,
+          since: NOW.toISOString(),
+        },
+      ],
+    });
+  });
+
+  it('a room the agent has only through a binding can be taken back and refreshed', async () => {
+    const path = `/agents/management/room-access/teams/${encodeURIComponent(BOUND_CHAT)}`;
+    const del = await fetch(`${base}${path}`, { method: 'DELETE' });
+    assert.equal(del.status, 200);
+    assert.equal(revoked.at(-1)?.conversationId, BOUND_CHAT);
+    const res = await fetch(`${base}${path}/refresh`, { method: 'POST' });
+    assert.equal(res.status, 200);
+    assert.equal(redrawn.at(-1)?.conversationId, BOUND_CHAT, 'the binding is drawn again');
+    assert.equal(((await res.json()) as { covered_count: number }).covered_count, 4);
   });
 
   it('404 for an unknown agent or a room its bot is not in', async () => {

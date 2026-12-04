@@ -357,7 +357,14 @@ src/
   Quelle, dieselbe Person kann über Einladung und Bindung abgedeckt sein). Roster über den
   eigenen Bot, sonst über die Standard-Identität des Kanals. Die Bindung wird immer geschrieben;
   die Antwort trägt additiv `roomAccess: { status, covered, notCovered, detail? }`
-  (`PUT …/bindings`: Liste je Bindung). Seam `src/routes/bindingRoomAccess.ts`. Ende: Bindung
+  (`PUT …/bindings`: Liste nur für Bindungen, die in diesem PUT **neu** für den Agenten sind;
+  eine nur gespeicherte, unveränderte Bindung deckt keine Nachzügler ab, Review-Befund 1;
+  bewusstes Neuziehen: `PUT /operator/channels/binding` oder `POST …/room-access/…/refresh`).
+  `GET …/room-access` listet die Vereinigung aus Räumen mit eigenem Bot und Räumen mit offenen
+  Zugriffszeilen (reine Bindungsräume: `bot_present: false`, `last_invitation: null`), je Raum
+  `sources` und je Person `how`, `source`, `given_by` und `giver_holds` (Geber hält den Agenten
+  noch selbst; sonst „ruht“ der Zugriff, Punkt 7). `DELETE` beendet alle Quellen; `refresh`
+  zieht in einem reinen Bindungsraum die Bindung neu (Roster über die Standard-Identität). Seam `src/routes/bindingRoomAccess.ts`. Ende: Bindung
   entfernt oder umgezeigt (`onUnbound`, Zeilen der Quelle `binding`); zusätzlich prüft der
   Router je Turn, dass die Bindung noch auf den Agenten zeigt (`RoomAccessGiver.boundTo`), also
   auch bei Schreibwegen ohne Haken (Aufräumen flüchtiger Anhänge). Der Abgang des Bots beendet
