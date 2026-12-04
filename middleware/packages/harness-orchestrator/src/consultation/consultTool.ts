@@ -49,6 +49,12 @@ export interface ConsultRequest {
   /** A's turn: where it runs and for whom. B runs with the same origin. */
   readonly origin?: TurnOrigin;
   readonly userId?: string;
+  /**
+   * ADR-0387 — what the person wrote in A's turn. Inside a team the broker
+   * hands it to B in place of `request` when A's turn holds a source B may
+   * not receive.
+   */
+  readonly personMessage?: string;
   /** Discretion: what A's turn has read so far, its conversation and readers. */
   readonly labels: LabelSet;
   readonly contextKey?: string;
@@ -113,6 +119,8 @@ export interface ConsultationPort {
 export interface ConsultationTurnState {
   readonly origin?: TurnOrigin;
   readonly userId?: string;
+  /** The person's message of this turn (ADR-0387). */
+  readonly userMessage?: string;
   /** What still has to travel with A's answer; never what B already posted. */
   readonly contributions: Contribution[];
   /** Calls that ran or are running (the per-turn budget); a refusal gives its slot back. */
@@ -124,12 +132,14 @@ export interface ConsultationTurnState {
 export function createConsultationTurnState(opts: {
   readonly origin?: TurnOrigin;
   readonly userId?: string;
+  readonly userMessage?: string;
   /** The request's list, shared by every pass of a verifier re-entry. */
   readonly contributions?: Contribution[];
 }): ConsultationTurnState {
   return {
     ...(opts.origin ? { origin: opts.origin } : {}),
     ...(opts.userId ? { userId: opts.userId } : {}),
+    ...(opts.userMessage ? { userMessage: opts.userMessage } : {}),
     contributions: opts.contributions ?? [],
     calls: 0,
     sequence: 0,
@@ -153,9 +163,12 @@ function describe(targets: readonly ConsultTarget[]): string {
     'user. Add only what the user still needs from you; only when nothing ' +
     'the user asked for is left for you to add, answer exactly NO_REPLY. It works only where the ' +
     'colleague has an identity of its own in this conversation; otherwise the ' +
-    'call is refused with the reason, which you explain to the user. When the ' +
-    'result says the contribution is readable, build on it in your own voice ' +
-    '(assess, compare, decide) without repeating it and without saying what ' +
+    'call is refused with the reason, which you explain to the user in one ' +
+    'sentence of your own ("I could not ask a colleague about this here"), ' +
+    'without saying what the colleague would have answered. When the ' +
+    'result says the contribution is readable, the rule above gives way: ' +
+    'answer what the user asked of you (an assessment, a comparison, a ' +
+    'decision) in your own voice, built on it, without repeating it and without saying what ' +
     'the colleague said, thinks or recommends. A member of a team you lead ' +
     'answers with its own access when a person asks you; any other colleague ' +
     'gets no access you do not have yourself. Colleagues you may consult:\n' +
@@ -198,8 +211,11 @@ export function contributionModelText(contribution: Contribution, view?: Contrib
   if (view?.kind === 'readable') {
     return (
       `[${READABLE_MARK}${delivered}You can read it below; protected values are placeholders. ` +
-      'Build on it in your own voice: assess, compare, decide. Do not repeat, quote or reword it, ' +
-      `and do not say what ${name} said, thinks or recommends. ${silent}\n\n${view.text}`
+      'If the user asked you for an assessment, a conclusion or a decision, give it now, in your answer, ' +
+      'in your own voice and built on this message; a note in your memory does not replace your answer. ' +
+      `Do not repeat, quote or reword the message, do not say what ${name} said, thinks or recommends, ` +
+      `and store only conclusions of your own, never ${name}'s words. Answer exactly NO_REPLY only when ` +
+      `the user asked you for nothing beyond ${name}'s message.]\n\n${view.text}`
     );
   }
   return `[${delivered}Do not announce, repeat or reword it. ${silent}\n\n${contribution.text}`;
@@ -300,6 +316,7 @@ export function createConsultTool(port: ConsultationPort, agentSlug: string): Do
         sequence,
         ...(state?.origin ? { origin: state.origin } : {}),
         ...(state?.userId ? { userId: state.userId } : {}),
+        ...(state?.userMessage ? { personMessage: state.userMessage } : {}),
         labels: await resolvedTurnLabels(discretion),
         ...(discretion?.contextKey !== undefined ? { contextKey: discretion.contextKey } : {}),
         readers: discretion ? await discretion.resolveReaders() : UNKNOWN_READERS,

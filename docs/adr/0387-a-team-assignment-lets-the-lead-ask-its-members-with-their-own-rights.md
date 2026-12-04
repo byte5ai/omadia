@@ -112,6 +112,31 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
    colleague's message without restating it" and blocks the rest as before. This judge rule holds
    for every answer, not only inside teams.
 
+7. **What the lead's turn holds does not lock its team out.** The request to a member carries
+   everything the lead's turn has read (ADR-0019), and a member may receive it only when its own
+   grants cover it. The lead reads its team now, keeps conclusions in its memory and recalls
+   them, so its turns soon hold the source of one member when it asks another. Seen live on
+   2026-12-04: after one answered consultation every later one was refused. Inside a team
+   consultation, when the only thing in the way is a **source the member does not hold**, the
+   member is asked with **the person's own message of this turn** instead of the lead's wording,
+   and starts with the labels of the conversation only. Nothing the lead read reaches the member,
+   so the flow rule holds; what was held back is audited. Knowledge from another conversation
+   whose readers do not cover the room, and a classified field, refuse the consultation as
+   before, and so does every case outside a team. Without a person's message there is nothing
+   clean to hand on: refused.
+8. **The lead answers; a note does not replace the answer.** The readable result tells the lead
+   to give the assessment, conclusion or decision the user asked for in its answer, to stay
+   silent only when the user asked for nothing beyond the member's message, and to store
+   conclusions of its own, never the member's words. What it stores keeps the labels of the turn
+   (ADR-0019, unchanged). The identity judge also passes "the agent saying that it could not ask
+   a colleague or that a colleague could not answer, without what the colleague would have said".
+
+**Base modules are held by every agent** (a correction that holds for every consultation, not
+only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
+holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
+this as a system the asked agent lacks and refused. The broker now counts the plugins behind the
+base modules as held by both agents.
+
 **What does not change.**
 
 - Depth 1: a member asked by its lead cannot ask its own team. A person reaches a sub-team only
@@ -154,9 +179,11 @@ questions the bootstrap hands it: "does A lead B?" and "which lead → member pa
   (Discord, Telegram), a lead that is available to named people only gets no team consultation.
 - 🔴 **Bad (accepted):** "empty `allowed_capabilities`" means "nothing" outside a team and is not
   read inside one. An operator who wants to narrow a member narrows the member's own grants.
-- 🔴 **Bad (accepted):** what the lead read joins its turn's labels. Asking a second member after
-  the first answered is refused when the second may not receive the first one's source (ADR-0019,
-  unchanged); calls made in one step are not affected.
+- 🔴 **Bad (accepted):** a member asked with the person's own message does not get the lead's
+  framing. A follow-up that only makes sense with the earlier answer ("and what about HR?") reaches
+  it without that context, and it sees the whole message, also the parts meant for a colleague.
+  Letting the lead pass one member's data on to another member in its own words is a further
+  decision this ADR does not take.
 - ⚪ **Neutral:** `consultation.ready` of the team routes is true for every member and carries
   `by: 'team'`; the three flags remain as facts about an explicit grant.
 

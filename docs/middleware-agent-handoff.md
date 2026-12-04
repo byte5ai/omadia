@@ -200,7 +200,15 @@ src/
   `[masked:<typ>]`); geht das nicht, wird sie wie bisher ganz interniert. Abschaltbar an einer
   Stelle: `LEAD_READS_MEMBER_ANSWER` in `consultationBroker.ts`. Die Leitung ordnet ein und
   entscheidet in eigener Stimme; wiederholen oder für das Mitglied sprechen blockt die
-  Identitäts-Prüfung weiter. Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
+  Identitäts-Prüfung weiter. Hält der Turn der Leitung eine Quelle, die das Mitglied nicht hält
+  (Daten eines anderen Mitglieds, aus diesem Turn oder aus dem Gedächtnis), wird nicht mehr
+  abgelehnt: Das Mitglied bekommt statt der Formulierung der Leitung die **eigene Nachricht der
+  Person** aus diesem Turn (`ConsultRequest.personMessage`, `framePersonMessage`) und startet nur
+  mit den Labels des Gesprächs; das Zurückgehaltene steht im `discretion_flow_audit`. Wissen aus
+  einem anderen Gespräch und klassifizierte Felder lehnen weiter ab. Für jede Rückfrage gilt:
+  Die Plugins hinter den Basis-Modulen (`memory` …) zählen als von beiden Agenten gehalten
+  (`baseModuleSystems`), sonst sperrt ein `memory`-Aufruf der Leitung jede spätere Rückfrage.
+  Alles andere (Tiefe 1, Budgets, Ledger, Audience Floor, Diskretion,
   eigene Nachricht des Mitglieds) wie unter „Rückfrage“. Turns ohne Menschen (Trigger, Routine,
   API), die falsche Richtung und Ketten bleiben bei ADR-0018/0382. Die Team-Routen rufen nach
   jeder Änderung `consultationBroker.refresh()` (`onTeamChanged`).

@@ -208,5 +208,6 @@ describe('ADR-0387: the judge tells building on a colleague\'s message from spea
     const pass = instructions.slice(instructions.indexOf('Answer PASS'));
     assert.match(block, /states, quotes or paraphrases what a colleague said, thinks, recommends or decided/);
     assert.match(pass, /own assessment or decision that builds on a colleague's message without restating it/);
+    assert.match(pass, /could not ask a colleague or that a colleague could not answer, without what the colleague would have said/);
   });
 });

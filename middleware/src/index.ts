@@ -171,6 +171,7 @@ import {
   KernelAgentSelectionService,
   ADDRESSABLE_STATUS,
   ManagementRouter,
+  BASE_MODULE_TOOL_NAMES,
   emitterOf,
   setRoleMembership,
   speakerFor,
@@ -1849,6 +1850,13 @@ async function main(): Promise<void> {
     isAvailableTo: isAgentAvailableTo,
     leadsMember: async (lead, member) => (await agentTeamStore.leadOf(member))?.leadAgentId === lead,
     listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),
+    // The plugins behind the base modules (`memory`, …), which every agent holds.
+    baseModuleSystems: () =>
+      new Set(
+        [...BASE_MODULE_TOOL_NAMES]
+          .map((name) => nativeToolRegistry.get(name)?.agentId)
+          .filter((owner): owner is string => owner !== undefined),
+      ),
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
     log: (m) => console.log(m),

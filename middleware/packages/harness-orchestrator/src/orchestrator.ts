@@ -11997,6 +11997,9 @@ export class Orchestrator {
         contributions: this.contributionsOfRequest(boundLedger),
         ...(input.origin ? { origin: input.origin } : {}),
         ...(input.userId ? { userId: input.userId } : {}),
+        // ADR-0387 — the person's own words, for a member the lead's wording
+        // may not reach. Not in a consultation run: its message is a colleague's.
+        ...(input.userMessage && !isConsultationRunOf(this.agentId) ? { userMessage: input.userMessage } : {}),
       }),
     };
   }

@@ -20,3 +20,21 @@ the only run-time reader of the relation. No migration.
 
 **Operators:** making an agent a member of a team gives everybody who may use the lead what the
 member delivers with its own rights. A lead no longer needs the systems of its team.
+
+### Team consultation: later turns were refused, and the lead stayed silent
+
+Seen live in `idaria-dev` on 2026-12-04 with the commit above. (1) After one answered
+consultation every later one was refused with `discretion`. `discretion_flow_audit` named the
+cause: `source:@idaria/memory-postgres:agent_lacks_grant`. The lead's `memory` call leaves the
+plugin behind that base module as a source on the turn and on what it stored; no agent holds it
+as a grant row, so the flow rule read it as a system the asked agent lacks. The broker now counts
+the plugins behind the base modules as held by both agents (`baseModuleSystems`), for every
+consultation. Towards a second member the turn also held the first member's source
+(`source:@idaria/agent-odoo-accounting:agent_lacks_grant`): inside a team the member is now asked
+with the person's own message of the turn instead of the lead's wording and starts with the
+conversation's labels only, so nothing the lead read reaches it; the audit records what was held
+back. Other violations, and every case outside a team, refuse as before. (2) The lead put its
+assessment into a memory note and answered `NO_REPLY`. The readable result now tells it to give
+the assessment the user asked for in its answer and to stay silent only when nothing beyond the
+member's message was asked. The identity judge also passes "could not ask a colleague" without
+what the colleague would have said. ADR-0387 items 7 and 8.
