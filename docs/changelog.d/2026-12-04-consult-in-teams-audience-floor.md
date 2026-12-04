@@ -10,5 +10,5 @@ consultation run now takes the audience floor of the turn that asked (`audienceF
 `packages/harness-orchestrator/src/orchestrator.ts`): the consulted agent answers into that
 room, so the rights of the people in it bound its tools and its field rights, as ADR-0018
 states ("the intersection of … and the audience's rights"). The memory switch decides memory
-only. A prohibition on the person in the room still refuses the tool. Tests:
+only. A prohibition on the person in the room still refuses the tool. Two edge cases get stricter: a consultation from a turn without a channel origin used to run without any floor, and one from a group turn without an origin (`discreet` memory) used to see a one-reader room; both now carry the asking turn's floor. Tests:
 `test/audienceFloorDefaultOn.test.ts`. No ADR: the behaviour ADR-0018 describes, one sensible fix.

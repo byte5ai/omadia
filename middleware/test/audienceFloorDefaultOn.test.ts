@@ -327,7 +327,7 @@ describe('#2048 — the orchestrator installs the floor on both turn paths', () 
   // and refused every tool ("audience unknown (no_provider)").
   describe('a consulted agent is bounded by the consulting turn\'s floor', () => {
     const PLUGIN = 'plugin-hr';
-    function consulted(grants: InMemoryGrantStore) {
+    function consulted(grants: InMemoryGrantStore, floor?: () => Promise<AudienceFloor>) {
       const registry = new NativeToolRegistry();
       let runs = 0;
       registry.register('hr_read_record', {
@@ -354,7 +354,7 @@ describe('#2048 — the orchestrator installs the floor on both turn paths', () 
         knowledgeGraph: new InMemoryKnowledgeGraph(),
         audienceGrants: new MemberBaselineGrantStore(grants),
       });
-      const askersFloor = createAudienceFloorProvider({
+      const askersFloor = floor ?? createAudienceFloorProvider({
         participants: undefined,
         resolvePrincipal: async () => undefined,
         roles: new RoleSourceRegistry(),
@@ -391,9 +391,23 @@ describe('#2048 — the orchestrator installs the floor on both turn paths', () 
       const { run, model, runs } = consulted(new InMemoryGrantStore().denyToPrincipal(ANNA, 'tool:hr_read_record'));
       await run();
       assert.equal(runs(), 0, 'the handler never ran');
+      const refusals = toolResultContents(model.requests[1]).filter((c) => c.includes('refused for this conversation'));
+      assert.equal(refusals.length, 1, 'the model was told why');
+      // The prohibition refuses it, not an unknown audience (the pre-fix closed floor).
+      assert.ok(!refusals[0]!.includes('no_provider'), refusals[0]);
+      assert.ok(!refusals[0]!.includes('audience unknown'), refusals[0]);
+    });
+
+    it('is refused a tool one reader of the asking group chat is forbidden', async () => {
+      const grants = new InMemoryGrantStore().denyToPrincipal(BEN, 'tool:hr_read_record');
+      const { run, model, runs } = consulted(grants, groupFloor(['anna', 'ben'], grants));
+      await run();
+      assert.equal(runs(), 0, 'the handler never ran');
       assert.ok(
-        toolResultContents(model.requests[1]).some((c) => c.includes('refused for this conversation')),
-        'the model was told why',
+        toolResultContents(model.requests[1]).some((c) =>
+          c.includes('not every participant in this conversation is permitted to use it'),
+        ),
+        'the group floor of the asking turn bounds the consulted agent',
       );
     });
   });
