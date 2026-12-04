@@ -104,6 +104,11 @@ export function isYoungInstall(installedAt: Date | undefined | null, now: number
   return installedAt instanceof Date && now - installedAt.getTime() < TEAMS_INSTALL_SETTLE_MS;
 }
 
+/** The connector's `InstallationRemovalUnconfirmedError`, matched by name (it is another package's class). */
+export function isRemovalUnconfirmed(err: unknown): boolean {
+  return err instanceof Error && err.name === 'InstallationRemovalUnconfirmedError';
+}
+
 function failed(detail: string): CoInviteOutcome {
   return { status: 'failed', detail };
 }
@@ -206,9 +211,20 @@ export function createTeamsCoInviteProvider(deps: TeamsCoInviteDeps): Conversati
       if (!binding.teamsAppId) return { status: 'failed', detail: 'the install carries no Teams app id' };
       const kind = binding.targetKind ?? target.kind;
       const uninstall = provisioning.uninstall?.() ?? {};
-      const result = isChatTarget(kind)
-        ? await uninstall.fromChat?.({ chatId: target.id, teamsAppId: binding.teamsAppId })
-        : await uninstall.fromTeam?.({ teamId: target.id, teamsAppId: binding.teamsAppId });
+      let result: { readonly outcome: string } | undefined;
+      try {
+        result = isChatTarget(kind)
+          ? await uninstall.fromChat?.({ chatId: target.id, teamsAppId: binding.teamsAppId })
+          : await uninstall.fromTeam?.({ teamId: target.id, teamsAppId: binding.teamsAppId });
+      } catch (err) {
+        // The connector (>= 0.13.2) refuses to report a removal Graph did not
+        // carry out although it lists the app: nothing was removed, the
+        // binding stays, and asking again later may work.
+        if (isRemovalUnconfirmed(err)) {
+          return { status: 'failed', detail: 'Teams still lists the app but did not remove it; it is still recorded', retryable: true };
+        }
+        throw err;
+      }
       if (!result) {
         return { status: 'failed', detail: 'the Microsoft 365 connector on this instance cannot remove an app; remove the agent there by hand' };
       }

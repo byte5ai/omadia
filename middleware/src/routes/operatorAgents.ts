@@ -8,7 +8,7 @@ import type { AgentTombstone } from '@idaria/orchestrator';
 import { auditActorFromRequest, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { AgentAreaField } from '../agents/agentArea.js';
 import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
-import { isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
+import { isRemovalUnconfirmed, isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
 import { teamViewOf } from '../agentTeams/teamView.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
@@ -5135,40 +5135,53 @@ export function createOperatorAgentsRouter(
       // live inside the branches so the compiler narrows the method itself
       // rather than trusting the boolean that was computed above.
       let result: { readonly outcome: UninstallFromTeamOutcome };
-      if (removingChat) {
-        const uninstall = provisioner?.uninstallFromChat;
-        if (uninstall === undefined) {
-          res.status(501).json({
-            error: 'teams_chat_uninstall_unsupported',
-            message: TEAMS_CHAT_UNINSTALL_UNSUPPORTED_REASON,
-            min_connector_version: TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION,
-            agent: agent.slug,
-            team_id: teamId,
-            target_kind: installedKind,
+      try {
+        if (removingChat) {
+          const uninstall = provisioner?.uninstallFromChat;
+          if (uninstall === undefined) {
+            res.status(501).json({
+              error: 'teams_chat_uninstall_unsupported',
+              message: TEAMS_CHAT_UNINSTALL_UNSUPPORTED_REASON,
+              min_connector_version: TEAMS_CHAT_INSTALL_MIN_CONNECTOR_VERSION,
+              agent: agent.slug,
+              team_id: teamId,
+              target_kind: installedKind,
+            });
+            return;
+          }
+          result = await uninstall.call(provisioner, {
+            chatId: installedTeamId,
+            teamsAppId: installedAppId,
           });
-          return;
-        }
-        result = await uninstall.call(provisioner, {
-          chatId: installedTeamId,
-          teamsAppId: installedAppId,
-        });
-      } else {
-        const uninstall = provisioner?.uninstallFromTeam;
-        if (uninstall === undefined) {
-          res.status(501).json({
-            error: 'teams_uninstall_unsupported',
-            message: TEAMS_UNINSTALL_UNSUPPORTED_REASON,
-            min_connector_version: TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION,
-            agent: agent.slug,
-            team_id: teamId,
-            target_kind: installedKind,
+        } else {
+          const uninstall = provisioner?.uninstallFromTeam;
+          if (uninstall === undefined) {
+            res.status(501).json({
+              error: 'teams_uninstall_unsupported',
+              message: TEAMS_UNINSTALL_UNSUPPORTED_REASON,
+              min_connector_version: TEAMS_UNINSTALL_MIN_CONNECTOR_VERSION,
+              agent: agent.slug,
+              team_id: teamId,
+              target_kind: installedKind,
+            });
+            return;
+          }
+          result = await uninstall.call(provisioner, {
+            teamId: installedTeamId,
+            teamsAppId: installedAppId,
           });
-          return;
         }
-        result = await uninstall.call(provisioner, {
-          teamId: installedTeamId,
-          teamsAppId: installedAppId,
+      } catch (err) {
+        // The connector (>= 0.13.2) lists the app and could not delete it:
+        // nothing was removed, so the record stays.
+        if (!isRemovalUnconfirmed(err)) throw err;
+        res.status(409).json({
+          error: 'team_install_not_confirmed',
+          message: `Teams still lists the app of agent '${agent.slug}' in '${installedTeamId}' but did not remove it. The record is kept, try again in a few minutes.`,
+          agent: agent.slug,
+          team_id: installedTeamId,
         });
+        return;
       }
 
       // Graph lists a fresh install with a delay: `already-absent` moments

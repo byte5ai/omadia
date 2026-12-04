@@ -32,6 +32,7 @@ interface World {
   bindings?: { teamId: string; teamsAppId?: string | null; targetKind?: 'team' | 'group-chat'; installedAt?: Date }[];
   noUninstall?: boolean;
   uninstallOutcome?: string;
+  uninstallThrows?: Error;
 }
 
 function setup(world: World = {}) {
@@ -87,6 +88,7 @@ function setup(world: World = {}) {
                 ? {}
                 : {
                     fromTeam: async (input: unknown) => {
+                      if (world.uninstallThrows) throw world.uninstallThrows;
                       uninstalled.push(['team', input]);
                       return { outcome: world.uninstallOutcome ?? 'removed' };
                     },
@@ -252,6 +254,19 @@ describe('Teams co-invite provider (kernel)', () => {
       });
       assert.deepEqual(await old.remove(), { status: 'already_absent' });
       assert.deepEqual(old.bindings(), []);
+    });
+
+    it('keeps the binding and asks again when the connector could not confirm the removal', async () => {
+      const unconfirmed = Object.assign(new Error('still listed'), { name: 'InstallationRemovalUnconfirmedError' });
+      const t = setup({ installedIn: [TEAM], uninstallThrows: unconfirmed });
+      assert.deepEqual(await t.remove(), {
+        status: 'failed',
+        detail: 'Teams still lists the app but did not remove it; it is still recorded',
+        retryable: true,
+      });
+      assert.equal(t.bindings().length, 1);
+      // Any other failure of the connector is not swallowed.
+      await assert.rejects(setup({ installedIn: [TEAM], uninstallThrows: new Error('graph 500') }).remove(), /graph 500/);
     });
 
     it('fails, and keeps the binding, when the connector cannot remove or the record cannot name the app', async () => {
