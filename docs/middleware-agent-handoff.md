@@ -235,6 +235,10 @@ src/
   Nennt die Leitung gemerktes Team-Wissen mit Herkunft („laut Buchhaltung …“), bekommt der
   Identity-Judge den wiederverwendeten Text als Vergleich (`teamKnowledge`, Punkt 10): erlaubt ist,
   was darin steht; geblockt, was dem Kollegen darüber hinaus zugeschrieben wird.
+  Wer zum Team gehört, sagt der Kernel je Zug: Die `consult`-Beschreibung nennt zuerst die
+  Mitglieder des Teams dieses Zugs (`ConsultTarget.teamMember`), dann andere Kollegen; das
+  Mitglied erfährt in der Anfrage, dass seine Leitung fragt (Punkt 12). Team-Zugehörigkeit gehört
+  nicht in Anweisungstexte.
 - **Mit-Einladung eines Teams (ADR-0386):** Meldet ein Kanal `bot_added` mit `botChannelKey`
   (channel-sdk, additiv) und gehört der Bot einem Agenten mit Team, fragt
   `src/agentTeams/teamCoInvite.ts` je direktem Mitglied: darf die einladende Person die

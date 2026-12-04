@@ -238,12 +238,19 @@ export function consultationEnvelope(
 }
 
 /**
+ * ADR-0387 item 12 — in a team consultation the member is told that the
+ * asking agent leads a team it belongs to. Said by the kernel per call, from
+ * the edge the call was permitted by; nothing else about the team is told.
+ */
+const leadClause = (inTeam: boolean): string => (inTeam ? ', who leads a team you are a member of,' : '');
+
+/**
  * B's answer is read by the person in A's conversation, not by A (ADR-0379).
  * "Write to them" alone let B address A by name ("Karen, deinen Resturlaub …").
  */
-function frameRequest(from: AgentSpeaker, request: string): string {
+function frameRequest(from: AgentSpeaker, request: string, inTeam: boolean): string {
   return (
-    `Your colleague ${from.displayName} asks you for a contribution to a conversation with a person. ` +
+    `Your colleague ${from.displayName}${leadClause(inTeam)} asks you for a contribution to a conversation with a person. ` +
     `Your answer is posted there as your own message under your name and is read by that person, ` +
     `not by ${from.displayName}. Answer as yourself and address the person who asked, never ` +
     `${from.displayName}; do not introduce yourself as consulted.\n\n` +
@@ -259,7 +266,7 @@ function frameRequest(from: AgentSpeaker, request: string): string {
  */
 function framePersonMessage(from: AgentSpeaker, message: string): string {
   return (
-    `Your colleague ${from.displayName} brings you into a conversation with a person, for the part of the ` +
+    `Your colleague ${from.displayName}${leadClause(true)} brings you into a conversation with a person, for the part of the ` +
     `person's message below that is yours to answer. Your answer is posted there as your own message under ` +
     `your name and is read by that person, not by ${from.displayName}. Answer as yourself and address the ` +
     `person, never ${from.displayName}; do not introduce yourself as consulted. Leave what is not yours to ` +
@@ -320,11 +327,12 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
     request: ConsultRequest,
     from: AgentSpeaker,
     personMessage: string | undefined,
+    inTeam: boolean,
   ): Promise<SemanticAnswer> {
     const parent = turnContext.current();
     const turn: ChatTurnInput = {
       userMessage:
-        personMessage !== undefined ? framePersonMessage(from, personMessage) : frameRequest(from, request.request),
+        personMessage !== undefined ? framePersonMessage(from, personMessage) : frameRequest(from, request.request, inTeam),
       // B runs in A's conversation and for A's audience. No `sessionScope`:
       // nothing of the run is logged, ingested or promoted. The user id only
       // with `discreet` memory, where recall needs it.
@@ -615,6 +623,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
           slug: entry.agent.slug,
           displayName: speakerOf(entry).displayName,
           ...(description ? { description } : {}),
+          ...(members.has(toSlug) ? { teamMember: true as const } : {}),
         });
       }
       return targets;
@@ -703,7 +712,7 @@ export function createConsultationBroker(deps: ConsultationBrokerDeps): Consulta
           readers: request.readers,
           result: {},
         };
-        const answer = await runColleague(to, scope, request, fromSpeaker, personMessage);
+        const answer = await runColleague(to, scope, request, fromSpeaker, personMessage, inTeam);
         // Fail closed: a run that reported no labels counts as unreadable.
         const labels: LabelSet =
           scope.result.labels ?? { labels: [{ kind: 'context', key: 'unreadable', readers: { kind: 'unknown' } }] };

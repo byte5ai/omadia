@@ -31,6 +31,12 @@ export interface ConsultTarget {
   readonly slug: string;
   readonly displayName: string;
   readonly description?: string;
+  /**
+   * ADR-0387 item 12 — the asking agent leads this colleague directly, and
+   * the team rule applies to this turn. Read from the team relation per turn,
+   * so the agent learns its team from the kernel, not from its instructions.
+   */
+  readonly teamMember?: true;
 }
 
 export interface ConsultRequest {
@@ -160,10 +166,27 @@ const MAX_REQUEST_CHARS = 8_000;
 /** What the identity guard is told when A asked for somebody it may not consult. */
 export const UNLISTED_COLLEAGUE = 'a colleague';
 
+const targetLine = (t: ConsultTarget): string =>
+  `- ${t.slug}: ${t.displayName}${t.description ? ` — ${t.description}` : ''}`;
+
+/**
+ * The colleagues, the team first (ADR-0387 item 12). Who is in the agent's
+ * team is said here, from the team relation of this turn: instructions an
+ * operator or a plan once wrote can be out of date, this list cannot.
+ */
+function describeTargets(targets: readonly ConsultTarget[]): string {
+  const team = targets.filter((t) => t.teamMember === true);
+  const others = targets.filter((t) => t.teamMember !== true);
+  if (team.length === 0) return `Colleagues you may consult:\n${others.map(targetLine).join('\n')}`;
+  return (
+    'The members of your team, as of this turn. You lead them. This list is the current state and takes ' +
+    'precedence over anything your instructions or your memory say about who is in your team:\n' +
+    team.map(targetLine).join('\n') +
+    (others.length > 0 ? `\nOther colleagues you may consult (not in your team):\n${others.map(targetLine).join('\n')}` : '')
+  );
+}
+
 function describe(targets: readonly ConsultTarget[]): string {
-  const list = targets
-    .map((t) => `- ${t.slug}: ${t.displayName}${t.description ? ` — ${t.description}` : ''}`)
-    .join('\n');
   return (
     'Ask a colleague agent for a contribution. The colleague answers the user ' +
     'itself, in a message of its own under its own name; you only get a masked ' +
@@ -180,8 +203,8 @@ function describe(targets: readonly ConsultTarget[]): string {
     'decision) in your own voice, built on it, without repeating it and without saying what ' +
     'the colleague said, thinks or recommends. A member of a team you lead ' +
     'answers with its own access when a person asks you; any other colleague ' +
-    'gets no access you do not have yourself. Colleagues you may consult:\n' +
-    list
+    'gets no access you do not have yourself. ' +
+    describeTargets(targets)
   );
 }
 

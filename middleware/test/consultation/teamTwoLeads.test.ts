@@ -17,6 +17,7 @@ import { describe, it } from 'node:test';
 
 import type { ChatTurnInput, SemanticAnswer } from '@idaria/channel-sdk';
 import {
+  createConsultTool,
   currentConsultation,
   readersOf,
   runAsRoutedSender,
@@ -45,8 +46,9 @@ const CONTROLLER = { channelType: 'teams', principal: 'user:controller@example.c
 /** management (m) and finance (f) both lead accounting (b); only accounting holds the ledger. */
 function twoLeads() {
   const edges = new Set(['m>b', 'f>b']);
-  const slugOf: Record<string, string> = { m: 'management', f: 'finance', b: 'accounting' };
+  const slugOf: Record<string, string> = { m: 'management', f: 'finance', b: 'accounting', c: 'clerk', l: 'legal' };
   const ran: string[] = [];
+  const told: string[] = [];
   const started: Array<{ from: string; to: string }> = [];
   const exhausted = new Set<string>();
   const agent = (id: string, plugins: string[]): ConsultRegistryEntry => ({
@@ -55,9 +57,10 @@ function twoLeads() {
     built: {
       bundle: {
         agent: {
-          async chat(_input: ChatTurnInput): Promise<SemanticAnswer> {
+          async chat(input: ChatTurnInput): Promise<SemanticAnswer> {
             const scope = currentConsultation();
             assert.ok(scope);
+            told.push(input.userMessage);
             ran.push(`${scope.fromAgentSlug}>${scope.agentSlug}`);
             scope.result.labels = unionLabels([chatLabel, { kind: 'source', system: LEDGER, restricted: true }]);
             scope.result.wireAnswer = '68 invoices are open.';
@@ -72,25 +75,32 @@ function twoLeads() {
     ['management', agent('m', [])],
     ['finance', agent('f', [])],
     ['accounting', agent('b', [LEDGER])],
+    // Not in anybody's team at first.
+    ['clerk', agent('c', [LEDGER])],
+    // No team: finance holds an ordinary grant for it, and the controller may address it.
+    ['legal', agent('l', [])],
   ]);
   const broker = createConsultationBroker({
     getDelivery: webPersonaDelivery,
     store: {
       // No switch and no grant row anywhere: only the assignment permits.
-      getSwitches: async () => ({ consultable: false, mayConsult: false }),
-      getGrant: async () => undefined,
+      getSwitches: async (id: string) => ({ consultable: id === 'l', mayConsult: id === 'f' }),
+      getGrant: async (_from: string, to: string) =>
+        to === 'l'
+          ? { channelScope: null, allowedCapabilities: [], memoryAccess: 'none', disclosure: {}, maxCallsPerTurn: 2, maxCallsPerDay: 50 }
+          : undefined,
       startCall: async (call: { fromAgentId: string; toAgentId: string }) => {
         if (exhausted.has(`${call.fromAgentId}>${call.toAgentId}`)) return false;
         started.push({ from: call.fromAgentId, to: call.toAgentId });
         return true;
       },
       finishCall: async () => undefined,
-      listActivePairs: async () => [],
+      listActivePairs: async () => [{ fromSlug: 'finance', toSlug: 'legal' }],
     } as never,
     getRegistry: () => ({ get: (slug: string) => entries.get(slug), instanceDefaultSlug: () => undefined }) as never,
     isAvailableTo: (agentId, sender) =>
       (agentId === 'm' && sender.principal === BOARD.principal) ||
-      (agentId === 'f' && sender.principal === CONTROLLER.principal),
+      ((agentId === 'f' || agentId === 'l') && sender.principal === CONTROLLER.principal),
     leadsMember: async (lead, member) => edges.has(`${lead}>${member}`),
     listLeadPairs: async () =>
       [...edges].map((edge) => {
@@ -104,12 +114,12 @@ function twoLeads() {
       { turnId: 'turn-1', turnDate: '2026-12-04', audienceFloor: async () => ({ capabilities: new Set<string>() }) as never },
       () => runAsRoutedSender(sender, fn),
     );
-  const ask = (lead: 'management' | 'finance', sender: typeof BOARD | typeof CONTROLLER) =>
+  const ask = (lead: 'management' | 'finance', sender: typeof BOARD | typeof CONTROLLER, toAgentSlug = 'accounting') =>
     inTurn(sender, () =>
       broker.consult({
         fromAgentSlug: lead,
         fromTurnId: 'turn-1',
-        toAgentSlug: 'accounting',
+        toAgentSlug,
         request: 'How many invoices are open?',
         callsThisTurn: 0,
         sequence: 1,
@@ -121,7 +131,12 @@ function twoLeads() {
     );
   const offered = (lead: string, sender: typeof BOARD | typeof CONTROLLER) =>
     inTurn(sender, async () => broker.targetsFor(lead).map((target) => target.slug));
-  return { broker, ask, offered, edges, ran, started, exhausted };
+  /** What the lead's model reads: the `consult` tool description of this turn. */
+  const described = (lead: string, sender: typeof BOARD | typeof CONTROLLER) =>
+    inTurn(sender, async () => createConsultTool(broker, lead).spec.description);
+  const targets = (lead: string, sender: typeof BOARD | typeof CONTROLLER) =>
+    inTurn(sender, async () => broker.targetsFor(lead));
+  return { broker, ask, offered, described, targets, edges, ran, told, started, exhausted };
 }
 
 const refusedAs = (out: Awaited<ReturnType<ReturnType<typeof twoLeads>['ask']>>) =>
@@ -132,7 +147,7 @@ describe('ADR-0387 with several leads: a team consultation is decided per edge',
     const team = twoLeads();
     await team.broker.refresh();
     assert.deepEqual(await team.offered('management', BOARD), ['accounting']);
-    assert.deepEqual(await team.offered('finance', CONTROLLER), ['accounting']);
+    assert.deepEqual(await team.offered('finance', CONTROLLER), ['legal', 'accounting']);
 
     const viaManagement = await team.ask('management', BOARD);
     const viaFinance = await team.ask('finance', CONTROLLER);
@@ -191,5 +206,64 @@ describe('ADR-0387 with several leads: a team consultation is decided per edge',
     team.edges.delete('m>b');
     assert.deepEqual(await reach('management'), []);
     assert.deepEqual(await reach('finance'), [LEDGER]);
+  });
+});
+
+describe('ADR-0387 item 12: a lead learns its team from the kernel, each turn', () => {
+  const TEAM_HEADING = /The members of your team, as of this turn\. You lead them\./;
+
+  it('the tool description names the team of this turn, apart from other colleagues', async () => {
+    const team = twoLeads();
+    await team.broker.refresh();
+    const finance = await team.described('finance', CONTROLLER);
+    assert.match(finance, TEAM_HEADING);
+    assert.match(finance, /takes precedence over anything your instructions or your memory say about who is in your team:\n- accounting: accounting\nOther colleagues you may consult \(not in your team\):\n- legal: legal$/);
+    assert.deepEqual(await team.targets('finance', CONTROLLER), [
+      { slug: 'legal', displayName: 'legal' },
+      { slug: 'accounting', displayName: 'accounting', teamMember: true },
+    ]);
+    // The other lead of the same member reads its own team, nothing of finance's.
+    const management = await team.described('management', BOARD);
+    assert.match(management, /who is in your team:\n- accounting: accounting$/);
+    assert.doesNotMatch(management, /legal|Other colleagues/);
+  });
+
+  it('a member added later is in the list of its lead with the next turn, and in no other', async () => {
+    const team = twoLeads();
+    await team.broker.refresh();
+    assert.doesNotMatch(await team.described('finance', CONTROLLER), /clerk/);
+    // The operator hangs the clerk under finance; the team routes refresh the broker.
+    team.edges.add('f>c');
+    await team.broker.refresh();
+    assert.match(await team.described('finance', CONTROLLER), /who is in your team:\n- accounting: accounting\n- clerk: clerk\nOther colleagues/);
+    assert.doesNotMatch(await team.described('management', BOARD), /clerk/);
+    assert.equal(refusedAs(await team.ask('finance', CONTROLLER, 'clerk')), 'answered');
+    // And it leaves the list again with the edge.
+    team.edges.delete('f>c');
+    await team.broker.refresh();
+    assert.doesNotMatch(await team.described('finance', CONTROLLER), /clerk/);
+  });
+
+  it('nothing is said about a team to a person who may not use the lead (ADR-0382)', async () => {
+    const team = twoLeads();
+    await team.broker.refresh();
+    assert.deepEqual(await team.targets('finance', BOARD), [], 'no member and no colleague is listed');
+    // Without a team the description is the one every agent gets.
+    team.edges.delete('f>b');
+    await team.broker.refresh();
+    const plain = await team.described('finance', CONTROLLER);
+    assert.doesNotMatch(plain, TEAM_HEADING);
+    assert.match(plain, /Colleagues you may consult:\n- legal: legal$/);
+  });
+
+  it('the member is told that its lead asks, and only in a team consultation', async () => {
+    const team = twoLeads();
+    await team.ask('management', BOARD);
+    await team.ask('finance', CONTROLLER);
+    assert.match(team.told[0]!, /^Your colleague management, who leads a team you are a member of, asks you for a contribution/);
+    assert.match(team.told[1]!, /^Your colleague finance, who leads a team you are a member of, asks you/);
+    // An ordinary consultation says nothing of a team.
+    assert.equal(refusedAs(await team.ask('finance', CONTROLLER, 'legal')), 'answered');
+    assert.match(team.told[2]!, /^Your colleague finance asks you for a contribution/);
   });
 });

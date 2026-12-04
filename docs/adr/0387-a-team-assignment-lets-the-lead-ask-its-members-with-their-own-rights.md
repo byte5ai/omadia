@@ -212,6 +212,23 @@ Otherwise the call is an ordinary consultation under ADR-0018 and ADR-0382, unch
     reach the member's systems, so the operator UI states it for every assignment, not only the
     first.
 
+12. **Who is in a team is kernel knowledge, told per turn.** Seen live on 2026-12-04: an
+    accountant was added to a second lead; the lead's consultation went through, and the lead
+    wrote that the accountant "does not belong to my team", naming the two members its
+    instructions listed. The permission followed the edge at once; the lead's picture of its
+    team came from a text a plan had written and nobody updates. The `consult` description
+    listed every colleague in one list and never said which of them are the agent's team.
+    Therefore the description now opens the list with **the members of the agent's team as of
+    this turn** (name and short description), states that this list takes precedence over what
+    instructions or memory say about the team, and lists other colleagues apart from them. It
+    is the same list `consult` is offered from (`targetsFor`, `ConsultTarget.teamMember`), so a
+    person who may not use the lead is told nothing, and no colleague is named that is not
+    offered (ADR-0382). No second place in the prompt: the list already varies with the sender,
+    so nothing new moves in the prompt cache (ADR-0077). The other direction: in a team
+    consultation the member's request says that the asking agent "leads a team you are a
+    member of", from the edge the call was permitted by. Instructions should not name team
+    members any more; the prompt-to-workforce plan stops writing them.
+
 **Base modules are held by every agent** (a correction that holds for every consultation, not
 only in teams). A tool of the base modules (`memory`, …, ADR-0366) is owned by a plugin no agent
 holds as a grant row, and its use leaves that plugin as a source on the turn. The flow rule read
@@ -284,6 +301,9 @@ The second one also answers what an agent reaches through its direct members (it
   said.** A lead that stored a wrong figure repeats it with the member's name and passes. The
   reference is the recalled context as a whole when any part of it carries the mark, cut at the
   bounds above: a figure beyond the cut is blocked although the memory holds it.
+- 🔴 **Bad (accepted):** instructions that still name a team contradict the list. The description
+  says which one holds; a model can still follow the older text. An unattended turn (routine,
+  trigger) gets no team list, because no team consultation exists there.
 - ⚪ **Neutral:** `consultation` of the team routes reports what the broker would do when a person
   asks the lead, from the same rule (`teamConsultationBlock`): `ready`, `by` (`team`, `grant` or
   `null`) and `reason` (why the assignment alone is not enough, e.g. `lead_is_default_agent`). It
@@ -318,6 +338,6 @@ The second one also answers what an agent reaches through its direct members (it
   `middleware/src/index.ts`.
 - Tests: `middleware/test/consultation/{consultationBroker,consultationPrivacyViews,readableContribution}.test.ts`,
   `middleware/test/discretion/{teamKnowledge,teamKnowledgeE2e}.test.ts` (items 9 and 10),
-  `middleware/test/consultation/teamTwoLeads.test.ts` (item 11),
+  `middleware/test/consultation/teamTwoLeads.test.ts` (items 11 and 12),
   `middleware/test/{agentTeams,managementRouter,identityJudgeWindows,operatorAgentTeamsRouter}.test.ts`.
 - Related: ADR 0012, 0013, 0016, 0018, 0019, 0366, 0379, 0382, 0384, 0386.

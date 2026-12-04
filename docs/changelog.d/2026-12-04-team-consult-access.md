@@ -95,3 +95,15 @@ the member and asks it, the person must be allowed to use the lead that asks, bu
 pair, removing one edge ends it for that lead only, and what a lead reaches for its remembered
 team figures rests on its own members. ADR-0387 item 11 states the consequence: whoever may use
 any one of a member's leads gets what the member delivers with its own rights.
+
+### A lead learns its team from the kernel, each turn (ADR-0387 item 12)
+
+Seen live in `idaria-dev` on 2026-12-04: a member added to a second lead was asked successfully,
+and that lead told the person the member "does not belong to my team". Its instructions (written
+by a plan) named two other members; the `consult` description listed all colleagues in one list
+without saying who is in the team. The description now names the members of the agent's team as
+of this turn first, says that this list takes precedence over instructions and memory, and
+lists other colleagues apart (`ConsultTarget.teamMember`, from the same snapshot `consult` is
+offered from, so nothing is told that is not offered). A member asked by its lead is told that
+the asking agent leads a team it is a member of. The branch now includes the team branch with
+several leads per agent (`8c55f4814`).
