@@ -1153,6 +1153,15 @@ describe('ADR-0387: the team assignment is the permission, and the member answer
       assert.equal(t.seen.length, 0);
     });
 
+    it('a bound conversation (ADR-0389 item 12): the turn routed by the binding carries the room, and the lead asks its team', async () => {
+      // A binding routes with the conversation as channel key: the router's room is that conversation.
+      const boundTo = (agentId: string, sender: Sender): boolean =>
+        agentId === 'm' && sender.room?.conversationId === 'bound-chat' && sender.principal === 'user:bob@example.com';
+      const t = team({ roomAccess: boundTo });
+      const out = await t.ask({}, { roster: everyone, sender: { ...PERSON, room: { conversationId: 'bound-chat' } } });
+      assert.equal(out.kind, 'answered', refusedAs(out));
+    });
+
     it('a person who joined later and is not covered keeps the team out of the room', async () => {
       const t = team({ roomAccess: givenInRoom1 });
       const withNewcomer = [...everyone, { email: 'carl@example.com' }];

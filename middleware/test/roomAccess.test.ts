@@ -27,7 +27,7 @@ import type { AuditEntryInput } from '../src/auth/adminAuditLog.js';
 import type { AgentRoomPresence, TeamInviteRecord } from '../src/agentTeams/agentTeamStore.js';
 import { RoomAccess } from '../src/agentTeams/roomAccess.js';
 import { RoomAccessIndex } from '../src/agentTeams/roomAccessIndex.js';
-import type { RoomAccessResult, RoomAccessRow, RoomAccessStore, RoomAccessUncovered } from '../src/agentTeams/roomAccessStore.js';
+import { sourceOf, type RoomAccessResult, type RoomAccessRow, type RoomAccessStore, type RoomAccessUncovered } from '../src/agentTeams/roomAccessStore.js';
 import { TeamCoInvite, type TeamCoInviteDeps } from '../src/agentTeams/teamCoInvite.js';
 
 const CHANNEL = 'teams';
@@ -71,6 +71,10 @@ interface World {
   readonly directory?: Readonly<Record<string, string>>;
   /** The operator who asked the kernel for an install: `agent>room` → principal. */
   readonly operatorInstalls?: Record<string, string>;
+  /** conversation → the agent it is bound to (ADR-0389 item 12). */
+  readonly bindings?: Map<string, string>;
+  /** Conversations the agent's own bot is NOT in: its own roster read answers nothing there. */
+  readonly botAbsentFrom?: ReadonlySet<string>;
 }
 
 const BOTS: Record<string, string> = { management: 'bot:mgmt', hr: 'bot:hr' };
@@ -79,8 +83,8 @@ function setup(world: World) {
   // ── the room access record ───────────────────────────────────────────
   const rows = new Map<string, RoomAccessRow>();
   let coverCalls = 0;
-  const keyOf = (r: Pick<RoomAccessRow, 'channelType' | 'conversationId' | 'agentId' | 'principal'>): string =>
-    `${r.channelType}|${r.conversationId}|${r.agentId}|${r.principal}`;
+  const keyOf = (r: Pick<RoomAccessRow, 'channelType' | 'conversationId' | 'agentId' | 'principal' | 'how'>): string =>
+    `${r.channelType}|${r.conversationId}|${r.agentId}|${r.principal}|${sourceOf(r.how)}`;
   const inPlace = (r: RoomAccessRow, place: { channelType: string; rooms: readonly string[] }): boolean =>
     r.channelType === place.channelType && (place.rooms.includes(r.conversationId) || (r.scopeId !== null && place.rooms.includes(r.scopeId)));
   const store: Pick<RoomAccessStore, 'openIn' | 'cover' | 'endIn' | 'endOfAgent' | 'listOpen'> = {
@@ -101,10 +105,11 @@ function setup(world: World) {
         return next;
       });
     },
-    endIn: async (place, agentId, reason, principals) => {
+    endIn: async (place, agentId, reason, principals, source) => {
       const ended: RoomAccessRow[] = [];
       for (const [key, r] of rows) {
         if (r.endedAt !== null || !inPlace(r, place)) continue;
+        if (source !== undefined && sourceOf(r.how) !== source) continue;
         if (agentId !== undefined && r.agentId !== agentId) continue;
         if (principals !== undefined && !principals.includes(r.principal)) continue;
         const next = { ...r, endedAt: new Date(1), endReason: reason };
@@ -149,6 +154,7 @@ function setup(world: World) {
     },
     getRoster: async (_type, conversationId, opts) => {
       rosterAsks.push({ conversationId, ...opts });
+      if (opts.asChannelKey !== undefined && world.botAbsentFrom?.has(conversationId)) return undefined;
       const answer = world.rosters.get(conversationId);
       if (answer === 'throws') throw new Error('graph down');
       if (answer === 'hangs') return new Promise<ConversationRoster | undefined>(() => undefined);
@@ -242,9 +248,17 @@ function setup(world: World) {
     agentById: recordOf,
     agentBySlug: recordOf,
     identityOwner: (_type, key) => Object.entries(BOTS).find(([, bot]) => bot === key)?.[0],
-    bindingOwner: () => undefined,
+    bindingOwner: (_type, key) => world.bindings?.get(key),
     selectionOwner: () => undefined,
     defaultEntries: () => [],
+  };
+  /** Is `principal`'s message in the conversation routed to its bound agent? */
+  const servedByBinding = (conversationId: string, principal: string): string | undefined => {
+    const outcome = new ManagementRouter({
+      view,
+      roomAccess: (agentId, channelType, r, p) => index.giversOf(agentId, channelType, r, p),
+    }).route({ channelType: CHANNEL, channelKey: conversationId, principal });
+    return outcome.kind === 'agent' ? outcome.slug : undefined;
   };
   /** May `principal` address `slug`'s own bot in this room? */
   const mayUse = (slug: string, principal: string, room?: RouteRoom): boolean =>
@@ -266,6 +280,7 @@ function setup(world: World) {
     audits,
     rosterAsks,
     mayUse,
+    servedByBinding,
     openPrincipals,
     outcomeOf,
     coverCalls: () => coverCalls,
@@ -594,3 +609,89 @@ describe('room access: the operator (ADR-0389 item 10)', () => {
     assert.deepEqual(t.openPrincipals(), []);
   });
 });
+
+describe('room access: binding a conversation (ADR-0389 item 12)', () => {
+  const OP = { email: 'marta@example.org' };
+  const MGMT = { id: 'management', slug: 'management' };
+  const PLACE = { channelType: CHANNEL, conversationId: CHAT };
+
+  /** Marta (the operator) may use management; the chat is bound to it; its bot is not in the chat. */
+  function boundChat(over: Partial<World> = {}): World {
+    return martasChat({
+      bindings: new Map([[CHAT, 'management']]),
+      botAbsentFrom: new Set([CHAT]),
+      ...over,
+    });
+  }
+
+  it('an operator without the agent\'s own availability gives nobody anything; the answer says why', async () => {
+    const t = setup(boundChat({ availability: new Map([['management', new Set([OLGA])]]) }));
+    const result = await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    assert.equal(result.status, 'inviter_not_available');
+    assert.equal(result.covered, 0);
+    assert.match(result.detail ?? '', /own availability/);
+    assert.deepEqual(t.openPrincipals(), []);
+    assert.equal(t.servedByBinding(CHAT, BOB), undefined);
+  });
+
+  it('an incomplete roster gives nobody anything', async () => {
+    const t = setup(boundChat({ rosters: new Map<string, RosterAnswer>([[CHAT, { ...complete([BOB_P]), partial: true, status: 'partial' }]]) }));
+    const result = await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    assert.equal(result.status, 'roster_unavailable');
+    assert.deepEqual(t.openPrincipals(), []);
+  });
+
+  it('covers the roster, read through the default identity when the bot is not there; the binding serves them', async () => {
+    const t = setup(boundChat());
+    const result = await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    assert.deepEqual(result, { status: 'granted', covered: 3, notCovered: 0 });
+    assert.deepEqual(t.rosterAsks, [
+      { conversationId: CHAT, asChannelKey: 'bot:mgmt', fresh: true },
+      { conversationId: CHAT, fresh: true },
+    ]);
+    assert.ok([...t.rows.values()].every((r) => r.how === 'bound' && r.givenBy === MARTA));
+    assert.equal(t.servedByBinding(CHAT, BOB), 'management');
+    assert.equal(t.servedByBinding(CHAT, 'user:dora@example.org'), undefined, 'not on the roster: not covered');
+    assert.ok(t.audits.some((a) => (a.after as { event?: string; how?: string }).how === 'bound'));
+  });
+
+  it('the binding removed or pointed elsewhere: closed at once, and the rows end', async () => {
+    const world = boundChat();
+    const t = setup(world);
+    await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    world.bindings!.set(CHAT, 'hr');
+    assert.equal(t.servedByBinding(CHAT, BOB), undefined, 'the router checks the binding on every turn');
+    await t.access.onUnbound(CHANNEL, CHAT, 'management', OP);
+    assert.deepEqual(t.openPrincipals(), []);
+  });
+
+  it('both ways at once: each ends on its own, the other holds', async () => {
+    const world = martasChat({ bindings: new Map([[CHAT, 'management']]) });
+    const t = setup(world);
+    await t.coInvite.onBotAdded(botAdded());
+    await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    assert.equal(t.rows.size, 6, 'one row per person and way');
+    // The bot leaves: the binding's access stays.
+    await t.coInvite.onMembersRemoved(membersRemoved([{ kind: 'teams-aad', id: 'bot:mgmt' }], ['bot:mgmt']));
+    assert.equal(t.servedByBinding(CHAT, BOB), 'management');
+    // Invited again, then unbound: the invitation's access stays.
+    await t.coInvite.onBotAdded(botAdded());
+    await t.access.onUnbound(CHANNEL, CHAT, 'management', OP);
+    world.bindings!.delete(CHAT);
+    assert.ok(t.mayUse('management', BOB, ROOM));
+    assert.deepEqual(t.openPrincipals(), [BOB, CARL, MARTA]);
+  });
+
+  it('people who come and go in a bound room are reconciled like an invited one', async () => {
+    const world = boundChat();
+    const t = setup(world);
+    await t.access.onBound(PLACE, MGMT, MARTA, OP);
+    world.rosters.set(CHAT, complete([MARTA_P, BOB_P, person('dora', 'dora@example.org')]));
+    await t.coInvite.onMembersAdded(membersAdded([ref('dora')]));
+    assert.equal(t.servedByBinding(CHAT, 'user:dora@example.org'), undefined, 'a latecomer nobody entitled added');
+    await t.coInvite.onMembersRemoved(membersRemoved([ref('carl')]));
+    assert.equal(t.servedByBinding(CHAT, CARL), undefined, 'carl left');
+    assert.equal(t.servedByBinding(CHAT, BOB), 'management');
+  });
+});
+

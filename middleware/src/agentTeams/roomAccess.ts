@@ -14,6 +14,11 @@
  * router on every turn). Room access is never read to decide who may GIVE an
  * agent: `mayGive` is the agent's own availability, nothing else.
  *
+ * An operator who binds a conversation to an agent gives its people the
+ * agent the same way (item 12, `onBound`): given by the operator, `bound`,
+ * ended when the binding goes (`onUnbound`; the router also checks on every
+ * turn that the binding still names the agent).
+ *
  * Fail closed throughout: an unknown inviter, a roster that is not complete,
  * no provider, a throw or no answer within the bound: nobody is covered, and
  * the presence row says why.
@@ -31,14 +36,15 @@ import {
 
 import { systemAuditActor, type AuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
 import { normalizeRoomPrincipal } from './roomAccessIndex.js';
-import type {
-  RoomAccessHow,
-  RoomAccessInput,
-  RoomAccessOutcome,
-  RoomAccessResult,
-  RoomAccessRow,
-  RoomAccessStore,
-  RoomAccessUncovered,
+import {
+  sourceOf,
+  type RoomAccessHow,
+  type RoomAccessInput,
+  type RoomAccessOutcome,
+  type RoomAccessResult,
+  type RoomAccessRow,
+  type RoomAccessStore,
+  type RoomAccessUncovered,
 } from './roomAccessStore.js';
 
 /** The system actor of every room access audit entry the kernel writes on its own. */
@@ -53,6 +59,18 @@ const BOT_LEFT = 'the bot left the room';
 const AGENT_DELETED = 'the agent was deleted';
 const TAKEN_BACK = 'taken back by the operator';
 const NOT_ON_NEW_ROSTER = 'not on the roster of a new invitation';
+const UNBOUND = 'the binding was removed or names another agent';
+
+/** What a binding came to (ADR-0389 item 12), for the route's answer. */
+export interface RoomAccessBindResult {
+  readonly status: RoomAccessOutcome;
+  readonly covered: number;
+  readonly notCovered: number;
+  readonly detail?: string;
+}
+
+/** What a route that writes a binding tells the room access (ADR-0389 item 12). */
+export type RoomBindingAccess = Pick<RoomAccess, 'onBound' | 'onUnbound'>;
 
 export interface RoomAccessAgent {
   readonly id: string;
@@ -215,9 +233,49 @@ export class RoomAccess {
     return ended;
   }
 
+  /**
+   * Item 12: an operator bound this conversation to the agent. The people on
+   * its complete roster get the agent there, given by the operator, only
+   * when the operator may use the agent by its own availability. The binding
+   * itself is the caller's; it stands whatever this answers.
+   */
+  async onBound(
+    place: RoomAccessPlaceRef,
+    agent: RoomAccessAgent,
+    operator: string | undefined,
+    actor: AuditActor,
+  ): Promise<RoomAccessBindResult> {
+    const refuse = async (status: RoomAccessOutcome, detail: string): Promise<RoomAccessBindResult> => {
+      await this.audit(agent, place, actor, { event: 'refused', how: 'bound', given_by: operator ?? null, outcome: status, reason: detail });
+      return { status, covered: 0, notCovered: 0, detail };
+    };
+    if (operator === undefined) return refuse('inviter_unknown', 'the signed-in operator has no principal');
+    if (!this.deps.mayGive(agent.id, { channelType: place.channelType, principal: operator })) {
+      return refuse('inviter_not_available', 'the operator may not use the agent by its own availability, so the binding gives nobody the agent');
+    }
+    const roster = await this.readRoster(place, agent, { orDefaultIdentity: true });
+    if (!roster.ok) return refuse('roster_unavailable', roster.detail);
+    const result = await this.coverRoster(place, agent, roster.people, operator, 'bound', actor);
+    return { status: result.outcome, covered: result.covered, notCovered: result.notCovered };
+  }
+
+  /** Item 12: the binding of this conversation was removed or names another agent now. */
+  async onUnbound(channelType: string, conversationId: string, agentId: string, actor: AuditActor): Promise<void> {
+    const ended = await this.deps.store.endIn({ channelType, rooms: [conversationId] }, agentId, UNBOUND, undefined, 'binding');
+    if (ended.length === 0) return;
+    await this.changed();
+    const agent = this.deps.agentById(agentId) ?? { id: agentId, slug: agentId };
+    await this.audit(agent, { channelType, conversationId }, actor, {
+      event: 'ended',
+      reason: UNBOUND,
+      ...this.principals(ended.map((row) => row.principal)),
+    });
+  }
+
   /** Item 8: the agent's bot left these rooms (reported, or removed by the kernel). */
   async botLeft(channelType: string, agentId: string, rooms: readonly string[]): Promise<void> {
-    const ended = await this.deps.store.endIn({ channelType, rooms }, agentId, BOT_LEFT);
+    // A binding's access does not hang on the bot (item 12).
+    const ended = await this.deps.store.endIn({ channelType, rooms }, agentId, BOT_LEFT, undefined, 'invitation');
     if (ended.length === 0) return;
     await this.changed();
     await this.auditEnded(agentId, ended, BOT_LEFT);
@@ -277,7 +335,7 @@ export class RoomAccess {
     event: MembersAddedEvent | MembersRemovedEvent,
     adder: RoomAccessActor | undefined,
   ): Promise<void> {
-    const roster = await this.readRoster(place, agent);
+    const roster = await this.readRoster(place, agent, { orDefaultIdentity: open.some((row) => row.how === 'bound') });
     if (!roster.ok) {
       this.deps.log?.(`[room-access] ${agent.slug}: membership changed, roster not complete (${roster.detail}); nothing changes`);
       return;
@@ -373,10 +431,24 @@ export class RoomAccess {
       .map((person) => ({ principal: null, name: nameOf(person.participant.userRef), reason: 'no_email' }));
     await this.deps.store.cover(principals.map((principal) => this.input(place, agent, principal, giver, how)));
     const coveredNow = new Set(principals);
+    const source = sourceOf(how);
     const open = await this.deps.store.openIn({ channelType: place.channelType, rooms: [place.conversationId] }, agent.id);
-    const stale = open.map((row) => row.principal).filter((principal) => !coveredNow.has(principal));
+    const stale = [
+      ...new Set(
+        open
+          .filter((row) => sourceOf(row.how) === source)
+          .map((row) => row.principal)
+          .filter((principal) => !coveredNow.has(principal)),
+      ),
+    ];
     if (stale.length > 0) {
-      await this.deps.store.endIn({ channelType: place.channelType, rooms: [place.conversationId] }, agent.id, NOT_ON_NEW_ROSTER, stale);
+      await this.deps.store.endIn(
+        { channelType: place.channelType, rooms: [place.conversationId] },
+        agent.id,
+        NOT_ON_NEW_ROSTER,
+        stale,
+        source,
+      );
     }
     const result: RoomAccessResult = {
       outcome: 'granted',
@@ -385,7 +457,8 @@ export class RoomAccess {
       notCovered: uncovered.length,
       uncovered,
     };
-    await this.deps.presence.note(place.channelType, place.conversationId, agent.id, result);
+    // The presence row records invitations of the bot; a binding answers its route.
+    if (source === 'invitation') await this.deps.presence.note(place.channelType, place.conversationId, agent.id, result);
     await this.changed();
     await this.audit(agent, place, actor, {
       event: 'given',
@@ -403,15 +476,26 @@ export class RoomAccess {
    * Item 3: the roster through the agent's own bot, without the cache, within
    * the kernel's bound. Only a complete roster counts. Bots are not people.
    */
-  private async readRoster(place: RoomAccessPlaceRef, agent: RoomAccessAgent): Promise<RosterRead> {
+  private async readRoster(
+    place: RoomAccessPlaceRef,
+    agent: RoomAccessAgent,
+    options: { readonly orDefaultIdentity?: boolean } = {},
+  ): Promise<RosterRead> {
     const asChannelKey = this.deps.ownChannelKey(agent.slug, place.channelType);
-    if (asChannelKey === undefined) return { ok: false, detail: 'the agent has no own bot on this channel' };
-    let roster: ConversationRoster | undefined;
-    try {
-      roster = await withTimeout(
-        this.deps.getRoster(place.channelType, place.conversationId, { asChannelKey, fresh: true }),
+    if (asChannelKey === undefined && !options.orDefaultIdentity) {
+      return { ok: false, detail: 'the agent has no own bot on this channel' };
+    }
+    const read = (opts: ConversationRosterRequest): Promise<ConversationRoster | undefined> =>
+      withTimeout(
+        this.deps.getRoster(place.channelType, place.conversationId, opts),
         this.deps.rosterTimeoutMs ?? ROOM_ACCESS_ROSTER_TIMEOUT_MS,
       );
+    let roster: ConversationRoster | undefined;
+    try {
+      roster = asChannelKey !== undefined ? await read({ asChannelKey, fresh: true }) : undefined;
+      // Item 12: a bound conversation the agent's own bot is not in is read
+      // through the channel's default identity.
+      if (roster === undefined && options.orDefaultIdentity) roster = await read({ fresh: true });
     } catch (err) {
       return { ok: false, detail: `the roster could not be read: ${err instanceof Error ? err.message : String(err)}` };
     }

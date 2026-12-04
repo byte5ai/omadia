@@ -16,9 +16,14 @@ export interface RoomAccessRoom {
   readonly scopeId?: string;
 }
 
-/** Who gave a person the agent in a room. `givenBy` absent: the operator gave it, it rests on nobody. */
+/**
+ * Who gave a person the agent in a room. `givenBy` absent: the operator gave
+ * it, it rests on nobody. `boundTo`: given by binding this conversation; it
+ * counts only while the binding still names the agent (ADR-0389 item 12).
+ */
 export interface RoomAccessGiver {
   readonly givenBy?: string;
+  readonly boundTo?: string;
 }
 
 const DEFAULT_REFRESH_MS = 30_000;
@@ -61,7 +66,12 @@ export class RoomAccessIndex {
       const next = new Map<string, RoomAccessGiver[]>();
       for (const row of await this.deps.store.listOpen()) {
         const key = RoomAccessIndex.key(row.channelType, RoomAccessIndex.roomOf(row), row.agentId, row.principal);
-        const giver: RoomAccessGiver = row.how === 'operator' ? {} : { givenBy: row.givenBy };
+        const giver: RoomAccessGiver =
+          row.how === 'operator'
+            ? {}
+            : row.how === 'bound'
+              ? { givenBy: row.givenBy, boundTo: row.conversationId }
+              : { givenBy: row.givenBy };
         next.set(key, [...(next.get(key) ?? []), giver]);
       }
       this.byPerson = next;

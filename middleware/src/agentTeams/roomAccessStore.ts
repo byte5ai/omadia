@@ -52,8 +52,19 @@ export interface RoomAccessRoomView {
   readonly roomAccess: (RoomAccessResult & { readonly at: Date }) | null;
 }
 
-export const ROOM_ACCESS_HOW = ['invited', 'joined', 'operator'] as const;
+export const ROOM_ACCESS_HOW = ['invited', 'joined', 'operator', 'bound'] as const;
 export type RoomAccessHow = (typeof ROOM_ACCESS_HOW)[number];
+
+/**
+ * The two ways a room gets an agent, kept apart (ADR-0389 item 12): the
+ * invitation of its bot (`invited`, `joined`, `operator`) and a binding
+ * (`bound`). The same person may hold both; each ends on its own.
+ */
+export type RoomAccessSource = 'invitation' | 'binding';
+
+export function sourceOf(how: RoomAccessHow): RoomAccessSource {
+  return how === 'bound' ? 'binding' : 'invitation';
+}
 
 export interface RoomAccessRow {
   readonly channelType: string;
@@ -91,6 +102,7 @@ interface RoomAccessDbRow {
   principal: string;
   given_by: string;
   how: string;
+  source: string;
   created_at: Date;
   updated_at: Date;
   ended_at: Date | null;
@@ -98,7 +110,7 @@ interface RoomAccessDbRow {
 }
 
 const COLUMNS =
-  'channel_type, conversation_id, scope_id, agent_id, principal, given_by, how, created_at, updated_at, ended_at, end_reason';
+  'channel_type, conversation_id, scope_id, agent_id, principal, given_by, how, source, created_at, updated_at, ended_at, end_reason';
 /** Bound of the operator's list per agent. */
 const MAX_LISTED = 2000;
 
@@ -181,9 +193,9 @@ export class RoomAccessStore {
   async cover(inputs: readonly RoomAccessInput[]): Promise<readonly RoomAccessRow[]> {
     if (inputs.length === 0) return [];
     const { rows } = await this.pool.query<RoomAccessDbRow>(
-      `INSERT INTO conversation_room_access (channel_type, conversation_id, scope_id, agent_id, principal, given_by, how)
-       SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::uuid[], $5::text[], $6::text[], $7::text[])
-       ON CONFLICT (channel_type, conversation_id, agent_id, principal) DO UPDATE
+      `INSERT INTO conversation_room_access (channel_type, conversation_id, scope_id, agent_id, principal, given_by, how, source)
+       SELECT * FROM unnest($1::text[], $2::text[], $3::text[], $4::uuid[], $5::text[], $6::text[], $7::text[], $8::text[])
+       ON CONFLICT (channel_type, conversation_id, agent_id, principal, source) DO UPDATE
          SET scope_id = EXCLUDED.scope_id, given_by = EXCLUDED.given_by, how = EXCLUDED.how,
              updated_at = now(), ended_at = NULL, end_reason = NULL
        RETURNING ${COLUMNS}`,
@@ -195,6 +207,7 @@ export class RoomAccessStore {
         inputs.map((input) => input.principal),
         inputs.map((input) => input.givenBy),
         inputs.map((input) => input.how),
+        inputs.map((input) => sourceOf(input.how)),
       ],
     );
     return rows.map(mapRow);
@@ -202,14 +215,15 @@ export class RoomAccessStore {
 
   /**
    * End open rows in a room: of one agent (or every agent with `agentId`
-   * undefined), of these people only when `principals` is given. Returns
-   * the rows that ended.
+   * undefined), of these people only when `principals` is given, of one
+   * source only when `source` is given. Returns the rows that ended.
    */
   async endIn(
     place: RoomAccessPlace,
     agentId: string | undefined,
     reason: string,
     principals?: readonly string[],
+    source?: RoomAccessSource,
   ): Promise<readonly RoomAccessRow[]> {
     if (place.rooms.length === 0 || (principals !== undefined && principals.length === 0)) return [];
     const { rows } = await this.pool.query<RoomAccessDbRow>(
@@ -218,9 +232,10 @@ export class RoomAccessStore {
         WHERE channel_type = $1 AND (scope_id = ANY($2::text[]) OR conversation_id = ANY($2::text[]))
           AND ($3::uuid IS NULL OR agent_id = $3)
           AND ($4::text[] IS NULL OR principal = ANY($4::text[]))
+          AND ($6::text IS NULL OR source = $6)
           AND ended_at IS NULL
         RETURNING ${COLUMNS}`,
-      [place.channelType, place.rooms, agentId ?? null, principals ?? null, reason],
+      [place.channelType, place.rooms, agentId ?? null, principals ?? null, reason, source ?? null],
     );
     return rows.map(mapRow);
   }

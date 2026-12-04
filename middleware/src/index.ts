@@ -5385,6 +5385,8 @@ async function main(): Promise<void> {
     '/api/v1/operator/agents',
     requireAuth,
     createOperatorAgentsRouter({
+      // ADR-0389 item 12 — a binding gives the people of the conversation the agent there.
+      roomAccess: () => roomAccess,
       getConfigStore: () =>
         serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
       // #2319 — granted credentials and their declared hosts in the reach.
@@ -5852,6 +5854,8 @@ async function main(): Promise<void> {
     '/api/v1/operator/channels',
     requireAuth,
     createOperatorChannelsRouter({
+      // ADR-0389 item 12 — a binding gives the people of the conversation the agent there.
+      roomAccess: () => roomAccess,
       getAudit: () => adminAudit,
       getConfigStore: () =>
         serviceRegistry.get<MultiOrchestratorConfigStore>('configStore'),
@@ -5972,6 +5976,8 @@ async function main(): Promise<void> {
     '/api/v1/operator',
     requireAuth,
     createAgentBuilderRouter({
+      // ADR-0389 item 12 — a binding gives the people of the conversation the agent there.
+      roomAccess: () => roomAccess,
       // ADR-0384 — `agent.team` in the graph.
       agentTeams: agentTeamStore,
       // #2082 — a schedule change arms or ends its trigger right away.

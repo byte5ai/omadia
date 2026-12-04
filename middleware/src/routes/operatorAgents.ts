@@ -12,6 +12,7 @@ import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
 import { isRemovalUnconfirmed, isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
 import { teamViewOf } from '../agentTeams/teamView.js';
 import { requestPrincipal } from './managementLayer.js';
+import { endBoundRoom, giveBoundRoom, type BindingRoomAccess, type BindingRoomAccessResult } from './bindingRoomAccess.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
@@ -1878,6 +1879,8 @@ export interface OperatorAgentsRouterOptions {
    * about to be deleted. Absent = no team is coupled to a room.
    */
   teamCoupling?: Pick<TeamCoInvite, 'agentLeftRoom' | 'agentLeavesService'> | undefined;
+  /** ADR-0389 item 12 — a binding gives the people of the conversation the agent there. */
+  roomAccess?: () => BindingRoomAccess | undefined;
   /**
    * ADR-0384 — a deleted agent's team edges went with it. Same hook as the
    * team routes': the consultation broker and the coupled rooms follow at once.
@@ -5461,6 +5464,8 @@ export function createOperatorAgentsRouter(
       for (const b of current) {
         if (!desired.has(`${b.channelType}|${b.channelKey}`)) {
           await live.store.removeChannelBinding(b.channelType, b.channelKey);
+          // ADR-0389 item 12 — the binding is gone: its access there ends.
+          await endBoundRoom(options.roomAccess?.(), req, b.channelType, b.channelKey, existing.id);
           await recordAudit({
             actor: auditActorFromRequest(req),
             action: 'channel.binding_change',
@@ -5497,7 +5502,14 @@ export function createOperatorAgentsRouter(
         }
       }
       await live.registry.reload();
-      res.json({ ok: true, revision });
+      // ADR-0389 item 12 — every binding of the set gives its people the agent
+      // (drawing it again gives the roster of now). Additive in the answer.
+      const roomAccess: Array<{ channel_type: string; channel_key: string } & BindingRoomAccessResult> = [];
+      for (const b of body.bindings) {
+        const result = await giveBoundRoom(options.roomAccess?.(), req, b.channel_type, b.channel_key, existing);
+        if (result) roomAccess.push({ channel_type: b.channel_type, channel_key: b.channel_key, ...result });
+      }
+      res.json({ ok: true, revision, ...(options.roomAccess?.() ? { roomAccess } : {}) });
     } catch (err) {
       badRequest(res, err);
     }

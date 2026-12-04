@@ -112,12 +112,27 @@ describe('room access in routing (ADR-0389)', () => {
     assert.equal(refused(route(toBot('management', 'user:carl@example.org', { conversationId: CHAT }), access)), 'agent_not_available');
   });
 
-  it('an explicit address in the room counts; a binding or a default entry never takes this path', async () => {
+  it('an explicit address and a binding of the room count; a default entry never takes this path', async () => {
     const access = await indexOf([row()]);
     const explicit: RouteRequest = { channelType: 'teams', channelKey: CHAT, principal: BOB, explicitSlug: 'management' };
     assert.equal(served(route(explicit, access)), 'management');
-    const bound: RouteRequest = { channelType: 'teams', channelKey: CHAT, principal: BOB };
-    assert.equal(refused(route(bound, access, snapshot({ binding: CHAT }))), 'agent_not_available');
+    // ADR-0389 item 12 — a binding of that room takes the room access path.
+    const inChat: RouteRequest = { channelType: 'teams', channelKey: CHAT, principal: BOB };
+    assert.equal(served(route(inChat, access, snapshot({ binding: CHAT }))), 'management');
+    const def = { ...snapshot(), defaultEntries: [{ principal: null, channelType: null, agentId: 'id-management' }] } as unknown as ConfigSnapshot;
+    const outcome = route(inChat, access, def);
+    assert.ok(outcome.kind === 'notice' && outcome.match === 'default', JSON.stringify(outcome));
+    assert.equal(refused(outcome), 'agent_not_available');
+  });
+
+  it('a binding\'s access counts only while the binding names the agent (ADR-0389 item 12)', async () => {
+    const access = await indexOf([row({ how: 'bound', givenBy: MARTA })]);
+    const inChat: RouteRequest = { channelType: 'teams', channelKey: CHAT, principal: BOB };
+    assert.equal(served(route(inChat, access, snapshot({ binding: CHAT }))), 'management');
+    // The binding is gone: closed, also for the agent's own bot in that room.
+    assert.equal(refused(route(toBot('management', BOB, { conversationId: CHAT }), access)), 'agent_not_available');
+    // The binding rests on the operator who drew it.
+    assert.equal(refused(route(inChat, access, snapshot({ binding: CHAT, principals: [] }))), 'agent_not_available');
   });
 
   it('a Teams team is one room with all its channels', async () => {

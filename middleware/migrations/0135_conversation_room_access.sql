@@ -1,10 +1,14 @@
 -- ── ADR-0389 — inviting an agent into a room lets the people there use it ──
 -- A person who may use an agent by its own availability and adds the agent's
 -- own bot to a room gives the agent to the people on that room's roster, in
--- that room only. One row per (conversation, agent, person): who gave it
--- (`given_by`, a routing principal), how (`invited` with the bot, `joined`
--- when a person entitled to it added the person later, `operator` through
--- the operator route) and when it ended (`ended_at`, `end_reason`).
+-- that room only. An operator who binds a conversation to an agent does the
+-- same (ADR-0389 item 12). One row per (conversation, agent, person, source):
+-- who gave it (`given_by`, a routing principal), how (`invited` with the bot,
+-- `joined` when a person entitled to it added the person later, `operator`
+-- through the operator route, `bound` through a binding) and when it ended
+-- (`ended_at`, `end_reason`). `source` keeps the two ways apart (`invitation`,
+-- `binding`): the same person may hold both, and each ends on its own (the
+-- bot leaving ends the invitation, the binding going ends the binding).
 --
 -- Routing reads these rows through one in-memory index, never directly. A
 -- row counts only while its giver may still use the agent by its own
@@ -27,12 +31,14 @@ CREATE TABLE IF NOT EXISTS conversation_room_access (
   agent_id        UUID        NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
   principal       TEXT        NOT NULL,
   given_by        TEXT        NOT NULL,
-  how             TEXT        NOT NULL CHECK (how IN ('invited', 'joined', 'operator')),
+  how             TEXT        NOT NULL CHECK (how IN ('invited', 'joined', 'operator', 'bound')),
+  source          TEXT        NOT NULL CHECK (source IN ('invitation', 'binding')),
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   ended_at        TIMESTAMPTZ NULL,
   end_reason      TEXT        NULL,
-  PRIMARY KEY (channel_type, conversation_id, agent_id, principal)
+  CHECK ((how = 'bound') = (source = 'binding')),
+  PRIMARY KEY (channel_type, conversation_id, agent_id, principal, source)
 );
 
 CREATE INDEX IF NOT EXISTS conversation_room_access_open_idx

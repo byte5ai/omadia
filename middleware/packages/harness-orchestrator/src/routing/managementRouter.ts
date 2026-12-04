@@ -112,6 +112,11 @@ function installedTeamRoomAccess(): TeamRoomAccess | undefined {
  */
 export interface RoomAccessGiver {
   readonly givenBy?: string;
+  /**
+   * ADR-0389 item 12 — given by binding this conversation key: counts only
+   * while the binding still names the agent.
+   */
+  readonly boundTo?: string;
 }
 
 /**
@@ -307,12 +312,12 @@ export class ManagementRouter {
   }
 
   /**
-   * ADR-0389 item 6 — routing: only for the matches by which a person
-   * addresses the agent themselves. A binding or a default entry never takes
-   * this path.
+   * ADR-0389 item 6 — routing: for the matches by which a person addresses
+   * the agent themselves, and for a binding of that room (item 12). A
+   * default entry never takes this path.
    */
   private coveredByRoomAccess(agent: RoutingAgentRecord, match: RouteMatch, request: RouteRequest): boolean {
-    if (!ADDRESSED_BY_THE_PERSON.includes(match)) return false;
+    if (!ADDRESSED_BY_THE_PERSON.includes(match) && match !== 'binding') return false;
     const room = routeRoomOf(match, request);
     return room !== undefined && this.hasRoomAccess(agent, { ...request, room });
   }
@@ -335,6 +340,10 @@ export class ManagementRouter {
     const access = this.options.roomAccess ?? installedRoomAccess();
     if (!access) return false;
     for (const giver of access(agent.id, request.channelType, room, principal)) {
+      // A binding's access lives as long as the binding names this agent.
+      if (giver.boundTo !== undefined && this.options.view.bindingOwner(request.channelType, giver.boundTo) !== agent.id) {
+        continue;
+      }
       if (giver.givenBy === undefined) return true;
       if (this.isAvailable(agent, { channelType: request.channelType, principal: giver.givenBy })) return true;
     }

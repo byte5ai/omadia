@@ -128,6 +128,23 @@ describe('room access (pg, ADR-0389)', { skip: !pgAvailable }, () => {
     assert.equal((await store.openOfAgent(ids['hr']!)).length, 1, 'another agent keeps its rows');
   });
 
+  it('the same person by invitation and by binding: two rows, each ends on its own (ADR-0389 item 12)', async () => {
+    await store.cover([input('user:bob@example.org'), input('user:bob@example.org', { how: 'bound' })]);
+    assert.equal((await store.openOfAgent(ids['management']!)).length, 2);
+    await store.endIn({ channelType: 'teams', rooms: [CHAT] }, ids['management'], 'the bot left the room', undefined, 'invitation');
+    const left = await store.openOfAgent(ids['management']!);
+    assert.deepEqual(left.map((row) => row.how), ['bound']);
+    // `how` and `source` agree, or the row is refused.
+    await assert.rejects(
+      pool.query(
+        `INSERT INTO conversation_room_access (channel_type, conversation_id, agent_id, principal, given_by, how, source)
+         VALUES ('teams', 'x', $1, 'user:x@example.org', 'user:y@example.org', 'bound', 'invitation')`,
+        [ids['management']],
+      ),
+      /check constraint/,
+    );
+  });
+
   it('the index never holds rows of a deleted agent', async () => {
     await store.cover([input('user:bob@example.org')]);
     await pool.query('UPDATE agents SET deleted_at = now() WHERE id = $1', [ids['management']]);
