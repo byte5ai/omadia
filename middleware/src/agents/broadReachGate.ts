@@ -210,7 +210,7 @@ export async function requireBroadReachConfirmation(
   if (needed) checks.push(broadReachCheck(input.agent.slug, after, input.change));
   if (leads.length > 0) {
     checks.push({
-      message: `agent "${input.agent.slug}" is in the team of ${leads.map((l) => `"${l}"`).join(', ')}, which everyone may use: everyone would get what this grant gives it (${added.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+      message: `agent "${input.agent.slug}" is in the team of ${leads.map((l) => `"${l}"`).join(', ')}, which everyone may use: everyone would get what this grant gives it (${added.join(', ')}); send { "confirmBroadReach": true, "confirmToken": "<confirmToken of this answer>" } back to confirm what is listed here`,
       change: 'member_grant',
       slug: input.agent.slug,
       reach: reachDto(after),
@@ -365,7 +365,7 @@ export async function requireTeamReachConfirmation(input: TeamReachConfirmationI
   const unconfirmed = unconfirmedRefusal(
     [
       {
-        message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+        message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true, "confirmToken": "<confirmToken of this answer>" } back to confirm what is listed here`,
         change: input.change,
         slug: first.member,
         reach: reachDto(firstReach),
@@ -436,7 +436,7 @@ function broadReachCheck(slug: string, reach: AgentReach, change: 'grant' | 'def
       ? `this grant gives agent "${slug}" access to every connected system`
       : `agent "${slug}" has access to every connected system and would become a default agent`;
   return {
-    message: `${what} (${String(reach.connectedSystems)}); send { "confirmBroadReach": true } to confirm`,
+    message: `${what} (${String(reach.connectedSystems)}); send { "confirmBroadReach": true, "confirmToken": "<confirmToken of this answer>" } back to confirm what is listed here`,
     change,
     slug,
     reach: reachDto(reach),
