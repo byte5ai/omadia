@@ -18,6 +18,9 @@
  *     polls in parallel), a URL with no prompt ⇒ `false`; a paste prompt that
  *     arrives a few ms after the callback lines still counts; start resolves
  *     as soon as the prompt shows up rather than waiting out the probe window.
+ *   - the sign-in URL is found on either host: `claude.com` (2.1.187, 2.1.259)
+ *     and `claude.ai` (2.1.336, where a matcher for `claude.com` alone failed
+ *     every login start with a 400).
  *   - a wrong code keeps the session `pending`, so a correct retry still
  *     authorizes and fires the post-login hook (auto-assign, OM-79).
  *
@@ -37,6 +40,7 @@ import type { spawn } from 'node:child_process';
 import {
   __resetCliAuthState,
   __setCliAuthDepsForTests,
+  extractLoginUrl,
   getActiveLogin,
   setCliLoginAuthorizedHook,
   startCliLogin,
@@ -81,6 +85,12 @@ const URL_2_1_187 =
  *  container. Two lines look like a browser callback, but it waits on stdin. */
 const REAL_2_1_187_OUTPUT =
   OPENING_BROWSER + `If the browser didn't open, visit: ${URL_2_1_187}\n` + PASTE_IF_PROMPTED;
+/** The 2.1.336 login URL: host `claude.ai`, an opaque token as the query. */
+const URL_2_1_336 = 'https://claude.ai/oauth/authorize?z-6E0uWxrKdJAP0GmrMr-4zuiHAWOGf';
+/** What 2.1.336 prints inside the container (captured 2026-12-04, token
+ *  shortened): the URL moved to `claude.ai` and onto a line of its own. */
+const REAL_2_1_336_OUTPUT =
+  OPENING_BROWSER + `If the browser didn't open, visit:\n${URL_2_1_336}\n` + PASTE_IF_PROMPTED;
 /** A URL and nothing else — no flow signature at all. */
 const URL_ONLY_OUTPUT = `Please visit: ${URL}\n`;
 
@@ -156,6 +166,21 @@ describe('cliAuthService — OM-73 exit-code handling + flow detection', () => {
     assert.equal(res.codeEntry, true);
     assert.equal(res.status, 'pending');
     assert.equal(res.verificationUrl, URL_2_1_187);
+  });
+
+  it('2.1.336 real output (claude.ai URL on its own line + paste prompt) → URL captured, codeEntry=true', async () => {
+    const res = await start(REAL_2_1_336_OUTPUT);
+    assert.equal(res.verificationUrl, URL_2_1_336);
+    assert.equal(res.codeEntry, true);
+    assert.equal(res.status, 'pending');
+  });
+
+  it('only a claude.com or claude.ai URL is taken as the sign-in URL', () => {
+    assert.equal(extractLoginUrl(`visit: ${URL}\n`), URL);
+    assert.equal(extractLoginUrl(`visit:\n${URL_2_1_336}\n`), URL_2_1_336);
+    assert.equal(extractLoginUrl('visit: https://claude.ai.example.org/oauth/authorize?x\n'), undefined);
+    assert.equal(extractLoginUrl('visit: https://example.org/?next=claude.ai/oauth\n'), undefined);
+    assert.equal(extractLoginUrl('visit: http://claude.ai/oauth/authorize?x\n'), undefined);
   });
 
   it('2.1.259 output (callback lines + "if prompted" paste) → codeEntry=true (paste wins)', async () => {
