@@ -11,6 +11,7 @@ import type { AgentTeamStore } from '../agentTeams/agentTeamStore.js';
 import type { TeamCoInvite } from '../agentTeams/teamCoInvite.js';
 import { isRemovalUnconfirmed, isYoungInstall } from '../agentTeams/teamsCoInviteProvider.js';
 import { teamViewOf } from '../agentTeams/teamView.js';
+import { requestPrincipal } from './managementLayer.js';
 import type { AgentEndOfService, EndOfServiceReport } from '../platform/agentEndOfService.js';
 import { hasRemainingSlugState, type AgentSlugState, type SlugStateRetirement } from '../platform/agentSlugState.js';
 
@@ -1848,9 +1849,10 @@ export interface OperatorAgentsRouterOptions {
    * ADR-0386 — an operator asked for the agent's Teams app to be installed
    * into `targetId` (a team's group id or a chat id). The co-invitation takes
    * that operator as the person who invited the agent, since Teams reports
-   * the installing app instead.
+   * the installing app instead. `operatorPrincipal` is the signed-in person
+   * as every routed web turn names them (`requestPrincipal`), not a scope.
    */
-  onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorEmail: string) => void) | undefined;
+  onOperatorTeamsInstall?: ((agentId: string, targetId: string, operatorPrincipal: string) => void) | undefined;
   /**
    * ADR-0386 — the ends of a coupled room the platform does not report: the
    * kernel took an agent's Teams app out of a room itself, or the agent is
@@ -5005,8 +5007,8 @@ export function createOperatorAgentsRouter(
         agent,
         updated.displayName,
       );
-      const operatorEmail = auditActorFromRequest(req).email;
-      if (operatorEmail) options.onOperatorTeamsInstall?.(agent.id, target.id, operatorEmail);
+      const operator = requestPrincipal(req);
+      if (operator) options.onOperatorTeamsInstall?.(agent.id, target.id, operator);
       startProvisioningRun(deps, agent, target.id, { targetKind: target.kind });
       res.status(202).json({
         ok: true,

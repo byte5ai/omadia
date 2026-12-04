@@ -92,3 +92,12 @@ Installing a lead into a team through `POST /operator/agents/:slug/teams` made T
 ### Coupled room: every end is settled the same way
 
 Removing a lead through `DELETE /operator/agents/:slug/teams/:teamId` left its members installed and their records `invited`: Teams reports no leave for a removal over Graph, and only a reported leave ended a coupling. The uninstall route, the removal of a member from a team and the deletion of an agent now call the same settlement as `members_removed` (`TeamCoInvite.agentLeftRoom`, `memberLeftTeam`, `agentLeavesService`): records `ended` with the reason, the direct-address exception gone at once, kernel-brought member bots taken out with the existing retries, audit `agent.team_invite`. Disabling an agent ends nothing; the router suspends the exception while the lead is disabled (ADR 0386 item 9).
+
+### Teams: an agent may have several leads
+
+Owner decision 2026-12-04. Migration `0132_agent_teams_many_leads.sql` drops the one-lead index of 0130; the pair (lead, member) stays unique and the relation acyclic (`closesTeamCycle` walks up every lead). `PUT …/team/members/:member` adds a lead without detaching another; `409 team_member_has_lead` and `current_lead` are gone. Reads: `team.leads` beside `team.lead` (the first), and `GET …/agents/:slug/team` lists every lead with its status and availability. `AgentTeamStore.leadOf` became `leadsOf` and `isLeadOf`. Co-invitation: a member with two leads in one room stays until the last coupling there ends; the duty to take out a kernel-brought bot moves to the remaining coupling (ADR 0384, ADR 0386 item 9).
+
+### Operator install: the inviter is the signed-in person's principal
+
+`5f6afc9d4` built the operator's principal by hand with an object literal `{ kind: 'operator', … }`, which the guard `routineOperatorScope.test.ts` (#1025) rightly counts as an operator scope outside the operator router. The install route now passes `requestPrincipal(req)`, the principal every routed web turn of that person carries.
+

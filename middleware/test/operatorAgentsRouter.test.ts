@@ -1165,13 +1165,13 @@ describe('createOperatorAgentsRouter', () => {
         },
       );
       const before = await teams();
-      assert.deepEqual(before['management'], { lead: null, members: ['accounting', 'hr'] });
-      assert.deepEqual(before['hr'], { lead: 'management', members: [] });
+      assert.deepEqual(before['management'], { lead: null, leads: [], members: ['accounting', 'hr'] });
+      assert.deepEqual(before['hr'], { lead: 'management', leads: ['management'], members: [] });
 
       assert.equal((await fetch(`${baseUrl}/management`, { method: 'DELETE' })).status, 200);
       assert.deepEqual(teamEdges, [], 'the edges of the deleted lead are gone');
       const afterDelete = await teams();
-      assert.deepEqual(afterDelete['hr'], { lead: null, members: [] });
+      assert.deepEqual(afterDelete['hr'], { lead: null, leads: [], members: [] });
       assert.equal(afterDelete['management'], undefined);
     });
 

@@ -171,9 +171,13 @@ src/
   `GET …/agents/:slug/graph` (`agent.area`). Nur Ordnung fürs Organigramm: weder Routing noch
   Rechte, Prompt, Verfügbarkeit oder Rebuild lesen ihn (Guard in `test/agentArea.test.ts`). Kein
   Team, keine Rolle, kein Vorgesetzter.
-- **Team eines Agenten (ADR-0384, Migration 0130):** `agent_team_members (lead_agent_id,
-  member_agent_id)`, eine benannte Beziehung Leitung → Mitglied. Höchstens eine Leitung pro Agent,
-  Ketten erlaubt, Zyklen und Facilitators abgelehnt. Routen (`src/routes/operatorAgentTeams.ts`):
+- **Team eines Agenten (ADR-0384, Migrationen 0130 und 0132):** `agent_team_members (lead_agent_id,
+  member_agent_id)`, eine benannte Beziehung Leitung → Mitglied. Ein Agent darf mehrere Leitungen
+  haben (Owner-Entscheidung 2026-12-04; gerichteter azyklischer Graph, eindeutig ist das Paar),
+  Ketten erlaubt, Zyklen und Facilitators abgelehnt. Lesevertrag `team: { lead, leads, members }`
+  (`lead` = erste Leitung); `GET …/:slug/team` nennt je Leitung Status und Verfügbarkeit. In
+  einem Raum mit zwei Leitungen desselben Mitglieds bleibt dessen Bot, bis keine Kopplung mehr
+  besteht (ADR-0386 Punkt 9). Routen (`src/routes/operatorAgentTeams.ts`):
   `GET /api/v1/operator/agents/:slug/team`, `PUT`/`DELETE …/team/members/:member`
   (`{ expected_revision? }`, Revision `team` der Leitung nach ADR-0277, Audit `agent.team_change`
   auf beiden Agenten). Lesen zusätzlich in `GET …/agents` (`team: { lead, members }`),

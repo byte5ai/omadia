@@ -1,6 +1,6 @@
 /**
  * ADR-0384 — the operator routes of an agent team: members are added and
- * removed on the lead with its own revision, a member has one lead, a team
+ * removed on the lead with its own revision, a member may have several leads, a team
  * never contains its lead, facilitators stay outside, and every change is
  * audited on both agents. The answers name what a consultation lead → member
  * lacks and write none of it.
@@ -18,6 +18,7 @@ import { AgentConfigRevisionConflictError, type AgentConfigResource, type AgentR
 import {
   TeamMembershipError,
   closesTeamCycle,
+  leadsByMember,
   type TeamEdge,
   type TeamInviteRecord,
 } from '../src/agentTeams/agentTeamStore.js';
@@ -45,18 +46,14 @@ class FakeTeams {
   async membersOf(leadAgentId: string): Promise<readonly TeamEdge[]> {
     return this.edges.filter((e) => e.leadAgentId === leadAgentId);
   }
-  async leadOf(memberAgentId: string): Promise<TeamEdge | undefined> {
-    return this.edges.find((e) => e.memberAgentId === memberAgentId);
+  async leadsOf(memberAgentId: string): Promise<readonly TeamEdge[]> {
+    return this.edges.filter((e) => e.memberAgentId === memberAgentId);
   }
   async addMember(leadAgentId: string, memberAgentId: string, createdBy: string) {
-    const existing = this.edges.find((e) => e.memberAgentId === memberAgentId);
-    if (existing) {
-      if (existing.leadAgentId === leadAgentId) return { edge: existing, created: false };
-      throw new TeamMembershipError('team_member_has_lead', 'has a lead', existing.leadAgentId);
-    }
-    const leadOf = new Map(this.edges.map((e) => [e.memberAgentId, e.leadAgentId]));
-    if (closesTeamCycle(leadOf, leadAgentId, memberAgentId)) throw new TeamMembershipError('team_cycle', 'cycle');
-    const edge: TeamEdge = { leadAgentId, memberAgentId, createdBy, createdAt: new Date(0) };
+    const existing = this.edges.find((e) => e.leadAgentId === leadAgentId && e.memberAgentId === memberAgentId);
+    if (existing) return { edge: existing, created: false };
+    if (closesTeamCycle(leadsByMember(this.edges), leadAgentId, memberAgentId)) throw new TeamMembershipError('team_cycle', 'cycle');
+    const edge: TeamEdge = { leadAgentId, memberAgentId, createdBy, createdAt: new Date(this.edges.length) };
     this.edges.push(edge);
     return { edge, created: true };
   }
@@ -106,7 +103,7 @@ describe('operator teams router (ADR-0384)', () => {
       teamStore: {
         listEdges: async () => teams.edges,
         membersOf: (id) => teams.membersOf(id),
-        leadOf: (id) => teams.leadOf(id),
+        leadsOf: (id) => teams.leadsOf(id),
         addMember: (lead, member, by) => teams.addMember(lead, member, by),
         removeMember: (lead, member) => teams.removeMember(lead, member),
         invitesOfLead: (id) => teams.invitesOfLead(id),
@@ -123,6 +120,10 @@ describe('operator teams router (ADR-0384)', () => {
       recordAudit: async (entry) => {
         audits.push(entry);
       },
+      listAvailabilityPrincipals: async () => [
+        { agentId: 'id-hr', principal: 'user:olga@example.org' },
+        { agentId: 'id-clerk', principal: 'user:nobody@example.org' },
+      ],
       teamCoupling: {
         memberLeftTeam: async (leadId, memberId) => {
           left.push(`${leadId}>${memberId}`);
@@ -274,15 +275,52 @@ describe('operator teams router (ADR-0384)', () => {
     assert.equal(consultationWrites, 0);
   });
 
-  it('gives an agent one lead', async () => {
-    await put('management', 'accounting');
+  it('lets an agent have several leads, each with its own revision and audit', async () => {
+    assert.equal((await put('management', 'accounting')).status, 200);
+    audits = [];
     const res = await put('hr', 'accounting');
-    assert.equal(res.status, 409);
+    assert.equal(res.status, 200, 'a second lead does not replace the first');
     const body = await json(res);
-    assert.equal(body['error'], 'team_member_has_lead');
-    assert.equal(body['current_lead'], 'management');
-    assert.equal(teams.edges.length, 1);
-    assert.equal(revisions.get('id-hr:team'), undefined, 'a refused add moves no revision');
+    assert.equal(body['created'], true);
+    assert.equal(body['revision'], 1);
+    assert.equal(teams.edges.length, 2);
+    assert.equal(revisions.get('id-hr:team'), 1);
+    assert.equal(revisions.get('id-management:team'), 1, 'the other lead\'s team did not change');
+    assert.deepEqual(audits.map((a) => a.target), ['agent:hr', 'agent:accounting']);
+
+    const team = await json(await fetch(`${base}/accounting/team`));
+    assert.deepEqual(team['lead'], { slug: 'management', name: 'MANAGEMENT' }, 'the first lead, for readers that know one');
+    // ADR-0387 — who reaches the member through its leads, in one place.
+    const leads = team['leads'] as { slug: string; availability: { everyone: boolean; principals: string[] } }[];
+    assert.deepEqual(leads.map((l) => l.slug), ['management', 'hr']);
+    assert.deepEqual(leads.map((l) => l.availability.principals), [[], ['user:olga@example.org']]);
+    assert.equal(typeof leads[0]?.availability.everyone, 'boolean');
+    const all = await json(await fetch(`${base.replace(/\/agents$/, '')}/agent-teams`));
+    assert.deepEqual(all['teams'], [
+      { lead: 'management', member: 'accounting' },
+      { lead: 'hr', member: 'accounting' },
+    ]);
+
+    // Leaving one team leaves the other untouched.
+    assert.equal((await del('management', 'accounting')).status, 200);
+    assert.deepEqual(left, ['id-management>id-accounting']);
+    const after = await json(await fetch(`${base}/accounting/team`));
+    assert.deepEqual((after['leads'] as { slug: string }[]).map((l) => l.slug), ['hr']);
+    assert.deepEqual(after['lead'], { slug: 'hr', name: 'HR' });
+  });
+
+  it('refuses a cycle through any of several leads', async () => {
+    assert.equal((await put('management', 'accounting')).status, 200);
+    assert.equal((await put('hr', 'accounting')).status, 200);
+    assert.equal((await put('accounting', 'clerk')).status, 200);
+    for (const top of ['management', 'hr']) {
+      const res = await put('clerk', top);
+      assert.equal(res.status, 409, top);
+      assert.equal((await json(res))['error'], 'team_cycle');
+    }
+    assert.equal((await put('management', 'management')).status, 400, 'an agent is not its own member');
+    assert.equal(teams.edges.length, 3);
+    assert.equal(revisions.get('id-clerk:team'), undefined, 'a refused add moves no revision');
   });
 
   it('allows a chain and refuses a cycle', async () => {

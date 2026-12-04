@@ -752,7 +752,7 @@ import type {
   DefaultChannelKeyProvider,
   MeetingSourceProvider,
 } from '@idaria/channel-sdk';
-import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, channelUserPrincipal, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@idaria/channel-sdk';
+import { CHANNEL_RESOLVER_SERVICE, CHAT_AGENT_SERVICE, InMemoryDisclosureSeenStore, normalizeAgentIdentityKey, RoleSourceRegistry, type GrantStore } from '@idaria/channel-sdk';
 import { DynamicChannelPluginResolver } from './channels/dynamicChannelResolver.js';
 import type { TurnDispatcher } from './channels/coreApi.js';
 import { createOrchestratorDispatcher } from './channels/orchestratorDispatcher.js';
@@ -1850,7 +1850,7 @@ async function main(): Promise<void> {
     getDelivery: () => contributionDeliveryRef.current,
     // The same availability routing applies (spec 2042 §5.3).
     isAvailableTo: isAgentAvailableTo,
-    leadsMember: async (lead, member) => (await agentTeamStore.leadOf(member))?.leadAgentId === lead,
+    leadsMember: (lead, member) => agentTeamStore.isLeadOf(lead, member),
     listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),
     getRegistry: () => serviceRegistry.get<MultiOrchestratorRegistry>('orchestratorRegistry'),
     audit: (entry) => discretionStore.audit(entry),
@@ -1868,9 +1868,8 @@ async function main(): Promise<void> {
   // ADR-0386 — an install the kernel does for an operator has that operator
   // as its inviter; Teams reports the installing app.
   const operatorInstallIntents = new OperatorInstallIntents();
-  const noteOperatorTeamsInstall = (agentId: string, targetId: string, operatorEmail: string): void => {
-    const operator = channelUserPrincipal({ kind: 'operator', id: agentId, email: operatorEmail });
-    operatorInstallIntents.note(agentId, 'teams', targetId, operator);
+  const noteOperatorTeamsInstall = (agentId: string, targetId: string, operatorPrincipal: string): void => {
+    operatorInstallIntents.note(agentId, 'teams', targetId, operatorPrincipal);
   };
   const teamCoInvite = new TeamCoInvite({
     store: agentTeamStore,
@@ -5509,6 +5508,8 @@ async function main(): Promise<void> {
         await Promise.all([consultationBroker.refresh(), coupledRooms.refresh()]);
       },
       teamCoupling: teamCoInvite,
+      listAvailabilityPrincipals: async () =>
+        (await serviceRegistry.get<MultiOrchestratorConfigStore>('configStore')?.routing.listAvailabilityPrincipals()) ?? [],
       recordAudit: async (entry) => {
         await adminAudit?.record(entry);
       },

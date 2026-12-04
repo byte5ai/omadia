@@ -1,6 +1,6 @@
 /**
  * ADR-0384 / ADR-0386 — agent teams against a real Postgres: migration 0130
- * applies twice, the store holds "one lead per agent" and "no cycle", a
+ * applies twice, the store holds "several leads, no cycle" (migration 0132), a
  * deleted agent has no team, the `team` revision is claimed on the lead, and
  * the co-invitation record keeps one row per (conversation, lead, member).
  *
@@ -31,6 +31,7 @@ const { url: PG_URL, reachable: pgAvailable } = await probePgTest({
 
 const MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0130_agent_teams.sql');
 const ROOMS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0131_team_invite_rooms.sql');
+const MANY_LEADS_MIGRATION = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'migrations', '0132_agent_teams_many_leads.sql');
 const SCHEMA = `agentteams_${String(process.pid)}`;
 
 describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
@@ -52,7 +53,7 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
         deleted_at timestamptz,
         config_revisions jsonb NOT NULL DEFAULT '{}'::jsonb
       )`);
-    for (const file of [MIGRATION, ROOMS_MIGRATION]) {
+    for (const file of [MIGRATION, ROOMS_MIGRATION, MANY_LEADS_MIGRATION]) {
       const sql = await readFile(file, 'utf8');
       await pool.query(sql);
       await pool.query(sql);
@@ -92,27 +93,42 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       (await teams.membersOf(id('management'))).map((e) => e.memberAgentId),
       [id('accounting'), id('hr')],
     );
-    assert.equal((await teams.leadOf(id('hr')))?.leadAgentId, id('management'));
-    assert.equal(await teams.leadOf(id('management')), undefined);
+    assert.deepEqual((await teams.leadsOf(id('hr'))).map((e) => e.leadAgentId), [id('management')]);
+    assert.deepEqual(await teams.leadsOf(id('management')), []);
+    assert.equal(await teams.isLeadOf(id('management'), id('hr')), true);
+    assert.equal(await teams.isLeadOf(id('hr'), id('management')), false);
     assert.equal((await teams.listEdges()).length, 2);
   });
 
-  it('gives an agent one lead and names the one it has', async () => {
+  it('lets an agent have several leads (migration 0132); the pair stays unique', async () => {
     await teams.addMember(id('management'), id('accounting'), 'op');
-    await assert.rejects(teams.addMember(id('hr'), id('accounting'), 'op'), (err: unknown) => {
-      assert.ok(err instanceof TeamMembershipError);
-      assert.equal(err.code, 'team_member_has_lead');
-      assert.equal(err.currentLeadAgentId, id('management'));
-      return true;
-    });
-    // The index holds it for a writer that skips the store.
+    const second = await teams.addMember(id('hr'), id('accounting'), 'op');
+    assert.equal(second.created, true);
+    assert.deepEqual(
+      (await teams.leadsOf(id('accounting'))).map((e) => e.leadAgentId),
+      [id('management'), id('hr')],
+      'oldest edge first',
+    );
+    assert.equal(await teams.isLeadOf(id('hr'), id('accounting')), true);
+    assert.equal((await teams.addMember(id('hr'), id('accounting'), 'again')).created, false);
+    // The primary key holds the pair for a writer that skips the store.
     await assert.rejects(
       pool.query(`INSERT INTO agent_team_members (lead_agent_id, member_agent_id, created_by) VALUES ($1, $2, 'x')`, [
         id('hr'),
         id('accounting'),
       ]),
-      /agent_team_members_one_lead_idx/,
+      /agent_team_members_pkey/,
     );
+    // A cycle through the second lead is refused like one through the first.
+    await teams.addMember(id('accounting'), id('clerk'), 'op');
+    await assert.rejects(teams.addMember(id('clerk'), id('hr'), 'op'), (err: unknown) => {
+      assert.ok(err instanceof TeamMembershipError);
+      assert.equal(err.code, 'team_cycle');
+      return true;
+    });
+    // Leaving one team keeps the other.
+    await teams.removeMember(id('management'), id('accounting'));
+    assert.deepEqual((await teams.leadsOf(id('accounting'))).map((e) => e.leadAgentId), [id('hr')]);
   });
 
   it('allows a chain, refuses a cycle and a self edge', async () => {
@@ -133,14 +149,23 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
     assert.equal((await teams.listEdges()).length, 2);
   });
 
-  it('lets one of two concurrent, conflicting adds through', async () => {
+  it('never lets concurrent adds close a ring', async () => {
+    // management → accounting → hr → management: any two may stand, never all three.
     const results = await Promise.allSettled([
       teams.addMember(id('management'), id('accounting'), 'a'),
-      teams.addMember(id('hr'), id('accounting'), 'b'),
-      teams.addMember(id('accounting'), id('management'), 'c'),
+      teams.addMember(id('accounting'), id('hr'), 'b'),
+      teams.addMember(id('hr'), id('management'), 'c'),
     ]);
-    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
-    assert.equal((await teams.listEdges()).length, 1);
+    assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2);
+    const refused = results.find((r) => r.status === 'rejected');
+    assert.ok(refused?.status === 'rejected' && refused.reason instanceof TeamMembershipError);
+    assert.equal((await teams.listEdges()).length, 2);
+    // Two leads for one member at the same moment are both fine.
+    const both = await Promise.allSettled([
+      teams.addMember(id('management'), id('clerk'), 'a'),
+      teams.addMember(id('accounting'), id('clerk'), 'b'),
+    ]);
+    assert.equal(both.filter((r) => r.status === 'fulfilled').length, 2);
   });
 
   it('removes one member, and every edge of an agent that leaves', async () => {
@@ -166,7 +191,7 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
     // A soft delete that went past the delete route.
     await pool.query('UPDATE agents SET deleted_at = now() WHERE id = $1', [id('accounting')]);
     assert.deepEqual(await teams.membersOf(id('management')), []);
-    assert.equal(await teams.leadOf(id('clerk')), undefined);
+    assert.deepEqual(await teams.leadsOf(id('clerk')), []);
     assert.deepEqual(await teams.listEdges(), []);
     const added = await teams.addMember(id('management'), id('clerk'), 'op');
     assert.equal(added.created, true);
@@ -295,6 +320,22 @@ describe('agent teams (pg, ADR-0384/0386)', { skip: !pgAvailable }, () => {
       const after = (await teams.invitesOfLead(id('management'))).find((r) => r.memberAgentId === id('hr'));
       assert.equal(after?.detail, 'lead; the member was taken out with it');
       assert.equal(after?.status, 'ended');
+    });
+
+    it('says which leads hold a member in a room', async () => {
+      await teams.addMember(id('management'), id('hr'), 'op');
+      await teams.addMember(id('accounting'), id('hr'), 'op');
+      await invite('hr');
+      await invite('hr', { leadAgentId: id('accounting'), status: 'already_present', broughtByKernel: false });
+      await invite('hr', { leadAgentId: id('accounting'), conversationId: 'C9', scopeId: null, status: 'needs_human' });
+      const settled = await teams.settledOfMember('teams', id('hr'));
+      assert.deepEqual(
+        settled.map((r) => [r.leadAgentId, r.status]).sort(),
+        [[id('accounting'), 'already_present'], [id('management'), 'invited']].sort(),
+      );
+      assert.deepEqual(await teams.settledOfMember('slack', id('hr')), []);
+      await teams.endInRoom('teams', ['team-1'], id('management'), 'lead', 'member');
+      assert.deepEqual((await teams.settledOfMember('teams', id('hr'))).map((r) => r.leadAgentId), [id('accounting')]);
     });
 
     it('a member that leaves the team, and an agent that leaves service, end in every room', async () => {

@@ -1,8 +1,8 @@
 /**
  * ADR-0384 — an agent team is a named relation lead → member for the org
- * chart and the co-invitation, and nothing else: an agent has at most one
- * lead, a team never contains its own lead, and no code that decides about a
- * turn reads the relation.
+ * chart and the co-invitation, and nothing else: an agent may have several
+ * leads, a team never contains its own lead (the relation is acyclic), and no
+ * code that decides about a turn reads the relation.
  */
 
 import { strict as assert } from 'node:assert';
@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { AGENT_CONFIG_RESOURCES } from '../packages/harness-orchestrator/src/registry/configStore.js';
-import { closesTeamCycle, type TeamEdge } from '../src/agentTeams/agentTeamStore.js';
+import { closesTeamCycle, leadsByMember, type TeamEdge } from '../src/agentTeams/agentTeamStore.js';
 import { teamViewOf } from '../src/agentTeams/teamView.js';
 
 const MIDDLEWARE = fileURLToPath(new URL('..', import.meta.url));
@@ -24,23 +24,39 @@ function edge(leadAgentId: string, memberAgentId: string): TeamEdge {
 describe('agent teams: the relation', () => {
   it('refuses an edge that would put a lead under its own team', () => {
     // management → accounting → clerk
-    const leadOf = new Map([
-      ['accounting', 'management'],
-      ['clerk', 'accounting'],
+    const leadsOf = new Map([
+      ['accounting', ['management']],
+      ['clerk', ['accounting']],
     ]);
-    assert.equal(closesTeamCycle(leadOf, 'clerk', 'management'), true, 'the top cannot join the bottom');
-    assert.equal(closesTeamCycle(leadOf, 'accounting', 'management'), true);
-    assert.equal(closesTeamCycle(leadOf, 'management', 'management'), true, 'an agent is not its own member');
-    assert.equal(closesTeamCycle(leadOf, 'clerk', 'hr'), false, 'a chain may grow at the bottom');
-    assert.equal(closesTeamCycle(leadOf, 'management', 'hr'), false);
+    assert.equal(closesTeamCycle(leadsOf, 'clerk', 'management'), true, 'the top cannot join the bottom');
+    assert.equal(closesTeamCycle(leadsOf, 'accounting', 'management'), true);
+    assert.equal(closesTeamCycle(leadsOf, 'management', 'management'), true, 'an agent is not its own member');
+    assert.equal(closesTeamCycle(leadsOf, 'clerk', 'hr'), false, 'a chain may grow at the bottom');
+    assert.equal(closesTeamCycle(leadsOf, 'management', 'hr'), false);
+  });
+
+  it('allows several leads and finds a cycle through any of them', () => {
+    // management → accounting, finance → accounting, accounting → clerk, board → finance
+    const leadsOf = leadsByMember([
+      edge('management', 'accounting'),
+      edge('finance', 'accounting'),
+      edge('accounting', 'clerk'),
+      edge('board', 'finance'),
+    ]);
+    assert.deepEqual(leadsOf.get('accounting'), ['management', 'finance']);
+    assert.equal(closesTeamCycle(leadsOf, 'hr', 'accounting'), false, 'a third lead is fine');
+    assert.equal(closesTeamCycle(leadsOf, 'management', 'finance'), false, 'two leads of one member may be teamed');
+    assert.equal(closesTeamCycle(leadsOf, 'clerk', 'finance'), true, 'above it through the second lead');
+    assert.equal(closesTeamCycle(leadsOf, 'clerk', 'board'), true, 'two levels up the second lead');
+    assert.equal(closesTeamCycle(leadsOf, 'accounting', 'management'), true);
   });
 
   it('ends on a relation that already holds a cycle', () => {
-    const leadOf = new Map([
-      ['a', 'b'],
-      ['b', 'a'],
+    const leadsOf = new Map([
+      ['a', ['b']],
+      ['b', ['a']],
     ]);
-    assert.equal(closesTeamCycle(leadOf, 'a', 'c'), false);
+    assert.equal(closesTeamCycle(leadsOf, 'a', 'c'), false);
   });
 
   it('lists the lead and the members of one agent as slugs, members in order', () => {
@@ -52,15 +68,23 @@ describe('agent teams: the relation', () => {
       ['clerk', 'clerk'],
     ]);
     const slugOf = (id: string): string | undefined => slugs.get(id);
-    assert.deepEqual(teamViewOf('m', edges, slugOf), { lead: null, members: ['accounting', 'hr'] });
-    assert.deepEqual(teamViewOf('acc', edges, slugOf), { lead: 'management', members: ['clerk'] });
-    assert.deepEqual(teamViewOf('nobody', edges, slugOf), { lead: null, members: [] });
+    assert.deepEqual(teamViewOf('m', edges, slugOf), { lead: null, leads: [], members: ['accounting', 'hr'] });
+    assert.deepEqual(teamViewOf('acc', edges, slugOf), { lead: 'management', leads: ['management'], members: ['clerk'] });
+    assert.deepEqual(teamViewOf('nobody', edges, slugOf), { lead: null, leads: [], members: [] });
+    // Several leads: all of them, the oldest edge first; `lead` is the first.
+    const later: TeamEdge = { leadAgentId: 'hr', memberAgentId: 'clerk', createdBy: 'op', createdAt: new Date(5) };
+    assert.deepEqual(teamViewOf('clerk', [later, ...edges], slugOf), {
+      lead: 'accounting',
+      leads: ['accounting', 'hr'],
+      members: [],
+    });
   });
 
   it('leaves out an agent the list does not hold (deleted, preview draft)', () => {
     const edges = [edge('m', 'gone'), edge('gone2', 'm')];
     assert.deepEqual(teamViewOf('m', edges, (id) => (id === 'm' ? 'management' : undefined)), {
       lead: null,
+      leads: [],
       members: [],
     });
   });
@@ -181,7 +205,7 @@ describe('agent teams: who reads the relation', () => {
       // ADR-0387 — the consultation broker: does the asking agent lead the
       // asked one directly, and which lead → member pairs is `consult` offered
       // for? Nothing else of the relation reaches a turn.
-      'leadsMember: async (lead, member) => (await agentTeamStore.leadOf(member))?.leadAgentId === lead,',
+      'leadsMember: (lead, member) => agentTeamStore.isLeadOf(lead, member),',
       'listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),',
       // the co-invitation
       'store: agentTeamStore,',

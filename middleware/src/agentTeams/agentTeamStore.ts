@@ -1,6 +1,7 @@
 /**
  * ADR-0384 / ADR-0386 — agent teams (`agent_team_members`) and the record of
- * co-invitations (`conversation_team_invites`), migration 0130. Postgres only.
+ * co-invitations (`conversation_team_invites`), migrations 0130–0132. Postgres
+ * only. An agent may have several leads; the relation is acyclic.
  *
  * A team is a named, directed relation lead → member. It is read by the
  * operator routes (org chart), by the co-invitation, and by the consultation
@@ -58,10 +59,8 @@ export type TeamInviteInput = Omit<TeamInviteRecord, 'createdAt' | 'updatedAt'>;
 /** Why a member could not be added. Mapped to a 409 by the route. */
 export class TeamMembershipError extends Error {
   constructor(
-    readonly code: 'team_member_has_lead' | 'team_cycle',
+    readonly code: 'team_cycle',
     message: string,
-    /** `team_member_has_lead`: the agent id of the lead the member already has. */
-    readonly currentLeadAgentId?: string,
   ) {
     super(message);
     this.name = 'TeamMembershipError';
@@ -97,7 +96,6 @@ const INVITE_COLUMNS =
 const LIVE_EDGE = `EXISTS (SELECT 1 FROM agents l WHERE l.id = e.lead_agent_id AND ${liveAgentRow('l')})
   AND EXISTS (SELECT 1 FROM agents m WHERE m.id = e.member_agent_id AND ${liveAgentRow('m')})`;
 const MAX_INVITES_LISTED = 200;
-const UNIQUE_VIOLATION = '23505';
 
 function mapEdge(row: EdgeDbRow): TeamEdge {
   return {
@@ -132,21 +130,30 @@ function mapInvite(row: InviteDbRow): TeamInviteRecord {
 
 /**
  * Would `lead → member` close a cycle? True when `member` is `lead` itself or
- * already above it. `leadOf` maps an agent to its lead (at most one).
+ * already above it. `leadsOf` maps an agent to its leads: an agent may have
+ * several (ADR-0384), so the walk goes up every one of them.
  */
 export function closesTeamCycle(
-  leadOf: ReadonlyMap<string, string>,
+  leadsOf: ReadonlyMap<string, readonly string[]>,
   leadAgentId: string,
   memberAgentId: string,
 ): boolean {
   const seen = new Set<string>();
-  let current: string | undefined = leadAgentId;
-  while (current !== undefined && !seen.has(current)) {
+  const open = [leadAgentId];
+  for (let current = open.pop(); current !== undefined; current = open.pop()) {
     if (current === memberAgentId) return true;
+    if (seen.has(current)) continue;
     seen.add(current);
-    current = leadOf.get(current);
+    open.push(...(leadsOf.get(current) ?? []));
   }
   return false;
+}
+
+/** Every agent's leads, from the edges of the relation. */
+export function leadsByMember(edges: readonly Pick<TeamEdge, 'leadAgentId' | 'memberAgentId'>[]): Map<string, string[]> {
+  const leads = new Map<string, string[]>();
+  for (const edge of edges) leads.set(edge.memberAgentId, [...(leads.get(edge.memberAgentId) ?? []), edge.leadAgentId]);
+  return leads;
 }
 
 export class AgentTeamStore {
@@ -162,7 +169,7 @@ export class AgentTeamStore {
   /** Every team edge between live agents. */
   async listEdges(): Promise<readonly TeamEdge[]> {
     const { rows } = await this.pool.query<EdgeDbRow>(
-      `SELECT ${EDGE_COLUMNS} FROM agent_team_members e WHERE ${LIVE_EDGE} ORDER BY e.created_at, e.member_agent_id`,
+      `SELECT ${EDGE_COLUMNS} FROM agent_team_members e WHERE ${LIVE_EDGE} ORDER BY e.created_at, e.member_agent_id, e.lead_agent_id`,
     );
     return rows.map(mapEdge);
   }
@@ -178,19 +185,31 @@ export class AgentTeamStore {
     return rows.map(mapEdge);
   }
 
-  /** The edge to the lead of `memberAgentId`, if it has one. */
-  async leadOf(memberAgentId: string): Promise<TeamEdge | undefined> {
+  /** The edges to the leads of `memberAgentId`, oldest first; an agent may have several. */
+  async leadsOf(memberAgentId: string): Promise<readonly TeamEdge[]> {
     const { rows } = await this.pool.query<EdgeDbRow>(
-      `SELECT ${EDGE_COLUMNS} FROM agent_team_members e WHERE e.member_agent_id = $1 AND ${LIVE_EDGE}`,
+      `SELECT ${EDGE_COLUMNS} FROM agent_team_members e
+        WHERE e.member_agent_id = $1 AND ${LIVE_EDGE}
+        ORDER BY e.created_at, e.lead_agent_id`,
       [memberAgentId],
     );
-    return rows[0] ? mapEdge(rows[0]) : undefined;
+    return rows.map(mapEdge);
+  }
+
+  /** Does `leadAgentId` lead `memberAgentId` directly? */
+  async isLeadOf(leadAgentId: string, memberAgentId: string): Promise<boolean> {
+    const { rows } = await this.pool.query(
+      `SELECT 1 FROM agent_team_members e
+        WHERE e.lead_agent_id = $1 AND e.member_agent_id = $2 AND ${LIVE_EDGE}`,
+      [leadAgentId, memberAgentId],
+    );
+    return rows.length > 0;
   }
 
   /**
    * Add `memberAgentId` to the team of `leadAgentId`. Idempotent for an
-   * existing edge (`created: false`). Throws {@link TeamMembershipError} when
-   * the member has another lead or the edge would close a cycle.
+   * existing edge (`created: false`). The member keeps the leads it has.
+   * Throws {@link TeamMembershipError} when the edge would close a cycle.
    *
    * One transaction: edges left behind by a deleted agent are dropped first
    * (the delete route removes them; this heals a row written past it), then
@@ -212,18 +231,12 @@ export class AgentTeamStore {
       const { rows: all } = await client.query<EdgeDbRow>(
         `SELECT ${EDGE_COLUMNS} FROM agent_team_members e`,
       );
-      const existing = all.find((row) => row.member_agent_id === memberAgentId);
+      const existing = all.find((row) => row.lead_agent_id === leadAgentId && row.member_agent_id === memberAgentId);
       if (existing) {
         await client.query('COMMIT');
-        if (existing.lead_agent_id === leadAgentId) return { edge: mapEdge(existing), created: false };
-        throw new TeamMembershipError(
-          'team_member_has_lead',
-          'the agent already belongs to another team; remove it there first',
-          existing.lead_agent_id,
-        );
+        return { edge: mapEdge(existing), created: false };
       }
-      const leadOf = new Map(all.map((row) => [row.member_agent_id, row.lead_agent_id]));
-      if (closesTeamCycle(leadOf, leadAgentId, memberAgentId)) {
+      if (closesTeamCycle(leadsByMember(all.map(mapEdge)), leadAgentId, memberAgentId)) {
         await client.query('COMMIT');
         throw new TeamMembershipError('team_cycle', 'the agent is above this lead already; a team cannot contain its own lead');
       }
@@ -239,9 +252,6 @@ export class AgentTeamStore {
       return { edge: mapEdge(row), created: true };
     } catch (err) {
       if (!(err instanceof TeamMembershipError)) await client.query('ROLLBACK').catch(() => undefined);
-      if ((err as { code?: unknown } | null)?.code === UNIQUE_VIOLATION) {
-        throw new TeamMembershipError('team_member_has_lead', 'the agent already belongs to another team; remove it there first');
-      }
       throw err;
     } finally {
       client.release();
@@ -383,6 +393,21 @@ export class AgentTeamStore {
           AND status IN ('invited', 'already_present')
         RETURNING ${INVITE_COLUMNS}`,
       [agentId, detailAsLead, detailAsMember],
+    );
+    return rows.map(mapInvite);
+  }
+
+  /**
+   * The settled co-invitations of one member on a channel type, in every
+   * room: which leads hold it where. Asked before its bot is taken out.
+   */
+  async settledOfMember(channelType: string, memberAgentId: string): Promise<readonly TeamInviteRecord[]> {
+    const { rows } = await this.pool.query<InviteDbRow>(
+      `SELECT ${INVITE_COLUMNS} FROM conversation_team_invites
+        WHERE channel_type = $1 AND member_agent_id = $2
+          AND status IN ('invited', 'already_present')
+        ORDER BY created_at, lead_agent_id`,
+      [channelType, memberAgentId],
     );
     return rows.map(mapInvite);
   }

@@ -159,7 +159,7 @@ const WORKING_MODE_IDENTITY_FIELDS = [
 
 export interface AgentBuilderRouterOptions {
   /** ADR-0384 — the agent's team in its graph (`agent.team`); absent = none. */
-  readonly agentTeams?: Pick<AgentTeamStore, 'membersOf' | 'leadOf'>;
+  readonly agentTeams?: Pick<AgentTeamStore, 'membersOf' | 'leadsOf'>;
   /** #2082 — a schedule was created or deleted: arm or end its trigger now. */
   readonly onSchedulesChanged?: () => void;
   /** #2082 — re-enable a schedule with a fresh deadline (ADR-0020). */
@@ -883,14 +883,14 @@ export function createAgentBuilderRouter(
     return agent;
   }
 
-  /** ADR-0384 — the agent's lead and members as slugs; grouping only. */
+  /** ADR-0384 — the agent's leads and members as slugs; grouping only. */
   async function teamOf(l: Live, agentId: string): Promise<AgentTeamView> {
     if (!options.agentTeams) return NO_TEAM;
-    const [members, leadEdge] = await Promise.all([
+    const [members, leads] = await Promise.all([
       options.agentTeams.membersOf(agentId),
-      options.agentTeams.leadOf(agentId),
+      options.agentTeams.leadsOf(agentId),
     ]);
-    const edges = [...members, ...(leadEdge ? [leadEdge] : [])];
+    const edges = [...members, ...leads];
     const slugs = new Map<string, string>();
     for (const id of new Set(edges.flatMap((edge) => [edge.leadAgentId, edge.memberAgentId]))) {
       const other = await l.config.getAgentById(id);

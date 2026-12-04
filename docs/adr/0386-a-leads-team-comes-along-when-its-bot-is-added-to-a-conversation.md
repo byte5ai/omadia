@@ -75,7 +75,7 @@ Chosen option: **A**.
    - **An install the kernel did for an operator.** `POST /operator/agents/:slug/teams` makes
      the kernel install the lead's app; Teams then reports the installing app, or nobody, as
      the inviter. The operator who called the route is the person who invited the lead: the
-     route notes `user:<e-mail>` of the session for that agent and target (in memory, 30
+     route notes the signed-in person (`requestPrincipal`, `user:<e-mail>`) for that agent and target (in memory, 30
      minutes, used once), and the co-invitation takes the note **only** when the channel named
      no person the kernel can identify. The operator is then checked like any person; one who
      may not use the lead brings nobody. A note lost to a restart leaves the inviter unknown
@@ -184,7 +184,17 @@ Chosen option: **A**.
      The Microsoft 365 connector (0.13.2) no longer reports such a removal as done: it confirms
      absence against the full list of the team and otherwise throws, which the kernel records
      as "not confirmed" and asks again.
-   - **A member leaves:** its own record becomes `ended`. Nothing else changes.
+   - **A member leaves:** its own record becomes `ended` (with several leads in the room:
+     every record of it there). Nothing else changes.
+   - **A member with several leads** (ADR-0384). It comes along with whichever of its leads
+     is added; a second lead added to the same room finds it there (`already_present`). When
+     one of them leaves, or the member leaves that lead's team, that record ends and the
+     member **stays for as long as another lead holds it in this room**: its bot is taken out
+     only when no coupling in the room is left. The duty to take out a bot the kernel brought
+     in (`brought_by_kernel`) moves to the coupling that remains, so the order in which the
+     leads leave does not matter. A bot a person added is never taken out. In the coupled
+     room the member may be addressed by people who may use **one** of the leads present
+     (item 8 already asks every lead of the record).
    - **The lead comes back:** `ended` is not settled, so its team is asked for again.
    - **Ends the platform does not report.** The end of a coupling does not depend on how it
      came about; `TeamCoInvite` settles each of these like a reported leave (records `ended`

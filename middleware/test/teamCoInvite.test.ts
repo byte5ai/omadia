@@ -90,6 +90,10 @@ function setup(world: World) {
       records.set(key, next);
       return [next];
     },
+    settledOfMember: async (_type, memberAgentId) =>
+      [...records.values()].filter(
+        (record) => record.memberAgentId === memberAgentId && (record.status === 'invited' || record.status === 'already_present'),
+      ),
     noteOnInvite: async (record, detail) => {
       const key = keyOf(record);
       const current = records.get(key);
@@ -657,6 +661,94 @@ describe('team co-invitation', () => {
       assert.equal(member.statusOf('management', 'accounting'), 'ended');
       assert.match(member.records.get('management>accounting')?.detail ?? '', /the member was deleted; the member was taken out/);
       assert.equal(member.statusOf('management', 'hr'), 'already_present');
+    });
+
+    describe('a member with two leads in one room (ADR-0384: several leads)', () => {
+      // accounting is led by management and by finance; both leads are bots.
+      const TWO_LEADS: World = {
+        teams: [
+          ['management', 'accounting'],
+          ['finance', 'accounting'],
+        ],
+        bots: { management: 'bot:mgmt', finance: 'bot:fin', accounting: 'bot:acc' },
+      };
+      /** The second lead finds the member there already. */
+      const world = (): World => {
+        let asked = 0;
+        return {
+          ...TWO_LEADS,
+          provider: async () => ((asked += 1) === 1 ? { status: 'invited' } : { status: 'already_present' }),
+          remove: async () => ({ status: 'removed' }),
+        };
+      };
+      const bothIn = async () => {
+        const t = setup(world());
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'accounting'), 'invited');
+        assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
+        return t;
+      };
+
+      it('comes along with either lead', async () => {
+        const t = setup(world());
+        await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('finance', 'accounting'), 'invited');
+        assert.equal(t.statusOf('management', 'accounting'), undefined);
+      });
+
+      it('stays while the other lead holds it, and goes when the last coupling ends', async () => {
+        const t = await bothIn();
+        // The lead whose request brought the bot in leaves first.
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('management', 'accounting'), 'ended');
+        assert.deepEqual(t.removals, [], 'the member is still there for finance');
+        assert.match(t.records.get('management>accounting')?.detail ?? '', /the member stays, finance still holds it/);
+        assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
+        assert.equal(t.records.get('finance>accounting')?.broughtByKernel, true, 'the duty to take it out moved on');
+        // The last lead leaves: now the kernel takes out what it brought in.
+        await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('finance', 'accounting'), 'ended');
+        assert.deepEqual(t.removals.map((r) => [r.memberChannelKey, r.leadChannelKey]), [['bot:acc', 'bot:fin']]);
+      });
+
+      it('the other order: the lead that found it there leaves, nothing is taken out', async () => {
+        const t = await bothIn();
+        await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
+        assert.equal(t.statusOf('finance', 'accounting'), 'ended');
+        assert.deepEqual(t.removals, []);
+        assert.equal(t.records.get('management>accounting')?.broughtByKernel, true);
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
+      });
+
+      it('leaving one team keeps the member in the room for the other lead', async () => {
+        const t = await bothIn();
+        await t.coInvite.memberLeftTeam('management', 'accounting');
+        assert.equal(t.statusOf('management', 'accounting'), 'ended');
+        assert.deepEqual(t.removals, []);
+        assert.equal(t.statusOf('finance', 'accounting'), 'already_present');
+        await t.coInvite.memberLeftTeam('finance', 'accounting');
+        assert.deepEqual(t.removals.map((r) => r.memberChannelKey), ['bot:acc']);
+      });
+
+      it('a lead in another room holds nothing here', async () => {
+        const t = setup({ ...TWO_LEADS, remove: async () => ({ status: 'removed' }) });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-2', conversationId: 'room-2' }));
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        assert.deepEqual(t.removals.map((r) => [r.memberChannelKey, r.scopeId]), [['bot:acc', 'team-1']]);
+        assert.equal(t.statusOf('finance', 'accounting'), 'invited');
+      });
+
+      it('a person-added member is never taken out, whoever leaves', async () => {
+        const t = setup({ ...TWO_LEADS, provider: async () => ({ status: 'already_present' }), remove: async () => ({ status: 'removed' }) });
+        await t.coInvite.onBotAdded(botAdded('bot:mgmt', { scopeId: 'team-1' }));
+        await t.coInvite.onBotAdded(botAdded('bot:fin', { scopeId: 'team-1' }));
+        await t.coInvite.onMembersRemoved(removed(['bot:mgmt'], { scopeId: 'team-1' }));
+        await t.coInvite.onMembersRemoved(removed(['bot:fin'], { scopeId: 'team-1' }));
+        assert.deepEqual(t.removals, []);
+      });
     });
 
     it('says so when the channel cannot take a member out, or fails to', async () => {

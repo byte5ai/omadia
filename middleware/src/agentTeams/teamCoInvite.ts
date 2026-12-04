@@ -65,7 +65,7 @@ export interface CoInviteAgent {
 export interface TeamCoInviteDeps {
   readonly store: Pick<
     AgentTeamStore,
-    'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'endOfAgent' | 'endOfPair' | 'noteOnInvite'
+    'membersOf' | 'invitesIn' | 'recordInvite' | 'endInRoom' | 'endOfAgent' | 'endOfPair' | 'noteOnInvite' | 'settledOfMember'
   >;
   /** The agent that owns a bot key, whatever its state; undefined = nobody's bot. */
   readonly identityOwnerFor: (channelType: string, channelKey: string) => string | undefined;
@@ -341,7 +341,19 @@ export class TeamCoInvite {
     const removals = ended
       .filter((record) => record.broughtByKernel && takeOutWhen(record))
       .map((record) => ({ record, request: this.removalRequest(record, conversationType) }));
-    for (const { record, request } of removals) await this.takeOut(record, request);
+    for (const { record, request } of removals) {
+      // A member may have several leads (ADR-0384). Its bot stays for as long
+      // as another lead holds it in this room; that coupling inherits the
+      // duty to take it out when it ends in turn.
+      const holder = await this.heldByAnotherLead(record);
+      if (holder) {
+        await this.deps.store.recordInvite({ ...holder, broughtByKernel: true });
+        const by = this.deps.agentById(holder.leadAgentId)?.slug ?? 'another lead';
+        await this.deps.store.noteOnInvite(record, `${record.detail ?? LEAD_LEFT}; the member stays, ${by} still holds it in this room`);
+        continue;
+      }
+      await this.takeOut(record, request);
+    }
     const groups = new Map<string, TeamInviteRecord[]>();
     for (const record of ended) {
       const key = `${record.leadAgentId}\u0000${record.channelType}\u0000${record.conversationId}`;
@@ -432,6 +444,17 @@ export class TeamCoInvite {
     }
   }
 
+  /** Another lead's settled co-invitation of the same member in the same room, if there is one. */
+  private async heldByAnotherLead(record: TeamInviteRecord): Promise<TeamInviteRecord | undefined> {
+    const rooms = new Set([record.scopeId, record.conversationId].filter((id): id is string => !!id));
+    const settled = await this.deps.store.settledOfMember(record.channelType, record.memberAgentId);
+    return settled.find(
+      (other) =>
+        other.leadAgentId !== record.leadAgentId &&
+        ((other.scopeId !== null && rooms.has(other.scopeId)) || rooms.has(other.conversationId)),
+    );
+  }
+
   /** What the channel is asked to take out; `undefined` when a bot is no longer known. */
   private removalRequest(
     record: TeamInviteRecord,
@@ -494,6 +517,8 @@ export class TeamCoInvite {
         (row) => row.leadAgentId === record.leadAgentId && row.memberAgentId === record.memberAgentId,
       );
       if (!now || now.status !== 'ended') return;
+      // Another lead brought the member into this room in the meantime.
+      if (await this.heldByAnotherLead(record)) return;
       await this.takeOut(record, request, attempt);
     } catch (err) {
       this.deps.log?.(`[team-invite] retry of a removal failed: ${err instanceof Error ? err.message : String(err)}`);

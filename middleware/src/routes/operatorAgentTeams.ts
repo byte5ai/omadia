@@ -40,7 +40,7 @@ export interface OperatorAgentTeamsRouterOptions {
     | undefined;
   readonly teamStore: Pick<
     AgentTeamStore,
-    'listEdges' | 'membersOf' | 'leadOf' | 'addMember' | 'removeMember' | 'invitesOfLead'
+    'listEdges' | 'membersOf' | 'leadsOf' | 'addMember' | 'removeMember' | 'invitesOfLead'
   >;
   readonly consultationStore: Pick<ConsultationStore, 'getSwitches' | 'getGrant'>;
   readonly recordAudit?: (entry: AuditEntryInput) => Promise<void>;
@@ -54,6 +54,12 @@ export interface OperatorAgentTeamsRouterOptions {
    * in any room; the bots the kernel brought in go.
    */
   readonly teamCoupling?: Pick<TeamCoInvite, 'memberLeftTeam'> | undefined;
+  /**
+   * ADR-0387 — who an agent's leads are available to, for the operator: every
+   * lead reaches the member with the member's rights, so whoever may use one
+   * of its leads has that access. Read only; absent = not shown.
+   */
+  readonly listAvailabilityPrincipals?: () => Promise<readonly { readonly agentId: string; readonly principal: string }[]>;
 }
 
 /**
@@ -73,7 +79,7 @@ export interface ConsultationReadiness {
 
 const EmptyBodySchema = z.object({}).strict();
 /** Bound of the pre-check's walk up a chain of teams; the store has no bound. */
-const MAX_TEAM_DEPTH_WALKED = 64;
+const MAX_TEAM_AGENTS_WALKED = 1024;
 
 function inviteView(record: TeamInviteRecord, slugs: ReadonlyMap<string, string>): Record<string, unknown> {
   return {
@@ -114,7 +120,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
     }
   };
 
-  function fail(res: Response, err: unknown, slugOf: (agentId: string) => string | undefined = () => undefined): void {
+  function fail(res: Response, err: unknown): void {
     if (err instanceof z.ZodError) {
       res.status(400).json({
         error: 'invalid_body',
@@ -134,12 +140,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       return;
     }
     if (err instanceof TeamMembershipError) {
-      const currentLead = err.currentLeadAgentId ? slugOf(err.currentLeadAgentId) : undefined;
-      res.status(409).json({
-        error: err.code,
-        message: err.message,
-        ...(currentLead !== undefined ? { current_lead: currentLead } : {}),
-      });
+      res.status(409).json({ error: err.code, message: err.message });
       return;
     }
     console.error('[agent-teams] operator route failed:', err instanceof Error ? err.message : err);
@@ -183,23 +184,21 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
     };
   }
 
-  /** Why `member` cannot join the team of `lead` as things stand, if so. */
+  /**
+   * Why `member` cannot join the team of `lead` as things stand, if so. An
+   * agent may have several leads; only a cycle is refused. Walks up every
+   * lead of the lead: meeting the member means the edge closes a cycle.
+   */
   async function membershipRefusal(lead: AgentRow, member: AgentRow): Promise<TeamMembershipError | undefined> {
-    const current = await options.teamStore.leadOf(member.id);
-    if (current && current.leadAgentId !== lead.id) {
-      return new TeamMembershipError(
-        'team_member_has_lead',
-        'the agent already belongs to another team; remove it there first',
-        current.leadAgentId,
-      );
-    }
-    // Walk up from the lead; meeting the member means the edge closes a cycle.
-    let cursor: string | undefined = lead.id;
-    for (let depth = 0; cursor !== undefined && depth < MAX_TEAM_DEPTH_WALKED; depth += 1) {
-      if (cursor === member.id) {
+    const seen = new Set<string>();
+    const open = [lead.id];
+    for (let current = open.pop(); current !== undefined && seen.size < MAX_TEAM_AGENTS_WALKED; current = open.pop()) {
+      if (current === member.id) {
         return new TeamMembershipError('team_cycle', 'the agent is above this lead already; a team cannot contain its own lead');
       }
-      cursor = (await options.teamStore.leadOf(cursor))?.leadAgentId;
+      if (seen.has(current)) continue;
+      seen.add(current);
+      open.push(...(await options.teamStore.leadsOf(current)).map((edge) => edge.leadAgentId));
     }
     return undefined;
   }
@@ -242,12 +241,39 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       const agent = await agentOr404(req, res);
       if (!agent) return;
       const store = options.getConfigStore();
-      const [edges, leadEdge, revisions] = await Promise.all([
+      const [edges, leadEdges, revisions] = await Promise.all([
         options.teamStore.membersOf(agent.id),
-        options.teamStore.leadOf(agent.id),
+        options.teamStore.leadsOf(agent.id),
         store?.configRevisions(agent.id),
       ]);
-      const lead = leadEdge ? await store?.getAgentById(leadEdge.leadAgentId) : undefined;
+      // Who reaches this agent through its leads, in one place: each lead
+      // with whom it is available to. Not shown when that cannot be read.
+      const principals =
+        leadEdges.length > 0 && options.listAvailabilityPrincipals
+          ? await options.listAvailabilityPrincipals().catch((err: unknown) => {
+              console.error('[agent-teams] could not read the availability of the leads:', err instanceof Error ? err.message : err);
+              return undefined;
+            })
+          : undefined;
+      const leads: Record<string, unknown>[] = [];
+      for (const edge of leadEdges) {
+        const lead = await store?.getAgentById(edge.leadAgentId);
+        if (!lead) continue;
+        leads.push({
+          slug: lead.slug,
+          name: lead.name,
+          ...(principals
+            ? {
+                status: lead.status,
+                availability: {
+                  everyone: lead.availableToEveryone === true,
+                  channels: lead.availableChannels ?? null,
+                  principals: principals.filter((p) => p.agentId === lead.id).map((p) => p.principal),
+                },
+              }
+            : {}),
+        });
+      }
       const members: Record<string, unknown>[] = [];
       for (const edge of edges) {
         const member = await store?.getAgentById(edge.memberAgentId);
@@ -263,7 +289,9 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       res.json({
         slug: agent.slug,
         revision: revisions?.team ?? 0,
-        lead: lead ? { slug: lead.slug, name: lead.name } : null,
+        // `lead` is the first of `leads` (oldest edge), for readers that know one.
+        lead: leads[0] ? { slug: leads[0]['slug'], name: leads[0]['name'] } : null,
+        leads,
         members,
       });
     } catch (err) {
@@ -272,7 +300,6 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
   });
 
   router.put('/agents/:slug/team/members/:member', async (req, res) => {
-    const slugs = new Map<string, string>();
     try {
       const { expected, rest } = splitExpectedRevision(req.body ?? {});
       EmptyBodySchema.parse(rest ?? {});
@@ -298,15 +325,9 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       // Checked before the revision is claimed, so a refused add moves no
       // counter (ADR-0277). The store checks again inside its transaction.
       const refusal = await membershipRefusal(lead, member);
-      if (refusal) {
-        if (refusal.currentLeadAgentId) {
-          const current = await store.getAgentById(refusal.currentLeadAgentId);
-          if (current) slugs.set(current.id, current.slug);
-        }
-        throw refusal;
-      }
+      if (refusal) throw refusal;
       // Already a member: nothing changes, so no revision moves either.
-      if ((await options.teamStore.leadOf(member.id))?.leadAgentId === lead.id) {
+      if ((await options.teamStore.leadsOf(member.id)).some((edge) => edge.leadAgentId === lead.id)) {
         res.json({
           ok: true,
           lead: lead.slug,
@@ -319,16 +340,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
       }
       const actor = auditActorFromRequest(req);
       const revision = await store.claimConfigRevision(lead.id, 'team', expected);
-      let added;
-      try {
-        added = await options.teamStore.addMember(lead.id, member.id, actor.email ?? actor.id ?? 'operator');
-      } catch (err) {
-        if (err instanceof TeamMembershipError && err.currentLeadAgentId) {
-          const current = await store.getAgentById(err.currentLeadAgentId);
-          if (current) slugs.set(current.id, current.slug);
-        }
-        throw err;
-      }
+      const added = await options.teamStore.addMember(lead.id, member.id, actor.email ?? actor.id ?? 'operator');
       if (added.created) {
         await teamChanged();
         // Audited on both agents, like a consultation grant.
@@ -351,7 +363,7 @@ export function createOperatorAgentTeamsRouter(options: OperatorAgentTeamsRouter
         consultation: await readiness(lead, member),
       });
     } catch (err) {
-      fail(res, err, (id) => slugs.get(id));
+      fail(res, err);
     }
   });
 

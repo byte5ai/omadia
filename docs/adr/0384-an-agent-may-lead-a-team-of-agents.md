@@ -11,6 +11,13 @@ Proposed
   consequences now say that the lead may ask its direct members by the assignment itself;
   [ADR-0387](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md)
   holds the rule and its bounds.
+- **Changed before acceptance (2026-12-04, second owner decision):** an agent may have
+  **several leads**. Asked to choose between "stay with one lead", "one lead, but a second
+  line can be drawn" and "allow several leads", the owner chose the last: "An agent may be a
+  member of several teams (the accountant under management AND under Frieda). The kernel rule
+  and ADR 0384 are changed, the org chart shows it once and draws a second team line to
+  further leads. Each lead then reaches it with its rights." Item 1, item 5, the read
+  contract and the consequences below say so; migration 0132 drops the one-lead index.
 
 ## Context and Problem Statement
 
@@ -60,12 +67,15 @@ Chosen option: **A**.
 
 1. **The relation.** `agent_team_members (lead_agent_id, member_agent_id, created_by,
    created_at)`, migration 0130. The edge reads "`lead` leads the team `member` belongs to".
-   - **One lead.** An agent has at most one lead (`UNIQUE (member_agent_id)`). A lead has any
-     number of members. The org chart is a forest.
+   - **Several leads.** An agent may be a member of several teams; a lead has any number of
+     members. What is unique is the pair (lead, member), the primary key. The relation is a
+     directed acyclic graph, not a forest (migration 0132 drops
+     `agent_team_members_one_lead_idx` of 0130). Every effect below applies **per edge**.
    - **Chains.** A member may lead a team of its own. The kernel stores the chain and follows
      it nowhere: every effect below reads direct members only.
    - **No cycle.** An edge that would put a lead under its own team is refused
-     (`closesTeamCycle`); so is an agent as its own member (CHECK).
+     (`closesTeamCycle`, walking up **every** lead of the lead); so is an agent as its own
+     member (CHECK). Team writes are serialised, so concurrent adds cannot close a ring.
    - **Standard agents only.** An agent whose archetype omits consultation (a facilitator,
      ADR-0022) neither leads nor joins a team: it is neutral towards the agents in the room.
    - **The instance default agent** (ADR-0366) may lead or be a member like any other agent.
@@ -121,8 +131,14 @@ Chosen option: **A**.
    - **Revision:** `team` is a config resource of the **lead** (ADR-0277). A stale
      `expected_revision` answers 409 `config_revision_conflict`. A refused add moves no
      revision. Deleting a member moves the revision of the lead that stays.
-   - **Refusals:** 400 `self_member`; 409 `team_member_has_lead` (with `current_lead`), 409
-     `team_cycle`, 409 `archetype_omits`, 409 `preview_draft_agent`.
+   - **Refusals:** 400 `self_member`; 409 `team_cycle`, 409 `archetype_omits`, 409
+     `preview_draft_agent`. Adding a member that has another lead is **not** refused and
+     does not detach it there (`team_member_has_lead` and `current_lead` no longer exist).
+   - **Reads.** `team` on an agent is `{ lead, leads, members }`: `leads` holds every lead
+     (oldest edge first), `lead` stays as the first of them for readers that draw one line.
+     `GET …/agents/:slug/team` lists `leads` with each lead's status and availability, so
+     the operator sees in one place who reaches the agent through its leads (ADR-0387).
+     `GET /operator/agent-teams` lists the pairs.
    - **Audit:** `agent.team_change`, once on each agent of the edge.
 6. **Deletion.** A deleted agent leads no team and belongs to none. The delete route removes
    its edges at the soft delete and audits each on the agent that stays; reads list edges
@@ -142,12 +158,17 @@ an area and a team; neither reads the other.
 - 🟢 **Good:** a team is set up in one step; no agent gains a system through the relation.
 - 🔴 **Bad (accepted):** the edge carries access: people who may use the lead get what a
   member delivers with its own rights. ADR-0387 names the bounds and the residual risk.
-- 🔴 **Bad (accepted):** an agent that serves two teams (one accountant for two departments)
-  has one lead. The other team reaches it through a consultation grant, which needs no team.
+- 🟢 **Good:** an agent that serves two teams (one accountant for two departments) is a
+  member of both; the org chart shows it once with a line to each lead.
+- 🔴 **Bad (accepted, owner decision):** access adds up over the leads. Each lead reaches the
+  member with the member's rights (ADR-0387), so everyone who may use **any** of its leads
+  gets what the member delivers, in a consultation and in a room a lead was added to
+  (ADR-0386). The sum is shown at the member (`leads` with their availability); nothing
+  bounds it.
 - 🔴 **Bad (accepted):** the word "lead" invites the expectation of authority. The UI and the
   terminology say "team around", not "reports to".
-- ⚪ **Neutral:** widening to several leads later is additive (drop the unique index); the
-  read contract would then need `leads: string[]`.
+- ⚪ **Neutral:** the widening to several leads was additive: one index dropped, `leads` added
+  beside `lead`, no data moved.
 
 ## Pros and Cons of the Options
 
@@ -155,7 +176,8 @@ an area and a team; neither reads the other.
 
 - 🟢 Carries who added the edge and when; the co-invitation record can refer to it.
 - 🟢 Room for several leads later without a second migration of data.
-- 🔴 One more table, and "one lead" is an index, not the shape of the data.
+- 🔴 One more table. (The former "one lead" was an index, not the shape of the data, which
+  is why dropping it sufficed.)
 
 ### B — A column `agents.lead_agent_id`
 

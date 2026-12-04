@@ -159,7 +159,7 @@ before(async () => {
       // ADR-0384 — per test; empty = the agent has no team.
       agentTeams: {
         membersOf: async (id: string) => teamEdges.filter((e) => e.leadAgentId === id),
-        leadOf: async (id: string) => teamEdges.find((e) => e.memberAgentId === id),
+        leadsOf: async (id: string) => teamEdges.filter((e) => e.memberAgentId === id),
       },
     }),
   );
@@ -277,7 +277,7 @@ describe('ADR-0384 — the agent graph names the team', () => {
   };
 
   it('is empty for an agent without a team', async () => {
-    assert.deepEqual(await graphTeam(), { lead: null, members: [] });
+    assert.deepEqual(await graphTeam(), { lead: null, leads: [], members: [] });
   });
 
   it('lists the lead and the members as slugs, and leaves out an agent that is gone', async () => {
@@ -288,7 +288,7 @@ describe('ADR-0384 — the agent graph names the team', () => {
       { leadAgentId: AGENT.id, memberAgentId: 'gone-id', createdBy: 'op', createdAt: at },
     ];
     try {
-      assert.deepEqual(await graphTeam(), { lead: 'lena', members: ['max'] });
+      assert.deepEqual(await graphTeam(), { lead: 'lena', leads: ['lena'], members: ['max'] });
     } finally {
       teamEdges = [];
     }
