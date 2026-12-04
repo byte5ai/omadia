@@ -126,6 +126,14 @@ Chosen option: **A**.
     template. A reference to a template the instance does not have is dropped from a model's
     answer and is a warning (`unknown_template`) in a plan a client holds. This holds for every
     plugin that ships templates; no plugin is named in the kernel.
+15. **A team edge needs no consultation steps where the team is the permission.** On a kernel
+    whose consultation broker lets a lead ask its direct members through the team relation (its
+    own ADR, 0387; the inventory says so with `teamConsultation`), a plan writes neither
+    consultation switches nor a grant for a pair lead → direct member, the lead gets none of its
+    members' capabilities, and the warnings about shared capabilities, disclosure and the
+    member's availability do not apply to that pair (`consult_covered_by_team` says why no step
+    exists). A model's answer loses such a pair. Asking outside a team edge keeps points 6 and 9.
+    Members stay available to nobody by default; the operator makes the lead available.
 
 ### Consequences
 

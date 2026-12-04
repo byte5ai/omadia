@@ -92,6 +92,12 @@ export interface WorkforceInventory {
   readonly consultations: readonly { readonly from: string; readonly to: string }[];
   /** `null`: this instance has no team relation, so team steps cannot run. */
   readonly teams: readonly InventoryTeamMembership[] | null;
+  /**
+   * ADR-0387 — a lead may ask a direct member of its team without switches or
+   * a grant, and the member answers with its own capabilities. `false` on a
+   * kernel whose team relation has no such effect.
+   */
+  readonly teamConsultation: boolean;
   /** Slugs no agent may take (static routes of the agents router). */
   readonly reservedSlugs: readonly string[];
 }
@@ -99,6 +105,8 @@ export interface WorkforceInventory {
 /** The team relation, when the kernel has one. */
 export interface WorkforceTeamSource {
   list(): Promise<readonly InventoryTeamMembership[]>;
+  /** The kernel's consultation broker treats a team edge as the permission (ADR-0387). */
+  readonly consultationByTeam?: boolean;
 }
 
 export interface WorkforceInventoryDeps {
@@ -260,6 +268,28 @@ export async function readWorkforceInventory(deps: WorkforceInventoryDeps): Prom
     capabilities,
     consultations: [...pairs.values()],
     teams,
+    teamConsultation: deps.teams?.consultationByTeam === true,
     reservedSlugs: deps.reservedSlugs,
   };
+}
+
+const pairKey = (from: string, to: string): string => `${from}\u0000${to}`;
+
+/**
+ * The pairs lead → direct member, of the instance and of a plan, for which the
+ * team is the permission to ask (ADR-0387). Empty on a kernel without it.
+ */
+export function teamConsultationPairs(
+  inventory: WorkforceInventory,
+  planTeams: readonly { readonly lead: string; readonly members: readonly string[] }[],
+): { has(from: string, to: string): boolean } {
+  const keys = new Set<string>(
+    inventory.teamConsultation
+      ? [
+          ...(inventory.teams ?? []).map((team) => pairKey(team.lead, team.member)),
+          ...planTeams.flatMap((team) => team.members.map((member) => pairKey(team.lead, member))),
+        ]
+      : [],
+  );
+  return { has: (from, to) => keys.has(pairKey(from, to)) };
 }

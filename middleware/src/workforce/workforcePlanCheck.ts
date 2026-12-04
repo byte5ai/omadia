@@ -7,7 +7,7 @@ import { STANDARD_ARCHETYPE } from '@idaria/orchestrator';
 
 import { normalizeAgentArea } from '../agents/agentArea.js';
 import { isPreviewDraftAgentSlug } from '../plugins/builder/previewDraftAgents.js';
-import type { InventoryAgent, WorkforceInventory } from './workforceInventory.js';
+import { teamConsultationPairs, type InventoryAgent, type WorkforceInventory } from './workforceInventory.js';
 import {
   schemaIssues,
   WorkforcePlanSchema,
@@ -180,6 +180,7 @@ function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, stri
       ...(inventory.agents.find((agent) => agent.slug === slug)?.capabilities ?? []),
       ...(plan.agents.find((agent) => agent.slug === slug)?.capabilities ?? []),
     ]);
+  const byTeam = teamConsultationPairs(inventory, plan.teams);
   plan.consultations.forEach((pair, i) => {
     const at = `consultations.${String(i)}`;
     for (const side of ['from', 'to'] as const) {
@@ -188,6 +189,13 @@ function consultationIssues(plan: WorkforcePlan, known: ReadonlyMap<string, stri
       else if (known.get(slug) !== STANDARD_ARCHETYPE) issues.push(error('archetype', `${at}.${side}`, `"${slug}" is not a standard agent and neither consults nor is consulted`));
     }
     if (pair.from === pair.to) issues.push(error('consult_self', at, `"${pair.from}" cannot consult itself`));
+    // ADR-0387 — a lead asks its direct member through the team: no grant is
+    // written, the member answers with its own capabilities and need not be
+    // available itself, so none of the warnings below applies.
+    if (byTeam.has(pair.from, pair.to)) {
+      issues.push(warning('consult_covered_by_team', at, `"${pair.from}" leads "${pair.to}": the team already lets it ask, no consultation grant is written`));
+      return;
+    }
     if (known.has(pair.from) && known.has(pair.to) && pair.from !== pair.to) {
       const held = capabilitiesOf(pair.from);
       const shared = [...capabilitiesOf(pair.to)].filter((id) => held.has(id) && !id.startsWith('kernel:'));

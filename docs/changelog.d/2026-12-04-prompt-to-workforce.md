@@ -32,3 +32,7 @@ confirmed (`agents[].confirmed_changes`) become part of an identity step, and a 
 confirms none. The model is told to leave fields of existing agents alone unless the request
 means them, and to grant a capability only to the agent that needs it, never to a team's lead
 because a member holds it.
+
+Where the team relation is the permission to ask (`teams.consultationByTeam` in the inventory
+wiring, ADR 0387), a plan writes no consultation switches and no grant for a lead and its direct
+members; the team step is enough, and the lead gets none of its members' capabilities.

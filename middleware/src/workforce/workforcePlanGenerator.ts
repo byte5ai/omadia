@@ -7,7 +7,7 @@
 import { randomBytes } from 'node:crypto';
 
 import { checkWorkforcePlan, hasBlockingIssue, type WorkforcePlanCheck } from './workforcePlanCheck.js';
-import type { WorkforceInventory } from './workforceInventory.js';
+import { teamConsultationPairs, type WorkforceInventory } from './workforceInventory.js';
 import { WORKFORCE_PLAN_VERSION, type WorkforceOpenPoint, type WorkforcePlan } from './workforcePlan.js';
 
 /** One completion: a system prompt and one user message in, text out. */
@@ -73,7 +73,14 @@ const SCHEMA_TEXT = `{
 const PERSONA_AXES =
   'formality, directness, warmth, humor, sarcasm, conciseness, proactivity, autonomy, risk_tolerance, creativity, drama, philosophy';
 
-function systemPrompt(tag: string): string {
+/** A team with the old rules: asking a member needs an explicit consultation. */
+const TEAM_RULE_EXPLICIT = `- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. When a lead should be able to ask a member something, say so with a consultation { "from": lead, "to": member }. Capabilities belong to the agent that needs them: never grant the lead a capability because a member of its team holds it. Add consultations in the other direction only when the request asks for them.`;
+
+/** ADR-0387 — the team is the permission; the member answers with its own capabilities. */
+const TEAM_RULE_BY_TEAM = `- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. The lead may ask every direct member of its team, and the member answers with its own capabilities: add NO consultation for lead → member, the team is enough. Capabilities belong to the agent that needs them: never grant the lead a capability because a member of its team holds it. People reach a member through its lead, so members need not be available to anybody themselves; say in the summary that the operator makes the lead available. Use "consultations" only for asking outside of a team edge (member → lead, between members, between agents of no common team), and only when the request asks for it.`;
+
+function systemPrompt(tag: string, teamConsultation: boolean): string {
+  const teamRule = teamConsultation ? TEAM_RULE_BY_TEAM : TEAM_RULE_EXPLICIT;
   return `You are the workforce planner of an idaria instance: an admin tool that turns an operator's request into a workforce plan. You are not an agent and you talk to nobody. You answer with exactly one JSON object and nothing else: no prose, no markdown fence.
 
 The JSON object has this shape:
@@ -84,7 +91,7 @@ Rules:
 - "capabilities" may hold only ids listed in inventory.capabilities. Each entry has a "state": "ready" (connected), "needs_setup" (installed, not connected yet) or "not_installed" (offered by the store). Grant a capability in any of these states when the request needs that system: the operator connects it in a guided step after the plan, so add no open point for it. When the request needs a system that is not listed at all, grant nothing for it and add an open point of kind "capability_not_installed" naming the system. When a listed capability has "unavailable": true, you may grant it and add an open point of kind "capability_unavailable".
 - A capability may list "templates": agents its package suggests, with a role, instructions and a persona. When you grant an agent a capability and one of its templates fits the agent's role, start from that template: take its persona and instructions as the base, adapt them to the request, and name it in "template". Use at most one template per agent, only from a capability that agent is granted, and none when no template fits.
 - Grant a capability only to the agents the request names for it. Never grant more than asked.
-- A team is a lead and its members ("teams"). A team gives the lead no authority: nobody delegates, and every agent answers as itself. When a lead should be able to ask a member something, say so with a consultation { "from": lead, "to": member }. Capabilities belong to the agent that needs them: never grant the lead a capability because a member of its team holds it. Add consultations in the other direction only when the request asks for them.
+${teamRule}
 - An agent in inventory.agents already exists. Name it by its slug to change it; state only the fields the request clearly means to change and only the capabilities to ADD. Leave every other field out: do not restate, polish or rewrite the role, description, instructions or persona of an existing agent unless the request asks for exactly that. A request that only relates existing agents (a team, a consultation) changes none of their fields. Do not repeat existing agents that do not change. A plan cannot remove or rename anything: put such a wish into an open point of kind "unsupported".
 - New slugs are short and derived from the role in the language of the request (for example "buchhaltung"), and differ from every slug in inventory.agents and inventory.reservedSlugs.
 - Write names, roles, descriptions, instructions and open points in the language of the request.
@@ -191,6 +198,16 @@ function isKnownTemplate(template: unknown, inventory: WorkforceInventory): bool
   );
 }
 
+/** The teams of a raw answer, as far as they read. */
+function readTeams(raw: unknown): { lead: string; members: string[] }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((team: unknown) =>
+    isRecord(team) && typeof team['lead'] === 'string' && Array.isArray(team['members'])
+      ? [{ lead: team['lead'], members: team['members'].filter((member): member is string => typeof member === 'string') }]
+      : [],
+  );
+}
+
 /**
  * What a model may not decide, taken out of its answer before the check:
  * availability is always off, and a capability the instance does not have
@@ -226,8 +243,12 @@ export function sanitizeModelPlan(raw: unknown, inventory: WorkforceInventory, d
         };
       })
     : raw['agents'];
+  // A model that still names lead → member gets no grant for it: the team is the permission.
+  const byTeam = teamConsultationPairs(inventory, readTeams(raw['teams']));
   const consultations = Array.isArray(raw['consultations'])
-    ? raw['consultations'].map((pair: unknown) =>
+    ? raw['consultations']
+        .filter((pair: unknown) => !(isRecord(pair) && typeof pair['from'] === 'string' && typeof pair['to'] === 'string' && byTeam.has(pair['from'], pair['to'])))
+        .map((pair: unknown) =>
         isRecord(pair)
           ? {
               ...pair,
@@ -258,7 +279,7 @@ function correctionFor(check: WorkforcePlanCheck | undefined): string {
 
 export async function generateWorkforcePlan(input: WorkforceGenerationInput): Promise<WorkforceGenerationResult> {
   const tag = `workforce_data_${randomBytes(6).toString('hex')}`;
-  const system = systemPrompt(tag);
+  const system = systemPrompt(tag, input.inventory.teamConsultation);
   let last: WorkforcePlanCheck | undefined;
   let correction: string | undefined;
 

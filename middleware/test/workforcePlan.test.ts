@@ -62,6 +62,7 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
     ],
     consultations: [],
     teams: null,
+    teamConsultation: false,
     reservedSlugs: ['deleted', 'onboarding'],
     ...over,
   };
@@ -661,5 +662,54 @@ describe('workforce plan: a model never overwrites an existing identity', () => 
     const draft = checked({ version: 1, agents: [{ slug: 'hr', name: 'HR', instructions: 'Neu', confirmed_changes: ['instructions'] }] });
     const followUp = sanitizeModelPlan(answer, inventory(), draft) as { agents: { confirmed_changes: string[] }[] };
     assert.deepEqual(followUp.agents[0]?.confirmed_changes, ['instructions']);
+  });
+});
+
+describe('workforce plan: the team is the permission to ask (ADR-0387)', () => {
+  const inv = inventory({ teams: [], teamConsultation: true });
+  const outside = { ...EXAMPLE, consultations: [...EXAMPLE.consultations, { from: 'buchhaltung', to: 'hr' }] };
+
+  it('writes no switch and no grant for lead → member, and still does for asking outside the team', () => {
+    const steps = compileWorkforcePlan(checked(outside, inv), inv, { teamRequest: teamMemberRequest });
+    const kinds = ids(steps).filter((id) => id.startsWith('consultation.') || id.startsWith('team.'));
+    assert.deepEqual(kinds, [
+      'consultation.switch:buchhaltung',
+      'consultation.switch:hr',
+      'consultation.grant:buchhaltung:hr',
+      'team.member:geschaeftsfuehrung:buchhaltung',
+      'team.member:geschaeftsfuehrung:hr',
+    ]);
+    // The lead holds none of its members' systems and gets none.
+    assert.equal(steps.some((step) => step.kind === 'agent.capability' && step.agent === 'geschaeftsfuehrung'), false);
+  });
+
+  it('warns about nothing a team edge does not need', () => {
+    const found = codes(EXAMPLE, inv);
+    assert.equal(found.includes('warning:workforce.consult_no_shared_capability'), false);
+    assert.equal(found.includes('warning:workforce.consult_needs_availability'), false);
+    assert.equal(found.includes('warning:workforce.consult_discloses_nothing'), false);
+    assert.equal(found.filter((code) => code === 'warning:workforce.consult_covered_by_team').length, 2);
+    // Asking outside a team keeps the old rules.
+    assert.ok(codes(outside, inv).includes('warning:workforce.consult_needs_availability'));
+  });
+
+  it('drops lead → member from a model answer and tells the model the rule', async () => {
+    let system = '';
+    const model: WorkforcePlanModel = {
+      modelId: 'test',
+      complete: async (call) => {
+        system = call.system;
+        return JSON.stringify(outside);
+      },
+    };
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: inv, model });
+    assert.match(system, /add NO consultation for lead → member/);
+    assert.deepEqual(result.plan.consultations.map((pair) => [pair.from, pair.to]), [['buchhaltung', 'hr']]);
+  });
+
+  it('keeps the explicit rules on a kernel whose teams give no permission', () => {
+    const old = inventory({ teams: [] });
+    const steps = compileWorkforcePlan(checked(EXAMPLE, old), old, { teamRequest: teamMemberRequest });
+    assert.ok(ids(steps).includes('consultation.grant:geschaeftsfuehrung:buchhaltung'));
   });
 });

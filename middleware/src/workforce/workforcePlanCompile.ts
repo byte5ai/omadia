@@ -6,7 +6,7 @@
 
 import { isDeepStrictEqual } from 'node:util';
 
-import type { InventoryAgent, InventoryIdentity, WorkforceInventory } from './workforceInventory.js';
+import { teamConsultationPairs, type InventoryAgent, type InventoryIdentity, type WorkforceInventory } from './workforceInventory.js';
 import { WORKFORCE_IDENTITY_FIELDS, type WorkforceIdentityField, type WorkforcePlan, type WorkforcePlanAgent } from './workforcePlan.js';
 
 export type WorkforceStepKind =
@@ -211,15 +211,19 @@ const notInstalledIds = (inventory: WorkforceInventory): ReadonlySet<string> =>
 function consultationSteps(plan: WorkforcePlan, inventory: WorkforceInventory): WorkforceStep[] {
   const existing = new Map(inventory.agents.map((agent) => [agent.slug, agent]));
   const granted = new Set(inventory.consultations.map((pair) => `${pair.from}\u0000${pair.to}`));
-  const missing = plan.consultations.filter((pair) => !granted.has(`${pair.from}\u0000${pair.to}`));
+  // ADR-0387 — a team edge is the permission: a pair lead → direct member
+  // needs no switch and no grant, so the plan writes neither for it.
+  const byTeam = teamConsultationPairs(inventory, plan.teams);
+  const explicit = plan.consultations.filter((pair) => !byTeam.has(pair.from, pair.to));
+  const missing = explicit.filter((pair) => !granted.has(`${pair.from}\u0000${pair.to}`));
 
   // One switch step per agent, naming only the switches that are off.
-  const involved = [...new Set(plan.consultations.flatMap((pair) => [pair.from, pair.to]))];
+  const involved = [...new Set(explicit.flatMap((pair) => [pair.from, pair.to]))];
   const switches = involved.flatMap((slug): WorkforceStep[] => {
     const agent = existing.get(slug);
     const body = {
-      ...(plan.consultations.some((pair) => pair.from === slug) && !agent?.mayConsult ? { mayConsult: true } : {}),
-      ...(plan.consultations.some((pair) => pair.to === slug) && !agent?.consultable ? { consultable: true } : {}),
+      ...(explicit.some((pair) => pair.from === slug) && !agent?.mayConsult ? { mayConsult: true } : {}),
+      ...(explicit.some((pair) => pair.to === slug) && !agent?.consultable ? { consultable: true } : {}),
     };
     if (Object.keys(body).length === 0) return [];
     return [
