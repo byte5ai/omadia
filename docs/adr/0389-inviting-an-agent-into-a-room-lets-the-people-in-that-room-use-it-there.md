@@ -58,9 +58,11 @@ does it end?
 Chosen option: **A**.
 
 The owner decided the principle (the invitation gives the room the agent). Items 2 to 11 are
-its form, decided by the task coordinator under that decision; the owner has not confirmed
-them one by one. The two that are not obvious from his sentence are item 5 (a person who
-joins later is not covered) and item 4 (the limit of 25 people).
+its form, worked out by the task coordinator under that decision. Three of them the owner
+decided himself on 2026-12-04, asked with the alternatives: a person who joins later is
+covered "nur wenn ein Berechtigter sie hinzufügt" (item 5); the size of the room: "keine
+Grenze" (item 4, against a proposed limit of 25 people); a switch per agent against being
+given away by invitation: "später" (follow-up below).
 
 1. **The trigger** is the one of ADR-0386 item 1: a `bot_added` event that names the agent's
    own bot (`botChannelKey`) in a room. Not a person's own chat (`conversationType: 'direct'`),
@@ -90,10 +92,12 @@ joins later is not covered) and item 4 (the limit of 25 people).
    - Bots are not people. The inviter is covered like everyone else.
    - Only a **complete** roster counts. `partial`, `unknown`, no provider, a throw or no
      answer within the kernel's bound: nobody is covered, and the record says why.
-4. **A room one can oversee.** More than 25 people (`ROOM_ACCESS_MAX_PEOPLE`): nobody is
-   covered, the record says so. An agent for a whole department is the operator's decision,
-   made in the agent's availability with a group, where the broad-reach confirmation applies
-   (ADR-0388). The invitation is no way around that confirmation.
+4. **No limit on the size of the room** (owner decision). A team channel with hundreds of
+   people is covered like a chat of four, as long as the roster is complete (item 3): the
+   inviter decided about that room. The broad-reach confirmation (ADR-0388) is not asked for;
+   it belongs to what an operator changes in the configuration, and an invitation in a chat
+   has nobody to show it to. The audit entry and the operator's list carry the number of
+   people, so a wide room is seen (item 9).
 5. **People who come later are not covered** by somebody else's doing. The decision was about
    the people the inviter saw; in a group chat any member can add a person.
    - A `members_added` event that names who added them (`MembersAddedEvent.addedBy`,
@@ -136,7 +140,7 @@ joins later is not covered) and item 4 (the limit of 25 people).
    room, agent and person, with who gave it, how (`invited`, `joined`, `operator`) and when it
    ended. The agent's presence row (`conversation_agent_presence`) gets what the last
    invitation came to: `granted`, or why not (`inviter_unknown`, `inviter_not_available`,
-   `roster_unavailable`, `too_many_people`), with the number of people covered and not
+   `roster_unavailable`), with the number of people covered and not
    covered. Routing reads the access rows through one in-memory index, loaded like the
    coupled rooms (after every change the kernel makes, every 30 seconds, empty when the read
    fails). The presence row still gives nobody anything. Every change is audited as
@@ -146,8 +150,7 @@ joins later is not covered) and item 4 (the limit of 25 people).
 10. **The operator.** `GET /api/v1/operator/agents/:slug/room-access` lists the rooms, the
     outcome, the giver, and the people covered and not covered. `DELETE` on a room takes the
     access back for everyone there; it stays off until the next invitation. `POST …/refresh`
-    reads the roster now and covers the people on it, with the operator as the giver, under
-    the limit of item 4. The operator UI shows the list on the agent's page.
+    reads the roster now and covers the people on it, with the operator as the giver. The operator UI shows the list on the agent's page.
 11. **What it does not change.**
     - What the agent may say there. Discretion (ADR-0019) decides by the labels of the turn
       and the readers of the conversation, the member's shield masks what it masks (ADR-0387
@@ -165,8 +168,10 @@ joins later is not covered) and item 4 (the limit of 25 people).
 - 🟢 **Good:** the access is bound to one room, to named people and to a giver, and each of
   the three ends it.
 - 🟢 **Good:** the operator reads where every agent was given away and by whom.
-- 🔴 **Bad (accepted):** every person who may use an agent may give it to up to 25 people at a
-  time, with everything its team reaches, HR data included. The same person could already ask
+- 🔴 **Bad (accepted, owner decision):** every person who may use an agent may give it to a
+  room of any size, a whole team with all its channels included, with everything the agent's
+  team reaches, HR data too, and without the broad-reach confirmation an operator would get
+  for the same reach. The same person could already ask
   the agent in front of that room; new is that the others ask their own questions. An
   operator who does not want that for an agent has no switch yet (follow-up below).
 - 🔴 **Bad (accepted):** guests and people of another organisation on the roster are covered
@@ -179,8 +184,9 @@ joins later is not covered) and item 4 (the limit of 25 people).
 - 🔴 **Bad (accepted):** a change is seen up to 30 seconds later on another instance.
 - ⚪ **Neutral:** until a channel states `MembersAddedEvent.addedBy`, nobody who joins later
   is covered automatically.
-- ⚪ **Neutral, not built:** a switch per agent ("is not given away by invitation"); a notice
-  in the room saying who gave the agent to whom.
+- ⚪ **Neutral, follow-up (owner: later):** a switch per agent ("is not given away by
+  invitation"), on the roadmap in `docs/middleware-agent-handoff.md` §13.
+- ⚪ **Neutral, not built:** a notice in the room saying who gave the agent to whom.
 
 ## Pros and Cons of the Options
 
