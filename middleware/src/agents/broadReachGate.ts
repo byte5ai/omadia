@@ -33,7 +33,10 @@ import {
  * (`PUT /api/v1/operator/default-agents`, change `default_agent`). A refusal
  * is HTTP 409
  * with the typed error {@link BROAD_REACH_CONFIRMATION_REQUIRED}; the request
- * passes when it carries `confirmBroadReach: true`. A confirmed change comes
+ * passes when it carries `confirmBroadReach: true`. That one flag confirms
+ * every check the request meets, so the refusal names every one of them
+ * (`changes`): a confirmation never covers something the operator was not
+ * shown. A confirmed change comes
  * back with the admin audit entry the caller records AFTER its write
  * succeeded (`agent.broad_reach_grant` / `agent.broad_reach_default`), so a
  * failed write leaves no row claiming a change that did not happen.
@@ -110,7 +113,21 @@ export interface BroadReachRefusalBody {
    * `member_grant` the grants this change adds) and the systems they open.
    */
   readonly exposed?: readonly TeamExposure[];
+  /**
+   * EVERY check this request meets, the first being the fields above. One
+   * `confirmBroadReach: true` confirms all of them, which is why all of them
+   * are named. Always present.
+   */
+  readonly changes: readonly BroadReachCheck[];
 }
+
+/**
+ * One check that needs the operator's confirmation. A request can meet more
+ * than one (a grant that makes an agent's reach broad AND reaches everyone
+ * through its lead); the refusal lists every one of them in `changes`, so a
+ * confirmation never covers a check the operator was not shown.
+ */
+export type BroadReachCheck = Omit<BroadReachRefusalBody, 'error' | 'changes'>;
 
 export interface TeamExposure {
   readonly member: string;
@@ -161,9 +178,6 @@ export async function requireBroadReachConfirmation(
   }
   const needed =
     input.change === 'grant' ? requiresBroadReachConfirmation(before, after) : after.broad;
-  if (needed && !input.confirmed) {
-    return { ok: false, status: 409, body: broadReachRefusal(input.agent.slug, after, input.change) };
-  }
   // ADR-0384 — a grant to a member of a lead everyone may use: everyone gets
   // it through the lead. Asked for whatever the grant is, broad or not, so
   // the confirmation of `team_member` cannot be avoided by granting later.
@@ -172,22 +186,24 @@ export async function requireBroadReachConfirmation(
     added.length > 0 && input.agent.id !== undefined
       ? ((await input.sources.leadsForEveryone?.(input.agent.id)) ?? [])
       : [];
-  if (leads.length > 0 && !input.confirmed) {
-    const systems = systemsOpenedBy(before, after);
-    return {
-      ok: false,
-      status: 409,
-      body: {
-        error: BROAD_REACH_CONFIRMATION_REQUIRED,
-        message: `agent "${input.agent.slug}" is in the team of ${leads.map((l) => `"${l}"`).join(', ')}, which everyone may use: everyone would get what this grant gives it (${added.join(', ')}); send { "confirmBroadReach": true } to confirm`,
-        change: 'member_grant',
-        slug: input.agent.slug,
-        reach: reachDto(after),
-        leads,
-        exposed: [{ member: input.agent.slug, grants: added, systems }],
-      },
-    };
+  // Both are worked out before anything is answered: the one flag confirms
+  // every check, so the refusal has to show every check.
+  const checks: BroadReachCheck[] = [];
+  if (needed) checks.push(broadReachCheck(input.agent.slug, after, input.change));
+  if (leads.length > 0) {
+    checks.push({
+      message: `agent "${input.agent.slug}" is in the team of ${leads.map((l) => `"${l}"`).join(', ')}, which everyone may use: everyone would get what this grant gives it (${added.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+      change: 'member_grant',
+      slug: input.agent.slug,
+      reach: reachDto(after),
+      leads,
+      exposed: [{ member: input.agent.slug, grants: added, systems: systemsOpenedBy(before, after) }],
+    });
   }
+  if (checks.length > 0 && !input.confirmed) {
+    return { ok: false, status: 409, body: refusalOf(checks) };
+  }
+  const confirmedChanges = checks.map((check) => check.change);
   const throughLeads = leads.length > 0 ? { through_leads: leads, grants: added } : {};
   const audit: AuditEntryInput | undefined = needed
     ? {
@@ -195,7 +211,13 @@ export async function requireBroadReachConfirmation(
         action: input.change === 'grant' ? 'agent.broad_reach_grant' : 'agent.broad_reach_default',
         target: `agent:${input.agent.id ?? input.agent.slug}`,
         before: broadReachAuditState(before),
-        after: { ...broadReachAuditState(after), slug: input.agent.slug, confirmed: true, ...throughLeads },
+        after: {
+          ...broadReachAuditState(after),
+          slug: input.agent.slug,
+          confirmed: true,
+          changes: confirmedChanges,
+          ...throughLeads,
+        },
       }
     : leads.length > 0
       ? {
@@ -203,10 +225,24 @@ export async function requireBroadReachConfirmation(
           action: 'agent.broad_reach_team',
           target: `agent:${input.agent.id ?? input.agent.slug}`,
           before: null,
-          after: { member: input.agent.slug, leads, grants: added, change: 'member_grant', confirmed: true },
+          after: {
+            member: input.agent.slug,
+            leads,
+            grants: added,
+            change: 'member_grant',
+            changes: confirmedChanges,
+            confirmed: true,
+          },
         }
       : undefined;
   return { ok: true, audit, before, after };
+}
+
+/** The 409 body: the first check flat (what older clients read), all of them in `changes`. */
+export function refusalOf(checks: readonly BroadReachCheck[]): BroadReachRefusalBody {
+  const first = checks[0];
+  if (!first) throw new Error('broad reach gate: a refusal needs a check');
+  return { error: BROAD_REACH_CONFIRMATION_REQUIRED, ...first, changes: checks };
 }
 
 export interface TeamReachConfirmationInput {
@@ -258,16 +294,17 @@ export async function requireTeamReachConfirmation(input: TeamReachConfirmationI
     return {
       ok: false,
       status: 409,
-      body: {
-        error: BROAD_REACH_CONFIRMATION_REQUIRED,
-        message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
-        change: input.change,
-        slug: first.member,
-        reach: reachDto(firstReach),
-        lead: input.lead.slug,
-        members,
-        exposed,
-      },
+      body: refusalOf([
+        {
+          message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+          change: input.change,
+          slug: first.member,
+          reach: reachDto(firstReach),
+          lead: input.lead.slug,
+          members,
+          exposed,
+        },
+      ]),
     };
   }
   return {
@@ -282,6 +319,7 @@ export async function requireTeamReachConfirmation(input: TeamReachConfirmationI
         members,
         grants: Object.fromEntries(exposed.map((entry) => [entry.member, entry.grants])),
         change: input.change,
+        changes: [input.change],
         confirmed: true,
       },
     },
@@ -321,17 +359,12 @@ function withAddedMcpGrants(grants: ReachGrants, proposed: ProposedGrants): Reac
   };
 }
 
-function broadReachRefusal(
-  slug: string,
-  reach: AgentReach,
-  change: 'grant' | 'default_agent',
-): BroadReachRefusalBody {
+function broadReachCheck(slug: string, reach: AgentReach, change: 'grant' | 'default_agent'): BroadReachCheck {
   const what =
     change === 'grant'
       ? `this grant gives agent "${slug}" access to every connected system`
       : `agent "${slug}" has access to every connected system and would become a default agent`;
   return {
-    error: BROAD_REACH_CONFIRMATION_REQUIRED,
     message: `${what} (${String(reach.connectedSystems)}); send { "confirmBroadReach": true } to confirm`,
     change,
     slug,

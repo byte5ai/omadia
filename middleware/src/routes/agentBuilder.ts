@@ -821,6 +821,9 @@ export function createAgentBuilderRouter(
     const audits: AuditEntryInput[] = [];
     const refusedSlugs: string[] = [];
     let refusal: unknown;
+    // One confirmation covers every agent that holds the plugin, so the
+    // refusal names every check of every one of them.
+    const checks: unknown[] = [];
     for (const agent of holders) {
       const gate = await requireBroadReachConfirmation({
         sources: reachSourcesOf(l),
@@ -834,12 +837,17 @@ export function createAgentBuilderRouter(
       if (!gate.ok) {
         refusedSlugs.push(agent.slug);
         refusal ??= gate.body;
+        checks.push(...('changes' in gate.body ? gate.body.changes : []));
       } else if (gate.audit) {
         audits.push(gate.audit);
       }
     }
     if (refusedSlugs.length > 0) {
-      res.status(409).json({ ...(refusal as Record<string, unknown>), slugs: refusedSlugs });
+      res.status(409).json({
+        ...(refusal as Record<string, unknown>),
+        ...(checks.length > 0 ? { changes: checks } : {}),
+        slugs: refusedSlugs,
+      });
       return undefined;
     }
     return audits;
