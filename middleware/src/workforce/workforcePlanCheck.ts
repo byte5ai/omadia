@@ -102,6 +102,15 @@ function agentIssues(
       issues.push(warning('capability_not_connected', `${at}.capabilities.${String(i)}`, `"${id}" is installed but not connected yet (${capability.state})`));
     }
   });
+  if (agent.template !== undefined) {
+    const { capability, id } = agent.template;
+    const known = inventory.capabilities.find((entry) => entry.id === capability)?.templates.some((entry) => entry.id === id);
+    if (!known || !(agent.capabilities.includes(capability) || held.has(capability))) {
+      issues.push(
+        warning('unknown_template', `${at}.template`, `"${id}" is no agent template of a capability "${agent.slug}" holds`),
+      );
+    }
+  }
   return issues;
 }
 

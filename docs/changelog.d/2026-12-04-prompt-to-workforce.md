@@ -20,3 +20,8 @@ client, and the grant of a plugin nobody installed waits as a step with `request
 removes. New audit action `workforce.plan_generate` (model, agents, length and SHA-256 of the
 prompt, not its text). No migration, no new environment variable. Team steps need the team
 relation of the workforce; without it they are listed as not runnable.
+
+An agent of a plan may start from an agent template its capability plugin ships
+(`agents[].template`, `{ capability, id }`): the model takes the template's persona and
+instructions as a base and adapts them; the plan names the template so the operator sees where
+the personality comes from. The steps write the plan's own fields only.

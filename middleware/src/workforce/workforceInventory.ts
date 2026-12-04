@@ -66,6 +66,17 @@ export interface InventoryCapability {
   /** A tool of the plugin declares a write in a connected system. */
   readonly writes: boolean;
   readonly networkOutbound: readonly string[];
+  /** The agent templates the plugin's manifest ships, for standard agents. */
+  readonly templates: readonly InventoryTemplate[];
+}
+
+/** An agent template of a capability plugin: a starting point for role and persona. */
+export interface InventoryTemplate {
+  readonly id: string;
+  readonly name: string;
+  readonly role: string | null;
+  readonly instructions: string | null;
+  readonly persona: Readonly<Record<string, unknown>> | null;
 }
 
 export type InventoryCapabilityState = PluginReadiness['state'];
@@ -133,6 +144,15 @@ function capabilityOf(plugin: Plugin, status: InstalledStatus | undefined, state
     state,
     writes: Object.values(plugin.tool_side_effects ?? {}).includes('write'),
     networkOutbound: plugin.permissions_summary?.network_outbound ?? [],
+    templates: (plugin.agent_templates ?? [])
+      .filter((template) => template.archetype === 'standard')
+      .map((template) => ({
+        id: template.id,
+        name: template.name,
+        role: template.short_description ?? null,
+        instructions: template.instructions ?? null,
+        persona: template.persona ?? null,
+      })),
   };
 }
 
@@ -181,6 +201,7 @@ async function listCapabilities(deps: WorkforceInventoryDeps): Promise<Inventory
       state: 'ready',
       writes: false,
       networkOutbound: [],
+      templates: [],
     }),
   );
   return [...plugins, ...kernel];

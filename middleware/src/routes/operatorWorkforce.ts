@@ -64,7 +64,10 @@ interface WorkforcePlanResponse {
 }
 
 /** A capability the plan names. `state` says how far the system is connected, never with what. */
-type WorkforcePlanCapability = Pick<InventoryCapability, 'id' | 'name' | 'kind' | 'writes' | 'unavailable' | 'state'>;
+type WorkforcePlanCapability = Pick<InventoryCapability, 'id' | 'name' | 'kind' | 'writes' | 'unavailable' | 'state'> & {
+  /** The plugin's agent templates by name, so a preview can say what an agent started from. */
+  readonly templates: readonly { id: string; name: string }[];
+};
 
 export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOptions): Router {
   const router = Router();
@@ -79,7 +82,15 @@ export function createOperatorWorkforceRouter(options: OperatorWorkforceRouterOp
     steps: plan && !hasBlockingIssue(issues) ? compileWorkforcePlan(plan, inventory, options.compile) : [],
     capabilities: inventory.capabilities
       .filter((capability) => plan?.agents.some((agent) => agent.capabilities.includes(capability.id)))
-      .map(({ id, name, kind, writes, unavailable, state }) => ({ id, name, kind, writes, unavailable, state })),
+      .map(({ id, name, kind, writes, unavailable, state, templates }) => ({
+        id,
+        name,
+        kind,
+        writes,
+        unavailable,
+        state,
+        templates: templates.map((template) => ({ id: template.id, name: template.name })),
+      })),
   });
 
   function fail(res: Response, err: unknown): void {

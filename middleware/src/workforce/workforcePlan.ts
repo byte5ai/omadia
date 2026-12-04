@@ -51,6 +51,12 @@ export const WorkforcePlanAgentSchema = z
     /** Ids of capability plugins and kernel capabilities (`kernel:<id>`) to grant. */
     capabilities: z.array(text(214)).max(MAX_PLAN_CAPABILITIES).default([]),
     /**
+     * The agent template of a capability plugin this entry started from
+     * (`agent_templates` of its manifest). Says where role and persona come
+     * from; the plan's own fields are what gets written.
+     */
+    template: z.object({ capability: text(214), id: text(120) }).strict().optional(),
+    /**
      * Only the operator turns this on, in the preview. A plan a model wrote
      * always carries `false` (`sanitizeModelPlan`).
      */

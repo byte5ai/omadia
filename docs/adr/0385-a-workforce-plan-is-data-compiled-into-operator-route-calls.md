@@ -112,6 +112,14 @@ Chosen option: **A**.
     setup: this ADR adds no install or configuration route, and a plan never carries a credential.
     The kernel holds one configuration per plugin and grants a plugin as a whole; credentials per
     agent and rights per tool are not part of this decision.
+14. **A package's agent template is a starting point the plan names.** The inventory lists the
+    agent templates of a capability plugin's manifest (standard archetype). The model may start
+    an agent from one template of a capability it grants that agent, adapts role, instructions
+    and persona to the request, and names it in `agents[].template` (`{ capability, id }`). The
+    reference is information for the operator: the steps write the plan's own fields, never the
+    template. A reference to a template the instance does not have is dropped from a model's
+    answer and is a warning (`unknown_template`) in a plan a client holds. This holds for every
+    plugin that ships templates; no plugin is named in the kernel.
 
 ### Consequences
 

@@ -181,6 +181,9 @@ src/
   `request: null`, `unavailable: 'system_not_installed'` in der Liste, bis der Operator das System
   in der Oberfläche verbunden hat (Store-Installation und Setup-Felder, keine neue Route). Das
   Modell sieht nur `ready | needs_setup | not_installed`, nie Feldwerte.
+  **Vorlagen:** Bringt ein Fähigkeits-Plugin Agenten-Vorlagen mit (`agent_templates`), stehen sie
+  im Inventar; das Modell darf einen Agenten von einer Vorlage einer ihm gewährten Fähigkeit aus
+  starten und nennt sie in `agents[].template`. Geschrieben werden nur die Felder des Plans.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'

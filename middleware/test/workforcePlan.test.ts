@@ -57,8 +57,8 @@ function inventory(over: Partial<WorkforceInventory> = {}): WorkforceInventory {
   return {
     agents: [agent('assistent', { isInstanceDefault: true, availableToEveryone: true })],
     capabilities: [
-      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [] },
-      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, state: 'ready', writes: false, networkOutbound: [] },
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [], templates: [] },
+      { id: 'kernel:routines', name: 'Routines', description: '', kind: 'kernel', unavailable: false, state: 'ready', writes: false, networkOutbound: [], templates: [] },
     ],
     consultations: [],
     teams: null,
@@ -130,7 +130,7 @@ describe('workforce plan: check', () => {
 
   it('warns about an installed capability that is not active', () => {
     const inv = inventory({
-      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, state: 'errored', writes: false, networkOutbound: [] }],
+      capabilities: [{ id: ODOO, name: 'Odoo', description: '', kind: 'integration', unavailable: true, state: 'errored', writes: false, networkOutbound: [], templates: [] }],
     });
     const raw = { version: 1, agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities: [ODOO] }] };
     assert.deepEqual(codes(raw, inv), ['warning:workforce.capability_unavailable']);
@@ -550,8 +550,8 @@ describe('workforce plan: systems that are not connected yet', () => {
   const CONFLUENCE = '@idaria/integration-confluence';
   const withStates = inventory({
     capabilities: [
-      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'config_required', writes: true, networkOutbound: [] },
-      { id: CONFLUENCE, name: 'Confluence', description: 'Wiki', kind: 'integration', unavailable: false, state: 'not_installed', writes: false, networkOutbound: [] },
+      { id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'config_required', writes: true, networkOutbound: [], templates: [] },
+      { id: CONFLUENCE, name: 'Confluence', description: 'Wiki', kind: 'integration', unavailable: false, state: 'not_installed', writes: false, networkOutbound: [], templates: [] },
     ],
   });
   const raw = {
@@ -599,5 +599,44 @@ describe('workforce plan: systems that are not connected yet', () => {
     assert.match(seen, /"state": "not_installed"/);
     assert.deepEqual(result.plan.agents[0]?.capabilities, [ODOO, CONFLUENCE]);
     assert.deepEqual(result.plan.open_points, []);
+  });
+});
+
+describe('workforce plan: agent templates of a capability', () => {
+  const withTemplate = inventory({
+    capabilities: [
+      {
+        id: ODOO, name: 'Odoo', description: 'ERP', kind: 'integration', unavailable: false, state: 'ready', writes: true, networkOutbound: [],
+        templates: [{ id: 'accountant', name: 'Accountant', role: 'Books', instructions: 'You keep the books.', persona: { axes: { formality: 90 } } }],
+      },
+    ],
+  });
+  const planned = (template: unknown, capabilities: string[] = [ODOO]) => ({
+    version: 1,
+    agents: [{ slug: 'a', name: 'A', instructions: 'x', capabilities, template }],
+  });
+
+  it('keeps a template of a capability the agent holds and shows it to the model', async () => {
+    assert.deepEqual(codes(planned({ capability: ODOO, id: 'accountant' }), withTemplate), []);
+    let seen = '';
+    const model: WorkforcePlanModel = {
+      modelId: 'test',
+      complete: async ({ user }) => {
+        seen = user;
+        return JSON.stringify(planned({ capability: ODOO, id: 'accountant' }));
+      },
+    };
+    const result = await generateWorkforcePlan({ prompt: 'x', inventory: withTemplate, model });
+    assert.match(seen, /"id": "accountant"/);
+    assert.match(seen, /You keep the books\./);
+    assert.deepEqual(result.plan.agents[0]?.template, { capability: ODOO, id: 'accountant' });
+  });
+
+  it('drops a template the model invented and warns about one a client names wrongly', () => {
+    const sanitized = sanitizeModelPlan(planned({ capability: ODOO, id: 'nope' }), withTemplate) as { agents: { template?: unknown }[] };
+    assert.equal(sanitized.agents[0]?.template, undefined);
+    assert.deepEqual(codes(planned({ capability: ODOO, id: 'nope' }), withTemplate), ['warning:workforce.unknown_template']);
+    // A template of a capability the agent does not get is no starting point either.
+    assert.deepEqual(codes(planned({ capability: ODOO, id: 'accountant' }, []), withTemplate), ['warning:workforce.unknown_template']);
   });
 });
