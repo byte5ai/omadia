@@ -1765,6 +1765,7 @@ describe('createOperatorAgentsRouter', () => {
     const body = (await refused.json()) as Record<string, unknown>;
     assert.equal(body['error'], 'broad_reach_confirmation_required');
     assert.equal(body['change'], 'lead_available_to_everyone');
+    assert.deepEqual((body['changes'] as { change: string }[]).map((c) => c.change), ['lead_available_to_everyone']);
     assert.equal(body['lead'], 'management');
     assert.deepEqual(body['members'], ['accounting']);
     assert.notEqual((await store.getAgentBySlug('management'))?.availableToEveryone, true, 'nothing was written');
@@ -1794,8 +1795,36 @@ describe('createOperatorAgentsRouter', () => {
       { member: 'hr', grants: [`plugin:${TWO_SYSTEMS[1]}`], systems: [{ key: `plugin:${TWO_SYSTEMS[1]}`, name: 'Web search' }] },
     ]);
     assert.equal((await store.listAgentPlugins(late.id)).length, 0, 'nothing was written');
+    assert.deepEqual((askedBody['changes'] as { change: string }[]).map((c) => c.change), ['member_grant']);
     assert.equal((await grant({ plugins: one, confirmBroadReach: true })).status, 200);
     assert.equal((await store.listAgentPlugins(late.id)).length, 1);
+
+    // Both checks at once: the second system makes the member reach every
+    // connected system AND opens it to everyone through the lead. The
+    // refusal names both, so one confirmation covers nothing unseen.
+    const all = TWO_SYSTEMS.map((id) => ({ id, enabled: true }));
+    const twice = await grant({ plugins: all });
+    assert.equal(twice.status, 409);
+    const twiceBody = (await twice.json()) as { change: string; changes: { change: string; leads?: string[]; exposed?: { grants: string[] }[] }[] };
+    assert.equal(twiceBody.change, 'grant', 'the first check stays flat, as older clients read it');
+    assert.deepEqual(twiceBody.changes.map((c) => c.change), ['grant', 'member_grant']);
+    assert.deepEqual(twiceBody.changes[1]?.leads, ['management']);
+    assert.deepEqual(twiceBody.changes[1]?.exposed?.[0]?.grants, [`plugin:${TWO_SYSTEMS[0]}`]);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 1, 'nothing was written');
+    // ADR-0388 — the token of the EARLIER refusal (one check) does not confirm
+    // this one (two checks): held again, nothing written.
+    const earlier = askedBody['confirmToken'] as string;
+    const current = (twiceBody as unknown as { confirmToken: string }).confirmToken;
+    assert.notEqual(earlier, current);
+    const stale = await grant({ plugins: all, confirmBroadReach: true, confirmToken: earlier });
+    assert.equal(stale.status, 409);
+    const staleBody = (await stale.json()) as { staleConfirmation: boolean; confirmToken: string; changes: unknown[] };
+    assert.equal(staleBody.staleConfirmation, true);
+    assert.equal(staleBody.confirmToken, current);
+    assert.equal(staleBody.changes.length, 2);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 1, 'nothing was written');
+    assert.equal((await grant({ plugins: all, confirmBroadReach: true, confirmToken: current })).status, 200);
+    assert.equal((await store.listAgentPlugins(late.id)).length, 2);
     teamEdges = [];
   });
 

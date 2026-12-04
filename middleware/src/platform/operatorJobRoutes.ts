@@ -17,6 +17,7 @@ import {
   SKILL_VERIFICATION,
   TOPIC_REGROUPING,
   WORKFLOW_DESIGNER_TURN,
+  WORKFORCE_PLAN,
 } from './modelWorkKinds.js';
 import type { ModelWorkKind } from './modelWorkRuns.js';
 
@@ -41,4 +42,6 @@ export const OPERATOR_JOB_ROUTES: readonly (readonly [string, ModelWorkKind])[] 
   ['/api/v1/builder/drafts/:id/preview/chat/turn', PLUGIN_BUILDER_PREVIEW],
   ['/api/v1/builder/drafts/:id/preview/tool-call', PLUGIN_BUILDER_PREVIEW],
   ['/api/v1/operator/conductors/builder/turn', WORKFLOW_DESIGNER_TURN],
+  // Prompt to workforce (ADR-0385): the plan a model writes from a prompt.
+  ['/api/v1/operator/workforce/plan', WORKFORCE_PLAN],
 ];
