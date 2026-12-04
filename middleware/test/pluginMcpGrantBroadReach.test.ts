@@ -111,9 +111,27 @@ describe('#2054 — a plugin MCP grant is checked for every agent holding the pl
     assert.equal(refused.status, 409);
     assert.equal(refused.json['error'], 'broad_reach_confirmation_required');
     assert.deepEqual(refused.json['slugs'], ['sales']);
+    // Every check of every agent the one confirmation would cover.
+    assert.deepEqual(
+      (refused.json['changes'] as { change: string; slug: string }[]).map((c) => [c.change, c.slug]),
+      [['grant', 'sales']],
+    );
     assert.deepEqual(h.writes, [], 'nothing written');
 
-    const ok = await put(h, { pluginId: ODOO, mcpServerId: JIRA, confirmBroadReach: true });
+    // ADR-0388 — the token is over the checks of every holder; another one holds the grant again.
+    const stale = await put(h, { pluginId: ODOO, mcpServerId: JIRA, confirmBroadReach: true, confirmToken: 'brc1:other' });
+    assert.equal(stale.status, 409);
+    assert.equal(stale.json['staleConfirmation'], true);
+    assert.equal(stale.json['confirmToken'], refused.json['confirmToken']);
+    assert.deepEqual(stale.json['slugs'], ['sales']);
+    assert.deepEqual(h.writes, [], 'nothing written');
+
+    const ok = await put(h, {
+      pluginId: ODOO,
+      mcpServerId: JIRA,
+      confirmBroadReach: true,
+      confirmToken: refused.json['confirmToken'],
+    });
     assert.equal(ok.status, 200);
     assert.deepEqual(h.writes, [`${ODOO}->${JIRA}`]);
     assert.deepEqual(h.audits.map((a) => [a.action, a.target]), [

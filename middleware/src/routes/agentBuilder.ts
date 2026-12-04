@@ -63,7 +63,11 @@ import {
 import { Router, type Request, type Response } from 'express';
 
 import { auditActorFromRequest, readOperatorAuditState, type AuditActor, type AuditEntryInput } from '../auth/adminAuditLog.js';
-import { requireBroadReachConfirmation } from '../agents/broadReachGate.js';
+import {
+  requireBroadReachConfirmation,
+  unconfirmedRefusal,
+  type BroadReachCheck,
+} from '../agents/broadReachGate.js';
 import type { ReachSources } from '../agents/agentReachSources.js';
 
 import {
@@ -791,6 +795,7 @@ export function createAgentBuilderRouter(
       currentPlugins: await l.config.listAgentPlugins(agent.id),
       proposed: { addMcpToolGrants: added },
       confirmed: (req.body as { confirmBroadReach?: unknown } | undefined)?.confirmBroadReach === true,
+      confirmToken: confirmTokenIn(req),
       actor: auditActorFromRequest(req),
       // ADR-0366 — the instance default agent holds the base modules only.
       instanceDefault: l.registry?.instanceDefaultSlug() === agent.slug,
@@ -818,31 +823,50 @@ export function createAgentBuilderRouter(
     const [agents, rows] = await Promise.all([l.config.listAgents(), l.config.listAllAgentPlugins()]);
     const holders = agents.filter((a) => rows.some((r) => r.agentId === a.id && r.pluginId === pluginId && r.enabled));
     const confirmed = (req.body as { confirmBroadReach?: unknown } | undefined)?.confirmBroadReach === true;
-    const audits: AuditEntryInput[] = [];
-    const refusedSlugs: string[] = [];
-    let refusal: unknown;
-    for (const agent of holders) {
-      const gate = await requireBroadReachConfirmation({
+    const gateFor = (agent: AgentRow, asConfirmed: boolean): ReturnType<typeof requireBroadReachConfirmation> =>
+      requireBroadReachConfirmation({
         sources: reachSourcesOf(l),
         agent,
         change: 'grant',
         currentPlugins: rows.filter((r) => r.agentId === agent.id),
         proposed: { addPluginMcpGrants: [{ pluginId, mcpServerId }] },
-        confirmed,
+        confirmed: asConfirmed,
         actor: auditActorFromRequest(req),
       });
-      if (!gate.ok) {
-        refusedSlugs.push(agent.slug);
-        refusal ??= gate.body;
-      } else if (gate.audit) {
-        audits.push(gate.audit);
+    // First what applies, for every agent that holds the plugin: one
+    // confirmation covers them all, so the refusal names every check of
+    // every one of them, and the token is over all of them (ADR-0388).
+    const refusedSlugs: string[] = [];
+    const checks: BroadReachCheck[] = [];
+    for (const agent of holders) {
+      const gate = await gateFor(agent, false);
+      if (gate.ok) continue;
+      if (!('changes' in gate.body)) {
+        // Not a matter of confirmation (the instance default agent): refused as it is.
+        res.status(gate.status).json(gate.body);
+        return undefined;
       }
+      refusedSlugs.push(agent.slug);
+      checks.push(...gate.body.changes);
     }
-    if (refusedSlugs.length > 0) {
-      res.status(409).json({ ...(refusal as Record<string, unknown>), slugs: refusedSlugs });
+    const refusal = unconfirmedRefusal(checks, confirmed, confirmTokenIn(req));
+    if (refusal) {
+      res.status(409).json({ ...refusal, slugs: refusedSlugs });
       return undefined;
     }
+    // Confirmed, for exactly these checks: the audits to record after the write.
+    const audits: AuditEntryInput[] = [];
+    for (const agent of holders) {
+      const gate = await gateFor(agent, true);
+      if (gate.ok && gate.audit) audits.push(gate.audit);
+    }
     return audits;
+  }
+
+  /** ADR-0388 — the `confirmToken` a confirmation sends back, if it is one. */
+  function confirmTokenIn(req: Request): string | undefined {
+    const token = (req.body as { confirmToken?: unknown } | undefined)?.confirmToken;
+    return typeof token === 'string' && token.length <= 200 ? token : undefined;
   }
 
   async function recordBroadReachAudit(entry: AuditEntryInput | null): Promise<void> {

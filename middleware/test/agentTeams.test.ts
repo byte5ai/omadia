@@ -208,6 +208,8 @@ describe('agent teams: who reads the relation', () => {
       // for? Nothing else of the relation reaches a turn.
       'leadsMember: (lead, member) => agentTeamStore.isLeadOf(lead, member),',
       'listLeadPairs: async () => leadPairsBySlug(await agentTeamStore.listEdges()),',
+      // prompt to workforce reads the relation for its inventory (ADR-0385)
+      'return teamPairsOf(await agentTeamStore.listEdges(), (id) => slugs.get(id));',
       // the co-invitation
       'store: agentTeamStore,',
       // the operator teams router

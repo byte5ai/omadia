@@ -51,6 +51,8 @@ const DefaultEntrySchema = z.object({
   agent_slug: z.string().min(1).max(64).nullable(),
   /** #2054 — confirms making an agent with every connected system a default agent. */
   confirmBroadReach: z.boolean().optional(),
+  /** ADR-0388 — the `confirmToken` of the refusal that was shown. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 const DirectoryQuerySchema = z.object({
@@ -203,6 +205,7 @@ export function createOperatorDefaultAgentsRouter(options: ManagementLayerRouter
           change: 'default_agent',
           currentPlugins: await svc.store.listAgentPlugins(agentId),
           confirmed: body.confirmBroadReach === true,
+          confirmToken: body.confirmToken,
           actor,
           instanceDefault: isInstanceEntry && currentInstanceAgent !== agentId,
         });

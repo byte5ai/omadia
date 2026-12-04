@@ -722,7 +722,7 @@ function isNewerVersion(candidate: string, current: string): boolean {
  *  BEFORE installing, and the install flow never shows memory, graph or
  *  network access. They go through the same parser as a local manifest, so an
  *  untrusted or malformed block degrades to "declared none" field by field. */
-function registryEntryToPlugin(resolved: ResolvedRegistryPlugin): Plugin {
+export function registryEntryToPlugin(resolved: ResolvedRegistryPlugin): Plugin {
   const { entry } = resolved;
   const ver =
     entry.versions.find((v) => v.version === entry.latest_version) ??
