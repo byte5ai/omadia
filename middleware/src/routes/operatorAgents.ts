@@ -351,6 +351,8 @@ const AgentPluginsSchema = z.object({
   ),
   /** #2054 — confirms a set that gives the agent every connected system. */
   confirmBroadReach: z.boolean().optional(),
+  /** ADR-0388 — the `confirmToken` of the refusal that was shown. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 /** W0c (#861) — single-plugin toggle. The plugin id lives in the BODY, not
@@ -361,6 +363,8 @@ const AgentPluginToggleSchema = z.object({
   enabled: z.boolean(),
   /** #2054 — confirms a grant that gives the agent every connected system. */
   confirmBroadReach: z.boolean().optional(),
+  /** ADR-0388 — the `confirmToken` of the refusal that was shown. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 const AgentBindingsSchema = z.object({
@@ -379,6 +383,8 @@ const FirstAgentSchema = z.object({
   description: z.string().max(2000).optional(),
   plugin_ids: z.array(z.string().min(1).max(200)).max(200),
   confirmBroadReach: z.boolean().optional(),
+  /** ADR-0388 — the `confirmToken` of the refusal that was shown. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 const ResolveChannelSchema = z.object({
@@ -404,6 +410,8 @@ const AvailabilitySchema = z.object({
     .max(500),
   /** #2054 / ADR-0384 — a lead with a broad-reach member becomes available to everyone. */
   confirmBroadReach: z.boolean().optional(),
+  /** ADR-0388 — the `confirmToken` of the refusal that was shown. */
+  confirmToken: z.string().max(200).optional(),
 });
 
 /**
@@ -2708,6 +2716,7 @@ export function createOperatorAgentsRouter(
         currentPlugins: [],
         proposed: { plugins: pluginIds.map((pluginId) => ({ pluginId, enabled: true })) },
         confirmed: body.confirmBroadReach === true,
+        confirmToken: body.confirmToken,
         actor: auditActorFromRequest(req),
       });
       if (refusedBroadReach(res, gate)) return;
@@ -4145,6 +4154,7 @@ export function createOperatorAgentsRouter(
         currentPlugins: current,
         proposed: { plugins: withPluginRow(current, { pluginId: body.id, enabled: body.enabled }) },
         confirmed: body.confirmBroadReach === true,
+        confirmToken: body.confirmToken,
         actor: auditActorFromRequest(req),
         instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
@@ -5360,6 +5370,7 @@ export function createOperatorAgentsRouter(
         // `upsertAgentPlugin` writes `enabled: true` when none is given.
         proposed: { plugins: plugins.map((p) => ({ pluginId: p.id, enabled: p.enabled ?? true })) },
         confirmed: body.confirmBroadReach === true,
+        confirmToken: body.confirmToken,
         actor: auditActorFromRequest(req),
         instanceDefault: live.registry.instanceDefaultSlug() === existing.slug,
       });
@@ -5686,6 +5697,7 @@ export function createOperatorAgentsRouter(
         members: await teamMembersWithPlugins(live.store, existing.id),
         change: 'lead_available_to_everyone',
         confirmed: body.confirmBroadReach === true,
+        confirmToken: body.confirmToken,
         actor: auditActorFromRequest(req),
       });
       if (!teamGate.ok) {

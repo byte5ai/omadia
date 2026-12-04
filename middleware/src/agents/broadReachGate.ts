@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import type { AuditActor, AuditEntryInput } from '../auth/adminAuditLog.js';
 import {
   computeAgentReach,
@@ -84,6 +86,14 @@ export interface BroadReachConfirmationInput {
   readonly proposed?: ProposedGrants;
   /** The request carried `confirmBroadReach: true`. */
   readonly confirmed: boolean;
+  /**
+   * ADR-0388 — the `confirmToken` of the refusal the operator was shown, sent
+   * back with the confirmation. When it no longer matches what applies now,
+   * the confirmation is for something else: refused again, with the checks as
+   * they are. Absent: an older client; the confirmation covers the current
+   * checks unseen.
+   */
+  readonly confirmToken?: string | undefined;
   /** Who asks (`auditActorFromRequest(req)`). */
   readonly actor: AuditActor;
   /**
@@ -119,6 +129,14 @@ export interface BroadReachRefusalBody {
    * are named. Always present.
    */
   readonly changes: readonly BroadReachCheck[];
+  /**
+   * ADR-0388 — a digest of `changes`. Sent back as `confirmToken` with
+   * `confirmBroadReach: true`, it ties the confirmation to exactly these
+   * checks. A comparison of content, not a credential: opaque to clients.
+   */
+  readonly confirmToken: string;
+  /** The confirmation carried a token for other checks than apply now; these are the current ones. */
+  readonly staleConfirmation?: true;
 }
 
 /**
@@ -127,7 +145,7 @@ export interface BroadReachRefusalBody {
  * through its lead); the refusal lists every one of them in `changes`, so a
  * confirmation never covers a check the operator was not shown.
  */
-export type BroadReachCheck = Omit<BroadReachRefusalBody, 'error' | 'changes'>;
+export type BroadReachCheck = Omit<BroadReachRefusalBody, 'error' | 'changes' | 'confirmToken' | 'staleConfirmation'>;
 
 export interface TeamExposure {
   readonly member: string;
@@ -200,9 +218,8 @@ export async function requireBroadReachConfirmation(
       exposed: [{ member: input.agent.slug, grants: added, systems: systemsOpenedBy(before, after) }],
     });
   }
-  if (checks.length > 0 && !input.confirmed) {
-    return { ok: false, status: 409, body: refusalOf(checks) };
-  }
+  const unconfirmed = unconfirmedRefusal(checks, input.confirmed, input.confirmToken);
+  if (unconfirmed) return { ok: false, status: 409, body: unconfirmed };
   const confirmedChanges = checks.map((check) => check.change);
   const throughLeads = leads.length > 0 ? { through_leads: leads, grants: added } : {};
   const audit: AuditEntryInput | undefined = needed
@@ -238,11 +255,64 @@ export async function requireBroadReachConfirmation(
   return { ok: true, audit, before, after };
 }
 
-/** The 409 body: the first check flat (what older clients read), all of them in `changes`. */
-export function refusalOf(checks: readonly BroadReachCheck[]): BroadReachRefusalBody {
+/** The 409 body: the first check flat (what older clients read), all of them in `changes`, and their token. */
+export function refusalOf(checks: readonly BroadReachCheck[], stale = false): BroadReachRefusalBody {
   const first = checks[0];
   if (!first) throw new Error('broad reach gate: a refusal needs a check');
-  return { error: BROAD_REACH_CONFIRMATION_REQUIRED, ...first, changes: checks };
+  return {
+    error: BROAD_REACH_CONFIRMATION_REQUIRED,
+    ...first,
+    changes: checks,
+    confirmToken: confirmTokenOf(checks),
+    ...(stale ? { staleConfirmation: true as const } : {}),
+  };
+}
+
+/**
+ * ADR-0388 — the refusal for checks that are not confirmed, or `undefined`
+ * when the request may go on: nothing applies, or the operator confirmed and
+ * (when a token came back) confirmed exactly what applies now.
+ */
+export function unconfirmedRefusal(
+  checks: readonly BroadReachCheck[],
+  confirmed: boolean,
+  confirmToken: string | undefined,
+): BroadReachRefusalBody | undefined {
+  if (checks.length === 0) return undefined;
+  if (!confirmed) return refusalOf(checks);
+  if (confirmToken !== undefined && confirmToken !== confirmTokenOf(checks)) return refusalOf(checks, true);
+  return undefined;
+}
+
+/**
+ * ADR-0388 — the digest of a set of checks: what would become reachable, for
+ * whom, through whom. Canonical: the checks and every list in them are
+ * sorted, so the order a route found them in does not matter. The prose
+ * (`message`) and the display names are left out; they are not what is
+ * confirmed. No secret: whoever can read the refusal can compute it.
+ */
+export function confirmTokenOf(checks: readonly BroadReachCheck[]): string {
+  const sorted = (values: readonly string[] | undefined): string[] => [...(values ?? [])].sort();
+  const canonical = checks
+    .map((check) => ({
+      change: check.change,
+      slug: check.slug,
+      lead: check.lead ?? null,
+      leads: sorted(check.leads),
+      members: sorted(check.members),
+      broad: check.reach.broad,
+      systems: sorted(check.reach.systems.map((system) => system.key)),
+      exposed: [...(check.exposed ?? [])]
+        .map((entry) => ({
+          member: entry.member,
+          grants: sorted(entry.grants),
+          systems: sorted(entry.systems.map((system) => system.key)),
+        }))
+        .sort((a, b) => a.member.localeCompare(b.member)),
+    }))
+    .map((check) => JSON.stringify(check))
+    .sort();
+  return `brc1:${createHash('sha256').update(canonical.join('\n')).digest('hex')}`;
 }
 
 export interface TeamReachConfirmationInput {
@@ -254,6 +324,8 @@ export interface TeamReachConfirmationInput {
   readonly members: readonly { readonly id: string; readonly slug: string; readonly plugins: readonly ReachPluginRow[] }[];
   readonly change: 'team_member' | 'lead_available_to_everyone';
   readonly confirmed: boolean;
+  /** ADR-0388 — see {@link BroadReachConfirmationInput.confirmToken}. */
+  readonly confirmToken?: string | undefined;
   readonly actor: AuditActor;
 }
 
@@ -286,27 +358,26 @@ export async function requireTeamReachConfirmation(input: TeamReachConfirmationI
   const first = exposed[0];
   if (!first || !firstReach) return { ok: true, audit: undefined };
   const members = exposed.map((entry) => entry.member);
-  if (!input.confirmed) {
-    const what =
-      input.change === 'team_member'
-        ? `everyone may use "${input.lead.slug}", and would get what its new team member "${first.member}" delivers with its own rights`
-        : `everyone could then use "${input.lead.slug}", and would get what its team member "${first.member}" delivers with its own rights`;
-    return {
-      ok: false,
-      status: 409,
-      body: refusalOf([
-        {
-          message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
-          change: input.change,
-          slug: first.member,
-          reach: reachDto(firstReach),
-          lead: input.lead.slug,
-          members,
-          exposed,
-        },
-      ]),
-    };
-  }
+  const what =
+    input.change === 'team_member'
+      ? `everyone may use "${input.lead.slug}", and would get what its new team member "${first.member}" delivers with its own rights`
+      : `everyone could then use "${input.lead.slug}", and would get what its team member "${first.member}" delivers with its own rights`;
+  const unconfirmed = unconfirmedRefusal(
+    [
+      {
+        message: `${what} (${first.grants.join(', ')}); send { "confirmBroadReach": true } to confirm`,
+        change: input.change,
+        slug: first.member,
+        reach: reachDto(firstReach),
+        lead: input.lead.slug,
+        members,
+        exposed,
+      },
+    ],
+    input.confirmed,
+    input.confirmToken,
+  );
+  if (unconfirmed) return { ok: false, status: 409, body: unconfirmed };
   return {
     ok: true,
     audit: {

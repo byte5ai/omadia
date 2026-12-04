@@ -415,7 +415,12 @@ describe('operator teams router (ADR-0384)', () => {
     assert.equal((await put('management', 'hr')).status, 200);
     // Confirmed: written, and the confirmation is audited.
     audits = [];
-    const ok = await put('management', 'accounting', { confirmBroadReach: true });
+    // ADR-0388 — a token for other checks than apply now holds the request again.
+    const wrong = await put('management', 'accounting', { confirmBroadReach: true, confirmToken: 'brc1:other' });
+    assert.equal(wrong.status, 409);
+    assert.equal((await json(wrong))['staleConfirmation'], true);
+    assert.equal(teams.edges.length, 1, 'only hr was written');
+    const ok = await put('management', 'accounting', { confirmBroadReach: true, confirmToken: body['confirmToken'] });
     assert.equal(ok.status, 200);
     assert.equal(audits[0]?.action, 'agent.broad_reach_team');
     assert.deepEqual(audits[0]?.after, {
