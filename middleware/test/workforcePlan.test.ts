@@ -718,26 +718,55 @@ describe('workforce plan: what a team opens to everyone waits for a confirmation
   const stepOf = (raw: unknown, inv: WorkforceInventory, id: string) =>
     compileWorkforcePlan(checked(raw, inv), inv, { teamRequest: teamMemberRequest }).find((step) => step.id === id);
 
-  it('marks a member with a capability that joins a lead everyone may use, and confirms only on the operator\'s word', () => {
+  it('marks a member with a capability that joins a lead everyone may use, and never confirms it', () => {
     const inv = base({ agents: [lead(true), agent('buch', { capabilities: [ODOO] })] });
     const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
     assert.ok(codes(raw, inv).includes('warning:workforce.reach_needs_confirmation'));
     const open = stepOf(raw, inv, 'team.member:leitung:buch');
-    const token = open?.confirmation?.token ?? '';
-    assert.match(token, /^team\.member:leitung:buch#[0-9a-f]{24}$/);
     assert.deepEqual(open?.confirmation, {
       change: 'team_member',
       leads: ['leitung'],
       exposed: [{ member: 'buch', capabilities: [ODOO] }],
-      token,
-      confirmed: false,
     });
     assert.deepEqual(open?.request?.body, {});
-    // The bare step id confirms nothing: a confirmation names what was seen.
-    assert.deepEqual(stepOf({ ...raw, confirmed_reach: ['team.member:leitung:buch'] }, inv, 'team.member:leitung:buch')?.request?.body, {});
-    const confirmed = { ...raw, confirmed_reach: [token] };
-    assert.equal(codes(confirmed, inv).includes('warning:workforce.reach_needs_confirmation'), false);
-    assert.deepEqual(stepOf(confirmed, inv, 'team.member:leitung:buch')?.request?.body, { confirmBroadReach: true });
+  });
+
+  it('has no field that confirms ahead: the route asks, with everything it would open', () => {
+    const inv = base({ agents: [lead(true), agent('buch', { capabilities: [ODOO] })] });
+    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
+    // The preview sees plugin grants only; the route also counts MCP grants.
+    // A flag set here would confirm what nobody was shown.
+    const tried = checkWorkforcePlan({ ...raw, confirmed_reach: ['team.member:leitung:buch'] }, inv);
+    assert.equal(tried.plan, null);
+    assert.ok(tried.issues.some((issue) => issue.code === 'workforce.schema'));
+    // A model that invents the field loses it instead of a correction round.
+    assert.equal('confirmed_reach' in (sanitizeModelPlan({ ...raw, confirmed_reach: ['x'] }, inv) as object), false);
+  });
+
+  it('never puts confirmBroadReach into the body of any step', () => {
+    const everything = base({
+      agents: [lead(true), agent('alt', { capabilities: [ODOO] }), agent('mit')],
+      teams: [{ lead: 'leitung', member: 'mit' }],
+    });
+    const raw = {
+      version: 1,
+      agents: [
+        { slug: 'mit', name: 'mit', capabilities: [ODOO] },
+        { slug: 'neu', name: 'Neu', instructions: 'x', capabilities: [ODOO], available_to_everyone: true },
+        { slug: 'sub', name: 'Sub', instructions: 'x', capabilities: [ODOO] },
+      ],
+      teams: [{ lead: 'leitung', members: ['alt'] }, { lead: 'neu', members: ['sub'] }],
+    };
+    const steps = compileWorkforcePlan(checked(raw, everything), everything, { teamRequest: teamMemberRequest });
+    assert.deepEqual([...new Set(steps.filter((step) => step.confirmation).map((step) => step.confirmation?.change))].sort(), [
+      'lead_available_to_everyone',
+      'member_grant',
+      'team_member',
+    ]);
+    for (const step of steps) {
+      assert.equal('confirmBroadReach' in (step.request?.body ?? {}), false, step.id);
+      assert.equal(JSON.stringify(step).includes('confirmBroadReach'), false, step.id);
+    }
   });
 
   it('asks nothing for a member that holds only the base modules, or a lead for named people', () => {
@@ -751,15 +780,11 @@ describe('workforce plan: what a team opens to everyone waits for a confirmation
   it('marks the step that makes a lead available to everyone, with the members it has by then', () => {
     const inv = base({ agents: [lead(false), agent('buch', { capabilities: [ODOO] })], teams: [{ lead: 'leitung', member: 'buch' }] });
     const raw = { version: 1, agents: [{ slug: 'leitung', name: 'leitung', available_to_everyone: true }] };
-    const marked = stepOf(raw, inv, 'agent.availability:leitung')?.confirmation;
-    assert.deepEqual(marked, {
+    assert.deepEqual(stepOf(raw, inv, 'agent.availability:leitung')?.confirmation, {
       change: 'lead_available_to_everyone',
       leads: ['leitung'],
       exposed: [{ member: 'buch', capabilities: [ODOO] }],
-      token: marked?.token,
-      confirmed: false,
     });
-    assert.match(marked?.token ?? '', /^agent\.availability:leitung#/);
     // A plan that creates lead, member and grant at once: the member's grant counts.
     const fresh = base({ agents: [] });
     const all = {
@@ -780,23 +805,16 @@ describe('workforce plan: what a team opens to everyone waits for a confirmation
     const step = stepOf(raw, inv, `agent.capability:buch:${ODOO}`);
     assert.equal(step?.confirmation?.change, 'member_grant');
     assert.deepEqual(step?.request?.body, { id: ODOO, enabled: true });
-    // A grant is never confirmed ahead: its route may also ask whether the
-    // agent then reaches every connected system (#2054), which a plan cannot
-    // show. One flag answers both, so the plan sends none and names no token.
-    assert.equal(step?.confirmation?.token, undefined);
-    const tried = { ...raw, confirmed_reach: [`agent.capability:buch:${ODOO}`] };
-    assert.deepEqual(stepOf(tried, inv, `agent.capability:buch:${ODOO}`)?.request?.body, { id: ODOO, enabled: true });
-    assert.ok(codes(tried, inv).includes('warning:workforce.reach_needs_confirmation'));
+    assert.ok(codes(raw, inv).includes('warning:workforce.reach_needs_confirmation'));
   });
 
-  it('names nothing on a kernel without the confirmation, and a model confirms nothing', () => {
+  it('names nothing on a kernel without the confirmation', () => {
     const old = inventory({ agents: [lead(true), agent('buch', { capabilities: [ODOO] })], teams: [] });
-    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }], confirmed_reach: ['team.member:leitung:buch'] };
+    const raw = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
     const step = stepOf(raw, old, 'team.member:leitung:buch');
     assert.equal(step?.confirmation, undefined);
     assert.deepEqual(step?.request?.body, {});
-    const answer = sanitizeModelPlan(raw, old) as { confirmed_reach: string[] };
-    assert.deepEqual(answer.confirmed_reach, []);
+    assert.equal(codes(raw, old).includes('warning:workforce.reach_needs_confirmation'), false);
   });
 });
 
@@ -814,35 +832,19 @@ describe('workforce plan: a confirmation covers what the operator saw and nothin
   const teamStep = (raw: unknown) =>
     compileWorkforcePlan(checked(raw, reachInv), reachInv, { teamRequest: teamMemberRequest }).find((step) => step.id === 'team.member:leitung:buch');
 
-  it('loses the confirmation of a team step when a follow-up gives the member more', () => {
-    const seen = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
-    const token = teamStep(seen)?.confirmation?.token ?? '';
-    const draft = checked({ ...seen, confirmed_reach: [token] }, reachInv);
-    assert.deepEqual(teamStep(draft)?.request?.body, { confirmBroadReach: true });
-    // The model answers the follow-up: same team, one more capability for the member.
+  it('shows a follow-up\'s wider reach as a new warning and still confirms nothing', () => {
+    const draft = checked({ version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] }, reachInv);
+    // The model answers the follow-up: one more capability for the member, one more member.
     const answer = {
       version: 1,
       agents: [{ slug: 'buch', name: 'buch', capabilities: ['kernel:routines'] }],
-      teams: [{ lead: 'leitung', members: ['buch'] }],
+      teams: [{ lead: 'leitung', members: ['buch', 'lager'] }],
     };
     const followUp = sanitizeModelPlan(answer, reachInv, draft);
     const step = teamStep(followUp);
     assert.deepEqual(step?.confirmation?.exposed, [{ member: 'buch', capabilities: [ODOO, 'kernel:routines'] }]);
-    assert.equal(step?.confirmation?.confirmed, false);
     assert.deepEqual(step?.request?.body, {});
-    assert.ok(codes(followUp, reachInv).includes('warning:workforce.reach_needs_confirmation'));
-  });
-
-  it('does not carry a confirmed lead over to another member', () => {
-    const seen = { version: 1, teams: [{ lead: 'leitung', members: ['buch'] }] };
-    const token = teamStep(seen)?.confirmation?.token ?? '';
-    const draft = checked({ ...seen, confirmed_reach: [token] }, reachInv);
-    const followUp = sanitizeModelPlan({ version: 1, teams: [{ lead: 'leitung', members: ['buch', 'lager'] }] }, reachInv, draft);
-    const steps = compileWorkforcePlan(checked(followUp, reachInv), reachInv, { teamRequest: teamMemberRequest });
-    const byId = new Map(steps.map((step) => [step.id, step]));
-    assert.deepEqual(byId.get('team.member:leitung:buch')?.request?.body, { confirmBroadReach: true });
-    assert.deepEqual(byId.get('team.member:leitung:lager')?.request?.body, {});
-    assert.equal(byId.get('team.member:leitung:lager')?.confirmation?.confirmed, false);
+    assert.equal(codes(followUp, reachInv).filter((code) => code === 'warning:workforce.reach_needs_confirmation').length, 2);
   });
 
   it('loses the confirmation of an identity field when a follow-up writes another text', () => {

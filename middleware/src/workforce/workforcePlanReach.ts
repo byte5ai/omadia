@@ -2,14 +2,17 @@
 // asks for it. A lead reaches its members with the members' own rights
 // (ADR-0387), so whatever a member holds beyond the base modules is, under a
 // lead everyone may use, reachable by everyone. The kernel refuses such a
-// write until the operator confirmed it (ADR-0384 item 5,
-// `broad_reach_confirmation_required`); this file names the steps that will
-// be asked, from the plan and the inventory alone. It decides nothing: the
-// routes do, and a plan confirms only what the operator confirmed
-// (`confirmed_reach`).
+// write until the operator confirmed it (ADR-0384 item 5, ADR-0388,
+// `broad_reach_confirmation_required`).
+//
+// This file is a PREVIEW and nothing more. It names the steps that will be
+// asked, from the plan and the inventory, and it sees less than the route
+// does (no MCP grants, not the check for "every connected system"). A plan
+// therefore never confirms ahead: no step carries `confirmBroadReach`. The
+// route names the binding list in its refusal (`changes[]`) with a token of
+// it, the client shows that list and sends the token back.
 
 import type { WorkforceInventory } from './workforceInventory.js';
-import { confirmationToken } from './workforcePlanTokens.js';
 import type { WorkforcePlan } from './workforcePlan.js';
 
 /** The kernel's names for the three cases (`BroadReachChange`). */
@@ -21,47 +24,18 @@ export interface WorkforceReachExposure {
   readonly capabilities: readonly string[];
 }
 
-/** A step the kernel will refuse until the operator confirmed it. */
+/** A step the kernel is expected to refuse until the operator confirmed it. */
 export interface WorkforceReachNeed {
   /** The id of the step, as the compile writes it. */
   readonly step: string;
-  /**
-   * What the operator puts into `confirmed_reach` to confirm this step:
-   * the step and a digest of exactly this `change`, these `leads` and this
-   * `exposed`. Another member, another capability or another lead is
-   * another token, so a confirmation never covers more than was shown.
-   * Absent where a plan cannot confirm ahead: a grant, whose route may ask
-   * for more than a plan can show (`member_grant`).
-   */
-  readonly token?: string;
   readonly change: WorkforceReachChange;
   /** The leads everyone may use, or will by this step. */
   readonly leads: readonly string[];
+  /** What the plan can see of it; the route's refusal is the binding list. */
   readonly exposed: readonly WorkforceReachExposure[];
 }
 
 const NO_NEEDS: readonly WorkforceReachNeed[] = [];
-
-/** The need with its token, where a plan may confirm it ahead. */
-function withToken(need: WorkforceReachNeed): WorkforceReachNeed {
-  // The grant routes also ask whether an agent then reaches every connected
-  // system (#2054), which a plan does not see. One flag answers both, so a
-  // plan never sends it for a grant: the client shows what the route says.
-  if (need.change === 'member_grant') return need;
-  const content = {
-    change: need.change,
-    leads: [...need.leads].sort(),
-    exposed: need.exposed
-      .map((entry) => ({ member: entry.member, capabilities: [...entry.capabilities].sort() }))
-      .sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
-  };
-  return { ...need, token: confirmationToken(need.step, content) };
-}
-
-/** Whether the plan carries the operator's confirmation of exactly this need. */
-export function isReachConfirmed(plan: WorkforcePlan, need: WorkforceReachNeed): boolean {
-  return need.token !== undefined && plan.confirmed_reach.includes(need.token);
-}
 
 /**
  * The steps of a plan that open something to everyone through a team, in
@@ -132,5 +106,5 @@ export function reachConfirmations(plan: WorkforcePlan, inventory: WorkforceInve
         : [{ step: `agent.availability:${agent.slug}`, change: 'lead_available_to_everyone', leads: [agent.slug], exposed }];
     });
 
-  return [...grants, ...memberships, ...availability].map(withToken);
+  return [...grants, ...memberships, ...availability];
 }

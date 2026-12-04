@@ -200,14 +200,14 @@ src/
   gelöst); ohne das bleibt `team_two_leads` ein Fehler.
   **Keine Team-Zusammensetzung in Texten:** Rolle, Beschreibung, Anweisungen und Persona-Notiz
   nennen keine anderen Agenten (Warnung `text_names_agents`); das Team sagt der Kernel je Zug.
-  **Bestätigung für „über die Leitung für alle“:** Mit `teams: { …, reachConfirmation: true }`
-  markiert der Übersetzer die Schritte, die der Kernel mit 409 anhält (`steps[].confirmation`,
-  Warnung `reach_needs_confirmation`); `confirmBroadReach` trägt ein Schritt nur, wenn seine Id in
-  `confirmed_reach` des Plans steht.
-  **Bestätigungen sind an den Inhalt gebunden:** `confirmed_changes` und `confirmed_reach` tragen
-  Token (`proposals[].token`, `steps[].confirmation.token`: Name plus Digest des Gezeigten,
-  `workforcePlanTokens.ts`). Geänderter Inhalt ist wieder unbestätigt; ein bloßer Feldname oder
-  eine Schritt-Id bestätigt nichts. `member_grant` hat kein Token und wird nie vorab bestätigt.
+  **Vorschau „über die Leitung für alle“:** Mit `teams: { …, reachConfirmation: true }` markiert
+  der Übersetzer die Schritte, die der Kernel voraussichtlich mit 409 anhält
+  (`steps[].confirmation`, Warnung `reach_needs_confirmation`). Nur Vorschau: Ein Plan hat kein
+  Feld, das vorab bestätigt, und kein Schritt trägt `confirmBroadReach`; bestätigt wird an der
+  Route (ADR 0388, `changes[]` + `confirmToken`).
+  **Bestätigte Identitäts-Änderungen sind an den Inhalt gebunden:** `confirmed_changes` trägt
+  Token (`proposals[].token`: Feld plus Digest des Werts, `workforcePlanTokens.ts`). Geänderter
+  Wert ist wieder unbestätigt; ein bloßer Feldname bestätigt nichts.
 - **Bereich eines Agenten (ADR-0377, Migration 0129):** `agents.area`, optionaler Freitext
   (getrimmt, Leerraum innen zusammengefasst, keine Steuerzeichen, 1–60 Zeichen, leer = `null`;
   `src/agents/agentArea.ts`; der CHECK `agents_area_shape` hält dieselben Regeln mit Postgres'
