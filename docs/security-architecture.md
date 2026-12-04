@@ -8078,7 +8078,11 @@ its giver, and the router counts it only while the giver may still use the
 agent by its **own** availability, read on every turn; room access is never
 read to decide who may give, so it cannot be handed on. It counts only for a
 turn routed in that room and only for the matches a person chooses (own bot,
-explicit address, selection), never for a binding or a default entry. People
+explicit address, selection) and for a binding of that room, never for a
+default entry. An operator who binds a conversation gives its roster the agent
+the same way (item 12), only when the operator may use the agent by its own
+availability, and a binding's access counts only while the binding still
+names the agent. People
 added later are covered only when the channel names an entitled adder
 (`MembersAddedEvent.addedBy`); until then they keep the lead from asking its
 team in that room (ADR-0387). Accepted residual: an invitation reaches

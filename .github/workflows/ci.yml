@@ -687,7 +687,10 @@ jobs:
           # the team consultation pg tests); measured on a fresh database:
           # tests 935, pass 935. After merging main with #2457: 936 (fresh
           # database, tests 936, pass 936, skipped 0).
-          PG_TEST_FLOOR: '936'
+          # 936 → 942: room access by invitation and binding (ADR-0389,
+          # migration 0135; roomAccess.pg, 6 tests); measured on a fresh
+          # database: tests 941 before the binding test, 942 after it.
+          PG_TEST_FLOOR: '942'
         run: |
           set -euo pipefail
           shopt -s nullglob

@@ -336,7 +336,7 @@ src/
   Lesefehler) und die installierte Frage `setRoomAccess`; der Router prüft je Turn, dass der Geber
   den Agenten noch über die eigene Verfügbarkeit nutzen darf (`hasRoomAccess`, Operator-Vergaben
   ausgenommen). Gilt nur für `identity`/`explicit`/`selection` im Raum des Turns (`routeRoomOf`,
-  `RoutedSender.room`), nie für Binding/Default, nie im Direktchat, anderen Raum oder Web-Chat.
+  `RoutedSender.room`) und für eine Bindung dieses Raums (Punkt 12), nie für einen Default-Eintrag, nie im Direktchat, anderen Raum oder Web-Chat.
   Der Broker zählt den Raum-Zugriff für Absender und Roster (ADR-0387) und
   `reachedThroughItsLead` für die Leitung (ADR-0386 Punkt 8). Spätere Personen
   (`members_added`) nur, wenn `MembersAddedEvent.addedBy` (channel-sdk, additiv) eine
@@ -348,6 +348,20 @@ src/
   Geber/Art, nicht abgedeckt), `DELETE …/room-access/:channelType/:conversationId` (für alle im
   Raum zurücknehmen), `POST …/room-access/:channelType/:conversationId/refresh` (Roster jetzt,
   Operator als Geber; 409 mit `roster_unavailable`, wenn unvollständig).
+- **Raum-Zugriff durch Bindung (ADR-0389 Punkt 12):** Wer eine Konversation an einen Agenten
+  bindet (`PUT /api/v1/operator/channels/binding`, `PUT /operator/agents/:slug/bindings`, die
+  Kante `channel_bind` im Agent-Builder; die Linie Raum → Agent im Belegschafts-Canvas), gibt den
+  Personen auf dem vollständigen Roster dieser Konversation den Agenten dort: Geber ist der
+  angemeldete Operator (`requestPrincipal`), nur wenn er den Agenten über die eigene
+  Verfügbarkeit nutzen darf; Art `bound`, Quelle `binding` (Schlüssel der Tabelle enthält die
+  Quelle, dieselbe Person kann über Einladung und Bindung abgedeckt sein). Roster über den
+  eigenen Bot, sonst über die Standard-Identität des Kanals. Die Bindung wird immer geschrieben;
+  die Antwort trägt additiv `roomAccess: { status, covered, notCovered, detail? }`
+  (`PUT …/bindings`: Liste je Bindung). Seam `src/routes/bindingRoomAccess.ts`. Ende: Bindung
+  entfernt oder umgezeigt (`onUnbound`, Zeilen der Quelle `binding`); zusätzlich prüft der
+  Router je Turn, dass die Bindung noch auf den Agenten zeigt (`RoomAccessGiver.boundTo`), also
+  auch bei Schreibwegen ohne Haken (Aufräumen flüchtiger Anhänge). Der Abgang des Bots beendet
+  nur Einladungszeilen. Der Match `binding` zählt Raum-Zugriff, `default` nie.
 - **Gekoppelter Raum (ADR-0386 Punkt 8/9, Migration 0131):** In dem Raum, in den die Leitung
   geholt wurde und in den das Mitglied mitkam (Protokollzeile `invited`/`already_present`; in
   Teams das ganze Team, `scope_id`), darf ein Mensch das Mitglied direkt ansprechen, wenn er die

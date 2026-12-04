@@ -247,9 +247,11 @@ given away by invitation: "später" (follow-up below).
   (`setRoomAccess`, `hasRoomAccess`, `routeRoomOf`),
   `middleware/packages/harness-orchestrator/src/routing/routedSender.ts` (`RoutedSender.room`),
   `middleware/src/consultation/consultationBroker.ts` (`hasRoomAccess`, `roomMayUseLead`),
-  `middleware/src/routes/operatorAgentRoomAccess.ts`, migration
+  `middleware/src/routes/operatorAgentRoomAccess.ts`, `middleware/src/routes/bindingRoomAccess.ts`
+  (item 12, used by `operatorChannels.ts`, `operatorAgents.ts` and `agentBuilder.ts`), migration
   `middleware/migrations/0135_conversation_room_access.sql`.
 - Tests: `middleware/test/roomAccess.test.ts`, `middleware/test/roomAccessRouting.test.ts`,
+  `middleware/test/operatorChannelsBindingRoomAccess.test.ts`,
   `middleware/test/roomAccess.pg.test.ts`, `middleware/test/operatorAgentRoomAccessRouter.test.ts`,
   `middleware/test/consultation/consultationBroker.test.ts` (ADR-0389 block),
   `middleware/test/agentTeams.test.ts` (source guard).
