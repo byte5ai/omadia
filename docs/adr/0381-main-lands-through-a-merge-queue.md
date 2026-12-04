@@ -2,7 +2,14 @@
 
 ## Status
 
-Proposed
+Proposed — prepared, activation deferred until the measurement (owner decision, 2026-12-04)
+
+The code side is on `main` (`merge_group` trigger, `scope`, the `admin-ui-pin` guard, the
+squash title). The ruleset switch below is not made yet: for one week, 2026-12-04 to
+2026-12-11, `main` lands with changelog fragments (ADR-0380) and `strict` as before, and
+`scripts/landing-metrics.mjs` measures CI runs per pull request, update rounds, green-to-merge
+time and conflicts. That measurement decides whether the queue is switched on; until then
+this record stays `Proposed`.
 
 - **Date:** 2026-12-03
 - **Deciders:** Marcel Wege (owner), platform engineering
@@ -93,7 +100,7 @@ setting, not a service.
   procedure, not enforcement.
 - ⚪ **Neutral:** Switching the ruleset is a repository-admin action, done by the owner from the
   runbook in the pull request that introduced this record, then piloted with two or three pull
-  requests.
+  requests. It waits for the one-week measurement named under Status.
 
 ## Pros and Cons of the Options
 
@@ -129,5 +136,9 @@ setting, not a service.
   [ADR-0370](0370-releases-are-tagged-one-at-a-time-and-built-in-parallel.md),
   [ADR-0372](0372-a-release-is-published-with-its-images-desktop-installers-on-request.md) —
   release path.
+- Measurement: `scripts/landing-metrics.mjs --since <date> [--until <date>]` (REST only).
+  Baseline before fragments, 2026-11-29 to 2026-12-03: 40 pull requests, 2.08 CI runs each,
+  39 update rounds in 20 pull requests, 17 pull requests with a merge conflict (15 in
+  `docs/CHANGELOG.md`, 8 in `docs/adr/README.md`).
 - Code: `merge_group` trigger and `admin-ui-pin` guard in `.github/workflows/ci.yml`,
   `decideScope` in `.github/scripts/ci-scope.mjs`, tests in `.github/scripts/ci-scope.test.mjs`.
