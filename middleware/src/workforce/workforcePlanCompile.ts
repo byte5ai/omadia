@@ -6,7 +6,8 @@
 
 import { isDeepStrictEqual } from 'node:util';
 
-import { reachConfirmations, type WorkforceReachNeed } from './workforcePlanReach.js';
+import { isReachConfirmed, reachConfirmations, type WorkforceReachNeed } from './workforcePlanReach.js';
+import { confirmationToken } from './workforcePlanTokens.js';
 import { teamConsultationPairs, type InventoryAgent, type InventoryIdentity, type WorkforceInventory } from './workforceInventory.js';
 import {
   WORKFORCE_IDENTITY_FIELDS,
@@ -194,9 +195,22 @@ export interface WorkforceIdentityProposal {
   readonly field: WorkforceConfirmableChange;
   readonly before: unknown;
   readonly after: unknown;
+  /**
+   * What the operator puts into `agents[].confirmed_changes` to confirm
+   * this change: the field and a digest of exactly the value shown as
+   * `after`. Another value is another token.
+   */
+  readonly token: string;
   /** The operator confirmed it; only then it is part of a step. */
   readonly confirmed: boolean;
 }
+
+/** The token of a change to one identity field: the field and what would be written. */
+const changeToken = (field: WorkforceConfirmableChange, value: unknown): string => confirmationToken(field, value);
+
+/** Whether the operator confirmed exactly this value for this field. */
+const isChangeConfirmed = (agent: WorkforcePlanAgent, field: WorkforceConfirmableChange, value: unknown): boolean =>
+  agent.confirmed_changes.includes(changeToken(field, value));
 
 const proposedFields = (planned: InventoryIdentity, stored: InventoryIdentity): WorkforceIdentityField[] =>
   WORKFORCE_IDENTITY_FIELDS.filter((field) => !isDeepStrictEqual(planned[field], stored[field]));
@@ -225,7 +239,10 @@ export function identityProposals(plan: WorkforcePlan, inventory: WorkforceInven
       field,
       // A persona shows what changes in it, not the sliders that stay.
       ...(field === 'persona' ? personaChange(stored.persona, planned.persona) : { before: stored[field], after: planned[field] }),
-      confirmed: agent.confirmed_changes.includes(field),
+      // Bound to the whole value that would be written, also where the
+      // preview shows only what changes in it.
+      token: changeToken(field, planned[field]),
+      confirmed: isChangeConfirmed(agent, field, planned[field]),
     }));
     const notes = replacedNotes(agent, stored);
     return notes === null
@@ -237,7 +254,8 @@ export function identityProposals(plan: WorkforcePlan, inventory: WorkforceInven
             field: 'persona_notes' as const,
             before: notesOf(stored.persona),
             after: notes,
-            confirmed: agent.confirmed_changes.includes('persona_notes'),
+            token: changeToken('persona_notes', notes),
+            confirmed: isChangeConfirmed(agent, 'persona_notes', notes),
           },
         ];
   });
@@ -255,9 +273,10 @@ function agentSteps(
   // every stored value the operator did not confirm to overwrite: a plan
   // never replaces an identity on its own, whatever a model wrote into it.
   // Replacing the note of a persona is confirmed apart from its sliders.
-  const notes = existing && agent.confirmed_changes.includes('persona_notes') ? replacedNotes(agent, stored) : null;
+  const replacement = existing ? replacedNotes(agent, stored) : null;
+  const notes = replacement !== null && isChangeConfirmed(agent, 'persona_notes', replacement) ? replacement : null;
   const confirmed = existing
-    ? proposedFields(planned, stored).filter((field) => stored[field] === null || agent.confirmed_changes.includes(field))
+    ? proposedFields(planned, stored).filter((field) => stored[field] === null || isChangeConfirmed(agent, field, planned[field]))
     : (Object.keys(planned) as (keyof InventoryIdentity)[]).filter((field) => !isDeepStrictEqual(planned[field], stored[field]));
   const changes = notes !== null && !confirmed.includes('persona') ? [...confirmed, 'persona' as const] : confirmed;
   // The identity route replaces the whole document, so the step states it in
@@ -459,7 +478,7 @@ function withReachConfirmations(
     const need = needs.get(step.id);
     if (!need || step.request === null) return step;
     const { step: _id, ...what } = need;
-    const confirmed = plan.confirmed_reach.includes(step.id);
+    const confirmed = isReachConfirmed(plan, need);
     return {
       ...step,
       confirmation: { ...what, confirmed },

@@ -9,6 +9,7 @@
 // (`confirmed_reach`).
 
 import type { WorkforceInventory } from './workforceInventory.js';
+import { confirmationToken } from './workforcePlanTokens.js';
 import type { WorkforcePlan } from './workforcePlan.js';
 
 /** The kernel's names for the three cases (`BroadReachChange`). */
@@ -24,6 +25,15 @@ export interface WorkforceReachExposure {
 export interface WorkforceReachNeed {
   /** The id of the step, as the compile writes it. */
   readonly step: string;
+  /**
+   * What the operator puts into `confirmed_reach` to confirm this step:
+   * the step and a digest of exactly this `change`, these `leads` and this
+   * `exposed`. Another member, another capability or another lead is
+   * another token, so a confirmation never covers more than was shown.
+   * Absent where a plan cannot confirm ahead: a grant, whose route may ask
+   * for more than a plan can show (`member_grant`).
+   */
+  readonly token?: string;
   readonly change: WorkforceReachChange;
   /** The leads everyone may use, or will by this step. */
   readonly leads: readonly string[];
@@ -31,6 +41,27 @@ export interface WorkforceReachNeed {
 }
 
 const NO_NEEDS: readonly WorkforceReachNeed[] = [];
+
+/** The need with its token, where a plan may confirm it ahead. */
+function withToken(need: WorkforceReachNeed): WorkforceReachNeed {
+  // The grant routes also ask whether an agent then reaches every connected
+  // system (#2054), which a plan does not see. One flag answers both, so a
+  // plan never sends it for a grant: the client shows what the route says.
+  if (need.change === 'member_grant') return need;
+  const content = {
+    change: need.change,
+    leads: [...need.leads].sort(),
+    exposed: need.exposed
+      .map((entry) => ({ member: entry.member, capabilities: [...entry.capabilities].sort() }))
+      .sort((a, b) => (a.member < b.member ? -1 : a.member > b.member ? 1 : 0)),
+  };
+  return { ...need, token: confirmationToken(need.step, content) };
+}
+
+/** Whether the plan carries the operator's confirmation of exactly this need. */
+export function isReachConfirmed(plan: WorkforcePlan, need: WorkforceReachNeed): boolean {
+  return need.token !== undefined && plan.confirmed_reach.includes(need.token);
+}
 
 /**
  * The steps of a plan that open something to everyone through a team, in
@@ -101,5 +132,5 @@ export function reachConfirmations(plan: WorkforcePlan, inventory: WorkforceInve
         : [{ step: `agent.availability:${agent.slug}`, change: 'lead_available_to_everyone', leads: [agent.slug], exposed }];
     });
 
-  return [...grants, ...memberships, ...availability];
+  return [...grants, ...memberships, ...availability].map(withToken);
 }
