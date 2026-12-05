@@ -7535,6 +7535,15 @@ abgelehnt (Sub-Agent kriegt `Error: hr_red_line_field — field \`wage\``
 
 ## 13. Offene Roadmap
 
+- **Chat-Installationen delegiert (ADR-0392) — Reste:** Der Kernel hängt das delegierte Token
+  des Mandanten-Sign-ins an jede Chat-Installation und -Entfernung
+  (`platform/teamsDelegatedChatActor.ts`, eingespeist in `getTeamsProvisioner`); Connector
+  >= 0.14.0. Offen: (1) Teams nennt dann immer die angemeldete Person, auch bei Installationen
+  anderer Operatoren und beim Co-Invite — eine Anmeldung je Operator wäre das genaue Gegenstück
+  (bewusst nicht gebaut, ADR-0392 Option D). (2) Operator-UI: `actor` und
+  `delegatedFallbackReason` der Chat-Installation anzeigen und den Sign-in-Status
+  `coversChatInstall` mit „neu anmelden“-Hinweis zeigen.
+
 - **Team und Mit-Einladung (ADR-0384, ADR-0386) — Reste:** Der Kernel steht (Beziehung,
   Routen, `botChannelKey`, `registerCoInviteProvider`, Protokoll je Mitglied). Offen:
   (1) Kanal-Plugins: `botChannelKey` im `bot_added`-Ereignis und ein
