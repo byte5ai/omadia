@@ -158,6 +158,16 @@ src/
   verliert Text und Embedding und wird `tailOnly` (die Frage bleibt),
   Fakten werden nur aus behaltenen Antworten gelernt. Offen: Auto-Promotion und `onAfterTurn` sehen den Entwurf
   noch (laufen vor dem Urteil); das Markdown-Transkript behält ihn.
+  **Eine Neuformulierung (ADR-0391):** der Guard-Wrapper bietet über das Record-Gate eine
+  Prüfung an (`offerIdentityRewrite`), der Orchestrator fragt sie vor dem Turn-Ende einmal
+  (`identityRewriteFor` in beiden Schleifen, nicht bei Stille, Tool-Call, letzter Runde,
+  nach 60 s `IDENTITY_REWRITE_MAX_TURN_MS` oder bei `unavailable`). Bei `blocked` bekommt das
+  Modell die feste Anweisung `identityRewriteInstruction` (Grund als Regel, kein Name, kein
+  Entwurfstext, `consult` nur wenn angeboten) und schreibt neu; der Stream nimmt die Vorschau
+  zurück (`text_retract`), der Wrapper startet ein neues `SentenceGate`. Ein gesperrter Entwurf
+  erreicht so weder Turn-Zeile noch Auto-Promotion noch Transkript. Die zweite Fassung prüft der
+  Guard wie jede Antwort; eine zweite Sperre bleibt bei der Notice. Turn-Property
+  `identityGuard.firstDraft` (plugin-api 1.117.0), Log `[identity-guard] … rewrite=asked|kept|withheld`.
 - **Prompt:** `management/agentIdentityPrompt.ts` (`DEFAULT_AGENT_IDENTITY`,
   `identityRules`), Snapshots in `test/fixtures/agentPrompt/` (`test/agentIdentityRules.test.ts`).
 - **Endpoints:** `/api/v1/operator/default-agents`,

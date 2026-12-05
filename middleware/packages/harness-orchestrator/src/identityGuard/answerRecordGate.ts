@@ -25,6 +25,8 @@ import type { TurnIdentityGuardVerdict } from '@idaria/plugin-api';
 import { runGeneratorInStore } from '../generatorInStore.js';
 import type { SessionLogEntry } from '../sessionLogger.js';
 
+import type { IdentityRewriteCause, IdentityRewriteCheck } from './identityRewrite.js';
+
 /** What the guard decided about the turn's answer. */
 export interface AnswerVerdict {
   readonly kept: boolean;
@@ -48,6 +50,27 @@ export class AnswerRecordGate {
   readonly #messages: ColleagueMessage[] = [];
   readonly #teamKnowledge: string[] = [];
   #verdict: AnswerVerdict | undefined;
+  #rewriteCheck: IdentityRewriteCheck | undefined;
+  #rewriteAsked = false;
+
+  /** ADR-0391 — the guard offers the loop a check of its draft (once per turn). */
+  offerIdentityRewrite(check: IdentityRewriteCheck): void {
+    this.#rewriteCheck = check;
+  }
+
+  /**
+   * ADR-0391 — the loop's last step before it ends a turn: undefined when the
+   * draft may stand (or the turn's one rewrite is used, or no guard offered a
+   * check), else why the guard blocked it. A rewrite is granted once; a later
+   * call, also from a verifier re-entry of the same turn, gets undefined.
+   */
+  async identityRewrite(answer: string): Promise<IdentityRewriteCause | undefined> {
+    const check = this.#rewriteCheck;
+    if (!check || this.#rewriteAsked || this.#verdict) return undefined;
+    const cause = await check(answer);
+    if (cause) this.#rewriteAsked = true;
+    return cause;
+  }
 
   /**
    * ADR-0379 — the agent asked this colleague in the turn. Its answer may talk
