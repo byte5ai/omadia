@@ -338,7 +338,7 @@ export function boundedTurnReads(kg: () => TurnReadGraph, pluginId: string, capa
       if (!viewer) return [];
       const visible = graphNodeFilter(graph, viewer);
       const keep = await Promise.all(shielded.map(visible));
-      return shielded.filter((_, i) => keep[i]);
+      return shielded.filter((_, i) => keep[i]).map(withoutColleagueContributions);
     },
     // Entity nodes are global in `off` / `enforce` (ADR-0040) and outside a
     // turn (synced master data, no viewer). In a context-bound turn an entity
@@ -378,7 +378,13 @@ export function boundedTurnReads(kg: () => TurnReadGraph, pluginId: string, capa
       const bound = requireBoundary('getSession');
       const access = graphSessionAccess(kg(), bound);
       if (!access.scopeAllowed(scope)) return null;
-      const session = await access.readSession(scope);
+      const read = await access.readSession(scope);
+      // ADR-0390 — what colleagues contributed to a turn is shown by the
+      // kernel's context tail only, under the turn's labels; no plugin read
+      // hands it out.
+      const session = read
+        ? { ...read, turns: read.turns.map((t) => ({ ...t, turn: withoutColleagueContributions(t.turn) })) }
+        : read;
       if (!session || scope === currentGraphNodeViewer()?.ownScope) return session;
       const shielded = shieldActive();
       const turns = session.turns.filter(
@@ -388,6 +394,17 @@ export function boundedTurnReads(kg: () => TurnReadGraph, pluginId: string, capa
     },
     requireBoundary,
   };
+}
+
+/**
+ * ADR-0390 — a Turn node as a plugin may read it: without the colleagues'
+ * contributions the turn keeps. Their reuse is decided by the turn's labels
+ * and its team basis (ADR-0387 item 9), which only the context tail checks.
+ */
+export function withoutColleagueContributions(node: GraphNode): GraphNode {
+  if (node.type !== 'Turn' || !('colleagueContributions' in node.props)) return node;
+  const { colleagueContributions: _kept, ...props } = node.props;
+  return { ...node, props };
 }
 
 // ---------------------------------------------------------------------------

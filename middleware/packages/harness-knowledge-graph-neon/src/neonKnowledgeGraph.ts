@@ -616,6 +616,11 @@ export class NeonKnowledgeGraph implements KnowledgeGraph {
         // when set: a re-ingest without it (backfill, replay) keeps the owners
         // the live turn recorded instead of erasing them.
         ...(turn.owners !== undefined ? { owners: canonicalOwners(turn.owners) } : {}),
+        // ADR-0390 — colleagues' own messages of this turn. Only written when
+        // set, so a re-ingest without them keeps what the live turn recorded.
+        ...(turn.colleagueContributions !== undefined
+          ? { colleagueContributions: turn.colleagueContributions.map((c) => ({ ...c })) }
+          : {}),
       });
       const turnUuid = await this.upsertNode(client, {
         externalId: turnExtId,

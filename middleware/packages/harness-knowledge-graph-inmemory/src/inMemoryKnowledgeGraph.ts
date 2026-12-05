@@ -420,6 +420,11 @@ export class InMemoryKnowledgeGraph implements KnowledgeGraph {
         // Member-scoped memory — see the Neon backend. Only written when set,
         // so a re-ingest without it keeps the owners the live turn recorded.
         ...(turn.owners !== undefined ? { owners: canonicalOwners(turn.owners) } : {}),
+        // ADR-0390 — colleagues' own messages of this turn. Only written when
+        // set, so a re-ingest without them keeps what the live turn recorded.
+        ...(turn.colleagueContributions !== undefined
+          ? { colleagueContributions: turn.colleagueContributions.map((c) => ({ ...c })) }
+          : {}),
       },
       // Palaia (OB-70 / OB-71) — mirror the Neon DB defaults on Turn
       // ingest so the in-memory backend exposes the same axes to consumers.

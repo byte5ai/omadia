@@ -690,7 +690,8 @@ jobs:
           # 936 → 942: room access by invitation and binding (ADR-0389,
           # migration 0135; roomAccess.pg, 6 tests); measured on a fresh
           # database: tests 941 before the binding test, 942 after it.
-          PG_TEST_FLOOR: '942'
+          # 942 → 945: turnColleagueContributions.pg (ADR-0390, 3 tests).
+          PG_TEST_FLOOR: '945'
         run: |
           set -euo pipefail
           shopt -s nullglob

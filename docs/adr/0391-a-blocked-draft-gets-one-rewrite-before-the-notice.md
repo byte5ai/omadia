@@ -73,7 +73,7 @@ Chosen option: **A**.
    retracts the turn's preview, the wrapper retracts what its gate had released to the client and
    starts a new gate. A client ends with the rewrite only.
 7. **Record and audit.** The turn's record carries the verdict of the delivered (or withheld)
-   rewrite with `firstDraft` (`outcome: 'blocked'`, layer, latency, rule) — plugin-api 1.116.0,
+   rewrite with `firstDraft` (`outcome: 'blocked'`, layer, latency, rule) — plugin-api 1.117.0,
    `TurnIdentityGuardVerdict.firstDraft`. The log says `[identity-guard] … rewrite=asked layer=… rule=…`,
    `rewrite requested agent=… turn=…` and at the end `rewrite=kept` or `rewrite=withheld`. A withheld
    rewrite is kept out of memory exactly like a withheld draft (the record gate drops the answer and

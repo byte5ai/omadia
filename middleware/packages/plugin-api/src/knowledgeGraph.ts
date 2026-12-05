@@ -1993,6 +1993,22 @@ export interface TurnIdentityGuardVerdict {
   };
 }
 
+/**
+ * ADR-0390 — a colleague's contribution the turn's agent received on a
+ * `consult` of this turn, kept with the turn so a later turn of the same
+ * conversation can show it to the agent as the colleague's message.
+ */
+export interface TurnColleagueContribution {
+  /** Display name of the colleague whose own message it was. */
+  readonly speaker: string;
+  /**
+   * The wording as this turn's model read it: already masked, never restored.
+   * Absent when the model could not read it; the entry then records only that
+   * the colleague answered in the conversation.
+   */
+  readonly text?: string;
+}
+
 export interface TurnIngest {
   scope: string;
   /** ISO timestamp at turn completion. */
@@ -2082,6 +2098,16 @@ export interface TurnIngest {
    * Absent for a turn without a shield, which has nothing to mask.
    */
   maskedView?: TurnMaskedView;
+  /**
+   * ADR-0390 — what colleagues contributed to this turn as messages of their
+   * own (see {@link TurnColleagueContribution}). Set by the kernel for a turn
+   * whose labels it keeps; stored as a Turn property and read back only by
+   * the kernel's context tail of the same conversation (the bounded reads a
+   * plugin gets return a Turn without it). Only written when set, like
+   * `owners`. Never part of `assistantAnswer`, of the turn's embedding or of
+   * its full-text index: these are not the agent's words.
+   */
+  colleagueContributions?: readonly TurnColleagueContribution[];
 }
 
 /**
