@@ -11,6 +11,7 @@
 import type { Pool } from 'pg';
 
 import { liveAgentRow } from '@idaria/orchestrator';
+import { StoreNotReadyError } from './storeNotReady.js';
 
 /**
  * ADR-0389 item 9 — what the last invitation of an agent's own bot into a room
@@ -142,7 +143,7 @@ export class RoomAccessStore {
 
   private get pool(): Pool {
     const pool = typeof this.poolRef === 'function' ? this.poolRef() : this.poolRef;
-    if (!pool) throw new Error('room access store: no database');
+    if (!pool) throw new StoreNotReadyError('room access store');
     return pool;
   }
 

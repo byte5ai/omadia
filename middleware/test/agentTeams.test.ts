@@ -16,6 +16,7 @@ import { closesTeamCycle, leadsByMember, type TeamEdge } from '../src/agentTeams
 import { teamViewOf } from '../src/agentTeams/teamView.js';
 import { CoupledRooms } from '../src/agentTeams/coupledRooms.js';
 import { RoomAccessIndex } from '../src/agentTeams/roomAccessIndex.js';
+import { StoreNotReadyError } from '../src/agentTeams/storeNotReady.js';
 
 const MIDDLEWARE = fileURLToPath(new URL('..', import.meta.url));
 
@@ -336,5 +337,51 @@ describe('room access and coupled rooms: loaded before the channels take turns',
     assert.equal(await rooms.ensureLoaded(), false);
     pool = true;
     assert.equal(await rooms.ensureLoaded(), true);
+  });
+});
+
+describe('room access and coupled rooms: no database yet is waiting, not a failure', () => {
+  it('says "waiting for the database" once, then "loaded"; other errors keep "could not load"', async () => {
+    const lines: string[] = [];
+    let state: 'none' | 'broken' | 'up' = 'none';
+    const index = new RoomAccessIndex({
+      store: {
+        async listOpen() {
+          if (state === 'none') throw new StoreNotReadyError('room access store');
+          if (state === 'broken') throw new Error('connection refused');
+          return [];
+        },
+      },
+      log: (line) => lines.push(line),
+    });
+    await index.refresh();
+    await index.refresh();
+    state = 'broken';
+    await index.refresh();
+    state = 'up';
+    await index.refresh();
+    assert.deepEqual(lines, [
+      '[room-access] waiting for the database before loading the room access',
+      '[room-access] could not load the room access: connection refused',
+      '[room-access] loaded 0 room access entries',
+    ]);
+  });
+
+  it('the coupled rooms say the same', async () => {
+    const lines: string[] = [];
+    const rooms = new CoupledRooms({
+      store: {
+        async listCoupledRooms() {
+          throw new StoreNotReadyError('agent team store');
+        },
+      },
+      log: (line) => lines.push(line),
+    });
+    await rooms.refresh();
+    assert.deepEqual(lines, ['[team-rooms] waiting for the database before loading the coupled rooms']);
+  });
+
+  it('the stores keep their error message for every other caller', () => {
+    assert.equal(new StoreNotReadyError('room access store').message, 'room access store: no database');
   });
 });
