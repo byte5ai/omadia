@@ -11,6 +11,7 @@
  */
 
 import type { AgentTeamStore, TeamInviteRecord } from './agentTeamStore.js';
+import { indexLoadFailure } from './storeNotReady.js';
 
 export interface RoomRef {
   readonly conversationId?: string;
@@ -60,11 +61,22 @@ export class CoupledRooms {
       this.loaded = true;
     } catch (err) {
       this.byMember = new Map();
-      const message = err instanceof Error ? err.message : String(err);
       // Said once per cause, not on every tick (no database yet at boot).
-      if (message !== this.lastError) this.deps.log?.(`[team-rooms] could not load the coupled rooms: ${message}`);
-      this.lastError = message;
+      const failure = indexLoadFailure('team-rooms', 'the coupled rooms', err);
+      if (failure.cause !== this.lastError) this.deps.log?.(failure.line);
+      this.lastError = failure.cause;
     }
+  }
+
+  /**
+   * Load now unless a load already succeeded; true once loaded. The kernel
+   * awaits it before the channels take turns: the boot loop retries every
+   * two seconds after a first attempt that usually runs before the database
+   * is up, and a turn in that gap would find nobody let in (fail closed).
+   */
+  async ensureLoaded(): Promise<boolean> {
+    if (!this.loaded) await this.refresh();
+    return this.loaded;
   }
 
   /**

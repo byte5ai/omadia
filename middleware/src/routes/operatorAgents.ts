@@ -1849,7 +1849,7 @@ async function republishTeamsPackage(
     return 'no_installed_app';
   }
   if (!deps.isProvisionerInstalled()) return 'provisioner_unavailable';
-  startProvisioningRun(deps, agent, row.teamId, { republish: true });
+  startProvisioningRun(deps, agent, row.teamId, { republish: true, targetKind: row.targetKind });
   return 'queued';
 }
 

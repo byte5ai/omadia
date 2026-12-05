@@ -21,6 +21,7 @@ import {
   type RoomAccessRoomView,
   type RoomAccessUncovered,
 } from './roomAccessStore.js';
+import { StoreNotReadyError } from './storeNotReady.js';
 
 export interface TeamEdge {
   readonly leadAgentId: string;
@@ -197,7 +198,7 @@ export class AgentTeamStore {
 
   private get pool(): Pool {
     const pool = typeof this.poolRef === 'function' ? this.poolRef() : this.poolRef;
-    if (!pool) throw new Error('agent team store: no database');
+    if (!pool) throw new StoreNotReadyError('agent team store');
     return pool;
   }
 

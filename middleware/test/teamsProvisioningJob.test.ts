@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import type { TimerSeam } from '../src/plugins/jobScheduler.js';
 import { sealTeamsErrorDetail } from '../src/platform/teamsProvisioningErrorSeal.js';
 import {
+  installTargetKindOf,
   armNotConfiguredDetail,
   botHandleUnavailableDetail,
   buildBotHandle,
@@ -1953,5 +1954,62 @@ describe('Teams provisioning — the name prefix an identity was created with (m
       assert.ok(handle.length <= BOT_HANDLE_MAX_LENGTH, handle);
       assert.ok(handle.startsWith(`${prefix}-`) && handle.endsWith('-abcdef12'), handle);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The install target's kind on a resume (2026-12-05, idaria.byte5.net)
+// ---------------------------------------------------------------------------
+
+describe('TeamsProvisioningJobRunner — a resumed chat install keeps its kind', () => {
+  const CHAT_ID = '19:abc123@thread.v2';
+
+  it('installs a request without a kind into the chat the row records', async () => {
+    // The boot resume and the republish enqueue only the id. Before the fix
+    // the runner defaulted to 'team' and called POST /teams/{chat-id}/…,
+    // which Graph refuses with 400 "teamId needs to be a valid GUID".
+    const { runner, store, provisioner } = makeRunner({
+      storeOverrides: {
+        state: 'catalog_uploaded',
+        appId: 'a',
+        tenantId: 't',
+        teamsAppId: 'catalog-77',
+        teamId: CHAT_ID,
+        targetKind: 'group-chat',
+      },
+    });
+    const result = await runner.enqueue({ agentId: 'agent-1', teamId: CHAT_ID });
+    assert.equal(result.status, 'installed');
+    assert.ok(provisioner.calls.includes(`installToChat:${CHAT_ID}:catalog-77`));
+    assert.ok(!provisioner.calls.some((c) => c.startsWith('installToTeam')));
+    assert.equal(store.row?.state, 'installed');
+  });
+
+  it('keeps the team endpoint for a row without a recorded kind', async () => {
+    const { runner, provisioner } = makeRunner({
+      storeOverrides: { state: 'catalog_uploaded', appId: 'a', tenantId: 't', teamsAppId: 'catalog-77', teamId: 'team-42' },
+    });
+    await runner.enqueue(REQUEST);
+    assert.ok(provisioner.calls.includes('installToTeam:team-42:catalog-77'));
+  });
+});
+
+describe('installTargetKindOf', () => {
+  it('prefers the kind the request names', () => {
+    assert.equal(
+      installTargetKindOf({ teamId: 'x', targetKind: 'team' }, { teamId: 'x', targetKind: 'group-chat' }),
+      'team',
+    );
+  });
+
+  it('takes the persisted kind when the row records the same target', () => {
+    assert.equal(installTargetKindOf({ teamId: ' 19:a@thread.v2 ' }, { teamId: '19:a@thread.v2', targetKind: 'group-chat' }), 'group-chat');
+    assert.equal(installTargetKindOf({ teamId: '19:a@unq.gbl.spaces' }, { teamId: '19:a@unq.gbl.spaces', targetKind: 'one-on-one-chat' }), 'one-on-one-chat');
+  });
+
+  it("falls back to 'team' for another target or no record", () => {
+    assert.equal(installTargetKindOf({ teamId: 'other' }, { teamId: '19:a@thread.v2', targetKind: 'group-chat' }), 'team');
+    assert.equal(installTargetKindOf({ teamId: 'x' }, {}), 'team');
+    assert.equal(installTargetKindOf({ teamId: 'x' }, { teamId: 'x' }), 'team');
   });
 });

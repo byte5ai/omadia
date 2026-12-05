@@ -10,6 +10,7 @@
  */
 
 import type { RoomAccessRow, RoomAccessStore } from './roomAccessStore.js';
+import { indexLoadFailure } from './storeNotReady.js';
 
 export interface RoomAccessRoom {
   readonly conversationId?: string;
@@ -80,10 +81,21 @@ export class RoomAccessIndex {
       this.loaded = true;
     } catch (err) {
       this.byPerson = new Map();
-      const message = err instanceof Error ? err.message : String(err);
-      if (message !== this.lastError) this.deps.log?.(`[room-access] could not load the room access: ${message}`);
-      this.lastError = message;
+      const failure = indexLoadFailure('room-access', 'the room access', err);
+      if (failure.cause !== this.lastError) this.deps.log?.(failure.line);
+      this.lastError = failure.cause;
     }
+  }
+
+  /**
+   * Load now unless a load already succeeded; true once loaded. The kernel
+   * awaits it before the channels take turns: the boot loop retries every
+   * two seconds after a first attempt that usually runs before the database
+   * is up, and a turn in that gap would find nobody let in (fail closed).
+   */
+  async ensureLoaded(): Promise<boolean> {
+    if (!this.loaded) await this.refresh();
+    return this.loaded;
   }
 
   /** Reload now and on a timer; until the first load succeeds every two seconds. Returns the stop function. */
