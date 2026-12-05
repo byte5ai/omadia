@@ -1821,6 +1821,26 @@ Colleagues of the Entra tenant without a web login are directory people
   (`directory.sync`), unlink (`channel_identity.unlink`), revoke a connection
   (`directory_person.revoke_connection`), each audited first.
 
+## 5b-4. Chat installs on the tenant's delegated Teams sign-in (ADR-0392)
+
+The tenant's one delegated Microsoft sign-in (device code against the connector's public
+publisher app, #924; stored by `TeamsDelegatedTokenStore` in the vault) also carries
+`TeamsAppInstallation.ReadWriteAndConsentForChat` since connector 0.14.0. The kernel uses it
+for chat installs and removals only, so Teams names the signed-in administrator in the chat.
+
+- **Where.** `getTeamsProvisioner` reads the token per call
+  (`platform/teamsDelegatedChatActor.ts`), refreshes a spent one only when the rotation can be
+  written back, and passes the access token to the connector as `delegatedAccessToken`. Never
+  logged, never in a response or an event, never stored outside the vault entry.
+- **Fallback.** No sign-in, no scope, unreadable store, or a refusal only the user hits (401,
+  403, 404, RSC consent) → the app-only call of before. The connector logs the refusal
+  redacted and returns `actor` / `delegatedFallbackReason`.
+- **Accepted risk.** The actor is the signed-in administrator for every chat install, also
+  ones another operator or the kernel's co-invite started; resource-specific consent runs in
+  their name. The publisher app is a public client whose admin consent covers every user:
+  set "Assignment required" on its service principal and assign only the signing-in
+  administrators (setup guide of the connector).
+
 ## 5c. Per-orchestrator plugin assignment covers native plugin tools (#1598)
 
 Since #983 an orchestrator refuses a domain tool whose plugin is not in its

@@ -60,7 +60,14 @@
  */
 
 import { KERNEL_SERVICE_CALLER, type ServiceRegistry } from './serviceRegistry.js';
-import type { TeamsDelegatedProvisionerMethods } from './teamsDelegatedSignIn.js';
+import type {
+  DelegatedTokenSet,
+  TeamsDelegatedProvisionerMethods,
+} from './teamsDelegatedSignIn.js';
+import {
+  delegatedChatAccessToken,
+  type ChatInstallActor,
+} from './teamsDelegatedChatActor.js';
 import {
   CLEANUP_METHOD_NAMES,
   type TeamsProvisionerCleanupMethods,
@@ -318,12 +325,23 @@ export interface InstallToChatRequest {
   readonly chatId: string;
   /** Catalog id (`CatalogTeamsApp.teamsAppId`). */
   readonly teamsAppId: string;
+  /**
+   * SECRET. Connector >= 0.14.0 (ADR 0392): run the install as the signed-in
+   * administrator so Teams names them in the chat. Filled in by
+   * {@link getTeamsProvisioner}'s wrapper from the tenant's delegated
+   * sign-in; callers do not pass it. Older connectors ignore the field.
+   */
+  readonly delegatedAccessToken?: string;
 }
 
 export interface ChatAppInstallation {
   readonly chatId: string;
   readonly teamsAppId: string;
   readonly installationId?: string;
+  /** Connector >= 0.14.0: whose token did the work (ADR 0392). */
+  readonly actor?: ChatInstallActor;
+  /** Connector >= 0.14.0: why a delegated attempt fell back to the app. */
+  readonly delegatedFallbackReason?: string;
 }
 
 /** Input for the chat uninstall — the same key `installToChat` is idempotent on. */
@@ -331,6 +349,8 @@ export interface UninstallFromChatInput {
   readonly chatId: string;
   /** Catalog id (`CatalogTeamsApp.teamsAppId`) — NOT the installation id. */
   readonly teamsAppId: string;
+  /** SECRET. Same contract as `InstallToChatRequest.delegatedAccessToken`. */
+  readonly delegatedAccessToken?: string;
 }
 
 export interface UninstallFromChatResult {
@@ -760,8 +780,44 @@ function stripCleartextSecrets<T>(value: T): T {
   return rest as T;
 }
 
+/** Where the wrapper finds the tenant's delegated sign-in (ADR 0392). */
+const DELEGATED_TOKEN_STORE_SERVICE = 'teamsDelegatedTokenStore';
+
+interface DelegatedTokenStoreLike {
+  read(): Promise<DelegatedTokenSet | undefined>;
+  write?(tokens: DelegatedTokenSet): Promise<void>;
+}
+
+/**
+ * ADR 0392 — add the delegated token to a chat install/uninstall, so EVERY
+ * kernel caller (the provisioning run, the operator's removal, the ADR-0386
+ * co-invite and its removal) runs as the signed-in administrator when there
+ * is one with the scope. Resolved per call: the sign-in comes and goes. No
+ * token, no scope, an unreadable store → the input unchanged (app-only).
+ */
+async function withDelegatedChatToken<T extends { readonly delegatedAccessToken?: string }>(
+  input: T,
+  raw: TeamsProvisionerAccessor,
+  services: TeamsProvisionerResolver | undefined,
+): Promise<T> {
+  if (services === undefined || input.delegatedAccessToken !== undefined) return input;
+  const custody = services.get<DelegatedTokenStoreLike>(
+    DELEGATED_TOKEN_STORE_SERVICE,
+    KERNEL_SERVICE_CALLER,
+  );
+  const token = await delegatedChatAccessToken({
+    ...(custody !== undefined ? { custody } : {}),
+    provisioner: raw,
+    log: (msg) => console.warn(msg),
+  });
+  return token === undefined ? input : { ...input, delegatedAccessToken: token };
+}
+
 /** Wrap the raw provider with the boundary guards this module owes callers. */
-function guardAccessor(raw: TeamsProvisionerAccessor): TeamsProvisionerAccessor {
+function guardAccessor(
+  raw: TeamsProvisionerAccessor,
+  services?: TeamsProvisionerResolver,
+): TeamsProvisionerAccessor {
   return {
     get tenantMode() {
       return raw.tenantMode;
@@ -803,19 +859,19 @@ function guardAccessor(raw: TeamsProvisionerAccessor): TeamsProvisionerAccessor 
     // chat-capable and turn an old one's 501 into a silent `undefined`.
     ...(typeof raw.installToChat === 'function'
       ? {
-          installToChat: (input: InstallToChatRequest) =>
+          installToChat: async (input: InstallToChatRequest) =>
             (raw.installToChat as NonNullable<
               TeamsProvisionerAccessor['installToChat']
-            >).call(raw, input),
+            >).call(raw, await withDelegatedChatToken(input, raw, services)),
         }
       : {}),
     // Same conditional-spread contract, same reason.
     ...(typeof raw.uninstallFromChat === 'function'
       ? {
-          uninstallFromChat: (input: UninstallFromChatInput) =>
+          uninstallFromChat: async (input: UninstallFromChatInput) =>
             (raw.uninstallFromChat as NonNullable<
               TeamsProvisionerAccessor['uninstallFromChat']
-            >).call(raw, input),
+            >).call(raw, await withDelegatedChatToken(input, raw, services)),
         }
       : {}),
     // Forwarded ONLY when the raw provider has it, so the wrapper's own
@@ -920,7 +976,7 @@ export function getTeamsProvisioner(
     TEAMS_PROVISIONER_SERVICE_NAME,
     KERNEL_SERVICE_CALLER,
   );
-  return raw === undefined ? undefined : guardAccessor(raw);
+  return raw === undefined ? undefined : guardAccessor(raw, services);
 }
 
 /**
