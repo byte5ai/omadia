@@ -93,7 +93,7 @@ Chosen option: **A**.
   its service principal, only the signing-in administrators assigned.
 - ⚪ **Neutral:** that Teams names the delegated user is observed behaviour, not documented by
   Microsoft. Observed on the byte5 tenant on 2026-12-05: a delegated removal with only this
-  scope answered 204, and the chat's  was the
+  scope answered 204, and the chat's `teamsAppRemovedEventMessageDetail.initiator` was the
   signed-in administrator; the app-only removals before it in the same chat named a member
   who had done nothing.
 
