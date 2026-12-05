@@ -3363,6 +3363,9 @@ async function main(): Promise<void> {
           void teamsProvisioningRunner.enqueue({
             agentId: row.agentId,
             teamId: row.teamId,
+            // The persisted kind, or a resumed chat install goes to the team
+            // endpoint (Graph 400 "teamId needs to be a valid GUID").
+            targetKind: row.targetKind,
           });
         }
         if (rows.length > 0) {

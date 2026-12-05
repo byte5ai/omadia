@@ -131,6 +131,14 @@ export interface TeamsIdentityJobRecord {
    */
   readonly appObjectId?: string | null;
   /**
+   * The target the row records and its kind (migration 0054). Optional on
+   * this port like the other additive fields; read only to give a request
+   * that carries no kind the one persisted for the same target
+   * ({@link installTargetKindOf}).
+   */
+  readonly teamId?: string | null;
+  readonly targetKind?: TeamsTargetKind;
+  /**
    * Prefix the agent's Entra `uniqueName` and bot handle were created with
    * (migration 0127; legacy on agents provisioned before the rename to
    * idaria). Optional on this port like {@link appObjectId}: the real store
@@ -879,8 +887,12 @@ export interface ProvisionTeamsIdentityRequest {
    *     disagree with the one that validated the request — and the endpoint
    *     it picked would then differ from the one the operator was told about.
    *
-   * Defaults to `'team'` when absent, which is what every caller before this
-   * change meant and what every stored row records.
+   * When absent, the identity row's persisted `target_kind` decides if the
+   * row records this same target (the boot resume and the republish pass
+   * only the id), else `'team'`, which is what every caller before this
+   * change meant. Defaulting to `'team'` for a resumed CHAT install sent it
+   * to `POST /teams/{chat-id}/installedApps` (Graph 400 "teamId needs to be a
+   * valid GUID") and failed an agent that was already in the chat.
    */
   readonly targetKind?: TeamsTargetKind;
   /**
@@ -2129,7 +2141,7 @@ export class TeamsProvisioningJobRunner {
     // the connector: the runner already knows which kind it was asked for and
     // guessing from the id string is exactly the failure this feature exists
     // to remove.
-    const targetKind: TeamsTargetKind = request.targetKind ?? 'team';
+    const targetKind = installTargetKindOf(request, row);
     await this.emit(agentId, 'installed', 'started');
     try {
       if (isChatTarget(targetKind)) {
@@ -2730,6 +2742,22 @@ export const RSC_CONSENT_ROLES = {
   team: 'TeamsAppInstallation.ReadWriteAndConsentForTeam.All',
   chat: 'TeamsAppInstallation.ReadWriteAndConsentForChat.All',
 } as const;
+
+/**
+ * The kind of the install target of one run: the request's when it names
+ * one, else the identity row's persisted kind when the row records this
+ * same target (a resume or republish carries only the id), else `'team'`.
+ * Never derived from the id string: a bare 32-hex id is ambiguous.
+ */
+export function installTargetKindOf(
+  request: Pick<ProvisionTeamsIdentityRequest, 'teamId' | 'targetKind'>,
+  row: Pick<TeamsIdentityJobRecord, 'teamId' | 'targetKind'>,
+): TeamsTargetKind {
+  if (request.targetKind !== undefined) return request.targetKind;
+  const recorded = row.teamId?.trim();
+  if (recorded !== undefined && recorded === request.teamId.trim()) return row.targetKind ?? 'team';
+  return 'team';
+}
 
 export function rscPermissionsMismatchDetail(targetKind: TeamsTargetKind): string {
   const role = targetKind === 'team' ? RSC_CONSENT_ROLES.team : RSC_CONSENT_ROLES.chat;
