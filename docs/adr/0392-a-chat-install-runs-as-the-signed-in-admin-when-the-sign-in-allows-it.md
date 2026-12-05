@@ -92,7 +92,10 @@ Chosen option: **A**.
   into that user's chats. Mitigation recommended in the setup guide: "Assignment required" on
   its service principal, only the signing-in administrators assigned.
 - ⚪ **Neutral:** that Teams names the delegated user is observed behaviour, not documented by
-  Microsoft; verified on the tenant after the consent.
+  Microsoft. Observed on the byte5 tenant on 2026-12-05: a delegated removal with only this
+  scope answered 204, and the chat's  was the
+  signed-in administrator; the app-only removals before it in the same chat named a member
+  who had done nothing.
 
 ## Pros and Cons of the Options
 
