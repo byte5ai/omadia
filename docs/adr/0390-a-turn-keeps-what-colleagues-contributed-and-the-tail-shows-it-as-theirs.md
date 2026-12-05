@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-04
 - **Deciders:** Marcel Wege (owner, "Alles direkt sauber umsetzen", 2026-12-04), kernel maintainers

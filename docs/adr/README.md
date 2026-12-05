@@ -374,7 +374,7 @@ that date.
 | 0387 | [A team assignment lets the lead ask its members, who answer with their own rights](0387-a-team-assignment-lets-the-lead-ask-its-members-with-their-own-rights.md) | Accepted; Amended by 0389 | 2026-12-04 |
 | 0388 | [A broad-reach confirmation never covers a check the operator has not seen](0388-a-broad-reach-confirmation-never-covers-a-check-the-operator-has-not-seen.md) | Accepted | 2026-12-04 |
 | 0389 | [Inviting an agent into a room lets the people in that room use it there](0389-inviting-an-agent-into-a-room-lets-the-people-in-that-room-use-it-there.md) | Proposed | 2026-12-04 |
-| 0390 | [A turn keeps what colleagues contributed to it, and the tail shows it as theirs](0390-a-turn-keeps-what-colleagues-contributed-and-the-tail-shows-it-as-theirs.md) | Proposed | 2026-12-04 |
+| 0390 | [A turn keeps what colleagues contributed to it, and the tail shows it as theirs](0390-a-turn-keeps-what-colleagues-contributed-and-the-tail-shows-it-as-theirs.md) | Accepted | 2026-12-04 |
 | 0391 | [A draft the identity guard blocks gets one rewrite before the notice](0391-a-blocked-draft-gets-one-rewrite-before-the-notice.md) | Proposed | 2026-12-04 |
 
 ### The agent model (0012–0022)
