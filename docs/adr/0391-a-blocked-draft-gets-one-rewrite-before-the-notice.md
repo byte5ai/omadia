@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-04
 - **Deciders:** Owner (byte5), task coordinator under the owner's mandate of 2026-12-04 („Alles direkt sauber umsetzen“)
