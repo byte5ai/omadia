@@ -1,15 +1,15 @@
-# Protokoll-Analyse: Personal Agent Protocol (PAP / "Poppy") und omadia
+# Protokoll-Analyse: Personal Agent Protocol (PAP / "Poppy") und idaria
 
-**Datum:** 2026-10-14 · **Analysierter Stand:** PAP Draft 0.1 (Seite „Updated Oct 13, 2026") · **omadia-Stand:** `main` @ `dc62f031`
+**Datum:** 2026-10-14 · **Analysierter Stand:** PAP Draft 0.1 (Seite „Updated Oct 13, 2026") · **idaria-Stand:** `main` @ `dc62f031`
 **Quelle:** <https://personalagentprotocol.org/> (Introduction, Specification, Extensions, Guides, Path to 1.0) · Lizenz Apache 2.0
-**Schwerpunkt:** Passung zum Conductor (Spec 005, `@omadia/conductor-core` + `middleware/src/conductor/`)
+**Schwerpunkt:** Passung zum Conductor (Spec 005, `@idaria/conductor-core` + `middleware/src/conductor/`)
 
-> **TL;DR** — PAP ist kein Konkurrent und kein Ersatz für irgendetwas in omadia,
-> sondern ein **Außenprotokoll für genau die Grenze, die omadia heute nicht hat**:
+> **TL;DR** — PAP ist kein Konkurrent und kein Ersatz für irgendetwas in idaria,
+> sondern ein **Außenprotokoll für genau die Grenze, die idaria heute nicht hat**:
 > ein fremder persönlicher Agent (ChatGPT, Meta AI, Instinct) will mit einem
-> Unternehmen interagieren, das omadia betreibt. Die passende Rolle ist die
-> **Company-Seite** — genauer: die omadia-Installation *des Kunden* wird zur
-> Company. omadia kennt die Muster schon, überwiegend aus der Client-Perspektive:
+> Unternehmen interagieren, das idaria betreibt. Die passende Rolle ist die
+> **Company-Seite** — genauer: die idaria-Installation *des Kunden* wird zur
+> Company. idaria kennt die Muster schon, überwiegend aus der Client-Perspektive:
 > `.well-known`-Discovery und RFC-8414/9728-Auth-Discovery (`mcpCimd.ts`,
 > `mcpAuthDiscovery.ts`), einen internet-facing MCP-Server mit Default-Deny-Gates
 > (#542), Zwei-Phasen-Bestätigung für Writes (ADR-0005), KI-Kennzeichnung hinter
@@ -100,30 +100,30 @@ in PAP ausdrücklich offen.
 
 ---
 
-## 2. Welche Rolle omadia einnehmen könnte
+## 2. Welche Rolle idaria einnehmen könnte
 
-PAP hat zwei Implementierungsseiten. Die Frage „passt PAP zu omadia?" zerfällt
+PAP hat zwei Implementierungsseiten. Die Frage „passt PAP zu idaria?" zerfällt
 daher in zwei Fragen mit sehr unterschiedlichen Antworten.
 
-### 2.1 omadia als **Company** — das ist die Rolle
+### 2.1 idaria als **Company** — das ist die Rolle
 
-Ein Unternehmen, das omadia betreibt, hat bereits einen Company Agent (seine
-omadia-Agenten), Kanäle, Konnektoren zu seinen Systemen (Odoo, M365, Dynamics,
+Ein Unternehmen, das idaria betreibt, hat bereits einen Company Agent (seine
+idaria-Agenten), Kanäle, Konnektoren zu seinen Systemen (Odoo, M365, Dynamics,
 bexio) und — über den Conductor — Prozesse mit Freigabestufen. Fehlt nur die
 **Außentür**: ein standardisierter Weg, auf dem ein fremder Personal Agent
 anklopfen, sich ausweisen, am Kundenkonto anmelden und innerhalb erteilter Rechte
-handeln kann. Genau das beschreibt PAP. Das ist für omadia-Kunden mit
+handeln kann. Genau das beschreibt PAP. Das ist für idaria-Kunden mit
 Endkunden-Kontakt (Versicherung, Versorger, Handel, Banken — auch mittelständisch)
 in 2–3 Jahren ein echtes Thema, wenn ChatGPT/Meta AI im Namen ihrer Nutzer Verträge
 ändern wollen.
 
 Zwei Einschränkungen gehören dazu. Erstens: Die Company ist **immer die
-Installation des Kunden**, nie omadia selbst — omadia liefert die Fähigkeit, der
-Kunde die Außentür. Zweitens: Heute hat kein omadia-Pilot messbaren
+Installation des Kunden**, nie idaria selbst — idaria liefert die Fähigkeit, der
+Kunde die Außentür. Zweitens: Heute hat kein idaria-Pilot messbaren
 Endkunden-Agent-Traffic; die Rolle ist eine Wette auf 12–24 Monate, keine
 Antwort auf eine vorliegende Anfrage.
 
-Der Satz aus der Spec, der omadias Kernversprechen trifft: *„Before sign-in, a
+Der Satz aus der Spec, der idarias Kernversprechen trifft: *„Before sign-in, a
 company only sees an ID with no personal information."* Die Privacy-Shield-Logik
 (Rohdaten bleiben auf dem Server, das Modell bekommt ein identitätsfreies Digest,
 `docs/trust-and-privacy.md`) ist dieselbe Denkrichtung, nur von innen nach außen.
@@ -131,13 +131,13 @@ Juristisch ist die opake User-ID allerdings ein **Pseudonym** und damit nach
 DSGVO weiterhin personenbezogen — „no personal information" ist eine technische,
 keine datenschutzrechtliche Aussage. Sobald die Kunden-Installation die
 Company-Seite betreibt, stellt sich die Verantwortlicher-/Auftragsverarbeiter-Frage
-für omadia neu.
+für idaria neu.
 
-### 2.2 omadia als **Personal Agent** — der B2E-Fall, ehrlich abgewogen
+### 2.2 idaria als **Personal Agent** — der B2E-Fall, ehrlich abgewogen
 
 Der Personal Agent in PAP ist als Verbraucherprodukt gedacht (ChatGPT, Meta AI).
-Es gibt aber einen Enterprise-Fall, der näher an omadias Kundschaft liegt als der
-Endkunden-Fall: ein omadia-Agent, der **für Mitarbeitende bei Lieferanten
+Es gibt aber einen Enterprise-Fall, der näher an idarias Kundschaft liegt als der
+Endkunden-Fall: ein idaria-Agent, der **für Mitarbeitende bei Lieferanten
 handelt** — Reise buchen, Bestellung ändern, Ticket beim SaaS-Support eröffnen —
 bei einem Lieferanten, der PAP als Company spricht. Das ist B2E, und es passt zu
 „agents meet real work".
@@ -149,29 +149,29 @@ ein zweiter Client-Stack neben MCP: DPoP-Keypair pro Nutzer *und* Company,
 Account-Token-Tresor außerhalb des Modell-Kontexts, `client_id`-Metadaten mit
 `jwks_uri` und `private_key_jwt`. Die CIMD-Erfahrung (ADR-0007) und der
 Credential-Tresor sind übertragbar, der Rest ist neu. (c) Die Delegation
-„Mitarbeiter → omadia-Agent → Lieferantenkonto" braucht genau die
+„Mitarbeiter → idaria-Agent → Lieferantenkonto" braucht genau die
 Plattform-Identität, die Spec 575 erst schafft. Fazit: beobachten, nicht
 ausschließen; wenn ein Kunde einen PAP-sprechenden Lieferanten nennt, ist das der
 Trigger.
 
 ---
 
-## 3. Mapping PAP → omadia
+## 3. Mapping PAP → idaria
 
-Die Spalte „omadia-Gegenstück" nennt die Datei, ADR oder Spec, aus der die Aussage
+Die Spalte „idaria-Gegenstück" nennt die Datei, ADR oder Spec, aus der die Aussage
 stammt — nach derselben Regel wie `docs/ai-act-transparency.md`: keine Behauptung
 ohne Codestelle.
 
-| PAP-Konzept | omadia-Gegenstück | Status |
+| PAP-Konzept | idaria-Gegenstück | Status |
 |---|---|---|
-| `/.well-known/poppy.json` publizieren | `.well-known/omadia-mcp-client` wird bereits geserved (`services/mcpCimd.ts`, `CIMD_METADATA_PATH`), Public-Path-Allowlist in `auth/publicPaths.ts`, Public-Base-URL aus `FLOW_PUBLIC_BASE_URL` | **teilweise** — Route-Muster vorhanden, Dokument fehlt |
+| `/.well-known/poppy.json` publizieren | `.well-known/idaria-mcp-client` wird bereits geserved (`services/mcpCimd.ts`, `CIMD_METADATA_PATH`), Public-Path-Allowlist in `auth/publicPaths.ts`, Public-Base-URL aus `FLOW_PUBLIC_BASE_URL` | **teilweise** — Route-Muster vorhanden, Dokument fehlt |
 | RFC 8414 / 9728 Discovery | `services/mcpAuthDiscovery.ts` liest beide Dokumente — als **Client** | **teilweise** — Leserichtung vorhanden, Publizieren fehlt |
-| OAuth Authorization Server (Issuer mit `poppy_domains`, Token-/Revocation-Endpoint, Consent-Page) | omadia ist OAuth-**Client** (`services/mcpOAuthService.ts`, `mcpOAuthClient.ts`, Spec 005 deklarativer Broker). Eigene Auth ist provider-pluggable, aber nur Authn (`auth/providerRegistry.ts`, laut Spec 575 „authn-only, no attribute/role facet"); genau eine Rolle `admin` (`auth/migrations/0001_users.sql`) | **fehlt** — größter Einzelbaustein |
-| `client_id` = HTTPS-URL mit `jwks_uri`, `private_key_jwt` | CIMD-Prinzip ist bekannt (ADR-0007), aber **omadia publiziert sein eigenes** Client-Dokument. Als Company müsste omadia *fremde* Client-Dokumente abrufen, prüfen (`client_id` == URL, keine Redirects), cachen, allow-/denylisten und `private_key_jwt` validieren. Wiederverwendbar: `guardedOutboundFetch.ts` + `ssrfGuard.ts` (dieselbe Fetch-Disziplin, die `mcpCimd.ts` für den Self-Probe nutzt) | **fehlt** — nur die Fetch-Guards sind da |
+| OAuth Authorization Server (Issuer mit `poppy_domains`, Token-/Revocation-Endpoint, Consent-Page) | idaria ist OAuth-**Client** (`services/mcpOAuthService.ts`, `mcpOAuthClient.ts`, Spec 005 deklarativer Broker). Eigene Auth ist provider-pluggable, aber nur Authn (`auth/providerRegistry.ts`, laut Spec 575 „authn-only, no attribute/role facet"); genau eine Rolle `admin` (`auth/migrations/0001_users.sql`) | **fehlt** — größter Einzelbaustein |
+| `client_id` = HTTPS-URL mit `jwks_uri`, `private_key_jwt` | CIMD-Prinzip ist bekannt (ADR-0007), aber **idaria publiziert sein eigenes** Client-Dokument. Als Company müsste idaria *fremde* Client-Dokumente abrufen, prüfen (`client_id` == URL, keine Redirects), cachen, allow-/denylisten und `private_key_jwt` validieren. Wiederverwendbar: `guardedOutboundFetch.ts` + `ssrfGuard.ts` (dieselbe Fetch-Disziplin, die `mcpCimd.ts` für den Self-Probe nutzt) | **fehlt** — nur die Fetch-Guards sind da |
 | DPoP (ES256-Proof pro Request, Nonce, Replay-Cache) | – | **fehlt** |
 | Opake, stabile User-ID pro Company (technisch PII-frei, rechtlich ein Pseudonym) | Scope-/Identitätsmodell ist in Arbeit (Spec 575, `coreApi.resolveIdentity` ist „v1 passthrough"); eine Tabelle „externe Agent-Identität ↔ Kundenkonto" gibt es nicht | **fehlt** — Spec 575 ist die Vorbedingung |
 | Sign-in-Arten direct / device / mediated | Broker beherrscht Auth-Code + PKCE + Refresh (`oauth/engine.ts` lt. Spec 005-Broker), aber als Client | **teilweise** |
-| `apis[]: mcp` — Company bietet MCP-Server | **Public MCP Server existiert** (#542 W2-3: `mcp/publicMcpServer.ts`, `publicMcpRouter.ts`, `wirePublicMcp.ts`): internet-facing, stateless Streamable-HTTP, vier Default-Deny-Gates (API-Key → Key-Binding auf genau einen Agenten → Tool-Allowlist → Scopes `mcp:list` / `mcp:invoke` / `mcp:write:<tool>`), Rate-Limiter und `ToolIdempotencyStore` verdrahtet. Auth ist **API-Key** (`@omadia/api-key-auth`), nicht OAuth-Bearer mit RFC-9728-Metadata, wie PAP es verlangt | **teilweise** — Server, Scoping und Idempotenz da; Token-Art tauschen |
+| `apis[]: mcp` — Company bietet MCP-Server | **Public MCP Server existiert** (#542 W2-3: `mcp/publicMcpServer.ts`, `publicMcpRouter.ts`, `wirePublicMcp.ts`): internet-facing, stateless Streamable-HTTP, vier Default-Deny-Gates (API-Key → Key-Binding auf genau einen Agenten → Tool-Allowlist → Scopes `mcp:list` / `mcp:invoke` / `mcp:write:<tool>`), Rate-Limiter und `ToolIdempotencyStore` verdrahtet. Auth ist **API-Key** (`@idaria/api-key-auth`), nicht OAuth-Bearer mit RFC-9728-Metadata, wie PAP es verlangt | **teilweise** — Server, Scoping und Idempotenz da; Token-Art tauschen |
 | `apis[]: openapi` | Operator-API unter `/api/v1/...` (`api/admin-v1.ts`), kein OpenAPI-Dokument als Agent-Oberfläche | **fehlt** |
 | Conversations-Protokoll (`POST /`, `/messages`, `/events`, `/handoff`, `/close`) | Channel-SDK: `SemanticAnswer`, `ChannelKind`, `conversationEventHub.ts`, `targetedDeliveryService.ts`; ein Channel-Plugin ist genau die Abstraktion für einen neuen Eingangskanal (`docs/creating-plugins.md`) | **teilweise** — als Channel-Plugin baubar |
 | `sender: agent \| human` wahrheitsgemäß; `responder` | `harness-channel-sdk/src/aiDisclosure.ts`, `resolveTurnDisclosure` — Kennzeichnung sitzt **hinter dem Modell** im Ausgangs-Contract, nicht im Prompt (`docs/ai-act-transparency.md` §2). Der Mechanismus liefert den Wert für `responder`. **Offen:** Art. 50 AI Act gilt gegenüber dem *Menschen*, und der sitzt hinter dem Personal Agent eines Dritten — ob der die Kennzeichnung durchreicht, regelt PAP nicht, und wer haftet, wenn nicht, auch nicht | **teilweise** — Mechanismus da, Durchreichung ungeregelt |
@@ -182,14 +182,14 @@ ohne Codestelle.
 | At-most-once über Operation-ID, Retry-sicher | Zwei Richtungen: **ausgehend** schützt `toolIdempotency.ts` (prozesslokaler Dedupe-Cache + `AsyncLocalStorage`-Scope, nur für Tools mit `writeCapabilities`) die nachgelagerte Write-Aktion; **eingehend** ist der Await-Claim in `awaitStore.ts` (`ON CONFLICT (run_id, step_id) WHERE status='waiting'`, Claim-then-act in Postgres, überlebt Neustarts) die Deduplizierung einer Antwort. Was fehlt: ein wiederholter Confirm muss die **unveränderte Operation zurückgeben** statt 409, und die Dedupe muss an die Revision gebunden sein | **teilweise** — Muster da, Operation-ID-Semantik fehlt |
 | `approved_by: standing_permission` | Conductor-Rollen + Scoped-Role-Assignments (`scopedRoleAssignments.ts`), Credential-Grants (`credentials/asks.ts`, #578) | **teilweise** — Policy-Objekt „stehende Freigabe für Company+Konto+Aktion+Terms" fehlt |
 | `result.summary` muss *jede* gemachte Änderung beschreiben | Receipts (hash-chained, `plugin-api/src/privacyReceipt.ts`), Run-Trace (Spec 005 US9, FR-030) | **vorhanden** — Audit-Substrat da |
-| Rate-Limits, Fehlercodes im `WWW-Authenticate` | Per-Key-Rate-Limiter + separater Write-Rate-Limiter am Public-MCP-Router (`@omadia/api-key-auth` `createRateLimiter`); kein `WWW-Authenticate`-Fehlerkatalog nach PAP-Vokabular (`sign_in_required`, `insufficient_scope`) | **teilweise** |
+| Rate-Limits, Fehlercodes im `WWW-Authenticate` | Per-Key-Rate-Limiter + separater Write-Rate-Limiter am Public-MCP-Router (`@idaria/api-key-auth` `createRateLimiter`); kein `WWW-Authenticate`-Fehlerkatalog nach PAP-Vokabular (`sign_in_required`, `insufficient_scope`) | **teilweise** |
 | Inbound-HTTPS-Erreichbarkeit | ADR-0007: viele Installs haben „no inbound HTTPS route at all"; 501-Degradation | **Konsequenz:** eine firewalled Installation kann keine PAP-Company sein — das ist ein Deployment-Profil, kein Code-Problem |
 
 **Bilanz:** Von 19 Konzepten sind 3 vorhanden, 11 teilweise, 5 fehlen. Die
 fehlenden sind nicht zufällig verteilt — vier davon (Authorization-/Resource-Server,
 fremde Client-Dokumente prüfen, DPoP, Identität externer Nutzer) gehören zur
 *Identitäts-/Sessions-Schicht*, einer (Revision) zur Operations-Extension. Alles
-andere ist Kanal- und Prozess-Arbeit, deren Muster omadia hat. Besonders bemerkenswert: Der Public MCP Server (#542) hat das
+andere ist Kanal- und Prozess-Arbeit, deren Muster idaria hat. Besonders bemerkenswert: Der Public MCP Server (#542) hat das
 PAP-Autorisierungsmodell für `apis[].mcp` bereits in Gates gegossen — ein Key sieht
 genau einen Agenten, nur allowgelistete Tools, Writes nur mit explizitem
 `mcp:write:<tool>`-Scope. PAP ersetzt daran nur die Token-Quelle (API-Key →
@@ -224,9 +224,9 @@ genau einem Human-Step** — ausgelöst durch einen Trigger, der von außen komm
 
 Der Unterschied, der die Abbildung von „deckungsgleich" auf „gleiche Form, andere
 Vertrauensgrenze" zurückstuft: Beim Human-Step bestätigt ein **interner** Mensch
-(omadia-Nutzer oder Rolleninhaber, authentifiziert durch omadias eigene Session);
+(idaria-Nutzer oder Rolleninhaber, authentifiziert durch idarias eigene Session);
 ADR-0005 meint dieselbe Person. Bei PAP bestätigt der **Endkunde von außen**, über
-einen Agenten, den omadia nicht kontrolliert, authentifiziert durch ein
+einen Agenten, den idaria nicht kontrolliert, authentifiziert durch ein
 Session-Token eines Issuers. Das ist nicht ein weiterer Kanal für dieselbe Await,
 sondern eine Await, deren Erfüllung von außen per Protokoll kommt und deren
 Beweiskraft geringer ist (die Spec sagt selbst: eine Confirmation beweist, dass der
@@ -246,7 +246,7 @@ Drei Erweiterungen, alle innerhalb der bestehenden Seams, keine neue Engine-Sema
    `filter: Predicate` existieren.
 
 2. **Human-Step mit externem Principal.** Heute ist `Principal.kind ∈ {user, role}`
-   — beides omadia-interne Identitäten (`principalId.ts`). Für PAP braucht der Step
+   — beides idaria-interne Identitäten (`principalId.ts`). Für PAP braucht der Step
    einen dritten Kind, etwa `external` mit `ref = <opake PAP-User-ID>@<client_id>`,
    dessen „Kanal" der PAP-Conversations-Endpoint ist und dessen Antwort nur über
    `POST /poppy/operations/{id}/confirm` eintrifft. Der Await ist die Operation:
@@ -273,16 +273,16 @@ Conductor-Backlog, unabhängig davon, ob PAP sich durchsetzt.
 ### 4.3 Der PAP-Eingang als Channel-Plugin
 
 Der Conversations-Teil von PAP ist ein Kanal wie Teams oder Telegram: ein Endpoint
-nimmt Nachrichten entgegen, omadia antwortet, Ereignisse fließen zurück. Die
-Channel-SDK-Abstraktion (`harness-channel-sdk`, `omadia-channel-*`-Repos) ist der
+nimmt Nachrichten entgegen, idaria antwortet, Ereignisse fließen zurück. Die
+Channel-SDK-Abstraktion (`harness-channel-sdk`, `idaria-channel-*`-Repos) ist der
 richtige Ort. Besonderheiten gegenüber Teams:
 
 - Der Kanal ist **inbound-HTTP mit eigener Auth** (DPoP-Session-Token), nicht
   Bot-Framework. Die SSRF-/Public-Path-Disziplin von `publicPaths.ts` gilt.
 - `sender: human` darf nur gesetzt werden, wenn der Personal Agent die Worte des
-  Nutzers wörtlich weiterreicht — omadia muss das als *Provenienz-Label* in den Turn
+  Nutzers wörtlich weiterreicht — idaria muss das als *Provenienz-Label* in den Turn
   nehmen (die qm-Analyse hat genau diese Provenance-Labels als #579 vorgeschlagen).
-  Umgekehrt setzt omadia `responder: agent`, bis ein Human-Step einen Menschen
+  Umgekehrt setzt idaria `responder: agent`, bis ein Human-Step einen Menschen
   einbindet — dann `human`. Die AI-Act-Kennzeichnung liefert den Wert bereits.
 - `authorization`-Event mitten im Gespräch („bitte anmelden, um dein Konto zu
   sehen") entspricht dem Credential-Ask-Muster (`credentials/asks.ts`), nur in
@@ -295,8 +295,8 @@ unterschiedlichem Gewicht:
 
 - **Resource Server** (unvermeidbar): Session-Tokens eines Issuers auf jedem
   Pfad prüfen, DPoP-Proofs validieren (ES256, `ath`, `jti`-Replay-Cache, Nonce),
-  Scopes durchsetzen, PAP-Fehlervokabular im `WWW-Authenticate`. Heute prüft omadia
-  nur eigene API-Keys (`@omadia/api-key-auth`) und eigene Sessions.
+  Scopes durchsetzen, PAP-Fehlervokabular im `WWW-Authenticate`. Heute prüft idaria
+  nur eigene API-Keys (`@idaria/api-key-auth`) und eigene Sessions.
 - **Authorization Server** (verlagerbar): Consent-Page, fremde `client_id`-Dokumente
   dereferenzieren, `private_key_jwt`, Session- und Account-Tokens ausgeben. Die Spec
   verlangt nur, dass `auth.issuer` RFC-8414-Metadaten mit `poppy_domains` publiziert.
@@ -304,7 +304,7 @@ unterschiedlichem Gewicht:
   Realität) kann diese Rolle übernehmen, **wenn** er `poppy_domains` in seine
   Metadaten bekommt (Keycloak: SPI; Entra/Okta: heute nicht ohne Weiteres) und die
   Grant-Typen (JWT-Bearer RFC 7523, Device RFC 8628) sowie ggf. DPoP unterstützt
-  (Keycloak kann DPoP). Dann ist omadia *nur* Resource Server — aus dem größten
+  (Keycloak kann DPoP). Dann ist idaria *nur* Resource Server — aus dem größten
   Baustein wird Integrationsarbeit beim Kunden.
 
 Spec 575 (Scope-Modell + Identitätsprojektion) bleibt die harte Vorbedingung —
@@ -318,14 +318,14 @@ ohne eine echte Plattform-Identität gibt es keine Zuordnung „externe Agent-Id
 Mit PAP lösen **fremde Agenten Conductor-Workflows aus**. Das ist eine neue
 Angriffsfläche, die keine der obigen Zeilen abdeckt, und sie wiegt schwerer als DPoP:
 
-| Risiko | Was PAP mitbringt | Was omadia hat | Lücke |
+| Risiko | Was PAP mitbringt | Was idaria hat | Lücke |
 |---|---|---|---|
 | Prompt-Injection über Conversations (`text`/`data` eines fremden Agenten landet im Turn) | `sender`-Markierung; sonst nichts | Privacy Shield (Datenquellen-Ergebnisse), Tool-Error-Redaction; **keine** Provenienz-Screening-Stufe — die qm-Analyse hat sie als #579 vorgeschlagen | Eingehende PAP-Nachrichten brauchen ein Provenienz-Label (`external-agent:<client_id>`) und eine Screening-Stufe *vor* dem Orchestrator-Turn |
 | Welche Workflows sind von außen auslösbar? | Scopes (`poppy:read/write`, Custom) | Event-Trigger starten *jeden* abonnierten Workflow (`eventRouter.ts`); Public MCP hat Per-Key-Allowlists (#542) | Ein expliziter „extern auslösbar"-Marker auf Workflow-Version + Scope-Bindung, analog zur Key-Binding-Tabelle |
 | Missbrauch / Flooding | Rate-Limits, `rate_limited`, Allow-/Denylists für `client_id` | Per-Key-Rate-Limiter am Public MCP | Per-`client_id`- und per-Session-Budgets; Deny-by-default für unbekannte `client_id` |
 | Mandanten-Isolation | – | Single-Tenant per Design (ADR-0007: „no tenant column") | Keine Lücke *innerhalb* einer Installation; Multi-Tenant-Fork (Roadmap) müsste es neu lösen |
-| Vertrauen in `approved_by` | Spec: beweist nur die Behauptung des Agenten | Hash-chained Receipts, Run-Trace | Eine Confirmation sollte als Receipt mit `client_id`, Session, Revision und Zeit persistiert werden — omadias Audit-Substrat ist hier *besser* als die Spec |
-| Credentials des Endkunden (mediated sign-in) | Secret-Felder, nie in Logs | Vault (`secrets/`), `secretRedaction.ts` | Mediated Sign-in sollte omadia als Company **nicht** anbieten (nur `direct`/`device`) — Passwörter von Endkunden gehören nicht in die Installation |
+| Vertrauen in `approved_by` | Spec: beweist nur die Behauptung des Agenten | Hash-chained Receipts, Run-Trace | Eine Confirmation sollte als Receipt mit `client_id`, Session, Revision und Zeit persistiert werden — idarias Audit-Substrat ist hier *besser* als die Spec |
+| Credentials des Endkunden (mediated sign-in) | Secret-Felder, nie in Logs | Vault (`secrets/`), `secretRedaction.ts` | Mediated Sign-in sollte idaria als Company **nicht** anbieten (nur `direct`/`device`) — Passwörter von Endkunden gehören nicht in die Installation |
 
 Ohne die ersten drei Zeilen ist eine PAP-Company-Implementierung nicht
 freigabefähig, unabhängig vom Spec-Stand.
@@ -342,7 +342,7 @@ freigabefähig, unabhängig vom Spec-Stand.
   Issue-Tracker. Ob daraus ein Standard wird, entscheidet sich an OpenAI und Meta,
   nicht an der Spec-Qualität.
 - **US-only-Partnerkreis.** Keine EU-Company, keine EU-Bank, keine Aufsicht im Boot.
-  Für omadias Kundschaft (DACH-Mittelstand) ist das heute irrelevant — oder die Chance,
+  Für idarias Kundschaft (DACH-Mittelstand) ist das heute irrelevant — oder die Chance,
   die erste EU-Company-Implementierung zu stellen (siehe 6).
 - **Keine Referenzimplementierung, kein Konformitätstest.** Interop-Risiko ist
   vollständig beim Implementierer.
@@ -353,10 +353,10 @@ freigabefähig, unabhängig vom Spec-Stand.
 - **Trust-Modell der Bestätigung.** Die Spec sagt selbst: eine Confirmation beweist,
   dass *der Agent behauptet*, der Nutzer habe zugestimmt — nicht, dass der Nutzer
   die Terms gesehen hat. Für regulierte Kunden (Versicherung, Bank) wird das
-  nicht reichen; die Website-Bestätigung ist „undefined". omadias Receipts
+  nicht reichen; die Website-Bestätigung ist „undefined". idarias Receipts
   (hash-chained) wären hier ein Mehrwert, den die Spec nicht hat — Feedback-Thema.
-- **Nachfrage.** Kein omadia-Pilot hat heute Endkunden-Agent-Traffic. PAP wird
-  relevant, wenn ChatGPT-Nutzer bei einem omadia-Kunden *ankommen* — das ist
+- **Nachfrage.** Kein idaria-Pilot hat heute Endkunden-Agent-Traffic. PAP wird
+  relevant, wenn ChatGPT-Nutzer bei einem idaria-Kunden *ankommen* — das ist
   beobachtbar (User-Agent, Bot-Block-Logs), nicht zu schätzen.
 
 ---
@@ -379,7 +379,7 @@ freigabefähig, unabhängig vom Spec-Stand.
      das unveränderte Objekt zurück". Heute sind Await und Folgeschritt zwei Dinge
      ohne gemeinsame Außen-ID.
    - **Extern erfüllte Await.** Ein `Principal.kind`, dessen Antwort nicht von einem
-     omadia-Nutzer kommt, sondern über einen authentifizierten Endpoint von außen —
+     idaria-Nutzer kommt, sondern über einen authentifizierten Endpoint von außen —
      mit eigener Beweiskraft-Stufe im Receipt. Das ist die Vorbedingung für PAP
      *und* für jede Kunden-/Lieferanten-Freigabe per Link oder API, die ein Kunde
      heute schon fragen könnte.
@@ -393,7 +393,7 @@ freigabefähig, unabhängig vom Spec-Stand.
 
 **Wenn 1.0 erscheint oder ein Pilotkunde mit Endkunden-Agenten rechnet (Phase 1, M):**
 
-4. Company-Discovery + Conversations als Channel-Plugin `omadia-channel-pap`
+4. Company-Discovery + Conversations als Channel-Plugin `idaria-channel-pap`
    (poppy.json, Conversations-Endpoints, Disclosure-Mapping). Setzt Spec 575 voraus.
    `apis[].mcp` zeigt auf den bestehenden Public MCP Server (#542); dessen
    API-Key-Gate bekommt eine zweite Token-Quelle (PAP-Session-Token vom Issuer),
@@ -410,12 +410,12 @@ freigabefähig, unabhängig vom Spec-Stand.
 
 7. Eigener Authorization Server + Consent-Page — nur, wenn ein Kunde keinen IdP
    hat, der die Issuer-Rolle übernehmen kann. Bis dahin ist das Kunden-IdP-Arbeit,
-   kein omadia-Code.
+   kein idaria-Code.
 
 **Nicht jetzt:** die Personal-Agent-Rolle (2.2). Beobachten; der Trigger ist ein
 Kunde, der einen PAP-sprechenden Lieferanten nennt.
 
-**Positionierung:** PAP passt in den Satz „omadia macht Agenten dependable enough for
+**Positionierung:** PAP passt in den Satz „idaria macht Agenten dependable enough for
 real work" als dritte Richtung — nach *innen* (eigene Agenten, Conductor) und
 *seitwärts* (Teams, Slack) nun *von außen* (fremde Personal Agents) — mit derselben
 Garantie: Freigabe vor Wirkung, Nachweis danach, KI-Kennzeichnung immer. Das ist
@@ -432,5 +432,5 @@ self-hosted ist.
   (Shopify-Shops, Stripe-Händler, Zendesk-Support)? Das wäre der B2E-Trigger (2.2).
 - Sollen die drei Conductor-Issues (Revision-Binding, Operation-Objekt, extern
   erfüllte Await) jetzt ins Backlog, als Follow-up zu #759?
-- Spec-Feedback unter byte5-/omadia-Namen (Sichtbarkeit als EU-Stimme) — oder still
+- Spec-Feedback unter byte5-/idaria-Namen (Sichtbarkeit als EU-Stimme) — oder still
   beobachten bis zur Wiedervorlage?
