@@ -68,6 +68,17 @@ export class CoupledRooms {
   }
 
   /**
+   * Load now unless a load already succeeded; true once loaded. The kernel
+   * awaits it before the channels take turns: the boot loop retries every
+   * two seconds after a first attempt that usually runs before the database
+   * is up, and a turn in that gap would find nobody let in (fail closed).
+   */
+  async ensureLoaded(): Promise<boolean> {
+    if (!this.loaded) await this.refresh();
+    return this.loaded;
+  }
+
+  /**
    * Reload now and then on a timer. Until the first load succeeds it retries
    * every two seconds, so a restart leaves the rooms closed for moments, not
    * for a whole interval. Returns the stop function.

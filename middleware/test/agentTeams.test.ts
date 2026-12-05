@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { AGENT_CONFIG_RESOURCES } from '../packages/harness-orchestrator/src/registry/configStore.js';
 import { closesTeamCycle, leadsByMember, type TeamEdge } from '../src/agentTeams/agentTeamStore.js';
 import { teamViewOf } from '../src/agentTeams/teamView.js';
+import { CoupledRooms } from '../src/agentTeams/coupledRooms.js';
+import { RoomAccessIndex } from '../src/agentTeams/roomAccessIndex.js';
 
 const MIDDLEWARE = fileURLToPath(new URL('..', import.meta.url));
 
@@ -291,5 +293,48 @@ describe('room access: who reads it (ADR-0389)', () => {
     const router = await readFile(join(MIDDLEWARE, 'packages/harness-orchestrator/src/routing/managementRouter.ts'), 'utf8');
     // The giver check inside the router is `isAvailable`, never room access again.
     assert.match(router, /if \(this\.isAvailable\(agent, \{ channelType: request\.channelType, principal: giver\.givenBy \}\)\) return true;/);
+  });
+});
+
+describe('room access and coupled rooms: loaded before the channels take turns', () => {
+  it('index.ts awaits both indexes before it activates the channels', async () => {
+    const text = await readFile(join(MIDDLEWARE, 'src/index.ts'), 'utf8');
+    const barrier = text.indexOf('roomAccessIndex.ensureLoaded()');
+    const coupled = text.indexOf('coupledRooms.ensureLoaded()');
+    const channels = text.indexOf('await channelRegistry.activateAllInstalled();');
+    assert.ok(barrier > 0 && coupled > 0 && channels > 0);
+    assert.ok(barrier < channels && coupled < channels, 'the barrier comes before the channels');
+  });
+
+  it('ensureLoaded loads once the database is there, and not again once loaded', async () => {
+    let pool = false;
+    let reads = 0;
+    const store = {
+      async listOpen() {
+        reads += 1;
+        if (!pool) throw new Error('room access store: no database');
+        return [];
+      },
+    };
+    const index = new RoomAccessIndex({ store, log: () => {} });
+    assert.equal(await index.ensureLoaded(), false, 'no database: not loaded, fail closed');
+    pool = true;
+    assert.equal(await index.ensureLoaded(), true);
+    assert.equal(await index.ensureLoaded(), true);
+    assert.equal(reads, 2, 'a loaded index is not read again by the barrier');
+  });
+
+  it('CoupledRooms.ensureLoaded behaves the same', async () => {
+    let pool = false;
+    const store = {
+      async listCoupledRooms() {
+        if (!pool) throw new Error('agent team store: no database');
+        return [];
+      },
+    };
+    const rooms = new CoupledRooms({ store, log: () => {} });
+    assert.equal(await rooms.ensureLoaded(), false);
+    pool = true;
+    assert.equal(await rooms.ensureLoaded(), true);
   });
 });

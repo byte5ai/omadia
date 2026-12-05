@@ -3363,6 +3363,9 @@ async function main(): Promise<void> {
           void teamsProvisioningRunner.enqueue({
             agentId: row.agentId,
             teamId: row.teamId,
+            // The persisted kind, or a resumed chat install goes to the team
+            // endpoint (Graph 400 "teamId needs to be a valid GUID").
+            targetKind: row.targetKind,
           });
         }
         if (rows.length > 0) {
@@ -9085,6 +9088,23 @@ async function main(): Promise<void> {
   });
   channelPluginIdsRef.current = () => channelRegistry.activeIds();
   channelRegistryRef = channelRegistry;
+  // ADR-0389 — the room access and coupled-room indexes load before any
+  // channel takes a turn. Their boot loop started before the database was up
+  // (one "no database" line) and retries every two seconds; without this a
+  // turn in that gap is refused for a person who has access.
+  const [roomAccessReady, coupledRoomsReady] = await Promise.all([
+    roomAccessIndex.ensureLoaded(),
+    coupledRooms.ensureLoaded(),
+  ]);
+  const notReady = [
+    ...(roomAccessReady ? [] : ['room access']),
+    ...(coupledRoomsReady ? [] : ['coupled rooms']),
+  ];
+  if (notReady.length > 0) {
+    console.warn(
+      `[middleware] channels start before the ${notReady.join(' and ')} loaded: nobody is let in on it until the retry succeeds`,
+    );
+  }
   await channelRegistry.activateAllInstalled();
   // #2043 — every plugin had its chance to activate: from here on the kernel
   // may end message subscriptions whose ground is gone (engine plugin not
