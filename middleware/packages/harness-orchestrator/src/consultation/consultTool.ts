@@ -23,6 +23,7 @@ import { currentAnswerRecordGate } from '../identityGuard/answerRecordGate.js';
 import { addTurnLabels, currentDiscretion, resolvedTurnLabels } from '../discretion/turnLabels.js';
 import { UNKNOWN_READERS, type LabelSet, type Readers } from '../discretion/labels.js';
 import { isConsultationRunOf } from './consultationScope.js';
+import type { ReceivedContributions } from './receivedContributions.js';
 
 export const CONSULT_TOOL_NAME = 'consult';
 
@@ -145,6 +146,8 @@ export interface ConsultationTurnState {
   readonly readableFrom: string[];
   /** What still has to travel with A's answer; never what B already posted. */
   readonly contributions: Contribution[];
+  /** ADR-0390 — the delivered contributions as A's model received them, kept with A's turn. */
+  readonly received: ReceivedContributions;
   /** Calls that ran or are running (the per-turn budget); a refusal gives its slot back. */
   calls: number;
   /** Calls ever made in the turn; numbers contributions, never reused. */
@@ -164,6 +167,7 @@ export function createConsultationTurnState(opts: {
     ...(opts.userMessage ? { userMessage: opts.userMessage } : {}),
     readableFrom: [],
     contributions: opts.contributions ?? [],
+    received: new Map(),
     calls: 0,
     sequence: 0,
   };

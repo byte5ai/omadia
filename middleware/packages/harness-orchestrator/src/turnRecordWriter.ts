@@ -4,6 +4,7 @@ import type { FactExtractor } from '@idaria/orchestrator-extras';
 import type { CaptureDisclosure, EntityRef } from '@idaria/plugin-api';
 
 
+import { receivedContributionsField, type ReceivedContributions } from './consultation/receivedContributions.js';
 import { currentAnswerRecordGate } from './identityGuard/answerRecordGate.js';
 import type { WrittenTurn } from './requestTurnRecord.js';
 import type { SessionLogEntry, SessionLogger } from './sessionLogger.js';
@@ -93,11 +94,18 @@ export class TurnRecordWriter {
     entry: SessionLogEntry,
     what: string,
     discretion: DiscretionTurnState | undefined = turnContext.current()?.discretion,
+    received: ReceivedContributions | undefined = turnContext.current()?.consultation?.received,
   ): Promise<string | undefined> {
     const logger = this.deps.sessionLogger;
     if (!logger) return undefined;
     try {
-      const kept = this.deps.beforeTurnWritten ? await this.deps.beforeTurnWritten(entry, discretion) : entry;
+      // ADR-0390 — what colleagues contributed is kept only with a turn whose
+      // labels are kept too: they decide whether a later turn may reuse it.
+      const row =
+        this.deps.onTurnWritten !== undefined && discretion !== undefined
+          ? { ...entry, ...receivedContributionsField(received) }
+          : entry;
+      const kept = this.deps.beforeTurnWritten ? await this.deps.beforeTurnWritten(row, discretion) : row;
       const { turnExternalId, captureDisclosure } = await logger.log(kept);
       this.amendOnVerdict(logger, turnExternalId, what);
       if (captureDisclosure) this.noteDisclosure(turnExternalId, captureDisclosure);
@@ -166,10 +174,12 @@ export class TurnRecordWriter {
   ): void {
     // The write may run later, in the verifier's scope: keep this pass's labels.
     const discretion = turnContext.current()?.discretion;
+    // … and what colleagues contributed to it (ADR-0390).
+    const received = turnContext.current()?.consultation?.received;
     ledger.turnRecord.offer(ledger.pass, {
       entityRefs: row.entityRefs,
       write: async (entityRefs) => {
-        const turnId = await this.writeRow({ ...row.entry, entityRefs }, what, discretion);
+        const turnId = await this.writeRow({ ...row.entry, entityRefs }, what, discretion, received);
         const captureDisclosure = this.takeCaptureDisclosure(turnId);
         const rest = after ? await after(turnId, entityRefs) : {};
         return {

@@ -121,11 +121,14 @@ export class AnswerRecordGate {
 }
 
 /** The row of a withheld answer: the user's message, no answer (nor its
- *  masked twin) for the agent's memory. The notice the user saw is the
+ *  masked twin, nor a colleague's contribution) for the agent's memory. The notice the user saw is the
  *  channel's: only the user-visible web-chat mirror keeps it. */
 export function withoutAnswer(entry: SessionLogEntry, notice?: string): SessionLogEntry {
+  // ADR-0390 — what colleagues contributed goes with the answer: a turn whose
+  // labels the room may not read keeps nothing a later turn could show.
+  const { colleagueContributions: _dropped, ...rest } = entry;
   return {
-    ...entry,
+    ...rest,
     assistantAnswer: '',
     ...(entry.maskedView !== undefined ? { maskedView: { ...entry.maskedView, assistantAnswer: '' } } : {}),
     ...(notice !== undefined ? { transcriptAnswer: notice } : {}),
