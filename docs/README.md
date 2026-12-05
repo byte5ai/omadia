@@ -37,6 +37,7 @@ Dieser Ordner ist das kollektive Gedächtnis des idaria-Projekts. Mehrere Agents
 | [`adr/`](adr/README.md) | Architecture Decision Records mit **Themenlandkarte**: jeder Bereich des Repos und die ADRs, die ihn binden. Pflicht-Abgleich bei jeder Aufgabe (`/AGENTS.md`, „ADR-Abgleich“); `adrIndexGuard.test.ts` hält Dateien, Index und Landkarte zusammen | Bei jeder Architektur-Entscheidung, im selben PR | Wer die Entscheidung trifft |
 | [`design.md`](design.md) | Lume, die visuelle Sprache der Operator-UI (die UI selbst liegt seit ADR 0364 in `byte5ai/idaria-admin`; hier nur der eingefrorene Token-Stand für das Plugin-UI-Stylesheet) | Bei Theme-Änderungen | Frontend-Thread |
 | [`testing/memory-acl-mutation-record.md`](testing/memory-acl-mutation-record.md) | Memory-ACL-Testplan Schritt 6: jedes Zugriffsprädikat einmal entfernt, welche Suite rot wird, Überlebende und ihre Issues, nächtlicher Stryker-Lauf (Englisch) | Bei neuen Zugriffsregeln oder einem neuen Lauf von `scripts/mutation/handMutate.mjs` | Wer die Memory-ACL-Tests ändert |
+| [`competitive/`](competitive/) | Eingefrorene Außenwelt-Analysen (Datum-Suffix): Wettbewerber ([`qm-2026-08.md`](competitive/qm-2026-08.md)) und Protokolle ([`personal-agent-protocol-2026-10.md`](competitive/personal-agent-protocol-2026-10.md): PAP/Poppy ↔ Conductor, Company-Rolle, Operations-Extension) | Nie (eingefroren); neue Analyse = neues File | Der Agent, der die Analyse macht |
 
 ## Lebende Docs (öffentliche Untermenge)
 
