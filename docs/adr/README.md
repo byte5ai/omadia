@@ -376,7 +376,7 @@ that date.
 | 0389 | [Inviting an agent into a room lets the people in that room use it there](0389-inviting-an-agent-into-a-room-lets-the-people-in-that-room-use-it-there.md) | Accepted | 2026-12-04 |
 | 0390 | [A turn keeps what colleagues contributed to it, and the tail shows it as theirs](0390-a-turn-keeps-what-colleagues-contributed-and-the-tail-shows-it-as-theirs.md) | Accepted | 2026-12-04 |
 | 0391 | [A draft the identity guard blocks gets one rewrite before the notice](0391-a-blocked-draft-gets-one-rewrite-before-the-notice.md) | Accepted | 2026-12-04 |
-| 0392 | [A chat install runs as the signed-in administrator when the sign-in allows it](0392-a-chat-install-runs-as-the-signed-in-admin-when-the-sign-in-allows-it.md) | Proposed | 2026-12-05 |
+| 0392 | [A chat install runs as the signed-in administrator when the sign-in allows it](0392-a-chat-install-runs-as-the-signed-in-admin-when-the-sign-in-allows-it.md) | Accepted | 2026-12-05 |
 
 ### The agent model (0012–0022)
 

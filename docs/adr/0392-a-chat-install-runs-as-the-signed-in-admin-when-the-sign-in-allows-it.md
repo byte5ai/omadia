@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed
+Accepted
 
 - **Date:** 2026-12-05
 - **Deciders:** owner (Marcel Wege), task delegate
