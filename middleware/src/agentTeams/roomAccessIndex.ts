@@ -10,6 +10,7 @@
  */
 
 import type { RoomAccessRow, RoomAccessStore } from './roomAccessStore.js';
+import { indexLoadFailure } from './storeNotReady.js';
 
 export interface RoomAccessRoom {
   readonly conversationId?: string;
@@ -80,9 +81,9 @@ export class RoomAccessIndex {
       this.loaded = true;
     } catch (err) {
       this.byPerson = new Map();
-      const message = err instanceof Error ? err.message : String(err);
-      if (message !== this.lastError) this.deps.log?.(`[room-access] could not load the room access: ${message}`);
-      this.lastError = message;
+      const failure = indexLoadFailure('room-access', 'the room access', err);
+      if (failure.cause !== this.lastError) this.deps.log?.(failure.line);
+      this.lastError = failure.cause;
     }
   }
 
